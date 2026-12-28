@@ -117,6 +117,6 @@ final class PadMap {
     static String summary(String spec) {
         if (spec == null || spec.isEmpty()) return "Padrão";
         int changed = moved(spec);
-        return changed == 0 ? "Personalizado (como o padrão)" : "Personalizado (" + changed + " botão" + (changed == 1 ? "" : "s") + " mudado(s))";
+        return changed == 0 ? "Personalizado (como o padrão)" : "Personalizado (" + changed + (changed == 1 ? " botão mudado)" : " botões mudados)");
     }
 }

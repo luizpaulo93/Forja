@@ -119,11 +119,11 @@ final class SaveGuard {
                     try { b = SaveStore.backupRunning(save, to, SaveUi.stamp() + SUFFIX); err = null; }
                     catch (IOException | RuntimeException e) {
                         err = String.valueOf(e.getMessage());
-                        if (err.contains("no save folder")) break;
+                        if (err.contains("não há pasta de save")) break;
                         try { Thread.sleep(400); } catch (InterruptedException ie) { break; }   // the game saved again during the copy (it only reads): again
                     }
                 }
-                if (b == null) why = err != null && err.contains("changed while") ? "o jogo continuou salvando durante a cópia. Tenta de novo no próximo save." : "o save só foi lido, nunca mudado.";
+                if (b == null) why = err != null && err.contains("mudou durante a cópia") ? "o jogo continuou salvando durante a cópia. Tenta de novo no próximo save." : "o save só foi lido, nunca mudado.";
             }
             if (b != null) {
                 SaveBack.picture(a, id, b.name, picture);

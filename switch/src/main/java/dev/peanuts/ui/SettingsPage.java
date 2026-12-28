@@ -627,7 +627,7 @@ public final class SettingsPage {
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(top(a, s));
         if (!wide) PUi.add(col, line(a, s.line, 13), 4);
-        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("Procurar atualizações"), () -> press("Perguntas e respostas")); return col; }   // a tablet: About in two columns, as on a wide screen
+        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("Procurar atualizações"), () -> press("Tutorial")); return col; }   // a tablet: About in two columns, as on a wide screen
         if (s.key.equals("users")) {   // the users as cards, Who's playing? and the Miis (dev.peanuts.users); a tablet: four a row
             LinearLayout more = new LinearLayout(a);   // then the section's other groups (amiibo): UsersPage puts them back at its end each time it draws anew
             more.setOrientation(LinearLayout.VERTICAL);

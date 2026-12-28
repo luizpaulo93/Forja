@@ -82,7 +82,7 @@ public final class BuildTime {
     public static String leftWords(long ms) {
         if (ms < 0) return "";
         if (ms < 60_000) return "Falta menos de um minuto";
-        return about(ms) + " left";
+        return "faltam " + about(ms);
     }
 
     /** "About a minute", "About 32 minutes", "About an hour", "About 1 hour 20 minutes" */

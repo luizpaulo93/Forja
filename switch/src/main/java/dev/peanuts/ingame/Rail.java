@@ -399,7 +399,7 @@ public final class Rail {
             int h = itemHeight();
             for (int i = 0; i < names.length; i++) {
                 int k = i;
-                View item = item(iconOf(names[i]), titleOf(names[i]) + " tab, " + (i + 1) + " of " + names.length);
+                View item = item(iconOf(names[i]), "Aba " + titleOf(names[i]) + ", " + (i + 1) + " de " + names.length);
                 item.setOnClickListener(v -> { if (this.show != null && (k != selected || onGame)) pick(k); });
                 items.add(item);
                 if (i == names.length - 1) {   // the menu's own settings, at the bottom of the rail

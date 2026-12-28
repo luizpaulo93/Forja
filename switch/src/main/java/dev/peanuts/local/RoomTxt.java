@@ -64,7 +64,7 @@ public final class RoomTxt {
     // ---- Writing (the host's beacon) ----
 
     /** A new service name, "Peanuts-" and 8 random hex digits: unique on the network, nothing about the device or the player in it */
-    public static String newServiceName() { return String.format(Locale.ROOT, "Peanuts-%08x", new SecureRandom().nextInt()); }
+    public static String newServiceName() { return String.format(Locale.ROOT, "Forja-%08x", new SecureRandom().nextInt()); }
 
     /**
      * The TXT entries for a host's room, in C3's order. titleId and mods must be 16 hex digits (else IllegalArgumentException: the caller passed something

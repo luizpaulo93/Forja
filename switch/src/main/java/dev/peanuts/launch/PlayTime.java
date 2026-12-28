@@ -119,7 +119,7 @@ public final class PlayTime {
         if (ms <= 0) return null;
         int n = 0;
         for (PlayLedger.Entry e : m.values()) if (e.ms > 0) n++;
-        return PlayLedger.text(ms) + " across " + n + (n == 1 ? " game" : " games");
+        return PlayLedger.text(ms) + " em " + n + (n == 1 ? " jogo" : " jogos");
     }
 
     private static void flushAsync(Context c) {
@@ -163,7 +163,7 @@ public final class PlayTime {
         PlayLedger.Entry e = of(c, titleId);
         if (e == null) return null;
         return dev.peanuts.ui.PUi.joined(PlayLedger.text(e.ms),
-                e.last > 0 ? "last " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(e.last)) : null);
+                e.last > 0 ? "último em " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(e.last)) : null);
     }
 
     private static String key(Activity a, String id) {

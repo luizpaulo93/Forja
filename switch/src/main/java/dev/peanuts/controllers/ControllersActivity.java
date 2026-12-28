@@ -898,7 +898,7 @@ public final class ControllersActivity extends Activity implements InputManager.
     private String leave(InputDevice d) {
         int layout = PadPrefs.get(this, d).layout;
         String kind = PadView.kind(PadPrefs.kind(d));
-        return PadSetup.partName("plus", layout, kind) + " and " + PadSetup.partName("minus", layout, kind);
+        return PadSetup.partName("plus", layout, kind) + " e " + PadSetup.partName("minus", layout, kind);
     }
 
     /** What the press is called on this controller; a key the drawing has no place for still answers */
@@ -1151,7 +1151,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         if (wizard.done()) { finishWizard(); return; }
         InputDevice d = wizardDevice();
         settleUntil = SystemClock.uptimeMillis() + SETTLE_MS;
-        wizardCount.setText(Math.min(wizard.at() + 1, wizard.count()) + " of " + wizard.count());
+        wizardCount.setText(Math.min(wizard.at() + 1, wizard.count()) + " de " + wizard.count());
         ((LinearLayout.LayoutParams) wizardBar.getLayoutParams()).weight = wizard.at() + 1;
         wizardBar.requestLayout();
         fillSteps();
@@ -1207,7 +1207,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         LinearLayout head = PUi.row(this);
         head.setMinimumHeight(PUi.dp(this, 48));
         head.addView(PUi.title(this, "Configurar " + name(d)), PUi.weight());
-        head.addView(PUi.small(this, wizard.count() + " of " + wizard.count()));
+        head.addView(PUi.small(this, wizard.count() + " de " + wizard.count()));
         content.addView(head);
         boolean land = land(), dual = bottom.dual();
         LinearLayout body = land ? PUi.row(this) : content;

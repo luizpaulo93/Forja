@@ -91,15 +91,14 @@ public final class SettingsSections {
                             r("Avisos ao mesmo tempo", "layers"), r("Som dos avisos", "sound")),
                     new Group("Painel do jogo", r("Aba Mods", "mods")),
                     new Group("Atualizações", r("Atualização do app", "download"), r("Procurar atualizações", "update"), r("Novidades", "log"), r("Atualizações beta", "update"), r("Kits de mod", "kit")),
-                    new Group("Conta", r("peanuts-native.dev", "user"), r("Meus relatos", "list"), r("Report updates", "update")),
                     new Group("Extras", r("Experiência suave", "peanut"), r("Tela de abertura", "play"), r("Aviso de gráficos em preparação", "hourglass"),
                             r("Aviso do driver de vídeo", "driver"), r("Tocar junto com o som de outros apps", "audio"))),
             new Section("help", "Ajuda", "info", "Testes deste aparelho, o registro e respostas para dúvidas comuns.",
                     new Group("Testes", r("Teste do aparelho", "check"), r("Autoteste de gráficos", "self-test")),
-                    new Group("Dúvidas e registros", r("Perguntas e respostas", "question"), r("Compartilhar relatório", "share"), r("Send log", "share"))),
+                    new Group("Dúvidas e registros", r("Tutorial", "question"), r("Compartilhar relatório", "share"))),
             new Section("developer", "Desenvolvedor", "developer", "Para testes e para o adb. Deixe como está, a não ser que alguém peça para mudar.",
                     new Group("Em teste", r("Avançado", "settings"), r("Ajustes de teste", "flask"), r("Controle por ADB (depuração)", "usb"), r("Visão de desenvolvedor", "terminal"))),
-            new Section("about", "Sobre", "peanut", "O app, os jogos dele e quem fez.")));
+            new Section("about", "Sobre", "peanut", "A versão, os jogos que ele monta e as licenças.")));
 
     /** What each section holds, in a few words: a tablet's tile of it (SettingsPage's hub) */
     private static final String[][] SUMMARY = {
@@ -154,7 +153,7 @@ public final class SettingsSections {
         if (v == null) return null;
         String t = v.toString();
         if (title.equals("Jogado")) {
-            int at = t.indexOf(" across ");
+            int at = t.indexOf(" em ");
             return at > 0 ? t.substring(0, at) : t;
         }
         if (title.equals("Driver de vídeo")) {

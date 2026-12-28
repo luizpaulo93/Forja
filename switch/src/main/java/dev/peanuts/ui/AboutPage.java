@@ -44,7 +44,7 @@ import dev.peanuts.app.R;
 final class AboutPage {
     private AboutPage() {}
 
-    static final String[] TABS = {"Visão geral", "Jogos", "Créditos", "Licenças"};
+    static final String[] TABS = {"Visão geral", "Jogos", "Licenças"};
     private static int tab, filter;
 
     /** The About section's page below its top: the tabs and the one picked. update and faq press the App and Help rows' own actions */
@@ -69,8 +69,7 @@ final class AboutPage {
         field = null;
         switch (tab) {
             case 1: games(a, body, wide); break;
-            case 2: credits(a, body, wide); break;
-            case 3: licenses(a, body, wide); break;
+            case 2: licenses(a, body, wide); break;
             default: overview(a, body, wide, buildTag, update, faq);
         }
         View first = tab == 1 && body.getChildCount() > 1 ? SettingsPage.firstClickable(body.getChildAt(1)) : null;   // Games: the first chip, not the search field (Y goes there)
@@ -111,10 +110,7 @@ final class AboutPage {
         PUi.add(info, what, 12);
         Flow buttons = new Flow(a, PUi.dp(a, 8));
         buttons.addView(PUi.button(a, "Procurar atualizações", PUi.Kind.PRIMARY, v -> update.run()));
-        buttons.addView(PUi.button(a, "Site", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
-        buttons.addView(PUi.button(a, "GitHub", PUi.Kind.TONAL, v -> open(a, AboutData.REPO)));
-        buttons.addView(PUi.button(a, "Forgejo", PUi.Kind.TONAL, v -> open(a, AboutData.MIRROR)));
-        buttons.addView(PUi.button(a, "Perguntas e respostas", PUi.Kind.TONAL, v -> faq.run()));
+        buttons.addView(PUi.button(a, "Tutorial", PUi.Kind.TONAL, v -> faq.run()));
         PUi.add(info, buttons, 14);
         View cracked = crackedCard(a, wide);
         if (wide) {
@@ -331,7 +327,7 @@ final class AboutPage {
         t.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 14), 0);
         t.setClickable(true);
         t.setFocusable(true);
-        t.setContentDescription(label + ", " + count + (count == 1 ? " game" : " games"));   // a search finds one game often
+        t.setContentDescription(label + ", " + count + (count == 1 ? " jogo" : " jogos"));   // a search finds one game often
         return t;
     }
 
@@ -537,27 +533,6 @@ final class AboutPage {
 
     // ---- Credits ----
 
-    private static void credits(Activity a, LinearLayout body, boolean wide) {
-        LinearLayout made = section(a, "Feito por");
-        for (String[] m : AboutData.MADE_BY) made.addView(linkRow(a, m[0], m[1], null, m[2], initial(a, m[0], 36, 11)));
-        LinearLayout people = section(a, "Colaboradores");
-        Flow names = new Flow(a, PUi.dp(a, 8));
-        for (String c : AboutData.CONTRIBUTED) names.addView(person(a, c));
-        LinearLayout pad = new LinearLayout(a);
-        pad.setOrientation(LinearLayout.VERTICAL);
-        int p = PUi.dp(a, 8);
-        pad.setPadding(p, PUi.dp(a, 4), p, p);
-        pad.addView(names, PUi.fill());
-        TextView everyone = PUi.button(a, "Todos no GitHub", PUi.Kind.QUIET, v -> open(a, AboutData.CONTRIBUTORS));
-        everyone.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(a, "external", Icons.Ink.NORMAL), null);
-        everyone.setCompoundDrawablePadding(PUi.dp(a, 6));
-        PUi.add(pad, everyone, 8, PUi.wrap());
-        TextView thanks = PUi.small(a, "Obrigado a todos que testaram um jogo no aparelho e contaram o que viram.");
-        PUi.add(pad, thanks, 6);
-        people.addView(pad);
-        pair(a, body, wide, made, people);
-    }
-
     /** A contributor: the round initial and the name, on the tint; opens their GitHub page */
     static View person(Activity a, String name) {
         LinearLayout v = PUi.row(a);
@@ -595,6 +570,16 @@ final class AboutPage {
         LinearLayout third = section(a, "Neste app");
         for (String[] l : AboutData.THIRD_PARTY) third.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
         pair(a, body, wide, built, third);
+        LinearLayout gente = section(a, "Quem escreveu o código aberto usado aqui");
+        LinearLayout gp = new LinearLayout(a);
+        gp.setOrientation(LinearLayout.VERTICAL);
+        gp.setPadding(PUi.dp(a, 10), PUi.dp(a, 4), PUi.dp(a, 10), PUi.dp(a, 10));
+        TextView quem = PUi.body(a, AboutData.QUEM);
+        quem.setLineSpacing(0, 1.3f);
+        quem.setTextIsSelectable(true);
+        gp.addView(quem, PUi.fill());
+        gente.addView(gp);
+        PUi.add(body, gente, 12);
         LinearLayout verify = section(a, "Kits assinados");
         LinearLayout pad = new LinearLayout(a);
         pad.setOrientation(LinearLayout.VERTICAL);

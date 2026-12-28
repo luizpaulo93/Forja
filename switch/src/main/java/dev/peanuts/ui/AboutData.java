@@ -1,51 +1,42 @@
 package dev.peanuts.ui;
 
-/**
- * What About › Credits and Licenses list, with where each opens (its GitHub page or its notice). The README's credits are the source: the makers of the
- * three projects Peanuts Native stands on, up to ten of its contributors, and the notices of app/NOTICE.md and
- * third_party/README.md for the parts the app carries. tests/test_peanuts_cracked.py checks the contributors against release/contributors.tsv.
- */
+/** What About › Licenças lists: the open source Forja is made from, who wrote it, each part's licence and where its notice opens */
 final class AboutData {
     private AboutData() {}
 
-    static final String REPO = "https://github.com/igawa6/peanuts-native";
-    static final String SITE = "https://peanuts-native.dev";   // the website
-    static final String MIRROR = "https://git.peanuts-native.dev/igawa6/peanuts-native";   // the project's own Forgejo, kept if GitHub is unavailable
-    static final String CONTRIBUTORS = REPO + "/graphs/contributors";
+    static final String REPO = "https://github.com/luizpaulo93/Forja";
+    private static final String AVISOS = REPO + "/blob/main/NOTICE.md";
 
-    /** The makers: name, project, page */
-    static final String[][] MADE_BY = {
-            {"igawa6", "Peanuts Native", "https://github.com/igawa6"},
-            {"moceure", "Banana Native", "https://git.eden-emu.dev/moceure"},
-            {"seedds", "nxnative", "https://github.com/seedds"},
-    };
-
-    /** The contributors named on the page, ten at most, from release/contributors.tsv; "Everyone on GitHub" has the rest */
-    static final String[] CONTRIBUTED = {"davdxpx", "intermission88", "tapionallanaire", "g0giberry", "rossmessing", "zeedif", "Alliance-Sky", "Sed-El"};   // release/contributors.tsv
+    /** The authors the licences ask to be named, in one paragraph */
+    static final String QUEM = "O Forja é um programa livre, sob a GPL-3.0. O código-fonte dele está no GitHub, na página do Forja.\n\n"
+            + "O motor de Switch vem do Peanuts Native, de igawa6 e colaboradores (davdxpx, intermission88, tapionallanaire, g0giberry, rossmessing, zeedif, Alliance-Sky e Sed-El), "
+            + "que é uma versão do Banana Native, de moceure, baseado no nxnative, de seedds.\n\n"
+            + "O motor de PS2 é o ARMSX2, que vem do PCSX2 e das equipes dos dois projetos.";
 
     /** Built on: name, what it is, its license, its page */
     static final String[][] BUILT_ON = {
-            {"Banana Native", "moceure", "GPL-3.0-or-later", "https://git.eden-emu.dev/moceure/BananaNative"},
-            {"nxnative", "seedds", "MIT", "https://github.com/seedds/nxnative"},
-            {"Eden Duo", "The companions' runtime", "Its notice", "https://github.com/igawa6/eden-duo"},
-            {"All notices", "This app's license notice", "Read", REPO + "/blob/main/app/NOTICE.md"},
+            {"Forja", "O código deste app", "GPL-3.0", REPO},
+            {"Motor de Switch", "Peanuts Native, Banana Native e nxnative", "GPL-3.0 e MIT", "https://github.com/igawa6/peanuts-native"},
+            {"Motor de PS2", "ARMSX2 e PCSX2", "GPL-3.0", "https://github.com/ARMSX2/ARMSX2"},
+            {"Todos os avisos", "O texto de cada licença", "Ler", AVISOS},
     };
 
     /** In the app: name, what it does here, its license, its notice */
     static final String[][] THIRD_PARTY = {
-            {"Frame generation", "From Eden and lsfg-vk", "GPL-3.0-or-later", REPO + "/blob/main/app/NOTICE.md"},
-            {"ZeroFG", "Frame generation without Lossless.dll", "Apache-2.0", REPO + "/blob/main/third_party/README.md"},
-            {"pnk crates", "Reads and checks .pnk build kits", "GPL-3.0-only", "https://github.com/davdxpx/pnk-crates"},
-            {"Build Kits", "peanuts-kits signed kit feed", "GPL-3.0-only", "https://github.com/davdxpx/peanuts-kits"},
-            {"FidelityFX FSR 1", "The FSR upscaler", "MIT", REPO + "/blob/main/third_party/README.md"},
-            {"libadrenotools", "Loads a custom GPU driver", "BSD-2", REPO + "/blob/main/third_party/README.md"},
-            {"Zstandard", "Unpacks the shader library", "BSD", REPO + "/blob/main/third_party/README.md"},
-            {"Noto Sans", "The font games fall back to", "OFL-1.1", REPO + "/blob/main/third_party/README.md"},
-            {"Ryujinx", "Shader translation, the default Miis", "MIT", REPO + "/blob/main/third_party/README.md"},
-            {"nx2android", "Some fixes, adapted", "MIT", "https://github.com/shirai91/nx2android"},
-            {"vee", "The Miis' colours and face layout", "MIT", "https://github.com/j0lol/vee"},
-            {"bcdec", "Unpacks the Mii parts' textures", "MIT", "https://github.com/iOrange/bcdec"},
-            {"AmiiboAPI", "Every amiibo's name, use and picture", "MIT", "https://github.com/N3evin/AmiiboAPI"},
-            {"ACNH 60 FPS + SpeedFix", "tmouh's 60 fps for Animal Crossing", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"},
+            {"Geração de quadros", "Do Eden e do lsfg-vk", "GPL-3.0-or-later", AVISOS},
+            {"ZeroFG", "Geração de quadros sem o Lossless.dll", "Apache-2.0", AVISOS},
+            {"RADV para Xclipse", "Driver de vídeo, de JimVulkan e do projeto Mesa", "MIT", AVISOS},
+            {"pnk crates", "Lê e confere os kits de montagem", "GPL-3.0-only", "https://github.com/davdxpx/pnk-crates"},
+            {"Kits de montagem", "De davdxpx e colaboradores", "GPL-3.0-only", "https://github.com/davdxpx/peanuts-kits"},
+            {"FidelityFX FSR 1", "A ampliação FSR", "MIT", AVISOS},
+            {"libadrenotools", "Carrega outro driver de vídeo", "BSD-2", AVISOS},
+            {"Zstandard", "Descompacta os shaders", "BSD", AVISOS},
+            {"Noto Sans", "A letra usada quando falta a do console", "OFL-1.1", AVISOS},
+            {"Ryujinx", "Tradução de shaders e os Miis padrão", "MIT", AVISOS},
+            {"nx2android", "Algumas correções, adaptadas", "MIT", "https://github.com/shirai91/nx2android"},
+            {"vee", "As cores e o rosto dos Miis", "MIT", "https://github.com/j0lol/vee"},
+            {"bcdec", "Descompacta as texturas dos Miis", "MIT", "https://github.com/iOrange/bcdec"},
+            {"AmiiboAPI", "O nome, o uso e a foto de cada amiibo", "MIT", "https://github.com/N3evin/AmiiboAPI"},
+            {"ACNH 60 FPS + SpeedFix", "60 quadros no Animal Crossing, de tmouh. Uso não comercial", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"},
     };
 }

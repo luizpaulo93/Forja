@@ -298,13 +298,13 @@ final class LibraryFolders {
             for (LibraryScanner.Source s : t.updates) if (FolderList.holding(one, s.file.getPath()) != null) updates++;
             for (LibraryScanner.Source s : t.dlcs) if (FolderList.holding(one, s.file.getPath()) != null) dlc++;
         }
-        if (k == FolderKinds.BUILDS) return games == 0 ? null : "Montagens de " + count(games, "game");
+        if (k == FolderKinds.BUILDS) return games == 0 ? null : "Montagens de " + count(games, "jogo");
         if (k == FolderKinds.ADDONS) {
-            if (updates == 0 && dlc == 0) return games == 0 ? null : count(games, "game");
-            return updates == 0 ? dlc + " DLC" : dlc == 0 ? count(updates, "update") : count(updates, "update") + " and " + dlc + " DLC";
+            if (updates == 0 && dlc == 0) return games == 0 ? null : count(games, "jogo");
+            return updates == 0 ? dlc + " DLC" : dlc == 0 ? count(updates, "atualização") : count(updates, "atualização") + " e " + dlc + " DLC";
         }
-        return games == 0 ? null : count(games, "game");
+        return games == 0 ? null : count(games, "jogo");
     }
 
-    private static String count(int n, String what) { return String.format(Locale.ROOT, "%d %s%s", n, what, n == 1 ? "" : "s"); }
+    private static String count(int n, String what) { return n + " " + (n == 1 ? what : ForjaSwitch.plural(what)); }
 }

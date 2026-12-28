@@ -72,7 +72,7 @@ public final class KitRun {
     }
 
     /** "Adreno 740 with Turnip" */
-    public String where() { String d = driverWord(driver); return d.isEmpty() ? gpu : gpu + " with " + d; }
+    public String where() { String d = driverWord(driver); return d.isEmpty() ? gpu : gpu + " com " + d; }
 
     /** The runs family by family, each best first; the phone's own family comes first, and in it the phone's own GPU */
     public static List<List<KitRun>> families(List<KitRun> runs, Phone me) {
@@ -120,9 +120,9 @@ public final class KitRun {
             if (instead != null) return "Precisa de " + driverWord(instead.driver);
             switch (scope) {
                 case SAME: return stage.word + " na sua GPU";
-                case FAMILY: return stage.word + " on " + run.family();
+                case FAMILY: return stage.word + " em " + run.family();
                 case OTHER_DRIVER: { String d = driverWord(run.driver); return stage.word + (d.isEmpty() ? " com outro driver" : " com " + d); }
-                case OTHER_GPU: return stage.word + " on " + run.family();
+                case OTHER_GPU: return stage.word + " em " + run.family();
                 default: return stage.word;
             }
         }

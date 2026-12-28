@@ -52,9 +52,9 @@ public final class Kits {
     public static final String TOOLS_GAMES = "games/";
 
     /** The kits' release: fixed links on github.com, no API call (the releases API allows 60 calls an hour per address without a token) */
-    static final String BASE = "https://github.com/igawa6/peanuts-native/releases/download/" + tag(BuildConfig.VERSION_NAME) + "/";
+    static final String BASE = "https://github.com/luizpaulo93/Forja/releases/download/kits/";
     /** Its page, for a player who brings a kit file from another device */
-    public static final String PAGE = "https://github.com/igawa6/peanuts-native/releases/tag/" + tag(BuildConfig.VERSION_NAME);
+    public static final String PAGE = "https://github.com/luizpaulo93/Forja/releases/tag/kits";
 
     /**
      * The kits release of an app version's line (kits.py tag says the same): "kits" for 0.1.x, which stays as it is, and "kits-&lt;major&gt;.&lt;minor&gt;" from 0.2.0 on,
@@ -813,7 +813,7 @@ public final class Kits {
     /** An https GET on the kits' hosts only; 403 and 429 are GitHub's rate limits */
     private static HttpsURLConnection open(String url, int connectMs, int readMs, boolean fresh) throws IOException {
         HttpsURLConnection conn = (HttpsURLConnection) new URL(url).openConnection();
-        conn.setRequestProperty("User-Agent", "PeanutsNative-kits");
+        conn.setRequestProperty("User-Agent", "Forja");
         if (fresh) { conn.setRequestProperty("Cache-Control", "no-cache"); conn.setUseCaches(false); }
         conn.setConnectTimeout(connectMs);
         conn.setReadTimeout(readMs);

@@ -219,6 +219,7 @@
         <service android:name="dev.peanuts.mods.ModImportHold" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- holds the process while a mod is added (Add mod, Install mod) -->
         <!-- Forja -->
         <activity android:name="app.forja.tela.PaginaSistema" android:exported="false" android:theme="@style/Theme.Peanuts" />
+        <activity android:name="app.forja.tela.Tutorial" android:label="Tutorial" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.PaginaPs2" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.AjustesPs2" android:exported="false" android:theme="@style/Theme.Peanuts" />
     </application>

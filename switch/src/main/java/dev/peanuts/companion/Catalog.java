@@ -24,8 +24,8 @@ import java.util.regex.Pattern;
  * Same packages, same format as Eden Duo (PACKAGE_FORMAT.md).
  */
 public final class Catalog {
-    public static final String RELEASES = "https://api.github.com/repos/igawa6/eden-duo-companions/releases?per_page=100";
-    public static final String NAMES = "https://raw.githubusercontent.com/igawa6/eden-duo-companions/main/catalog.json";
+    public static final String RELEASES = "";
+    public static final String NAMES = ""   /* Forja: no online catalog; a companion comes from a file */;
     private static final Pattern ASSET = CompanionFile.ASSET;   // one rule for the catalog's asset names and a picked file's name
     private static final Pattern SHA256_DIGEST = Pattern.compile("sha256:([0-9A-Fa-f]{64})");
 
@@ -96,7 +96,7 @@ public final class Catalog {
     private static List<JSONObject> allReleases() throws IOException {
         List<JSONObject> out = new ArrayList<>();
         try {
-            String url = RELEASES;
+            String url = RELEASES.isEmpty() ? null : RELEASES;
             for (int page = 0; url != null && page < 20; page++) {
                 String[] next = new String[1];
                 JSONArray a = new JSONArray(getPage(url, next));
@@ -109,7 +109,7 @@ public final class Catalog {
 
     private static String getPage(String url, String[] nextUrlOut) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setRequestProperty("User-Agent", "PeanutsNative");
+        c.setRequestProperty("User-Agent", "Forja");
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setConnectTimeout(15000); c.setReadTimeout(30000);
         try (InputStream in = c.getInputStream()) {
@@ -148,7 +148,7 @@ public final class Catalog {
 
     public static String get(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setRequestProperty("User-Agent", "PeanutsNative");
+        c.setRequestProperty("User-Agent", "Forja");
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setConnectTimeout(15000); c.setReadTimeout(30000);
         try (InputStream in = c.getInputStream()) {

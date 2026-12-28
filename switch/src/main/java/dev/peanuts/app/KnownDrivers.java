@@ -68,13 +68,13 @@ final class KnownDrivers {
     }
 
     /** The pickers' line for it */
-    static String pickerText(Bad b) { return b.name + ": draws broken on this phone (striped picture, broken menus). Use another driver."; }
+    static String pickerText(Bad b) { return b.name + ": falha neste aparelho (imagem listrada, menus quebrados). Use outro driver."; }
 
-    static final String NOTICE_TITLE = "GPU driver problem";
+    static final String NOTICE_TITLE = "Problema no driver de vídeo";
 
     /** The notice when a game starts with it */
     static String notice(Bad b) {
-        return "This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. " + b.instead + " or another driver works.";
+        return "Este driver falha neste aparelho: a imagem do jogo e as telas do app podem ficar listradas ou piscar. Use o " + b.instead + " ou outro driver.";
     }
 
     /** The game's log line (label: the driver as the launcher names it, null when another driver than the launcher's pick was checked) */

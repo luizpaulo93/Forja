@@ -162,7 +162,7 @@ public final class BuildQueue {
     /** "2 of 5", "" for an item of an earlier batch or a batch of one */
     public synchronized String placeText(Item it) {
         int p = place(it), t = total();
-        return p == 0 || t <= 1 ? "" : p + " of " + t;
+        return p == 0 || t <= 1 ? "" : p + " de " + t;
     }
 
     /** The batch's end, in one sentence or two: how many are ready, which stopped and why (the first line of each message) */
@@ -181,7 +181,7 @@ public final class BuildQueue {
         else s.append(ready == 0 ? (total == 1 ? "O jogo não ficou pronto." : "Nenhum dos " + total + " jogos ficou pronto.") : ready + " de " + total + " jogos estão prontos.");
         for (Item i : stopped) {
             String why = firstLine(i.message);
-            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " foi parado." : " stopped" + (why.isEmpty() ? "." : ": " + withStop(why)));
+            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " foi parado." : " parou" + (why.isEmpty() ? "." : ": " + withStop(why)));
         }
         return s.toString();
     }

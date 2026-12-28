@@ -89,6 +89,6 @@ final class FixFinder {
     /** The line after the tap */
     static String doneText(AdvancedTable.Row r, Fix f, String game) {
         String who = f.global() ? "todos os jogos" : game == null || game.isEmpty() ? "este jogo" : game;
-        return r.title() + " is " + r.optionLabel(f.value) + " para " + who + ". Vale na próxima abertura.";
+        return r.title() + " fica em " + r.optionLabel(f.value) + " para " + who + ". Vale na próxima abertura.";
     }
 }

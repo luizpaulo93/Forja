@@ -209,7 +209,7 @@ final class KitsUi {
                             }
                         }
                         StringBuilder msg = new StringBuilder();
-                        msg.append("Checked ").append(total).append(total == 1 ? " kit." : " kits.");
+                        msg.append(total == 1 ? "1 kit conferido." : total + " kits conferidos.");
                         if (ready > 0) {
                             msg.append(" ").append(ready).append(ready == 1 ? " kit está pronto para instalar ou atualizar." : " kits estão prontos para instalar ou atualizar.");
                         } else {
@@ -635,7 +635,7 @@ final class KitsUi {
         try {
             java.time.LocalDate d = java.time.LocalDate.parse(iso);
             String f = d.getYear() == java.time.LocalDate.now().getYear() ? "d MMMM" : "d 'de' MMMM 'de' yyyy";
-            return d.format(java.time.format.DateTimeFormatter.ofPattern(f, java.util.Locale.ENGLISH));
+            return d.format(java.time.format.DateTimeFormatter.ofPattern(f, java.util.Locale.forLanguageTag("pt-BR")));
         } catch (RuntimeException e) { return null; }
     }
 
@@ -834,7 +834,7 @@ final class KitsUi {
             bar.setVisibility(on || t.end != Kits.Tally.End.OFF && t.of > 0 ? View.VISIBLE : View.GONE);
             if (on) {
                 head.setText(t.stop ? "Parando." : t.of == 0 ? "Vendo quais kits faltam." : t.have + " de " + t.of + " kits");
-                amount.setText(BuildLogBundle.size(t.bytes()) + " of " + BuildLogBundle.size(t.ofBytes));
+                amount.setText(BuildLogBundle.size(t.bytes()) + " de " + BuildLogBundle.size(t.ofBytes));
                 game.setText("Continua se você sair desta página ou fechar o app. O quadro em cima mostra o andamento.");
                 button(yes, "Esconder", d::dismiss);
                 button(no, "Parar", t.stop ? null : () -> { KitsAhead.stop(a); fill[0].run(); });

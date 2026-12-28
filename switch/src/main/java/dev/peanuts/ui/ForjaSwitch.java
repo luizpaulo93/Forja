@@ -34,6 +34,23 @@ public final class ForjaSwitch {
         if (!PeanutsPrefs.setupDone(c)) PeanutsPrefs.setupDone(c, true);
     }
 
+    /** "jogo" to "jogos", "atualização" to "atualizações", "pasta de jogos" to "pastas de jogos": the first word alone changes */
+    public static String plural(String o) {
+        int i = o.indexOf(' ');
+        String p = i < 0 ? o : o.substring(0, i), resto = i < 0 ? "" : o.substring(i);
+        return (p.endsWith("ão") ? p.substring(0, p.length() - 2) + "ões" : p + "s") + resto;
+    }
+
+    /** Every game the app builds and the versions its kit takes, for the tutorial: {name, versions} */
+    public static List<String[]> jogosQueMonta(Context c) {
+        List<String[]> l = new ArrayList<>();
+        for (GameCatalog.Entry g : GameCatalog.all(c)) {
+            String v = g.versionsLine();
+            l.add(new String[] {g.name, v.isEmpty() ? "jogo base, sem atualização" : v});
+        }
+        return l;
+    }
+
     public static boolean temChaves(Context c) { return PeanutsPrefs.hasKeys(c); }
     public static boolean temFirmware(Context c) { return PeanutsPrefs.hasFonts(c); }
 

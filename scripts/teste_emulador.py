@@ -31,6 +31,9 @@ def foto(nome):
     open(f"{SAIDA}/{n:02d}-{nome}.png", "wb").write(adb("exec-out", "screencap", "-p"))
 
 
+VISTOS, NO_TUTORIAL = {}, False   # todos os textos vistos, com a primeira foto; e se o tutorial está aberto de propósito
+
+
 def telas():
     for _ in range(6):
         sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1", ok=False)
@@ -42,7 +45,13 @@ def telas():
                     a = list(map(int, re.findall(r"\d+", e.get("bounds")))); foto("pergunta")
                     sh(f"input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}"); time.sleep(3); r = None
                     break
-            if r is not None: return r
+            if r is not None and not NO_TUTORIAL and any(e.get("text") == "Do APK até o jogo aberto" for e in r.iter("node")):   # a primeira abertura
+                foto("tutorial-sozinho"); sh("input keyevent 4"); time.sleep(3); r = None
+            if r is not None:
+                for e in r.iter("node"):
+                    for t in (e.get("text"), e.get("content-desc")):
+                        if t: VISTOS.setdefault(t, n)
+                return r
         time.sleep(2)
     return ET.Element("vazio")
 
@@ -129,8 +138,8 @@ def volta(): sh("input keyevent 4"); time.sleep(2)
 def dados():
     """O que o app guardou no celular (menos os caches), com o SHA-256 de cada arquivo"""
     adb("root", ok=False); time.sleep(6); adb("wait-for-device")
-    t = sh(f"cd /data/user/0/{PAC} && find . -type f -not -path './cache/*' -not -path './code_cache/*' | sort | xargs -d '\\n' sha256sum; "
-           f"cd /data/media/0 && find Forja Android/data/{PAC} -type f | sort | xargs -d '\\n' sha256sum", ok=False)
+    t = sh(f"cd /data/user/0/{PAC} && find . -type f -not -path './cache/*' -not -path './code_cache/*' -print0 | xargs -0 sha256sum; "
+           f"cd /data/media/0 && find Forja Android/data/{PAC} -type f -print0 | xargs -0 sha256sum", ok=False)
     adb("unroot", ok=False); time.sleep(6); adb("wait-for-device")
     return dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in t.splitlines() if "  " in l)
 
@@ -145,15 +154,16 @@ def sem_internet():
     adb("push", "mentira/fw", S + "/Firmware.23.6.0"); adb("push", "mentira/novas.keys", S + "/prod.keys"); poe(f"{S}/scph-teste.bin", bios())
     for f in sorted(os.listdir("mentira/jogo")): adb("push", "mentira/jogo/" + f, J + "/")
 
-    def monta(nome, *alvos):
+    def monta(nome, *alvos, aperta=True):
         adb("logcat", "-c", ok=False)
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(20); foto(nome + "-inicio"); diz(f"      na tela: {textos()[:40]}")
         toca("Switch", False, 6)
         if not toca(r"Super Mario Bros\. Wonder.*", espera=6): return
         foto(nome + "-pagina"); diz(f"      na tela: {textos()[:60]}")
-        # "Build" é o título da página e o botão de baixo: o toque vai no de baixo
-        b = [list(map(int, re.findall(r"\d+", e.get("bounds")))) for e in telas().iter("node") if "Build" in (e.get("text"), e.get("content-desc"))]
-        if not b: falhas.append(nome + ": sem o botão Build")
+        if not aperta: return
+        # "Montar" é o título da página e o botão de baixo: o toque vai no de baixo
+        b = [list(map(int, re.findall(r"\d+", e.get("bounds")))) for e in telas().iter("node") if "Montar" in (e.get("text"), e.get("content-desc"))]
+        if not b: falhas.append(nome + ": sem o botão Montar")
         else:
             b = max(b, key=lambda r: r[1]); sh(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}"); time.sleep(2)
             for i in range(4): foto(nome + "-montando"); diz(f"      montando: {textos()[:40]}"); time.sleep(4)
@@ -165,7 +175,7 @@ def sem_internet():
         diz("instalar a anterior: " + adb("install", "-r", antiga, t=600).decode().strip())
         sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
         sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
-        monta("antes-build", "Allow build kit downloads")
+        monta("antes-build", aperta=False)
         sh(f"am force-stop {PAC}"); time.sleep(2); a = dados()
         diz("instalar por cima: " + adb("install", "-r", APK, t=600).decode().strip()); time.sleep(3); b = dados()
         mudou = [k for k in a if b.get(k) != a[k]]
@@ -176,8 +186,8 @@ def sem_internet():
         diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
         sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     k = monta("kit-do-app") or ""
-    if "from the APK, checked" not in k: falhas.append("o Build não usou o kit do app")
-    if re.search("Allow build kit downloads", "\n".join(textos())): falhas.append("ainda pede download")
+    if "from the APK, checked" not in k: falhas.append("Montar não usou o kit do app")
+    if re.search("Permitir baixar kits", "\n".join(textos())): falhas.append("ainda pede download")
     adb("push", "prova.dex", "/data/local/tmp/prova.dex")
     t = sh("rm -rf /data/local/tmp/kits; mkdir -p /data/local/tmp/kits; CLASSPATH=/data/local/tmp/prova.dex app_process /system/bin ProvaKits /data/local/tmp/kits 2>&1; echo saiu $?; rm -rf /data/local/tmp/kits", ok=False, t=900)
     diz(t[-3000:])
@@ -199,12 +209,19 @@ try:
     abre = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"
     diz(sh(abre, ok=False).strip()); time.sleep(12)
     confere("sem-permissao", "Forja", "Falta uma permissão")
+    if not any(re.search("tutorial-sozinho", x) for x in os.listdir(SAIDA)): falhas.append("o tutorial não abriu sozinho")
     sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow"); sh(f"pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     sh(f"am force-stop {PAC}"); diz(sh(abre, ok=False).strip()); time.sleep(12)
     confere("inicio", "Todos", "Switch", "PS2")
     arv = sh(f"find {RAIZ} | sort"); diz(arv)
     for p in ("Sistema", "DLL", "PS2/Jogos", "PS2/Por jogo", "Switch/Jogos", "Switch/Por jogo", "LEIA-ME.txt"):
         if f"{RAIZ}/{p}" not in arv: falhas.append("pasta " + p)
+    NO_TUTORIAL = True
+    toca("Tutorial: como usar o Forja", False, 4); confere("tutorial", "Instalar e dar as permissões", "Pronto: o app já lê")
+    for c in ("Onde vai cada arquivo", "Pôr as chaves e o firmware", "Atualizações, DLC e versões", "Quando algo dá errado"):
+        if toca(c, espera=4): confere("tutorial-" + c.split()[0].lower(), "."); sh("input swipe 540 1700 540 500 300"); time.sleep(1); foto("tutorial-mais"); volta()
+        for _ in range(4): sh("input swipe 540 700 540 1900 200")
+    volta(); NO_TUTORIAL = False
     toca("PS2", False); confere("ps2-vazio", "Coloque seus jogos")
     poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
     poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05"))
@@ -221,17 +238,26 @@ try:
     toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
     if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
     foto("nucleo-ps2-imagem-2")
-    volta(); time.sleep(4); confere("depois-do-nucleo", "Jogar")
+    volta(); time.sleep(4); confere("depois-do-nucleo", "Pastas deste jogo|Ajustes só deste jogo")
     for r, espera in (("Cartões de memória", 15), ("Patches e trapaças", 15), ("Informações na tela", 15)):
         if toca(r, espera=espera): confere("nucleo-ps2-" + r.split()[0].lower(), "."); volta(); time.sleep(4); confere("volta", "Pastas deste jogo|Ajustes só deste jogo")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
     toca("God of War II, PlayStation 2", False)
     if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
-    toca("PS2", False); toca("Settings.*", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
+    toca("PS2", False); toca(r"Ajustes \(X\)", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
     for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
-    toca("Settings.*", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
+    toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
+    for sec in ("Biblioteca", "Console", "Gráficos", "Controles", "Telas", "Usuários", "App", "Ajuda", "Desenvolvedor"):
+        if not toca(sec, espera=4): continue
+        for i in range(4): textos(); foto("ajustes-" + sec.lower()); sh("input swipe 540 1800 540 500 300"); time.sleep(1)
+        volta()
+        for i in range(3): sh("input swipe 540 700 540 1900 150")
+        time.sleep(1)
+    toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações")
+    if toca("Jogos", False, 4): confere("sobre-jogos", "Wonder")
+    if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
     volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
     # firmware e chaves de mentira, do jeito que chegam: pasta, zip e soltos ao mesmo tempo, com chaves de uma versão antes
     if os.path.isdir("mentira/fw"):
@@ -239,7 +265,7 @@ try:
         with zipfile.ZipFile("fw.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(os.listdir("mentira/fw")): z.write("mentira/fw/" + f, f)
         S = RAIZ + "/Sistema"
-        abre_sistema = lambda: (sh(f"am force-stop {PAC}"), sh(abre, ok=False), time.sleep(8), toca("Settings.*", False, 4), toca("BIOS, chaves e firmware", False, 4), toca("Conferir", False, 15))
+        abre_sistema = lambda: (sh(f"am force-stop {PAC}"), sh(abre, ok=False), time.sleep(8), toca(r"Ajustes \(X\)", False, 4), toca("BIOS, chaves e firmware", False, 4), toca("Conferir", False, 15))
         adb("push", "mentira/fw", S + "/Firmware.23.6.0"); adb("push", "fw.zip", S + "/Firmware.23.6.0.zip"); adb("push", "mentira/fw/.", S + "/")
         adb("push", "mentira/velhas.keys", S + "/prod.keys")
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(20); confere("firmware-aviso", "O firmware do Switch não abriu", "mais antigas")
@@ -272,4 +298,5 @@ t = log.decode(errors="replace")
 quedas = [l for l in t.splitlines() if re.search(r"FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError|Process: app\.forja|ANR in app\.forja", l)]
 open(f"{SAIDA}/quedas.txt", "w").write("\n".join(l for l in t.splitlines() if re.search(r" [EF] (AndroidRuntime|libc|DEBUG)\b|Forja", l))[-200000:])
 diz(f"\n{len(falhas)} falha(s): {falhas}\nquedas: {quedas[:20]}")
+open(f"{SAIDA}/textos.txt", "w").write("\n".join(f"{k}\t{t!r}" for t, k in sorted(VISTOS.items(), key=lambda x: x[1])))
 open(f"{SAIDA}/resultado.txt", "w").write("\n".join(linhas))

@@ -54,10 +54,10 @@ final class FrameGenChoice {
     /** A host's answer to Native.frameGenBackend ("lsfg", "zerofg", "") as a name; null for none */
     static String running(String backend) { return "zerofg".equals(backend) ? "ZeroFG" : "lsfg".equals(backend) ? "LSFG" : null; }
 
-    /** The stats page's pill (GameControls.Host.frameGen): "FG off"; else the generator the host runs ("ZeroFG", "LSFG"; "FG" when it names none) with the target or
+    /** The stats page's pill (GameControls.Host.frameGen): "GQ desligada"; else the generator the host runs ("ZeroFG", "LSFG"; "FG" when it names none) with the target or
      *  the multiplier: "ZeroFG 2×", "LSFG 60", "FG 3×" */
     static String pill(boolean on, String running, int target, int multiplier) {
-        if (!on) return "FG off";
+        if (!on) return "GQ desligada";
         String n = running(running);
         return (n != null ? n : "FG") + " " + (target > 0 ? String.valueOf(target) : multiplier + "×");
     }

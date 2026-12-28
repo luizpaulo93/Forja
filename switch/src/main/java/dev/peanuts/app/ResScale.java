@@ -60,7 +60,7 @@ final class ResScale {
                 x.dismiss();
                 done.run();
             }).setNegativeButton("Cancelar", null).show();
-        }).value(SHORT[index(quarters(a, id))] + (own(a, id) ? "" : " (default)")).chevron(a);
+        }).value(SHORT[index(quarters(a, id))] + (own(a, id) ? "" : " (padrão)")).chevron(a);
         return s.note(NOTE);
     }
 

@@ -96,7 +96,7 @@ public final class LocalText {
     public static String empty(String game) { return "Quando alguém abrir uma sala de " + game + " neste Wi-Fi, ela aparece aqui."; }
 
     /** A room's players: "2 of 8 players"; "Room not open yet" while the host's game has not opened it */
-    public static String players(int count, int max) { return max <= 0 ? NOT_OPEN : count + " of " + max + " players"; }
+    public static String players(int count, int max) { return max <= 0 ? NOT_OPEN : count + " de " + max + " jogadores"; }
 
     /** The list's state for another version: "Other version: 4.0.0. Yours: 4.0.1" when both are known and differ, else "Other version" */
     public static String otherVersion(String theirs, String ours) {

@@ -93,15 +93,15 @@ public final class GameAreas {
     /** The headings upstream builds its rows under (its sections and the Saves and Storage tabs' labels), to the area a row it adds later goes to */
     private static final Map<String, String> HEADINGS = new HashMap<>();
     static {
-        for (String h : new String[] {"picture", "speed"}) HEADINGS.put(h, GRAPHICS);
+        for (String h : new String[] {"picture", "speed", "imagem", "velocidade"}) HEADINGS.put(h, GRAPHICS);
         for (String h : new String[] {"opções do jogo", "mods e trapaças", "mods"}) HEADINGS.put(h, OPTIONS);
-        HEADINGS.put("controls", CONTROLS);
-        HEADINGS.put("companion", COMPANION);
-        HEADINGS.put("advanced", ADVANCED);
+        HEADINGS.put("controls", CONTROLS); HEADINGS.put("controles", CONTROLS);
+        HEADINGS.put("companion", COMPANION); HEADINGS.put("segunda tela", COMPANION);
+        HEADINGS.put("advanced", ADVANCED); HEADINGS.put("avançado", ADVANCED);
         HEADINGS.put("de quem é o save", SAVES);
         HEADINGS.put("saves", SAVES);
-        for (String h : new String[] {"arquivos do jogo", "pack"}) HEADINGS.put(h, FILES);
-        HEADINGS.put("more", HELP);
+        for (String h : new String[] {"arquivos do jogo", "pack", "pacote"}) HEADINGS.put(h, FILES);
+        HEADINGS.put("more", HELP); HEADINGS.put("mais", HELP);
     }
 
     /** A profile option's switch (GameSettings.optionIcon: an emoji by what its name touches) to its Peanuts icon */

@@ -540,7 +540,7 @@ public final class BuildService extends Service {
     }
 
     /** "30 minutes", "3 hours", or a test time's seconds */
-    static String minutes(long ms) { return ms >= 2 * 3_600_000 ? ms / 3_600_000 + " hours" : ms >= 120_000 ? ms / 60_000 + " minutes" : ms / 1000 + " seconds"; }
+    static String minutes(long ms) { return ms >= 2 * 3_600_000 ? ms / 3_600_000 + " horas" : ms >= 120_000 ? ms / 60_000 + " minutos" : ms / 1000 + " segundos"; }
 
     /** One line in logcat and in the game's build log */
     private void log(String s) {
@@ -770,7 +770,7 @@ public final class BuildService extends Service {
         if (e instanceof BuildListener.Failure) return ((BuildListener.Failure) e).code;
         String m = e.getMessage();
         if (m == null) return BuildListener.OTHER;
-        if (m.contains("base file is missing") || m.contains("No space left") || m.contains("ENOSPC")) return m.contains("missing") ? BuildListener.FILE_MISSING : BuildListener.OUT_OF_SPACE;
+        if (m.contains("O arquivo base do jogo sumiu") || m.contains("No space left") || m.contains("ENOSPC")) return m.contains("sumiu") ? BuildListener.FILE_MISSING : BuildListener.OUT_OF_SPACE;
         return BuildListener.OTHER;
     }
 

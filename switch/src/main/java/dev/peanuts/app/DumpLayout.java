@@ -106,7 +106,7 @@ public final class DumpLayout {   // the library previews the same snapshot as P
                     java.util.Arrays.sort(dlc);
                     for (File d : dlc) {
                         String[] parts = d.list();
-                        out.add(new Item("dlc", "DLC " + d.getName().toUpperCase(Locale.ROOT), parts == null || parts.length == 0 ? "empty" : parts.length == 1 ? null : parts.length + " versions"));
+                        out.add(new Item("dlc", "DLC " + d.getName().toUpperCase(Locale.ROOT), parts == null || parts.length == 0 ? "vazia" : parts.length == 1 ? null : parts.length + " versões"));
                     }
                 }
             }
@@ -291,7 +291,7 @@ public final class DumpLayout {   // the library previews the same snapshot as P
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < vs.size(); i++) {
             long v = vs.get(i);
-            s.append(i == 0 ? "" : i == vs.size() - 1 ? " and " : ", ").append(name(v));
+            s.append(i == 0 ? "" : i == vs.size() - 1 ? " e " : ", ").append(name(v));
             String id = mainBuild(dump, v);
             if (id != null) s.append(" (main ").append(id, 0, 16).append("…)");
         }

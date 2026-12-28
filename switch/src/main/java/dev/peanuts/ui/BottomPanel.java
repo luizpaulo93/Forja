@@ -983,7 +983,7 @@ public final class BottomPanel extends Presentation {
         if (days <= 0) return "TODAY";
         if (days == 1) return "YESTERDAY";
         if (days < 7) return days + "D AGO";
-        return new java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(new java.util.Date(at)).toUpperCase(java.util.Locale.US);
+        return new java.text.SimpleDateFormat("d MMM", java.util.Locale.forLanguageTag("pt-BR")).format(new java.util.Date(at)).toUpperCase(java.util.Locale.US);
     }
 
     /** "Last played yesterday" and the like; empty if never */

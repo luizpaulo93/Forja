@@ -332,8 +332,8 @@ final class KitFile {
                         closeSteps();
                         drop();
                         Feel.refused(a);
-                        ask("warning", "Este kit antigo não pode ser usado", name).say("Ele muda o código do jogo. Só kits assinados podem fazer isso.").note("On peanuts-kits you can ask for a signed kit. " + NOTHING)
-                                .show("OK", null, "Open peanuts-kits", () -> page(), null, null);
+                        ask("warning", "Este kit antigo não pode ser usado", name).say("Ele muda o código do jogo. Só kits assinados podem fazer isso.").note(NOTHING)
+                                .show("OK", null, null, null, null, null);
                     });
                     return;
                 }

@@ -41,6 +41,7 @@ public final class Inicio {
 
     /** Adds the bar and what goes over the Switch library. false: there is nothing under it to draw (no access to files yet, or the PS2 tab) */
     public static boolean monta(Activity a, LinearLayout content, Runnable denovo) {
+        Tutorial.naPrimeiraVez(a);
         if (!Forja.inicio(a)) { acesso(a, content); return false; }
         int k = console(a);
         PUi.add(content, new PUi.Segmented(a, new String[] {"Todos", "Switch", "PS2"}, k, i -> { Forja.prefs(a).edit().putInt("console", i).apply(); denovo.run(); }), 12);
@@ -98,6 +99,7 @@ public final class Inicio {
         s.setGravity(Gravity.CENTER);
         PUi.add(c, s, 8);
         PUi.add(c, PUi.button(a, "Abrir a permissão", PUi.Kind.PRIMARY, v -> Forja.pedeAcesso(a)), 18);
+        PUi.add(c, PUi.button(a, "Ver o tutorial", PUi.Kind.QUIET, v -> Tutorial.abre(a, null)), 6);
         PUi.add(content, c, 16);
     }
 
@@ -125,6 +127,7 @@ public final class Inicio {
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", falta.size() == 1 ? "Falta: " + falta.get(0) : "Faltam " + falta.size() + " arquivos seus",
                     (falta.size() == 1 ? "" : String.join(", ", falta) + ". ") + "Coloque em Forja/Sistema e toque aqui para conferir.", v -> a.startActivity(new Intent(a, PaginaSistema.class)));
+            Tela.linha(c, "question", "Como conseguir", "O passo a passo no tutorial", v -> Tutorial.abre(a, falta.get(0).startsWith("BIOS") ? "bios" : "chaves"));
             avisos.addView(c);
         }
         avisos.setVisibility(falta.isEmpty() ? View.GONE : View.VISIBLE);
@@ -176,6 +179,7 @@ public final class Inicio {
             PUi.add(c, PUi.body(a, "Copie os discos para Forja/PS2/Jogos e toque em Procurar. Valem ISO, BIN, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U."), 8);
             PUi.add(c, PUi.pair(a, PUi.button(a, "Procurar", PUi.Kind.PRIMARY, v -> Forja.confere(a, null)),
                     PUi.button(a, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.jogos(Pastas.Console.PS2)))), 16);
+            PUi.add(c, PUi.button(a, "Ver no tutorial como fazer", PUi.Kind.QUIET, v -> Tutorial.abre(a, "ps2_jogos")), 6);
             PUi.add(ps2, c, 10);
             return;
         }

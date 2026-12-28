@@ -38,11 +38,11 @@ final class ResPresets {
         double scale() { return overlay() && outH > 0 ? (double) height / outH : 0; }
 
         /** The scene's size as the second line says it: "about 960x540" (open) or "960x540" (measured) */
-        String sceneSize() { return (measured ? "" : "about ") + Math.round(outW * scale()) + "x" + height; }
+        String sceneSize() { return (measured ? "" : "cerca de ") + Math.round(outW * scale()) + "x" + height; }
 
         /** The second line: "window 1280x720 · 3D about 960x540" */
         String detail() {
-            String w = window.equals("original") ? "the game's own" : window;
+            String w = window.equals("original") ? "a do próprio jogo" : window;
             String scene = !overlay() ? "a resolução dinâmica do próprio jogo" : mode.equals("floor") ? "dinâmica, no mínimo " + sceneSize() : sceneSize();
             return "window " + w + " · 3D " + scene;
         }

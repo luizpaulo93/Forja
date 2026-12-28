@@ -414,7 +414,7 @@ public final class DriverActivity extends Activity {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.addView(PUi.text(this, r.title, 17, R.color.pn_text, 700));
-            col.addView(PUi.small(this, when + ", " + r.assets.size() + " files."));
+            col.addView(PUi.small(this, when + ", " + r.assets.size() + " arquivos."));
             head.addView(col, PUi.weight());
             if (toggle != null) head.addView(toggle);
             card.addView(head);
@@ -562,7 +562,7 @@ public final class DriverActivity extends Activity {
         URL u = new URL(url);
         if (!"https".equals(u.getProtocol())) throw new IOException("não é um endereço https");
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
-        c.setRequestProperty("User-Agent", "PeanutsNative-driver-page");
+        c.setRequestProperty("User-Agent", "Forja");
         c.setRequestProperty("Accept", accept);
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
@@ -625,7 +625,7 @@ public final class DriverActivity extends Activity {
 
     /** "2026-08-17T12:38:01Z" → "17 Aug 2026" */
     private static String day(String date) {
-        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)); }
+        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.forLanguageTag("pt-BR"))); }
         catch (RuntimeException e) { return date; }
     }
 

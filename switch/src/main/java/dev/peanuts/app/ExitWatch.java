@@ -285,7 +285,6 @@ final class ExitWatch {
                 File dg = log == null ? null : digestOf(log);
                 Errors.Error err = v == null ? null : v.error;   // the catalogue's words for this end (packer/errors.tsv), when the digest named one
                 if (err != null && Errors.fallback(err.id)) err = null;   // a fallback row: ExitNotice's sentence from Android's reason is more exact
-                String url = err != null && !err.doc.isEmpty() ? LogDigest.DOCS_BASE + err.doc : v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
                 FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
                 String text = err != null ? ExitNotice.errorMessage(rec.get("name"), err.player, err.todo, err.id) : ExitNotice.message(rec.get("name"), end.why, likely);
@@ -326,7 +325,7 @@ final class ExitWatch {
                         AlertDialog.Builder mb = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.MEANING_TITLE).setMessage(msg)
                                 .setPositiveButton("OK", null);
                         FixOffer.add(a, mb, fix, rec);
-                        if (url != null) mb.setNegativeButton("More details", (d2, w2) -> a.openLink(url));
+                        mb.setNegativeButton("Ver no tutorial", (d2, w2) -> app.forja.tela.Tutorial.abre(a, "problemas"));
                         showing = mb.show();
                     });
                 }

@@ -561,7 +561,7 @@ public final class InGamePanel {
                 try { b = SaveStore.backupRunning(save, to, SaveUi.stamp()); err = null; }
                 catch (IOException | RuntimeException e) {
                     err = String.valueOf(e.getMessage());
-                    if (err.contains("no save folder")) break;   // else a Commit may have met the copy part way (a file it moved away): the copy only reads, so again
+                    if (err.contains("não há pasta de save")) break;   // else a Commit may have met the copy part way (a file it moved away): the copy only reads, so again
                     try { Thread.sleep(400); } catch (InterruptedException ie) { break; }
                 }
             }
@@ -573,8 +573,8 @@ public final class InGamePanel {
                 backingUp = false;
                 if (done != null) { backupRow.value("Agora mesmo", false); return; }
                 backupRow.value("Não copiado", true);
-                menu.note(why.contains("no save folder") ? "Este jogo ainda não tem save."
-                        : why.contains("changed while") ? "O jogo continuou salvando durante a cópia. Tente de novo daqui a pouco."
+                menu.note(why.contains("não há pasta de save") ? "Este jogo ainda não tem save."
+                        : why.contains("mudou durante a cópia") ? "O jogo continuou salvando durante a cópia. Tente de novo daqui a pouco."
                         : "A cópia não terminou. O save só foi lido, nunca mudado.", true);
             });
         }, "peanuts-menu-backup").start();

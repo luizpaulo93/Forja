@@ -161,6 +161,6 @@ public final class KitLayouts {
         if (OWN.equals(choice)) return "Os seus";
         if (choice == null || !choice.startsWith(KIT)) return "Padrão";
         String kit = read(prefs, titleId).name;
-        return choice.substring(KIT.length()) + (kit.isEmpty() ? ", do kit dele" : ", do " + kit + " kit");
+        return choice.substring(KIT.length()) + (kit.isEmpty() ? ", do kit dele" : ", do kit " + kit);
     }
 }

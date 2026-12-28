@@ -1,0 +1,21 @@
+# Copia os kits de montagem novos para o release "kits" deste repositório, de onde o app baixa.
+# Só roda depois que o dono do repositório liga: Settings > Secrets and variables > Actions > Variables > ESPELHAR_KITS = sim
+name: Kits novos
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: kits
+jobs:
+  kits:
+    if: vars.ESPELHAR_KITS == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q cryptography
+      - run: python3 scripts/espelha_kits.py
+        env:
+          GH_TOKEN: ${{ github.token }}

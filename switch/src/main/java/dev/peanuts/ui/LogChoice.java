@@ -30,7 +30,7 @@ public final class LogChoice {
     static final String[] STEP_TEXT = {"Conferindo os arquivos do jogo", "Convertendo o código do jogo", "Procurando os shaders", "Fazendo os shaders para este aparelho", "Terminando"};
 
     /** The same steps' words before 0.1.8 (logs of older builds carry them) */
-    static final String[] OLD_STEP_TEXT = {"Checking the dump", "Rewriting the game's code", "Procurando os shaders", "Translating shaders", "Finishing the pack"};
+    static final String[] OLD_STEP_TEXT = {"Conferindo os arquivos", "Convertendo o código do jogo", "Procurando os shaders", "Traduzindo os shaders", "Terminando o pacote"};
 
     private static final Pattern RUN_TIME = Pattern.compile("(\\d{8}-\\d{6})\\.log$");
     private static final Pattern LINE_TIME = Pattern.compile("^(\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3}) (.*)$");
@@ -52,7 +52,7 @@ public final class LogChoice {
         y.add(Calendar.DAY_OF_MONTH, -1);
         if (day.equals(format("yyyyMMdd", y.getTimeInMillis(), z))) return "ontem às " + clock;
         boolean thisYear = format("yyyy", t, z).equals(format("yyyy", now, z));
-        return "on " + format(thisYear ? "d MMM" : "d MMM yyyy", t, z) + " at " + clock;
+        return "em " + format(thisYear ? "d MMM" : "d MMM yyyy", t, z) + " às " + clock;
     }
 
     /** How long, in the largest units that matter: "40 s", "18 min", "1 h", "2 h 5 min" */
@@ -65,7 +65,7 @@ public final class LogChoice {
     }
 
     private static String format(String pattern, long t, TimeZone z) {
-        SimpleDateFormat f = new SimpleDateFormat(pattern, Locale.ENGLISH);
+        SimpleDateFormat f = new SimpleDateFormat(pattern, java.util.Locale.forLanguageTag("pt-BR"));
         f.setTimeZone(z);
         return f.format(new Date(t));
     }

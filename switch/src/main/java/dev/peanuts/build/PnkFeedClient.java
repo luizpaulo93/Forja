@@ -44,7 +44,8 @@ import java.util.Map;
  */
 public final class PnkFeedClient {
     public static final String DEFAULT_BASE_URL =
-            "https://github.com/davdxpx/peanuts-kits/releases/latest/download/";
+            "https://github.com/luizpaulo93/Forja/releases/download/kits/";
+    private static final String ORIGEM = "https://github.com/davdxpx/peanuts-kits/releases/download/";   // where the feed's addresses point
     public static final String FILE_FEED_JSON = "feed.json";
     public static final String FILE_FEED_SIG = "feed.json.sig";
     public static final String FILE_DELEGATIONS = "delegations.toml";
@@ -886,10 +887,12 @@ public final class PnkFeedClient {
     }
 
     private static File fetchTo(File stagingDir, String titleId, String downloadUrl, String sha256, Progress progress, StreamToFile downloader) throws IOException {
-        requireHttpsUrl(downloadUrl);
         if (!isHex64(sha256)) {
             throw new IOException("Feed entry is missing a valid SHA-256 digest.");
         }
+        // Forja: the signed feed is its makers', unchanged; the kits it lists are copied to Forja's own release under their SHA-256 (scripts/espelha_kits.py)
+        if (downloadUrl.startsWith(ORIGEM)) downloadUrl = DEFAULT_BASE_URL + sha256.toLowerCase(Locale.ROOT) + ".pnk";
+        requireHttpsUrl(downloadUrl);
         if (!"fixes".equalsIgnoreCase(titleId) && !PnkStore.isValidTitleId(titleId)) {
             throw new IOException("Feed entry has an invalid title ID.");
         }
@@ -924,7 +927,7 @@ public final class PnkFeedClient {
                     PnkStore.deleteQuietly(tmp);
                     if (e.getMessage() != null && (e.getMessage().contains("SHA-256 mismatch")
                             || e.getMessage().contains("HTTPS")
-                            || e.getMessage().contains("cancelled"))) {
+                            || e.getMessage().contains("cancelado"))) {
                         throw e;
                     }
                 }

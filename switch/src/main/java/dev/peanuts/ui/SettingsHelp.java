@@ -112,7 +112,7 @@ public final class SettingsHelp {
         // Help
         put(m, "Teste do aparelho", "Vê se este aparelho roda os seus jogos: Android, memória, acesso aos arquivos, a GPU e o driver dela, e o que cada jogo precisa.", null);
         put(m, "Autoteste de gráficos", "Desenha uma imagem de teste por alguns segundos, sem jogo, e diz se a GPU e o driver passaram.", null);
-        put(m, "Perguntas e respostas", "Respostas para dúvidas comuns e o que tentar quando algo falha.", null);
+        put(m, "Tutorial", "Passo a passo de cada console: onde vai cada arquivo, montar, mods, saves e o que tentar quando algo falha.", null);
         put(m, "Compartilhar relatório", "Mostra o registro mais novo de uma partida ou de uma montagem, para relatar um problema.", null);
         put(m, "Send log", "Envia um relatório com o registro mais novo.", null);
         put(m, "Meus relatos", "Os seus relatos e as respostas.", null);

@@ -232,7 +232,7 @@ final class SaveUi {
                     + (!id.equals(g.titleId) && new File(b.source).getName().startsWith(g.titleId) ? "\nNão é o save deste jogo: uma versão anterior do app olhou uma pasta que o jogo não usa" : "");   // whose save it is (UserSaves.label)
         }
         labels[l.size()] = "Importar save… (um .zip ou uma pasta)";
-        new dev.peanuts.ui.Sheet(a).setTitle(l.isEmpty() ? "Nenhuma cópia de " + g.name + " aqui ainda" : "Restaurar " + UserSaves.saveOf(a, g, "save") + " from")   // whose
+        new dev.peanuts.ui.Sheet(a).setTitle(l.isEmpty() ? "Nenhuma cópia de " + g.name + " aqui ainda" : "Restaurar " + UserSaves.saveOf(a, g, "save") + " de:")   // whose
                 .setItems(labels, (d, w) -> {
                     if (w == l.size()) importPick(a, g);
                     else if (l.get(w).files == 0) a.error("Esta cópia está vazia: não havia save quando foi feita. Nada foi mudado.");
@@ -244,7 +244,7 @@ final class SaveUi {
     /** Import save…: a .zip or a folder, through the system picker */
     static void importPick(MainActivity a, Game g) {
         if (!ready(a, g, "import")) return;
-        new dev.peanuts.ui.Sheet(a).setTitle("Importar o pacote de " + UserSaves.saveOf(a, g, "save") + " from")   // whose
+        new dev.peanuts.ui.Sheet(a).setTitle("Importar o pacote de " + UserSaves.saveOf(a, g, "save") + " de:")   // whose
                 .setItems(new String[] {"Um .zip (de Fazer cópia dos saves, ou uma pasta de save zipada)", "Uma pasta de save"}, (d, w) -> {
                     pendingFor = g;
                     if (w == 0) {

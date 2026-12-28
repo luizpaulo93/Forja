@@ -118,7 +118,7 @@ final class StorageUi {
             List<StorageScan.Item> pick = new ArrayList<>();
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) pick.add(order.get(i));
             if (pick.isEmpty()) return;
-            confirm(a, r, "Tirar " + pick.size() + " item" + (pick.size() == 1 ? "" : "s") + "?", pick, null);
+            confirm(a, r, "Tirar " + pick.size() + (pick.size() == 1 ? " item?" : " itens?"), pick, null);
         });
         d[0] = b.show();
     }

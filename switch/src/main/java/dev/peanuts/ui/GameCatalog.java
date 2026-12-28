@@ -126,7 +126,7 @@ final class GameCatalog {
     /** "4.0.0 or 4.0.1", "1.2.0, 1.2.1 or 1.3.0" */
     static String or(List<String> versions) {
         if (versions.size() <= 1) return versions.isEmpty() ? "" : versions.get(0);
-        return String.join(", ", versions.subList(0, versions.size() - 1)) + " or " + versions.get(versions.size() - 1);
+        return String.join(", ", versions.subList(0, versions.size() - 1)) + " ou " + versions.get(versions.size() - 1);
     }
 
     // ---- The player's own copy (the library's scan) ----

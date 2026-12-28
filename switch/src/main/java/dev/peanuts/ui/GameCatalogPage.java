@@ -403,16 +403,10 @@ public final class GameCatalogPage extends Activity {
     private void known(LinearLayout column) {
         Section s = new Section("Problemas conhecidos");
         for (KitNotes.Note n : Kits.known(this, game.titleId)) s.row(n.text, KitNotes.by(n.authors));
-        if (s.rows.isEmpty()) s.row("Nenhum na lista", "Os relatos dos jogadores estão no GitHub.");
+        if (s.rows.isEmpty()) s.row("Nenhum na lista", "O kit deste jogo não traz avisos.");
         PUi.add(column, PUi.section(this, s.label), PUi.SECTION_GAP);
         s.card = card(s);
         PUi.add(column, s.card, 8);
-        Button reports = PUi.button(this, "Relatos no GitHub", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> AboutPage.open(this, AboutData.REPO + "/issues?q=" + game.titleId)));
-        reports.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(this, "external", Icons.Ink.NORMAL), null);
-        reports.setCompoundDrawablePadding(PUi.dp(this, 6));
-        reports.setContentDescription("Relatos no GitHub, abre o navegador");
-        reports.setOnFocusChangeListener((v, has) -> { if (has) explain(s, "Relatos no GitHub"); });
-        PUi.add(column, reports, 4, PUi.wrap());
         sections.add(s);
     }
 

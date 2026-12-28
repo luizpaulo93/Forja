@@ -296,15 +296,13 @@ public final class MainActivity extends Activity {
     }
 
     /** the count Peanuts' About shows (dev.peanuts.ui.Cracked, made from these taps), in its words: upstream's line said "Bananas Popped" (n: the taps, now in it) */
-    private String poppedLine(long n) { return "Peanuts cracked: " + java.text.NumberFormat.getIntegerInstance().format(dev.peanuts.ui.Cracked.total(this)); }
+    private String poppedLine(long n) { return "Vezes que a forja acendeu: " + java.text.NumberFormat.getIntegerInstance().format(dev.peanuts.ui.Cracked.total(this)); }
 
-    /** The player wiki (its pages are written and kept up to date on the project's site, so the app links to it and keeps no copy) */
-    static final String WIKI_URL = "https://github.com/igawa6/peanuts-native/tree/main/peanuts-docs/players/faq";   // this fork's questions and answers, a folder of topic pages whose README is the index (upstream: Banana Native's player wiki, which describes that app's screens and games)
 
     // FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
-        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
-                "Perguntas e respostas", null, v -> openLink(WIKI_URL)));
+        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "Tutorial",
+                "Tutorial: como usar o Forja", null, v -> app.forja.tela.Tutorial.abre(this, null)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Ajustes",
                 "Ajustes (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> { if (!app.forja.tela.Inicio.ajustes(this)) page(true); }));   // Forja: na aba PS2, os ajustes do PS2
         bar.addView(dev.peanuts.users.ProfileButton.make(this, () -> page(true)));   // the user playing now, with two users or more: Profile and switching (dev.peanuts.users)
@@ -351,8 +349,8 @@ public final class MainActivity extends Activity {
         LinearLayout upd = settingsCard(content);
         updateRow = new Ui.Setting(this, "🔄", "Atualizações", v -> dev.peanuts.ui.Toasts.makeText(this, "O Forja não se atualiza sozinho: instale o APK novo por cima.", Toast.LENGTH_LONG).show()).chevron(this);
         upd.addView(updateRow.view);
-        upd.addView(new Ui.Setting(this, "📖", "Perguntas e respostas", v -> openLink(WIKI_URL)).chevron(this)   // was "Player wiki" (WIKI_URL)
-                .value("Montar, jogar, atualizar e o que tentar quando algo falha").view);
+        upd.addView(new Ui.Setting(this, "📖", "Tutorial", v -> app.forja.tela.Tutorial.abre(this, null)).chevron(this)
+                .value("Passo a passo de cada console, e o que tentar quando algo falha").view);
 
         Ui.add(content, Ui.section(this, "Tela"), Ui.SECTION_GAP);
         LinearLayout play = settingsCard(content);
@@ -513,10 +511,7 @@ public final class MainActivity extends Activity {
         Ui.add(about, poppedText, 10);
         StringBuilder ids = new StringBuilder();   // the games this build includes, so a player can tell whether it has theirs (Profile.missing points here)
         for (Profile p : Profile.all()) ids.append("\n· ").append(p.name).append(" (").append(p.titleId).append(")");
-        String basedOn = !BuildConfig.NX_PEANUTS_ID.isEmpty()   // the fork credits Banana Native and its maker first (a Peanuts build, whatever its -PnxAppId)
-                ? "Peanuts Native is a fork of Banana Native by moceure (GPL-3.0), which is based on nxnative by seedds. Companions run on the Eden Duo runtime. LSFG from Eden (GPL-3.0). ZeroFG by hy300leosquizz and the ZeroFG contributors (Apache-2.0)."
-                : "Based on nxnative by seedds. LSFG from Eden (GPL-3.0). ZeroFG by hy300leosquizz and the ZeroFG contributors (Apache-2.0).";
-        TextView t = Ui.small(this, "Jogos neste app:" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " Compilado sem LSFG.") + (BuildConfig.NX_ZEROFG ? "" : " Compilado sem ZeroFG."));   // basedOn above
+        TextView t = Ui.small(this, "Jogos neste app:" + ids + (BuildConfig.NX_LSFG ? "" : " Compilado sem LSFG.") + (BuildConfig.NX_ZEROFG ? "" : " Compilado sem ZeroFG."));   // basedOn above
         t.setTextIsSelectable(true);
         Ui.add(about, t, 10);
         refreshSettings();
@@ -529,11 +524,11 @@ public final class MainActivity extends Activity {
     /** The settings rows' current values (after a dialog, on resume) */
     private void refreshSettings() {
         if (overlayRow == null) return;
-        updateRow.value("Forja, " + app.forja.tela.Inicio.versao(this) + " · Switch: Peanuts Native " + BuildConfig.VERSION_NAME);   // PEANUTS: rebrand
+        updateRow.value("Forja, " + app.forja.tela.Inicio.versao(this) + " · motor de Switch " + BuildConfig.VERSION_NAME);   // PEANUTS: rebrand
         boolean ov = Prefs.overlay(this);
         if (overlayRow.toggle.isChecked() != ov) overlayRow.toggle.setChecked(ov);
         int level = dev.peanuts.overlay.HudSettings.level(this);
-        overlayRow.value(dev.peanuts.overlay.HudSettings.LEVELS[level] + (level == dev.peanuts.overlay.HudSettings.CUSTOM ? ", " + dev.peanuts.overlay.HudSettings.count(this) + " lines" : ""));
+        overlayRow.value(dev.peanuts.overlay.HudSettings.LEVELS[level] + (level == dev.peanuts.overlay.HudSettings.CUSTOM ? ", " + dev.peanuts.overlay.HudSettings.count(this) + " linhas" : ""));
         resRow.value(resLabel());
         capRow.value(capLabel(Prefs.fpsCap(this)));
         upsRow.value(GameUpscaler.MODES[GameUpscaler.mode(this)]);
@@ -1705,15 +1700,15 @@ public final class MainActivity extends Activity {
     private void start(Game g) {
         // recommend Turnip before a system-driver launch, or warn before a known bad driver build's, each with a one-launch bypass.
         if (DriverDoForja.antes(this, g.titleId, g.name, () -> startWithDriver(g))) return;   // Forja: Xclipse (Exynos)
-        if (!DriverDoForja.xclipse(this) && GpuDriver.launchesSystem(this, g.titleId) && Readiness.customDriversFit(Prefs.facts(this, Recommend.SYSTEM))) {   // only where a custom driver can load: a Mali, Xclipse or PowerVR GPU has its system driver alone
-            new dev.peanuts.ui.Sheet(this).setTitle("Turnip recomendado")
-                    .setMessage("O jogo vai abrir com o driver de vídeo do sistema. Recomendamos o Turnip, que roda melhor e com mais estabilidade."
+        if (!DriverDoForja.xclipse(this) && !Prefs.of(this).getBoolean("forja_turnip_visto_" + g.titleId, false) && GpuDriver.launchesSystem(this, g.titleId) && Readiness.customDriversFit(Prefs.facts(this, Recommend.SYSTEM))) {   // only where a custom driver can load: a Mali, Xclipse or PowerVR GPU has its system driver alone
+            new dev.peanuts.ui.Sheet(this).setTitle("Qual driver de vídeo usar?")
+                    .setMessage("O jogo vai abrir com o driver de vídeo do próprio aparelho, que serve para muitos jogos. Se a imagem falhar ou o jogo fechar, troque pelo Turnip, um driver de código aberto para esta GPU."
                             + (GpuDriver.selected(this, g.titleId) != null ? "\n\nUma opção extra de driver está forçando o driver do sistema. Mude essa opção para usar o driver escolhido." : ""))
                     .setPositiveButton("Escolher driver", (d, w) -> {
                         gameSettings(g);
                         dev.peanuts.ui.DriverActivity.openForGame(this, g.titleId, g.name);
                     })
-                    .setNeutralButton("Jogar assim mesmo", (d, w) -> startWithDriver(g))
+                    .setNeutralButton("Usar o do aparelho", (d, w) -> { Prefs.of(this).edit().putBoolean("forja_turnip_visto_" + g.titleId, true).apply(); startWithDriver(g); })   // Forja: asked once a game
                     .setNegativeButton("Cancelar", null).show();
             return;
         }

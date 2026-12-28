@@ -98,8 +98,8 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
 
     /** "Mario Kart's save" with one user, "Anna's save of Mario Kart" with more; word is "save" or "save data" */
     static String saveOf(Context a, Game g, String word) {
-        if (!several(a, g)) return g.name + "'s " + word;
-        return current(a, g).said + "'s " + word + " of " + g.name;
+        if (!several(a, g)) return word + " de " + g.name;
+        return word + " de " + g.name + " de " + current(a, g).said;
     }
 
     /** "Mario Kart has no save", or "Anna has no save of Mario Kart" */
@@ -109,7 +109,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
     static String forWhom(Context a, Game g) {
         if (!several(a, g)) return "";
         Who w = current(a, g);
-        return w.removed ? "" : " for " + w.name;
+        return w.removed ? "" : " para " + w.name;
     }
 
     /** "Your current save", or "Anna's current save" */
@@ -351,7 +351,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
         String[] labels = new String[to.size()];
         for (int i = 0; i < labels.length; i++)
             labels[i] = to.get(i).name + "\n" + (SaveStore.hasFiles(Users.saveDir(base, to.get(i).uid)) ? "Tem um save deste jogo: ele é copiado e depois trocado" : "Ainda sem save deste jogo");
-        new dev.peanuts.ui.Sheet(a).setTitle("Copiar o save de " + saveOf(a, g, "save") + " para")
+        new dev.peanuts.ui.Sheet(a).setTitle("Copiar o " + saveOf(a, g, "save") + " para")
                 .setItems(labels, (d, w) -> confirmCopy(a, g, src, from, to.get(w)))
                 .setNegativeButton("Cancelar", null).show();
     }

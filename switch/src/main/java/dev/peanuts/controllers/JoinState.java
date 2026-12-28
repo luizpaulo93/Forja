@@ -63,9 +63,9 @@ public final class JoinState {
     public String wants(String game) {
         String g = game == null || game.trim().isEmpty() || game.equals("null") ? "Este jogo" : game.trim();
         if (max == 1) return g + " quer 1 jogador";
-        if (min == max) return g + " wants " + max + " players";
+        if (min == max) return g + " pede " + max + " jogadores";
         if (min <= 1) return g + " quer até " + max + " jogadores";
-        return g + " wants " + min + " to " + max + " players";
+        return g + " pede de " + min + " a " + max + " jogadores";
     }
 
     /** What is still missing before Continue, null when enough have joined */

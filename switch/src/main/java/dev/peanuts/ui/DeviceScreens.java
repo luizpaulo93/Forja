@@ -125,7 +125,7 @@ public final class DeviceScreens {
 
     /** One sentence of what the picture shows */
     public static String line(Kind k, State s) {
-        String here = "this " + k.noun;
+        String here = "este " + k.noun;
         if (k == Kind.TWO_SCREENS) {
             String builtIn = builtInIs(s).toLowerCase(java.util.Locale.ROOT), second = secondIs(s).toLowerCase(java.util.Locale.ROOT);
             if (gameOnTv(s)) return "Enquanto você joga, o jogo fica na TV e o app da segunda tela na " + second + ". A tela " + builtIn + " fica apagada.";

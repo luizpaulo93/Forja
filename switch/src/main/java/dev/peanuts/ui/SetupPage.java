@@ -443,7 +443,7 @@ final class SetupPage {
             default: {
                 int n = gamesFound();
                 Library lib = Library.now();
-                return n > 0 ? count(n, "game") + " encontrado(s)" : lib != null && lib.scanningNow() ? "Procurando os seus jogos" : "Os seus jogos estão prontos para montar";
+                return n > 0 ? count(n, "jogo") + " encontrado(s)" : lib != null && lib.scanningNow() ? "Procurando os seus jogos" : "Os seus jogos estão prontos para montar";
             }
         }
     }
@@ -900,12 +900,12 @@ final class SetupPage {
         }
         if (k == FolderKinds.ADDONS) {
             if (updates == 0 && dlc == 0) return null;
-            return updates == 0 ? dlc + " DLC" : dlc == 0 ? count(updates, "update") : count(updates, "update") + ", " + dlc + " DLC";
+            return updates == 0 ? dlc + " DLC" : dlc == 0 ? count(updates, "atualização") : count(updates, "atualização") + ", " + dlc + " DLC";
         }
         return String.valueOf(games);
     }
 
-    private static String count(int n, String what) { return String.format(Locale.ROOT, "%d %s%s", n, what, n == 1 ? "" : "s"); }
+    private static String count(int n, String what) { return n + " " + (n == 1 ? what : ForjaSwitch.plural(what)); }
 
     /** Chips side by side, on as many lines as they need */
     private static final class Flow extends ViewGroup {

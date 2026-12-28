@@ -74,7 +74,7 @@ public final class BuildReuse {
         if (k.shaders > 0) parts.add(String.format(Locale.ROOT, "%,d shader%s", k.shaders, k.shaders == 1 ? "" : "s"));
         if (k.modules > 0) parts.add(String.format(Locale.ROOT, "%,d parte%s do código do jogo", k.modules, k.modules == 1 ? "" : "s"));   // (not "modules": the player's words, UI-RULES 5)
         if (k.files > 0) parts.add(String.format(Locale.ROOT, "%,d arquivo%s do jogo", k.files, k.files == 1 ? "" : "s"));
-        String list = parts.size() == 1 ? parts.get(0) : String.join(", ", parts.subList(0, parts.size() - 1)) + " and " + parts.get(parts.size() - 1);
+        String list = parts.size() == 1 ? parts.get(0) : String.join(", ", parts.subList(0, parts.size() - 1)) + " e " + parts.get(parts.size() - 1);
         String took = seconds >= 60 ? (seconds / 60) + " min " + (seconds % 60) + " s" : seconds + " s";
         return " Demorou " + took + ", e " + list + " foram aproveitados.";
     }

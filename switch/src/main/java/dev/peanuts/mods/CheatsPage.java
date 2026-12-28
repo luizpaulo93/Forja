@@ -297,7 +297,7 @@ public final class CheatsPage {
             if (m.build == null) return "Primeiro monte o jogo: trapaças são feitas para uma versão dele";
             int n = m.cheats(), on = m.onCount();
             if (n == 0 && mods == 0) return "Adicione trapaças ou mods deste aparelho";
-            return PUi.joined(n == 0 ? null : on > 0 ? on + " of " + count(n, "cheat") + " on" : count(n, "cheat"), mods == 0 ? null : count(mods, "mod"));
+            return PUi.joined(n == 0 ? null : on > 0 ? on + " de " + count(n, "trapaça") + " ligadas" : count(n, "trapaça"), mods == 0 ? null : count(mods, "mod"));
         } catch (RuntimeException e) {
             android.util.Log.w("peanuts", "cheats: the row: " + e);
             return "Trapaças e mods deste aparelho";

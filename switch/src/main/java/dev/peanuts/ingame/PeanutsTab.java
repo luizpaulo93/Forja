@@ -357,7 +357,7 @@ public final class PeanutsTab extends LinearLayout {
             pow[1].setText(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W em média", avg));
             int lv = Session.level(), left = Session.minutesLeft();
             bat[0].setText(lv < 0 ? NONE : lv + "%");
-            bat[1].setText(Session.charging() ? "charging" : left > 0 ? GameStats.duration(left) + " left" : "");   // here, not as the power: four narrow tiles have no room for the word at full size
+            bat[1].setText(Session.charging() ? "carregando" : left > 0 ? "faltam " + GameStats.duration(left) : "");   // here, not as the power: four narrow tiles have no room for the word at full size
             int s = Session.soc(), pk = Session.socPeak();
             soc[0].setText(s == dev.peanuts.overlay.SocTemp.NONE ? NONE : s + " °C");
             soc[1].setText(pk == Integer.MIN_VALUE ? "" : "peak " + pk);

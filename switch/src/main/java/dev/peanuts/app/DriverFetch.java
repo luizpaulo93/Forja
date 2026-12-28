@@ -64,7 +64,7 @@ final class DriverFetch {
         URL u = new URL(url);
         if (!"https".equals(u.getProtocol())) throw new Failure("não é um link https: " + url);
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
-        c.setRequestProperty("User-Agent", "PeanutsNative-driver-fetch");
+        c.setRequestProperty("User-Agent", "Forja");
         c.setRequestProperty("Accept", accept);
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);

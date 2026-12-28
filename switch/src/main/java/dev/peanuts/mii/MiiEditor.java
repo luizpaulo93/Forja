@@ -489,7 +489,7 @@ public final class MiiEditor extends Activity {
         countLine.setVisibility(style ? View.VISIBLE : View.GONE);
         if (!style) return;
         Group g = currentGroup();
-        countLine.setText((g.label != null ? g.label : TABS[tab].name) + " " + (m.get(g.field) + 1) + " of " + g.count);
+        countLine.setText((g.label != null ? g.label : TABS[tab].name) + " " + (m.get(g.field) + 1) + " de " + g.count);
     }
 
     // ---- Style ----
@@ -836,7 +836,7 @@ public final class MiiEditor extends Activity {
         r.addView(PUi.text(this, label, 14, R.color.pn_text, 600), new LinearLayout.LayoutParams(dp(72), ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView value = PUi.text(this, "", 14, R.color.pn_text_2, 700);
         value.setGravity(Gravity.CENTER);
-        Runnable show = () -> value.setText((m.get(field) - fd.min + 1) + " of " + (fd.max - fd.min + 1));
+        Runnable show = () -> value.setText((m.get(field) - fd.min + 1) + " de " + (fd.max - fd.min + 1));
         show.run();
         values.add(show);
         View lower = PUi.button(this, less, PUi.Kind.TONAL, Feel.button(v -> change(field, m.get(field) - 1, true)));

@@ -141,7 +141,7 @@ final class EmulatorSave {
         if (l != null) for (File f : l) if (f.isFile()) return null;
         String pick = ": escolha a pasta chamada " + titleId + ", na pasta do emulador do usuário que jogou";
         if (look.unoffered > 0) return "a pasta tem a pasta deste jogo (" + titleId + ") só como save do aparelho ou vazia, e nenhum save de usuário dele" + pick;
-        return "a pasta tem os saves de " + look.others + " outro jogo" + (look.others == 1 ? "" : "s") + " e nenhum deste jogo (" + titleId + ")" + pick;
+        return "a pasta tem os saves de " + look.others + (look.others == 1 ? " outro jogo" : " outros jogos") + " e nenhum deste jogo (" + titleId + ")" + pick;
     }
 
     /** A row of the list the player picks from */

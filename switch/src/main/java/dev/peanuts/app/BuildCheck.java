@@ -133,7 +133,7 @@ final class BuildCheck {
                 Nup n = Nup.open(game);
                 Nup.Pkg p = prog > 0 ? n.newestOf(prog) : null, o = p == null && prog > 0 ? n.newest() : null;
                 if (o != null && o.own == prog) p = o;   // a .nup of program n alone (nximport_cli nup --program n): its own packages are base and update
-                if (p == null) return new Mod(null, null, null, version + "/exefs/" + m, game.getName() + " has no " + version + ": importe o jogo de novo (todos os programas vão para o .nup)");
+                if (p == null) return new Mod(null, null, null, version + "/exefs/" + m, game.getName() + " não tem " + version + ": importe o jogo de novo (todos os programas vão para o .nup)");
                 String label = p.selector() + "/exefs/" + m;
                 return new Mod(null, n, n.lookup(p, "exefs/" + m), label, null);
             } catch (IOException e) {

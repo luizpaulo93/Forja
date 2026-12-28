@@ -91,7 +91,7 @@ public final class Hud {
     public static void generator(String name) { generator = name; }
 
     /** The place: the player's, else the top centre for the pill and the top right for the taller table and classic blocks */
-    static String corner(SharedPreferences p) { return p.getString(CORNER, "pill".equals(style(p)) ? "tc" : "tr"); }
+    static String corner(SharedPreferences p) { return p.getString(CORNER, "tc"); }   // Forja: the corners belong to the touch buttons (ZR, R, X, Y), whatever the style
 
     /** The preset the sheet names: the player's, else Normal for the pill and Full (every item on, Prefs.overlayItem's default) for the others */
     static String preset(SharedPreferences p) { return p.getString(PRESET, "pill".equals(style(p)) ? "normal" : HudSettings.DEFAULT_PRESET); }

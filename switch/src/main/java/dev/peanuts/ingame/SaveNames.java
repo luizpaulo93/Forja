@@ -20,7 +20,7 @@ public final class SaveNames {
     /** "Today", "Yesterday", the weekday within a week, else the date */
     public static String day(LocalDate d, LocalDate today) {
         long ago = today.toEpochDay() - d.toEpochDay();
-        return ago == 0 ? "Hoje" : ago == 1 ? "Ontem" : ago > 1 && ago < 7 ? d.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)) : d.format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.ENGLISH));
+        return ago == 0 ? "Hoje" : ago == 1 ? "Ontem" : ago > 1 && ago < 7 ? d.format(DateTimeFormatter.ofPattern("EEEE", java.util.Locale.forLanguageTag("pt-BR"))) : d.format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", java.util.Locale.forLanguageTag("pt-BR")));
     }
 
     public static String time(LocalDateTime t) { return t.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)); }
@@ -28,7 +28,7 @@ public final class SaveNames {
     /** Under its picture: the time, before today with the day, short */
     static String label(LocalDateTime t, LocalDate today) {
         long ago = today.toEpochDay() - t.toLocalDate().toEpochDay();
-        return ago == 0 ? time(t) : t.format(DateTimeFormatter.ofPattern(ago > 0 && ago < 7 ? "EEE HH:mm" : "d MMM", Locale.ENGLISH));
+        return ago == 0 ? time(t) : t.format(DateTimeFormatter.ofPattern(ago > 0 && ago < 7 ? "EEE HH:mm" : "d MMM", java.util.Locale.forLanguageTag("pt-BR")));
     }
 
     static String kind(String name) {

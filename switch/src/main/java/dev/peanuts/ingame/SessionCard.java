@@ -75,7 +75,7 @@ final class SessionCard {
         s.setTextAlign(Paint.Align.LEFT);
         float room = right - Math.max(big.measureText(f.average), s.measureText("fps em média")) - 40 - x;
         c.drawText(TextUtils.ellipsize(f.game, t, room, TextUtils.TruncateAt.END).toString(), x, 100, t);
-        c.drawText(TextUtils.ellipsize(f.played + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.ENGLISH)), s, room, TextUtils.TruncateAt.END).toString(), x, 146, s);
+        c.drawText(TextUtils.ellipsize(f.played + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", java.util.Locale.forLanguageTag("pt-BR"))), s, room, TextUtils.TruncateAt.END).toString(), x, 146, s);
         FpsLine.draw(c, f.line, 52, 268, right - 50, 436, 2, 1.1f, 0x33FFFFFF, 0xFFF4EBD8);
         TextPaint n = words(40, 0xFFFFFFFF, true), l = words(24, 0xFFB7C5D6, false);
         float each = (right - 52) / (float) Math.max(1, f.numbers.length);

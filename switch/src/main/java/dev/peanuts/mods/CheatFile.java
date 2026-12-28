@@ -421,7 +421,7 @@ public final class CheatFile {
     /** The same, a Value cheat writing value (the number set in the in-game Mods tab, CheatValues) */
     public static String describe(Cheat c, long value) {
         if (c.reason != null) return MncfWords.reason(c.reason) + " Fica desligada.";
-        String hold = c.hold.isEmpty() ? null : String.join(" or ", c.hold);
+        String hold = c.hold.isEmpty() ? null : String.join(" ou ", c.hold);
         switch (c.kind) {
             case UNSUPPORTED:
                 return "O app não consegue rodar esta trapaça: ela usa uma parte do formato que ainda não funciona aqui (" + c.why + "). Fica desligada.";

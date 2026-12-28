@@ -172,7 +172,7 @@ public final class GameSheet {
         int n = dlcIn();
         if (n > 0) items.add(n == 1 ? "1 DLC" : n + " DLC");
         if (items.isEmpty()) return "Ainda não montado";
-        String s = String.join(" and ", items);
+        String s = String.join(" e ", items);
         return "Ainda não montado. " + Character.toUpperCase(s.charAt(0)) + s.substring(1) + " encontrado(s).";
     }
 
@@ -412,7 +412,7 @@ public final class GameSheet {
         BuildQueue.Item q = Library.queued(titleId);
         if (q != null) return "queued " + queuedWords(q);
         BuildHistory.Record r = lastStop();
-        if (r != null) return "stopped " + r.ended;
+        if (r != null) return "parou " + r.ended;
         return title == null ? "" : String.valueOf(title.status);
     }
 
@@ -644,6 +644,7 @@ public final class GameSheet {
             buttons.addView(PUi.button(a, "Escolher firmware…", PUi.Kind.SOFT, Haptics.on(Haptics.Word.TICK, v -> LibrarySettings.pickFirmwareSource(a))), lp);
         }
         PUi.add(c, buttons, 10);
+        PUi.add(c, PUi.button(a, "Ver no tutorial como fazer", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> app.forja.tela.Tutorial.abre(a, "chaves"))), 6, PUi.wrap());
         PUi.add(box, c, gap());
         explain(c, () -> show(start("setup", "key", what, "Chaves e firmware são adicionados uma vez só e valem para todos os jogos. Se faltar uma fonte, alguns jogos podem fechar ao abrir.", null),
                 keys(new String[] {"A", needKeys ? "Adicionar chaves" : "Escolher firmware"}, new String[] {"B", "Voltar"})));

@@ -1366,7 +1366,7 @@ public final class Library {
     /** "A", "A and B", "A, B and C" */
     private static String names(List<String> l) {
         if (l.size() <= 1) return l.isEmpty() ? "" : l.get(0);
-        return String.join(", ", l.subList(0, l.size() - 1)) + " and " + l.get(l.size() - 1);
+        return String.join(", ", l.subList(0, l.size() - 1)) + " e " + l.get(l.size() - 1);
     }
 
     /** The game the queue builds now gets the build card (a service that took the next game, an activity made after the app's process ended) */
@@ -1904,7 +1904,7 @@ public final class Library {
     /** A cover's words for TalkBack with its place in the list, as the strip says it: "…, Grid, 3 of 12" */
     private String placed(Cover k) {
         Integer at = gridPos.get(k.r.id());
-        return at == null || showNow.isEmpty() ? k.description() : k.description() + ", " + HomeViews.NAMES[view] + ", " + (at + 1) + " of " + showNow.size();
+        return at == null || showNow.isEmpty() ? k.description() : k.description() + ", " + HomeViews.NAMES[view] + ", " + (at + 1) + " de " + showNow.size();
     }
 
 
@@ -3386,16 +3386,11 @@ public final class Library {
         String name = dev.peanuts.build.Kits.fileName(a, titleId);
         if (name == null) { KitImportUi.pick(a, taken); return; }
         new Sheet(a).setTitle("Usar um arquivo de kit")
-                .setMessage("Baixe " + name + " em outro aparelho, copie para este e escolha aqui.")
+                .setMessage("Escolha um arquivo de kit (.pnk) deste jogo que já esteja neste aparelho.")
                 .setPositiveButton("Escolher o arquivo", (d, w) -> KitImportUi.pick(a, taken))
-                .setNeutralButton("Abrir essa página", (d, w) -> {
-                    try { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(KITS_PAGE))); }
-                    catch (RuntimeException e) { Toasts.makeText(a, "Este aparelho não tem navegador.", Toast.LENGTH_LONG).show(); }
-                })
                 .setNegativeButton("Cancelar", null).show();
     }
 
-    private static final String KITS_PAGE = dev.peanuts.build.Kits.PAGE;
 
     /**
      * The cover's question about a newer build kit (Kits.fix): the step it needs (update the shaders, rebuild the code, or both: the build keeps what did not
@@ -3717,7 +3712,7 @@ public final class Library {
         int n = dlc.size();
         if (n > 0) items.add(n == 1 ? "1 DLC" : n + " DLC");
         StringBuilder s = new StringBuilder("Encontrado ");
-        for (int i = 0; i < items.size(); i++) s.append(i == 0 ? "" : i == items.size() - 1 ? " and " : ", ").append(items.get(i));
+        for (int i = 0; i < items.size(); i++) s.append(i == 0 ? "" : i == items.size() - 1 ? " e " : ", ").append(items.get(i));
         s.append('.');
         if (t.versionState == LibraryScanner.VersionState.UNSUPPORTED && t.recommendedVersion > 0) s.append(" Este app aceita ").append(versionWords(t, t.recommendedVersion)).append('.');
         return s.toString();

@@ -226,7 +226,7 @@ final class CompanionPort {
                 Class<?> k = Class.forName(CATALOG);
                 String url = (String) k.getDeclaredField("NAMES").get(null);
                 Method get = k.getDeclaredMethod("get", String.class); get.setAccessible(true);
-                text = (String) get.invoke(null, url);
+                text = url.isEmpty() ? "[]" : (String) get.invoke(null, url);
                 new JSONArray(text);   // well-formed before it is kept
                 f.getParentFile().mkdirs();
                 Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));

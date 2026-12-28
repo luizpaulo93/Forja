@@ -752,7 +752,7 @@ public final class StatsView extends FrameLayout {
         modeText.setText((mode == 1 ? "Na base" : mode == 0 ? "Portátil" : "Ao vivo") + (GameControls.host() != null && GameControls.host().consoleMode() >= 0 ? " \u25BE" : ""));
         String fg = GameControls.host() != null ? GameControls.host().frameGen() : null;
         fgPill.setVisibility(fg != null ? View.VISIBLE : View.GONE);
-        if (fg != null) { fgText.setText(fg + " \u25BE"); fgText.setTextColor(fg.endsWith("off") ? labelCol : accent); }
+        if (fg != null) { fgText.setText(fg + " \u25BE"); fgText.setTextColor((fg.endsWith("off") || fg.endsWith("desligada") || fg.endsWith("desligado")) ? labelCol : accent); }
         if (fgRefresh != null) fgRefresh.run();
         state();
         if (infoLine != null) infoLine.setText(cause >= 0 ? PUi.joined(driver.getText(), thrText.getText()) : driver.getText());   // PUi.joined, not a middle dot (test_separators)
