@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uma chama sobre a bigorna: a forja -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M55,24C57,33 67,37 67,48C67,55.5 61.2,60 54,60C46.8,60 41,55.5 41,48.5C41,43.5 43.8,40.5 46,37.5C46.6,41 48,43 50.2,44C49.6,37 51,29 55,24Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54" android:startY="24" android:endX="54" android:endY="60"
+                android:startColor="#FFC24B" android:endColor="#F2541B" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFE9B8" android:pathData="M54.6,43C55.4,47 59.4,49 59.4,53.2C59.4,56.4 57,58.4 54,58.4C51,58.4 48.6,56.4 48.6,53.4C48.6,49.4 53,47.4 54.6,43Z" />
+    <path android:fillColor="#F4EDE6" android:pathData="M27,63H80C80,69 74,72.4 66,72.4H62.5C62,76 64,78.4 68,80.2V84H40V80.2C44,78.4 46,76 45.5,72.4C36,72 29,69 27,63Z" />
+</vector>

@@ -1,0 +1,46 @@
+name: APK
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['*.md', 'docs/**']
+  workflow_dispatch:
+concurrency:
+  group: apk
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with: { path: nucleos, key: nucleos-1 }
+      - name: Núcleos oficiais
+        run: python3 scripts/baixar_nucleos.py
+      - name: Testes
+        run: ./gradlew :core:test --console=plain
+      - name: APK
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease -Pcodigo=${{ github.run_number }} --continue --console=plain 2>&1 | tee build.log
+      - name: Resumo dos erros
+        if: failure()
+        run: grep -E '^e: |error:|What went wrong|^> |warning: \[|Caused by' build.log | head -300 > erros.txt || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: erros, path: "erros.txt\nbuild.log", retention-days: 3 }
+      - name: Junta o APK sem assinatura e a ferramenta de assinar
+        run: |
+          mkdir -p saida
+          cp app/build/outputs/apk/release/*.apk saida/forja-sem-assinatura.apk
+          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          cp $B/lib/apksigner.jar saida/
+          $B/aapt2 dump badging saida/forja-sem-assinatura.apk | head -40 > saida/badging.txt
+          ls -l saida
+      - uses: actions/upload-artifact@v4
+        with: { name: forja, path: saida, retention-days: 7, compression-level: 0 }

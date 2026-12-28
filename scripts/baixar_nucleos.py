@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Baixa os APKs oficiais do Peanuts Native e do ARMSX2, confere o SHA-256 e tira deles as bibliotecas nativas e os arquivos de assets.
+
+O código Java/Kotlin deste repositório é o das mesmas versões, então as duas metades combinam. O código C/C++ de cada biblioteca está em:
+  https://github.com/igawa6/peanuts-native  (v0.2.3-1)      https://github.com/ARMSX2/ARMSX2  (3.0.3)
+
+Uso: python3 scripts/baixar_nucleos.py [pasta com os APKs já baixados]
+"""
+import hashlib, os, shutil, sys, urllib.request, zipfile
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONTES = {
+    'switch': ('https://github.com/igawa6/peanuts-native/releases/download/v0.2.3-1/PeanutsNative-0.2.3.apk',
+               'c4155d4eff2910bfb1953eab5c0eb49ae7a78eca31fba0151b5e867199eb64bd'),
+    'ps2': ('https://github.com/ARMSX2/ARMSX2/releases/download/3.0.3/ARMSX2-3.0.3-a13-armv8.2-sdk33.apk',
+            'c9911d4293d55c167cd099035b9941ca8c3cc146be1e5feede69192db1fd2c89'),
+}
+# Os dois núcleos trazem a libadrenotools com os mesmos nomes de arquivo, compilada de versões diferentes. As do Peanuts mudam de nome (mesmo
+# tamanho, para trocar dentro dos binários), e as do ARMSX2 ficam.
+TROCAS = {b'libhook_impl.so': b'libnxhk_impl.so', b'libmain_hook.so': b'libnxmn_hook.so'}
+ONDE_TROCAR = {'libnxadreno.so', 'libhook_impl.so', 'libmain_hook.so'}
+# Do ARMSX2 ficam de fora: o SDK do Discord (proprietário) com o que o usa, a SPIRV-Tools (o Peanuts traz a dele, e nada no ARMSX2 a carrega) e as
+# bibliotecas que o Gradle já traz das dependências.
+FORA_PS2 = {'libdiscord_partner_sdk.so', 'libarmsx2_discord.so', 'libSPIRV-Tools-shared.so', 'libandroidx.graphics.path.so', 'libjingle_peerconnection_so.so'}
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def apk(lado, pasta):
+    url, certo = FONTES[lado]
+    p = os.path.join(pasta, os.path.basename(url))
+    if not (os.path.isfile(p) and sha(p) == certo):
+        print('baixando', url, flush=True)
+        with urllib.request.urlopen(url) as r, open(p + '.parte', 'wb') as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+        if sha(p + '.parte') != certo:
+            sys.exit(f'{url}: o SHA-256 não confere')
+        os.replace(p + '.parte', p)
+    return p
+
+
+def gravar(caminho, dados):
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    with open(caminho, 'wb') as f:
+        f.write(dados)
+
+
+def tirar(lado, pasta):
+    base = os.path.join(RAIZ, lado, 'src', 'main')
+    for d in ('jniLibs', 'assets'):
+        shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+    n = 0
+    with zipfile.ZipFile(apk(lado, pasta)) as z:
+        for i in z.infolist():
+            nome = os.path.basename(i.filename)
+            if i.is_dir() or '..' in i.filename:
+                continue
+            if i.filename.startswith('lib/arm64-v8a/'):
+                if lado == 'ps2' and nome in FORA_PS2:
+                    continue
+                dados = z.read(i)
+                if lado == 'switch' and nome in ONDE_TROCAR:
+                    for a, b in TROCAS.items():
+                        assert len(a) == len(b)
+                        dados = dados.replace(a, b)
+                    nome = TROCAS.get(nome.encode(), nome.encode()).decode()
+                gravar(os.path.join(base, 'jniLibs', 'arm64-v8a', nome), dados)
+                n += 1
+            elif i.filename.startswith('assets/') and not i.filename.startswith('assets/dexopt/'):
+                gravar(os.path.join(base, *i.filename.split('/')), z.read(i))
+                n += 1
+    print(f'{lado}: {n} arquivos', flush=True)
+
+
+if __name__ == '__main__':
+    pasta = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, 'nucleos')
+    os.makedirs(pasta, exist_ok=True)
+    for lado in FONTES:
+        tirar(lado, pasta)

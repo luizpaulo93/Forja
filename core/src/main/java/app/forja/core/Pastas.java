@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.forja.core;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * The folder tree the app keeps on the phone's shared storage, made on the first start and extended by one folder per game as each game is found.
+ * Plain Java (no android.*), so the JVM tests drive it on a temporary folder.
+ *
+ * <pre>
+ * Forja/
+ *   LEIA-ME.txt
+ *   DLL/                          the player's own Lossless.dll (frame generation, both consoles)
+ *   PS2/BIOS  PS2/Jogos  PS2/Sistema
+ *   PS2/Por jogo/&lt;name [SLUS-12345]&gt;/{Saves,Mods,Texturas,Traducoes,Dublagem}
+ *   Switch/Chaves  Switch/Firmware  Switch/Jogos
+ *   Switch/Por jogo/&lt;name [0100...]&gt;/{Updates,DLC,Saves,Mods,Traducoes,Dublagem}
+ * </pre>
+ * The key in brackets is what ties a folder to its game: the player may rename the rest. Nothing here ever deletes or renames a folder.
+ */
+public final class Pastas {
+    public static final String RAIZ = "Forja", POR_JOGO = "Por jogo", JOGOS = "Jogos", BIOS = "BIOS", SISTEMA = "Sistema", CHAVES = "Chaves",
+            FIRMWARE = "Firmware", DLL = "DLL", SAVES = "Saves", MODS = "Mods", TEXTURAS = "Texturas", TRADUCOES = "Traducoes", DUBLAGEM = "Dublagem",
+            UPDATES = "Updates", DLC = "DLC";
+
+    public enum Console {
+        PS2("PS2", new String[] {SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM}),
+        SWITCH("Switch", new String[] {UPDATES, DLC, SAVES, MODS, TRADUCOES, DUBLAGEM});
+
+        public final String pasta;
+        private final String[] partes;
+        Console(String pasta, String[] partes) { this.pasta = pasta; this.partes = partes; }
+        public String[] partes() { return partes.clone(); }
+    }
+
+    private static final Pattern CHAVE = Pattern.compile("\\[([A-Za-z0-9 ._-]{3,40})\\]\\s*$");
+    private static final int NOME_MAX = 80;
+
+    public final File raiz;
+
+    public Pastas(File armazenamento) { this.raiz = new File(armazenamento, RAIZ); }
+
+    public File console(Console c) { return new File(raiz, c.pasta); }
+    public File porJogo(Console c) { return new File(console(c), POR_JOGO); }
+    public File jogos(Console c) { return new File(console(c), JOGOS); }
+    public File bios() { return new File(console(Console.PS2), BIOS); }
+    public File sistemaPs2() { return new File(console(Console.PS2), SISTEMA); }
+    public File chaves() { return new File(console(Console.SWITCH), CHAVES); }
+    public File firmware() { return new File(console(Console.SWITCH), FIRMWARE); }
+    public File dll() { return new File(raiz, DLL); }
+
+    /** The fixed part of the tree. Returns what could not be made (empty: everything is there) */
+    public List<File> criarBase() {
+        List<File> faltou = new ArrayList<>();
+        for (File d : new File[] {raiz, dll(), bios(), jogos(Console.PS2), sistemaPs2(), porJogo(Console.PS2), chaves(), firmware(), jogos(Console.SWITCH),
+                porJogo(Console.SWITCH)}) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
+        if (faltou.isEmpty()) {
+            escrever(new File(raiz, "LEIA-ME.txt"), LEIAME);
+            // the emulator's own files (textures, covers, screenshots of its interface) stay out of the phone's gallery
+            escrever(new File(sistemaPs2(), ".nomedia"), "");
+            escrever(new File(porJogo(Console.PS2), ".nomedia"), "");
+            escrever(new File(porJogo(Console.SWITCH), ".nomedia"), "");
+        }
+        return faltou;
+    }
+
+    private static void escrever(File f, String texto) {
+        if (f.isFile()) return;
+        try { Files.write(f.toPath(), texto.getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* the tree works without it */ }
+    }
+
+    /** The folder of a game, whatever it was renamed to: the one whose name ends in [chave]; null when it was not made yet */
+    public File achar(Console c, String chave) {
+        if (chave == null || chave.isEmpty()) return null;
+        File[] l = porJogo(c).listFiles(File::isDirectory);
+        if (l != null) for (File d : l) if (chave.equalsIgnoreCase(chaveDe(d.getName()))) return d;
+        return null;
+    }
+
+    /** The game's folder with its parts, made when missing. A folder that is there keeps its name and its files */
+    public File criarJogo(Console c, String nome, String chave) throws IOException {
+        if (chave == null || !chave.matches("[A-Za-z0-9 ._-]{3,40}")) throw new IOException("jogo sem codigo valido: " + chave);
+        File d = achar(c, chave);
+        if (d == null) d = new File(porJogo(c), nomePasta(nome, chave));
+        for (String p : c.partes) {
+            File s = new File(d, p);
+            if (!s.isDirectory() && !s.mkdirs() && !s.isDirectory()) throw new IOException("nao consegui criar " + s);
+        }
+        return d;
+    }
+
+    public File parte(Console c, String chave, String parte) {
+        File d = achar(c, chave);
+        return d == null ? null : new File(d, parte);
+    }
+
+    /** The key a folder's name ends in, or null */
+    public static String chaveDe(String nomePasta) {
+        Matcher m = CHAVE.matcher(nomePasta);
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** "God of War II [SCUS-97481]": what shared storage and Windows (over USB) both accept */
+    static String nomePasta(String nome, String chave) {
+        String n = nome == null ? "" : nome.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}\\[\\]]", " ").replaceAll("\\s+", " ").trim();
+        while (n.startsWith(".")) n = n.substring(1).trim();
+        if (n.length() > NOME_MAX) n = n.substring(0, Character.isHighSurrogate(n.charAt(NOME_MAX - 1)) ? NOME_MAX - 1 : NOME_MAX).trim();
+        return (n.isEmpty() ? "Jogo" : n) + " [" + chave.toUpperCase(Locale.ROOT) + "]";
+    }
+
+    static final String LEIAME = "DUPLEX: onde colocar cada coisa\n\n"
+            + "PS2/BIOS ............ a BIOS do seu PlayStation 2 (arquivo .bin)\n"
+            + "PS2/Jogos ........... ISO, BIN/CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U\n"
+            + "PS2/Sistema ......... pasta do emulador (cartoes de memoria, estados, texturas). Nao mexa sem copia\n"
+            + "Switch/Chaves ....... prod.keys do seu Switch\n"
+            + "Switch/Firmware ..... firmware do seu Switch (pasta ou .zip)\n"
+            + "Switch/Jogos ........ NSP, NSZ, XCI, XCZ, NUP ou pasta do jogo\n"
+            + "DLL ................. seu Lossless.dll, se quiser usar geracao de quadros LSFG\n\n"
+            + "Cada jogo ganha a pasta dele em \"Por jogo\" quando aparece na lista:\n"
+            + "PS2 ... Saves, Mods, Texturas, Traducoes, Dublagem\n"
+            + "Switch ... Updates, DLC, Saves, Mods, Traducoes, Dublagem\n\n"
+            + "O codigo entre colchetes no fim do nome da pasta liga a pasta ao jogo. Pode mudar o nome, mas deixe o codigo.\n"
+            + "O PS2 nao tem Updates nem DLC separados: nele, traducao, dublagem e correcoes vem como patch, textura ou disco alterado.\n\n"
+            + "O app nao traz jogos, BIOS, chaves nem firmware. Use so o que voce tirou dos seus aparelhos.\n";
+}

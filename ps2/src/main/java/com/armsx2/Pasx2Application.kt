@@ -27,17 +27,16 @@ import java.io.File
  * Cover requests in the UI use Coil's `SubcomposeAsyncImage`, which picks up
  * this default `ImageLoader` automatically — no changes needed at call sites.
  */
-class Pasx2Application : Application(), ImageLoaderFactory {
+class Pasx2Application(private val app: Application) : ImageLoaderFactory {
 
-	override fun onCreate() {
-		super.onCreate()
-		com.armsx2.bugreport.BugReport.init(this)
+	/** Forja: a classe Application e a do app inteiro (app.forja.ForjaApp), que chama isto no processo :ps2. */
+	fun onCreate() {
+		com.armsx2.bugreport.BugReport.init(app)
 		installCrashLogging()
 	}
 
-	override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
-		super.onConfigurationChanged(newConfig)
-		com.armsx2.i18n.I18n.refreshSystemLanguage(this)
+	fun onConfigurationChanged() {
+		com.armsx2.i18n.I18n.refreshSystemLanguage(app)
 	}
 
 	/**
@@ -54,7 +53,7 @@ class Pasx2Application : Application(), ImageLoaderFactory {
 	 */
 	private fun installCrashLogging() {
 		runCatching {
-			val logDir = File(getExternalFilesDir(null) ?: filesDir, "logs").apply { mkdirs() }
+			val logDir = File(app.getExternalFilesDir(null) ?: app.filesDir, "logs").apply { mkdirs() }
 
 			runCatching {
 				val sessionLog = File(logDir, "session.log")
@@ -80,7 +79,7 @@ class Pasx2Application : Application(), ImageLoaderFactory {
 							)
 							appendLine(
 								"version=" + runCatching {
-									packageManager.getPackageInfo(packageName, 0).versionName
+									app.packageManager.getPackageInfo(app.packageName, 0).versionName
 								}.getOrNull(),
 							)
 							appendLine("device=${Build.MANUFACTURER} ${Build.MODEL} / Android ${Build.VERSION.RELEASE}")
@@ -95,9 +94,9 @@ class Pasx2Application : Application(), ImageLoaderFactory {
 	}
 
 	override fun newImageLoader(): ImageLoader {
-		val coverCacheDir = File(filesDir, "cover_cache").apply { mkdirs() }
+		val coverCacheDir = File(app.filesDir, "cover_cache").apply { mkdirs() }
 
-		return ImageLoader.Builder(this)
+		return ImageLoader.Builder(app)
 			.components {
 				// Animated library background support: decode animated GIF /
 				// WebP / APNG. Android's ImageDecoder (API 28+) covers all
@@ -116,7 +115,7 @@ class Pasx2Application : Application(), ImageLoaderFactory {
 					.build()
 			}
 			.memoryCache {
-				MemoryCache.Builder(this)
+				MemoryCache.Builder(app)
 					// 25% of the app's memory budget (Coil default), but
 					// explicit so it's clear what we're doing.
 					.maxSizePercent(0.25)

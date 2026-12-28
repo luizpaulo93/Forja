@@ -11,34 +11,16 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />   <!-- build kits ready ahead wait for Wi-Fi (KitsAhead: the job's network constraint, a metered network) -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />   <!-- Peanuts Local's room beacon and rooms list hear mDNS on Android 12, and 13 before T extensions 7 (dev.peanuts.local.RoomBrowser.multicastLock) -->
-    <!-- The in-app updater installs a newer release's APK through PackageInstaller (Updater); Android asks the player to allow it and to confirm each install -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android 12: the app's own broadcast receivers require this signature-level permission there (dev.peanuts.InternalBroadcast; from API 33
          they are not exported instead). Its name follows the application ID, so the dev build and the release each have their own -->
     <permission android:name="${applicationId}.permission.INTERNAL_BROADCAST" android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.permission.INTERNAL_BROADCAST" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x402000" android:required="false" />
-    <!-- allowNativeHeapPointerTagging off: the host hands malloc'd blocks to guest code, which must see untagged pointers (also turned off in nxhost_main) -->
-    <!-- hasFragileUserData: the app's storage holds the saves and the packs (AppStorage); uninstalling asks whether to keep it -->
-    <!-- NxApp: every process opens a .nup picked in place (PickedNup) -->
-    <!-- manageSpaceActivity: Android's Clear storage says first what goes (the saves, their backups, the builds), dev.peanuts.ui.ClearDataPage -->
-    <!-- dataExtractionRules: the keys, the firmware and other files the player brought never go into a Google backup or a device transfer -->
-    <application
-        android:name=".NxApp"
-        android:label="@string/app_name"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@android:style/Theme.DeviceDefault"
-        android:extractNativeLibs="false"
-        android:allowNativeHeapPointerTagging="false"
-        android:largeHeap="true"
-        android:appCategory="game"
-        android:hasFragileUserData="true"
-        android:manageSpaceActivity="dev.peanuts.ui.ClearDataPage"
-        android:dataExtractionRules="@xml/data_extraction_rules">
+    <application>
         <service android:name="dev.peanuts.build.KitsAhead" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />   <!-- build kits ready ahead (Settings › App › Build kits) -->
-        <service android:name="dev.peanuts.app.SiteUpload" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />   <!-- the only sender of reports to peanuts-native.dev (BuildConfig.NX_SITE_LINK; its outbox in files/site) -->
-        <service android:name="dev.peanuts.app.SiteReports" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />   <!-- Report updates: the daily check of My reports (BuildConfig.NX_SITE_LINK, off until the player turns it on) -->
         <service android:name="dev.peanuts.GameHold" android:exported="false" android:process=":game" android:foregroundServiceType="mediaPlayback" />   <!-- keeps the game's process in the foreground group while the Thor's lid is closed -->
         <provider android:name="dev.peanuts.online.NextendoProvider" android:authorities="${applicationId}.nextendo" android:exported="false" />   <!-- an online game's beats to Nextendo, made in the launcher's process where the account lives (dev.peanuts.online.OnlineBeat) -->
         <activity android:name="dev.peanuts.companion.CompanionScreen" android:exported="false" android:process=":game" android:taskAffinity="dev.peanuts.companion" android:launchMode="singleInstance" android:excludeFromRecents="true" android:noHistory="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />   <!-- the companion on the built-in display while Swap screens moved the game (dev.peanuts.screens.Screens, #131) -->
@@ -79,15 +61,15 @@
             android:theme="@style/Theme.Peanuts"
             android:launchMode="singleTask"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
-        <!-- The launcher icon: launchers keep it, and pinned shortcuts their main activity, by the class name they saved, so the LAUNCHER filter
-             is on an alias under MainActivity's name from before the rename -->
-        <activity-alias android:name="dev.nxnative.android.MainActivity" android:targetActivity=".MainActivity" android:exported="true">
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity-alias>
+        </activity>
+        <!-- The launcher icon: launchers keep it, and pinned shortcuts their main activity, by the class name they saved, so the LAUNCHER filter
+             is on an alias under MainActivity's name from before the rename -->
+        <activity-alias android:name="dev.nxnative.android.MainActivity" android:targetActivity=".MainActivity" android:exported="false" />
         <!-- Emulator frontends (FRONTENDS.md): reached only by the exported alias <application ID>.Launch (dev.nxnative.android.peanuts/.Launch); draws nothing of its own -->
         <activity
             android:name=".FrontendLaunch"
@@ -225,5 +207,15 @@
         <provider android:name="dev.peanuts.ui.ThemeStart" android:authorities="${applicationId}.theme" android:exported="false" android:initOrder="100" />
         <provider android:name="dev.peanuts.ui.ThemeStart$Game" android:authorities="${applicationId}.theme.game" android:exported="false" android:initOrder="100" android:process=":game" />
         <provider android:name="dev.peanuts.ui.ThemeStart$Readiness" android:authorities="${applicationId}.theme.readiness" android:exported="false" android:initOrder="100" android:process=":readiness" />
+        <!-- The job runs in a process of its own: a crash in a tool never takes the launcher or a running game with it, and the job goes on when the app is swiped away.
+             dataSync: Android 14+ allows it 6 hours a day (onTimeout pauses the job cleanly); shortService is too short -->
+        <service
+            android:name=".PackService"
+            android:exported="false"
+            android:process=":pack"
+            android:foregroundServiceType="dataSync" />
+        <service android:name="dev.peanuts.build.BuildService" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- the library's build service (import → Prepare → companion) -->
+        <service android:name="dev.peanuts.build.ModBuildService" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- the modded-variant build (DESIGN-MODS.md "Code injection"), the Mods section's "Build with mods" -->
+        <service android:name="dev.peanuts.mods.ModImportHold" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- holds the process while a mod is added (Add mod, Install mod) -->
     </application>
 </manifest>

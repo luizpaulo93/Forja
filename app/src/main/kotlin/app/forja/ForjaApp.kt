@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.forja
+
+import android.app.Application
+import android.content.res.Configuration
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import com.armsx2.Pasx2Application
+import dev.peanuts.app.NxApp
+
+/**
+ * O app inteiro. Cada núcleo vive no seu processo: ":ps2" é o do ARMSX2; o processo principal, ":game", ":pack", ":selftest" e ":readiness" são os do
+ * Peanuts. Cada um só inicia o que é dele, então uma falha de um lado não derruba o outro.
+ */
+class ForjaApp : Application(), ImageLoaderFactory {
+    private val ps2: Pasx2Application by lazy { Pasx2Application(this) }
+    private val processoPs2 get() = getProcessName().endsWith(":ps2")
+
+    override fun onCreate() {
+        super.onCreate()
+        if (processoPs2) ps2.onCreate() else NxApp.iniciar(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (processoPs2) ps2.onConfigurationChanged()
+    }
+
+    override fun newImageLoader(): ImageLoader = ps2.newImageLoader()
+}
