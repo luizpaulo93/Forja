@@ -80,7 +80,7 @@ public final class HudSettings {
     // ---- The in-game menu's rows (dev.peanuts.app.SidePanel): the overlay as one slider, and its look
 
     /** The slider's places: the overlay off, a preset, or the player's own lines */
-    public static final String[] LEVELS = {"Desligado", "Mínimo", "Normal", "Cheia", "Personalizado"};
+    public static final String[] LEVELS = {"Desligado", "Mínimo", "Normal", "Completo", "Personalizado"};
     private static final String[] PRESETS = {"minimal", "normal", "full", "custom"};
     public static final int CUSTOM = 4;
     private static final String OWN = "overlay_own";   // and overlay_own_<line>: Custom's lines while a preset is on
@@ -170,7 +170,7 @@ public final class HudSettings {
         final Runnable[] sync = new Runnable[1];
         // Style before Preset: a preset's lines, and Custom's switches, depend on the style
         choice(c, box, "Estilo", STYLE_NAMES, STYLES, () -> Hud.style(p), v -> { p.edit().putString(Hud.STYLE, v).commit(); sync[0].run(); }, ID + 10);
-        choice(c, box, "Modelo", new String[] {"Mínimo", "Normal", "Cheia", "Personalizado"}, PRESETS, () -> Hud.preset(p),
+        choice(c, box, "Modelo", new String[] {"Mínimo", "Normal", "Completo", "Personalizado"}, PRESETS, () -> Hud.preset(p),
                 v -> { level(c, 1 + Arrays.asList(PRESETS).indexOf(v)); master.setChecked(true); sync[0].run(); }, ID);
         // Custom: one "Items  9 of 14" row; a tap opens the switches of the style that is on (closed on each build). All three styles' switches are in the box from the start,
         // as the sheet styles them when it shows; a tap writes, so a line that follows another (PARENT) stays unset until the player sets it

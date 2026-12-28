@@ -16,11 +16,11 @@ public final class DeviceScreens {
 
     /** The kind of device: its name, Screens' icon on it, and the word the page uses for it ("this phone") */
     public enum Kind {
-        TWO_SCREENS("Duas telas", "companion", "device"),
-        FOLDABLE("Dobrável", "foldable", "foldable"),
-        HANDHELD("Portátil", "handheld", "handheld"),
+        TWO_SCREENS("Duas telas", "companion", "aparelho"),
+        FOLDABLE("Dobrável", "foldable", "dobrável"),
+        HANDHELD("Portátil", "handheld", "portátil"),
         TABLET("Tablet", "tablet", "tablet"),
-        PHONE("Aparelho", "phone", "phone");
+        PHONE("Aparelho", "phone", "celular");
         public final String label, icon, noun;
         Kind(String label, String icon, String noun) { this.label = label; this.icon = icon; this.noun = noun; }
     }
