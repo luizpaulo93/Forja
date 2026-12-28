@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  *   DLL/                          the player's own Lossless.dll (frame generation, both consoles)
  *   PS2/Jogos  PS2/Dados          Dados is the core's own folder (cards, states, textures)
  *   PS2/Por jogo/&lt;name [SLUS-12345]&gt;/{Saves,Mods,Texturas,Traducoes,Dublagem}
+ *   Super Nintendo, Nintendo 64, Wii U: o mesmo, Jogos e Por jogo
  *   Switch/Jogos
  *   Switch/Por jogo/&lt;name [0100...]&gt;/{Updates,DLC,Saves,Mods,Traducoes,Dublagem}
  * </pre>
@@ -33,7 +34,10 @@ public final class Pastas {
 
     public enum Console {
         PS2("PS2", new String[] {SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM}),
-        SWITCH("Switch", new String[] {UPDATES, DLC, SAVES, MODS, TRADUCOES, DUBLAGEM});
+        SWITCH("Switch", new String[] {UPDATES, DLC, SAVES, MODS, TRADUCOES, DUBLAGEM}),
+        SNES("Super Nintendo", new String[] {SAVES, MODS, TRADUCOES, DUBLAGEM}),
+        N64("Nintendo 64", new String[] {SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM}),
+        WIIU("Wii U", new String[] {UPDATES, DLC, SAVES, MODS, TRADUCOES, DUBLAGEM});
 
         public final String pasta;
         private final String[] partes;
@@ -59,14 +63,16 @@ public final class Pastas {
     /** The fixed part of the tree. Returns what could not be made (empty: everything is there) */
     public List<File> criarBase() {
         List<File> faltou = new ArrayList<>();
+        List<File> novos = new ArrayList<>();
+        for (Console c : new Console[] {Console.SNES, Console.N64, Console.WIIU}) { novos.add(jogos(c)); novos.add(porJogo(c)); }
+        for (File d : novos) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
         for (File d : new File[] {raiz, sistema(), dll(), jogos(Console.PS2), dadosPs2(), porJogo(Console.PS2), jogos(Console.SWITCH),
                 porJogo(Console.SWITCH)}) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
         if (faltou.isEmpty()) {
             escrever(new File(raiz, "LEIA-ME.txt"), LEIAME);
             // the emulator's own files (textures, covers, screenshots of its interface) stay out of the phone's gallery
             escrever(new File(dadosPs2(), ".nomedia"), "");
-            escrever(new File(porJogo(Console.PS2), ".nomedia"), "");
-            escrever(new File(porJogo(Console.SWITCH), ".nomedia"), "");
+            for (Console c : Console.values()) escrever(new File(porJogo(c), ".nomedia"), "");
         }
         return faltou;
     }
@@ -121,10 +127,14 @@ public final class Pastas {
             + "PS2/Jogos ........... ISO, BIN/CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U\n"
             + "PS2/Dados ........... pasta do emulador (cartoes de memoria, estados, texturas). Nao mexa sem copia\n"
             + "Switch/Jogos ........ NSP, NSZ, XCI, XCZ, NUP ou pasta do jogo\n"
+            + "Super Nintendo/Jogos  SFC, SMC, FIG, SWC, soltos ou em ZIP, 7Z e GZ\n"
+            + "Nintendo 64/Jogos ... Z64, N64, V64, soltos ou em ZIP, 7Z e GZ\n"
+            + "Wii U/Jogos ......... WUA, WUX, WUD, WUHB, RPX ou pasta com code, content e meta\n"
             + "DLL ................. seu Lossless.dll, se quiser usar geracao de quadros LSFG\n\n"
             + "Cada jogo ganha a pasta dele em \"Por jogo\" quando aparece na lista:\n"
             + "PS2 ... Saves, Mods, Texturas, Traducoes, Dublagem\n"
-            + "Switch ... Updates, DLC, Saves, Mods, Traducoes, Dublagem\n\n"
+            + "Switch e Wii U ... Updates, DLC, Saves, Mods, Traducoes, Dublagem\n"
+            + "Super Nintendo e Nintendo 64 ... Saves, Mods, Traducoes, Dublagem\n\n"
             + "O codigo entre colchetes no fim do nome da pasta liga a pasta ao jogo. Pode mudar o nome, mas deixe o codigo.\n"
             + "O PS2 nao tem Updates nem DLC separados: nele, traducao, dublagem e correcoes vem como patch, textura ou disco alterado.\n\n"
             + "O app nao traz jogos, BIOS, chaves nem firmware. Use so o que voce tirou dos seus aparelhos.\n";

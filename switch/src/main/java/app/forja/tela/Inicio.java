@@ -24,16 +24,16 @@ import dev.peanuts.ui.PUi;
  * PS2 library. The Switch library under it is Peanuts' own
  */
 public final class Inicio {
-    public static final int TODOS = 0, SWITCH = 1, PS2 = 2;
+    public static final int TODOS = 0, SWITCH = 1, PS2 = 2, SNES = 3, N64 = 4, WIIU = 5;
     private static Inicio atual;
 
     private final Activity a;
-    private final LinearLayout continuar, avisos, ps2;
+    private final LinearLayout continuar, avisos, ps2, mais;
     private String desenhado = "", noAlto = "";
     private Continuar.Jogo doSwitch;
     private final Runnable ouvinte = this::desenha;
 
-    public static int console(Activity a) { return Forja.prefs(a).getInt("console", TODOS); }
+    public static int console(Activity a) { int k = Forja.prefs(a).getInt("console", TODOS); return tem(k) ? k : TODOS; }
 
     /** The version line under the app's name */
     public static String versao(Activity a) {
@@ -45,7 +45,7 @@ public final class Inicio {
         Tutorial.naPrimeiraVez(a);
         if (!Forja.inicio(a)) { acesso(a, content); return false; }
         int k = console(a);
-        PUi.add(content, new PUi.Segmented(a, new String[] {"Todos", "Switch", "PS2"}, k, i -> { Forja.prefs(a).edit().putInt("console", i).apply(); denovo.run(); }), 12);
+        PUi.add(content, abas(a, k, denovo), 12);
         Inicio x = new Inicio(a, content, k);
         if (atual != null) Forja.deixa(atual.ouvinte);
         atual = x;
@@ -53,7 +53,31 @@ public final class Inicio {
         x.desenha();
         Partida.voltou(a);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
-        return k != PS2;
+        return k == TODOS || k == SWITCH;
+    }
+
+    private static final int[] ABAS = {TODOS, SWITCH, WIIU, PS2, N64, SNES};
+    private static final String[] NOMES = {"Todos", "Switch", "Wii U", "PS2", "N64", "SNES"};
+
+    /** Os consoles que o app tem: um núcleo que ainda não veio não ganha aba */
+    static boolean tem(int k) { return k < SNES || Mais.de(de(k)) != null; }
+    static Pastas.Console de(int k) { return k == SNES ? Pastas.Console.SNES : k == N64 ? Pastas.Console.N64 : k == WIIU ? Pastas.Console.WIIU : k == PS2 ? Pastas.Console.PS2 : Pastas.Console.SWITCH; }
+
+    /** A barra dos consoles. Onde os seis não cabem lado a lado, ela desliza */
+    private static View abas(Activity a, int k, Runnable denovo) {
+        List<Integer> l = new ArrayList<>(); List<String> n = new ArrayList<>();
+        for (int i = 0; i < ABAS.length; i++) if (tem(ABAS[i])) { l.add(ABAS[i]); n.add(NOMES[i]); }
+        PUi.Segmented s = new PUi.Segmented(a, n.toArray(new String[0]), Math.max(0, l.indexOf(k)), i -> { Forja.prefs(a).edit().putInt("console", l.get(i)).apply(); denovo.run(); });
+        int cabe = Math.min(900, a.getResources().getConfiguration().screenWidthDp) - 40, precisa = n.size() * 76;
+        if (cabe >= precisa) return s;
+        HorizontalScrollView h = new HorizontalScrollView(a);
+        h.setHorizontalScrollBarEnabled(false);
+        h.setHorizontalFadingEdgeEnabled(true);
+        h.setFadingEdgeLength(PUi.dp(a, 28));
+        h.addView(s, new HorizontalScrollView.LayoutParams(PUi.dp(a, precisa), HorizontalScrollView.LayoutParams.WRAP_CONTENT));
+        int i = l.indexOf(k);
+        h.post(() -> h.scrollTo(Math.max(0, PUi.dp(a, i * 76 + 38 - cabe / 2)), 0));
+        return h;
     }
 
     /** MainActivity.onResume */
@@ -61,8 +85,9 @@ public final class Inicio {
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
-        if (console(a) != PS2) return false;
-        a.startActivity(new Intent(a, AjustesPs2.class));
+        int k = console(a);
+        if (k == TODOS || k == SWITCH) return false;
+        a.startActivity(k == PS2 ? new Intent(a, AjustesPs2.class) : AjustesMais.intencao(a, de(k)));
         return true;
     }
 
@@ -75,6 +100,8 @@ public final class Inicio {
         PUi.add(content, c, 12);
         LinearLayout d = PUi.listCard(a);
         Tela.linha(d, "controller", "Ajustes do PS2", "Imagem, som, controles, cartões de memória e pastas", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
+        for (Pastas.Console k : JogosMais.CONSOLES) if (Mais.de(k) != null)
+            Tela.linha(d, "controller", "Ajustes do " + JogosMais.nome(k), "Qualidade, imagem, som, controles e pastas", v -> a.startActivity(AjustesMais.intencao(a, k)));
         PUi.add(content, d, 8);
     }
 
@@ -87,8 +114,10 @@ public final class Inicio {
         avisos = new LinearLayout(a);
         avisos.setOrientation(LinearLayout.VERTICAL);
         PUi.add(content, avisos, 12);
-        ps2 = k == SWITCH ? null : new LinearLayout(a);
+        ps2 = k != TODOS && k != PS2 ? null : new LinearLayout(a);
         if (ps2 != null) { ps2.setOrientation(LinearLayout.VERTICAL); PUi.add(content, ps2, 18); }
+        mais = k != TODOS && k < SNES ? null : new LinearLayout(a);
+        if (mais != null) { mais.setOrientation(LinearLayout.VERTICAL); PUi.add(content, mais, 18); }
     }
 
     private static void acesso(Activity a, LinearLayout content) {
@@ -113,17 +142,17 @@ public final class Inicio {
         int k = console(a);
         continua();
         String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
-                + JogosPs2.varrendo + "|" + System.identityHashCode(JogosPs2.lista) + "|" + a.getResources().getConfiguration().screenWidthDp;
+                + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
         avisos.removeAllViews();
         List<String> falta = new ArrayList<>();
         if (Forja.sistema != null && !Forja.conferindo) {
-            if (k != SWITCH && Forja.bios(a) == null && (k == PS2 || !JogosPs2.lista.isEmpty())) falta.add("BIOS do PS2");
-            if (k != PS2 && !ForjaSwitch.temChaves(a)) falta.add("chaves do Switch");
-            if (k != PS2 && !ForjaSwitch.temFirmware(a)) falta.add("firmware do Switch");
+            if ((k == PS2 || k == TODOS && !JogosPs2.lista.isEmpty()) && Forja.bios(a) == null) falta.add("BIOS do PS2");
+            if (k <= SWITCH && !ForjaSwitch.temChaves(a)) falta.add("chaves do Switch");
+            if (k <= SWITCH && !ForjaSwitch.temFirmware(a)) falta.add("firmware do Switch");
         }
-        String erro = k != PS2 && Forja.sistema != null && !Forja.conferindo && ForjaSwitch.temChaves(a) && !ForjaSwitch.temFirmware(a) && Forja.sistema.firmware != null ? Forja.erroFirmware : null;
+        String erro = k <= SWITCH && Forja.sistema != null && !Forja.conferindo && ForjaSwitch.temChaves(a) && !ForjaSwitch.temFirmware(a) && Forja.sistema.firmware != null ? Forja.erroFirmware : null;
         if (erro != null && falta.size() == 1) {   // found and refused: not the same as missing
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", "O firmware do Switch não abriu", (Sistema.revisaoQueFalta(erro) >= 0 ? "As suas chaves são mais antigas do que ele." : "Ele foi encontrado, mas algo impediu a leitura.") + " Toque para ver o que fazer.",
@@ -138,6 +167,7 @@ public final class Inicio {
         }
         avisos.setVisibility(falta.isEmpty() ? View.GONE : View.VISIBLE);
         if (ps2 != null) { if (k == PS2) grade(); else fileira(); }
+        if (mais != null) { mais.removeAllViews(); if (k == TODOS) for (Pastas.Console x : JogosMais.CONSOLES) fileira(x); else grade(de(k)); mais.setVisibility(mais.getChildCount() == 0 ? View.GONE : View.VISIBLE); }
     }
 
     /** A biblioteca do Switch diz qual foi o último jogo dela (Library.render) */
@@ -152,20 +182,75 @@ public final class Inicio {
     private void continua() {
         int k = console(a);
         JogosPs2.Jogo p = null;
-        if (k != SWITCH) for (JogosPs2.Jogo j : JogosPs2.lista) if (JogosPs2.jogado(a, j) > 0 && (p == null || JogosPs2.jogado(a, j) > JogosPs2.jogado(a, p))) p = j;
+        if (k == TODOS || k == PS2) for (JogosPs2.Jogo j : JogosPs2.lista) if (JogosPs2.jogado(a, j) > 0 && (p == null || JogosPs2.jogado(a, j) > JogosPs2.jogado(a, p))) p = j;
         JogosPs2.Jogo ps = p;
-        Continuar.Jogo j = k == PS2 ? null : doSwitch;
+        Continuar.Jogo j = k > SWITCH ? null : doSwitch;
         if (ps != null && (j == null || JogosPs2.jogado(a, ps) > j.quando))
             j = new Continuar.Jogo(true, ps.chave(), ps.nome, JogosPs2.jogado(a, ps), JogosPs2.tempo(a, ps), null, () -> Partida.joga(a, ps), () -> abre(ps));
+        JogosMais.Jogo u = null;
+        if (k == TODOS || k >= SNES) for (JogosMais.Jogo x : JogosMais.lista) if ((k == TODOS || x.console == de(k)) && JogosMais.jogado(a, x) > 0 && (u == null || JogosMais.jogado(a, x) > JogosMais.jogado(a, u))) u = x;
+        JogosMais.Jogo ma = u;
+        boolean deMais = ma != null && (j == null || JogosMais.jogado(a, ma) > j.quando);
+        if (deMais) j = new Continuar.Jogo(JogosMais.curto(ma.console), ma.id(), ma.nome, JogosMais.jogado(a, ma), JogosMais.tempo(a, ma), null, () -> AbreMais.joga(a, ma, false), () -> abre(ma));
         String m = j == null ? "" : j.marca() + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (m.equals(noAlto)) return;
         noAlto = m;
         continuar.removeAllViews();
         continuar.setVisibility(j == null ? View.GONE : View.VISIBLE);
-        if (j != null) continuar.addView(Continuar.cartao(a, j, j.ps2 ? quando -> JogosPs2.capa(a, ps, quando) : null));
+        if (j != null) continuar.addView(Continuar.cartao(a, j, deMais ? quando -> JogosMais.capa(a, ma, quando) : j.console.equals("PS2") ? quando -> JogosPs2.capa(a, ps, quando) : null));
     }
 
     private void abre(JogosPs2.Jogo j) { a.startActivity(new Intent(a, PaginaPs2.class).putExtra("jogo", j.arquivo.getPath())); }
+
+    private void abre(JogosMais.Jogo j) { a.startActivity(PaginaMais.intencao(a, j)); }
+
+    /** Um dos consoles novos em Todos: uma fileira que desliza, só quando há jogos dele */
+    private void fileira(Pastas.Console k) {
+        List<JogosMais.Jogo> l = JogosMais.de(k);
+        if (l.isEmpty() || Mais.de(k) == null) return;
+        l.sort((x, y) -> Long.compare(JogosMais.jogado(a, y), JogosMais.jogado(a, x)));
+        PUi.add(mais, PUi.section(a, JogosMais.nome(k)), mais.getChildCount() == 0 ? 0 : 18);
+        HorizontalScrollView h = new HorizontalScrollView(a);
+        h.setHorizontalScrollBarEnabled(false);
+        LinearLayout r = PUi.row(a);
+        r.setGravity(Gravity.TOP);
+        int cel = PUi.dp(a, ForjaSwitch.capaDp(a)), w = cel - PUi.dp(a, 8);
+        for (JogosMais.Jogo j : l) {
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(cel, LinearLayout.LayoutParams.WRAP_CONTENT);
+            p.rightMargin = PUi.dp(a, PUi.GAP);
+            r.addView(Tela.jogo(a, j, w, v -> abre(j)), p);
+        }
+        h.addView(r);
+        PUi.add(mais, h, 10);
+    }
+
+    private void grade(Pastas.Console k) {
+        List<JogosMais.Jogo> l = JogosMais.de(k);
+        LinearLayout topo = PUi.row(a);
+        topo.addView(PUi.small(a, JogosMais.varrendo ? "Lendo a pasta de jogos…" : l.isEmpty() ? "Nenhum jogo ainda" : l.size() == 1 ? "1 jogo" : l.size() + " jogos"), PUi.weight());
+        topo.addView(PUi.iconButton(a, R.drawable.ic_search, "Procurar jogos novos na pasta", PUi.Kind.QUIET, v -> Forja.confere(a, null)));
+        PUi.add(mais, topo, 0);
+        if (l.isEmpty()) {
+            if (JogosMais.varrendo) return;
+            String n = JogosMais.nome(k);
+            LinearLayout c = PUi.card(a);
+            PUi.add(c, PUi.heading(a, "Coloque seus jogos de " + n), 0);
+            PUi.add(c, PUi.body(a, "Copie os jogos para Forja/" + k.pasta + "/Jogos e toque em Procurar. " + (k == Pastas.Console.WIIU ? "Valem WUA, WUX, WUD, WUHB, RPX e a pasta do jogo com code, content e meta." : "Vale qualquer formato, solto ou em ZIP, 7Z ou GZ: o app olha dentro do arquivo, descobre o jogo e põe a capa.")), 8);
+            PUi.add(c, PUi.pair(a, PUi.button(a, "Procurar", PUi.Kind.PRIMARY, v -> Forja.confere(a, null)), PUi.button(a, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.jogos(k)))), 16);
+            PUi.add(c, PUi.button(a, "Ver no tutorial como fazer", PUi.Kind.QUIET, v -> Tutorial.abre(a, k.name().toLowerCase(java.util.Locale.ROOT) + "_jogos")), 6);
+            PUi.add(mais, c, 10);
+            return;
+        }
+        int cel = ForjaSwitch.capaDp(a), cols = Math.max(1, (Math.min(a.getResources().getConfiguration().screenWidthDp, 900) - 40 + PUi.GAP) / (cel + PUi.GAP)), w = PUi.dp(a, cel - 8);
+        LinearLayout r = null;
+        for (int i = 0; i < l.size(); i++) {
+            if (i % cols == 0) { r = PUi.row(a); r.setGravity(Gravity.TOP); PUi.add(mais, r, i == 0 ? 8 : 12); }
+            JogosMais.Jogo j = l.get(i);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(PUi.dp(a, cel), LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i % cols > 0) p.leftMargin = PUi.dp(a, PUi.GAP);
+            r.addView(Tela.jogo(a, j, w, v -> abre(j)), p);
+        }
+    }
 
     /** Todos: one row that slides */
     private void fileira() {

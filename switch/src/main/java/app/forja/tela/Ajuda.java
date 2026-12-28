@@ -41,6 +41,9 @@ import dev.peanuts.ui.Sheet;
 public final class Ajuda {
     private Ajuda() {}
 
+    /** Uma tela de Super Nintendo, Nintendo 64 ou Wii U: os textos dela são os "SNES: título", senão os "Mais: título", comuns aos três */
+    public interface DeConsole { String console(); }
+
     private static final class Texto {
         final Map<String, String> partes = new HashMap<>();
         final List<String[]> links = new ArrayList<>();
@@ -90,7 +93,9 @@ public final class Ajuda {
     /** O botão de uma linha de ajustes, entre o texto e o que está no fim dela (seta ou chave) */
     public static void linha(LinearLayout linha, String titulo) {
         Activity a = tela(linha.getContext());
-        View b = botao(linha.getContext(), a instanceof AjustesPs2 || a instanceof PaginaPs2 ? "PS2: " + titulo : titulo, titulo);   // o mesmo nome explica outra coisa no PS2
+        String chave = a instanceof AjustesPs2 || a instanceof PaginaPs2 ? "PS2: " + titulo : titulo;   // o mesmo nome explica outra coisa no PS2
+        if (a instanceof DeConsole) { chave = ((DeConsole) a).console() + ": " + titulo; if (!textos(a).containsKey(chave)) chave = "Mais: " + titulo; }
+        View b = botao(linha.getContext(), chave, titulo);
         if (b != null) linha.addView(b, 2);
     }
 
@@ -126,7 +131,9 @@ public final class Ajuda {
             case "switch_jogos": return f.jogos(Pastas.Console.SWITCH);
             case "ps2_porjogo": return f.porJogo(Pastas.Console.PS2);
             case "switch_porjogo": return f.porJogo(Pastas.Console.SWITCH);
-            default: return null;
+            default:
+                for (Pastas.Console k : JogosMais.CONSOLES) { String n = k.name().toLowerCase(java.util.Locale.ROOT); if (qual.equals(n + "_jogos")) return f.jogos(k); if (qual.equals(n + "_porjogo")) return f.porJogo(k); }
+                return null;
         }
     }
 

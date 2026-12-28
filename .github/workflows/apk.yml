@@ -1,7 +1,7 @@
 name: APK
 on:
   push:
-    branches: [main]
+    branches: [main, novos-consoles]
     paths-ignore: ['*.md', 'docs/**', '.github/workflows/driver.yml']
   workflow_dispatch:
 concurrency:
@@ -27,6 +27,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
           mkdir -p nucleos && gh release download compilacao -p driver-xclipse.zip -D nucleos --clobber || true
+          gh release download nucleos-novos -p 'libbsnes*.so' -D nucleos --clobber
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
@@ -117,7 +118,9 @@ jobs:
           }
           prepara saida/forja-sem-assinatura.apk forja-teste.apk
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
-          timeout 2700 python3 scripts/teste_emulador.py forja-teste.apk telas anterior.apk || true
+          python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
+          export TESTE=$( [ "${{ github.ref_name }}" = novos-consoles ] && echo consoles || echo emulador )   # neste ramo, só os consoles novos
+          timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application>
+        <!-- O jogo de Super Nintendo, num processo só dele -->
+        <activity
+            android:name="app.forja.retro.JogoSnes"
+            android:exported="false"
+            android:process=":snes"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.snes"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.Peanuts"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode" />
+        <provider android:name="app.forja.retro.Tema" android:authorities="${applicationId}.theme.snes" android:exported="false" android:initOrder="100" android:process=":snes" />
+    </application>
+</manifest>

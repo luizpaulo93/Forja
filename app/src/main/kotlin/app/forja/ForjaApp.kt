@@ -18,7 +18,11 @@ class ForjaApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        if (processoPs2) ps2.onCreate() else NxApp.iniciar(this)
+        when (getProcessName().substringAfter(':', "")) {
+            "ps2" -> ps2.onCreate()
+            "snes" -> NxApp.leve(this)   // só as peças de tela
+            else -> NxApp.iniciar(this)
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

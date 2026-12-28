@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Forja"
-include(":core", ":switch", ":ps2", ":app")
+include(":core", ":switch", ":ps2", ":retro", ":app")

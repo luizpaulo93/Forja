@@ -13,6 +13,13 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 | Dentro do kit de Super Mario Bros. Wonder, a parte de 60 fps | MacNativeGames | MIT (`FPS-LICENSE.txt` no kit) |
 | Dentro do kit de Luigi's Mansion 3, a parte de resolução dinâmica | theboy181, do arquivo de mods do yuzu | Domínio público (`DYNRES-LICENSE.txt` no kit) |
 | Kits novos baixados pelo app, do lançamento `kits` deste repositório | [peanuts-kits](https://github.com/davdxpx/peanuts-kits), de davdxpx e contribuidores, copiados sem mudanças por `scripts/espelha_kits.py` depois de conferir a assinatura e o SHA-256 | GPL-3.0-only |
+| `libbsnes.so`: o Super Nintendo | [bsnes](https://github.com/bsnes-emu/bsnes) (commit 11fa5e7), de Near e da equipe do bsnes, compilado por `.github/workflows/nucleo-snes.yml` com os patches de `nativo/bsnes` | GPL-3.0-only, com partes em ISC (`libco`, `nall`, `ruby`) e o SameBoy em MIT |
+| `libbsneshd.so`: o Super Nintendo em tela larga | [bsnes-hd](https://github.com/DerKoun/bsnes-hd) (commit fc26b25), de DerKoun, sobre o bsnes, com o patch de `nativo/bsneshd` | GPL-3.0-only |
+| `libjoey64.so`: o Nintendo 64 | O núcleo do [Joey64](https://github.com/JoeysRetroHandhelds/Joey64) 0.2.19, [joey64-core](https://github.com/JoeysRetroHandhelds/joey64-core) (commit e64f91e4), feito sobre o [mupen64plus-libretro-nx](https://github.com/libretro/mupen64plus-libretro-nx), com o GLideN64 e o paraLLEl-RDP, como veio no APK oficial | GPL-3.0-or-later, com partes em GPL-2.0-or-later e MIT |
+| `retro/src/main/cpp/libretro.h` | [libretro](https://github.com/libretro/RetroArch) | MIT |
+| `assets/forja/jogos-*.tsv`: os nomes dos jogos | [No-Intro](https://no-intro.org), pela [libretro-database](https://github.com/libretro/libretro-database) | CC BY-SA 4.0 |
+| As capas, baixadas pelo app no aparelho | [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) | Cada capa é de quem fez o jogo |
+| Leitura de jogos em 7z | [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/) 1.28.0 | Apache-2.0 |
 | Leitura de patches xdelta com LZMA | [XZ for Java](https://tukaani.org/xz/java.html) 1.10 | 0BSD |
 
 O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mudanças. A única diferença nos arquivos é o nome de duas bibliotecas do Peanuts (`libhook_impl.so` e `libmain_hook.so` viram `libnxhk_impl.so` e `libnxmn_hook.so`), feita por `scripts/baixar_nucleos.py`, para não se chocarem com as do ARMSX2.
@@ -21,4 +28,4 @@ O que o Forja mudou no código dos dois projetos está no histórico deste repos
 
 Os kits trazem tabelas, perfis e correções para montar o jogo que a pessoa já tem. Não trazem arquivos de jogo, chaves nem firmware.
 
-"PlayStation" é marca da Sony. "Nintendo Switch" é marca da Nintendo.
+"PlayStation" é marca da Sony. "Nintendo Switch", "Wii U", "Nintendo 64" e "Super Nintendo" são marcas da Nintendo.

@@ -11,4 +11,8 @@ public final class Contrato {
     public static final String JOGO = "forja.jogo", PASTA = "forja.pasta", SERIAL = "forja.serial", NOME = "forja.nome", BIOS = "forja.bios", ROTA = "forja.rota",
             /** "nível:quando:resolução" do menu Qualidade */ QUALIDADE = "forja.qualidade",
             /** Texture images were put in this game's folder: its replacements go on */ TEXTURAS = "forja.texturas";
+    // ---- Super Nintendo, Nintendo 64 e Wii U: JOGO, PASTA, SERIAL (a chave do jogo) e NOME, como no PS2 ----
+    public static final String ATIVIDADE_SNES = "app.forja.retro.JogoSnes", ATIVIDADE_N64 = "app.forja.n64.JogoN64", ATIVIDADE_WIIU = "app.forja.wiiu.JogoWiiU", LEITOR_WIIU = ".wiiulib",
+            /** Começar do início, sem o ponto de onde parou */ RECOMECA = "forja.recomeca",
+            /** Fica no processo da biblioteca: espera PROCESSO acabar e abre ATIVIDADE com os mesmos extras */ REABRE = "app.forja.tela.Reabre", ATIVIDADE = "forja.atividade", PROCESSO = "forja.processo";
 }

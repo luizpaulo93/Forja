@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.forja.retro;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Log;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.InflaterInputStream;
+
+/**
+ * Os pontos salvos de um jogo, em Saves/Estados: "auto", o de onde parou, e os que a pessoa guarda. O arquivo leva o nome e a versão do núcleo, porque um estado
+ * só vale no núcleo que o fez; o do cartucho (.srm) vale em qualquer um. A foto vai ao lado, em .png.
+ */
+final class Estados {
+    static final String AUTO = "auto";
+    private static final int MARCA = 0x464A4531;   // FJE1
+    private final File d; private final String nucleo;
+    Estados(File saves, String nucleo) { d = new File(saves, "Estados"); this.nucleo = nucleo; }
+
+    File arquivo(String nome) { return new File(d, nome + ".estado"); }
+    long quando(String nome) { return arquivo(nome).lastModified(); }
+    Bitmap foto(String nome) { File f = new File(d, nome + ".png"); return f.isFile() ? BitmapFactory.decodeFile(f.getPath()) : null; }
+
+    synchronized boolean guarda(String nome, byte[] e, int[] foto, float proporcao) {
+        if (e == null) return false;
+        try {
+            if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException("sem a pasta " + d);
+            ByteArrayOutputStream b = new ByteArrayOutputStream(e.length / 3);
+            DataOutputStream o = new DataOutputStream(b);
+            o.writeInt(MARCA); o.writeUTF(nucleo); o.writeInt(e.length);
+            try (OutputStream z = new DeflaterOutputStream(o, new java.util.zip.Deflater(4))) { z.write(e); }
+            poe(arquivo(nome), b.toByteArray());
+            if (foto != null && foto.length > 2) {
+                Bitmap x = Bitmap.createBitmap(foto, 2, foto[0], foto[0], foto[1], Bitmap.Config.ARGB_8888);
+                int alto = 270, larg = Math.max(1, Math.round(alto * proporcao));
+                Bitmap y = Bitmap.createScaledBitmap(x, larg, alto, true);
+                ByteArrayOutputStream p = new ByteArrayOutputStream();
+                y.compress(Bitmap.CompressFormat.PNG, 90, p);
+                poe(new File(d, nome + ".png"), p.toByteArray());
+            }
+            return true;
+        } catch (IOException | RuntimeException x) { Log.w("Forja", "estado " + nome + ": " + x); return false; }
+    }
+
+    /** Por inteiro ou nada: um aparelho que desliga no meio não estraga o ponto de antes */
+    private static void poe(File f, byte[] b) throws IOException {
+        File t = new File(f.getPath() + ".parte");
+        Files.write(t.toPath(), b);
+        if (!t.renameTo(f)) { t.delete(); throw new IOException("troca de " + f.getName()); }
+    }
+
+    /** null quando não há ou não serve; motivo[0] diz por quê */
+    byte[] le(String nome, String[] motivo) {
+        File f = arquivo(nome);
+        if (!f.isFile()) return null;
+        try (DataInputStream i = new DataInputStream(new ByteArrayInputStream(Files.readAllBytes(f.toPath())))) {
+            if (i.readInt() != MARCA) throw new IOException("não é um ponto salvo do Forja");
+            String n = i.readUTF();
+            if (!n.equals(nucleo)) { motivo[0] = "ele foi salvo com outro modo de tela ou outra versão do app"; return null; }
+            byte[] b = new byte[i.readInt()];
+            new DataInputStream(new InflaterInputStream(i)).readFully(b);
+            return b;
+        } catch (IOException | RuntimeException e) { motivo[0] = "o arquivo está estragado"; Log.w("Forja", "estado " + nome + ": " + e); return null; }
+    }
+
+    void apaga(String nome) { arquivo(nome).delete(); new File(d, nome + ".png").delete(); }
+}

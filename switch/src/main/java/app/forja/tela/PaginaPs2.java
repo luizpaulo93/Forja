@@ -202,8 +202,9 @@ public final class PaginaPs2 extends Activity {
         });
     }
 
-    private String nome(Uri u) {
-        try (Cursor q = getContentResolver().query(u, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+    private String nome(Uri u) { return nome(this, u); }
+    static String nome(android.content.Context c, Uri u) {
+        try (Cursor q = c.getContentResolver().query(u, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (q != null && q.moveToFirst() && q.getString(0) != null) return new File(q.getString(0).replace('/', '_')).getName();
         } catch (RuntimeException e) { /* a name of our own */ }
         return "arquivo";
