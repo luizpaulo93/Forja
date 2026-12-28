@@ -152,7 +152,7 @@ public final class UpdatePage extends Activity {
         root.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         View back = PUi.back(this, v -> finish());
         if (notesOnly) back.setFocusedByDefault(true);   // else a controller starts on the first text and the page has scrolled to it
-        LinearLayout header = PUi.header(this, back, notesOnly ? "Novidades" : "Atualização", notesOnly ? "Forja " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) : null, null);
+        LinearLayout header = PUi.header(this, back, notesOnly ? "Novidades" : "Atualização", notesOnly ? "Forja, " + app.forja.tela.Inicio.versao(this) : null, null);
         TextView whats = PUi.section(this, "Novidades");
         notes = PUi.card(this);
         int p = PUi.dp(this, 10);
@@ -468,6 +468,14 @@ public final class UpdatePage extends Activity {
         ProgressBar wait = Strip.card(this);
         wait.setIndeterminate(true);
         notes.addView(wait, PUi.fill());
+        // As novidades do Forja vêm dentro do app: nada é buscado na internet
+        try (java.io.InputStream in = getAssets().open("forja/novidades.md")) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+            notes(new String(o.toByteArray(), java.nio.charset.StandardCharsets.UTF_8), app.forja.tela.Inicio.versao(this));
+            return;
+        } catch (java.io.IOException e) { Log.w(TAG, "novidades: " + e); }
         Updates.changelog(this, source, (md, bad) -> {
             if (isDestroyed()) return;
             if (bad == null) { notes(md, BuildConfig.VERSION_NAME); return; }

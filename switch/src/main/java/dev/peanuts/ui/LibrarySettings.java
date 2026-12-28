@@ -204,7 +204,7 @@ public final class LibrarySettings {
             card.addView(up.view);
         }
         card.addView(new PUi.Setting(a, "", "Novidades", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.openNotes(a))).chevron(a)
-                .value("O que há de novo na " + dev.peanuts.update.Shown.version(dev.peanuts.app.BuildConfig.VERSION_NAME)).view);
+                .value("O que mudou na " + app.forja.tela.Inicio.versao(a)).view);
         PUi.Setting beta = new PUi.Setting(a, "", "Atualizações beta", null).value("Oferecer a versão nova já no primeiro dia, antes de ser definitiva")
                 .toggle(a, PeanutsPrefs.betaUpdates(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.betaUpdates(a, on); UpdatePage.betaChanged(a, on); });
         beta.view.setOnClickListener(v -> beta.toggle.toggle());
