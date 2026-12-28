@@ -144,7 +144,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           sudo chmod 666 /dev/kvm; ls -l /dev/kvm; df -h / $HOME | cat
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-34;google_apis;x86_64"
-          (yes || true) | $S/sdkmanager --install "$I" emulator platform-tools > sdk.log 2>&1 || true
+          for v in 1 2 3; do (yes || true) | $S/sdkmanager --install "$I" emulator platform-tools > sdk.log 2>&1 && [ -x $ANDROID_HOME/emulator/emulator ] && break; sleep 10; done   # um download às vezes chega cortado
           tail -c 600 sdk.log
           for n in um dois; do
             [ $n = um ] && d=pixel_6 || d=pixel_tablet
