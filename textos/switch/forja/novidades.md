@@ -5,6 +5,11 @@
 - O save mais recente entra sozinho, e nenhum save antigo se perde: a página Saves guarda todos.
 - O arquivo é reconhecido sem descompactar, na pasta Forja, em Download ou na pasta que você escolher.
 
+## Forja 0.1.4.1
+
+- A versão definitiva da 0.1.4, com o teste completo.
+- Procurar atualizações diz, em português, se saiu um Forja mais novo e abre a página dele.
+
 ## Forja 0.1.4
 
 - Menu Qualidade em cada jogo, nos dois consoles: Automático, Economia, Fluido, Bonito, Máximo e Avançado.

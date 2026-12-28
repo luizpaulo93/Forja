@@ -465,8 +465,8 @@ melhor: Só apague a cópia se você ainda tiver o jogo guardado em outro lugar.
 # Idioma do console
 melhor: Português do Brasil.
 
-# Atualizações
-faz: O Forja não se atualiza sozinho. Para ter a versão nova, baixe o APK e instale por cima: jogos, chaves e saves ficam.
+# Procurar atualizações
+faz: Vê no GitHub se saiu um Forja mais novo e abre a página dele. O app não se instala sozinho: baixe o APK e instale por cima. Jogos, chaves e saves ficam.
 link: Versões do Forja | https://github.com/luizpaulo93/Forja/releases
 
 # Edição Switch 2
