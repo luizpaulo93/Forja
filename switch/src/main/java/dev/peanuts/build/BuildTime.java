@@ -82,7 +82,8 @@ public final class BuildTime {
     public static String leftWords(long ms) {
         if (ms < 0) return "";
         if (ms < 60_000) return "Falta menos de um minuto";
-        return "faltam " + about(ms);
+        String a = about(ms);
+        return "Faltam " + (a.isEmpty() ? a : Character.toLowerCase(a.charAt(0)) + a.substring(1));
     }
 
     /** "About a minute", "About 32 minutes", "About an hour", "About 1 hour 20 minutes" */

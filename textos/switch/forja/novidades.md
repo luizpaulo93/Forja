@@ -1,0 +1,16 @@
+## Forja 0.1.4
+
+- Menu Qualidade em cada jogo, nos dois consoles: Automático, Economia, Fluido, Bonito, Máximo e Avançado.
+- No Automático, o app olha o aparelho, mede o jogo no começo e escolhe. O que você mudar à mão vale sempre, e dá para voltar ao automático.
+- Um aviso aparece quando o próprio aparelho está se segurando por calor ou economia de bateria.
+
+## Forja 0.1.3
+
+- Visual próprio, com a forja de fogo azul, o cartão Continuar e um "i" em cada cartão.
+- Tutorial completo e menus em português.
+- Painel de desempenho ao lado dos botões.
+
+## Forja 0.1.2
+
+- Kits de montagem dentro do app, para montar sem internet.
+- Driver de vídeo experimental para o Galaxy S26 FE.
