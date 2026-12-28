@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -206,13 +206,26 @@ object Ponte {
             }
         }
         if (estado == EmuState.STOPPED && !rodou && falha == null && !cartao) Box(
-            Modifier.fillMaxSize().background(Color(0xFF15100F)),
+            Modifier.fillMaxSize().background(Color(0xFF070B16)),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(32.dp)) {
-                CircularProgressIndicator(color = Color(0xFFF2541B))
-                Text("Abrindo $nome", color = Color(0xFFF4EDE6), fontSize = 18.sp, textAlign = TextAlign.Center)
+                Forja(Modifier.size(112.dp))
+                Text("Abrindo $nome", color = Color(0xFFEEF4FF), fontSize = 18.sp, textAlign = TextAlign.Center)
             }
         }
+    }
+
+    /** A forja acesa, a mesma da espera dos jogos de Switch. O desenho mora no outro módulo, que este não enxerga ao compilar */
+    @Composable
+    private fun Forja(m: Modifier) {
+        androidx.compose.ui.viewinterop.AndroidView(modifier = m, factory = { c ->
+            runCatching {
+                val k = Class.forName("dev.peanuts.ui.Fogo")
+                (k.getConstructor(Context::class.java).newInstance(c) as android.view.View).also {
+                    k.getMethod("andamento", Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType).invoke(it, 80, false)
+                }
+            }.getOrElse { android.widget.ProgressBar(c) }
+        })
     }
 }

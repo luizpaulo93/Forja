@@ -96,7 +96,7 @@ final class ScreenMode {
                 x.dismiss();
                 done.run();
             }).setNegativeButton("Cancelar", null).show();
-        }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : " (default)")).chevron(a);
+        }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : " (padrão)")).chevron(a);
         String n = note(id);
         return s.note((n != null ? n + " " : "O tamanho da imagem do jogo, como num Switch. Portátil também liga a tela de toque do jogo. ") + "Vale na próxima abertura; com o jogo aberto, o painel do jogo muda na hora.");
     }
