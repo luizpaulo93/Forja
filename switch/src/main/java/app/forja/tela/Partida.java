@@ -41,6 +41,8 @@ final class Partida {
         return null;
     }
 
+    static volatile boolean abrindo;
+
     static void joga(Activity a, JogosPs2.Jogo j) {
         if (Forja.sistema == null) { Toasts.makeText(a, "Conferindo a pasta Sistema, tente de novo em um instante", Toast.LENGTH_SHORT).show(); return; }
         Sistema.Bios bios = Forja.bios(a);
@@ -49,6 +51,8 @@ final class Partida {
                     .setPositiveButton("Ver o que falta", (d, w) -> a.startActivity(new Intent(a, PaginaSistema.class))).setNegativeButton("Agora não", null).show();
             return;
         }
+        abrindo = true;   // até o processo do PS2 existir, nenhum save entra por fora
+        Forja.TELA.postDelayed(() -> abrindo = false, 20_000);
         Espera e = new Espera(a, j.nome);
         Context c = a.getApplicationContext();
         SyncPs2.Versao v = escolhida(a, j);
@@ -58,7 +62,7 @@ final class Partida {
             try {
                 if (pasta != null && !Forja.ps2Aberto(c)) {
                     e.diz("Levando os saves da pasta do jogo…");
-                    SyncPs2.entrar(pasta, Forja.PASTAS.dadosPs2(), j.serial);
+                    synchronized (SavesForja.PS2) { SyncPs2.entrar(pasta, Forja.PASTAS.dadosPs2(), j.serial); }
                 }
                 if (pasta != null) {
                     int n = SyncPs2.texturas(pasta, Forja.PASTAS.dadosPs2(), j.serial, (i, nome) -> { if (i % 25 == 0) e.diz("Instalando texturas: " + i); });
@@ -151,7 +155,8 @@ final class Partida {
                     List<String> l = SyncPs2.sair(d, Forja.PASTAS.dadosPs2(), serial);
                     Log.i(Forja.TAG, serial + ": " + l.size() + " save(s) para a pasta do jogo");
                 }
-                if (serial.equals(Forja.prefs(c).getString("ps2_aberto", null))) Forja.prefs(c).edit().remove("ps2_aberto").apply();
+                if (serial.equals(Forja.prefs(c).getString("ps2_aberto", null))) Forja.prefs(c).edit().remove("ps2_aberto").commit();
+                SavesForja.passa(c, true);
             } catch (IOException | RuntimeException e) {
                 Log.w(Forja.TAG, serial + ": " + e);
                 Forja.TELA.post(() -> Toasts.makeText(c, "Os saves ficaram no cartão do emulador, mas não foram copiados para a pasta do jogo: " + e.getMessage(), Toast.LENGTH_LONG).show());

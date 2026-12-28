@@ -78,11 +78,11 @@ public final class Historico {
 
     /** Um save gerado. gravado e visto em UTC: a hora em que o jogo gravou e a hora em que o app guardou */
     public static final class Registro {
-        public final String item, chave, conteudo, nome, aparelho, aparelhoId, versao, origem, pai;
+        public final String item, chave, conteudo, nome, /** O usuário do Switch, quando não é o primeiro */ quem, aparelho, aparelhoId, versao, origem, pai;
         public final long gravado, visto, jogado;
         public final List<Arquivo> arquivos;
-        Registro(String item, String conteudo, String nome, Aparelho a, String versao, String origem, String pai, long gravado, long visto, long jogado, List<Arquivo> arquivos) {
-            this.item = item; this.conteudo = conteudo; this.nome = limpo(nome); this.aparelho = a.nome; this.aparelhoId = a.id; this.versao = limpo(versao);
+        Registro(String item, String conteudo, String nome, String quem, Aparelho a, String versao, String origem, String pai, long gravado, long visto, long jogado, List<Arquivo> arquivos) {
+            this.item = item; this.conteudo = conteudo; this.nome = limpo(nome); this.quem = limpo(quem); this.aparelho = a.nome; this.aparelhoId = a.id; this.versao = limpo(versao);
             this.origem = origem; this.pai = pai; this.gravado = gravado; this.visto = visto; this.jogado = jogado; this.arquivos = arquivos;
             this.chave = String.format(Locale.ROOT, "%013d-%s-%s", gravado, conteudo.substring(0, 12), a.id);
         }
@@ -93,7 +93,7 @@ public final class Historico {
 
         String texto() {
             StringBuilder s = new StringBuilder(MARCA).append('\n');
-            linha(s, "item", item); linha(s, "conteudo", conteudo); linha(s, "nome", nome); linha(s, "aparelho", aparelho); linha(s, "aparelho-id", aparelhoId);
+            linha(s, "item", item); linha(s, "conteudo", conteudo); linha(s, "nome", nome); linha(s, "quem", quem); linha(s, "aparelho", aparelho); linha(s, "aparelho-id", aparelhoId);
             linha(s, "versao", versao); linha(s, "origem", origem); linha(s, "pai", pai == null ? "" : pai);
             linha(s, "gravado", String.valueOf(gravado)); linha(s, "visto", String.valueOf(visto)); linha(s, "jogado", String.valueOf(jogado));
             for (Arquivo f : arquivos) s.append("arquivo\t").append(f.sha).append('\t').append(f.tamanho).append('\t').append(f.hora).append('\t').append(f.caminho).append('\n');
@@ -120,7 +120,7 @@ public final class Historico {
                 String item = item(m.get("item")), pai = m.get("pai");
                 if (pai != null && (pai.isEmpty() || !CHAVE.matcher(pai).matches())) pai = null;
                 if (fs.isEmpty() || !conteudo(fs).equals(m.get("conteudo"))) throw new IOException("registro estragado");
-                return new Registro(item, m.get("conteudo"), m.get("nome"), new Aparelho(m.get("aparelho"), m.get("aparelho-id")), m.get("versao"), m.get("origem"), pai,
+                return new Registro(item, m.get("conteudo"), m.get("nome"), m.get("quem"), new Aparelho(m.get("aparelho"), m.get("aparelho-id")), m.get("versao"), m.get("origem"), pai,
                         Long.parseLong(m.get("gravado")), Long.parseLong(m.get("visto")), Long.parseLong(m.get("jogado")), fs);
             } catch (RuntimeException e) { throw new IOException("registro estragado", e); }
         }
@@ -278,7 +278,7 @@ public final class Historico {
      * Guarda o save de agora. arquivos: caminho dentro do save → arquivo. Devolve o registro com que o jogo está: um novo, ou o anterior quando nada mudou desde
      * ele. O save é só lido; se ele mudar no meio, nada é guardado
      */
-    public synchronized Registro guarda(String item, String nome, Map<String, File> arquivos, String pai, Aparelho a, long jogado, String versao, String origem, long agora) throws IOException {
+    public synchronized Registro guarda(String item, String nome, String quem, Map<String, File> arquivos, String pai, Aparelho a, long jogado, String versao, String origem, long agora) throws IOException {
         item(item);
         if (arquivos.isEmpty()) return null;
         long soma = 0, hora = 0;
@@ -304,7 +304,7 @@ public final class Historico {
         // o relógio do cartão pode mentir: nunca no futuro, e nunca antes do save que este continua
         long quando = "jogo".equals(origem) && hora > 1_577_836_800_000L ? Math.min(hora, agora) : agora;
         if (antes != null && quando <= antes.gravado) quando = Math.max(agora, antes.gravado + 1);
-        Registro r = new Registro(item, c, nome, a, versao, origem, antes == null ? null : antes.chave, quando, agora, jogado, fs);
+        Registro r = new Registro(item, c, nome, quem, a, versao, origem, antes == null ? null : antes.chave, quando, agora, jogado, fs);
         grava(new File(pasta(item), r.chave + ".txt"), r.texto().getBytes(StandardCharsets.UTF_8));
         return r;
     }
@@ -314,7 +314,7 @@ public final class Historico {
         for (Arquivo f : r.arquivos) try (InputStream in = new FileInputStream(objeto(f.sha))) { confere(in, f.sha, f.tamanho, null); }
         Registro v = vale(r.item);
         long quando = Math.max(agora, v == null ? 0 : v.gravado + 1);
-        Registro n = new Registro(r.item, r.conteudo, r.nome, a, r.versao, "restaurado", v != null ? v.chave : aqui, quando, agora, r.jogado, r.arquivos);
+        Registro n = new Registro(r.item, r.conteudo, r.nome, r.quem, a, r.versao, "restaurado", v != null ? v.chave : aqui, quando, agora, r.jogado, r.arquivos);
         grava(new File(pasta(r.item), n.chave + ".txt"), n.texto().getBytes(StandardCharsets.UTF_8));
         return n;
     }

@@ -104,6 +104,7 @@ public final class PaginaPs2 extends Activity {
                 Tela.linha(v, "language", "O que abre no Jogar", e == null ? "Original" : e.nome + (e.patch ? ". O patch é aplicado na primeira vez" : ""), x -> versoes(vs, e));
             }
             LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
+            Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", "ps2/" + j.serial.toUpperCase(Locale.ROOT) + "/").putExtra("nome", j.nome)));
             parte(p, pasta, "saves", Pastas.SAVES, "Saves", "O cartão de memória deste jogo e os estados salvos. O app leva para o jogo antes de abrir e traz de volta depois.");
             parte(p, pasta, "mods", Pastas.MODS, "Mods", "Arquivos .pnach: entram e são ligados sozinhos quando o jogo abre.");
             parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", "Pacotes de textura, em .zip ou em pasta com PNG ou DDS. O app instala e tira daqui, para não ocupar o dobro.");

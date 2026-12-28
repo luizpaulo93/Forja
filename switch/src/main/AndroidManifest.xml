@@ -221,6 +221,25 @@
         <activity android:name="app.forja.tela.PaginaSistema" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.Tutorial" android:label="Tutorial" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.PaginaPs2" android:exported="false" android:theme="@style/Theme.Peanuts" />
+        <activity android:name="app.forja.tela.PaginaSaves" android:label="Saves" android:exported="false" android:theme="@style/Theme.Peanuts" />
+        <!-- Um arquivo de saves aberto no gerenciador de arquivos ou compartilhado com o Forja. O que não for um é recusado pelo conteúdo -->
+        <activity android:name="app.forja.tela.RecebeSaves" android:label="Trazer saves para o Forja" android:exported="true" android:theme="@style/Theme.Peanuts" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+        </activity>
+        <provider android:name="app.forja.tela.SavesProvider" android:authorities="${applicationId}.saves" android:exported="false" android:grantUriPermissions="true" />
         <activity android:name="app.forja.tela.AjustesPs2" android:exported="false" android:theme="@style/Theme.Peanuts" />
     </application>
 </manifest>

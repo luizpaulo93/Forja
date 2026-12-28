@@ -31,7 +31,7 @@ public class HistoricoTest {
             Map<String, File> m = new HashMap<>();
             File f = new File(save(item), "main/progresso.sav");
             if (f.isFile()) m.put("main/progresso.sav", f);
-            Historico.Registro r = h.guarda(item, "Jogo", m, base.get(item), a, 5 * MIN, "0.1.5", "jogo", agora);
+            Historico.Registro r = h.guarda(item, "Jogo", null, m, base.get(item), a, 5 * MIN, "0.1.5", "jogo", agora);
             if (r != null) base.put(item, r.chave);
         }
         void entra(String item, long agora) throws IOException {
@@ -182,5 +182,22 @@ public class HistoricoTest {
         assertEquals(4, c.h.escreve(z, c.a, T0, (r, ultimo) -> ultimo || !r.parte().startsWith("estado")));
         t.h.junta(z); t.entra(e, T0 + 9 * MIN);
         assertEquals("e2", t.le(e)); assertEquals(3, t.h.lista(GOW).size());
+    }
+
+    /** Um cartão de 8 MB formatado, com n saves na raiz, com ou sem a correção de erros */
+    private File cartao(int n, boolean ecc) throws IOException {
+        int passo = ecc ? 528 : 512;
+        byte[] b = new byte[16384 * passo];
+        System.arraycopy("Sony PS2 Memory Card Format 1.2.0.0".getBytes(), 0, b, 0, 35);
+        b[0x29] = 2; b[0x2A] = 2; b[0x31] = 0x20; b[0x34] = 0x29;
+        int o = 0x29 * 2 * passo;
+        b[o] = 0x27; b[o + 1] = (byte) 0x84; b[o + 4] = (byte) (2 + n); b[o + 0x40] = '.';
+        File f = tmp.newFile(); Files.write(f.toPath(), b); return f;
+    }
+    @Test public void cartaoEmBrancoNaoEhSave() throws IOException {
+        for (boolean ecc : new boolean[] {true, false}) { assertTrue(CartaoPs2.vazio(cartao(0, ecc))); assertFalse(CartaoPs2.vazio(cartao(1, ecc))); }
+        File f = tmp.newFile(); assertTrue(CartaoPs2.vazio(f));
+        byte[] b = new byte[8650752]; Arrays.fill(b, (byte) 0xFF); Files.write(f.toPath(), b); assertTrue(CartaoPs2.vazio(f));
+        b[5000] = 7; Files.write(f.toPath(), b); assertFalse(CartaoPs2.vazio(f));
     }
 }

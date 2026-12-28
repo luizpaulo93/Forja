@@ -52,12 +52,13 @@ public final class Inicio {
         Forja.ouve(x.ouvinte);
         x.desenha();
         Partida.voltou(a);
+        SavesForja.passa(a, false);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
         return k != PS2;
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Forja.acesso()) Partida.voltou(a); }
+    public static void voltou(Activity a) { if (Forja.acesso()) { Partida.voltou(a); SavesForja.passa(a, false); } }
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
@@ -76,6 +77,9 @@ public final class Inicio {
         LinearLayout d = PUi.listCard(a);
         Tela.linha(d, "controller", "Ajustes do PS2", "Imagem, som, controles, cartões de memória e pastas", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
         PUi.add(content, d, 8);
+        LinearLayout e = PUi.listCard(a);
+        Tela.linha(e, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
+        PUi.add(content, e, 8);
     }
 
     private Inicio(Activity a, LinearLayout content, int k) {
