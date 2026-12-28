@@ -66,25 +66,34 @@ jobs:
         with: { name: forja, path: saida }
       - name: Celular virtual
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          mkdir -p telas ~/avd
+          exec > >(tee telas/preparo.txt) 2>&1
+          echo "ANDROID_AVD_HOME=$HOME/avd" >> $GITHUB_ENV; export ANDROID_AVD_HOME=$HOME/avd
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo chmod 666 /dev/kvm; ls -l /dev/kvm; df -h / $HOME | cat
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-34;google_apis;x86_64"
-          yes | $S/sdkmanager --install "$I" emulator platform-tools > sdk.log 2>&1 || tail -20 sdk.log
+          (yes || true) | $S/sdkmanager --install "$I" emulator platform-tools > sdk.log 2>&1 || true
+          tail -c 600 sdk.log
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 --force
-          C=~/.config/.android/avd/t.avd/config.ini; [ -f $C ] || C=~/.android/avd/t.avd/config.ini
-          printf 'hw.ramSize=6144\ndisk.dataPartition.size=12G\nhw.keyboard=yes\n' >> $C
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 > emulador.log 2>&1 &
+          printf 'hw.ramSize=6144\ndisk.dataPartition.size=8G\nhw.keyboard=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
+          $ANDROID_HOME/emulator/emulator -accel-check || true
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -cores 4 > emulador.log 2>&1 &
           export PATH=$ANDROID_HOME/platform-tools:$PATH
-          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done'
+          for i in $(seq 100); do
+            [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "ligou em $((i*5)) s"; exit 0; }
+            sleep 5
+          done
+          adb devices; tail -60 emulador.log; exit 1
       - name: Anda pelas telas
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           keytool -genkeypair -keystore teste.jks -storepass so-teste -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=teste
           java -jar saida/apksigner.jar sign --ks teste.jks --ks-pass pass:so-teste --out forja-teste.apk saida/forja-sem-assinatura.apk
           timeout 1500 python3 scripts/teste_emulador.py forja-teste.apk telas || true
-          cp emulador.log telas/ || true
-          tar czf telas.tgz telas
       - name: Guarda as fotos no rascunho
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
-        run: gh release upload compilacao telas.tgz --clobber
+        run: |
+          cp emulador.log telas/ || true
+          tar czf telas.tgz telas
+          gh release upload compilacao telas.tgz --clobber
