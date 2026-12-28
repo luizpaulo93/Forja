@@ -94,7 +94,7 @@ def kits(pasta):
     print(f'kits: {len(tams)} arquivos, {sum(tams)} bytes, todos conferidos', flush=True)
 
 
-DRIVER_SHA = ''   # o SHA-256 do driver-xclipse.zip que o driver.yml compilou; vazio: o app sai sem ele
+DRIVER_SHA = 'dd0d3fe9dd7bc1c593ef494f0d42112b6b44713e0249e1918902aef00323a763'   # o SHA-256 do driver-xclipse.zip que o driver.yml compilou (radv-xclipse 1fb017b)
 
 
 def driver(pasta):
