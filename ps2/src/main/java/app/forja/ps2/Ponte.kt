@@ -166,7 +166,7 @@ object Ponte {
         if (!ativa) return
         runCatching {
             a.getSystemService(android.app.ActivityManager::class.java).appTasks
-                .firstOrNull { t -> t.taskInfo.baseActivity?.className.orEmpty().let { it.isNotEmpty() && !it.startsWith("com.armsx2.") } }
+                .firstOrNull { t -> t.taskInfo?.baseActivity?.className.orEmpty().let { it.isNotEmpty() && !it.startsWith("com.armsx2.") } }
                 ?.moveToFront()
         }.onFailure { Log.w(TAG, "volta: $it") }
     }
