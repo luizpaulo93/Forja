@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: main, path: codigo, fetch-depth: 0 }
+        with: { ref: main, path: codigo, fetch-depth: 0, fetch-tags: true }
       - run: sudo apt-get install -y -q xdelta3
       - run: python3 publicar.py
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

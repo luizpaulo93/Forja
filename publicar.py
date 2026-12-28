@@ -4,7 +4,10 @@ import hashlib, os, pathlib, shutil, subprocess, sys
 
 D = pathlib.Path('trabalho'); D.mkdir(exist_ok=True)
 CERT = '246ca951740c872fd98b5fbd924d55f3b8e16f657625e0c04dbf0645fb5bb210'
-def roda(*a, **k): return subprocess.run(a, check=True, text=True, capture_output=True, **k).stdout
+def roda(*a, **k):
+    r = subprocess.run(a, text=True, capture_output=True, **k)
+    if r.returncode: sys.exit(f'{a[:3]}: {r.stderr[-2000:]}')
+    return r.stdout
 def sha(p):
     h = hashlib.sha256()
     with open(p, 'rb') as f:
@@ -30,8 +33,8 @@ for v, commit, origem, sha_sem, sha_com in linhas:
     assert CERT in roda(str(bt / 'apksigner'), 'verify', '--print-certs', str(apk)), 'assinatura de outra chave'
     cod = D / f'Forja-{v}-codigo.zip'
     roda('git', '-C', 'codigo', 'archive', '--format=zip', f'--prefix=Forja-{v}/', '-o', str(cod.resolve()), commit)
-    inteiro = roda('git', '-C', 'codigo', 'rev-parse', commit).strip()
+    assert roda('git', '-C', 'codigo', 'rev-parse', commit) == roda('git', '-C', 'codigo', 'rev-parse', f'v{v}^{{commit}}'), 'a etiqueta aponta para outro commit'
     notas = D / f'{v}.md'
     notas.write_text(open(f'notas/{v}.md').read() + open('notas/rodape.md').read().replace('@V@', v).replace('@SHA@', sha_com))
-    roda('gh', 'release', 'create', 'v' + v, '--target', inteiro, '--title', f'Forja {v}', '--notes-file', str(notas), f'--latest={"true" if v == nova else "false"}', str(apk), str(cod))
+    roda('gh', 'release', 'create', 'v' + v, '--verify-tag', '--title', f'Forja {v}', '--notes-file', str(notas), f'--latest={"true" if v == nova else "false"}', str(apk), str(cod))
     print(v, 'publicada', sha_com)
