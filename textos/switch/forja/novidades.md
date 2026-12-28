@@ -1,3 +1,9 @@
+## Forja 0.1.5
+
+- Saves de todos os jogos em um arquivo só, para continuar em outro aparelho de onde você parou.
+- O save mais recente entra sozinho, e nenhum save antigo se perde: a página Saves guarda todos.
+- O arquivo é reconhecido sem descompactar, na pasta Forja, em Download ou na pasta que você escolher.
+
 ## Forja 0.1.4
 
 - Menu Qualidade em cada jogo, nos dois consoles: Automático, Economia, Fluido, Bonito, Máximo e Avançado.

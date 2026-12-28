@@ -5,11 +5,13 @@ on:
     paths-ignore: ['*.md', 'docs/**', '.github/workflows/driver.yml']
   workflow_dispatch:
 concurrency:
-  group: apk
+  group: apk-${{ github.ref_name }}
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
+env:
+  RASCUNHO: ${{ github.ref_name == 'main' && 'compilacao' || format('compilacao-{0}', github.ref_name) }}   # cada ramo no seu rascunho
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -63,8 +65,8 @@ jobs:
           [ -f build.log ] && gzip -kc build.log > saida/build.log.gz
           [ -f erros.txt ] && cp erros.txt saida/ || echo ok > saida/erros.txt
           echo "${{ github.sha }} ${{ github.run_number }} ${{ job.status }}" > saida/estado.txt
-          gh release view compilacao >/dev/null 2>&1 || gh release create compilacao --draft --title "Compilação automática (rascunho)" --notes "Não é um lançamento."
-          gh release upload compilacao saida/* --clobber
+          gh release view $RASCUNHO >/dev/null 2>&1 || gh release create $RASCUNHO --draft --title "Compilação automática (rascunho, ${{ github.ref_name }})" --notes "Não é um lançamento."
+          gh release upload $RASCUNHO saida/* --clobber
 
   tela:
     needs: apk
@@ -122,6 +124,7 @@ jobs:
         run: |
           cp emulador.log telas/ || true
           tar czf telas.tgz telas
+<<<<<<< HEAD
           gh release upload compilacao telas.tgz --clobber
 
   saves:
@@ -181,4 +184,7 @@ jobs:
         run: |
           cp emulador*.log telas/ || true
           tar czf saves.tgz telas
-          gh release upload compilacao saves.tgz --clobber
+          gh release upload $RASCUNHO saves.tgz --clobber
+=======
+          gh release upload $RASCUNHO telas.tgz --clobber
+>>>>>>> qualidade
