@@ -345,6 +345,7 @@ public final class MainActivity extends Activity {
         gameBox = null;
         content.addView(Ui.header(this, Ui.back(this, v -> page(false)), "Settings", null));
 
+        app.forja.tela.Inicio.linhaSistema(this, content);   // Forja: BIOS, chaves e firmware dos dois consoles numa pasta só
         dev.peanuts.ui.LibrarySettings.add(this, content);   // Settings › Library (folders, keys, fonts, rescan, the companions catalog)
         // Updates first, so the version and the check are easy to find (Updater: the release app also checks at every fresh start)
         Ui.add(content, Ui.section(this, "Updates"), 16);

@@ -63,6 +63,18 @@ public final class Inicio {
         return true;
     }
 
+    /** The first card of the Switch's Settings: what Forja/Sistema holds, for both consoles */
+    public static void linhaSistema(Activity a, LinearLayout content) {
+        LinearLayout c = PUi.listCard(a);
+        boolean ps2 = Forja.bios(a) != null, sw = ForjaSwitch.temChaves(a) && ForjaSwitch.temFirmware(a);
+        Tela.linha(c, ps2 && sw ? "key" : "warning", "BIOS, chaves e firmware", "PS2: " + (ps2 ? "pronto" : "falta a BIOS") + " · Switch: " + (sw ? "pronto" : "falta arquivo"),
+                v -> a.startActivity(new Intent(a, PaginaSistema.class)));
+        PUi.add(content, c, 12);
+        LinearLayout d = PUi.listCard(a);
+        Tela.linha(d, "controller", "Ajustes do PS2", "Imagem, som, controles, cartões de memória e pastas", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
+        PUi.add(content, d, 8);
+    }
+
     private Inicio(Activity a, LinearLayout content, int k) {
         this.a = a;
         avisos = new LinearLayout(a);

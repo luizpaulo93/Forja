@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Abre o Forja num emulador de Android, com arquivos de mentira (nenhum jogo, BIOS ou chave de verdade), anda pelas telas e guarda uma foto de cada.
+Uso: teste_emulador.py forja.apk saida/"""
+import os, re, struct, subprocess, sys, tempfile, time
+import xml.etree.ElementTree as ET
+
+APK, SAIDA = sys.argv[1], sys.argv[2]
+PAC = "app.forja.emu"
+RAIZ = "/storage/emulated/0/Forja"
+os.makedirs(SAIDA, exist_ok=True)
+linhas, falhas, n = [], [], 0
+
+
+def adb(*a, ok=True, t=120):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=t)
+    if ok and r.returncode:
+        raise RuntimeError(f"adb {a}: {r.stderr.decode()[:300]}")
+    return r.stdout
+
+
+def sh(c, **k): return adb("shell", c, **k).decode(errors="replace")
+
+
+def diz(s): print(s, flush=True); linhas.append(s)
+
+
+def foto(nome):
+    global n
+    n += 1
+    open(f"{SAIDA}/{n:02d}-{nome}.png", "wb").write(adb("exec-out", "screencap", "-p"))
+
+
+def telas():
+    for _ in range(4):
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1", ok=False)
+        x = sh("cat /sdcard/ui.xml 2>/dev/null", ok=False)
+        if x.strip().startswith("<?xml"):
+            return ET.fromstring(x[x.index("<?xml"):].strip())
+        time.sleep(2)
+    return ET.Element("vazio")
+
+
+def textos(r=None):
+    return [t for e in (r if r is not None else telas()).iter("node") for t in (e.get("text"), e.get("content-desc")) if t]
+
+
+def acha(alvo, rola=True):
+    for passo in range(12 if rola else 1):
+        for e in telas().iter("node"):
+            if any(re.fullmatch(alvo, t or "", re.S) for t in (e.get("text"), e.get("content-desc"))):
+                a = list(map(int, re.findall(r"\d+", e.get("bounds"))))
+                if a[3] > a[1] and a[2] > a[0]:
+                    return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
+        if rola:
+            sh("input swipe 540 1700 540 900 300")
+            time.sleep(1)
+
+
+def toca(alvo, rola=True, espera=3):
+    p = acha(alvo, rola)
+    if not p:
+        falhas.append(f"não achei '{alvo}'")
+        diz(f"FALHA não achei '{alvo}'; na tela: {textos()[:40]}")
+        foto("nao-achei")
+        return False
+    sh(f"input tap {p[0]} {p[1]}")
+    time.sleep(espera)
+    return True
+
+
+def confere(nome, *alvos):
+    foto(nome)
+    t = "\n".join(textos())
+    for a in alvos:
+        bom = re.search(a, t) is not None
+        diz(f"{'ok   ' if bom else 'FALHA'} {nome}: {a}")
+        if not bom:
+            falhas.append(f"{nome}: {a}")
+    diz(f"      na tela: {t.splitlines()[:60]}")
+
+
+def le(b, o, v): b[o:o + 4] = struct.pack("<I", v)
+
+
+def iso(boot):
+    e = os.urandom(5003)
+    d = bytearray((32 + len(e) // 2048 + 1) * 2048)
+    p = 16 * 2048
+    d[p:p + 6] = b"\x01CD001"
+    le(d, p + 158, 20); le(d, p + 166, 2048)
+    cnf = f"BOOT2 = cdrom0:\\{boot};1\r\nVER = 1.00\r\n".encode()
+    o = 20 * 2048
+    for nome, lba, tam, dir_ in (("\0", 20, 2048, 1), ("\1", 20, 2048, 1), ("SYSTEM.CNF;1", 24, len(cnf), 0), (boot + ";1", 30, len(e), 0)):
+        k = 33 + len(nome) + (len(nome) % 2 == 0)
+        d[o] = k; le(d, o + 2, lba); le(d, o + 10, tam); d[o + 25] = 2 * dir_; d[o + 32] = len(nome)
+        d[o + 33:o + 33 + len(nome)] = nome.encode("latin1")
+        o += k
+    d[24 * 2048:24 * 2048 + len(cnf)] = cnf
+    d[30 * 2048:30 * 2048 + len(e)] = e
+    return bytes(d)
+
+
+def bios():
+    b = bytearray(4 << 20); o = 0x2700
+    for i, (nome, t) in enumerate((("RESET", o), ("ROMDIR", 0x50), ("EXTINFO", 0x25), ("ROMVER", 14))):
+        b[o + i * 16:o + i * 16 + len(nome)] = nome.encode(); le(b, o + i * 16 + 12, t)
+    b[o + 0x80:o + 0x8e] = b"0230EC20080220"
+    return bytes(b)
+
+
+def poe(caminho, dados):
+    with tempfile.NamedTemporaryFile(delete=False) as f: f.write(dados)
+    adb("push", f.name, caminho); os.unlink(f.name)
+
+
+def vivo(proc): return sh(f"pidof {proc}", ok=False).strip()
+
+
+def volta(): sh("input keyevent 4"); time.sleep(2)
+
+
+try:
+    diz("abis " + sh("getprop ro.product.cpu.abilist").strip() + ", Android " + sh("getprop ro.build.version.release").strip())
+    diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
+    sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
+    adb("logcat", "-c", ok=False)
+    abre = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"
+    diz(sh(abre, ok=False).strip()); time.sleep(12)
+    confere("sem-permissao", "Forja", "Falta uma permissão")
+    sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow"); sh(f"pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
+    sh(f"am force-stop {PAC}"); diz(sh(abre, ok=False).strip()); time.sleep(12)
+    confere("inicio", "Todos", "Switch", "PS2")
+    arv = sh(f"find {RAIZ} | sort"); diz(arv)
+    for p in ("Sistema", "DLL", "PS2/Jogos", "PS2/Por jogo", "Switch/Jogos", "Switch/Por jogo", "LEIA-ME.txt"):
+        if f"{RAIZ}/{p}" not in arv: falhas.append("pasta " + p)
+    toca("PS2", False); confere("ps2-vazio", "Coloque seus jogos")
+    poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
+    poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_209.73"))
+    toca("Procurar", False, 10); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
+    arv = sh(f"find '{RAIZ}/PS2/Por jogo' | sort"); diz(arv)
+    for p in ("Saves", "Mods", "Texturas", "Traducoes", "Dublagem"):
+        if arv.count("/" + p) < 2: falhas.append("pasta por jogo " + p)
+    toca("Falta: BIOS do PS2", False); confere("sistema-vazio", "Falta a BIOS", "Faltam as chaves e o firmware")
+    poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
+    toca("Conferir", False, 6); confere("sistema-bios", "Pronto para jogar", "v2.30 Europa")
+    volta(); confere("ps2-com-bios", "God of War")
+    toca("(?i)God of War.*", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
+    p = acha("Updates e DLC"); foto("pagina-ps2-pastas")
+    toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
+    if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
+    foto("nucleo-ps2-imagem-2")
+    volta(); time.sleep(3); confere("depois-do-nucleo", ".")
+    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
+    toca("(?i)God of War.*", False)
+    if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
+    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
+    toca("Settings.*", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
+    for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
+    volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
+    toca("Settings.*", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
+    volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
+except Exception as e:  # o que deu para ver ainda sai
+    falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}")
+    try: foto("parou")
+    except Exception: pass
+log = adb("logcat", "-d", ok=False)
+open(f"{SAIDA}/logcat.txt", "wb").write(log)
+t = log.decode(errors="replace")
+quedas = [l for l in t.splitlines() if re.search(r"FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError|Process: app\.forja|ANR in app\.forja", l)]
+open(f"{SAIDA}/quedas.txt", "w").write("\n".join(l for l in t.splitlines() if re.search(r" [EF] (AndroidRuntime|libc|DEBUG)\b|Forja", l))[-200000:])
+diz(f"\n{len(falhas)} falha(s): {falhas}\nquedas: {quedas[:20]}")
+open(f"{SAIDA}/resultado.txt", "w").write("\n".join(linhas))
