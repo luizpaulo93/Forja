@@ -222,7 +222,8 @@ fun SettingsScreen(
                         // Top-bar actions registered in the settings nav so a controller can reach them
                         // (D-pad up from the category chips, then left/right across the bar), not just touch.
                         // Play: only in per-game scope — launches the game these settings belong to.
-                        scopeGame?.let { g ->
+                        // Forja: a página aberta pela biblioteca não tem o Play: quem abre o jogo é a biblioteca, que leva os saves da pasta dele
+                        scopeGame?.takeIf { !app.forja.ps2.Ponte.pagina }?.let { g ->
                             Box(Modifier.controllerFocusable("settings.action.play", CircleShape, onConfirm = { playScoped(g) })) {
                                 RoundAction(
                                     "▶", str("action.play"), { playScoped(g) },

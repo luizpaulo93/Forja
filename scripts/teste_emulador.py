@@ -131,6 +131,7 @@ try:
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
     sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
     adb("logcat", "-c", ok=False)
+    sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
     abre = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"
     diz(sh(abre, ok=False).strip()); time.sleep(12)
     confere("sem-permissao", "Forja", "Falta uma permissão")
@@ -157,8 +158,8 @@ try:
     if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
     foto("nucleo-ps2-imagem-2")
     volta(); time.sleep(4); confere("depois-do-nucleo", "Jogar")
-    for r, espera in (("Cartões de memória", 15), ("Patches e trapaças", 15), ("Botões na tela", 15)):
-        if toca(r, espera=espera): confere("nucleo-ps2-" + r.split()[0].lower(), "."); volta(); time.sleep(4); confere("volta", "Jogar")
+    for r, espera in (("Cartões de memória", 15), ("Patches e trapaças", 15), ("Informações na tela", 15)):
+        if toca(r, espera=espera): confere("nucleo-ps2-" + r.split()[0].lower(), "."); volta(); time.sleep(4); confere("volta", "Pastas deste jogo|Ajustes só deste jogo")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
     toca("God of War II, PlayStation 2", False)
     if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")

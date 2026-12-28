@@ -59,6 +59,9 @@ object Ponte {
     private var jogo by mutableStateOf<String?>(null)
     private var nome by mutableStateOf("")
     private var rota by mutableStateOf<AppRoute?>(null)
+    /** Aberto pela biblioteca do Forja só para uma página de ajustes */
+    val pagina: Boolean get() = ativa && rota != null
+
     private var rodou = false
     private var texturas = false
     private var jogoDaPagina: String? = null

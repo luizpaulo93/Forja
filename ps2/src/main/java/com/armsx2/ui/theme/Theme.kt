@@ -351,6 +351,47 @@ private val DayScheme = lightColorScheme(
     surfaceTint = Color.Transparent,
 )
 
+/** Forja: as cores da biblioteca (as do Peanuts), de dia e de noite, no tema que segue o sistema. Os outros temas do ARMSX2 continuam na lista */
+private val ForjaDia = DayScheme.copy(
+    primary = Color(0xFF8A5900),
+    primaryContainer = Color(0xFFFFE28A),
+    onPrimaryContainer = Color(0xFF3B2611),
+    secondary = Color(0xFF1E5B3A),
+    secondaryContainer = Color(0xFFFFF0C2),
+    onSecondaryContainer = Color(0xFF3B2A1A),
+    tertiary = Color(0xFFB4652A),
+    background = Color(0xFFFFF6E0),
+    onBackground = Color(0xFF3B2A1A),
+    surface = Color(0xFFFFFDF6),
+    onSurface = Color(0xFF3B2A1A),
+    surfaceVariant = Color(0xFFFFF0C2),
+    onSurfaceVariant = Color(0xFF7A6347),
+    outline = Color(0xFFE3CC92),
+    outlineVariant = Color(0xFFF1DFAE),
+    error = Color(0xFFB83A12),
+)
+
+private val ForjaNoite = NightScheme.copy(
+    primary = Color(0xFFFFD43B),
+    onPrimary = Color(0xFF3B2611),
+    primaryContainer = Color(0xFF55410F),
+    onPrimaryContainer = Color(0xFFFFF1D2),
+    secondary = Color(0xFF7FC79A),
+    onSecondary = Color(0xFF10241A),
+    secondaryContainer = Color(0xFF3A2D17),
+    onSecondaryContainer = Color(0xFFFFF1D2),
+    tertiary = Color(0xFFF2B705),
+    background = Color(0xFF17120C),
+    onBackground = Color(0xFFFFF1D2),
+    surface = Color(0xFF241C14),
+    onSurface = Color(0xFFFFF1D2),
+    surfaceVariant = Color(0xFF33291C),
+    onSurfaceVariant = Color(0xFFCDB48C),
+    outline = Color(0xFF57472F),
+    outlineVariant = Color(0xFF3A2E20),
+    error = Color(0xFFFF9670),
+)
+
 // Neutral dark schemes derived from Night — same accents, but black/neutral-grey backgrounds and
 // selection highlights instead of Night's blue-tinted ones (users asked for a black, not-blue UI).
 // Black = a slightly-lifted neutral dark; Oled = true #000000 for OLED panels (deepest black, less
@@ -527,7 +568,7 @@ private const val RgbHueStep = 4f
 fun Armsx2Theme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val scheme = when (ThemePreferences.mode.value) {
-        ThemeMode.System -> if (isSystemInDarkTheme()) NightScheme else DayScheme
+        ThemeMode.System -> if (isSystemInDarkTheme()) ForjaNoite else ForjaDia   // Forja: as cores da biblioteca
         // Wallpaper-derived palette. Falls back rather than crashing if the preference somehow
         // arrives on a pre-Android-12 device (restored backup, sideloaded prefs) — the picker
         // hides the option there, so this is belt-and-braces.

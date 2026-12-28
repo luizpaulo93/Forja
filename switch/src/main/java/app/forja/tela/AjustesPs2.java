@@ -40,13 +40,12 @@ public final class AjustesPs2 extends Activity {
         LinearLayout i = Tela.cartao(c, "Imagem e desempenho");
         rota(i, "gpu", "Imagem", "Resolução, renderizador, proporção, filtros e correções", "Graphics");
         rota(i, "gauge", "Desempenho", "Velocidade, limite de quadros e geração de quadros", "Performance");
-        rota(i, "text", "Informações na tela", "Quadros por segundo e uso do aparelho", "Info");
+        rota(i, "text", "Informações na tela", "Quadros por segundo e uso do aparelho", "OnScreen");
         rota(i, "picture", "Texturas", "Pacotes de textura instalados", "texturas");
         LinearLayout k = Tela.cartao(c, "Som e controles");
         rota(k, "audio", "Som", "Volume, sincronia e atraso", "Audio");
-        rota(k, "controller", "Controles", "Botões, vibração, analógicos e jogadores", "Controls");
-        rota(k, "touch_controls", "Botões na tela", "Posição, tamanho e opacidade", "OnScreen");
-        rota(k, "layers", "Aparência dos botões", "Temas dos botões na tela", "Skins");
+        rota(k, "controller", "Controles", "Botões, toque na tela, vibração, analógicos e jogadores", "Controls");
+        rota(k, "touch_controls", "Botões na tela", "A aparência deles. A posição muda no menu dentro do jogo", "Skins");
         rota(k, "shortcut", "Atalhos", "Salvar, carregar e acelerar por botão", "Hotkeys");
         LinearLayout m = Tela.cartao(c, "Saves e extras");
         rota(m, "memory", "Cartões de memória", "Criar, importar e escolher. Cada jogo já tem o seu", "cartoes");

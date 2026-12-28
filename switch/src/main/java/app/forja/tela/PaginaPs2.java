@@ -116,8 +116,8 @@ public final class PaginaPs2 extends Activity {
         rota(s, "gpu", "Imagem", "Resolução, renderizador, proporção, filtros e correções", "Graphics");
         rota(s, "gauge", "Desempenho", "Velocidade, limite de quadros e geração de quadros", "Performance");
         rota(s, "audio", "Som", "Volume, sincronia e atraso", "Audio");
-        rota(s, "controller", "Controle", "Botões, vibração e analógicos", "Controls");
-        rota(s, "touch_controls", "Botões na tela", "Posição, tamanho e aparência", "OnScreen");
+        rota(s, "controller", "Controle", "Botões, toque, vibração e analógicos", "Controls");
+        rota(s, "text", "Informações na tela", "Quadros por segundo e uso do aparelho", "OnScreen");
         rota(s, "memory", "Cartões de memória", "Qual cartão este jogo usa", "cartoes");
         rota(s, "flask", "Patches e trapaças", "Tela larga, 60 quadros e códigos para este jogo", "Patches");
         rota(s, "cpu", "Avançado", "Processadores do PS2 e ajustes finos", "Advanced");
