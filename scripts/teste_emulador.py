@@ -169,6 +169,15 @@ try:
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
     toca("Settings.*", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
     volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
+    sh("cmd uimode night yes; settings put system user_rotation 1", ok=False); time.sleep(6); foto("deitado-escuro")
+    toca("PS2", False, 5); foto("deitado-ps2")
+    sh("cmd uimode night no; settings put system user_rotation 0", ok=False); time.sleep(4)
+    # desinstalar e instalar de novo: a pasta Forja fica, e o app relê a BIOS dela
+    adb("uninstall", PAC); diz("depois de desinstalar:\n" + sh(f"ls {RAIZ} {RAIZ}/Sistema '{RAIZ}/PS2/Por jogo'", ok=False))
+    adb("install", APK, t=600); sh(abre, ok=False); time.sleep(12); confere("reinstalado-sem-permissao", "Falta uma permissão")
+    sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow"); sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(14)
+    toca("PS2", False, 5); confere("reinstalado", "2 jogos", "God of War")
+    if acha("Falta: BIOS do PS2", False): falhas.append("a BIOS não foi relida depois de reinstalar")
 except Exception as e:  # o que deu para ver ainda sai
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}")
     try: foto("parou")
