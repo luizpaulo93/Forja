@@ -116,7 +116,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         tempo = new File(getFilesDir(), "mais-tempo/" + processo() + "-" + chave);
         abre(jogo, !i.getBooleanExtra(Contrato.RECOMECA, false));
         getSystemService(DisplayManager.class).registerDisplayListener(this, mao);
-        Motor.aoVibrar = (j, f) -> mao.post(() -> treme(j, f));
+        Motor.aoVibrar = (j, forca) -> mao.post(() -> treme(j, forca));
     }
 
     /** O tremor do jogo: no controle daquele jogador, senão no aparelho */
