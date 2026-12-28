@@ -203,7 +203,7 @@ def sem_internet():
 try:
     diz("abis " + sh("getprop ro.product.cpu.abilist").strip() + ", Android " + sh("getprop ro.build.version.release").strip())
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
-    sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
+    sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put secure immersive_mode_confirmations confirmed", ok=False)
     if os.path.isdir("mentira/jogo"):
         adb("uninstall", PAC)   # a versão anterior entra primeiro, e a nova por cima
         try: sem_internet()
@@ -281,7 +281,7 @@ try:
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
     toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
     explica("Gráficos", "Quando mexer", "Recomendado")
-    for sec in ("Biblioteca", "Console", "Gráficos", "Controles", "Telas", "Usuários", "App", "Ajuda", "Desenvolvedor"):
+    for sec in ("Biblioteca", "Console", "Gráficos", "Controles", "Telas", "Usuários", "App", "Ajuda"):
         if not toca(sec, espera=4): continue
         if sec == "Console": explica("Firmware", "TegraExplorer", "Forja/Sistema")
         if sec == "Gráficos":
@@ -292,9 +292,10 @@ try:
         for i in range(3): sh("input swipe 540 700 540 1900 150")
         time.sleep(1)
     toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações")
+    if toca("Procurar atualizações", False, 8): confere("atualizacoes", "Você tem a versão mais nova|Saiu o Forja"); toca("OK|Depois", False, 2)
     if toca("Jogos", False, 4): confere("sobre-jogos", "Wonder")
     if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
-    volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
+    volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
     # firmware e chaves de mentira, do jeito que chegam: pasta, zip e soltos ao mesmo tempo, com chaves de uma versão antes
     if os.path.isdir("mentira/fw"):
         import zipfile

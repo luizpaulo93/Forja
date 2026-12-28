@@ -1,3 +1,8 @@
+## Forja 0.1.4.1
+
+- A versão definitiva da 0.1.4, com o teste completo.
+- Procurar atualizações diz, em português, se saiu um Forja mais novo e abre a página dele.
+
 ## Forja 0.1.4
 
 - Menu Qualidade em cada jogo, nos dois consoles: Automático, Economia, Fluido, Bonito, Máximo e Avançado.

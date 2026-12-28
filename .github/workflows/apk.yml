@@ -30,6 +30,10 @@ jobs:
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
+      - name: Métodos que o Android não tem
+        run: |
+          mkdir -p saida; J=$(ls -d $ANDROID_HOME/platforms/android-3[4-9]*/android.jar | sort -V | head -1)
+          python3 scripts/confere_api.py core/build/classes/java/main $J | tee saida/api.txt; exit ${PIPESTATUS[0]}
       - name: APK
         run: |
           set -o pipefail
