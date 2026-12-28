@@ -47,7 +47,7 @@ final class SaveBack {
         File f = new File(pictures(c, id), name + ".jpg");
         if (b == null || !f.getParentFile().isDirectory() && !f.getParentFile().mkdirs()) return;
         try (FileOutputStream out = new FileOutputStream(f)) {
-            if (!b.compress(Bitmap.CompressFormat.JPEG, 82, out)) throw new IOException("not written");
+            if (!b.compress(Bitmap.CompressFormat.JPEG, 82, out)) throw new IOException("não foi escrito");
         } catch (IOException e) { f.delete(); }
     }
     static void forget(Context c, String id, String name) { new File(pictures(c, id), name + ".jpg").delete(); }
@@ -68,17 +68,17 @@ final class SaveBack {
     /** Starts the game again on this backup; what stands in the way, null when it is on its way */
     static String go(Activity a, String name) {
         File save = GameActivity.runSave();
-        if (save == null) return "This game has no save open.";
-        if (InGamePanel.backingUp || SaveStore.pending(save)) return "The game is saving right now. Try again in a moment.";
+        if (save == null) return "Este jogo não tem um save aberto.";
+        if (InGamePanel.backingUp || SaveStore.pending(save)) return "O jogo está salvando agora. Tente de novo daqui a pouco.";
         File from = new File(SaveUi.target(a, InGamePanel.game(a)), name), to = request(a), tmp = new File(to.getPath() + ".tmp");
         String why = SaveStore.refuseSource(from, save);
-        if (why != null || !from.isDirectory()) return "This save is not there any more.";
+        if (why != null || !from.isDirectory()) return "Este save não está mais lá.";
         try {
             Files.write(tmp.toPath(), String.join("\n", from.getAbsolutePath(), save.getAbsolutePath(), String.valueOf(System.currentTimeMillis())).getBytes(StandardCharsets.UTF_8));
-            if (!tmp.renameTo(to)) throw new IOException("not renamed");
+            if (!tmp.renameTo(to)) throw new IOException("não renomeado");
         } catch (IOException e) {
             tmp.delete();
-            return "The game could not be started again. Your save is as it was.";
+            return "O jogo não pôde ser aberto de novo. O seu save está como estava.";
         }
         Native.note("save timeline: starts again from " + name);
         dev.peanuts.ingame.Session.save();
@@ -96,16 +96,16 @@ final class SaveBack {
         long age;
         try { age = r.length == 3 ? System.currentTimeMillis() - Long.parseLong(r[2]) : -1; } catch (NumberFormatException e) { age = -1; }
         if (age < 0 || !SaveStore.same(new File(r[1]), save)) return null;
-        if (age > FRESH_MS) return "Your save is as it was: the start took too long to go back. Pick the save again.";   // a notice before the start was left open
+        if (age > FRESH_MS) return "O seu save está como estava: a abertura demorou demais para voltar. Escolha o save de novo.";   // a notice before the start was left open
         File from = new File(r[0]);
         try {
             SaveStore.Restored x = SaveStore.restore(from, save, from.getParentFile(), SaveUi.stamp());
             Native.note("save timeline: back at " + from.getName() + " (" + x.now.files + " files)" + (x.before != null ? ", the save before is " + x.before.name : ""));
             java.time.LocalDateTime t = dev.peanuts.ingame.SaveNames.at(from.getName());
-            return "You are back at your save" + (t == null ? "" : " of " + dev.peanuts.ingame.SaveNames.time(t)) + ". The one before is in the Save timeline.";
+            return "Você voltou ao save" + (t == null ? "" : " de " + dev.peanuts.ingame.SaveNames.time(t)) + ". O de antes está na Linha do tempo dos saves.";
         } catch (IOException | RuntimeException e) {
             Native.note("[RED] [peanuts] save timeline: not restored: " + e.getMessage());
-            return "Your save is as it was. That one could not be brought back.";
+            return "O seu save está como estava. Não foi possível trazer aquele de volta.";
         }
     }
 }

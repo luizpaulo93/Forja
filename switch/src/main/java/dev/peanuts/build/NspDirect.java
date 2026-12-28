@@ -117,7 +117,7 @@ public final class NspDirect {
     /** Parses {@code <dir>/nsp-direct.tsv}. */
     public static Manifest read(File dir) throws IOException {
         File f = new File(dir, MANIFEST);
-        if (!f.isFile()) throw new IOException(f + " does not exist");
+        if (!f.isFile()) throw new IOException(f + " não existe");
         String fmt = null, titleId = "";
         long version = 0;
         File base = null, update = null;
@@ -428,7 +428,7 @@ public final class NspDirect {
             }
             return data;
         } catch (Throwable t) {
-            throw new IOException("cannot read " + clean + " from " + spec + ": " + t.getMessage(), t);
+            throw new IOException("não dá para ler " + clean + " de " + spec + ": " + t.getMessage(), t);
         }
     }
 
@@ -443,8 +443,8 @@ public final class NspDirect {
         String clean = rel(relPath), why = Importer.lastError();
         // nx_direct.c nximport_romfs_read_file: "<spec>: <path> not found", matched whole, so a message an earlier read on this thread left (the JNI's
         // readRomfsFile returns null without calling the importer when its buffer cannot be had) counts only when it is this very file's
-        if (why.equals(toNativeSpec(romfsPathOrSpec) + ": " + clean + " not found")) return null;
-        throw new IOException(clean + " of the game could not be read from its NSP or XCI files: " + (why.isEmpty() ? "the importer gave no reason" : why));
+        if (why.equals(toNativeSpec(romfsPathOrSpec) + ": " + clean + " não encontrado")) return null;
+        throw new IOException(clean + " do jogo não pôde ser lido dos arquivos NSP ou XCI: " + (why.isEmpty() ? "o importador não disse por quê" : why));
     }
 
     private static String rel(String relPath) {

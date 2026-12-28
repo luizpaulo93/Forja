@@ -14,7 +14,7 @@ final class AdvancedTable {
 
     static final String ASSET = "advanced/advanced_settings.tsv", MEANINGS_ASSET = "advanced/env_switches.tsv";
     static final int SEARCH_MAX = 50;
-    static final String[] AREAS = {"Graphics", "Performance", "Memory", "Input", "Audio", "Packing", "Game", "Diagnostics"};
+    static final String[] AREAS = {"Gráficos", "Desempenho", "Memória", "Comandos", "Som", "Empacotamento", "Jogo", "Diagnóstico"};
 
     static final class Row {
         String name = "", tier = "", area = "", label = "", tryIf = "", type = "", choices = "", deflt = "", scope = "", warn = "", owner = "", profileKey = "", games = "", fixes = "", reason = "";

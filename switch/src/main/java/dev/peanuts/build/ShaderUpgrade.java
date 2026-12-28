@@ -47,7 +47,7 @@ public final class ShaderUpgrade {
     /** The tool's exit codes (vk_android_upgrade.py main), and the packer's answer when it cannot run one now */
     public static final int UPGRADED = 0, ERROR = 1, NO_PATH = 3, BUSY = -2;
     /** What the player reads while it runs (build-text-style.md) */
-    public static final String TEXT = "Updating the game's shaders for this app version";
+    public static final String TEXT = "Atualizando os shaders do jogo para esta versão do app";
     /** The packer's message keys (PackService MSG_UPGRADE / MSG_UPGRADE_DONE) */
     public static final String KEY_TITLE = "title", KEY_PACK = "pack", KEY_LIBS = "libs", KEY_CODE = "code", KEY_LINE = "line", KEY_FROM = "from";
     /** Room asked beside the new library's size before it is written (as ShaderLibs.restamp) */
@@ -193,10 +193,10 @@ public final class ShaderUpgrade {
         if (!lib.isFile()) return "no " + lib.getName() + " written";
         Header h = header(lib);
         if (h == null) return lib + " is not a shader library";
-        if (!current.equals(h.vkChain)) return lib + " is of version " + h.vkChain + ", not " + current;
-        if (!titleId.equalsIgnoreCase(h.game)) return lib + " is of game " + h.game + ", not " + titleId;
-        if (abi != null && !abi.equals(h.abi)) return lib + " carries the ABI " + h.abi + ", not " + abi;
-        if (inputs != null && !inputs.equals(h.inputs)) return lib + " has the shader inputs " + h.inputs + ", not " + inputs;
+        if (!current.equals(h.vkChain)) return lib + " is of version " + h.vkChain + ", não " + current;
+        if (!titleId.equalsIgnoreCase(h.game)) return lib + " is of game " + h.game + ", não " + titleId;
+        if (abi != null && !abi.equals(h.abi)) return lib + " carries the ABI " + h.abi + ", não " + abi;
+        if (inputs != null && !inputs.equals(h.inputs)) return lib + " has the shader inputs " + h.inputs + ", não " + inputs;
         return null;
     }
 
@@ -240,7 +240,7 @@ public final class ShaderUpgrade {
             }
             long free = usable(target);
             if (free < lib.length() + MARGIN) {
-                why.add(lib.getParentFile().getName() + ": not enough free space (" + (free >> 20) + " MB free, " + ((lib.length() + MARGIN) >> 20) + " MB needed)");
+                why.add(lib.getParentFile().getName() + ": falta espaço livre (" + (free >> 20) + " MB livres, " + ((lib.length() + MARGIN) >> 20) + " MB necessários)");
                 code = ERROR;
                 continue;
             }
@@ -329,8 +329,8 @@ public final class ShaderUpgrade {
      * small one is "usually" seconds), then what follows when play (Play: the game starts; the game page's Update shaders: nothing more to say)
      */
     public static String waitText(long bytes, boolean play) {
-        String t = bytes > BIG ? "This can take a minute." : "This usually takes a few seconds.";
-        return play ? t + " Then the game starts." : t;
+        String t = bytes > BIG ? "Pode levar um minuto." : "Costuma levar alguns segundos.";
+        return play ? t + " Depois o jogo abre." : t;
     }
 
     /** Writes the marker naming id beside shaders/v-&lt;version&gt;/dmsh_vk.lib of a pack (CheckDue.markUnchecked) → the marker written, null when none was */

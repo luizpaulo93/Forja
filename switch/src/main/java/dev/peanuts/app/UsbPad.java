@@ -105,7 +105,7 @@ final class UsbPad {
                 if (l != null) { l.close(); host.gone(l.pad.id); Native.note("input: USB controller " + l.pad.name + " gone"); }
             } else if (GRANT.equals(act)) {
                 if (i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) open(d);
-                else Native.note("input: USB controller " + name(d) + ": not allowed (Android's question was answered no)");
+                else Native.note("input: USB controller " + name(d) + ": não permitido (a pergunta do Android foi respondida com não)");
             }
         }
     };
@@ -116,7 +116,7 @@ final class UsbPad {
     private static int id(UsbDevice d) { return ID_BASE | d.getDeviceId(); }
 
     /** Its product name (none until Peanuts may use it) */
-    private static String name(UsbDevice d) { String n = d.getProductName(); return n == null ? "USB controller" : n; }
+    private static String name(UsbDevice d) { String n = d.getProductName(); return n == null ? "Controle USB" : n; }
 
     /** The Xbox 360 interface of a device, null for none */
     static UsbInterface xinput(UsbDevice d) {
@@ -167,7 +167,7 @@ final class UsbPad {
         PadOrder.Pad p = new PadOrder.Pad(id(d), "usb:" + d.getVendorId() + ":" + d.getProductId() + ":" + (serial == null ? d.getDeviceName() : serial), name, true, true, d.getVendorId());
         Link l = new Link(p, c, f, in, out);
         links.put(p.id, l);
-        Native.note("input: USB controller " + name + String.format(" (%04x:%04x)", d.getVendorId(), d.getProductId()) + " read by Peanuts" + (out == null ? " (no motors)" : ""));
+        Native.note("input: USB controller " + name + String.format(" (%04x:%04x)", d.getVendorId(), d.getProductId()) + " lido pelo Forja" + (out == null ? " (sem motores)" : ""));
         host.connected(p);
         l.lights(-1);
         l.reader.start();

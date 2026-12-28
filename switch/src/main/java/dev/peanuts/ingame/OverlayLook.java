@@ -46,7 +46,7 @@ public final class OverlayLook {
         place.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        TextView t = Pop.text(a, "Position", 15, Look.TEXT), now = Pop.text(a, HudSettings.SPOT_NAMES[HudSettings.spot(a)], 13, Look.QUIET);
+        TextView t = Pop.text(a, "Posição", 15, Look.TEXT), now = Pop.text(a, HudSettings.SPOT_NAMES[HudSettings.spot(a)], 13, Look.QUIET);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         words.addView(t);
         words.addView(now);
@@ -55,10 +55,10 @@ public final class OverlayLook {
         place.addView(spot, new LinearLayout.LayoutParams(Look.dp(a, 128), Look.dp(a, 72)));
         body.add(place, 12);
         String[] sizes = HudSettings.sizeNames();
-        body.row(new Row(a, "resize", "Size", 1, 0).slider(sizes, sizes.length - 1, HudSettings.sizeStep(a), i -> sizes[i], i -> HudSettings.sizeStep(a, i)));
+        body.row(new Row(a, "resize", "Tamanho", 1, 0).slider(sizes, sizes.length - 1, HudSettings.sizeStep(a), i -> sizes[i], i -> HudSettings.sizeStep(a, i)));
         if (dev.peanuts.companion.Companion.hasSecondDisplay(a))
-            body.row(new Row(a, "companion", "Hide while the bottom screen shows stats", 1, 0).toggle(HudSettings.hidesForStats(a), on -> HudSettings.hidesForStats(a, on)));
-        AlertDialog d = Pop.show(a, Pop.hints(a, Pop.sheet(a, "corner", "Style and position").closes().setView(body)), 440, s[HudSettings.style(a)]);
+            body.row(new Row(a, "companion", "Esconder enquanto a tela de baixo mostra os números", 1, 0).toggle(HudSettings.hidesForStats(a), on -> HudSettings.hidesForStats(a, on)));
+        AlertDialog d = Pop.show(a, Pop.hints(a, Pop.sheet(a, "corner", "Estilo e posição").closes().setView(body)), 440, s[HudSettings.style(a)]);
         d.setOnDismissListener(x -> closed.run());
         if (Pop.picture != null) Pop.picture.accept(spot::picture);
     }
@@ -72,7 +72,7 @@ public final class OverlayLook {
             body.row(r);
             if (first == null) first = r;
         }
-        Pop.show(a, Pop.hints(a, Pop.sheet(a, "list", "Overlay lines").closes().setView(body)), 460, first).setOnDismissListener(x -> closed.run());
+        Pop.show(a, Pop.hints(a, Pop.sheet(a, "list", "Linhas do painel").closes().setView(body)), 460, first).setOnDismissListener(x -> closed.run());
     }
 
     private static View style(Context c, int kind, String name) {
@@ -137,7 +137,7 @@ public final class OverlayLook {
             say();
         }
 
-        private void say() { setContentDescription("Position"); setStateDescription(HudSettings.SPOT_NAMES[at]); }
+        private void say() { setContentDescription("Posição"); setStateDescription(HudSettings.SPOT_NAMES[at]); }
 
         void picture(Bitmap b) { game = b; invalidate(); }
 

@@ -106,18 +106,18 @@ public final class BuiltWith {
 
     /** The chip's or the line's words: "Built with 0.1.3", "Built with this app version"; null for UNKNOWN */
     public static String label(Result r) {
-        return r == null || r.kind == Kind.UNKNOWN ? null : "Built with " + (r.release == null ? "this app version" : r.release);
+        return r == null || r.kind == Kind.UNKNOWN ? null : "Montado com " + (r.release == null ? "esta versão do app" : r.release);
     }
 
     /** What the OLD chip says when tapped; null for any other kind */
     public static String warning(Result r) {
-        return r == null || r.kind != Kind.OLD ? null : "This game's graphics were prepared with Peanuts Native " + r.release
-                + ". It still plays, but it misses the graphics fixes since then. Rebuild it to get them.";
+        return r == null || r.kind != Kind.OLD ? null : "Os gráficos deste jogo foram preparados com a versão " + r.release
+                + ". Ele ainda roda, mas sem as correções de gráficos feitas depois. Monte de novo para ter.";
     }
 
     /** The plain sentence after a REMAKE line's words (GameSheet: "Built with 0.1.8. " and this); null for any other kind */
     public static String note(Result r) {
-        return r == null || r.kind != Kind.REMAKE ? null : "This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or"
-                + " Update shaders. It plays with the shaders it has until then.";
+        return r == null || r.kind != Kind.REMAKE ? null : "Esta versão do app faz os shaders de um jeito novo, então os deste jogo são refeitos uma vez, com Montar de novo ou"
+                + " Atualizar shaders. Até lá ele roda com os que tem.";
     }
 }

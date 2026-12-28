@@ -45,13 +45,13 @@ public final class ModShareActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (b != null && b.getBoolean("installing")) {
-            dev.peanuts.ui.Toasts.makeText(getApplicationContext(), "The mod is still being added. It shows in the game's Mods & Cheats when it is done.", Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(getApplicationContext(), "O mod ainda está sendo adicionado. Aparece em Mods e trapaças do jogo quando terminar.", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
         Intent i = getIntent();
         Uri u = Intent.ACTION_SEND.equals(i.getAction()) ? i.getParcelableExtra(Intent.EXTRA_STREAM) : i.getData();
-        if (u == null) { end("Nothing added", "This share holds no file. Share a mod's zip with Peanuts Native."); return; }
+        if (u == null) { end("Nada adicionado", "Não veio nenhum arquivo. Compartilhe o zip de um mod com o Forja."); return; }
         String[] meta = meta(u);
         new Thread(() -> take(u, meta[0], i.getType() != null ? i.getType() : getContentResolver().getType(u), meta[1] == null ? -1 : Long.parseLong(meta[1])), "peanuts-mod-share").start();
     }
@@ -61,11 +61,11 @@ public final class ModShareActivity extends Activity {
         byte[] head = head(u);
         ModShare.Kind kind = ModShare.kind(name, mime, head);
         if (kind == ModShare.Kind.RAR || kind == ModShare.Kind.SEVEN_ZIP) {
-            end("Not added", "Peanuts Native adds zip files. Extract this " + (kind == ModShare.Kind.RAR ? "RAR" : "7z") + " file with a file manager, then share a zip with "
-                    + "Peanuts Native, or add the folder in the game's Mods & Cheats.");
+            end("Não adicionado", "O Forja adiciona arquivos zip. Extraia este arquivo " + (kind == ModShare.Kind.RAR ? "RAR" : "7z") + " com um gerenciador de arquivos e compartilhe um zip com o "
+                    + "Forja, ou adicione a pasta em Mods e trapaças do jogo.");
             return;
         }
-        if (kind != ModShare.Kind.ZIP) { end("Not added", "This file is not a zip, so nothing was added. Share a mod's zip with Peanuts Native."); return; }
+        if (kind != ModShare.Kind.ZIP) { end("Não adicionado", "Este arquivo não é um zip, então nada foi adicionado. Compartilhe o zip de um mod com o Forja."); return; }
         String local = ModImportUi.localPath(this, u);
         File zip = local != null && new File(local).canRead() ? new File(local) : null;
         boolean own = zip == null;
@@ -78,7 +78,7 @@ public final class ModShareActivity extends Activity {
         Collection<String> names = names(zip);
         if (names == null) {
             if (own) zip.delete();
-            end("Not added", "This zip cannot be read. It may be damaged or still downloading. Nothing was added.");
+            end("Não adicionado", "Não dá para ler este zip. Pode estar danificado ou ainda baixando. Nada foi adicionado.");
             return;
         }
         List<String[]> games = dev.peanuts.app.GamePagePort.games(this), built = new ArrayList<>();
@@ -95,15 +95,15 @@ public final class ModShareActivity extends Activity {
     /** Which game: the one found, asked once; several found or none, a list of the built games */
     private void ask(File zip, boolean own, String name, List<String> found, List<String[]> built) {
         if (gone()) { if (own) zip.delete(); return; }
-        if (built.isEmpty()) { if (own) zip.delete(); end("Not added", "No game is built yet. A mod goes into a game's build: build the game once, then add the mod again."); return; }
+        if (built.isEmpty()) { if (own) zip.delete(); end("Não adicionado", "Nenhum jogo montado ainda. Um mod entra num jogo montado: monte o jogo uma vez e adicione o mod de novo."); return; }
         String[] one = found.size() == 1 ? of(built, found.get(0)) : null;   // a game found but not built: the list, since Add could not go on
         if (one != null) {
             dev.peanuts.ui.Sheet.Body box = column();
-            box.text((name == null ? "This zip" : name) + " is a mod for " + one[1] + ".");
-            box.note("It is added to the game's Mods & Cheats and is on from the game's next start.");
-            AlertDialog.Builder d = PUi.sheet(this, "Add mod", box).setPositiveButton("Add", (x, w) -> { moving = true; install(zip, own, name, one); })
-                    .setNegativeButton("Cancel", null);
-            if (built.size() > 1) d.setNeutralButton("Another game", (x, w) -> { moving = true; list(zip, own, name, built); });
+            box.text((name == null ? "Este zip" : name) + " é um mod para " + one[1] + ".");
+            box.note("Ele entra em Mods e trapaças do jogo e vale a partir da próxima abertura.");
+            AlertDialog.Builder d = PUi.sheet(this, "Adicionar mod", box).setPositiveButton("Adicionar", (x, w) -> { moving = true; install(zip, own, name, one); })
+                    .setNegativeButton("Cancelar", null);
+            if (built.size() > 1) d.setNeutralButton("Outro jogo", (x, w) -> { moving = true; list(zip, own, name, built); });
             show(d, zip, own);
             return;
         }
@@ -113,8 +113,8 @@ public final class ModShareActivity extends Activity {
     private void list(File zip, boolean own, String name, List<String[]> built) {
         String[] labels = new String[built.size()];
         for (int k = 0; k < labels.length; k++) labels[k] = built.get(k)[1];
-        show(new dev.peanuts.ui.Sheet(this).setTitle("Which game is " + (name == null ? "this mod" : name) + " for?")
-                .setItems(labels, (x, w) -> { moving = true; install(zip, own, name, built.get(w)); }).setNegativeButton("Cancel", null), zip, own);
+        show(new dev.peanuts.ui.Sheet(this).setTitle("De qual jogo é " + (name == null ? "este mod" : name) + "?")
+                .setItems(labels, (x, w) -> { moving = true; install(zip, own, name, built.get(w)); }).setNegativeButton("Cancelar", null), zip, own);
     }
 
     /** The install, as Install mod… does it, with how far it is */
@@ -122,11 +122,11 @@ public final class ModShareActivity extends Activity {
         held = null;
         installing = true;
         dev.peanuts.ui.Sheet.Body box = column();
-        TextView text = box.text("Starting…");
+        TextView text = box.text("Iniciando…");
         ProgressBar bar = box.group(PUi.progress(this));
         bar.setIndeterminate(true);
         bar.setMax(1000);
-        AlertDialog wait = PUi.sheet(this, "Adding to " + g[1], box).setCancelable(false).create();
+        AlertDialog wait = PUi.sheet(this, "Adicionando em " + g[1], box).setCancelable(false).create();
         wait.show();   // before the install, which can end before it returns (a zip too large for the free space)
         String problem = dev.peanuts.settings.ModsSection.installShared(this, g[0], g[1], g[2], g[3], zip, own, name, (done, total, file) -> {
             text.setText(total > 0 ? PUi.joined((done * 100 / total) + " %", file) : file);
@@ -136,46 +136,46 @@ public final class ModShareActivity extends Activity {
             if (!gone()) wait.dismiss();
             if (gone()) { dev.peanuts.ui.Toasts.makeText(getApplicationContext(), message, Toast.LENGTH_LONG).show(); return; }
             if (ok) dev.peanuts.ui.Feel.accepted(this); else dev.peanuts.ui.Feel.refused(this);
-            AlertDialog r = new dev.peanuts.ui.Sheet(this).setTitle(ok ? "Mod added" : "Not added").setMessage(message)
+            AlertDialog r = new dev.peanuts.ui.Sheet(this).setTitle(ok ? "Mod adicionado" : "Não adicionado").setMessage(message)
                     .setPositiveButton("OK", null).create();
             r.setOnDismissListener(x -> { if (ok) dev.peanuts.settings.ModsSection.sharedShaders(this, g[0], g[1], g[2], g[3], this::finish); else finish(); });
             r.show();
         }, dir -> dev.peanuts.ui.ModCatalogUi.recordShared(this, g[0], dir));
-        if (problem != null) { wait.dismiss(); if (own) zip.delete(); end("Not added", problem); }
+        if (problem != null) { wait.dismiss(); if (own) zip.delete(); end("Não adicionado", problem); }
     }
 
     /** A copy into the cache of a file only another app can read, with Cancel; null when it was not made (said why, or cancelled; its part is gone) */
     private File copy(Uri u, long size) {
         File cache = getCacheDir(), out = new File(cache, "mod_share_" + System.nanoTime() + ".zip");
-        if (size > 0 && cache.getUsableSpace() < size + (256L << 20)) { end("Not added", "There is not enough free space to read this zip. Free up space, then share it again."); return null; }
+        if (size > 0 && cache.getUsableSpace() < size + (256L << 20)) { end("Não adicionado", "Falta espaço livre para ler este zip. Libere espaço e compartilhe de novo."); return null; }
         TextView[] text = new TextView[1];
         ProgressBar[] bar = new ProgressBar[1];
         AlertDialog[] d = new AlertDialog[1];
         UI.post(() -> {
             if (gone()) { stop = true; return; }
             dev.peanuts.ui.Sheet.Body box = column();
-            text[0] = box.text("Reading the zip…");
+            text[0] = box.text("Lendo o zip…");
             bar[0] = box.group(PUi.progress(this));
             bar[0].setIndeterminate(size <= 0);
             bar[0].setMax(1000);
-            d[0] = PUi.sheet(this, "Add mod", box).setCancelable(false).setNegativeButton("Cancel", (x, w) -> stop = true).create();
+            d[0] = PUi.sheet(this, "Adicionar mod", box).setCancelable(false).setNegativeButton("Cancelar", (x, w) -> stop = true).create();
             d[0].show();
         });
         try (InputStream in = getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(out)) {
-            if (in == null) throw new IOException("the other app gave no file");
+            if (in == null) throw new IOException("o outro app não enviou nenhum arquivo");
             byte[] buf = new byte[1 << 20];
             long n = 0, shown = 0;
             for (int k; (k = in.read(buf)) > 0; ) {
                 if (stop) throw new IOException("cancelled");
                 o.write(buf, 0, k);
-                if ((n += k) > 16L << 30) throw new IOException("that zip is too large");
+                if ((n += k) > 16L << 30) throw new IOException("esse zip é grande demais");
                 if (size > 0 && n - shown > (8 << 20)) { shown = n; long at = n; UI.post(() -> { if (bar[0] != null) bar[0].setProgress((int) (at * 1000 / size)); }); }
             }
         } catch (IOException | RuntimeException e) {
             out.delete();
             UI.post(() -> { if (d[0] != null && !gone()) d[0].dismiss(); });
             if (stop) UI.post(this::finish);
-            else end("Not added", "The zip could not be read (" + e.getMessage() + "). Nothing was added.");
+            else end("Não adicionado", "Não foi possível ler o zip (" + e.getMessage() + "). Nada foi adicionado.");
             return null;
         }
         UI.post(() -> { if (d[0] != null && !gone()) d[0].dismiss(); });

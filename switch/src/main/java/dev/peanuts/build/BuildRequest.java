@@ -45,8 +45,8 @@ public final class BuildRequest {
     String dlcInputError() {
         for (File f : dlcs) {
             if (f != null && !isDlcFile(f))
-                return "Invalid DLC file: " + f.getName()
-                        + ". Remove it from the added DLC list and choose an NSP, NSZ, XCI or XCZ file.";
+                return "Arquivo de DLC inválido: " + f.getName()
+                        + ". Tire da lista de DLC e escolha um arquivo NSP, NSZ, XCI ou XCZ.";
         }
         return null;
     }
@@ -85,8 +85,8 @@ public final class BuildRequest {
         List<File> l = leftOut();
         if (l.isEmpty()) return "";
         boolean upd = update != null && l.contains(update), dlc = l.size() > (upd ? 1 : 0);
-        return " " + (upd && dlc ? "Its update and DLC files" : upd ? "Its update file" : "Its DLC files") + " beside it were not taken in: a game built from a dump"
-                + " folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.";
+        return " " + (upd && dlc ? "Os arquivos de atualização e DLC" : upd ? "O arquivo de atualização" : "Os arquivos de DLC") + " ao lado dele não entraram: um jogo montado de uma pasta de cópia"
+                + " só tem o que está na pasta. Para jogar com eles, monte com o NSP ou XCI do jogo e eles juntos.";
     }
 
     /** Whether base needs the importer (an NSP/XCI); a .nup or a dump folder passes through */

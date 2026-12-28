@@ -61,12 +61,12 @@ public final class KitRun {
     public static String driverWord(String driver) {
         switch (driver) {
             case "turnip": return "Turnip";
-            case "qualcomm": return "Qualcomm's driver";
+            case "qualcomm": return "Driver da Qualcomm";
             case "panvk": return "PanVK";
-            case "arm": return "Arm's driver";
-            case "samsung": return "Samsung's driver";
+            case "arm": return "Driver da Arm";
+            case "samsung": return "Driver da Samsung";
             case "radv": return "RADV";
-            case "imagination": return "Imagination's driver";
+            case "imagination": return "Driver da Imagination";
             default: return "";
         }
     }
@@ -117,11 +117,11 @@ public final class KitRun {
 
         /** The few words of a kit's row */
         public String words() {
-            if (instead != null) return "Needs " + driverWord(instead.driver);
+            if (instead != null) return "Precisa de " + driverWord(instead.driver);
             switch (scope) {
-                case SAME: return stage.word + " on your GPU";
+                case SAME: return stage.word + " na sua GPU";
                 case FAMILY: return stage.word + " on " + run.family();
-                case OTHER_DRIVER: { String d = driverWord(run.driver); return stage.word + (d.isEmpty() ? " with another driver" : " with " + d); }
+                case OTHER_DRIVER: { String d = driverWord(run.driver); return stage.word + (d.isEmpty() ? " com outro driver" : " com " + d); }
                 case OTHER_GPU: return stage.word + " on " + run.family();
                 default: return stage.word;
             }

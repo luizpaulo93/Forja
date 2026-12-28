@@ -109,12 +109,12 @@ public final class CtlPort {
         LibraryScanner.Title t = lib.title(titleId);
         if (t == null) return new String[] {"unknown_title", titleId + " is not in the library (scan first)."};
         if (t.status == LibraryScanner.Status.NO_PROFILE) return new String[] {"not_in_app", String.valueOf(Upstream.profileMissing(t.titleId, t.name))};
-        if (lib.building(titleId)) return new String[] {"busy", t.name + " is being built now. Wait for it to finish."};   // another game that builds: this one goes into the build queue (issue #348)
+        if (lib.building(titleId)) return new String[] {"busy", t.name + " está sendo montado agora. Espere terminar."};   // another game that builds: this one goes into the build queue (issue #348)
         // a built game is not built again from here, except to go on with its own stopped build (the build card's Resume, Retry and Try anyway)
         Library.Build stopped = Library.buildNow();
         boolean goesOn = stopped != null && stopped.failed && stopped.titleId.equalsIgnoreCase(titleId);
         if (t.status == LibraryScanner.Status.READY && !goesOn) return new String[] {"already_built", t.name + " is built already. This command makes the first build only (prepare remakes what does not fit, reimport makes the .nup again)."};
-        if (t.base == null) return new String[] {"no_base", "No base game found. Only an update or DLC is in the folder."};
+        if (t.base == null) return new String[] {"no_base", "Nenhum jogo base encontrado. A pasta só tem atualização ou DLC."};
         if (!t.base.file.exists()) return new String[] {"file_missing", "The base file is no longer where the app found it: " + t.base.file.getName()};
         LibraryScanner.Source up = GameSheet.storedUpdate(a, t);
         if (up != null && !up.file.exists()) return new String[] {"file_missing", "The update file is no longer where the app found it: " + up.file.getName()};
@@ -143,7 +143,7 @@ public final class CtlPort {
         LibraryScanner.Title t = lib.title(titleId);
         if (t == null) return new String[] {"unknown_title", titleId + " is not in the library (scan first)."};
         if (t.status == LibraryScanner.Status.NO_PROFILE) return new String[] {"not_in_app", String.valueOf(Upstream.profileMissing(t.titleId, t.name))};
-        if (lib.building(titleId)) return new String[] {"busy", t.name + " is being built now. Wait for it to finish."};   // another game that builds: this one goes into the build queue (issue #348)
+        if (lib.building(titleId)) return new String[] {"busy", t.name + " está sendo montado agora. Espere terminar."};   // another game that builds: this one goes into the build queue (issue #348)
         if (t.base == null || !t.base.canReimport()) return new String[] {"not_a_nup", "Import again makes a game's .nup anew: " + t.name + " has none (" + (t.base == null ? "no base game found" : t.base.file.getName()) + ")."};
         if (!PeanutsPrefs.hasKeys(a)) return new String[] {"no_keys", "Add your keys first (Settings › Console), then import."};
         if (!PeanutsPrefs.hasFonts(a)) return new String[] {"no_firmware", "Add your firmware first (Settings › Console), then import."};

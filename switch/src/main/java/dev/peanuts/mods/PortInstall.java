@@ -185,7 +185,7 @@ public final class PortInstall {
     public static void update(File mod, ModPort port, ModPort.GameFiles game, java.util.function.BooleanSupplier gameRuns) throws IOException {
         if (pending(mod)) finish(mod);
         Receipt r = receipt(mod);
-        if (r == null || !r.port.equals(port.id())) throw new IOException("This mod was added before its conversion could be updated. Add it once more.");
+        if (r == null || !r.port.equals(port.id())) throw new IOException("Este mod foi adicionado antes de a conversão poder ser atualizada. Adicione mais uma vez.");
         change(mod, r, new ArrayList<>(), port, game, gameRuns);
     }
 
@@ -196,7 +196,7 @@ public final class PortInstall {
      */
     public static void convert(File mod, String titleId, ModPort port, ModPort.GameFiles game, java.util.function.BooleanSupplier gameRuns) throws IOException {
         if (pending(mod)) finish(mod);
-        if (receipt(mod) != null) throw new IOException("This mod is converted already.");
+        if (receipt(mod) != null) throw new IOException("Este mod já está convertido.");
         Receipt r = new Receipt();
         r.titleId = titleId; r.port = port.id();
         List<String> code = new ArrayList<>();
@@ -210,7 +210,7 @@ public final class PortInstall {
 
     /** The mod as r says it is, with the files in gone taken out, becomes port's version */
     private static void change(File mod, Receipt r, List<String> gone, ModPort port, ModPort.GameFiles game, java.util.function.BooleanSupplier gameRuns) throws IOException {
-        if (game == null) throw new IOException("Build the game first. The conversion needs the game's own files.");
+        if (game == null) throw new IOException("Primeiro monte o jogo. A conversão precisa dos arquivos dele.");
         Files.createDirectories(dir(mod).toPath());
         try { prepare(mod, r, gone, port, game, gameRuns); }
         finally { if (!pending(mod)) clean(dir(mod)); }   // it did not get as far as a decision: the mod is as it was
@@ -219,7 +219,7 @@ public final class PortInstall {
 
     /** Everything of the new version beside the mod, and the journal last */
     static void prepare(File mod, Receipt r, List<String> gone, ModPort port, ModPort.GameFiles game, java.util.function.BooleanSupplier gameRuns) throws IOException {
-        if (!port.matches(r.has)) throw new IOException("This version is for another release of the mod.");
+        if (!port.matches(r.has)) throw new IOException("Esta versão é para outro lançamento do mod.");
         File d = dir(mod), next = new File(d, NEXT), src = new File(d, SRC);
         clean(d);
 
@@ -227,7 +227,7 @@ public final class PortInstall {
         Map<String, List<String>> at = new HashMap<>();   // the mod's path → its installed copies
         Map<String, File> here = new TreeMap<>();
         for (Map.Entry<String, String> e : r.files.entrySet()) {
-            if (!new File(mod, e.getKey()).isFile()) throw new IOException("A file of the mod is missing (" + e.getKey() + "). Add it once more.");
+            if (!new File(mod, e.getKey()).isFile()) throw new IOException("Falta um arquivo do mod (" + e.getKey() + "). Adicione mais uma vez.");
             at.computeIfAbsent(e.getValue(), k -> new ArrayList<>()).add(e.getKey());
             here.putIfAbsent(e.getValue(), new File(mod, e.getKey()));
         }
@@ -238,7 +238,7 @@ public final class PortInstall {
         for (Map.Entry<String, byte[]> e : port.edits(here, game).entrySet()) { put(new File(next, e.getKey()), e.getValue()); made.add(e.getKey()); }
         Map<String, String> plan = new LinkedHashMap<>();
         for (Map.Entry<String, String> e : port.plan(here.keySet()).entrySet()) if (!made.contains(e.getKey())) plan.put(e.getKey(), e.getValue());
-        if (plan.isEmpty() && made.isEmpty()) throw new IOException("This version would leave nothing of the mod.");
+        if (plan.isEmpty() && made.isEmpty()) throw new IOException("Esta versão não deixaria nada do mod.");
 
         // then which file goes where: kept, moved from a place nothing needs any more, or copied when the mod's file is wanted more often than before
         List<String[]> first = new ArrayList<>(), second = new ArrayList<>();   // renames: out of the way (mod → hold), into place (hold or next → mod)
@@ -288,7 +288,7 @@ public final class PortInstall {
         for (String[] m : first) j.append("1\t").append(m[0]).append('\t').append(m[1]).append('\n');
         for (String[] m : second) j.append("2\t").append(m[0]).append('\t').append(m[1]).append('\n');
         j.append("end\n");
-        if (gameRuns != null && gameRuns.getAsBoolean()) throw new IOException("A game was started. Close it and try again.");   // it reads the mod's files where they are
+        if (gameRuns != null && gameRuns.getAsBoolean()) throw new IOException("Um jogo foi aberto. Feche e tente de novo.");   // it reads the mod's files where they are
         write(new File(d, JOURNAL), j.toString());   // from here the new version is what the mod becomes
     }
 

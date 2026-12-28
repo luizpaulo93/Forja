@@ -111,7 +111,7 @@ public final class FirstImport {
     /** "the base game", "the base game (1.0.0)", "update 1.2.0", "update v3" */
     public static String label(long v, Map<Long, String> builds) {
         String d = builds.get(v);
-        if (v == 0) return d == null ? "the base game" : "the base game (" + d + ")";
+        if (v == 0) return d == null ? "o jogo base" : "o jogo base (" + d + ")";
         return "update " + (d != null ? d : versionText(v));
     }
 
@@ -126,18 +126,18 @@ public final class FirstImport {
         long v = parse(packVersion);
         if (v < 0 || v == g.version) return null;
         String made = label(v, g.builds), uses = label(g.version, g.builds);
-        String next = v != 0 && g.updates.contains(v) ? "Choose " + made + " under Update, then import the pack again."
-                : v == 0 ? "Import a pack made from " + uses + "."
-                : "Import a pack made from " + uses + ", or add the file of " + made + " to your update folder.";
-        return "That pack was made from " + made + " of " + g.name + ", and Build uses " + uses + " here. " + next;
+        String next = v != 0 && g.updates.contains(v) ? "Escolha " + made + " em Atualização e importe o pacote de novo."
+                : v == 0 ? "Importe um pacote feito com " + uses + "."
+                : "Importe um pacote feito com " + uses + ", ou coloque o arquivo de " + made + " na sua pasta de atualizações.";
+        return "Esse pacote foi feito com " + made + " de " + g.name + ", e a montagem usa " + uses + " aqui. " + next;
     }
 
     /** For a game with a dump folder or .nup: a pack made from another build than that file (BuildCheck's OTHER_BUILD and MISSING) */
     public static String otherBuild(Game g, String packVersion) {
         long v = parse(packVersion);
-        return (v < 0 ? "That pack was made from another build of " + g.name + " than the game file here."
-                : "That pack was made from " + label(v, g.builds) + " of " + g.name + ", another build than the game file here.")
-                + " Import a pack made from this game file, or use Build.";
+        return (v < 0 ? "Esse pacote foi feito com outra versão de " + g.name + " diferente do arquivo do jogo aqui."
+                : "Esse pacote foi feito com " + label(v, g.builds) + " de " + g.name + ", uma versão diferente do arquivo do jogo aqui.")
+                + " Importe um pacote feito com este arquivo, ou use Montar.";
     }
 
     /** Where the game a pack is for stands in the library: not in it, in it and not built (its sheet has Import pack…), built (its page's Storage tab has it) */
@@ -145,33 +145,33 @@ public final class FirstImport {
 
     /** A pack of another game. otherName: the other game's name (null when this app does not know the title) */
     public static String otherTitle(Game g, String otherId, String otherName, Other where) {
-        if (otherName == null) return "That pack is for a game this app version does not include (" + otherId + "), not " + g.name + ".";
-        String next = where == Other.BUILT ? "Import it on " + otherName + "'s page, on its Storage tab."
-                : where == Other.TO_BUILD ? "Import it from " + otherName + "'s sheet."
-                : "Add " + otherName + "'s game file to your game folder, then import the pack from its sheet.";
-        return "That pack is for " + otherName + ", not " + g.name + ". " + next;
+        if (otherName == null) return "Esse pacote é de um jogo que esta versão do app não tem (" + otherId + "), não de " + g.name + ".";
+        String next = where == Other.BUILT ? "Importe na página de " + otherName + ", na aba Armazenamento."
+                : where == Other.TO_BUILD ? "Importe pela página de " + otherName + "."
+                : "Adicionar " + otherName + ": coloque o arquivo do jogo na sua pasta de jogos e importe o pacote pela página dele.";
+        return "Esse pacote é para " + otherName + ", não " + g.name + ". " + next;
     }
 
     /** A Prepare job of the game that did not finish: the next Build would go on with it and not use the pack */
     public static String stoppedBuild(Game g, boolean running) {
-        if (running) return g.name + " is being built now. Wait for it to finish.";
-        return "A build of " + g.name + " stopped part way, and the next Build would go on with it instead of using the build you picked. "
-                + "Delete its working files first (the folder is under Details), then import the pack.";
+        if (running) return g.name + " está sendo montado agora. Espere terminar.";
+        return "Uma montagem de " + g.name + " parou no meio, e a próxima continuaria dela em vez de usar o pacote que você escolheu. "
+                + "Apague antes os arquivos de trabalho dela (a pasta está em Detalhes) e importe o pacote.";
     }
 
     /** The pack folder is the one another list entry of the same game plays from (a second game file of the title) */
     public static String inUse(Game g) {
-        return "Another copy of " + g.name + " in your list plays from this pack folder. Import the pack on that game's page, on its Storage tab.";
+        return "Outra cópia de " + g.name + " na sua lista usa esta pasta de pacote. Importe o pacote na página daquele jogo, na aba Armazenamento.";
     }
 
     /** A game of the title is running: the pack folder may be in use */
-    public static String running(Game g) { return g.name + " is running: stop it first (its game menu, Stop the game)."; }
+    public static String running(Game g) { return g.name + " está aberto: pare antes (menu do jogo, Parar o jogo)."; }
 
     /** Another import or export of the game's pack is working */
-    public static String busy(Game g) { return "An export or import of " + g.name + "'s pack is still working."; }
+    public static String busy(Game g) { return "Uma exportação ou importação do pacote de " + g.name + ": o pacote ainda está em uso."; }
 
     /** Not enough free space for the pack and the import's spare room */
-    public static String lowSpace(long need, long free) { return "The pack needs " + size(need + SPARE) + " free, and its folder's storage has " + size(free) + "."; }
+    public static String lowSpace(long need, long free) { return "O pacote precisa de " + size(need + SPARE) + " livres, e o armazenamento da pasta tem " + size(free) + "."; }
 
     /**
      * What Build prepares for a game, whose working folder (DumpCheck.workOf: its folder's &lt;title ID&gt;-work) holds the job Build would go on with: the game
@@ -190,13 +190,13 @@ public final class FirstImport {
      * came into the folder while the picker was open
      */
     public static String replaces(Game g) {
-        return g.name + " has a pack already, from an earlier build or import. The new pack replaces it once it has been checked; if it is refused, the one there stays.";
+        return g.name + " já tem um pacote, de uma montagem ou importação anterior. O novo toma o lugar depois de conferido; se for recusado, o atual fica.";
     }
 
     /** The new pack could not be renamed in, and the pack that was there could not be renamed back (PackZip.swapIn): it is kept beside its folder */
     public static String swapFailed(Game g) {
-        return "The new pack of " + g.name + " could not be put in place, and the pack that was there could not be put back: it is kept under the name in Details. "
-                + "Import the pack again, or give that folder its name back.";
+        return "O pacote novo de " + g.name + " não pôde ser colocado no lugar, e o que estava lá não pôde voltar: ele ficou com o nome que está em Detalhes. "
+                + "Importe o pacote de novo, ou devolva o nome a essa pasta.";
     }
 
     /** Whether need bytes fit into free with the spare room */
@@ -204,9 +204,9 @@ public final class FirstImport {
 
     /** A refusal for the player: capital first letter, one full stop, and what happened to the files */
     public static String refusal(String why) {
-        String s = why == null || why.trim().isEmpty() ? "The pack could not be read" : why.trim();
+        String s = why == null || why.trim().isEmpty() ? "Não foi possível ler o pacote" : why.trim();
         s = s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
-        return s + (s.endsWith(".") ? "" : ".") + " Nothing was changed.";
+        return s + (s.endsWith(".") ? "" : ".") + " Nada foi mudado.";
     }
 
     /**
@@ -215,17 +215,17 @@ public final class FirstImport {
      */
     public static String imported(Game g, boolean listed, String libraryProblem, boolean older) {
         if (listed) {
-            if (libraryProblem == null) return "It fits " + g.name + "'s game file and has this app's shaders: ready to play.";
-            return "It fits " + g.name + "'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.";
+            if (libraryProblem == null) return "Ele serve para o arquivo de " + g.name + " e tem os shaders deste app: pronto para jogar.";
+            return "Ele serve para o arquivo de " + g.name + ". Os shaders são de uma versão anterior: o jogo roda com eles enquanto o app atualiza.";
         }
-        String build = g.file == null ? "Build makes the game's .nup from your files and uses this pack" : "Build uses this pack";
-        if (libraryProblem == null) return build + ", so its shaders are not made again.";
-        if (older) return build + ". Its shaders are of an older version: Build brings them up to date.";
-        return build + ". " + libraryProblem + " Build makes them again for this app.";
+        String build = g.file == null ? "Montar faz o .nup do jogo com os seus arquivos e usa este pacote" : "Montar usa este pacote";
+        if (libraryProblem == null) return build + ", então os shaders não são refeitos.";
+        if (older) return build + ". Os shaders são de uma versão anterior: Montar atualiza.";
+        return build + ". " + libraryProblem + " Montar refaz para este app.";
     }
 
     /** The pack is in, and what should have followed it failed (the log has why): Build finds it where it is */
-    public static String importedOnly(Game g) { return "The pack is in " + g.name + "'s pack folder. Build uses what fits of it."; }
+    public static String importedOnly(Game g) { return "O pacote está em " + g.name + ": pasta do pacote. Montar usa o que servir dele."; }
 
     /** Whether the game gets its list entry after the import: a dump folder or .nup the pack fits, with shaders the app plays (this version's or an older one) */
     public static boolean lists(Game g, String libraryProblem, boolean older) { return g.file != null && (libraryProblem == null || older); }

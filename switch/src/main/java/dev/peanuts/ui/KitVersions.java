@@ -62,7 +62,7 @@ final class KitVersions {
         Sheet.Body box = new Sheet.Body(a);
         box.group(PUi.small(a, i.name));
         box.add(list, 4);
-        dialog = new Sheet(a).icon(i.companion ? "companion" : "kit").closes().setTitle(i.companion ? "Companion" : "Build kit").setView(box).create();
+        dialog = new Sheet(a).icon(i.companion ? "companion" : "kit").closes().setTitle(i.companion ? "Segunda tela" : "Kit de montagem").setView(box).create();
         dialog.setOnDismissListener(d -> { KitWork.unlisten(onListen); if (again != null) again.run(); });
         ProgressBar wait = Strip.card(a);
         wait.setIndeterminate(true);
@@ -106,8 +106,8 @@ final class KitVersions {
         if (file) {
             Entry e = new Entry();
             e.version = kit.version;
-            e.state = "In use";
-            e.text = "From a file, not signed.";
+            e.state = "Em uso";
+            e.text = "De um arquivo, sem assinatura.";
             out.add(e);
         }
         if (i.entry != null) for (PnkFeedClient.KitVersion v : i.entry.versions) {
@@ -124,15 +124,15 @@ final class KitVersions {
             e.says = v.says(game, me);
             e.notes = !v.notes.isEmpty() || !own.containsKey(v.version) ? v.notes : own.get(v.version).notes;
             boolean use = !file && v.version.equals(i.have), up = file || i.have == null || PnkStore.compareVersions(v.version, i.have) > 0;
-            if (use) e.state = "In use";
+            if (use) e.state = "Em uso";
             else if (!v.usable) {
                 boolean here = PnkFeedClient.isAhead(c, i.titleId, v);
-                e.state = here ? "On this device" : "Waits for the app";
+                e.state = here ? "Neste aparelho" : "Espera o app";
                 e.ink = R.color.pn_accent;
-                if (!here) { e.action = "Get it now, use it after the app update"; e.run = () -> KitWork.ahead(a, i.titleId, v); }
+                if (!here) { e.action = "Pegar agora e usar depois da atualização do app"; e.run = () -> KitWork.ahead(a, i.titleId, v); }
             } else {
-                if (up) { e.state = "New"; e.ink = R.color.pn_accent; e.primary = true; }
-                e.action = i.have == null ? "Get " + v.version : file ? "Switch to the signed " + v.version : up ? "Update to " + v.version : "Go back to " + v.version;
+                if (up) { e.state = "Novo"; e.ink = R.color.pn_accent; e.primary = true; }
+                e.action = i.have == null ? "Pegar " + v.version : file ? "Trocar para a assinada " + v.version : up ? "Atualizar para " + v.version : "Voltar para " + v.version;
                 Runnable go = () -> KitWork.kit(a, i.titleId, v, null);
                 e.run = i.have == null ? () -> KitAsk.get(a, i, i.says == null ? null : v == i.entry.newest() ? i.says : v.says(null, KitPhone.of(a, i.titleId)), v.version, go) : go;
             }
@@ -141,8 +141,8 @@ final class KitVersions {
         if (before != null && (before.tierLevel >= 2 || !has(out, before.version))) {   // the one before is kept here, also when the feed no longer has it
             Entry e = new Entry();
             e.version = before.version;
-            e.text = before.tierLevel >= 2 ? "From a file, not signed. It stays on this device." : "It stays on this device.";
-            e.action = before.tierLevel >= 2 ? "Go back to my file" : "Go back to " + before.version;
+            e.text = before.tierLevel >= 2 ? "De um arquivo, sem assinatura. Fica neste aparelho." : "Fica neste aparelho.";
+            e.action = before.tierLevel >= 2 ? "Voltar para o meu arquivo" : "Voltar para " + before.version;
             e.run = () -> KitWork.add(a, i.key(), before.version, s -> { s.checks(); KitWork.back(a.getApplicationContext(), i.titleId); }, x -> KitsUi.kitChanged());
             out.add(e);
         }
@@ -151,13 +151,13 @@ final class KitVersions {
             e.version = v.version;
             e.date = v.date;
             e.notes = v.notes;
-            if (!file && v.version.equals(i.have)) e.state = "In use";
+            if (!file && v.version.equals(i.have)) e.state = "Em uso";
             out.add(e);
         }
         if (out.isEmpty() && kit != null) {
             Entry e = new Entry();
             e.version = kit.version;
-            e.state = "In use";
+            e.state = "Em uso";
             out.add(e);
         }
         return out;
@@ -176,12 +176,12 @@ final class KitVersions {
             e.date = r.date.length() >= 10 ? r.date.substring(0, 10) : "";
             e.text = CompanionNotes.body(r.notes);
             boolean use = r.version.equals(i.have) && !unverified, up = i.have == null || unverified || CompanionPort.compareVersions(r.version, i.have) > 0;
-            if (use) e.state = "In use";
-            else if (i.root == null) e.state = i.mine ? "Build the game first" : "Add the game first";
-            else if (r.sha256 == null && r.sha256Url == null && !here.contains(r.version)) e.state = "No checksum, not installable";
+            if (use) e.state = "Em uso";
+            else if (i.root == null) e.state = i.mine ? "Primeiro monte o jogo" : "Primeiro adicione o jogo";
+            else if (r.sha256 == null && r.sha256Url == null && !here.contains(r.version)) e.state = "Sem conferência, não dá para instalar";
             else {
-                if (up) { e.state = "New"; e.ink = R.color.pn_accent; e.primary = true; }
-                e.action = i.have == null ? "Install " + r.version : up ? "Update to " + r.version : "Go back to " + r.version;
+                if (up) { e.state = "Novo"; e.ink = R.color.pn_accent; e.primary = true; }
+                e.action = i.have == null ? "Instalar " + r.version : up ? "Atualizar para " + r.version : "Voltar para " + r.version;
                 e.run = !up && here.contains(r.version) ? () -> local(i, r.version) : () -> KitRow.companion(a, i, r, null);
             }
             if (e.action == null && !use) e.ink = R.color.pn_text_2;
@@ -190,8 +190,8 @@ final class KitVersions {
         for (String v : here) if (unverified && v.equals(i.have) || !has(out, v)) {   // from a file, or a release the catalog no longer has
             Entry e = new Entry();
             e.version = v;
-            e.text = "From a file, not checked.";
-            if (v.equals(i.have)) e.state = "In use"; else { e.action = "Go back to " + v; e.run = () -> local(i, v); }
+            e.text = "De um arquivo, não conferido.";
+            if (v.equals(i.have)) e.state = "Em uso"; else { e.action = "Voltar para " + v; e.run = () -> local(i, v); }
             out.add(v.equals(i.have) ? 0 : out.size(), e);
         }
         return out;
@@ -210,7 +210,7 @@ final class KitVersions {
         for (int k = 0; k < list.getChildCount(); k++) if (list.getChildAt(k).isFocused()) at = k;
         list.removeAllViews();
         bars.clear();
-        if (l.isEmpty()) { list.addView(PUi.body(a, item.companion ? "No companion for this game yet." : "No build kit for this game yet.")); return; }
+        if (l.isEmpty()) { list.addView(PUi.body(a, item.companion ? "Ainda não há app de segunda tela para este jogo." : "Ainda não há kit para este jogo.")); return; }
         View first = null;
         for (Entry e : l) {
             View v = card(e);
@@ -248,14 +248,14 @@ final class KitVersions {
             ImageView m = new ImageView(a);
             m.setImageDrawable(Icons.get(a, e.usable ? "check" : "warning", Icons.Ink.NORMAL));
             r.addView(m, new LinearLayout.LayoutParams(PUi.dp(a, 16), PUi.dp(a, 16)));
-            TextView t = PUi.text(a, "App " + e.app + " or newer", 13, e.usable ? R.color.pn_text_2 : R.color.pn_accent, 400);
+            TextView t = PUi.text(a, "App " + e.app + " ou mais novo", 13, e.usable ? R.color.pn_text_2 : R.color.pn_accent, 400);
             t.setPadding(PUi.dp(a, 7), 0, 0, 0);
             r.addView(t);
             PUi.add(c, r, 6);
         }
         if (e.says != null) {   // what it means for this phone; every test is behind All tests
             PUi.add(c, PUi.text(a, e.says.words(), 13, KitRow.ink(e.says), 600), 6);
-            PUi.add(c, PUi.small(a, (e.game == null ? "" : "With game version " + e.game + ". ") + e.says.stage.words), 1);
+            PUi.add(c, PUi.small(a, (e.game == null ? "" : "Com a versão do jogo " + e.game + ". ") + e.says.stage.words), 1);
         }
         if (!e.notes.isEmpty()) {
             LinearLayout n = KitsUi.version(a, null, null, e.notes, false);
@@ -263,7 +263,7 @@ final class KitVersions {
             n.setPadding(0, 0, 0, 0);
             PUi.add(c, n, 6);
         } else if (e.text != null && !e.text.isEmpty()) {
-            if (item.companion && !e.text.startsWith("From a file")) { View v = GitHubTextStyle.view(a, e.text); v.setFocusable(false); PUi.add(c, v, 7); }
+            if (item.companion && !e.text.startsWith("De um arquivo")) { View v = GitHubTextStyle.view(a, e.text); v.setFocusable(false); PUi.add(c, v, 7); }
             else PUi.add(c, PUi.body(a, e.text), 7);
         }
         TextView words = PUi.small(a, "");
@@ -281,7 +281,7 @@ final class KitVersions {
             PUi.add(c, act, 10, PUi.wrap());
             c.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> { if (KitWork.of(item.key()) == null || !KitWork.of(item.key()).runs()) e.run.run(); }));
         }
-        c.setContentDescription(KitShelf.number(e.version) + (day == null ? "" : ", " + day) + (e.state.isEmpty() ? "" : ". " + e.state) + (e.app == null || e.app.isEmpty() ? "" : ". App " + e.app + " or newer")
+        c.setContentDescription(KitShelf.number(e.version) + (day == null ? "" : ", " + day) + (e.state.isEmpty() ? "" : ". " + e.state) + (e.app == null || e.app.isEmpty() ? "" : ". App " + e.app + " ou mais novo")
                 + tried(e) + said(e) + (e.action == null ? "" : ". " + e.action));
         bars.add(new View[] {c, bar, words, act, state});
         return c;
@@ -295,16 +295,16 @@ final class KitVersions {
         r.setPadding(PUi.dp(a, 16), PUi.dp(a, 10), PUi.dp(a, 12), PUi.dp(a, 10));
         r.setBackground(ThemeParts.pressable(a, ThemeParts.Part.INNER, PUi.col(a, R.color.pn_tint), PUi.dp(a, 14), 0, 0));
         r.setFocusable(true);
-        r.addView(PUi.text(a, n == 0 ? "Tests by game version" : n == 1 ? "All tests (1)" : "All tests (" + n + ")", 14, R.color.pn_text, 600), PUi.weight());
+        r.addView(PUi.text(a, n == 0 ? "Testes por versão do jogo" : n == 1 ? "Todos os testes (1)" : "Todos os testes (" + n + ")", 14, R.color.pn_text, 600), PUi.weight());
         ImageView way = new ImageView(a);
         way.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.pn_text_2));
         r.addView(way, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
         r.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> KitTests.open(a, item.name, KitShelf.number(e.version), e.stages, e.runs, e.mine, e.me)));
-        r.setContentDescription("All tests of " + KitShelf.number(e.version));
+        r.setContentDescription("Todos os testes da " + KitShelf.number(e.version));
         return r;
     }
 
-    private static String tried(Entry e) { return e.says == null ? "" : ". " + e.says.words() + (e.game == null ? "" : " with game version " + e.game); }
+    private static String tried(Entry e) { return e.says == null ? "" : ". " + e.says.words() + (e.game == null ? "" : " com a versão do jogo " + e.game); }
 
     private static String said(Entry e) {
         StringBuilder b = new StringBuilder();
@@ -324,8 +324,8 @@ final class KitVersions {
             if (v[3] != null) v[3].setVisibility(mine && s.runs() ? View.GONE : View.VISIBLE);
             if (!mine) continue;
             ((ProgressBar) v[1]).setProgress(s.permille());
-            ((TextView) v[2]).setText(!s.runs() ? "Not downloaded. " + s.failed : s.waiting ? "Next in line" : s.checking ? "Checking it and putting it in place"
-                    : "Downloading" + (s.total > 0 ? ", " + dev.peanuts.build.BuildLogBundle.size(s.done) + " of " + dev.peanuts.build.BuildLogBundle.size(s.total) : ""));
+            ((TextView) v[2]).setText(!s.runs() ? "Não baixado. " + s.failed : s.waiting ? "O próximo da fila" : s.checking ? "Conferindo e colocando no lugar"
+                    : "Baixando" + (s.total > 0 ? ", " + dev.peanuts.build.BuildLogBundle.size(s.done) + " de " + dev.peanuts.build.BuildLogBundle.size(s.total) : ""));
         }
     }
 }

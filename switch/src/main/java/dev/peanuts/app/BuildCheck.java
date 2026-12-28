@@ -32,11 +32,11 @@ final class BuildCheck {
         /** The card's short state */
         String label() {
             switch (kind) {
-                case OTHER_BUILD: return "Pack is for another build";
-                case MISSING: return "Pack is for another update";
-                case UNREADABLE: return "Game file cannot be read";
-                case UNSUPPORTED: return "Untested game version";
-                case ROMFS: return "Game data of another version";
+                case OTHER_BUILD: return "O pacote é de outra montagem";
+                case MISSING: return "O pacote é de outra atualização";
+                case UNREADABLE: return "Não dá para ler o arquivo do jogo";
+                case UNSUPPORTED: return "Versão do jogo não testada";
+                case ROMFS: return "Dados do jogo de outra versão";
                 default: return null;
             }
         }
@@ -133,7 +133,7 @@ final class BuildCheck {
                 Nup n = Nup.open(game);
                 Nup.Pkg p = prog > 0 ? n.newestOf(prog) : null, o = p == null && prog > 0 ? n.newest() : null;
                 if (o != null && o.own == prog) p = o;   // a .nup of program n alone (nximport_cli nup --program n): its own packages are base and update
-                if (p == null) return new Mod(null, null, null, version + "/exefs/" + m, game.getName() + " has no " + version + " package: import the game again (every program goes into its .nup)");
+                if (p == null) return new Mod(null, null, null, version + "/exefs/" + m, game.getName() + " has no " + version + ": importe o jogo de novo (todos os programas vão para o .nup)");
                 String label = p.selector() + "/exefs/" + m;
                 return new Mod(null, n, n.lookup(p, "exefs/" + m), label, null);
             } catch (IOException e) {
@@ -192,24 +192,24 @@ final class BuildCheck {
             Mod nso = mod(game, gv, e.getKey());
             if (nso.error != null) return new Result(Kind.UNREADABLE, nso.error, nso.label + ": " + nso.error);
             if (!nso.exists())
-                return new Result(Kind.MISSING, "The pack is for " + name + " " + Profile.versionName(parse(p.version)) + ", but the game " + (nso.nup != null ? ".nup" : "folder")
-                        + " has no " + nso.label + ". Pick the dump that has that update, or Prepare again from this one.", "no " + nso.label + " (pack version " + p.version + ")");
+                return new Result(Kind.MISSING, "O pacote é para " + name + " " + Profile.versionName(parse(p.version)) + ", mas o jogo " + (nso.nup != null ? ".nup" : "folder")
+                        + " has no " + nso.label + ". Escolha a cópia que tem essa atualização, ou prepare de novo com esta.", "no " + nso.label + " (versão do pacote " + p.version + ")");
             String id;
             try {
                 id = nsoBuildId(nso.head(0x60), nso.label);
             } catch (IOException ex) {
-                return new Result(Kind.UNREADABLE, nso.label + " cannot be read: " + ex.getMessage(), nso.label + ": " + ex.getMessage());
+                return new Result(Kind.UNREADABLE, nso.label + " não pode ser lido: " + ex.getMessage(), nso.label + ": " + ex.getMessage());
             }
             if (!id.startsWith(e.getValue())) {
-                diff.append(diff.length() == 0 ? "" : "; ").append(e.getKey()).append(": pack ").append(shortId(e.getValue())).append(", game ").append(shortId(id))
+                diff.append(diff.length() == 0 ? "" : "; ").append(e.getKey()).append(": pacote ").append(shortId(e.getValue())).append(", jogo ").append(shortId(id))
                         .append(" (").append(nso.label).append(')');
                 if (firstMod == null) { firstMod = e.getKey(); firstWant = e.getValue(); firstHave = id; }
             }
         }
         if (firstMod != null)
-            return new Result(Kind.OTHER_BUILD, "The pack was made from another build of " + name + " (" + firstMod + " " + shortId(firstWant) + "…) than the one in the game "
+            return new Result(Kind.OTHER_BUILD, "O pacote foi feito com outra versão de " + name + " (" + firstMod + " " + shortId(firstWant) + "…) diferente da que está no jogo "
                     + (Nup.isNup(game) ? ".nup" : "folder") + " (" + shortId(firstHave) + "…, " + Profile.versionName(parse(p.version))
-                    + "). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: " + diff, diff.toString());
+                    + "). O código fecharia sozinho com este jogo: Preparar de novo reescreve o código com esta cópia (alguns minutos; os shaders ficam).\n\nIDs diferentes: " + diff, diff.toString());
         Profile prof = Profile.of(p.titleId);
         Map<Long, Map<String, String>> sup = prof == null ? Map.of() : prof.buildMap();
         if (!sup.isEmpty()) {
@@ -222,13 +222,13 @@ final class BuildCheck {
                 if (row != null) for (Map.Entry<String, String> e : row.entrySet()) {
                     String have = want.get(e.getKey());
                     if (have != null && !have.startsWith(e.getValue()) && !e.getValue().startsWith(have))
-                        bad.append(bad.length() == 0 ? "" : "; ").append(e.getKey()).append(": pack ").append(shortId(have)).append(", app ").append(shortId(e.getValue()));
+                        bad.append(bad.length() == 0 ? "" : "; ").append(e.getKey()).append(": pacote ").append(shortId(have)).append(", app ").append(shortId(e.getValue()));
                 }
                 StringBuilder s = new StringBuilder();
                 for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : ", ").append(v);
                 // a pack made with Try anyway (or elsewhere) for a build the profile does not list: Play anyway can start it, after a warning (MainActivity.launch)
-                return new Result(Kind.UNSUPPORTED, "The pack is for " + name + " (" + Profile.versionName(parse(p.version)) + "), a version this app has not been tested with (it supports "
-                        + prof.supportedShort() + ").", (row == null ? "pack version " + p.version + ", app supports " + s : bad.toString()) + "\n" + prof.supported());
+                return new Result(Kind.UNSUPPORTED, "O pacote é para " + name + " (" + Profile.versionName(parse(p.version)) + "), uma versão com que este app não foi testado (ele aceita "
+                        + prof.supportedShort() + ").", (row == null ? "versão do pacote " + p.version + ", o app aceita " + s : bad.toString()) + "\n" + prof.supported());
             }
         }
         // its RomFS is the data of that version (RomfsCheck: game.tsv romfs_check), else the game takes another version's data and may crash

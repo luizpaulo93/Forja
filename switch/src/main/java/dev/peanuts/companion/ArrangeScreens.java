@@ -99,12 +99,12 @@ public final class ArrangeScreens extends Dialog {
         int pad = Look.dp(c, 10);
         bar.setPadding(pad, pad, pad, pad);
         bar.setBackground(Look.round(Look.SHEET, Look.dp(c, 20)));
-        TextView hint = label(c, picture == null ? "Drag a box to move it, its corner to resize it" : room() ? "Drag the game to move it, for all games on this screen" : "The game fills this screen: no room to move it", Look.QUIET, 0);
+        TextView hint = label(c, picture == null ? "Arraste uma caixa para mover, e o canto dela para mudar o tamanho" : room() ? "Arraste o jogo para mover, em todos os jogos nesta tela" : "O jogo enche esta tela: não há espaço para mover", Look.QUIET, 0);
         hint.setPadding(Look.dp(c, 8), 0, Look.dp(c, 14), 0);
         bar.addView(hint);
         if (picture == null) bar.addView(button(c, "Swap", false, v -> { l = BesideLayout.swap(l); log("swapped"); root.getChildAt(0).invalidate(); }));
         bar.addView(button(c, "Reset", false, v -> { if (picture == null) l = BesideLayout.auto(w, h); else at(picture.pictureDefault()); log("reset"); root.getChildAt(0).invalidate(); }));
-        bar.addView(button(c, "Done", true, v -> done()));
+        bar.addView(button(c, "Pronto", true, v -> done()));
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         bp.bottomMargin = Look.dp(c, 16);
         root.addView(bar, bp);
@@ -178,8 +178,8 @@ public final class ArrangeScreens extends Dialog {
 
         @Override protected void onDraw(Canvas c) {
             c.drawColor(0x99000000);
-            box(c, 0, "Game", Look.ROW);
-            if (picture == null) box(c, 4, "Companion", Look.PEANUT);
+            box(c, 0, "Jogo", Look.ROW);
+            if (picture == null) box(c, 4, "Segunda tela", Look.PEANUT);
         }
 
         private void box(Canvas c, int at, String name, int color) {

@@ -223,9 +223,9 @@ public final class ModKits {
 
     /** A kit's recipe, checked again: the bytes are the ones its list names, and it holds that port's recipe and nothing else */
     public static ModPort port(Context c, Kit k) throws IOException {
-        if (!k.runs()) throw new IOException("it needs a newer app");
+        if (!k.runs()) throw new IOException("precisa de um app mais novo");
         byte[] b = bytes(c, k);
-        if (b == null) throw new IOException("it is not on this device");
+        if (b == null) throw new IOException("não está neste aparelho");
         return recipe(b, k);
     }
 
@@ -238,12 +238,12 @@ public final class ModKits {
                 String n = e.getName();
                 if (!n.equals("kit.tsv") && !n.equals(entry)) throw new IOException("it holds more than its recipe (" + n + ")");
                 byte[] b = read(z, MAX_KIT);
-                if (b == null) throw new IOException("its " + n + " is too large");
-                if (files.put(n, b) != null) throw new IOException("it holds " + n + " twice");
+                if (b == null) throw new IOException("its " + n + " é grande demais");
+                if (files.put(n, b) != null) throw new IOException("ele traz " + n + " twice");
             }
-        } catch (IllegalArgumentException e) { throw new IOException("it is not a zip this app reads", e); }
+        } catch (IllegalArgumentException e) { throw new IOException("não é um zip que este app lê", e); }
         byte[] tsv = files.get("kit.tsv"), recipe = files.get(entry);
-        if (tsv == null || recipe == null) throw new IOException("it is not a mod kit");
+        if (tsv == null || recipe == null) throw new IOException("não é um kit de mod");
         String want = "format\t1\nkind\tmod\ntitle_id\t" + k.titleId + "\nport\t" + k.port + "\nversion\t" + k.version + "\nneeds\t" + k.needs + "\nfile\t" + entry + "\t" + sha(recipe) + "\n";
         if (!want.equals(new String(tsv, StandardCharsets.UTF_8))) throw new IOException("its kit.tsv is not of " + k);
         ModPort p = ModPort.parse(k.port + ".tsv", new String(recipe, StandardCharsets.UTF_8));
@@ -295,13 +295,13 @@ public final class ModKits {
 
     /** A kit's bytes from the releases into the cache, when they are the ones its list names */
     public static void download(Context c, Kit k) throws IOException {
-        if (!Kits.allowed(c) || !fetches()) throw new IOException("downloads of kits are not allowed");
+        if (!Kits.allowed(c) || !fetches()) throw new IOException("os downloads de kits não estão permitidos");
         take(c, k, Kits.fetch(k.file, k.size));
     }
 
     /** Bytes that came from somewhere into the cache, when they are kit k's and hold what it says */
     static void take(Context c, Kit k, byte[] b) throws IOException {
-        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " does not match its checksum");
+        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " não passou na conferência");
         recipe(b, k);
         Kits.replace(cached(c, k), b);
         changes++;
@@ -320,11 +320,11 @@ public final class ModKits {
         if (r != null) keep(c, find(c, r.titleId, r.port, r.version), log);
         if (!here(c, k)) {
             try { download(c, k); }
-            catch (IOException e) { throw new IOException("Version " + k.version + " could not be downloaded (" + e.getMessage() + ").", e); }
+            catch (IOException e) { throw new IOException("Versão " + k.version + " não pôde ser baixado (" + e.getMessage() + ").", e); }
         }
         ModPort p;
         try { p = port(c, k); }
-        catch (IOException e) { throw new IOException("Version " + k.version + " cannot be used (" + e.getMessage() + ").", e); }
+        catch (IOException e) { throw new IOException("Versão " + k.version + " não pode ser usado (" + e.getMessage() + ").", e); }
         keep(c, k, log);
         PortInstall.update(mod, p, game, gameRuns);
     }
@@ -333,7 +333,7 @@ public final class ModKits {
     static Kit importBytes(Context c, byte[] b) throws IOException {
         String s = sha(b);
         for (Kit k : book(c).kits) if (k.sha256.equals(s)) {
-            if (!k.runs()) throw new IOException("Version " + k.version + " of this mod kit needs a newer Peanuts Native.");
+            if (!k.runs()) throw new IOException("Versão " + k.version + " deste kit de mod precisa de uma versão mais nova do app.");
             take(c, k, b);
             return k;
         }

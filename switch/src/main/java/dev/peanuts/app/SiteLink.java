@@ -174,7 +174,7 @@ final class SiteLink {
         if (gpu != null) m.put("gpu", gpu);
         GpuDriver.Info d = GpuDriver.selected(c);
         String sys = Readiness.driverWord(Prefs.facts(c, Recommend.SYSTEM));
-        m.put("driver", d != null ? d.label() : sys != null ? sys : "System driver");
+        m.put("driver", d != null ? d.label() : sys != null ? sys : "Driver do sistema");
         m.put("android", Build.VERSION.RELEASE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         c.getSystemService(ActivityManager.class).getMemoryInfo(mi);
@@ -256,7 +256,7 @@ final class SiteLink {
         if (!user(uid)) return;
         if (!linked(a, uid)) { link(a, uid, null, done); return; }
         new dev.peanuts.ui.Sheet(a).setTitle("peanuts-native.dev").setMessage(rowText(a, uid) + "." + badgeLine(a, uid) + "\n\nReports you send while this user plays go to that account.")
-                .setPositiveButton("Close", null)
+                .setPositiveButton("Fechar", null)
                 .setNegativeButton("Unlink", (d, w) -> new Thread(() -> {
                     JSONObject rec = record(a, uid);
                     boolean revoked;
@@ -353,7 +353,7 @@ final class SiteLink {
         boolean[] stop = {false};
         AlertDialog d = Ui.sheet(a, "Link to peanuts-native.dev", box)
                 .setPositiveButton("Open in browser", null)
-                .setNegativeButton("Cancel", (x, w) -> stop[0] = true).setCancelable(false).show();
+                .setNegativeButton("Cancelar", (x, w) -> stop[0] = true).setCancelable(false).show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(s.str("verification_uri_complete")))); }
             catch (android.content.ActivityNotFoundException e) { state.setText("No browser could open it: go to " + s.str("verification_uri") + " and enter the code."); }
@@ -385,7 +385,7 @@ final class SiteLink {
             forget(a, uid);   // the key of a code that was not approved goes
             if (stop[0]) return;
             String msg = err;
-            UI.post(() -> { state.setText(msg); d.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false); d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("Close"); });
+            UI.post(() -> { state.setText(msg); d.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false); d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("Fechar"); });
         }, "site-link-poll").start();
     }
 

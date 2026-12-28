@@ -74,7 +74,7 @@ public final class OldKit {
             if (!answer.optBoolean("ok", false)) throw new PnkImporter.PnkException(answer.optString("code", ""), answer.optString("error", ""));
             return out;
         } catch (JSONException e) {
-            throw new PnkImporter.PnkException("json", "The kit could not be converted.");
+            throw new PnkImporter.PnkException("json", "Não foi possível converter o kit.");
         } finally {
             delete(dir);
         }
@@ -129,10 +129,10 @@ public final class OldKit {
     }
 
     private static PnkImporter.PnkException notKit() {
-        return new PnkImporter.PnkException("not_kit", "This file is not a build kit this app can read.");
+        return new PnkImporter.PnkException("not_kit", "Este arquivo não é um kit que o app consiga ler.");
     }
 
     private static PnkImporter.PnkException tooLarge() {
-        return new PnkImporter.PnkException("size", "This file is too large for a build kit.");
+        return new PnkImporter.PnkException("size", "Este arquivo é grande demais para um kit.");
     }
 }

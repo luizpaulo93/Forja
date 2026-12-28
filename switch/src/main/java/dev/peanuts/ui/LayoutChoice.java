@@ -149,7 +149,7 @@ public final class LayoutChoice {
         android.widget.FrameLayout top = new android.widget.FrameLayout(a);   // the picture, with the two screens' badge in its corner
         top.addView(pic, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (twoScreens) {
-            TextView tag = PUi.text(a, "For two screens", 12, R.color.pn_on_primary, 600);
+            TextView tag = PUi.text(a, "Para duas telas", 12, R.color.pn_on_primary, 600);
             int h = Math.round(8 * dp), v = Math.round(3 * dp);
             tag.setPadding(h, v, h, v);
             tag.setBackground(PUi.round(PUi.col(a, R.color.pn_primary), 99 * dp, 0, 0));

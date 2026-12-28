@@ -382,7 +382,7 @@ final class SetupPage {
         List<View> buttons = new ArrayList<>();
         if (s == Step.WELCOME && wide) page.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1));
         if (s == Step.DONE && !wide) page.setPadding(0, PUi.dp(a, 14), 0, 0);
-        String over = s == Step.WELCOME ? "Welcome" : s == Step.DONE ? "All set" : place(s);
+        String over = s == Step.WELCOME ? "Boas-vindas ao Forja" : s == Step.DONE ? "Tudo pronto" : place(s);
         LinearLayout head = PUi.row(a);   // Back and the step's number on one line: a short screen keeps its height for the step
         head.setGravity(Gravity.CENTER_VERTICAL);
         if (s != Step.WELCOME && s != Step.DONE) {
@@ -425,7 +425,7 @@ final class SetupPage {
         PUi.add(page, row, 14, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (s == Step.DONE && wide) page.addView(new View(a), 0, new LinearLayout.LayoutParams(1, 0, 1));   // the end's words in the middle, as the welcome's
         if (s == Step.WELCOME) {
-            TextView foot = PUi.text(a, "Keys, firmware and folders stay on this device.", 12, R.color.pn_text_2, 400);
+            TextView foot = PUi.text(a, "Chaves, firmware e pastas ficam neste aparelho.", 12, R.color.pn_text_2, 400);
             if (!wide) foot.setGravity(Gravity.CENTER);
             PUi.add(page, foot, 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             if (wide) page.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1));
@@ -434,61 +434,61 @@ final class SetupPage {
 
     private static String question(Activity a, Step s) {
         switch (s) {
-            case WELCOME: return "Peanuts Native";
-            case ACCESS: return "Allow file access";
-            case KEYS: return "Add your keys";
-            case FIRMWARE: return "Add your firmware";
-            case GAMES: return "Where are your games?";
-            case KITS: return "Keep your games up to date?";
+            case WELCOME: return "Forja";
+            case ACCESS: return "Permitir acesso aos arquivos";
+            case KEYS: return "Adicione as suas chaves";
+            case FIRMWARE: return "Adicione o seu firmware";
+            case GAMES: return "Onde estão os seus jogos?";
+            case KITS: return "Manter os jogos em dia?";
             default: {
                 int n = gamesFound();
                 Library lib = Library.now();
-                return n > 0 ? count(n, "game") + " found" : lib != null && lib.scanningNow() ? "Looking for your games" : "Your games are set up";
+                return n > 0 ? count(n, "game") + " encontrado(s)" : lib != null && lib.scanningNow() ? "Procurando os seus jogos" : "Os seus jogos estão prontos para montar";
             }
         }
     }
 
     private static String line(Activity a, Step s, SetupSteps.State st) {
         switch (s) {
-            case WELCOME: return "Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and their updates.";
-            case ACCESS: return "The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once.";
-            case KEYS: return "The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device.";
-            case FIRMWARE: return "Games take their fonts from it, Miis their parts. The same version as your keys.";
-            case GAMES: return "Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.";
-            case KITS: return "New games and fixes come as small build kits, without an app update. The app asks before it changes a game.";
+            case WELCOME: return "Os seus próprios jogos de Switch, montados para este aparelho. Cinco passos curtos: acesso aos arquivos, chaves, firmware, jogos e atualizações.";
+            case ACCESS: return "O app lê os jogos e o firmware onde você guarda, no aparelho ou num cartão SD. O Android pergunta uma vez só.";
+            case KEYS: return "O prod.keys do seu próprio console. O app abre os arquivos NSP e XCI com ele; as chaves nunca saem deste aparelho.";
+            case FIRMWARE: return "Os jogos pegam as fontes dele, e os Miis, as peças. As chaves precisam ser da mesma versão ou mais novas.";
+            case GAMES: return "Todas as pastas com NSP, NSZ, XCI, XCZ, arquivos .nup ou pastas de cópia. Adicione cada lugar onde você guarda jogos.";
+            case KITS: return "Os kits dos jogos já vêm no app. Com internet, ele pode buscar sozinho os mais novos, sem atualizar o app.";
             default:
-                return "In " + count(st.gameFolders, "game folder") + (st.addonFolders > 0 ? ", with " + count(st.addonFolders, "update and DLC folder") : "")
-                        + ". Anything here can be changed later in Settings.";
+                return "Em " + count(st.gameFolders, "pasta de jogos") + (st.addonFolders > 0 ? ", com " + count(st.addonFolders, "pasta de atualizações e DLC") : "")
+                        + ". Tudo aqui pode ser mudado depois em Ajustes.";
         }
     }
 
     private static void welcome(Activity a, LinearLayout body, List<View> buttons) {
-        buttons.add(primary = main(a, "Set up", null, v -> go(a, SetupSteps.next(Step.WELCOME))));
+        buttons.add(primary = main(a, "Configurar", null, v -> go(a, SetupSteps.next(Step.WELCOME))));
     }
 
     /** File access: Android's page for the app; back from it with the access, the step is done (the peanut's first crack) and Continue leads on */
     private static void access(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         if (st.access) {
-            body.addView(chip(a, "check", "File access allowed", null, Chip.DONE, null), PUi.wrap());
+            body.addView(chip(a, "check", "Acesso aos arquivos permitido", null, Chip.DONE, null), PUi.wrap());
             buttons.add(primary = next(a, Step.ACCESS));
             return;
         }
-        body.addView(PUi.text(a, "Android opens its page for this app: turn the switch on, then come back here.", 13, R.color.pn_text_2, 400));
-        buttons.add(primary = main(a, "Allow access", "lock", v -> LibrarySettings.openAccessSettings(a)));
+        body.addView(PUi.text(a, "O Android abre a página dele para este app: ligue a chave e volte para cá.", 13, R.color.pn_text_2, 400));
+        buttons.add(primary = main(a, "Permitir acesso", "lock", v -> LibrarySettings.openAccessSettings(a)));
     }
 
     private static void keys(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         if (keysRejected) {
-            body.addView(chip(a, "warning", "Not a prod.keys. Nothing was changed.", null, Chip.WARN, null), PUi.wrap());
-            buttons.add(quiet(a, "Later", v -> later(a, "keys_later", Step.KEYS)));
-            buttons.add(primary = main(a, "Choose another file", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Pick your prod.keys")));
+            body.addView(chip(a, "warning", "Não é um prod.keys. Nada foi mudado.", null, Chip.WARN, null), PUi.wrap());
+            buttons.add(quiet(a, "Depois", v -> later(a, "keys_later", Step.KEYS)));
+            buttons.add(primary = main(a, "Escolher outro arquivo", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Escolha o seu prod.keys")));
         } else if (st.keys) {
-            body.addView(chip(a, "check", "prod.keys added", null, Chip.DONE, null), PUi.wrap());
-            buttons.add(quiet(a, "Choose another", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Pick your prod.keys")));
+            body.addView(chip(a, "check", "prod.keys adicionado", null, Chip.DONE, null), PUi.wrap());
+            buttons.add(quiet(a, "Escolher outra", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Escolha o seu prod.keys")));
             buttons.add(primary = next(a, Step.KEYS));
         } else {
-            buttons.add(quiet(a, "Later", v -> later(a, "keys_later", Step.KEYS)));
-            buttons.add(primary = main(a, "Choose prod.keys", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Pick your prod.keys")));
+            buttons.add(quiet(a, "Depois", v -> later(a, "keys_later", Step.KEYS)));
+            buttons.add(primary = main(a, "Escolher prod.keys", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Escolha o seu prod.keys")));
         }
     }
 
@@ -496,7 +496,7 @@ final class SetupPage {
         String state = LibrarySettings.firmwareState();
         String fw = PeanutsPrefs.firmwareDir(a);
         String name = fw == null ? "Firmware" : new File(fw).getName();
-        boolean reading = state != null && (state.startsWith("Reading") || state.startsWith("Copying"));
+        boolean reading = state != null && (state.startsWith("Lendo") || state.startsWith("Copiando"));
         if (reading) {
             LinearLayout card = new LinearLayout(a);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -512,32 +512,32 @@ final class SetupPage {
             card.addView(head);
             PUi.add(card, Strip.of(a, PUi.col(a, R.color.pn_card_stroke), true), 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             body.addView(card);
-            buttons.add(primary = quiet(a, "Later", v -> later(a, "firmware_later", Step.FIRMWARE)));
+            buttons.add(primary = quiet(a, "Depois", v -> later(a, "firmware_later", Step.FIRMWARE)));
             return;
         }
         if (st.firmware) {
-            body.addView(chip(a, "check", "Firmware added", null, Chip.DONE, null), PUi.wrap());
-            buttons.add(quiet(a, "Choose another", v -> LibrarySettings.pickFirmwareSource(a)));
+            body.addView(chip(a, "check", "Firmware adicionado", null, Chip.DONE, null), PUi.wrap());
+            buttons.add(quiet(a, "Escolher outra", v -> LibrarySettings.pickFirmwareSource(a)));
             buttons.add(primary = next(a, Step.FIRMWARE));
             return;
         }
-        if (state != null && state.startsWith("Firmware not added: add your prod.keys")) {
-            body.addView(chip(a, "warning", "Add your keys first: the firmware is read with them", null, Chip.WARN, null), PUi.wrap());
-            buttons.add(quiet(a, "Later", v -> later(a, "firmware_later", Step.FIRMWARE)));
-            buttons.add(primary = main(a, "Go to keys", "key", v -> go(a, Step.KEYS)));
+        if (state != null && state.startsWith("Firmware não adicionado: adicione o seu prod.keys")) {
+            body.addView(chip(a, "warning", "Adicione as chaves primeiro: o firmware é lido com elas", null, Chip.WARN, null), PUi.wrap());
+            buttons.add(quiet(a, "Depois", v -> later(a, "firmware_later", Step.FIRMWARE)));
+            buttons.add(primary = main(a, "Ir para as chaves", "key", v -> go(a, Step.KEYS)));
             return;
         }
-        if (state != null && state.startsWith("Waiting for file access")) {
-            View access = chip(a, "lock", "Allow file access: the firmware is read then", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
+        if (state != null && state.startsWith("Esperando o acesso aos arquivos")) {
+            View access = chip(a, "lock", "Permita o acesso aos arquivos: aí o firmware é lido", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
             body.addView(access, PUi.wrap());
             firstChoice = access;
-        } else if (state != null && state.startsWith("Firmware not added")) {
-            body.addView(chip(a, "warning", "Not read. Pick your own console's firmware, the same version as your keys", null, Chip.WARN, null), PUi.wrap());
+        } else if (state != null && state.startsWith("Firmware não adicionado")) {
+            body.addView(chip(a, "warning", "Não foi lido. Escolha o firmware do seu próprio console, da mesma versão das chaves ou mais antigo", null, Chip.WARN, null), PUi.wrap());
         }
         LinearLayout tiles = new LinearLayout(a);
         tiles.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        View folder = choice(a, "folder", "A folder", "Its NCA files, unpacked", v -> LibrarySettings.pickFolder(a, LibrarySettings.REQ_FIRMWARE, "Pick your firmware folder"));
-        View zip = choice(a, "pack-in", "A .zip file", "As it comes", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_FIRMWARE_ZIP, "Pick your firmware zip", "application/zip"));
+        View folder = choice(a, "folder", "Uma pasta", "Os arquivos NCA dele, já extraídos", v -> LibrarySettings.pickFolder(a, LibrarySettings.REQ_FIRMWARE, "Escolha a pasta do seu firmware"));
+        View zip = choice(a, "pack-in", "Um arquivo .zip", "Do jeito que veio", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_FIRMWARE_ZIP, "Escolha o zip do seu firmware", "application/zip"));
         LinearLayout.LayoutParams f = wide ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         LinearLayout.LayoutParams z = wide ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (wide) z.setMarginStart(PUi.dp(a, 12)); else z.topMargin = PUi.dp(a, 10);
@@ -545,13 +545,13 @@ final class SetupPage {
         tiles.addView(zip, z);
         PUi.add(body, tiles, body.getChildCount() > 0 ? 12 : 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (firstChoice == null) firstChoice = folder;
-        buttons.add(primary = quiet(a, "Later", v -> later(a, "firmware_later", Step.FIRMWARE)));
+        buttons.add(primary = quiet(a, "Depois", v -> later(a, "firmware_later", Step.FIRMWARE)));
     }
 
     private static void games(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         Flow chips = new Flow(a);
         if (!Environment.isExternalStorageManager()) {
-            View access = chip(a, "lock", "Allow file access first", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
+            View access = chip(a, "lock", "Primeiro permita o acesso aos arquivos", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
             chips.addView(access);
             firstChoice = access;
         }
@@ -564,7 +564,7 @@ final class SetupPage {
                 chips.addView(c);
             }
         }
-        View add = chip(a, "add", "Add a folder", null, Chip.ADD, v -> LibraryFolders.pick(a, FolderKinds.GAMES, false));
+        View add = chip(a, "add", "Adicionar uma pasta", null, Chip.ADD, v -> LibraryFolders.pick(a, FolderKinds.GAMES, false));
         add.setTag("add:games");
         chips.addView(add);
         if (firstChoice == null) firstChoice = add;
@@ -572,15 +572,15 @@ final class SetupPage {
             File root = Environment.getExternalStorageDirectory(), download = new File(root, Environment.DIRECTORY_DOWNLOADS), games = new File(root, "Games");
             List<String> dirs = FolderKinds.GAMES.list(a);
             if (download.isDirectory() && FolderList.holding(dirs, download.getPath()) == null)
-                chips.addView(chip(a, "folder", "Use Download", null, Chip.ADD, v -> LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), null)));
+                chips.addView(chip(a, "folder", "Usar Download", null, Chip.ADD, v -> LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), null)));
             if (FolderList.holding(dirs, games.getPath()) == null)
-                chips.addView(chip(a, "add", games.isDirectory() ? "Use the Games folder" : "Make a Games folder", null, Chip.ADD, v -> {
+                chips.addView(chip(a, "add", games.isDirectory() ? "Usar a pasta Games" : "Criar uma pasta Games", null, Chip.ADD, v -> {
                     if (games.isDirectory() || games.mkdirs()) LibraryFolders.picked(a, FolderKinds.GAMES, games.getPath(), null);
-                    else LibrarySettings.error(a, "The Games folder could not be made. Add a folder instead.");
+                    else LibrarySettings.error(a, "Não foi possível criar a pasta Games. Adicione uma pasta.");
                 }));
         }
         body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View addons = link(a, "update", st.addonFolders == 0 ? "Updates and DLC in a folder of their own? Add it too" : "Add another update and DLC folder",
+        View addons = link(a, "update", st.addonFolders == 0 ? "Atualizações e DLC ficam em outra pasta? Adicione também" : "Adicionar outra pasta de atualizações e DLC",
                 v -> LibraryFolders.pick(a, FolderKinds.ADDONS, false));
         addons.setTag("add:addons");
         PUi.add(body, addons, 12, PUi.wrap());
@@ -597,8 +597,8 @@ final class SetupPage {
         if (lookForKits == null) lookForKits = !st.kits || dev.peanuts.build.PnkFeedClient.feedAllowed(a);
         LinearLayout card = PUi.listCard(a);
         TextView say = PUi.small(a, "");
-        Runnable words = () -> say.setText(lookForKits ? "Every kit is signed, and the app checks it before it uses it." : "Nothing is downloaded. You can turn it on later in Settings, under App.");
-        PUi.Setting look = new PUi.Setting(a, "", "Look for new kits", null).value("Once a day on Wi-Fi, from peanuts-kits on GitHub")
+        Runnable words = () -> say.setText(lookForKits ? "Todo kit é assinado, e o app confere antes de usar." : "Nada é baixado. Você pode ligar depois em Ajustes, em App.");
+        PUi.Setting look = new PUi.Setting(a, "", "Procurar kits novos", null).value("Uma vez por dia, quando houver internet")
                 .toggle(a, lookForKits, (b, on) -> { Feel.toggled(b, on); lookForKits = on; words.run(); });
         look.view.setOnClickListener(v -> look.toggle.toggle());
         look.view.setTag("kits");
@@ -607,7 +607,7 @@ final class SetupPage {
         body.addView(card, PUi.fill());
         words.run();
         PUi.add(body, say, 12);
-        View next = main(a, "Continue", null, v -> {
+        View next = main(a, "Continuar", null, v -> {
             dev.peanuts.build.KitsAhead.allow(a, lookForKits);
             dev.peanuts.build.KitsAhead.schedule(a);
             KitsUi.updateSyncButtons();
@@ -620,8 +620,8 @@ final class SetupPage {
     /** The end: what is set up, and what was left (Settings › Console has it later); no button, it goes on by itself once the kernels have fallen */
     private static void done(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         Flow chips = new Flow(a);
-        if (!st.keys) chips.addView(chip(a, "key", "Keys later: needed before your first build", null, Chip.WARN, null));
-        if (!st.firmware) chips.addView(chip(a, "driver", "Firmware later: needed before your first build", null, Chip.WARN, null));
+        if (!st.keys) chips.addView(chip(a, "key", "Chaves depois: são necessárias antes da primeira montagem", null, Chip.WARN, null));
+        if (!st.firmware) chips.addView(chip(a, "driver", "Firmware depois: é necessário antes da primeira montagem", null, Chip.WARN, null));
         if (chips.getChildCount() > 0) body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
@@ -644,7 +644,7 @@ final class SetupPage {
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setGravity(Gravity.CENTER_HORIZONTAL);
         mid.addView(new CrackingPeanut(a), new LinearLayout.LayoutParams(PUi.dp(a, 180), PUi.dp(a, 180)));
-        TextView t = PUi.text(a, "Setting up Peanuts Native", 20, R.color.pn_text, 700);
+        TextView t = PUi.text(a, "Configurando o Forja", 20, R.color.pn_text, 700);
         t.setPadding(0, PUi.dp(a, 12), 0, 0);
         mid.addView(t, PUi.wrap());
         cover.addView(mid, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
@@ -703,56 +703,56 @@ final class SetupPage {
         e.keys = new ArrayList<>();
         switch (s) {
             case WELCOME:
-                e.title = "Welcome"; e.place = "Set up";
-                e.text = "Five steps, about a minute. Everything can be changed later in Settings.";
-                e.rows.add(new CharSequence[] {"File access", "Step 1"});
-                e.rows.add(new CharSequence[] {"Keys", "Step 2"});
-                e.rows.add(new CharSequence[] {"Firmware", "Step 3"});
-                e.rows.add(new CharSequence[] {"Your games", "Step 4"});
-                e.rows.add(new CharSequence[] {"New kits", "Step 5"});
-                e.keys.add(new String[] {"A", "Set up"});
+                e.title = "Boas-vindas ao Forja"; e.place = "Configurar";
+                e.text = "Cinco passos, cerca de um minuto. Tudo pode ser mudado depois em Ajustes.";
+                e.rows.add(new CharSequence[] {"Acesso aos arquivos", "Passo 1"});
+                e.rows.add(new CharSequence[] {"Chaves", "Passo 2"});
+                e.rows.add(new CharSequence[] {"Firmware", "Passo 3"});
+                e.rows.add(new CharSequence[] {"Os seus jogos", "Passo 4"});
+                e.rows.add(new CharSequence[] {"Kits novos", "Passo 5"});
+                e.keys.add(new String[] {"A", "Configurar"});
                 break;
             case ACCESS:
-                e.title = "File access"; e.place = place(s);
-                e.text = "Android lets an app read folders outside its own only with this access. The app reads the folders you add, and nothing leaves this device.";
-                e.rows.add(new CharSequence[] {"Now", st.access ? "Allowed" : "Not allowed yet"});
-                e.rows.add(new CharSequence[] {"Needed for", "Reading your games"});
+                e.title = "Acesso aos arquivos"; e.place = place(s);
+                e.text = "O Android só deixa um app ler pastas fora da dele com este acesso. O app lê as pastas que você adiciona, e nada sai deste aparelho.";
+                e.rows.add(new CharSequence[] {"Agora", st.access ? "Permitido" : "Ainda não permitido"});
+                e.rows.add(new CharSequence[] {"Necessário para", "Ler os seus jogos"});
                 break;
             case KEYS:
-                e.title = "Keys"; e.place = place(s);
-                e.text = "An NSP or XCI file is locked with your console's keys. The app reads it with them on this device and never sends them anywhere.";
-                e.rows.add(new CharSequence[] {"Now", st.keys ? "Added" : "Not added yet"});
-                e.rows.add(new CharSequence[] {"Needed for", "Building a game"});
+                e.title = "Chaves"; e.place = place(s);
+                e.text = "Um arquivo NSP ou XCI é trancado com as chaves do seu console. O app lê com elas neste aparelho e nunca envia para lugar nenhum.";
+                e.rows.add(new CharSequence[] {"Agora", st.keys ? "Adicionado" : "Ainda não adicionado"});
+                e.rows.add(new CharSequence[] {"Necessário para", "Montando um jogo"});
                 break;
             case FIRMWARE:
                 e.title = "Firmware"; e.place = place(s);
-                e.text = "Games take their fonts from your console's firmware, and Miis their parts. Without the fonts some games stop at their start.";
-                e.rows.add(new CharSequence[] {"Now", st.firmware ? "Added" : "Not added yet"});
-                e.rows.add(new CharSequence[] {"Needed for", "Building a game"});
+                e.text = "Os jogos pegam as fontes do firmware do seu console, e os Miis, as peças. Sem as fontes, alguns jogos param ao abrir.";
+                e.rows.add(new CharSequence[] {"Agora", st.firmware ? "Adicionado" : "Ainda não adicionado"});
+                e.rows.add(new CharSequence[] {"Necessário para", "Montando um jogo"});
                 break;
             case GAMES:
-                e.title = "Your games"; e.place = place(s);
-                e.text = "Add every folder you keep games in: the phone, an SD card, both. Open a folder's chip to remove it; its files stay.";
-                e.rows.add(new CharSequence[] {"Game folders", String.valueOf(st.gameFolders)});
-                if (st.addonFolders > 0) e.rows.add(new CharSequence[] {"Update and DLC folders", String.valueOf(st.addonFolders)});
-                e.rows.add(new CharSequence[] {"Games found", String.valueOf(gamesFound())});
+                e.title = "Os seus jogos"; e.place = place(s);
+                e.text = "Adicione todas as pastas onde você guarda jogos: aparelho, cartão SD ou os dois. Toque numa pasta da lista para tirar; os arquivos ficam.";
+                e.rows.add(new CharSequence[] {"Pastas de jogos", String.valueOf(st.gameFolders)});
+                if (st.addonFolders > 0) e.rows.add(new CharSequence[] {"Pastas de atualizações e DLC", String.valueOf(st.addonFolders)});
+                e.rows.add(new CharSequence[] {"Jogos encontrados", String.valueOf(gamesFound())});
                 break;
             default:
-                e.title = "All set"; e.place = "Set up";
-                e.text = "Your games show on Home now. Anything here can be changed later in Settings.";
-                e.rows.add(new CharSequence[] {"Keys", st.keys ? "Added" : "Later"});
-                e.rows.add(new CharSequence[] {"Firmware", st.firmware ? "Added" : "Later"});
-                e.rows.add(new CharSequence[] {"Game folders", String.valueOf(st.gameFolders)});
+                e.title = "Tudo pronto"; e.place = "Configurar";
+                e.text = "Os seus jogos agora aparecem na tela inicial. Tudo aqui pode ser mudado depois em Ajustes.";
+                e.rows.add(new CharSequence[] {"Chaves", st.keys ? "Adicionado" : "Depois"});
+                e.rows.add(new CharSequence[] {"Firmware", st.firmware ? "Adicionado" : "Depois"});
+                e.rows.add(new CharSequence[] {"Pastas de jogos", String.valueOf(st.gameFolders)});
                 e.rows.add(new CharSequence[] {"Games", String.valueOf(gamesFound())});
         }
-        if (s != Step.WELCOME && s != Step.DONE) { e.keys.add(new String[] {"A", "Choose"}); e.keys.add(new String[] {"B", "Back"}); }
+        if (s != Step.WELCOME && s != Step.DONE) { e.keys.add(new String[] {"A", "Escolher"}); e.keys.add(new String[] {"B", "Voltar"}); }
         return e;
     }
 
     // ---- Pieces ----
 
     /** "Step 2 of 5" */
-    private static String place(Step s) { return String.format(Locale.ROOT, "Step %d of %d", SetupSteps.number(s), SetupSteps.COUNTED.size()); }
+    private static String place(Step s) { return String.format(Locale.ROOT, "Passo %d de %d", SetupSteps.number(s), SetupSteps.COUNTED.size()); }
 
     private enum Chip { NORMAL, ADD, DONE, WARN }
 
@@ -864,7 +864,7 @@ final class SetupPage {
     }
 
     private static View next(Activity a, Step s) {
-        Button b = PUi.button(a, "Continue", PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, v -> {
+        Button b = PUi.button(a, "Continuar", PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, v -> {
             if (!SetupSteps.canGoOn(s, state(a))) { Haptics.play(v, Haptics.Word.REJECT); return; }
             go(a, SetupSteps.next(s));
         }));
@@ -876,9 +876,9 @@ final class SetupPage {
     static String shortPath(String path) {
         String p = FolderList.clean(path);
         if (p == null) return "";
-        if (p.startsWith("/storage/emulated/0")) return "Phone" + p.substring("/storage/emulated/0".length());
+        if (p.startsWith("/storage/emulated/0")) return "Aparelho" + p.substring("/storage/emulated/0".length());
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}(.*)").matcher(p);
-        if (m.matches()) return "SD card" + m.group(1);
+        if (m.matches()) return "Cartão SD" + m.group(1);
         return p;
     }
 

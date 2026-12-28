@@ -59,13 +59,13 @@ final class GameCopy {
     private static final class Item { final Uri uri; final String rel; final long size; Item(Uri u, String r, long s) { uri = u; rel = r; size = s; } }
 
     private static void start(MainActivity a, Uri u, boolean tree) {
-        if (running) { a.error("A copy is already running."); return; }
+        if (running) { a.error("Já há uma cópia em andamento."); return; }
         ContentResolver cr = a.getContentResolver();
         File games = CopyPlan.games(AppStorage.root(a));
-        TextView t = Ui.small(a, "Reading the list of files…");
+        TextView t = Ui.small(a, "Lendo a lista de arquivos…");
         t.setTextSize(15);
         boolean[] cancel = {false};
-        AlertDialog d = Ui.sheet(a, "Copy into the app", t).setNegativeButton("Stop", (x, w) -> cancel[0] = true).setCancelable(false).show();
+        AlertDialog d = Ui.sheet(a, "Copiar para o app", t).setNegativeButton("Parar", (x, w) -> cancel[0] = true).setCancelable(false).show();
         a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         running = true;
         new Thread(() -> {
@@ -76,17 +76,17 @@ final class GameCopy {
                 if (tree) {
                     String root = DocumentsContract.getTreeDocumentId(u);
                     name = CopyPlan.safeName(displayName(cr, DocumentsContract.buildDocumentUriUsingTree(u, root)));
-                    if (name == null) throw new IOException("the folder has no name the app can use");
+                    if (name == null) throw new IOException("a pasta não tem um nome que o app possa usar");
                     list(cr, u, root, "", items, cancel);
                 } else {
                     name = CopyPlan.safeName(displayName(cr, u));
-                    if (name == null) throw new IOException("the file has no name the app can use");
-                    if (Nup.extOf(name) == null) throw new IOException(name + " is not a .nup or .nsp file (its name must end in \".nup\" or \".nsp\", lower case)");
+                    if (name == null) throw new IOException("o arquivo não tem um nome que o app possa usar");
+                    if (Nup.extOf(name) == null) throw new IOException(name + " não é um arquivo .nup ou .nsp (o nome precisa terminar em \".nup\" ou \".nsp\", em minúsculas)");
                     items.add(new Item(u, "", size(cr, u)));
                 }
                 File dest = new File(games, name), part = CopyPlan.partOf(dest);
                 partF = part;
-                if (dest.exists()) throw new IOException("a copy named " + name + " is already in the app (" + dest + "): remove that game with its copy first, or pick it there");
+                if (dest.exists()) throw new IOException("uma cópia chamada " + name + " já está no app (" + dest + "): tire antes esse jogo com a cópia dele, ou escolha lá");
                 long total = 0; for (Item i : items) total += Math.max(0, i.size);
                 if (!games.isDirectory() && !games.mkdirs()) throw new IOException("cannot make " + games);
                 String fit = CopyPlan.fits(total, games.getUsableSpace());
@@ -98,7 +98,7 @@ final class GameCopy {
                     File parent = out.getParentFile();
                     if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot make " + parent);
                     try (InputStream in = cr.openInputStream(i.uri); OutputStream o = new FileOutputStream(out)) {
-                        if (in == null) throw new IOException("cannot open " + i.rel);
+                        if (in == null) throw new IOException("não foi possível abrir " + i.rel);
                         for (int n; (n = in.read(buf)) > 0;) {
                             if (cancel[0]) throw new IOException("stopped");
                             o.write(buf, 0, n);
@@ -122,15 +122,15 @@ final class GameCopy {
                 if (a.isDestroyed()) return;
                 d.dismiss();
                 if (game != null) a.copied(game);
-                else a.error("Not copied: " + why + ". Nothing of the copy is kept.");
+                else a.error("Não copiado: " + why + ". Nada da cópia ficou guardado.");
             });
         }, "game-copy").start();
     }
 
     private static String progress(String name, long copied, long total, String rel) {
         int pct = total > 0 ? (int) (copied * 100 / total) : 0;
-        return "Copying " + name + ": " + CopyPlan.gib(copied) + " of " + CopyPlan.gib(total) + " GiB (" + pct + " %)\n" + rel
-                + "\n\nKeep the app open. The copy goes to the app's own storage, so it needs no All files access.";
+        return "Copiando " + name + ": " + CopyPlan.gib(copied) + " de " + CopyPlan.gib(total) + " GiB (" + pct + " %)\n" + rel
+                + "\n\nDeixe o app aberto. A cópia vai para o armazenamento do próprio app, então não precisa do acesso a todos os arquivos.";
     }
 
     /** The tree's files below doc, with their paths relative to the tree's root */
@@ -139,11 +139,11 @@ final class GameCopy {
         String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
                 DocumentsContract.Document.COLUMN_SIZE};
         try (Cursor c = cr.query(kids, cols, null, null, null)) {
-            if (c == null) throw new IOException("cannot list " + (rel.isEmpty() ? "the folder" : rel));
+            if (c == null) throw new IOException("não foi possível listar " + (rel.isEmpty() ? "a pasta" : rel));
             while (c.moveToNext()) {
                 if (cancel[0]) throw new IOException("stopped");
                 String id = c.getString(0), n = CopyPlan.safeName(c.getString(1)), mime = c.getString(2);
-                if (n == null) throw new IOException("a file in " + (rel.isEmpty() ? "the folder" : rel) + " has a name the app cannot use: " + c.getString(1));
+                if (n == null) throw new IOException("um arquivo em " + (rel.isEmpty() ? "a pasta" : rel) + " tem um nome que o app não pode usar: " + c.getString(1));
                 String r = rel.isEmpty() ? n : rel + "/" + n;
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) list(cr, tree, id, r, out, cancel);
                 else out.add(new Item(DocumentsContract.buildDocumentUriUsingTree(tree, id), r, c.isNull(3) ? 0 : c.getLong(3)));

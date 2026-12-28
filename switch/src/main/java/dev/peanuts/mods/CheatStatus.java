@@ -68,10 +68,10 @@ public final class CheatStatus {
 
     public static String chip(Look l, CheatFile.Cheat c) {
         switch (l) {
-            case NOT_POSSIBLE: return "Not possible here";
-            case NEXT_START: return "Next start";
+            case NOT_POSSIBLE: return "Não é possível aqui";
+            case NEXT_START: return "Próxima abertura";
             case HOLD: return c.holdLabel();
-            case RUNNING: return "Running";
+            case RUNNING: return "Rodando";
             default: return c.kind.label;
         }
     }
@@ -83,9 +83,9 @@ public final class CheatStatus {
     public static String line(CheatFile.Cheat c, boolean bad, boolean inHost, String reason, long number) {
         if (bad) return why(reason, c);
         String d = CheatFile.describe(c, number);
-        if (!inHost) return d + " It is in the game from the next start.";
-        if (reason.startsWith("wait:")) return d + " Its change waits for a moment when the game can be stopped.";
-        if (reason.startsWith("access:")) return d + " It found nothing to change yet: the game has not made that part.";
+        if (!inHost) return d + " Entra no jogo na próxima abertura.";
+        if (reason.startsWith("wait:")) return d + " A mudança espera um momento em que o jogo possa ser parado.";
+        if (reason.startsWith("access:")) return d + " Ainda não achou nada para mudar: o jogo ainda não criou essa parte.";
         return d;
     }
 
@@ -94,11 +94,11 @@ public final class CheatStatus {
         if (c.reason != null) return MncfWords.reason(c.reason);   // a cheat of a source's check data that does not run on this build: why, before the game ran
         String token = reason == null ? "" : reason.contains(":") ? reason.substring(0, reason.indexOf(':')) : reason;
         switch (token) {
-            case "rewritten": return "Peanuts rewrote this place of the game's code while building it, so this cheat cannot change it.";
-            case "nolist": return "This build of the game does not list the places Peanuts rewrote. Build the game again to use code cheats.";
-            case "region": return "It writes a part of the game's memory this host does not give it.";
-            case "unsupported": return "It uses a part of the cheat format Peanuts does not run" + (c.why != null ? " (" + c.why + ")" : "") + ".";
-            default: return "The game stopped this cheat. The others go on.";
+            case "rewritten": return "O app reescreveu esta parte do código do jogo na montagem, então a trapaça não consegue mudar.";
+            case "nolist": return "Esta montagem não tem a lista das partes reescritas. Monte o jogo de novo para usar trapaças de código.";
+            case "region": return "Escreve numa parte da memória do jogo que não está disponível aqui.";
+            case "unsupported": return "Usa uma parte do formato de trapaças que o app não roda" + (c.why != null ? " (" + c.why + ")" : "") + ".";
+            default: return "O jogo parou esta trapaça. As outras continuam.";
         }
     }
 }

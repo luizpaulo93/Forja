@@ -180,7 +180,7 @@ public final class Pop {
         if (on) {
             ImageView check = new ImageView(c);
             check.setImageDrawable(Look.line(c, "check"));
-            check.setContentDescription("Chosen");
+            check.setContentDescription("Escolhido");
             o.addView(check, new LinearLayout.LayoutParams(Look.dp(c, 22), Look.dp(c, 22)));
         }
         return o;
@@ -233,8 +233,8 @@ public final class Pop {
         h.setGravity(Gravity.CENTER_VERTICAL);
         InputDevice d = attached();
         int[] cb = keys.apply(d == null ? -1 : d.getId());
-        hint(h, printed(c, d, cb[0]), "Select");
-        hint(h, printed(c, d, cb[1]), "Back");
+        hint(h, printed(c, d, cb[0]), "Selecionar");
+        hint(h, printed(c, d, cb[1]), "Voltar");
         h.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         return h;
     }

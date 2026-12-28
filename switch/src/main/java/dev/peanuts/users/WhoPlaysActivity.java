@@ -138,12 +138,12 @@ public final class WhoPlaysActivity extends Activity {
         int p = PUi.dp(this, 26);
         col.setPadding(p, PUi.dp(this, 20), p, p);
         col.addView(dev.peanuts.ui.Themes.badge(this, 52));   // the app's mark, as at the top of Home
-        TextView title = PUi.text(this, "Who's playing?", 26, R.color.pn_text, 800);
+        TextView title = PUi.text(this, "Quem está jogando?", 26, R.color.pn_text, 800);
         title.setGravity(Gravity.CENTER);
         title.setAccessibilityHeading(true);
         PUi.add(col, title, 10, PUi.wrap());
-        TextView sub = PUi.text(this, game == null ? "Every game you start here plays as this user. Switch with the picture at the top right of Home."
-                : (name != null ? name : "This game") + " keeps a save for each user.", 14, R.color.pn_text_2, 400);
+        TextView sub = PUi.text(this, game == null ? "Todos os jogos que você abre aqui usam este usuário. Troque na imagem em cima, à direita, na tela inicial."
+                : (name != null ? name : "Este jogo") + " guarda um save para cada usuário.", 14, R.color.pn_text_2, 400);
         sub.setGravity(Gravity.CENTER);
         PUi.add(col, sub, 4, PUi.wrap());
         TileGrid grid = new TileGrid(this, 140, 18, 8).centred();   // every user on the screen, in rows the width holds (two on a phone held upright): no card cut at the edge
@@ -193,7 +193,7 @@ public final class WhoPlaysActivity extends Activity {
         TextView n = PUi.text(this, u.name, 18, R.color.pn_text, 700);
         n.setPadding(0, PUi.dp(this, 6), 0, 0);
         c.addView(n, PUi.wrap());
-        c.addView(PUi.small(this, game == null ? UsersPage.savesText(UsersPage.saves(this, u.uid)) : hasSave(u.uid) ? "Has a save" : "No save yet"), PUi.wrap());
+        c.addView(PUi.small(this, game == null ? UsersPage.savesText(UsersPage.saves(this, u.uid)) : hasSave(u.uid) ? "Tem um save" : "Nenhum save ainda"), PUi.wrap());
         cards.put(u.uid, c);
         if (u.uid.equals(picked)) { c.setScaleX(1.035f); c.setScaleY(1.035f); }
         c.setOnFocusChangeListener((v, has) -> { if (has) pick(u.uid); });
@@ -220,8 +220,8 @@ public final class WhoPlaysActivity extends Activity {
         alwaysHolder.removeAllViews();
         UsersPort.User u = user(picked);
         LinearLayout box = PUi.listCard(this);
-        PUi.Setting s = new PUi.Setting(this, "", game == null ? "Always " + u.name : "Always " + u.name + " for this game", null)
-                .value(game == null ? "Skips this question and the one before games from shortcuts or frontends" : "Skips this question for this game")
+        PUi.Setting s = new PUi.Setting(this, "", game == null ? "Sempre " + u.name : "Sempre " + u.name + " neste jogo", null)
+                .value(game == null ? "Pula esta pergunta e a de antes dos jogos abertos por atalhos ou launchers" : "Pula esta pergunta neste jogo")
                 .toggle(this, always, (b, on) -> { Feel.toggled(b, on); always = on; });
         s.view.setOnClickListener(v -> s.toggle.toggle());
         box.addView(s.view);
@@ -260,11 +260,11 @@ public final class WhoPlaysActivity extends Activity {
         text.addView(n);
         LinearLayout chips = new LinearLayout(c);
         chips.setPadding(0, PUi.dp(c, 6), 0, 0);
-        chips.addView(PUi.chip(c, hasSave(u.uid) ? u.name + " has a save" : "A new save for " + u.name));
+        chips.addView(PUi.chip(c, hasSave(u.uid) ? u.name + " tem um save" : "Um save novo para " + u.name));
         text.addView(chips);
         card.addView(text, PUi.weight());
         col.addView(card, PUi.fill());
-        PUi.Action play = PUi.action(c, R.drawable.ic_play, "Play as " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play()));
+        PUi.Action play = PUi.action(c, R.drawable.ic_play, "Jogar como " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play()));
         PUi.add(col, play, 12);
         return col;
     }
@@ -294,7 +294,7 @@ public final class WhoPlaysActivity extends Activity {
         text.addView(chips);
         card.addView(text, PUi.weight());
         col.addView(card, PUi.fill());
-        PUi.add(col, PUi.button(c, "Continue as " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play())), 12);
+        PUi.add(col, PUi.button(c, "Continuar como " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play())), 12);
         return col;
     }
 

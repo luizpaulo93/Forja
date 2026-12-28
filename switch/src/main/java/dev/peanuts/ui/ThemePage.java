@@ -62,12 +62,12 @@ public final class ThemePage extends Activity {
         String now = Themes.current(this);
         customPage = MODE_CUSTOM.equals(getIntent().getStringExtra(MODE));
         if (customPage) {   // Custom's page: its settings alone, nothing pushed under the cards
-            content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Custom", "Your own background, colours and parts.", files(true)));
+            content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Personalizado", "O seu próprio fundo, cores e partes.", files(true)));
             customSettings(content);
             watchFocus();
             return;
         }
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Theme", "The background, the colours and the look of every part. Games never change.", files(false)));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Tema", "O fundo, as cores e a aparência de cada parte. Os jogos nunca mudam.", files(false)));
         View glassCard = glassRow(now);
         PUi.add(content, glassCard, 12);
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
@@ -84,7 +84,7 @@ public final class ThemePage extends Activity {
             if (k.equals(now)) first = card;
         }
         PUi.add(content, grid, 12);
-        TextView hint = PUi.small(this, "A tap uses the theme at once; Custom opens its own page. Classic is the app's own look.");
+        TextView hint = PUi.small(this, "Um toque já usa o tema; Personalizado abre a própria página. Forja é a aparência do app.");
         PUi.add(content, hint, 12);
         View glassRowView = glassCard instanceof ViewGroup && ((ViewGroup) glassCard).getChildCount() > 0 ? ((ViewGroup) glassCard).getChildAt(0) : glassCard;
         if (getIntent().getBooleanExtra("focus_glass", false)) {
@@ -133,7 +133,7 @@ public final class ThemePage extends Activity {
         card.setClipToOutline(true);
         card.setFocusable(true);
         card.setClickable(true);
-        card.setContentDescription(Themes.name(k) + (inUse ? ", in use" : ""));
+        card.setContentDescription(Themes.name(k) + (inUse ? ", em uso" : ""));
         Preview preview = new Preview(c, k);
         preview.setMinimumHeight(PUi.dp(c, 112));   // across: as tall as the words, at least this
         if (across) {   // the ready mark on the picture's corner, so the words keep their width
@@ -208,7 +208,7 @@ public final class ThemePage extends Activity {
         LinearLayout card = PUi.listCard(c);
         boolean can = Themes.bends(now);
         boolean glassOn = can && (PeanutsPrefs.glassPanels(c) || (Themes.CUSTOM.equals(now) && "glass".equals(CustomTheme.panels(c))));
-        PUi.Setting row = new PUi.Setting(c, "", "Glass", null).toggle(c, glassOn, (b, on) -> {
+        PUi.Setting row = new PUi.Setting(c, "", "Vidro", null).toggle(c, glassOn, (b, on) -> {
             PeanutsPrefs.glassPanels(c, on);
             if (Themes.CUSTOM.equals(Themes.current(c))) {
                 if (on) CustomTheme.panels(c, "glass");
@@ -216,8 +216,8 @@ public final class ThemePage extends Activity {
             }
             again(Themes.current(c), false, true);
         });
-        row.value(!can ? Themes.name(now) + " has no background for glass to bend."
-                : "Panels of clear glass that bend your theme's background, a gliding focus ring and soft springs.");
+        row.value(!can ? Themes.name(now) + " não tem fundo para o vidro curvar."
+                : "Painéis de vidro que curvam o fundo do tema, um anel de foco que desliza e movimentos suaves.");
         if (!can) {
             row.toggle.setEnabled(false);
             row.view.setAlpha(0.6f);
@@ -250,12 +250,12 @@ public final class ThemePage extends Activity {
         LinearLayout r = PUi.row(this);
         int out = Themes.id(this, "pi_pack_out", "drawable"), in = Themes.id(this, "pi_pack_in", "drawable");
         if (out == 0 || in == 0) return null;
-        if (custom) r.addView(fileButton(out, "pack_out", "Export Custom to a file", v -> {
+        if (custom) r.addView(fileButton(out, "pack_out", "Exportar o Personalizado para um arquivo", v -> {
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
-                    .putExtra(Intent.EXTRA_TITLE, "Peanuts Custom theme.zip");
+                    .putExtra(Intent.EXTRA_TITLE, "Tema do Forja.zip");
             pick(i, REQ_EXPORT);
         }));
-        r.addView(fileButton(in, "pack_in", "Import a theme from a file", v ->
+        r.addView(fileButton(in, "pack_in", "Importar um tema de um arquivo", v ->
                 pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                         .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/octet-stream"}), REQ_IMPORT)));
         return r;
@@ -273,7 +273,7 @@ public final class ThemePage extends Activity {
 
     private void pick(Intent i, int request) {
         try { startActivityForResult(i, request); }
-        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(this, "No app on this device can pick a file.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(this, "Nenhum app deste aparelho consegue escolher um arquivo.", Toast.LENGTH_LONG).show(); }
     }
 
     /** Custom's settings under the cards (only while Custom is in use) */
@@ -282,9 +282,9 @@ public final class ThemePage extends Activity {
         boolean picture = CustomTheme.PICTURE.equals(CustomTheme.kind(c));
         LinearLayout card = PUi.add(content, PUi.listCard(c), 12);
         card.setPadding(PUi.dp(c, 14), PUi.dp(c, 12), PUi.dp(c, 14), PUi.dp(c, 14));
-        card.addView(label(c, "Background"));
+        card.addView(label(c, "Fundo"));
         PUi.Segmented[] kind = new PUi.Segmented[1];
-        kind[0] = PUi.add(card, new PUi.Segmented(c, new String[] {"Picture", "Colour"}, picture ? 0 : 1, i -> {
+        kind[0] = PUi.add(card, new PUi.Segmented(c, new String[] {"Imagem", "Cor"}, picture ? 0 : 1, i -> {
             if (i == 0 && CustomTheme.picture(c) == null) {   // a picture taken makes it the background (CustomTheme.setPicture); until then Colour stays chosen
                 kind[0].select(1);
                 choosePicture();
@@ -294,18 +294,18 @@ public final class ThemePage extends Activity {
             again(Themes.CUSTOM);
         }), 8);
         if (picture) {
-            String state = CustomTheme.picture(c) != null ? "Your picture. It stays on this device; the original may go."
-                    : CustomTheme.missing(c) ? "The picture is no longer here (the app's data was cleared, or a backup came back without it). Choose it again."
-                    : "No picture yet.";
+            String state = CustomTheme.picture(c) != null ? "A sua imagem. Fica neste aparelho; o original pode sair."
+                    : CustomTheme.missing(c) ? "A imagem não está mais aqui. Escolha de novo."
+                    : "Nenhuma imagem ainda.";
             PUi.add(card, PUi.small(c, state), 8);
-            PUi.add(card, PUi.button(c, CustomTheme.picture(c) != null ? "Choose another picture" : "Choose a picture", PUi.Kind.TONAL, v -> choosePicture()), 10, PUi.wrap());
+            PUi.add(card, PUi.button(c, CustomTheme.picture(c) != null ? "Escolher outra imagem" : "Escolher uma imagem", PUi.Kind.TONAL, v -> choosePicture()), 10, PUi.wrap());
             if (CustomTheme.picture(c) != null) {
-                PUi.Setting both = new PUi.Setting(c, "", "Over both screens", null);
+                PUi.Setting both = new PUi.Setting(c, "", "Nas duas telas", null);
                 both.toggle(c, CustomTheme.both(c), (b, on) -> {
                     CustomTheme.both(c, on);
-                    both.value(on ? "One picture, its top above and the rest below" : "The whole picture on each screen");
+                    both.value(on ? "Uma imagem só, o topo em cima e o resto embaixo" : "A imagem inteira em cada tela");
                 });
-                both.value(CustomTheme.both(c) ? "One picture, its top above and the rest below" : "The whole picture on each screen");
+                both.value(CustomTheme.both(c) ? "Uma imagem só, o topo em cima e o resto embaixo" : "A imagem inteira em cada tela");
                 Icons.tile((TextView) both.view.getChildAt(0), "screens_cover");
                 PUi.add(card, both.view, 8);
             }
@@ -317,10 +317,10 @@ public final class ThemePage extends Activity {
         }
 
         boolean light = CustomTheme.light(c);
-        card.addView(label(c, light ? "Lighten" : "Dim"), topGap(c, 16));
+        card.addView(label(c, light ? "Clarear" : "Escurecer"), topGap(c, 16));
         float least = CustomTheme.least(c);
-        PUi.add(card, PUi.small(c, light ? "At least as light as the quiet text needs. The slider only goes lighter."
-                : "At least as dark as the quiet text needs. The slider only goes darker."), 4);
+        PUi.add(card, PUi.small(c, light ? "Pelo menos tão claro quanto o texto precisa. A barra só clareia."
+                : "Pelo menos tão escuro quanto o texto precisa. A barra só escurece."), 4);
         SeekBar dim = new SeekBar(c);
         int from = Math.round(least * 100);
         dim.setMax(Math.max(1, 95 - from));
@@ -330,44 +330,44 @@ public final class ThemePage extends Activity {
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
-        dim.setContentDescription(light ? "Lighten the background" : "Dim the background");
+        dim.setContentDescription(light ? "Clarear o fundo" : "Escurecer o fundo");
         PUi.add(card, dim, 6);
 
-        card.addView(label(c, "Accent"), topGap(c, 16));
+        card.addView(label(c, "Cor de destaque"), topGap(c, 16));
         List<String> fromPicture = CustomTheme.suggested(c);
         if (!fromPicture.isEmpty()) {
-            PUi.add(card, PUi.small(c, "From your picture"), 6);
+            PUi.add(card, PUi.small(c, "Da sua imagem"), 6);
             int[] cols = new int[fromPicture.size()];
             String[] names = new String[cols.length];
-            for (int i = 0; i < cols.length; i++) { cols[i] = accentColour(fromPicture.get(i)); names[i] = CustomTheme.style(fromPicture.get(i)) + " accent, from your picture"; }
+            for (int i = 0; i < cols.length; i++) { cols[i] = accentColour(fromPicture.get(i)); names[i] = CustomTheme.style(fromPicture.get(i)) + " de destaque, da sua imagem"; }
             PUi.add(card, swatches(c, cols, names, accentColour(CustomTheme.accent(c)), i -> pickAccent(fromPicture.get(i))), 6);
-            PUi.add(card, PUi.small(c, "All"), 10);
+            PUi.add(card, PUi.small(c, "Todos"), 10);
         }
         String[] accentNames = new String[CustomTheme.ACCENTS.length];
         for (int i = 0; i < accentNames.length; i++) accentNames[i] = CustomTheme.style(CustomTheme.ACCENTS[i]) + " accent";
         PUi.add(card, swatches(c, CustomTheme.ACCENT_COLOURS, accentNames, accentColour(CustomTheme.accent(c)), i -> pickAccent(CustomTheme.ACCENTS[i])), 6);
 
-        card.addView(label(c, "Ground"), topGap(c, 16));
-        String[] names = {"Charcoal", "Midnight", "Forest", "Light"};
+        card.addView(label(c, "Base"), topGap(c, 16));
+        String[] names = {"Carvão", "Meia-noite", "Floresta", "Claro"};
         int g = java.util.Arrays.asList(CustomTheme.GROUNDS).indexOf(CustomTheme.ground(c));
         PUi.add(card, new PUi.Segmented(c, names, g, i -> { CustomTheme.ground(c, CustomTheme.GROUNDS[i]); again(Themes.CUSTOM); }), 8);
 
         // its parts (ThemeParts): what the panels are made of, their corners, and how the controller's place shows
-        card.addView(label(c, "Panels"), topGap(c, 16));
-        PUi.add(card, PUi.small(c, "Frosted and glass panels also round the buttons and move with a soft spring. Glass shows your background through them; the Theme page's Glass switch gives it to Custom too."), 4);
+        card.addView(label(c, "Painéis"), topGap(c, 16));
+        PUi.add(card, PUi.small(c, "Painéis foscos e de vidro também arredondam os botões e se movem com suavidade. Vidro mostra o fundo através deles."), 4);
         String effectivePanels = PeanutsPrefs.glassPanels(c) ? "glass" : CustomTheme.panels(c);
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Solid", "Frosted", "Glass"}, java.util.Arrays.asList(CustomTheme.PANELS).indexOf(effectivePanels),
+        PUi.add(card, new PUi.Segmented(c, new String[] {"Sólido", "Fosco", "Vidro"}, java.util.Arrays.asList(CustomTheme.PANELS).indexOf(effectivePanels),
                 i -> {
                     String panel = CustomTheme.PANELS[i];
                     CustomTheme.panels(c, panel);
                     PeanutsPrefs.glassPanels(c, "glass".equals(panel));
                     again(Themes.CUSTOM);
                 }), 8);
-        card.addView(label(c, "Corners"), topGap(c, 16));
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Standard", "Round", "Square"}, java.util.Arrays.asList(CustomTheme.CORNERS).indexOf(CustomTheme.corners(c)),
+        card.addView(label(c, "Cantos"), topGap(c, 16));
+        PUi.add(card, new PUi.Segmented(c, new String[] {"Padrão", "Redondo", "Quadrado"}, java.util.Arrays.asList(CustomTheme.CORNERS).indexOf(CustomTheme.corners(c)),
                 i -> { CustomTheme.corners(c, CustomTheme.CORNERS[i]); again(Themes.CUSTOM); }), 8);
-        card.addView(label(c, "Controller focus"), topGap(c, 16));
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Frame", "Gliding ring"}, java.util.Arrays.asList(CustomTheme.FOCUSES).indexOf(CustomTheme.focus(c)),
+        card.addView(label(c, "Foco do controle"), topGap(c, 16));
+        PUi.add(card, new PUi.Segmented(c, new String[] {"Quadro", "Anel que desliza"}, java.util.Arrays.asList(CustomTheme.FOCUSES).indexOf(CustomTheme.focus(c)),
                 i -> { CustomTheme.focus(c, CustomTheme.FOCUSES[i]); again(Themes.CUSTOM); }), 8);
     }
 
@@ -406,7 +406,7 @@ public final class ThemePage extends Activity {
             s.setBackground(d);
             s.setFocusable(true);
             s.setClickable(true);
-            s.setContentDescription(names[i] + (on ? ", chosen" : ""));
+            s.setContentDescription(names[i] + (on ? ", escolhido" : ""));
             s.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> pick.accept(k)));
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = size;
@@ -439,7 +439,7 @@ public final class ThemePage extends Activity {
                         CustomTheme.export(app, out);
                     }
                     ok = true;
-                    done = "Custom is in the file now.";
+                    done = "O tema Personalizado está no arquivo.";
                 } else {
                     try (InputStream in = getContentResolver().openInputStream(uri)) {
                         if (in == null) throw new java.io.IOException("no stream");
@@ -451,13 +451,13 @@ public final class ThemePage extends Activity {
                             ok = unlocked != null || CustomTheme.importFrom(app, new java.io.ByteArrayInputStream(file));
                         }
                     }
-                    done = unlocked != null ? Themes.name(unlocked) + " is unlocked. Happy holidays!"
-                            : ok ? null : request == REQ_PICTURE ? "That file is not a picture this phone can read." : "That file is not a theme from Peanuts Native.";
+                    done = unlocked != null ? Themes.name(unlocked) + " foi liberado. Boas festas!"
+                            : ok ? null : request == REQ_PICTURE ? "Esse arquivo não é uma imagem que este aparelho consiga ler." : "Esse arquivo não é um tema do app.";
                 }
             } catch (java.io.IOException | SecurityException e) {
                 Log.w(TAG, "Custom " + request + ": " + e);
                 ok = false;
-                done = request == REQ_EXPORT ? "Custom could not be written there." : "That file could not be read.";
+                done = request == REQ_EXPORT ? "Não foi possível escrever o tema ali." : "Não foi possível ler esse arquivo.";
             }
             boolean changed = ok && request != REQ_EXPORT;
             String say = done, now = unlocked != null ? unlocked : Themes.CUSTOM;

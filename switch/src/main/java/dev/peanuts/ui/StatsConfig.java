@@ -23,14 +23,14 @@ public final class StatsConfig {
     public static final String[] ITEMS = {PILLS, PACE, GRAPH, FRAME, LOW, GPU, CPU, SOC, BAT, RAM, RUN};
     public static final String[] TILES = {FRAME, LOW, GPU, CPU, SOC, BAT, RAM, RUN};
     /** The sheet's names for the items, in ITEMS' order */
-    public static final String[] NAMES = {"Header pills", "On pace", "Graph", "Frame", "1% low", "GPU", "CPU", "Temp", "Battery", "Game RAM", "This run"};
+    public static final String[] NAMES = {"Cápsulas do topo", "No ritmo", "Gráfico", "Quadro", "1% mais baixo", "GPU", "CPU", "Temp.", "Bateria", "RAM do jogo", "Esta partida"};
 
     public static final String SIMPLE = "simple", NORMAL = "normal", FULL = "full", CUSTOM = "custom";
     public static final String[] PRESETS = {SIMPLE, NORMAL, FULL};
 
     public static final String BLACK = "black", SHIFT = "shift", DIM_LABELS = "dim_labels", AUTO_DIM = "auto_dim", AUTO_OFF = "auto_off";
     public static final String[] GUARDS = {BLACK, SHIFT, DIM_LABELS, AUTO_DIM, AUTO_OFF};
-    public static final String[] GUARD_NAMES = {"Black background", "Pixel shifter", "Dim fixed labels", "Dim after 10 min", "Black after 30 min"};
+    public static final String[] GUARD_NAMES = {"Fundo preto", "Mover os pixels", "Escurecer os rótulos fixos", "Escurecer depois de 10 min", "Preto depois de 30 min"};
 
     private StatsConfig() {}
 

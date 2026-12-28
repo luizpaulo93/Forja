@@ -61,18 +61,18 @@ final class SmallerApp {
 
     private static void ask(Activity a, int built, long bytes) {
         Sheet.Body box = new Sheet.Body(a);
-        box.text((built == 1 ? "Your built game plays" : "Your " + built + " built games play") + " as before, also without internet.");
-        box.text("The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from Peanuts Native's "
-                + "releases on GitHub.");
-        box.note("Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.");
-        AlertDialog.Builder b = PUi.sheet(a, "Your games stay as they are", box)
-                .setPositiveButton("Download for my games, " + BuildLogBundle.size(bytes), (d, w) -> {
+        box.text((built == 1 ? "O jogo que você montou funciona" : "Os seus " + built + " jogos montados funcionam") + " como antes, também sem internet.");
+        box.text("Uma montagem nova usa o kit do jogo, que já vem no app "
+                + ".");
+        box.note("Os downloads usam só o Wi-Fi. Você pode mudar em Ajustes › App › Kits de montagem.");
+        AlertDialog.Builder b = PUi.sheet(a, "Os seus jogos ficam como estão", box)
+                .setPositiveButton("Baixar para os meus jogos, " + BuildLogBundle.size(bytes), (d, w) -> {
                     prefs(a).edit().putBoolean("answered", true).apply();
                     PeanutsPrefs.kitsAhead(a, "mine");
                     KitsAhead.allow(a, true);
                     KitsUi.download(a, null);   // the download in its dialog, not unseen (KitsUi.progress)
                 })
-                .setNegativeButton("Ask me when I build", (d, w) -> prefs(a).edit().putBoolean("answered", true).apply());
+                .setNegativeButton("Perguntar quando eu montar", (d, w) -> prefs(a).edit().putBoolean("answered", true).apply());
         b.show();
     }
 }

@@ -105,7 +105,7 @@ public final class Hud {
     /** The GPU driver's name for the DRV row (null: the system driver) */
     public static void driver(String label) {
         String s = FrameStats.shortDriver(label);
-        driver = s.isEmpty() ? "System" : s;
+        driver = s.isEmpty() ? "Sistema" : s;
     }
 
     /** One row: its group (0 the frames, 1 the phone, 2 the driver), label, value, icon (IconSpan, -1 none) and value colour; {@code hist} is the histogram's placeholder */
@@ -159,26 +159,26 @@ public final class Hud {
         String gen = generator;
         if (has.test("fg") && gen != null && (rate[3] == 1 || rate[3] == 2)) rows.add(row(0, "FG", gen, -1, 0));   // the generator under the frame rate (Overlay.tick sets it)
         float low = n >= 10 ? FrameStats.onePercentLowFps(frames, n) : Float.NaN;
-        if (low1 && !Float.isNaN(low)) rows.add(row(0, "1% low", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
-        if (ft) rows.add(row(0, "Frame", fmt("%.1f ms", rate[2]), -1, pace));
+        if (low1 && !Float.isNaN(low)) rows.add(row(0, "1% mais baixo", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
+        if (ft) rows.add(row(0, "Quadro", fmt("%.1f ms", rate[2]), -1, pace));
         if (has.test("gpu")) {
             String gpuVal = gpuText(rate[5], fresh);
             if (!gpuVal.isEmpty()) rows.add(row(0, "GPU", gpuVal, -1, 0));
         }
         // the main cluster's clock cap (Overlay.mainCap), not its load: never coloured, as a cap is not a fault (the fps, frame and graph show when it slows the game)
-        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, "CPU clock", fmt("%.0f%%", cap * 100f), -1, 0));
+        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, "Velocidade do processador", fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
             int t = SocTemp.celsius();
-            if (t != SocZones.NONE) rows.add(row(1, "Temp", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
+            if (t != SocZones.NONE) rows.add(row(1, "Temp.", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
         }
         if (has.test("power")) {
             float w = power(c, charging);
-            if (!Float.isNaN(w)) rows.add(row(1, "Power", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
+            if (!Float.isNaN(w)) rows.add(row(1, "Consumo", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
         }
         String battery = FrameStats.batteryText(has.test("battery"), batTemp, batLevel);
-        if (!battery.isEmpty()) rows.add(row(1, "Battery", battery, IconSpan.BATTERY, FrameStats.batteryLevel(batTemp)));
+        if (!battery.isEmpty()) rows.add(row(1, "Bateria", battery, IconSpan.BATTERY, FrameStats.batteryLevel(batTemp)));
         // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
-        if (has.test("gamemem") && rss >= 0) rows.add(row(1, "Game", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
+        if (has.test("gamemem") && rss >= 0) rows.add(row(1, "Jogo", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
         if (has.test("ram")) {
             if (memTotal > 0) rows.add(row(1, "RAM", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " low" : ""), IconSpan.RAM,
                     FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow)));
@@ -440,7 +440,7 @@ public final class Hud {
             float low = FrameStats.onePercentLowFps(frames, n);
             if (!Float.isNaN(low)) {
                 if (s.length() > 0) s.append('\u2002');
-                put(s, "1% low", GREY, SECONDARY_SIZE, false);
+                put(s, "1% mais baixo", GREY, SECONDARY_SIZE, false);
                 put(s, String.format(Locale.ROOT, "%.0f", low), secondary(FrameStats.lowLevel(low, target)), SECONDARY_SIZE, false);
             }
         }

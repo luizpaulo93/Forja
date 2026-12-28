@@ -52,13 +52,13 @@ public final class SelftestActivity extends Activity implements SurfaceHolder.Ca
         if (Native.openLog(log.getPath()) != 0) { status.setText("FAIL: cannot open the log " + log); return; }
         Native.note("graphics selftest: nxnative " + BuildConfig.VERSION_NAME + " (" + BuildConfig.NX_COMMIT + "); device " + Build.MANUFACTURER + " " + Build.MODEL
                 + ", Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0]);
-        status.setText(Native.hasSelftest() ? "Graphics self-test: waiting for the surface" : "FAIL: this host has no nxhost_vk_selftest");
+        status.setText(Native.hasSelftest() ? "Autoteste de gráficos: esperando a tela" : "FAIL: this host has no nxhost_vk_selftest");
     }
 
     @Override public void surfaceCreated(SurfaceHolder h) {
         if (running || !Native.hasSelftest()) { Native.setSurface(h.getSurface()); return; }
         running = true;
-        status.setText("Graphics self-test running (" + FRAMES + " frames, about " + FRAMES / 60 + " s)");
+        status.setText("Autoteste de gráficos em andamento (" + FRAMES + " quadros, cerca de " + FRAMES / 60 + " s)");
         Thread t = new Thread(null, () -> {
             // the selftest runs on the GPU driver the player picked, as a game does (GpuDriver.env at a game's start). This process is its own and
             // took nothing from the launcher, so it tested the system's driver: a phone whose own driver is Vulkan 1.1 failed here with a working custom
@@ -69,7 +69,7 @@ public final class SelftestActivity extends Activity implements SurfaceHolder.Ca
             int rc = Native.selftest(h.getSurface(), FRAMES);
             ui.post(() -> {
                 status.setTextColor(rc == 0 ? Color.GREEN : Color.RED);
-                status.setText((rc == 0 ? "PASS" : "FAIL") + " (return code " + rc + ")\nBack to return; Share log sends this run's log.");
+                status.setText((rc == 0 ? "PASS" : "FAIL") + " (return code " + rc + ")\nVoltar para sair; Compartilhar relatório mostra o registro deste teste.");
             });
         }, "nxselftest", 1 << 20);
         t.start();

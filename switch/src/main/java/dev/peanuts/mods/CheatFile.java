@@ -38,7 +38,7 @@ public final class CheatFile {
 
     /** What a cheat does, from its opcodes. label: the chip's word */
     public enum Kind {
-        CODE("Code"), DATA("Data"), VALUE("Value"), UNSUPPORTED("Not supported");
+        CODE("Código"), DATA("Dados"), VALUE("Valor"), UNSUPPORTED("Não aceita");
         public final String label;
         Kind(String label) { this.label = label; }
     }
@@ -71,7 +71,7 @@ public final class CheatFile {
         public boolean switchable() { return !master && kind != Kind.UNSUPPORTED; }
 
         /** The hold chip's words: "Hold ZL", "Hold B or ZL"; null without a key-press condition */
-        public String holdLabel() { return hold.isEmpty() ? null : "Hold " + String.join(" or ", hold); }
+        public String holdLabel() { return hold.isEmpty() ? null : "Segure " + String.join(" ou ", hold); }
 
         /** Value: the number as written (unsigned, its width), else -1 */
         public long value() {
@@ -402,8 +402,8 @@ public final class CheatFile {
     }
 
     /** The buttons of a key mask, the player's names in the NpadButton order (dm_input.h DM_BTN_*): "ZL", "Up + RS" */
-    static final String[] BUTTONS = {"A", "B", "X", "Y", "L stick", "R stick", "L", "R", "ZL", "ZR", "Plus", "Minus", "Left", "Up", "Right", "Down",
-            "L stick left", "L stick up", "L stick right", "L stick down", "R stick left", "R stick up", "R stick right", "R stick down", "SL", "SR", "SL", "SR"};
+    static final String[] BUTTONS = {"A", "B", "X", "Y", "Direcional E", "Direcional D", "L", "R", "ZL", "ZR", "Mais", "Menos", "Esquerda", "Cima", "Direita", "Baixo",
+            "Direcional E para a esquerda", "Direcional E para cima", "Direcional E para a direita", "Direcional E para baixo", "Direcional D para a esquerda", "Direcional D para cima", "Direcional D para a direita", "Direcional D para baixo", "SL", "SR", "SL", "SR"};
 
     static String buttons(long mask) {
         List<String> out = new ArrayList<>();
@@ -413,26 +413,26 @@ public final class CheatFile {
 
     // ---- In words ----
 
-    private static String places(int n) { return n == 1 ? "1 place" : n + " places"; }
+    private static String places(int n) { return n == 1 ? "1 lugar" : n + " lugares"; }
 
     /** What a cheat changes, in the player's words, for the bottom screen and its details (no developer terms: UI-RULES 5) */
     public static String describe(Cheat c) { return describe(c, c.value()); }
 
     /** The same, a Value cheat writing value (the number set in the in-game Mods tab, CheatValues) */
     public static String describe(Cheat c, long value) {
-        if (c.reason != null) return MncfWords.reason(c.reason) + " It stays off.";
+        if (c.reason != null) return MncfWords.reason(c.reason) + " Fica desligada.";
         String hold = c.hold.isEmpty() ? null : String.join(" or ", c.hold);
         switch (c.kind) {
             case UNSUPPORTED:
-                return "Peanuts cannot run this cheat: it uses a part of the cheat format the app does not run (" + c.why + "). It stays off.";
+                return "O app não consegue rodar esta trapaça: ela usa uma parte do formato que ainda não funciona aqui (" + c.why + "). Fica desligada.";
             case CODE:
-                if (hold != null) return "While you hold " + hold + ", it changes " + places(c.codePlaces) + " in the game's code. Let go and the original code is back.";
-                return "Changes " + places(c.codePlaces) + " in the game's code. Off puts the original code back.";
+                if (hold != null) return "Enquanto você segura " + hold + ", ela muda " + places(c.codePlaces) + " no código do jogo. Ao soltar, o código original volta.";
+                return "Muda " + places(c.codePlaces) + " no código do jogo. Desligar põe o código original de volta.";
             case VALUE:
-                return (hold != null ? "While you hold " + hold + ", it writes" : "Writes") + " one number into the game's data" + (c.pointers ? ", found through a chain of pointers" : "")
-                        + ": " + value + ". No code is changed.";
+                return (hold != null ? "Enquanto você segura " + hold + ", ela escreve" : "Escreve") + " um número nos dados do jogo" + (c.pointers ? ", achado por uma sequência de endereços" : "")
+                        + ": " + value + ". Nenhum código muda.";
             default:
-                return (hold != null ? "While you hold " + hold + ", it changes" : "Changes") + " the game's data" + (c.pointers ? " through a chain of pointers" : "") + ". No code is changed.";
+                return (hold != null ? "Enquanto você segura " + hold + ", ela muda" : "Muda") + " os dados do jogo" + (c.pointers ? " por uma sequência de endereços" : "") + ". Nenhum código muda.";
         }
     }
 }

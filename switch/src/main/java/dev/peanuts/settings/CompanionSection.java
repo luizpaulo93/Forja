@@ -81,7 +81,7 @@ public final class CompanionSection {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         SectionUi ui = new SectionUi(a);
-        box.addView(ui.section("Companion"), SectionUi.lp(0, 12));
+        box.addView(ui.section("Segunda tela"), SectionUi.lp(0, 12));
         dev.peanuts.ui.KitRows.companion(a, box, titleId, name);
         Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {

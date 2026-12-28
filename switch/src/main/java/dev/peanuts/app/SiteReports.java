@@ -146,7 +146,7 @@ public final class SiteReports extends JobService {
     private static void keep(Context c, String uid, String what, String json) throws IOException {
         File f = file(c, uid, what), tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), json.getBytes(StandardCharsets.UTF_8));
-        if (!tmp.renameTo(f)) throw new IOException("cannot replace " + what);
+        if (!tmp.renameTo(f)) throw new IOException("não foi possível trocar " + what);
     }
 
     /** The kept answer (parsed), null when none or it does not read */
@@ -227,16 +227,16 @@ public final class SiteReports extends JobService {
                     sd.log = SiteSend.newestLog(a, sd.titleId);
                     sd.logName = sd.log == null ? null : sd.log.getName();
                     SiteSend.open(a, sd);
-                }).setNegativeButton("Not now", null).show();
+                }).setNegativeButton("Agora não", null).show();
     }
 
     /** The question as a sheet (the game page's Try again row) */
     static void ask(Activity a, String uid, Map<String, String> rt, Runnable after) {
         new dev.peanuts.ui.Sheet(a).setTitle("Try again in " + rt.get("game_name"))
                 .setMessage("Your report about this game is marked fixed in " + BuildConfig.VERSION_NAME + ", the version you have. Play it, then say whether it works now.")
-                .setPositiveButton("Fixed", (d, w) -> answer(a, uid, rt, true, after))
+                .setPositiveButton("Fixo", (d, w) -> answer(a, uid, rt, true, after))
                 .setNegativeButton("Still broken", (d, w) -> answer(a, uid, rt, false, after))
-                .setNeutralButton("Later", null).show();
+                .setNeutralButton("Depois", null).show();
     }
 
     // ---- The screen ----
@@ -263,7 +263,7 @@ public final class SiteReports extends JobService {
         Runnable[] refresh = new Runnable[1];
         Pull sv = new Pull(a, () -> refresh[0].run());
         sv.addView(box, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
-        AlertDialog d = Ui.sheet(a, "My reports", sv).setPositiveButton("Close", null).setNeutralButton("Refresh", null).show();
+        AlertDialog d = Ui.sheet(a, "Meus relatos", sv).setPositiveButton("Fechar", null).setNeutralButton("Refresh", null).show();
         refresh[0] = () -> {
             if (busy[0]) return;
             busy[0] = true;
@@ -283,8 +283,8 @@ public final class SiteReports extends JobService {
         box.note(state != null ? state : "Pull down or tap Refresh to ask again.");
         for (Map<String, String> rt : due(a, uid)) {
             box.group(dev.peanuts.ui.Sheet.heading(a, "Try again in " + rt.get("game_name")));
-            box.note("Your report is marked fixed in " + BuildConfig.VERSION_NAME + ", the version you have. Play it, then say whether it works now.");
-            box.row(new Ui.Setting(a, "✅", "Fixed", v -> answer(a, uid, rt, true, () -> fill(a, uid, box, state, again))).chevron(a).view);
+            box.note("O seu relato aparece como resolvido na versão " + BuildConfig.VERSION_NAME + ", the version you have. Play it, then say whether it works now.");
+            box.row(new Ui.Setting(a, "✅", "Fixo", v -> answer(a, uid, rt, true, () -> fill(a, uid, box, state, again))).chevron(a).view);
             box.row(new Ui.Setting(a, "🐞", "Still broken", v -> answer(a, uid, rt, false, () -> fill(a, uid, box, state, again))).value("You can send a new report with the log").chevron(a).view);
         }
         Object answer = cached(a, uid, "reports");

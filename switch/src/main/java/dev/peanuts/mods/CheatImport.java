@@ -144,7 +144,7 @@ public final class CheatImport {
             Matcher m = Pattern.compile("(?i)(?:www\\.)?([a-z0-9-]+)\\.(com|net|org|io|gg|de|fr|jp|co|me|xyz)\\b").matcher(c);
             if (m.find()) return m.group(1);
         }
-        return "Cheats";
+        return "Trapaças";
     }
 
     /**
@@ -205,7 +205,7 @@ public final class CheatImport {
                 if (b != null) out.add(new In(n, b));
             }
         } catch (IllegalArgumentException e) {   // a name the zip's charset cannot read
-            throw new IOException("the zip cannot be read", e);
+            throw new IOException("não dá para ler o zip", e);
         }
         return out;
     }

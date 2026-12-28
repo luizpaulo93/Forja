@@ -55,7 +55,7 @@ final class CustomTheme {
     static final int[] COLOURS = {0xFF2B3A55, 0xFF1F4E5F, 0xFF2F5D3A, 0xFF2C3D54, 0xFF6B2E2E, 0xFF5A2D5E, 0xFF3B3355, 0xFF3A3A3A,
             0xFFC9D6E8, 0xFFD3DDE9, 0xFFD5E8D4, 0xFFF0D3DC};
     /** Their names, for TalkBack */
-    static final String[] COLOUR_NAMES = {"Slate", "Teal", "Pine", "Bronze", "Brick", "Plum", "Iris", "Graphite", "Mist", "Sand", "Sage", "Rose"};
+    static final String[] COLOUR_NAMES = {"Ardósia", "Verde-azulado", "Pinheiro", "Bronze", "Tijolo", "Ameixa", "Íris", "Grafite", "Névoa", "Areia", "Sálvia", "Rosa"};
     /** The picture's long side in the app: the field over both of a Thor's screens fits, and a phone's screen */
     private static final int PICTURE_PX = 2048;
     /** A picture or an import larger than this is not read */
@@ -173,7 +173,7 @@ final class CustomTheme {
         int n;
         while ((n = in.read(buf)) > 0) {
             out.write(buf, 0, n);
-            if (out.size() > MAX_BYTES) throw new IOException("larger than " + (MAX_BYTES >> 20) + " MB");
+            if (out.size() > MAX_BYTES) throw new IOException("maior que " + (MAX_BYTES >> 20) + " MB");
         }
         return out.toByteArray();
     }
@@ -260,7 +260,7 @@ final class CustomTheme {
         p(c).edit().putBoolean("missing_told", true).apply();
         Log.w(TAG, "Custom's picture is gone: " + pictureFile(c));
         Context app = c.getApplicationContext();
-        UI.post(() -> Toasts.makeText(app, "Custom's picture is no longer here. Choose it again in Settings › App › Look › Theme.", Toast.LENGTH_LONG).show());
+        UI.post(() -> Toasts.makeText(app, "A imagem do tema personalizado não está mais aqui. Escolha de novo em Ajustes › App › Aparência › Tema.", Toast.LENGTH_LONG).show());
     }
 
     /** Every view that shows the background draws again (a setting changed that needs no new colours) */

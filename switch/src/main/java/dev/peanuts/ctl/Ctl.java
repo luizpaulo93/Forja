@@ -285,7 +285,7 @@ public final class Ctl {
                 new Thread(() -> {
                     try {
                         dev.peanuts.build.BuildLogShare.Made m = dev.peanuts.ui.BuildLogUi.forCtl(app, id);
-                        if (!m.anything) res.fail("no_build_log", "No build log of " + m.name + " yet, and no job folder was found.");
+                        if (!m.anything) res.fail("no_build_log", "Nenhum relatório da montagem de " + m.name + " yet, and no job folder was found.");
                         else res.ok("The build log of " + m.name + " is in ctl/build-logs/" + m.zip.getName() + ".").put("file", "build-logs/" + m.zip.getName()).put("path", m.zip.getPath())
                                 .put("bytes", m.bytes).put("files", m.files).put("jobs", m.jobs).put("mod_jobs", m.modJobs).put("cut", m.cut);
                     } catch (java.io.IOException | RuntimeException e) {
@@ -425,7 +425,7 @@ public final class Ctl {
     private static void gameLive(Request r, Result res) throws Request.Bad {
         if (gamePid() < 0) throw new Request.Bad("not_running", "No game runs.");
         String want = r.titleId(false), have = Status.record(app).get("title");
-        if (want != null && have != null && !want.equalsIgnoreCase(have)) throw new Request.Bad("other_game", "The game that runs is " + have + ", not " + want + ".");
+        if (want != null && have != null && !want.equalsIgnoreCase(have)) throw new Request.Bad("other_game", "The game that runs is " + have + ", não " + want + ".");
         Intent i = new Intent(GameLive.ACTION).setPackage(app.getPackageName()).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
         for (Map.Entry<String, String> e : GameLive.args(r).entrySet()) i.putExtra(e.getKey(), e.getValue());
         boolean[] over = {false};
@@ -643,7 +643,7 @@ public final class Ctl {
         String id = r.titleId(true);
         Up.Game g = Up.game(a, id);
         if (g == null) throw new Request.Bad("not_listed", id + " is not a game Home can play: build it first.");
-        if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " is being built now.");
+        if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " está sendo montado agora.");
         String fonts = CtlPort.fonts(a, id, g.name);
         if (fonts != null) throw new Request.Bad("fonts_needed", fonts);
         String local = r.str("local");   // Peanuts Local: arm the start as Play together does (dev.peanuts.local.LocalStart); a plain play clears an armed one
@@ -707,13 +707,13 @@ public final class Ctl {
         String id = r.titleId(true);
         Up.Game g = Up.game(a, id);
         if (g == null) throw new Request.Bad("not_listed", id + " is not in Home's list: build it first.");
-        if (!Up.hasProfile(id)) throw new Request.Bad("not_in_app", "This app version does not include " + g.name + ".");
+        if (!Up.hasProfile(id)) throw new Request.Bad("not_in_app", "Esta versão do app não tem " + g.name + ".");
         File dump = new File(g.gameDir);
         if (!Up.isDump(dump)) throw new Request.Bad("not_a_dump", "Prepare again works from a dump or a .nup; " + dump.getName() + " is neither.");
         home(a);
         // while the library builds or its queue waits, Prepare again goes into the build queue (issue #348), as Storage › Prepare again does (Ondevice.prepare)
         if (BuildPipeline.busy()) {
-            if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " is being built now.");
+            if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " está sendo montado agora.");
             if (!dev.peanuts.ui.Library.queuePrepare(a, dump, id)) throw new Request.Bad("refused", "Prepare again could not be added to the build queue.");
             if (!queuedAnswer(res, id)) throw new Request.Bad("refused", "Prepare again could not be added to the build queue.");
             return;
@@ -727,7 +727,7 @@ public final class Ctl {
             @Override public void run() {
                 if (dialog != null && dialog.isShowing()) {
                     String[] d = watched();
-                    if (d[0].equals("Ready to play")) done(res.ok(d[1]));   // the pack fits already: nothing to prepare
+                    if (d[0].equals("Pronto para jogar")) done(res.ok(d[1]));   // the pack fits already: nothing to prepare
                     else done(res.fail("refused", (d[0].isEmpty() ? "" : d[0] + ": ") + d[1]));
                     return;
                 }
@@ -778,7 +778,7 @@ public final class Ctl {
             return;
         }
         String button = Up.panelButton(panel);
-        if (button.equals("Pause")) throw new Request.Bad("running", "The job runs already.");
+        if (button.equals("Pausar")) throw new Request.Bad("running", "The job runs already.");
         if (button.isEmpty()) throw new Request.Bad("not_offered", "The Prepare card offers no Resume or Retry now: " + Up.jobText(job, "state") + ".");
         watch();
         String[] d;

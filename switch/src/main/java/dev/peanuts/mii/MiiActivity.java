@@ -34,7 +34,7 @@ import dev.peanuts.users.UserPictures;
  */
 public final class MiiActivity extends Activity {
     static final int EDIT = 1, IMPORT = 2;
-    private static final String[] COLORS = {"Red", "Orange", "Yellow", "Light green", "Green", "Blue", "Light blue", "Pink", "Purple", "Brown", "White", "Black"};
+    private static final String[] COLORS = {"Vermelho", "Laranja", "Amarelo", "Verde-claro", "Verde", "Azul", "Azul-claro", "Rosa", "Roxo", "Marrom", "Branco", "Preto"};
 
     private List<MiiStore.Mii> miis;
     private FrameLayout frame;
@@ -73,10 +73,10 @@ public final class MiiActivity extends Activity {
         frame.removeAllViews();
         cards.clear();
         LinearLayout content = PUi.page(this, frame, 760);
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Miis", PUi.chip(this, miis.size() + " of " + MiiStore.MAX_MIIS)));
-        PUi.add(content, PUi.small(this, "Games that ask for a Mii show yours first, then the six default Miis. A game started after a change sees it."), 0);
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Miis", PUi.chip(this, miis.size() + " de " + MiiStore.MAX_MIIS)));
+        PUi.add(content, PUi.small(this, "Os jogos que pedem um Mii mostram os seus antes dos seis padrão. Um jogo aberto depois de uma mudança já vê."), 0);
         if (!MiiGl.available(this))
-            PUi.add(content, PUi.card(this), 12).addView(PUi.body(this, "Your firmware's Mii parts are missing, so the Miis show as letters. Add your firmware under Console in Settings to see their faces."));
+            PUi.add(content, PUi.card(this), 12).addView(PUi.body(this, "Faltam as peças de Mii do seu firmware, então os Miis aparecem como letras. Adicione o firmware em Ajustes, em Console, para ver os rostos."));
         TileGrid grid = new TileGrid(this, wide ? 136 : 100, 10, 8);   // its columns from its own width: no tile cut at the edge
         if (miis.size() < MiiStore.MAX_MIIS) { grid.addView(newMii()); grid.addView(importCard()); }
         View focus = null;
@@ -157,7 +157,7 @@ public final class MiiActivity extends Activity {
         ImageView plus = new ImageView(this);
         plus.setImageDrawable(PUi.icon(this, R.drawable.ic_add, R.color.pn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
-        TextView t = PUi.text(this, "New Mii", 13, R.color.pn_text_2, 600);
+        TextView t = PUi.text(this, "Novo Mii", 13, R.color.pn_text_2, 600);
         t.setPadding(0, PUi.dp(this, 6), 0, 0);
         c.addView(t, PUi.wrap());
         c.setOnClickListener(Feel.button(v -> MiiEditor.edit(this, EDIT, null)));
@@ -179,17 +179,17 @@ public final class MiiActivity extends Activity {
         android.graphics.drawable.Drawable dl = dev.peanuts.ui.Icons.get(this, "download", dev.peanuts.ui.Icons.Ink.QUIET);
         icon.setImageDrawable(dl != null ? dl : PUi.icon(this, R.drawable.ic_add, R.color.pn_text_2));
         c.addView(icon, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
-        TextView t = PUi.text(this, "Import Miis", 13, R.color.pn_text_2, 600);
+        TextView t = PUi.text(this, "Importar Miis", 13, R.color.pn_text_2, 600);
         t.setPadding(0, PUi.dp(this, 6), 0, 0);
         c.addView(t, PUi.wrap());
-        TextView from = PUi.text(this, "From Eden, yuzu or Ryujinx", 11, R.color.pn_text_2, 400);
+        TextView from = PUi.text(this, "Do Eden, yuzu ou Ryujinx", 11, R.color.pn_text_2, 400);
         from.setGravity(Gravity.CENTER);
         from.setPadding(PUi.dp(this, 6), PUi.dp(this, 2), PUi.dp(this, 6), 0);
         c.addView(from, PUi.wrap());
         c.setOnClickListener(Feel.button(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
             try { startActivityForResult(pick, IMPORT); }
-            catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(this, "No file picker on this device.", Toast.LENGTH_LONG).show(); }
+            catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(this, "Este aparelho não tem seletor de arquivos.", Toast.LENGTH_LONG).show(); }
         }));
         return c;
     }
@@ -210,7 +210,7 @@ public final class MiiActivity extends Activity {
         try (android.database.Cursor c = getContentResolver().query(u, new String[] {android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getString(0);
         } catch (RuntimeException ignored) { }
-        return "the file";
+        return "o arquivo";
     }
 
     /** What the file holds, and Import for the new ones (create IDs not among the Miis yet, as many as fit under 100) */
@@ -220,24 +220,24 @@ public final class MiiActivity extends Activity {
         List<MiiStore.Mii> add = found == 0 ? new java.util.ArrayList<>() : MiiImport.newOnes(miis, f.miis);
         android.app.AlertDialog.Builder b = new dev.peanuts.ui.Sheet(this);
         if (found == 0) {
-            b.setTitle("No Miis found").setMessage(file + " holds no Miis. Pick the Mii database of Eden, yuzu or Ryujinx: MiiDatabase.dat, in "
-                    + "nand/system/save/8000000000000030 (Eden shows its files in the picker under its own name). A zip of the emulator's exported user data "
-                    + "or a .charinfo file works too.").setPositiveButton("OK", null);
+            b.setTitle("Nenhum Mii encontrado").setMessage(file + " não tem Miis. Escolha o arquivo de Miis do Eden, yuzu ou Ryujinx: MiiDatabase.dat, em "
+                    + "nand/system/save/8000000000000030 (o Eden mostra os arquivos dele no seletor com o próprio nome). Um zip dos dados exportados do emulador "
+                    + "ou um arquivo .charinfo também serve.").setPositiveButton("OK", null);
         } else if (add.isEmpty()) {
-            b.setTitle("Nothing new").setMessage(miis.size() >= MiiStore.MAX_MIIS ? "There are already " + MiiStore.MAX_MIIS + " Miis. Delete some first."
-                    : (found == 1 ? "This Mii is" : "All " + found + " Miis in " + file + " are") + " among your Miis already.").setPositiveButton("OK", null);
+            b.setTitle("Nada novo").setMessage(miis.size() >= MiiStore.MAX_MIIS ? "Já há " + MiiStore.MAX_MIIS + " Miis. Apague alguns antes."
+                    : (found == 1 ? "Este Mii já está" : "Todos " + found + " Miis de " + file + " estão") + " já estão entre os seus.").setPositiveButton("OK", null);
         } else {
             int already = 0;
             java.util.Set<String> have = new java.util.HashSet<>();
             for (MiiStore.Mii m : miis) have.add(MiiStore.hex(m.createId));
             for (MiiStore.Mii m : f.miis) if (have.contains(MiiStore.hex(m.createId))) already++;
             StringBuilder msg = new StringBuilder(file + " holds " + (found == 1 ? "1 Mii" : found + " Miis") + ".");
-            if (already > 0) msg.append(" ").append(already == 1 ? "1 is" : already + " are").append(" among your Miis already.");
+            if (already > 0) msg.append(" ").append(already == 1 ? "1 está" : already + " estão").append(" já estão entre os seus.");
             int over = found - already - add.size();
-            if (over > 0) msg.append(" ").append(over).append(" more do not fit: a console keeps ").append(MiiStore.MAX_MIIS).append(".");
-            b.setTitle(add.size() == 1 ? "Import 1 Mii?" : "Import " + add.size() + " Miis?").setMessage(msg)
-                    .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Import", (x, w) -> {
+            if (over > 0) msg.append(" ").append(over).append(" não cabem: um console guarda ").append(MiiStore.MAX_MIIS).append(".");
+            b.setTitle(add.size() == 1 ? "Importar 1 Mii?" : "Importar o pacote de " + add.size() + " Miis?").setMessage(msg)
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Importar", (x, w) -> {
                         miis.addAll(add);
                         if (!save()) return;
                         dev.peanuts.ui.Cracked.mii(this);   // Peanuts cracked: the first Mii of the player's own
@@ -267,8 +267,8 @@ public final class MiiActivity extends Activity {
         col.setPadding(p, p, p, p);
         MiiStore.Mii m = focused != null ? find(focused) : null;
         if (m == null) {
-            col.addView(PUi.body(c, "No Miis yet. Make one with New Mii, or bring yours from another emulator with Import Miis; games that ask for a Mii show them first."));
-            PUi.add(col, PUi.button(c, "New Mii", PUi.Kind.PRIMARY, Feel.button(v -> MiiEditor.edit(this, EDIT, null))), 12);
+            col.addView(PUi.body(c, "Nenhum Mii ainda. Faça um em Novo Mii, ou traga os seus de outro emulador com Importar Miis; os jogos que pedem um Mii mostram esses primeiro."));
+            PUi.add(col, PUi.button(c, "Novo Mii", PUi.Kind.PRIMARY, Feel.button(v -> MiiEditor.edit(this, EDIT, null))), 12);
             return col;
         }
         LinearLayout card = PUi.card(c);
@@ -289,15 +289,15 @@ public final class MiiActivity extends Activity {
         text.addView(chips);
         card.addView(text, PUi.weight());
         col.addView(card, PUi.fill());
-        PUi.add(col, PUi.button(c, "Edit " + m.name, PUi.Kind.PRIMARY, Feel.button(v -> MiiEditor.edit(this, EDIT, focused))), 12);
-        View dup = PUi.button(c, "Duplicate", PUi.Kind.TONAL, Feel.button(v -> duplicate(m)));
-        View del = PUi.button(c, "Delete", PUi.Kind.DANGER, Feel.button(v -> delete(m)));
+        PUi.add(col, PUi.button(c, "Editar " + m.name, PUi.Kind.PRIMARY, Feel.button(v -> MiiEditor.edit(this, EDIT, focused))), 12);
+        View dup = PUi.button(c, "Duplicar", PUi.Kind.TONAL, Feel.button(v -> duplicate(m)));
+        View del = PUi.button(c, "Apagar", PUi.Kind.DANGER, Feel.button(v -> delete(m)));
         PUi.add(col, PUi.pair(c, dup, del), 8);
         return col;
     }
 
     private void duplicate(MiiStore.Mii m) {
-        if (miis.size() >= MiiStore.MAX_MIIS) { dev.peanuts.ui.Toasts.makeText(this, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show(); return; }
+        if (miis.size() >= MiiStore.MAX_MIIS) { dev.peanuts.ui.Toasts.makeText(this, "Já há " + MiiStore.MAX_MIIS + " Miis. Apague um antes.", Toast.LENGTH_LONG).show(); return; }
         MiiStore.Mii copy = m.copy(MiiStore.copyName(m.name));
         miis.add(copy);
         if (!save()) return;
@@ -306,7 +306,7 @@ public final class MiiActivity extends Activity {
     }
 
     private void delete(MiiStore.Mii m) {
-        PUi.confirmDanger(this, "Delete " + m.name + "?", "Games no longer list this Mii. A game that saved it keeps its own copy. A user whose picture it was keeps their background.", "Delete", () -> {
+        PUi.confirmDanger(this, "Apagar " + m.name + "?", "Os jogos não mostram mais este Mii. Um jogo que salvou ele fica com a própria cópia.", "Apagar", () -> {
             miis.remove(m);
             if (!save()) return;
             forget(this, MiiStore.hex(m.createId));
@@ -323,7 +323,7 @@ public final class MiiActivity extends Activity {
 
     private boolean save() {
         try { MiiStore.save(getFilesDir(), miis); return true; }
-        catch (IOException e) { dev.peanuts.ui.Toasts.makeText(this, "The Miis were not saved: the app could not write their files. Try again.", Toast.LENGTH_LONG).show(); return false; }
+        catch (IOException e) { dev.peanuts.ui.Toasts.makeText(this, "Os Miis não foram salvos: o app não conseguiu escrever os arquivos. Tente de novo.", Toast.LENGTH_LONG).show(); return false; }
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {

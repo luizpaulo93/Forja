@@ -139,15 +139,15 @@ final class EmulatorSave {
         if (!look.found.isEmpty() || look.others == 0 && look.unoffered == 0) return null;
         File[] l = from.listFiles();
         if (l != null) for (File f : l) if (f.isFile()) return null;
-        String pick = ": pick the folder named " + titleId + ", in the emulator's folder of the user who played it";
-        if (look.unoffered > 0) return "the folder holds this game's folder (" + titleId + ") only as the emulator's device save or empty, and no user's save of it" + pick;
-        return "the folder holds the saves of " + look.others + " other game" + (look.others == 1 ? "" : "s") + " and none of this game (" + titleId + ")" + pick;
+        String pick = ": escolha a pasta chamada " + titleId + ", na pasta do emulador do usuário que jogou";
+        if (look.unoffered > 0) return "a pasta tem a pasta deste jogo (" + titleId + ") só como save do aparelho ou vazia, e nenhum save de usuário dele" + pick;
+        return "a pasta tem os saves de " + look.others + " outro jogo" + (look.others == 1 ? "" : "s") + " e nenhum deste jogo (" + titleId + ")" + pick;
     }
 
     /** A row of the list the player picks from */
     static String label(Found f) {
-        String who = f.user.isEmpty() ? "Save" : "User " + f.user.substring(0, 8).toUpperCase(Locale.ROOT) + "…";
-        return who + "\n" + f.files + (f.files == 1 ? " file, " : " files, ") + SaveStore.size(f.bytes)
-                + (f.newest > 0 ? ", last saved " + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date(f.newest)) : "");
+        String who = f.user.isEmpty() ? "Salvar" : "Usuário " + f.user.substring(0, 8).toUpperCase(Locale.ROOT) + "…";
+        return who + "\n" + f.files + (f.files == 1 ? " arquivo, " : " arquivos, ") + SaveStore.size(f.bytes)
+                + (f.newest > 0 ? ", salvo pela última vez em " + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date(f.newest)) : "");
     }
 }

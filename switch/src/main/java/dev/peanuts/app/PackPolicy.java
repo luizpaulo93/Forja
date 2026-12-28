@@ -27,7 +27,7 @@ final class PackPolicy {
     static final long COOL_MS = 120_000;
     /** From this many heat pauses in one run of the job the card and the notification put Go on anyway first, with {@link #HOT_AGAIN} */
     static final int HOT_AGAIN_AT = 2;
-    static final String HOT_AGAIN = "The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.";
+    static final String HOT_AGAIN = "O aparelho continua esquentando; montar no carregador esquenta mais. Continuar assim mesmo monta sem pausas.";
 
     /** Whether a heat pause stops (interrupts) the tool of this step: only a step that keeps what it did and goes on from it. Every other one is held */
     static boolean heatStops(String step) { return "split".equals(step) || "shaders".equals(step); }
@@ -74,13 +74,13 @@ final class PackPolicy {
 
     /** The same for the card and the notification, in the player's words: "phone temperature: hot, battery 80 %, charging" */   // build text in the player's words (0.1.8)
     static String plainReadings(int batteryPct, boolean charging, int thermal) {
-        String heat = thermal >= CRITICAL ? "very hot" : thermal >= SEVERE ? "hot" : thermal >= LIGHT ? "warm" : "normal";
-        return "phone temperature: " + heat + ", battery " + batteryPct + " %" + (charging ? ", charging" : "");
+        String heat = thermal >= CRITICAL ? "muito quente" : thermal >= SEVERE ? "hot" : thermal >= LIGHT ? "warm" : "normal";
+        return "temperatura do aparelho: " + heat + ", bateria " + batteryPct + " %" + (charging ? ", charging" : "");
     }
 
     /** The readings behind a decision, for the step's log: "thermal status 3 (severe), headroom 0.62, battery 80 %, charging" */
     static String readings(int batteryPct, boolean charging, int thermal, float headroom) {
-        return "thermal status " + thermal + " (" + thermalName(thermal) + "), headroom " + (Float.isNaN(headroom) ? "not known" : String.format(Locale.ROOT, "%.2f", headroom))
-                + ", battery " + batteryPct + " %" + (charging ? ", charging" : "");
+        return "thermal status " + thermal + " (" + thermalName(thermal) + "), headroom " + (Float.isNaN(headroom) ? "desconhecida" : String.format(Locale.ROOT, "%.2f", headroom))
+                + ", bateria " + batteryPct + " %" + (charging ? ", charging" : "");
     }
 }

@@ -158,9 +158,9 @@ public final class KitLayouts {
 
     /** A choice as the player reads it: Standard, Yours, or "Racing, from the Mario Kart 8 Deluxe kit" (a comma: the app's screens join values with PUi.joined, which this plain Java has not) */
     public static String label(Map<String, ?> prefs, String titleId, String choice) {
-        if (OWN.equals(choice)) return "Yours";
-        if (choice == null || !choice.startsWith(KIT)) return "Standard";
+        if (OWN.equals(choice)) return "Os seus";
+        if (choice == null || !choice.startsWith(KIT)) return "Padrão";
         String kit = read(prefs, titleId).name;
-        return choice.substring(KIT.length()) + (kit.isEmpty() ? ", from its kit" : ", from the " + kit + " kit");
+        return choice.substring(KIT.length()) + (kit.isEmpty() ? ", do kit dele" : ", do " + kit + " kit");
     }
 }

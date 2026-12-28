@@ -19,40 +19,40 @@ final class UsersUi {
     static String summary(Activity a) {
         List<Users.User> l = Users.list(a); String def = Users.defaultUid(a);
         String name = l.get(0).name; for (Users.User u : l) if (u.uid.equals(def)) name = u.name;
-        return l.size() == 1 ? name : l.size() + " users · games start with " + name;
+        return l.size() == 1 ? name : l.size() + " usuários · os jogos abrem com " + name;
     }
 
     static void dialog(Activity a, Runnable changed) {
         List<Users.User> l = Users.list(a); String def = Users.defaultUid(a);
         String[] items = new String[l.size()];
-        for (int i = 0; i < l.size(); i++) items[i] = l.get(i).name + (l.get(i).uid.equals(def) ? "  ·  games start with this user" : "");
+        for (int i = 0; i < l.size(); i++) items[i] = l.get(i).name + (l.get(i).uid.equals(def) ? "  ·  os jogos abrem com este usuário" : "");
         dev.peanuts.ui.Sheet b = new dev.peanuts.ui.Sheet(a);
-        b.setTitle("Users").setItems(items, (d, w) -> user(a, l.get(w), changed)).setNegativeButton("Close", null);
-        if (l.size() < Users.MAX) b.setPositiveButton("Add user", (d, w) -> name(a, "Add user", "", n -> { Users.add(a, n); changed.run(); dialog(a, changed); }));
+        b.setTitle("Usuários").setItems(items, (d, w) -> user(a, l.get(w), changed)).setNegativeButton("Fechar", null);
+        if (l.size() < Users.MAX) b.setPositiveButton("Adicionar usuário", (d, w) -> name(a, "Adicionar usuário", "", n -> { Users.add(a, n); changed.run(); dialog(a, changed); }));
         b.show();
     }
 
     private static void user(Activity a, Users.User u, Runnable changed) {
         boolean first = u.uid.equals(Users.FIRST), isDef = u.uid.equals(Users.defaultUid(a));
-        String[] items = first ? new String[] {"Rename", "Games start with this user"} : new String[] {"Rename", "Games start with this user", "Remove"};
+        String[] items = first ? new String[] {"Renomear", "Os jogos abrem com este usuário"} : new String[] {"Renomear", "Os jogos abrem com este usuário", "Tirar"};
         new dev.peanuts.ui.Sheet(a).setTitle(u.name).setItems(items, (d, w) -> {
-            if (w == 0) name(a, "Rename", u.name, n -> { Users.rename(a, u.uid, n); changed.run(); dialog(a, changed); });
+            if (w == 0) name(a, "Renomear", u.name, n -> { Users.rename(a, u.uid, n); changed.run(); dialog(a, changed); });
             else if (w == 1) { if (!isDef) Users.setDefault(a, u.uid); changed.run(); dialog(a, changed); }
-            else Ui.confirmDanger(a, "Remove " + u.name + "?", "Games no longer offer this user. Its saves stay on the phone (each game's save folder with _user_" + u.uid.substring(0, 8)
-                    + "… at the end), and come back if the user is added again with the same ID, which a new user never has.", "Remove", () -> { Users.remove(a, u.uid); changed.run(); dialog(a, changed); });
-        }).setNegativeButton("Back", (d, w) -> dialog(a, changed)).show();
+            else Ui.confirmDanger(a, "Tirar " + u.name + "?", "Os jogos não oferecem mais este usuário. Os saves dele ficam no aparelho (na pasta de save de cada jogo, com _user_" + u.uid.substring(0, 8)
+                    + "… no fim).", "Tirar", () -> { Users.remove(a, u.uid); changed.run(); dialog(a, changed); });
+        }).setNegativeButton("Voltar", (d, w) -> dialog(a, changed)).show();
     }
 
     private static void name(Activity a, String title, String initial, java.util.function.Consumer<String> done) {
         EditText f = new EditText(a);
         f.setSingleLine(true); f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        f.setText(initial); f.setSelection(f.getText().length()); f.setHint("Name");
+        f.setText(initial); f.setSelection(f.getText().length()); f.setHint("Nome");
         FrameLayout box = new FrameLayout(a);
         box.addView(f);
         new dev.peanuts.ui.Sheet(a).setTitle(title).setView(box).setPositiveButton("OK", (d, w) -> {
             String n = Users.clean(f.getText().toString());
-            if (n.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, "A user needs a name", Toast.LENGTH_SHORT).show(); return; }
+            if (n.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, "Um usuário precisa de um nome", Toast.LENGTH_SHORT).show(); return; }
             done.accept(n);
-        }).setNegativeButton("Cancel", null).show();
+        }).setNegativeButton("Cancelar", null).show();
     }
 }

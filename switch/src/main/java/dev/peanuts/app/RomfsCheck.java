@@ -47,14 +47,14 @@ final class RomfsCheck {
             boolean ok = text != null && (main ? sameBuild(text, mainId) : text.equals(c[2]));
             if (ok) continue;
             boolean nup = Nup.parse(romfs) != null;
-            String what = version == 0 ? "the base game's RomFS" : "version " + version + "'s full update RomFS";
+            String what = version == 0 ? "o RomFS do jogo base" : "versão " + version + ": o RomFS da atualização completa";
             String found = text == null ? "missing" : "line " + line + " is \"" + (text.length() > 48 ? text.substring(0, 48) + "…" : text) + "\"";
             String want = main ? "main's build ID " + mainId.substring(0, Math.min(16, mainId.length())) + "…" : "\"" + c[2] + "\"";
             String shown = prof.display(version);   // build text in the player's words (0.1.8)
-            String whose = version == 0 ? "the base game's" : shown != null ? "version " + shown + "'s" : "this update's";
-            String say = "The game data in these game files is not " + whose + ". "
-                    + (version == 0 ? "Dump the game again" : "Dump the update again with its game data patched in") + (nup ? "." : ", or use a .nup file.");
-            return new Bad(say, c[0] + ": " + found + ", expected " + want + (text == null ? " on line " + line : "") + ". Checked as " + what + ": " + romfs);
+            String whose = version == 0 ? "do jogo base" : shown != null ? "versão " + shown + "'s" : "desta atualização";
+            String say = "Os dados do jogo nestes arquivos não são " + whose + ". "
+                    + (version == 0 ? "Faça a cópia do jogo de novo" : "Faça a cópia da atualização de novo com os dados do jogo já aplicados") + (nup ? "." : ", ou use um arquivo .nup.");
+            return new Bad(say, c[0] + ": " + found + ", esperado " + want + (text == null ? " na linha " + line : "") + ". Conferido como " + what + ": " + romfs);
         }
         return null;
     }
@@ -75,16 +75,16 @@ final class RomfsCheck {
             Nup.Pkg p = r.selector == null ? nup.newest() : nup.find(r.selector);
             if (p == null) throw new IOException(romfs + ": no such package");
             Nup.Node x = nup.lookup(p, (r.sub.isEmpty() ? "romfs" : r.sub) + "/" + path);
-            if (x == null || x.dir) throw new IOException(romfs + "/" + path + " is not there");
+            if (x == null || x.dir) throw new IOException(romfs + "/" + path + " não está lá");
             b = nup.read(x, 1 << 20);   // a text file's first lines; not a whole big file
         // direct NSP/XCI RomFS (nsp:... or .../nsp-direct.tsv:romfs)
         } else if (DumpLayout.Direct.isSpec(romfs)) {
             b = DumpLayout.Direct.readFile(romfs, path, 1 << 20);
-            if (b == null) throw new IOException(romfs + "/" + path + " is not there");
+            if (b == null) throw new IOException(romfs + "/" + path + " não está lá");
 
         } else {
             File f = new File(romfs, path);
-            if (!f.isFile()) throw new IOException(f + " is not there");
+            if (!f.isFile()) throw new IOException(f + " não está lá");
             b = Files.readAllBytes(f.toPath());
         }
         String[] lines = new String(b, StandardCharsets.UTF_8).split("\r?\n", -1);

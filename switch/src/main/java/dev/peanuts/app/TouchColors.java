@@ -56,10 +56,10 @@ public final class TouchColors extends Activity {
         frame.addView(new PeanutBackgroundView(this), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(frame);
         content = PUi.page(this, frame, 900);
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Colors", "For all games", null));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Cores", "Para todos os jogos", null));
         preview = TouchControls.withoutHost(this);
         PUi.add(content, TouchPage.previewBox(this, preview), 8);
-        PUi.add(content, PUi.small(this, "Pressed buttons are always white."), 6);
+        PUi.add(content, PUi.small(this, "Botões apertados são sempre brancos."), 6);
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         content.addView(rows);
@@ -71,34 +71,34 @@ public final class TouchColors extends Activity {
     private void fill() {
         rows.removeAllViews();
         ControlsDoc.Look now = look(this);
-        LinearLayout presets = TouchPage.card(this, rows, "Presets");
+        LinearLayout presets = TouchPage.card(this, rows, "Prontas");
         for (int k = 0; k < Colors.PRESETS.length; k++) {
             String p = Colors.PRESETS[k];
-            presets.addView(TouchPage.row(this, "prism", Colors.NAMES[k], p.equals(now.preset) && now.base == null && now.colors.isEmpty() ? "In use" : null,
+            presets.addView(TouchPage.row(this, "prism", Colors.NAMES[k], p.equals(now.preset) && now.base == null && now.colors.isEmpty() ? "Em uso" : null,
                     v -> use(Colors.preset(p))).view);
         }
 
-        LinearLayout mine = TouchPage.card(this, rows, "Your designs");
+        LinearLayout mine = TouchPage.card(this, rows, "Os seus desenhos");
         for (Map.Entry<String, ControlsDoc.Look> e : designs().entrySet())
             mine.addView(TouchPage.row(this, "prism", e.getKey(), null, v -> new dev.peanuts.ui.Sheet(this).setTitle(e.getKey())
-                    .setPositiveButton("Use", (d, b) -> use(e.getValue()))
-                    .setNeutralButton("Delete", (d, b) -> Ui.confirmDanger(this, "Delete " + e.getKey() + "?", "The design goes. The colors in use stay.", "Delete", () -> {
+                    .setPositiveButton("Usar", (d, b) -> use(e.getValue()))
+                    .setNeutralButton("Apagar", (d, b) -> Ui.confirmDanger(this, "Apagar " + e.getKey() + "?", "O desenho sai. As cores em uso ficam.", "Apagar", () -> {
                         LinkedHashMap<String, ControlsDoc.Look> ds = designs();
                         ds.remove(e.getKey());
                         prefs().edit().putString("designs", Colors.writeDesigns(ds)).commit();
                         fill();
                     }))
-                    .setNegativeButton("Cancel", null).show()).chevron(this).view);
-        mine.addView(TouchPage.row(this, "add", "Save these colors", "As a design of your own", v -> saveDesign()).view);
+                    .setNegativeButton("Cancelar", null).show()).chevron(this).view);
+        mine.addView(TouchPage.row(this, "add", "Salvar estas cores", "Como um desenho seu", v -> saveDesign()).view);
 
-        LinearLayout custom = TouchPage.card(this, rows, "Custom design");
-        custom.addView(TouchPage.row(this, "prism", "Base color", now.base != null ? now.base : "Each preset's own",
-                v -> pick(this, "Base color", now.base, "Each preset's own", c -> custom(l -> l.base = c))).chevron(this).view);
+        LinearLayout custom = TouchPage.card(this, rows, "Desenho próprio");
+        custom.addView(TouchPage.row(this, "prism", "Cor de base", now.base != null ? now.base : "A de cada uma",
+                v -> pick(this, "Cor de base", now.base, "A de cada uma", c -> custom(l -> l.base = c))).chevron(this).view);
         for (String id : ControlsDoc.IDS) {
             if (id.equals("home") || id.equals("capture")) continue;   // not drawn yet
             String own = now.colors.get(id);
-            custom.addView(TouchPage.row(this, "buttons", name(id), own != null ? own : "Base color",
-                    v -> pick(this, name(id), own, "Use base color", c -> custom(l -> { if (c == null) l.colors.remove(id); else l.colors.put(id, c); }))).chevron(this).view);
+            custom.addView(TouchPage.row(this, "buttons", name(id), own != null ? own : "Cor de base",
+                    v -> pick(this, name(id), own, "Usar cor de base", c -> custom(l -> { if (c == null) l.colors.remove(id); else l.colors.put(id, c); }))).chevron(this).view);
         }
 
         preview.reload();
@@ -106,8 +106,8 @@ public final class TouchColors extends Activity {
 
     private static String name(String id) {
         switch (id) {
-            case "stick_l": return "Left stick";
-            case "stick_r": return "Right stick";
+            case "stick_l": return "Direcional esquerdo";
+            case "stick_r": return "Direcional direito";
             case "dpad": return "D-pad";
             case "minus": return "−";
             case "plus": return "+";
@@ -144,10 +144,10 @@ public final class TouchColors extends Activity {
     private void saveDesign() {
         EditText name = new EditText(this);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        name.setHint("Name");
+        name.setHint("Nome");
         name.setSingleLine();
-        new dev.peanuts.ui.Sheet(this).setTitle("Save these colors").setView(name)
-                .setPositiveButton("Save", (d, b) -> {
+        new dev.peanuts.ui.Sheet(this).setTitle("Salvar estas cores").setView(name)
+                .setPositiveButton("Salvar", (d, b) -> {
                     String n = name.getText().toString().trim();
                     if (n.isEmpty()) return;
                     LinkedHashMap<String, ControlsDoc.Look> ds = designs();
@@ -155,7 +155,7 @@ public final class TouchColors extends Activity {
                     prefs().edit().putString("designs", Colors.writeDesigns(ds)).commit();
                     fill();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /** A colour from the swatches or as #RRGGBB; picked gets "#RRGGBB", or null for the neutral button (none: Use base color, Each preset's own, As the others).
@@ -189,10 +189,10 @@ public final class TouchColors extends Activity {
                     String t = hex.getText().toString().trim();
                     if (!t.startsWith("#")) t = "#" + t;
                     if (t.matches("#[0-9A-Fa-f]{6}")) picked.accept(t.toUpperCase(java.util.Locale.ROOT));
-                    else if (!t.equals("#")) new dev.peanuts.ui.Sheet(ctx).setTitle("Not a color").setMessage("Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14.")
+                    else if (!t.equals("#")) new dev.peanuts.ui.Sheet(ctx).setTitle("Não é uma cor").setMessage("Nada foi mudado. Escreva a cor com # e seis números ou letras de A a F, por exemplo #F08C14.")
                             .setPositiveButton("OK", null).show();
                 })
                 .setNeutralButton(none, (d, b) -> picked.accept(null))
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 }

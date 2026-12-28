@@ -40,9 +40,9 @@ final class PackCheck {
      */
     static String blocking(Context c, Pack p, File game) {
         String m = p.unfinishedModule();
-        if (m != null) return "The pack's game code is unfinished (" + p.missingFile(m) + " is missing: an update of the pack was stopped part way, or the file was deleted). Prepare again finishes it (a few minutes; shaders are kept).";
+        if (m != null) return "O código do jogo no pacote está inacabado (" + p.missingFile(m) + " está faltando: uma atualização do pacote parou no meio ou o arquivo foi apagado). Preparar de novo termina (alguns minutos; os shaders ficam).";
         Job j = rewriting(c, p.dir, game, p.titleId);
-        if (j != null) return "The pack's game code is being rewritten (" + j.name() + ": " + j.statusText(false) + "). Let preparing finish first.";
+        if (j != null) return "O código do jogo no pacote está sendo reescrito (" + j.name() + ": " + j.statusText(false) + "). Deixe a preparação terminar antes.";
         return build(p, game);
     }
 

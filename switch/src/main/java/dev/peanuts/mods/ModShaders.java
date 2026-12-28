@@ -66,16 +66,16 @@ public final class ModShaders {
             else if (m.group(2) != null) { done = Long.parseLong(m.group(2)); total = Long.parseLong(m.group(3)); build = false; }
             else { done = Long.parseLong(m.group(4)); total = Long.parseLong(m.group(5)); build = true; }
         }
-        if (mod == null) return "Getting ready.";
-        if (done < 0 || total <= 0) return mod + ": finding its shaders.";
+        if (mod == null) return "Preparando.";
+        if (done < 0 || total <= 0) return mod + ": procurando os shaders.";
         int pct = (int) Math.min(100, done * 100 / total);
-        return build ? String.format(Locale.ROOT, "%s: translating its new shaders, %,d of them, %d %%.", mod, total, pct)
-                : String.format(Locale.ROOT, "%s: finding its shaders, %d %%.", mod, pct);
+        return build ? String.format(Locale.ROOT, "%s: traduzindo os shaders novos, %,d deles, %d %%.", mod, total, pct)
+                : String.format(Locale.ROOT, "%s: procurando os shaders, %d %%.", mod, pct);
     }
 
     /** The line under it (play: Play started it, so the game follows) */
     public static String waitText(boolean play) {
-        String t = "Once for each mod: its new models draw only with them. This takes a minute or two for a large mod.";
-        return play ? t + " Then the game starts." : t;
+        String t = "Uma vez para cada mod: os modelos novos só aparecem com eles. Leva um ou dois minutos num mod grande.";
+        return play ? t + " Depois o jogo abre." : t;
     }
 }

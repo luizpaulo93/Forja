@@ -100,26 +100,26 @@ final class Folders {
     static void savesFolderDialog(MainActivity a, Game g, String why) {
         String root = dev.peanuts.PeanutsPrefs.saveDir(a);
         if (DefaultSaves.unreachable(a, root) != null) {
-            Ui.explain(a, "Saves folder out of reach", why, root).setPositiveButton("Try again", (x, w) -> a.refresh()).setNegativeButton("Cancel", null).show();
+            Ui.explain(a, "Pasta de saves fora de alcance", why, root).setPositiveButton("Tentar de novo", (x, w) -> a.refresh()).setNegativeButton("Cancelar", null).show();
             return;
         }
         File app = AppStorage.appSave(a, saveId(g));
         boolean has = SavesFolder.holds(app);
-        String more = has ? "Or play the app's own copy, saved " + DefaultSaves.when(SaveCompare.newest(app)) + ", from before the saves folder was set or last "
-                + "turned off: it is copied into the saves folder, and the game plays it from there. The copy in the app stays as it is."
-                : "Or start a new save there: the game starts with no save.";
-        Ui.explain(a, "Game's save folder gone", why + "\n\n" + more, root)
-                .setPositiveButton("Try again", (x, w) -> a.refresh())
-                .setNeutralButton(has ? "Use the app's copy" : "Start a new save", (x, w) -> DefaultSaves.refill(a, saveId(g), a::refresh))
-                .setNegativeButton("Cancel", null).show();
+        String more = has ? "Ou jogar com a cópia do próprio app, salva em " + DefaultSaves.when(SaveCompare.newest(app)) + ", de antes de a pasta de saves ser definida ou da última vez em que foi "
+                + "desligada: ela é copiada para a pasta de saves, e o jogo usa de lá. A cópia no app fica como está."
+                : "Ou começar um save novo lá: o jogo abre sem save.";
+        Ui.explain(a, "A pasta do save do jogo sumiu", why + "\n\n" + more, root)
+                .setPositiveButton("Tentar de novo", (x, w) -> a.refresh())
+                .setNeutralButton(has ? "Usar a cópia do app" : "Começar um save novo", (x, w) -> DefaultSaves.refill(a, saveId(g), a::refresh))
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /** The picked save folder that is gone: the app's own save from now on (the picked one is forgotten), or the folder picker */
     static void saveGoneDialog(MainActivity a, Game g, File gone) {
-        Ui.explain(a, "Save folder gone", GameFile.saveGoneText(gone.getName()), gone.getPath())
-                .setPositiveButton("Use the app's save", (x, w) -> { Prefs.folder(a, "save_" + g.titleId, null); a.refresh(); })
-                .setNeutralButton("Pick the folder", (x, w) -> { current = g; a.pickFolder(PICK_SAVE, "Pick the folder for " + g.name + "'s save"); })
-                .setNegativeButton("Cancel", null).show();
+        Ui.explain(a, "A pasta do save sumiu", GameFile.saveGoneText(gone.getName()), gone.getPath())
+                .setPositiveButton("Usar o save do app", (x, w) -> { Prefs.folder(a, "save_" + g.titleId, null); a.refresh(); })
+                .setNeutralButton("Escolher a pasta", (x, w) -> { current = g; a.pickFolder(PICK_SAVE, "Escolha a pasta para o save de " + g.name + ""); })
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /** The default pack folder (the Folders "Default" button): packFor without the picked folder */
@@ -204,27 +204,27 @@ final class Folders {
     /** The default save folder's state in words: in app storage (and copied there from where), or still beside the game until the next start copies it */
     static String saveState(Context a, Game g, File save) {
         File app = AppStorage.save(a, saveId(g));
-        if (!SaveStore.same(save, app)) return " (default: your save from an earlier version, beside the game. The game's next start copies it into the app's storage, "
-                + app + ", and plays it from there; this folder is never changed)";
+        if (!SaveStore.same(save, app)) return " (padrão: o seu save de uma versão anterior, ao lado do jogo. A próxima abertura copia para o armazenamento do app, "
+                + app + ", e joga de lá; esta pasta nunca muda)";
         if (!SaveStore.same(app, AppStorage.appSave(a, saveId(g))))   // Settings › Library › Saves folder (DefaultSaves)
-            return " (default: in the saves folder set in Settings › Library)";
+            return " (padrão: na pasta de saves definida em Ajustes › Biblioteca)";
         String from = Prefs.migratedFrom(a, saveId(g));
         if (dev.peanuts.PeanutsPrefs.saveDir(a) != null)
-            return " (default: in the app's storage. A saves folder is set in Settings › Library, but this game's save stays here until it is copied there: "
-                    + "Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)";
-        return " (default: in the app's storage" + (from != null ? "; copied from " + from + ", which is kept as it was" : "")
-                + ")." + (SaveUi.exports(a, g) ? " Back up saves makes a .zip in a place you pick, so it stays when the app is uninstalled."
-                : " Back up saves puts copies in " + SaveUi.backups(g) + ", on shared storage: they stay when the app is uninstalled.");
+            return " (padrão: no armazenamento do app. Há uma pasta de saves em Ajustes › Biblioteca, mas o save deste jogo fica aqui até ser copiado para lá: "
+                    + "Ajustes › Biblioteca › Pasta de saves › Escolher outra, com a mesma pasta, copia.)";
+        return " (padrão: no armazenamento do app" + (from != null ? "; copiado de " + from + ", que ficou como estava" : "")
+                + ")." + (SaveUi.exports(a, g) ? " Fazer cópia dos saves cria um .zip no lugar que você escolher, e ele fica mesmo se o app for desinstalado."
+                : " Fazer cópia dos saves guarda as cópias em " + SaveUi.backups(g) + ", no armazenamento comum: elas ficam mesmo se o app for desinstalado.");
     }
 
     /** Settings › Folders: the only game's folders, else the user picks the game first */
     static void dialog(MainActivity a) {
         List<Game> list = Game.load(a);
-        if (list.isEmpty()) { a.error("No games yet: + Add game first. Each game has its own folders (tap its tile, then Storage › Folders…)."); return; }
+        if (list.isEmpty()) { a.error("Nenhum jogo ainda: adicione um jogo antes. Cada jogo tem as próprias pastas (toque na capa, depois Armazenamento › Pastas…)."); return; }
         if (list.size() == 1) { dialog(a, list.get(0)); return; }
         String[] names = new String[list.size()];
         for (int i = 0; i < names.length; i++) names[i] = list.get(i).name + "  (" + list.get(i).titleId + ")";
-        new dev.peanuts.ui.Sheet(a).setTitle("Folders of which game?").setItems(names, (d, w) -> dialog(a, list.get(w))).setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(a).setTitle("Pastas de qual jogo?").setItems(names, (d, w) -> dialog(a, list.get(w))).setNegativeButton("Cancelar", null).show();
     }
 
     static void dialog(MainActivity a, Game g) {
@@ -234,15 +234,15 @@ final class Folders {
 
         String pack = pickedPack(a, g.titleId);
         String lp = Pack.libraryProblem(new File(g.packDir), g.titleId);
-        String packState = "\n" + (lp == null ? "Shader library " + BuildConfig.NX_DMSH_VK_CHAIN + ": present." : lp);
+        String packState = "\n" + (lp == null ? "Biblioteca de shaders " + BuildConfig.NX_DMSH_VK_CHAIN + ": presente." : lp);
         File save = save(a, g);
         String saveKey = "save_" + g.titleId;
 
-        row(a, box, Nup.isNup(new File(g.gameDir)) ? "Game (.nup file)" : "Game folder", g.gameDir, "Pick…", v -> { d[0].dismiss(); a.addGame(); }, null, null);
+        row(a, box, Nup.isNup(new File(g.gameDir)) ? "Jogo (arquivo .nup)" : "Pasta de jogos", g.gameDir, "Escolher…", v -> { d[0].dismiss(); a.addGame(); }, null, null);
         boolean inApp = SaveStore.inside(new File(g.packDir), AppStorage.packs(a));
-        row(a, box, "Pack and shader folder (pack.tsv, shaders/)", g.packDir + (pack != null ? " (picked)" : inApp ? " (default: in the app's storage)" : " (default: beside the game)") + packState,
-                "Pick…", v -> { d[0].dismiss(); a.pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)"); },
-                pack == null ? null : "Default", v -> {
+        row(a, box, "Pasta do pacote e dos shaders (pack.tsv, shaders/)", g.packDir + (pack != null ? " (escolhido)" : inApp ? " (padrão: no armazenamento do app)" : " (padrão: ao lado do jogo)") + packState,
+                "Escolher…", v -> { d[0].dismiss(); a.pickFolder(PICK_PACK, "Escolha a pasta do pacote (a que tem pack.tsv e shaders/)"); },
+                pack == null ? null : "Padrão", v -> {
                     d[0].dismiss();
                     pickedPack(a, g.titleId, null);
                     if (pack.equals(Prefs.folder(a, "pack"))) Prefs.folder(a, "pack", null);   // the older single-game key, when it was this game's
@@ -252,11 +252,11 @@ final class Folders {
                 });
         boolean savePicked = Prefs.folder(a, saveKey) != null;
         String overlap = saveOverlap(a, g);
-        row(a, box, "Save folder", save.getPath() + (savePicked ? " (picked)" : saveState(a, g, save)) + (overlap != null ? "\n" + overlap : ""),
-                "Pick…", v -> { d[0].dismiss(); a.pickFolder(PICK_SAVE, "Pick the folder for " + g.name + "'s save"); },
-                savePicked ? "Default" : null, v -> { d[0].dismiss(); Prefs.folder(a, saveKey, null); dialog(a, g); });
-        box.note("These are kept when the app is updated. Picking a folder never moves, copies or deletes anything without asking.");
-        d[0] = Ui.sheet(a, "Folders · " + g.name, box).setPositiveButton("Done", null).show();
+        row(a, box, "Pasta do save", save.getPath() + (savePicked ? " (escolhido)" : saveState(a, g, save)) + (overlap != null ? "\n" + overlap : ""),
+                "Escolher…", v -> { d[0].dismiss(); a.pickFolder(PICK_SAVE, "Escolha a pasta para o save de " + g.name + ""); },
+                savePicked ? "Padrão" : null, v -> { d[0].dismiss(); Prefs.folder(a, saveKey, null); dialog(a, g); });
+        box.note("Elas ficam quando o app é atualizado. Escolher uma pasta nunca move, copia ou apaga nada sem perguntar.");
+        d[0] = Ui.sheet(a, "Pastas · " + g.name, box).setPositiveButton("Pronto", null).show();
     }
 
     /** One folder: a soft card with its name, its path (selectable) and its buttons */
@@ -291,7 +291,7 @@ final class Folders {
     /** Pick a pack folder for whichever game it holds (Prepare's "Pick another pack folder"), not for the game the dialog showed last */
     static void pickPack(MainActivity a) {
         current = null;
-        a.pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)");
+        a.pickFolder(PICK_PACK, "Escolha a pasta do pacote (a que tem pack.tsv e shaders/)");
     }
 
     static boolean activityResult(MainActivity a, int request, File dir) {
@@ -305,19 +305,19 @@ final class Folders {
         try {
             p = Pack.read(dir);
         } catch (IOException e) {
-            a.error("Not a pack folder: " + e.getMessage());
+            a.error("Não é uma pasta de pacote: " + e.getMessage());
             return;
         }
         String why = Profile.missing(p.titleId, p.name);
         if (why != null) { a.error(why); return; }
         Game g = current;
-        if (g != null && !p.titleId.equals(g.titleId)) { a.error("That pack is for " + p.titleId + ", not " + g.name + " (" + g.titleId + ")."); return; }
+        if (g != null && !p.titleId.equals(g.titleId)) { a.error("Esse pacote é para " + p.titleId + ", não " + g.name + " (" + g.titleId + ")."); return; }
         pickedPack(a, p.titleId, dir.getPath());
         setPack(a, p.titleId, dir);
         String lp = Pack.libraryProblem(dir, p.titleId);
         // plain words first (build-text-style.md); the folder and the technical sentence behind Details
-        Ui.explain(a, "Build folder set", lp == null ? "It has this app version's shaders. The game is ready to play." : Pack.libraryText(dir, p.titleId),
-                "Build folder: " + dir + (lp == null ? "\nShaders: v-" + BuildConfig.NX_DMSH_VK_CHAIN : "\n" + lp))
+        Ui.explain(a, "Pasta de montagem definida", lp == null ? "Ela tem os shaders desta versão do app. O jogo está pronto para jogar." : Pack.libraryText(dir, p.titleId),
+                "Pasta de montagem: " + dir + (lp == null ? "\nShaders: v-" + BuildConfig.NX_DMSH_VK_CHAIN : "\n" + lp))
                 .setPositiveButton("OK", (x, w) -> { if (g != null) dialog(a, g); }).show();
     }
 
@@ -329,9 +329,9 @@ final class Folders {
         String why = SavesFolder.gameOverlap(dir, gameFile);
         if (why == null) why = SavesFolder.gameOverlap(dir, packFile);
         if (why == null && SavesFolder.holdsGameFiles(dir))
-            why = "This folder holds game files. Pick a separate folder for " + g.name + "'s save so game files are not copied when the save is mounted.";
+            why = "Esta pasta tem arquivos do jogo. Escolha uma pasta separada para o save de " + g.name + ", para os arquivos do jogo não serem copiados junto com ele.";
         if (why != null) {
-            Ui.explain(a, "Not a save folder", why, dir.getPath()).setPositiveButton("OK", (x, w) -> dialog(a, g)).show();
+            Ui.explain(a, "Não é uma pasta de save", why, dir.getPath()).setPositiveButton("OK", (x, w) -> dialog(a, g)).show();
             return;
         }
         String key = "save_" + g.titleId;
@@ -341,9 +341,9 @@ final class Folders {
                 && SavesFolder.gameOverlap(old, gameFile) == null
                 && SavesFolder.gameOverlap(old, packFile) == null;
         if (isEmpty(dir) && oldSafe && !isEmpty(old)) {
-            new dev.peanuts.ui.Sheet(a).setTitle("Copy the save?")
-                    .setMessage("The folder you picked is empty. Your current save is in " + old + ".\n\nCopy it into " + dir + "? The current folder stays as it is: nothing is deleted.")
-                    .setPositiveButton("Copy and use", (x, w) -> new Thread(() -> {
+            new dev.peanuts.ui.Sheet(a).setTitle("Copiar o save?")
+                    .setMessage("A pasta que você escolheu está vazia. O seu save de agora está em " + old + ".\n\nCopiar para " + dir + "? A pasta de agora fica como está: nada é apagado.")
+                    .setPositiveButton("Copiar e usar", (x, w) -> new Thread(() -> {
                         String err = null;
                         try {
                             copyTree(old, dir);
@@ -352,13 +352,13 @@ final class Folders {
                         }
                         String fe = err;
                         a.runOnUiThread(() -> {
-                            if (fe != null) { a.error("The copy failed (" + fe + "); the save folder was not changed."); return; }
+                            if (fe != null) { a.error("A cópia falhou (" + fe + "); a pasta do save não mudou."); return; }
                             Prefs.folder(a, key, dir.getPath());
                             dialog(a, g);
                         });
                     }, "nx-save-copy").start())
-                    .setNeutralButton("Use it empty", (x, w) -> { Prefs.folder(a, key, dir.getPath()); dialog(a, g); })
-                    .setNegativeButton("Cancel", null).show();
+                    .setNeutralButton("Usar vazia", (x, w) -> { Prefs.folder(a, key, dir.getPath()); dialog(a, g); })
+                    .setNegativeButton("Cancelar", null).show();
             return;
         }
         Prefs.folder(a, key, dir.getPath());

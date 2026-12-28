@@ -50,8 +50,8 @@ public final class ModCatalogUi {
     public static View row(Activity a, ModKitUi.Row row, String titleId, String gameName, String gameDir, String packDir, File modsDir, boolean enabled) {
         List<ModCatalog.Entry> all = catalog(a, titleId);
         if (all.isEmpty()) return null;
-        View v = row.make(all.size() == 1 ? all.get(0).name + ", tested in Peanuts Native" : all.size() + " mods tested in Peanuts Native",
-                Feel.row(x -> { if (!dev.peanuts.mods.CheatsPage.getMods()) Toasts.makeText(a, "Open the game's Mods & Cheats again to get mods.", Toast.LENGTH_LONG).show(); }));
+        View v = row.make(all.size() == 1 ? all.get(0).name + ", testado neste motor" : all.size() + " mods testados neste motor",
+                Feel.row(x -> { if (!dev.peanuts.mods.CheatsPage.getMods()) Toasts.makeText(a, "Abra Mods e trapaças do jogo de novo para pegar mods.", Toast.LENGTH_LONG).show(); }));
         v.setEnabled(enabled);
         v.setAlpha(enabled ? 1f : 0.5f);
         return v;
@@ -72,7 +72,7 @@ public final class ModCatalogUi {
         Game g = new Game(titleId, gameName, gameVersion, gameDir, packDir, modsDir);
         List<ModCatalog.Entry> all = catalog(a, titleId);
         for (ModCatalog.Entry e : all) if (e.id.equals(entryId)) { entry(a, content, g, e); return; }
-        PUi.add(content, note(a, "Each mod comes from its makers' own site. Peanuts Native hosts none of them, and tried each on a device with the versions it names."), 12);
+        PUi.add(content, note(a, "Cada mod vem do site de quem fez. O Forja não hospeda nenhum."), 12);
         boolean wide = a.getResources().getConfiguration().screenWidthDp >= 720;
         LinearLayout pair = null;
         for (int i = 0; i < all.size(); i++) {
@@ -125,18 +125,18 @@ public final class ModCatalogUi {
 
         ModSource src = e.source();
         LinearLayout facts = PUi.add(content, PUi.listCard(a), 12);
-        fact(a, facts, "user", "Made by", e.by, null);
+        fact(a, facts, "user", "Feito por", e.by, null);
         if (e.site != null) fact(a, facts, "link", "Site", host(e.site), v -> open(a, e.site));   // site is not a field every entry has
-        fact(a, facts, "key", "License", "download-install".equals(e.license) ? "You may download it and install it" : "ask-ok".equals(e.license) ? "Its makers were asked, and allow more" : e.license, null);
-        fact(a, facts, "download", "Comes from", "Its download page on " + host(src.link()) + ", in your browser. Add the zip with Add mod.", null);
-        if (e.kit != null) fact(a, facts, "kit", "Mod kit", "Converts it for your version of " + g.name + " when you add it", null);
+        fact(a, facts, "key", "Licença", "download-install".equals(e.license) ? "Você pode baixar e instalar" : "ask-ok".equals(e.license) ? "Quem fez foi consultado e permite mais" : e.license, null);
+        fact(a, facts, "download", "Vem de", "A página de download em " + host(src.link()) + ", no seu navegador. Adicione o zip com Adicionar mod.", null);
+        if (e.kit != null) fact(a, facts, "kit", "Kit de mod", "Converte para a sua versão de " + g.name + " quando você adiciona", null);
 
-        PUi.add(content, PUi.heading(a, "Tested in Peanuts Native"), 20);
+        PUi.add(content, PUi.heading(a, "Testado neste motor"), 20);
         List<ModCatalog.Status> tests = new java.util.ArrayList<>(e.status);
         tests.sort((x, y) -> dev.peanuts.build.KitNotes.compare(y.mod, x.mod));
         LinearLayout box = PUi.add(content, PUi.card(a), 8);
         for (ModCatalog.Status s : tests) PUi.add(box, PUi.body(a, said(s)), box.getChildCount() == 0 ? 0 : 10);
-        PUi.add(content, note(a, "Peanuts Native hosts none of these files. Get opens the makers' site in your browser."), 12);
+        PUi.add(content, note(a, "O Forja não hospeda nenhum destes arquivos. Pegar abre no navegador o site de quem fez."), 12);
     }
 
     private static void fact(Activity a, LinearLayout box, String icon, String label, String value, View.OnClickListener tap) {
@@ -150,7 +150,7 @@ public final class ModCatalogUi {
     /** Get; none when the game has the mod, which its Installed chip says */
     private static Button action(Activity a, Game g, ModCatalog.Entry e) {
         if (installed(g.modsDir, e)) return null;
-        return PUi.button(a, "Get", PUi.Kind.PRIMARY, Feel.button(v -> get(a, g, e)));
+        return PUi.button(a, "Pegar", PUi.Kind.PRIMARY, Feel.button(v -> get(a, g, e)));
     }
 
     /** How the mod plays on this game version (its newest test when none is for it), and Installed */
@@ -167,7 +167,7 @@ public final class ModCatalogUi {
         if (installed(g.modsDir, e)) {
             LinearLayout.LayoutParams lp = PUi.wrap();
             lp.leftMargin = PUi.dp(a, 6);
-            r.addView(PUi.chip(a, "Installed"), lp);
+            r.addView(PUi.chip(a, "Instalado"), lp);
         }
         return r;
     }
@@ -175,11 +175,11 @@ public final class ModCatalogUi {
     /** A test in a chip's words */
     static String state(ModCatalog.Status s) {
         switch (s.state) {
-            case "works": return "Works on " + s.game;
-            case "port": return "Works on " + s.game + " with its mod kit";
-            case "build": return "Needs a build with mods";
-            case "broken": return "Does not work on " + s.game;
-            default: return "Not tested yet";
+            case "works": return "Funciona na " + s.game;
+            case "port": return "Funciona na " + s.game + " com o kit de mod dele";
+            case "build": return "Precisa de uma montagem com mods";
+            case "broken": return "Não funciona na " + s.game;
+            default: return "Ainda não testado";
         }
     }
 
@@ -188,13 +188,13 @@ public final class ModCatalogUi {
         String how;
         switch (s.state) {
             case "works": how = "works"; break;
-            case "port": how = "plays through its mod kit"; break;
-            case "build": how = "plays with a build with mods"; break;
-            case "broken": how = "does not work"; break;
-            default: how = "is not tested yet"; break;
+            case "port": how = "roda com o kit de mod dele"; break;
+            case "build": how = "roda numa montagem com mods"; break;
+            case "broken": how = "não funciona"; break;
+            default: how = "ainda não foi testado"; break;
         }
         String day = KitsUi.day(s.date);
-        return "Version " + s.mod + " on game version " + s.game + " " + how + (day == null || s.device.equals("-") ? "." : ", tried" + (s.by == null ? "" : " by " + s.by) + " on " + day + " on " + s.device + ".")
+        return "Versão " + s.mod + " na versão do jogo " + s.game + " " + how + (day == null || s.device.equals("-") ? "." : ", testado em" + (s.by == null ? "" : " por " + s.by) + " em " + day + " em " + s.device + ".")
                 + (s.says.equals("-") ? "" : " " + s.says + ".");
     }
 
@@ -205,7 +205,7 @@ public final class ModCatalogUi {
     }
 
     private static String byLine(ModCatalog.Entry e) {
-        return "By " + e.by + ". From " + host(e.site != null ? e.site : e.source().link()) + ".";
+        return "Por " + e.by + ". De " + host(e.site != null ? e.site : e.source().link()) + ".";
     }
 
     private static String host(String link) {
@@ -229,9 +229,9 @@ public final class ModCatalogUi {
     private static void get(Activity a, Game g, ModCatalog.Entry e) {
         ModSource src = e.source();
         LinearLayout box = column(a);
-        PUi.add(box, PUi.body(a, e.name + " comes from its makers' site, " + host(src.link()) + ". Download it there, then open the download with Add mod, or share it with Peanuts Native."), 0);
-        if (e.kit != null) PUi.add(box, PUi.small(a, "It was made for another version of " + g.name + ". Its mod kit converts it for yours when you add it."), 6);
-        PUi.sheet(a, "Get " + e.name, box).setPositiveButton("Open the download page", (x, w) -> open(a, src.link())).setNegativeButton("Cancel", null).show();
+        PUi.add(box, PUi.body(a, e.name + " vem do site de quem fez, " + host(src.link()) + ". Baixe lá e abra o arquivo com Adicionar mod, ou compartilhe com o Forja."), 0);
+        if (e.kit != null) PUi.add(box, PUi.small(a, "Foi feito para outra versão de " + g.name + ". O kit de mod converte para a sua quando você adiciona."), 6);
+        PUi.sheet(a, "Pegar " + e.name, box).setPositiveButton("Abrir a página de download", (x, w) -> open(a, src.link())).setNegativeButton("Cancelar", null).show();
     }
 
     /**
@@ -251,7 +251,7 @@ public final class ModCatalogUi {
 
     private static void open(Activity a, String link) {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link))); }
-        catch (RuntimeException x) { new Sheet(a).setTitle("No browser").setMessage("No app here opens web pages. Open " + link + " on another device.").setPositiveButton("OK", null).show(); }
+        catch (RuntimeException x) { new Sheet(a).setTitle("Sem navegador").setMessage("Nenhum app daqui abre páginas da internet. Abra " + link + " em outro aparelho.").setPositiveButton("OK", null).show(); }
     }
 
     private static TextView note(Activity a, CharSequence s) {

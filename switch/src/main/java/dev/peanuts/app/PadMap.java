@@ -23,7 +23,7 @@ final class PadMap {
     static final String[] SWITCH = {"A", "B", "X", "Y", "LS", "RS", "L", "R", "ZL", "ZR", "PLUS", "MINUS", "LEFT", "UP", "RIGHT", "DOWN"};
     /** The order the editor lists them in, and their names there */
     static final int[] EDIT_ORDER = {0, 1, 2, 3, 6, 7, 8, 9, 4, 5, 10, 11, 13, 15, 12, 14};
-    static final String[] SWITCH_NAMES = {"A", "B", "X", "Y", "L stick click", "R stick click", "L", "R", "ZL", "ZR", "+", "−", "D-pad left", "D-pad up", "D-pad right", "D-pad down"};
+    static final String[] SWITCH_NAMES = {"A", "B", "X", "Y", "Clique do direcional esquerdo", "Clique do direcional direito", "L", "R", "ZL", "ZR", "+", "−", "Cruz para a esquerda", "Cruz para cima", "Cruz para a direita", "Cruz para baixo"};
 
     /** The host's default by position (labelled 0) for the standard sources: Android's bottom / right / left / top are the Switch's B / A / Y / X */
     private static final int[] BY_POSITION = {1, 0, 3, 2, 6, 7, 8, 9, 4, 5, 10, 11, 13, 15, 12, 14, NONE, NONE};
@@ -102,7 +102,7 @@ final class PadMap {
     /** A game's Button mapping row: its own mapping's summary, or for a game without one Settings' mapping named as such ("As in Settings: no buttons moved"), so the row never reads "Default · Default" */
     static String gameLabel(boolean own, String spec) {
         String s = summary(spec);
-        return own ? s : "As in Settings: " + (s.equals("Default") ? "no buttons moved" : s);
+        return own ? s : "Como nos Ajustes: " + (s.equals("Padrão") ? "nenhum botão mudado" : s);
     }
 
     /** How many buttons a spec moves from the default */
@@ -115,8 +115,8 @@ final class PadMap {
 
     /** A spec as the settings row shows it */
     static String summary(String spec) {
-        if (spec == null || spec.isEmpty()) return "Default";
+        if (spec == null || spec.isEmpty()) return "Padrão";
         int changed = moved(spec);
-        return changed == 0 ? "Custom (as the default)" : "Custom (" + changed + " button" + (changed == 1 ? "" : "s") + " moved)";
+        return changed == 0 ? "Personalizado (como o padrão)" : "Personalizado (" + changed + " botão" + (changed == 1 ? "" : "s") + " mudado(s))";
     }
 }

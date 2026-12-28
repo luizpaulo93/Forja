@@ -35,8 +35,8 @@ import dev.peanuts.mods.ModsTab;
 final class ModsPanel {
     private ModsPanel() {}
 
-    static final String MODS = "Mods", CHEATS = "Cheats", PLAYERS = "Players";
-    private static final String[] BASE = {"Performance", "Display", "Controls", "General"};
+    static final String MODS = "Mods", CHEATS = "Trapaças", PLAYERS = "Jogadores";
+    private static final String[] BASE = {"Desempenho", "Tela", "Controles", "Geral"};
     private static boolean shows, opened;   // shows: the Cheats tab shows (General's cheat switches go there)
 
     /** SidePanel.open: the tabs (SidePanel.TAB_NAMES, TAB_GENERAL) and the tab to open on; tab: the one the panel has now */
@@ -47,17 +47,17 @@ final class ModsPanel {
         String g = a.getIntent().getStringExtra("game"), pk = a.getIntent().getStringExtra("pack");
         shows = ModsTab.wanted(a, titleId, g, pk, ModsTab.CHEATS);
         boolean mods = ModsTab.wanted(a, titleId, g, pk, ModsTab.MODS);
-        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList(InGamePeanuts.TAB, "Performance", "Display"));
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList(InGamePeanuts.TAB, "Desempenho", "Tela"));
         if (shows) names.add(CHEATS);
         if (mods) names.add(MODS);
         if (dev.peanuts.amiibo.AmiiboTab.wanted(a, titleId)) names.add(dev.peanuts.amiibo.AmiiboTab.NAME);   // the amiibo tab for a game that uses amiibo (#582)
         if (dev.peanuts.local.LocalStart.on() || dev.peanuts.Bridge.localRoomSafe().present || dev.peanuts.play.PlayMode.online().offered()) names.add(PLAYERS);   // Peanuts Local: who is in the room (dev.peanuts.ingame.PlayersTab); from the start, not only once the game made its node
-        names.add("Controls");
-        names.add("General");
+        names.add("Controles");
+        names.add("Geral");
         SidePanel.TAB_NAMES = names.toArray(new String[0]);
-        SidePanel.TAB_PERF = names.indexOf("Performance");
-        SidePanel.TAB_DISPLAY = names.indexOf("Display");
-        SidePanel.TAB_CONTROLS = names.indexOf("Controls");
+        SidePanel.TAB_PERF = names.indexOf("Desempenho");
+        SidePanel.TAB_DISPLAY = names.indexOf("Tela");
+        SidePanel.TAB_CONTROLS = names.indexOf("Controles");
         SidePanel.TAB_GENERAL = SidePanel.TAB_NAMES.length - 1;
         String want = dev.peanuts.amiibo.AmiiboTab.openOn(opened ? was : ModsTab.lastTab(a));   // the first opening of this run: the tab shown last, in this run or an earlier one; the amiibo card's Choose opens on the amiibo tab
         opened = true;

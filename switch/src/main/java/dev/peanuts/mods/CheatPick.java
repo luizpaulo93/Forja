@@ -64,7 +64,7 @@ public final class CheatPick {
                 } else {
                     byte[] b;
                     try (InputStream s = open(a, u)) { b = readMax(s, CheatImport.MAX_FILE + 1); }
-                    if (b.length > CheatImport.MAX_FILE) throw new IOException("It is larger than " + CheatImport.MAX_FILE / 1024 + " KB: not a cheat file.");
+                    if (b.length > CheatImport.MAX_FILE) throw new IOException("É maior que " + CheatImport.MAX_FILE / 1024 + " KB: não é um arquivo de trapaças.");
                     String n = display != null ? display : "cheats.txt";
                     in = new ArrayList<>();
                     in.add(new CheatImport.In(n, b));
@@ -72,7 +72,7 @@ public final class CheatPick {
                 }
                 r.found = CheatImport.read(in, paths, titleId, builds, r.name);
             } catch (IOException | RuntimeException e) {
-                r.error = e instanceof IOException && e.getMessage() != null && e.getMessage().endsWith(".") ? e.getMessage() : "It could not be read. Nothing was added.";
+                r.error = e instanceof IOException && e.getMessage() != null && e.getMessage().endsWith(".") ? e.getMessage() : "Não foi possível ler. Nada foi adicionado.";
                 android.util.Log.w("peanuts", "cheats: reading a pick: " + e);
             }
             UI.post(() -> {

@@ -26,13 +26,13 @@ final class KitTests {
     /** stages and runs: by game version, oldest first (PnkFeedClient.KitVersion); game: the player's, null when not known */
     static void open(Activity a, String name, String kit, Map<String, KitStage> stages, Map<String, List<KitRun>> runs, String game, KitRun.Phone me) {
         Sheet.Body box = new Sheet.Body(a);
-        box.group(PUi.small(a, name + ", build kit " + kit));
+        box.group(PUi.small(a, name + ", kit de montagem " + kit));
         List<String> games = new ArrayList<>(stages.keySet());
         java.util.Collections.reverse(games);
         if (games.remove(game)) games.add(0, game);
         for (String g : games) game(a, box, g, stages.get(g), runs.get(g), g.equals(game), me);
-        box.group(PUi.small(a, "You played it? Help › Report how it runs… on the game's page adds your device."));
-        new Sheet(a).icon("check").closes().setTitle("Tests").setView(box).create().show();
+        box.group(PUi.small(a, "Já jogou? Veja nos testes o que outras pessoas viram."));
+        new Sheet(a).icon("check").closes().setTitle("Testes").setView(box).create().show();
     }
 
     /** How many tests there are, over all game versions */
@@ -41,17 +41,17 @@ final class KitTests {
     private static void game(Activity a, Sheet.Body box, String game, KitStage stage, List<KitRun> runs, boolean mine, KitRun.Phone me) {
         LinearLayout head = PUi.row(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(PUi.text(a, "Game version " + game + (mine ? ", yours" : ""), 15, R.color.pn_text, 700), PUi.weight());
+        head.addView(PUi.text(a, "Versão do jogo " + game + (mine ? ", seu" : ""), 15, R.color.pn_text, 700), PUi.weight());
         if (stage != null) head.addView(PUi.text(a, stage.word, 13, KitRow.ink(stage), 700));
         box.group(head);
-        if (runs == null || runs.isEmpty()) { box.note(stage == null || stage == KitStage.UNTESTED ? KitStage.UNTESTED.words : "Nobody wrote down on which GPU."); return; }
+        if (runs == null || runs.isEmpty()) { box.note(stage == null || stage == KitStage.UNTESTED ? KitStage.UNTESTED.words : "Ninguém anotou em qual GPU."); return; }
         LinearLayout list = new LinearLayout(a);
         list.setOrientation(LinearLayout.VERTICAL);
         List<List<KitRun>> families = KitRun.families(runs, me);
         for (List<KitRun> f : families) family(a, list, f, runs.size() <= SHORT, me);
         box.add(list, 6);
         List<String> none = KitRun.missing(runs);
-        if (!none.isEmpty()) box.note("Not tried yet: " + String.join(", ", none));
+        if (!none.isEmpty()) box.note("Ainda não testado: " + String.join(", ", none));
     }
 
     private static void family(Activity a, LinearLayout list, List<KitRun> runs, boolean open, KitRun.Phone me) {
@@ -64,7 +64,7 @@ final class KitTests {
         LinearLayout words = PUi.row(a);
         words.setGravity(Gravity.CENTER_VERTICAL);
         words.addView(PUi.text(a, best.family(), 14, R.color.pn_text, 700));
-        android.widget.TextView n = PUi.small(a, runs.size() == 1 ? "1 test" : runs.size() + " tests");
+        android.widget.TextView n = PUi.small(a, runs.size() == 1 ? "1 teste" : runs.size() + " testes");
         n.setPadding(PUi.dp(a, 9), 0, 0, 0);
         words.addView(n);
         r.addView(words, PUi.weight());
@@ -79,7 +79,7 @@ final class KitTests {
         all.setPadding(PUi.dp(a, 14), PUi.dp(a, 4), PUi.dp(a, 14), PUi.dp(a, 6));
         for (KitRun t : runs) {
             LinearLayout l = PUi.row(a);
-            l.addView(PUi.text(a, t.where() + (me != null && t.gpu.equals(me.gpu) && t.driver.equals(me.driver) ? ", yours" : ""), 13, R.color.pn_text, 500), PUi.weight());
+            l.addView(PUi.text(a, t.where() + (me != null && t.gpu.equals(me.gpu) && t.driver.equals(me.driver) ? ", seu" : ""), 13, R.color.pn_text, 500), PUi.weight());
             l.addView(PUi.text(a, t.stage.word, 13, KitRow.ink(t.stage), 600));
             PUi.add(all, l, 8);
             String day = t.testedOn.isEmpty() ? null : KitsUi.day(t.testedOn), when = (day == null ? "" : day) + (day == null || t.app.isEmpty() ? "" : ", ") + (t.app.isEmpty() ? "" : "app " + t.app);
@@ -93,6 +93,6 @@ final class KitTests {
     private static void fold(View row, View way, View all, KitRun best, int n, boolean open) {
         all.setVisibility(open ? View.VISIBLE : View.GONE);
         way.setRotation(open ? 90 : 0);
-        row.setContentDescription(best.family() + ", " + (n == 1 ? "1 test" : n + " tests") + ", " + best.stage.word + (open ? ". Shown" : ". Hidden"));
+        row.setContentDescription(best.family() + ", " + (n == 1 ? "1 teste" : n + " testes") + ", " + best.stage.word + (open ? ". Aberto" : ". Fechado"));
     }
 }

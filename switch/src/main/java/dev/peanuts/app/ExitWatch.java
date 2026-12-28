@@ -295,16 +295,16 @@ final class ExitWatch {
                         .setPositiveButton("OK", null);
                 FixOffer.add(a, b, fix, rec);
                 Runnable share = () -> dev.peanuts.ui.BuildLogUi.shareLog(a, rec.get("title"), rec.get("name"), log, () -> a.shareLog(log, dg != null && dg.isFile() ? dg : null));   // asks between this run and the game's build when it has one
-                if (log != null) b.setNeutralButton("Share log", (d, w) -> share.run());
+                if (log != null) b.setNeutralButton("Compartilhar relatório", (d, w) -> share.run());
                 if (site) b.setNeutralButton("Share or send", (d, w) -> showing = new dev.peanuts.ui.Sheet(a).setTitle("The log")   // peanuts-native.dev: Send report beside Share log (SiteSend)
-                        .setItems(new CharSequence[] {"Send report to peanuts-native.dev", "Share log"}, (d2, which) -> {
+                        .setItems(new CharSequence[] {"Send report to peanuts-native.dev", "Compartilhar relatório"}, (d2, which) -> {
                             if (which == 1) { share.run(); return; }
                             SiteSend.Draft sd = new SiteSend.Draft();
                             sd.uid = siteUid;
                             sd.titleId = rec.get("title");
                             sd.game = rec.get("name");
                             sd.kind = "The game closes or crashes";
-                            sd.head = "Game stopped: " + text + "\n";
+                            sd.head = "O jogo parou: " + text + "\n";
                             sd.notes = ExitNotice.noteOf(text);   // the notice's first line, so the site page shows why without the log
                             sd.log = log;
                             sd.logName = log.getName();
@@ -313,7 +313,7 @@ final class ExitWatch {
                 if (v != null && (v.rule != null || err != null)) {
                     // What it means: the catalogue's cause with the technical line below it (small), or the log rule's meaning with its cause
                     String meaning = err != null ? err.cause : v.meaning, detail = err != null ? err.tech : v.cause;
-                    b.setNegativeButton("What it means", (d, w) -> {
+                    b.setNegativeButton("O que isso quer dizer", (d, w) -> {
                         CharSequence msg = ExitNotice.meaningMessage(meaning, detail);
                         if (detail != null && !detail.isEmpty() && meaning != null && !meaning.isEmpty()) {
                             SpannableString ss = new SpannableString(msg);

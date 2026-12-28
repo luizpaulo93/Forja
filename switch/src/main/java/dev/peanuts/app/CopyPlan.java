@@ -43,7 +43,7 @@ final class CopyPlan {
     /** null when total bytes fit in usable with RESERVE left, else what to tell the user */
     static String fits(long total, long usable) {
         if (total + RESERVE <= usable) return null;
-        return "Not enough free space: the copy needs " + gib(total) + " GiB and " + gib(RESERVE) + " GiB stay free for Prepare and the saves; " + gib(usable) + " GiB are free.";
+        return "Falta espaço livre: a cópia precisa de " + gib(total) + " GiB, e " + gib(RESERVE) + " GiB ficam livres para a preparação e os saves; " + gib(usable) + " GiB estão livres.";
     }
 
     static String gib(long b) { return String.format(java.util.Locale.ROOT, "%.1f", b / (double) (1L << 30)); }

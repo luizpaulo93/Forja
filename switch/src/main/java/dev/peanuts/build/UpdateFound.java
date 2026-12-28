@@ -56,16 +56,16 @@ public final class UpdateFound {
 
     /** The cover's question: "Update 3.0.4 and 2 add-ons found" (updateName: the update's name as the game's page shows it) */
     public static String what(Found f, String updateName) {
-        String d = f.dlcs.isEmpty() ? "" : f.dlcs.size() == 1 ? "1 add-on" : f.dlcs.size() + " add-ons";
-        if (f.update > 0) return "Update " + updateName + (d.isEmpty() ? "" : " and " + d) + " found";
-        return (f.dlcs.size() == 1 ? "An add-on" : d.substring(0, 1).toUpperCase(Locale.ROOT) + d.substring(1)) + " found";
+        String d = f.dlcs.isEmpty() ? "" : f.dlcs.size() == 1 ? "1 DLC" : f.dlcs.size() + " add-ons";
+        if (f.update > 0) return "Atualização " + updateName + (d.isEmpty() ? "" : " e " + d) + " encontrado(s)";
+        return (f.dlcs.size() == 1 ? "Uma DLC" : d.substring(0, 1).toUpperCase(Locale.ROOT) + d.substring(1)) + " encontrado(s)";
     }
 
     /** The dialog's text below the title */
     public static String ask(Found f, String name) {
-        return (f.update > 0 && !f.dlcs.isEmpty() ? "They are" : f.update > 0 || f.dlcs.size() == 1 ? "It is" : "They are") + " beside the game file of " + name
-                + ", which does not hold " + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " yet. Build takes "
-                + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " in with Import again. What did not change since the last build is "
-                + "kept from before, so it is much quicker than a first build. Your saves stay.";
+        return (f.update > 0 && !f.dlcs.isEmpty() ? "Estão" : f.update > 0 || f.dlcs.size() == 1 ? "Está" : "Estão") + " ao lado do arquivo de " + name
+                + ", que ainda não tem " + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + ". Montar coloca "
+                + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " com Importar de novo. O que não mudou desde a última montagem é "
+                + "aproveitado, então é bem mais rápido que a primeira. Os saves ficam.";
     }
 }

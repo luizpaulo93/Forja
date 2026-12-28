@@ -72,9 +72,9 @@ final class Skins {
         for (Map.Entry<String, String> e : s.images.entrySet()) {
             int[] wh = size(new File(dir, e.getValue()));
             if (wh[0] > MAX_SIDE || wh[1] > MAX_SIDE)
-                throw new IllegalArgumentException(e.getValue() + " is " + wh[0] + " x " + wh[1] + " pixels; a skin's pictures are at most " + MAX_SIDE + " x " + MAX_SIDE + ".");
+                throw new IllegalArgumentException(e.getValue() + " is " + wh[0] + " x " + wh[1] + " pixels; as imagens de um visual têm no máximo " + MAX_SIDE + " x " + MAX_SIDE + ".");
             if (wh[0] > 0 && !e.getKey().equals(SkinZip.PREVIEW)) any = true;
         }
-        if (!any) throw new IllegalArgumentException("None of its pictures can be read.");
+        if (!any) throw new IllegalArgumentException("Não dá para ler nenhuma das imagens dele.");
     }
 }

@@ -23,10 +23,10 @@ final class FrameGenChoice {
     static int[] offered(boolean zerofgBuilt) { return zerofgBuilt ? new int[]{OFF, ZEROFG, LSFG} : new int[]{OFF, LSFG}; }
 
     /** The short name (Settings' row, the overlay) */
-    static String name(int v) { return v == ZEROFG ? "ZeroFG" : v == LSFG ? "LSFG" : "Off"; }
+    static String name(int v) { return v == ZEROFG ? "ZeroFG" : v == LSFG ? "LSFG" : "Desligado"; }
 
     /** The words in a list of choices */
-    static String label(int v) { return v == ZEROFG ? "ZeroFG (built in)" : v == LSFG ? "LSFG (needs your Lossless.dll)" : "Off"; }
+    static String label(int v) { return v == ZEROFG ? "ZeroFG (já vem no app)" : v == LSFG ? "LSFG (precisa do seu Lossless.dll)" : "Desligado"; }
 
     static String[] labels(boolean zerofgBuilt) {
         int[] o = offered(zerofgBuilt);

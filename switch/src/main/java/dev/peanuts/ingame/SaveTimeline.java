@@ -81,7 +81,7 @@ public final class SaveTimeline {
         LinearLayout foot = new LinearLayout(a);
         foot.setOrientation(LinearLayout.HORIZONTAL);
         foot.setGravity(Gravity.END);
-        TextView keep = PeanutsTab.button(a, "Keep for good", false), go = PeanutsTab.button(a, "Go back to this save", true);
+        TextView keep = PeanutsTab.button(a, "Guardar para sempre", false), go = PeanutsTab.button(a, "Voltar a este save", true);
         LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Look.dp(a, 42)), gl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Look.dp(a, 42));
         gl.leftMargin = Look.dp(a, 8);
         for (TextView b : new TextView[] {keep, go}) b.setPadding(Look.dp(a, 18), 0, Look.dp(a, 18), 0);
@@ -95,8 +95,8 @@ public final class SaveTimeline {
         boolean[] sure = {false};
         Runnable plain = () -> {
             sure[0] = false;
-            go.setText("Go back to this save");
-            say.setText("You start where the game saved, not at the exact moment of the picture.");
+            go.setText("Voltar a este save");
+            say.setText("Você começa onde o jogo salvou, não no momento exato da imagem.");
             say.setTextColor(Look.QUIET);
         };
         java.util.function.IntConsumer show = i -> {
@@ -110,7 +110,7 @@ public final class SaveTimeline {
             day.setText(t == null ? "" : SaveNames.day(t.toLocalDate(), LocalDate.now()));
             kind.setText(SaveNames.kind(s.name));
             big.setImageBitmap(pictures[i]);
-            keep.setText(s.kept ? "Kept for good" : "Keep for good");
+            keep.setText(s.kept ? "Guardado para sempre" : "Guardar para sempre");
             keep.setTextColor(s.kept ? Look.YELLOW : Look.TEXT);
             keep.setVisibility(s.name.contains("-guard") ? View.VISIBLE : View.GONE);   // the player's own backups stay anyway
             plain.run();
@@ -138,14 +138,14 @@ public final class SaveTimeline {
             strip.addView(cells[i] = cell, cl);
         }
         show.accept(0);
-        AlertDialog d = Pop.show(a, Pop.hints(a, Pop.sheet(a, "saves", "Save timeline").closes().setView(body)), 660, cells[0]);
+        AlertDialog d = Pop.show(a, Pop.hints(a, Pop.sheet(a, "saves", "Linha do tempo dos saves").closes().setView(body)), 660, cells[0]);
         d.setOnDismissListener(x -> closed.run());
         keep.setOnClickListener(v -> {
             Save s = saves.get(at[0]);
             s.kept = !s.kept;
             port.keepSave(s.name, s.kept);
             MenuFeel.select(v);
-            keep.setText(s.kept ? "Kept for good" : "Keep for good");
+            keep.setText(s.kept ? "Guardado para sempre" : "Guardar para sempre");
             keep.setTextColor(s.kept ? Look.YELLOW : Look.TEXT);
         });
         go.setOnClickListener(v -> {
@@ -153,8 +153,8 @@ public final class SaveTimeline {
             say.setTextColor(Look.YELLOW);
             if (!sure[0]) {
                 sure[0] = true;
-                go.setText("Yes, start again");
-                say.setText("The game closes and starts again from this save. Your save of now stays in the timeline.");
+                go.setText("Sim, abrir de novo");
+                say.setText("O jogo fecha e abre de novo a partir deste save. O save de agora fica na linha do tempo.");
                 return;
             }
             String why = port.goBack(saves.get(at[0]).name);

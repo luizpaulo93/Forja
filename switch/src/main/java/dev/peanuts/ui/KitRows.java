@@ -33,7 +33,7 @@ public final class KitRows {
         companion = new KitRow(a, waiting(true), true, this::load);
         if (kit != null) list.addView(kit, PUi.fill());
         list.addView(companion, PUi.fill());
-        show = new PUi.Setting(a, "", "Show the companion", null).value("On the second screen, a TV or beside the game")
+        show = new PUi.Setting(a, "", "Mostrar o app da segunda tela", null).value("Na segunda tela, numa TV ou ao lado do jogo")
                 .toggle(a, !CompanionSection.secondScreen(a, titleId).equals(CompanionSection.OFF), (b, on) -> {
                     Feel.toggled(b, on);
                     CompanionSection.secondScreen(a, titleId, on ? CompanionSection.PHYSICAL : CompanionSection.OFF);

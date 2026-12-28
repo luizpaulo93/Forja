@@ -11,7 +11,7 @@ final class GameFile {
     private GameFile() {}
 
     /** The card's and the readiness check's sentence */
-    static String goneText(String name) { return "The game file is gone: " + name + ". Pick it again, or remove the game."; }
+    static String goneText(String name) { return "O arquivo do jogo sumiu: " + name + ". Escolha de novo ou tire o jogo da lista."; }
 
     /**
      * Whether a game read by its path is gone: nothing there, while the app may read where it was (All files access, or the game in app storage). Without access
@@ -21,9 +21,9 @@ final class GameFile {
 
     /** Why the picked file cannot take the card's place, in a sentence; null when it can (the same title ID) */
     static String relinkProblem(String cardTitle, String cardName, String pickedTitle, String pickedName) {
-        if (pickedTitle == null) return pickedName + " is not a game this app can read.";
+        if (pickedTitle == null) return pickedName + " não é um jogo que este app consiga ler.";
         if (!pickedTitle.equalsIgnoreCase(cardTitle))
-            return pickedName + " holds another game (" + pickedTitle + "), not " + cardName + " (" + cardTitle + "). Pick " + cardName + "'s file, or add it with Add game.";
+            return pickedName + " tem outro jogo (" + pickedTitle + "), não de " + cardName + " (" + cardTitle + "). Escolha o arquivo de " + cardName + ", ou adicione com Adicionar jogo.";
         return null;
     }
 
@@ -38,7 +38,7 @@ final class GameFile {
     }
 
     /** The card's and Play's sentence for a picked save folder that is gone */
-    static String saveGoneText(String name) { return "The save folder " + name + " is gone. Use the app's save, or pick the folder again."; }
+    static String saveGoneText(String name) { return "A pasta do save " + name + " sumiu. Use o save do app ou escolha a pasta de novo."; }
 
     /**
      * Whether a picked save folder (Folders, folder_save_&lt;id&gt;) is gone: picked, not there, where the app may look (All files access, or app storage). A gone

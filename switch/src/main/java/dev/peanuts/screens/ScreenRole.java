@@ -83,7 +83,7 @@ public final class ScreenRole {
         return new int[] {w + (w & 1), TV_LINES};   // even, as a video mode's width
     }
 
-    static String name(int role) { return role == DEVICE ? "device screen" : role == TV ? "TV or monitor" : "not used"; }
+    static String name(int role) { return role == DEVICE ? "tela do aparelho" : role == TV ? "TV ou monitor" : "não usado"; }
 
     static String typeName(int type) {
         switch (type) {
@@ -92,7 +92,7 @@ public final class ScreenRole {
             case WIFI: return "wireless";
             case OVERLAY: return "overlay";
             case VIRTUAL: return "virtual";
-            default: return "unknown type";
+            default: return "tipo desconhecido";
         }
     }
 }

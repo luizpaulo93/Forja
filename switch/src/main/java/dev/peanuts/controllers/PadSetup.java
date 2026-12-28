@@ -11,7 +11,7 @@ public final class PadSetup {
     public static final int UNKNOWN = 0, XBOX = 1, NINTENDO = 2, PLAYSTATION = 3;
     /** Rumble strength: off, weak, normal, strong; the factor on the game's rumble */
     public static final float[] RUMBLE = {0f, 0.5f, 1f, 1.5f};
-    public static final String[] RUMBLE_NAMES = {"Off", "Weak", "Normal", "Strong"};
+    public static final String[] RUMBLE_NAMES = {"Desligado", "Fraco", "Normal", "Forte"};
 
     public int layout = UNKNOWN;
     public boolean aByLabel = true;          // Xbox and PlayStation layouts: A is the button labelled A (or the bottom one); false: the right one, as on a Switch
@@ -186,10 +186,10 @@ public final class PadSetup {
         String[] face;   // north, east, south, west
         String[] sh;     // l, r, zl, zr, plus, minus
         switch (layout) {
-            case NINTENDO: face = new String[] {"X", "A", "B", "Y"}; sh = thor ? new String[] {"L1", "R1", "L2", "R2", "Start", "Select"} : new String[] {"L", "R", "ZL", "ZR", "+", "−"}; break;
-            case PLAYSTATION: face = new String[] {"Triangle", "Circle", "Cross", "Square"}; sh = new String[] {"L1", "R1", "L2", "R2", "Options", "Create"}; break;
-            case XBOX: face = new String[] {"Y", "B", "A", "X"}; sh = new String[] {"LB", "RB", "LT", "RT", "Menu", "View"}; break;
-            default: face = new String[] {"Top button", "Right button", "Bottom button", "Left button"}; sh = new String[] {"L", "R", "ZL", "ZR", "+", "−"}; break;
+            case NINTENDO: face = new String[] {"X", "A", "B", "Y"}; sh = thor ? new String[] {"L1", "R1", "L2", "R2", "Início", "Selecionar"} : new String[] {"L", "R", "ZL", "ZR", "+", "−"}; break;
+            case PLAYSTATION: face = new String[] {"Triângulo", "Círculo", "Cruz", "Quadrado"}; sh = new String[] {"L1", "R1", "L2", "R2", "Options", "Create"}; break;
+            case XBOX: face = new String[] {"Y", "B", "A", "X"}; sh = new String[] {"LB", "RB", "LT", "RT", "Menu", "Ver"}; break;
+            default: face = new String[] {"Botão de cima", "Botão da direita", "Botão de baixo", "Botão da esquerda"}; sh = new String[] {"L", "R", "ZL", "ZR", "+", "−"}; break;
         }
         switch (part) {
             case "north": return face[0];
@@ -202,13 +202,13 @@ public final class PadSetup {
             case "zr": return sh[3];
             case "plus": return sh[4];
             case "minus": return sh[5];
-            case "ls": return "Left stick press";
-            case "rs": return "Right stick press";
-            case "dup": return "D-pad up";
-            case "ddown": return "D-pad down";
-            case "dleft": return "D-pad left";
-            case "dright": return "D-pad right";
-            case "home": return "Home";
+            case "ls": return "Clique do direcional esquerdo";
+            case "rs": return "Clique do direcional direito";
+            case "dup": return "Cruz para cima";
+            case "ddown": return "Cruz para baixo";
+            case "dleft": return "Cruz para a esquerda";
+            case "dright": return "Cruz para a direita";
+            case "home": return "Início";
             default: return part;
         }
     }

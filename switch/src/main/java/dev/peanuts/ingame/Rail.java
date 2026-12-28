@@ -79,7 +79,7 @@ public final class Rail {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(0, Look.dp(c, game != null ? 14 : 8), 0, Look.dp(c, 8));
         if (game != null) {
-            gameItem = item("game", "Game");
+            gameItem = item("game", "Jogo");
             gameItem.setOnClickListener(v -> game());
             column.addView(gameItem, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, itemHeight()));
             View sep = new View(c);
@@ -127,7 +127,7 @@ public final class Rail {
         b.setFocusable(true);
         b.setClickable(true);
         b.setDefaultFocusHighlightEnabled(false);   // the panel's yellow frame alone shows the focus (no grey veil over the button)
-        b.setContentDescription("Back");
+        b.setContentDescription("Voltar");
         b.setOnClickListener(v -> back.run());
         head.addView(b, new LinearLayout.LayoutParams(Look.dp(c, 36), Look.dp(c, 32)));
         title = new TextView(c);
@@ -343,7 +343,7 @@ public final class Rail {
         buttons();
         gameRows.scrollTo(0, 0);
         head.setVisibility(View.GONE);   // Game's own header (the cover, the name) is the top, as in the game menu: its first row goes back to the game
-        title.setText("Game");
+        title.setText("Jogo");
         paintIcons();
         if (!focused()) focusable(false);
         moveBlock(gameItem, placed);
@@ -511,18 +511,18 @@ public final class Rail {
     /** The solid icon of a tab, by upstream's name (dev.peanuts.app.ModsPanel's names) */
     public static String iconOf(String tab) {
         switch (tab) {
-            case "Peanuts": return "peanut";
-            case "Performance": return "bolt";
-            case "Display": return "display";
-            case "Cheats": return "cheats";
+            case "Forja": return "peanut";
+            case "Desempenho": return "bolt";
+            case "Tela": return "display";
+            case "Trapaças": return "cheats";
             case "Mods": return "mods";
-            case "Controls": return "controller";
+            case "Controles": return "controller";
             case "amiibo": return "amiibo";
-            case "Players": return "players";
+            case "Jogadores": return "players";
             default: return "settings";
         }
     }
 
     /** A tab's title in the header ("General", the menu's own settings, reads Menu settings) */
-    public static String titleOf(String tab) { return "General".equals(tab) ? "Menu settings" : tab; }
+    public static String titleOf(String tab) { return "Geral".equals(tab) ? "Ajustes do menu" : tab; }
 }

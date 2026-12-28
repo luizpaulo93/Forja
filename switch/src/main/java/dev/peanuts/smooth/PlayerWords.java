@@ -24,10 +24,10 @@ public final class PlayerWords {
 
     private static final Map<String, String> PANEL = new HashMap<>();
     static {
-        PANEL.put("Applies at the next start (this run takes no live changes: DM_CTL is off).", "Applies at the next start.");   // SidePanel
-        PANEL.put("This build has no frame rate cap.", "This version of the app has no frame rate cap.");                         // SidePanel.refresh
-        PANEL.put("Not in this build (built with -PnxLsfg=false).", "Not in this version of the app.");                           // Lsfg.rows
-        PANEL.put("Mode: performance (the only shader set Eden's LSFG uses)", "Mode: performance.");                              // Lsfg.rows
+        PANEL.put("Vale na próxima abertura.", "Vale na próxima abertura.");   // SidePanel
+        PANEL.put("Esta montagem não tem limite de quadros.", "Esta versão do app não tem limite de quadros.");                         // SidePanel.refresh
+        PANEL.put("Não há nesta versão.", "Não há nesta versão do app.");                           // Lsfg.rows
+        PANEL.put("Modo: desempenho (o único conjunto de shaders do LSFG do Eden)", "Modo: desempenho.");                              // Lsfg.rows
     }
 
     /** A line of the in-game menu in player words; the line itself when there is none for it */
@@ -46,21 +46,21 @@ public final class PlayerWords {
         if (status == null) return null;
         int sp = status.indexOf(' ');
         String code = sp > 0 ? status.substring(0, sp) : status, why = sp > 0 ? status.substring(sp + 1).trim() : "";
-        if (why.equals("generating")) return "Now: adding frames.";
-        if (why.equals("on, waiting for a steady frame rate")) return "Now: waiting for a steady frame rate.";
+        if (why.equals("generating")) return "Agora: colocando quadros.";
+        if (why.equals("on, waiting for a steady frame rate")) return "Agora: esperando uma taxa de quadros estável.";
         Matcher hz = HZ.matcher(why);
-        if (hz.find()) return "Now: paused. At " + hz.group(1) + " Hz the screen has no room for extra frames.";
-        if (why.equals("off")) return "Now: off.";
+        if (hz.find()) return "Agora: em pausa. A " + hz.group(1) + " Hz a tela não tem espaço para quadros extras.";
+        if (why.equals("off")) return "Agora: desligado.";
         // DM_FG_BACKEND=auto (an env.txt line) with neither generator able to run: "lsfg: <why>; zerofg: <why>". ZeroFG was the last one tried: its reason is the one to say
         int zf = why.startsWith("lsfg: ") ? why.indexOf("; zerofg: ") : -1;
-        if (zf > 0) { String z = frameGen("-1 " + why.substring(zf + "; zerofg: ".length())); return z != null ? z : "Now: could not start. Share log has the details."; }
-        if (why.startsWith("DM_FG_BACKEND=") && why.endsWith("not in this build")) return "Now: not in this version of the app.";   // the generator chosen is not in this build
-        if (why.startsWith("no Lossless.dll")) return "Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.";
-        if (why.startsWith("the GPU lacks")) return "Now: this phone's GPU cannot run it.";
-        if (why.startsWith("the frame generation chain could not be made")) return "Now: could not start. Share log has the details.";
-        if (code.equals("-2") || why.startsWith("not in this build") || why.startsWith("not in this host")) return "Now: not in this version of the app.";
-        if (code.equals("-1") && why.contains("Lossless.dll")) return "Now: your Lossless.dll could not be read. Pick it again in Settings.";
-        if (code.equals("0") && why.isEmpty()) return "Now: not running yet.";
+        if (zf > 0) { String z = frameGen("-1 " + why.substring(zf + "; zerofg: ".length())); return z != null ? z : "Agora: não foi possível começar. Compartilhar relatório tem os detalhes."; }
+        if (why.startsWith("DM_FG_BACKEND=") && why.endsWith("not in this build")) return "Agora: não há nesta versão do app.";   // the generator chosen is not in this build
+        if (why.startsWith("no Lossless.dll")) return "Agora: precisa do seu Lossless.dll. Escolha em Ajustes › Gráficos › Geração de quadros.";
+        if (why.startsWith("the GPU lacks")) return "Agora: a GPU deste aparelho não consegue rodar.";
+        if (why.startsWith("the frame generation chain could not be made")) return "Agora: não foi possível começar. Compartilhar relatório tem os detalhes.";
+        if (code.equals("-2") || why.startsWith("not in this build") || why.startsWith("not in this host")) return "Agora: não há nesta versão do app.";
+        if (code.equals("-1") && why.contains("Lossless.dll")) return "Agora: não foi possível ler o seu Lossless.dll. Escolha de novo em Ajustes.";
+        if (code.equals("0") && why.isEmpty()) return "Agora: ainda não está rodando.";
         return null;
     }
 }

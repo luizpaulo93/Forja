@@ -15,8 +15,8 @@ final class LibrarySort {
 
     static final String LAST = "last", AZ = "az", ADDED = "added", TIME = "time";
     static final String[] MODES = {LAST, AZ, ADDED, TIME};
-    static final String[] LABELS = {"Last played", "Name A–Z", "Recently added", "Play time"};
-    static final String[] HINTS = {"Most recent first", null, "Newest in the library first", "Most hours first"};
+    static final String[] LABELS = {"Último jogado", "Nome A–Z", "Adicionado há pouco", "Tempo de jogo"};
+    static final String[] HINTS = {"O mais recente primeiro", null, "O mais novo na biblioteca primeiro", "O mais jogado primeiro"};
 
     /** The mode's place in MODES; an unknown or missing one is Last played (the default) */
     static int index(String mode) {

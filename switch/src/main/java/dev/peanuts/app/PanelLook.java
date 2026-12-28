@@ -8,7 +8,7 @@ package dev.peanuts.app;
 final class PanelLook {
     private PanelLook() {}
 
-    static final String[] NAMES = {"Small", "Normal", "Large"};
+    static final String[] NAMES = {"Pequeno", "Normal", "Grande"};
     static final int NORMAL = 1;
     private static final int[] WIDTH_DP = {340, 420, 520}, ROW_DP = {40, 48, 60};
     private static final float[] WIDTH_SHARE = {0.45f, 0.55f, 0.7f}, TEXT = {0.85f, 1f, 1.2f};

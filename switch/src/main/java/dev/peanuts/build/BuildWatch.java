@@ -345,17 +345,17 @@ public final class BuildWatch {
     static String endWords(int reason) {
         switch (reason) {
             case CRASH:
-            case CRASH_NATIVE: return "it crashed";
-            case LOW_MEMORY: return "the phone ran out of memory";
-            case ANR: return "it stopped responding";
-            case SIGNALED: return "it was ended";
+            case CRASH_NATIVE: return "fechou sozinho";
+            case LOW_MEMORY: return "o aparelho ficou sem memória";
+            case ANR: return "parou de responder";
+            case SIGNALED: return "foi encerrado";
             default: return "";
         }
     }
 
     /** Whether a tool's or the importer's error says the storage is full (strerror's words for ENOSPC, or the packer's own sentence for them, PrepareText) */
     static boolean full(String... texts) {
-        for (String t : texts) if (t != null && (t.contains("No space left") || t.contains("ENOSPC") || t.contains("The storage is full"))) return true;
+        for (String t : texts) if (t != null && (t.contains("No space left") || t.contains("ENOSPC") || t.contains("O armazenamento está cheio"))) return true;
         return false;
     }
 

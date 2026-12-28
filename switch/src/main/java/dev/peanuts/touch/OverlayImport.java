@@ -41,14 +41,14 @@ public final class OverlayImport {
     public static Result read(String text, float w, float h) {
         Map<String, String> kv = keys(text);
         int overlays = count(kv.get("overlays"), MAX_OVERLAYS);
-        if (overlays == 0) throw new IllegalArgumentException("This file is neither a Peanuts controller (.pnc) nor a RetroArch overlay.");
+        if (overlays == 0) throw new IllegalArgumentException("Este arquivo não é um controle (.pnc) nem um overlay do RetroArch.");
         Result best = null;
         for (int i = 0; i < overlays; i++) {
             Result r = overlay(kv, "overlay" + i + "_", w, h);
             if (r != null && (best == null || r.taken > best.taken)) best = r;
         }
-        if (best == null) throw new IllegalArgumentException("This RetroArch overlay places its buttons in pixels of its picture. Only overlays with normalized positions can be read.");
-        if (best.taken == 0) throw new IllegalArgumentException("This RetroArch overlay has no buttons of a controller.");
+        if (best == null) throw new IllegalArgumentException("Este overlay do RetroArch põe os botões em pixels da imagem. Só os de posições relativas podem ser lidos.");
+        if (best.taken == 0) throw new IllegalArgumentException("Este overlay do RetroArch não tem botões de um controle.");
         return best;
     }
 

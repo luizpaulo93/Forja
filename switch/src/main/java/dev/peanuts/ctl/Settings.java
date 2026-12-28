@@ -136,5 +136,5 @@ public final class Settings {
         return null;
     }
 
-    private static Request.Bad bad(String key, String allowed, String got) { return new Request.Bad("bad_value", key + " is " + allowed + ", not " + got); }
+    private static Request.Bad bad(String key, String allowed, String got) { return new Request.Bad("bad_value", key + " is " + allowed + ", não " + got); }
 }

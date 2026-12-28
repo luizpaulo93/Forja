@@ -32,10 +32,10 @@ public final class Compressed {
      */
     public static String stepText(String step, long done, long total) {
         String pct = total > 0 ? String.format(Locale.ROOT, ": %d %%", Math.min(100, done * 100 / total)) : "";
-        if (step != null && step.startsWith("unpack/")) return "Unpacking " + step.substring(7) + pct;
-        if (step != null && step.startsWith("check/")) return "Checking " + step.substring(6) + pct;
-        if ("probe".equals(step)) return "Reading the game files" + pct;
-        return "Importing the game files" + pct;
+        if (step != null && step.startsWith("unpack/")) return "Abrindo " + step.substring(7) + pct;
+        if (step != null && step.startsWith("check/")) return "Conferindo " + step.substring(6) + pct;
+        if ("probe".equals(step)) return "Lendo os arquivos do jogo" + pct;
+        return "Importando os arquivos do jogo" + pct;
     }
 
     /**
@@ -53,7 +53,7 @@ public final class Compressed {
     }
 
     /** What the importer's messages about a game file whose bytes do not match its own checksums say after the file and its part (nx_verify.c, nximport.c) */
-    static final String DAMAGED = " is damaged: ";
+    static final String DAMAGED = " está danificado: ";
 
     /**
      * An importer error about a compressed file, or about a game file that was cut off, is damaged or is no dump at all, in a player's words (what did not finish, that nothing
@@ -62,50 +62,50 @@ public final class Compressed {
     public static String failure(String message, String name, boolean unchanged) {
         if (message == null) return null;
         String m = message.toLowerCase(Locale.ROOT), file = fileIn(message);
-        String game = name == null || name.isEmpty() ? "the game" : name, same = unchanged ? " Nothing was changed." : "";
+        String game = name == null || name.isEmpty() ? "o jogo" : name, same = unchanged ? " Nada foi mudado." : "";
         // any game file shorter than the contents its own table lists (nx_nca.c): Retry cannot help, a new copy does (issues #488, #674)
         if (m.contains("lies outside its file"))
-            return fileIn(message, "A game file") + " is cut off, so " + game + " was not imported." + same
-                    + " The file is shorter than its own contents say, so it was not copied or downloaded completely. Copy the file again, then build the game again.";
+            return fileIn(message, "Um arquivo do jogo") + " está cortado, então " + game + " não foi importado." + same
+                    + " O arquivo é menor do que o próprio conteúdo diz, então não foi copiado por completo. Copie de novo e monte outra vez.";
         // #1524: a file that does not begin as a dump does (nx_nca.c: no PFS0, XCI or NCA header, "<path>: not an NSP, XCI or NCA"): the same file
         // stops the same way at every Retry, and the card said only "Tap Retry". The importer names the file by its path; the card by its name
         if (m.contains(": not an nsp, xci or nca")) {
-            return fileIn(message, "A game file") + " is not a game dump the app can read, so " + game + " was not imported." + same
-                    + " It does not begin as an NSP, XCI or NCA file does: it may be another kind of file with a game's name, or a download that has not finished."
-                    + " Copy the file from your own dump again, then build the game again.";
+            return fileIn(message, "Um arquivo do jogo") + " não é uma cópia de jogo que o app consiga ler, então " + game + " não foi importado." + same
+                    + " Ele não começa como um arquivo NSP, XCI ou NCA: pode ser outro tipo de arquivo com nome de jogo, ou uma cópia que não terminou."
+                    + " Copie o arquivo da sua própria cópia de novo e monte outra vez.";
         }
         // #1662, #2559, #2682: an NCA with a rights id whose ticket the file does not have (nx_nca.c, nx_direct.c): the same file stops the same way at
         // every Retry, and only a dump with its ticket helps. A personalized one is the console's own, which no other device can use
         if (m.contains("personalized"))
-            return fileIn(message, "A game file") + " has a ticket that works only on the console it was made for, so " + game + " was not imported." + same
-                    + " Dump that file again from your console with a common ticket, then build the game again.";
+            return fileIn(message, "Um arquivo do jogo") + " tem um ticket que só funciona no console para o qual foi feito, então " + game + " não foi importado." + same
+                    + " Faça a cópia desse arquivo de novo no seu console, com ticket comum, e monte outra vez.";
         if (m.contains("no ticket for its rights id"))
-            return fileIn(message, "A game file") + " has no ticket in it, so " + game + " was not imported." + same
-                    + " The app needs the ticket to read the game's data, and it was left out when the file was made. Dump that file again from your console with its"
-                    + " ticket, then build the game again.";
+            return fileIn(message, "Um arquivo do jogo") + " não tem ticket dentro, então " + game + " não foi importado." + same
+                    + " O app precisa do ticket para ler os dados do jogo, e ele ficou de fora quando o arquivo foi feito. Faça a cópia de novo no seu console com o"
+                    + " ticket e monte outra vez.";
         boolean compressed = m.contains(".ncz") || m.contains(".nsz") || m.contains(".xcz") || m.contains("compressed");
         // an uncompressed game file whose bytes do not match the checksums its own hash layers hold ("<file>: the update v<n> is damaged: <why>", issue #561):
         // the same file stops the same way at every Retry
         if (!compressed && m.contains(DAMAGED))
-            return fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same
-                    + " Its contents do not match the checksums inside it, so it changed when it was copied or downloaded. Copy the file again, or dump it again from"
-                    + " your console, then build the game again.";
+            return fileIn(message, "Um arquivo do jogo") + " está danificado, então " + game + " não foi importado." + same
+                    + " O conteúdo não bate com a conferência que está dentro dele, então mudou ao ser copiado. Copie o arquivo de novo, ou faça outra cópia no"
+                    + " seu console, e monte outra vez.";
         // #1697, #1745, #1750: a title's meta NCA that does not read as an NCA, which the importer tells apart by the file's other NCAs (nx_nca.c
         // meta_not_nca). The card said "Tap Retry", which never helps; one whose keys read none of the file's NCAs is Compressed.keys'
         if (m.contains("does not read as an nca") && m.contains("other ncas read with the same keys"))
-            return fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same + " One part of it does not read as game data, while its"
-                    + " other parts read with your keys, so your keys are fine. It likely changed when it was copied or downloaded. Copy the file again, or dump it again"
-                    + " from your console, then build the game again.";
+            return fileIn(message, "Um arquivo do jogo") + " está danificado, então " + game + " não foi importado." + same + " Uma parte dele não é lida como dados de jogo, enquanto as"
+                    + " outras são lidas com as suas chaves, então as chaves estão certas. Ele deve ter mudado ao ser copiado. Copie o arquivo de novo, ou faça outra cópia"
+                    + " no seu console, e monte outra vez.";
         if (m.contains("does not read as an nca") && m.contains("header is not encrypted"))
-            return fileIn(message, "A game file") + " was changed by a tool after it was dumped, so " + game + " was not imported." + same + " Its parts are stored"
-                    + " decrypted, and the app reads game files only as the console dumps them. Dump the game again from your console, then build the game again.";
+            return fileIn(message, "Um arquivo do jogo") + " foi alterado por alguma ferramenta depois da cópia, então " + game + " não foi importado." + same + " As partes dele estão"
+                    + " sem criptografia, e o app só lê os arquivos como o console copia. Faça a cópia do jogo de novo no seu console e monte outra vez.";
         if (!compressed) return null;
         if (m.contains("keys inside"))
-            return file + " does not match your keys, so " + game + " was not imported." + same + " Compress the game again from your own dump, or build from the uncompressed file.";
+            return file + " não bate com as suas chaves, então " + game + " não foi importado." + same + " Comprima o jogo de novo a partir da sua cópia, ou monte com o arquivo sem compressão.";
         if (m.contains("zstd window") || m.contains("ncz layout") || m.contains("block layout") || m.contains("blocks, more than"))
-            return file + " was compressed with settings the app cannot read, so " + game + " was not imported." + same + " Compress it again with nsz's default settings, or build from the uncompressed file.";
+            return file + " foi comprimido com opções que o app não lê, então " + game + " não foi importado." + same + " Comprima de novo com as opções padrão do nsz, ou monte com o arquivo sem compressão.";
         if (m.contains("checksum") || m.contains("cut off") || m.contains("damaged") || m.contains("does not decompress") || m.contains("not a compressed nca"))
-            return file + " is damaged or incomplete, so " + game + " was not imported." + same + " Copy or compress the file again, or build from the uncompressed file.";
+            return file + " está danificado ou incompleto, então " + game + " não foi importado." + same + " Copie ou comprima o arquivo de novo, ou monte com o arquivo sem compressão.";
         return null;
     }
 
@@ -118,18 +118,18 @@ public final class Compressed {
         // #1697, #1745, #1750: no NCA of the file reads with the keys' header key (nx_nca.c meta_not_nca): the keys, or a file that is no dump.
         // A player whose keys build other games has the second; new keys mend the first, then Retry
         if (message.contains("(wrong header key, or not a dump?)")) {
-            String game = name == null || name.isEmpty() ? "the game" : name;
-            return fileIn(message, "A game file") + " does not open with your keys, so " + game + " was not imported." + (unchanged ? " Nothing was changed." : "")
-                    + " None of its parts read with your keys. If those keys build your other games, the file is not a dump the app can"
-                    + " read, so dump the game again from your console. If no game builds, dump the keys again from your console, pick them in Settings › Console ›"
-                    + " Keys, then tap Retry.";
+            String game = name == null || name.isEmpty() ? "o jogo" : name;
+            return fileIn(message, "Um arquivo do jogo") + " não abre com as suas chaves, então " + game + " não foi importado." + (unchanged ? " Nada foi mudado." : "")
+                    + " Nenhuma parte dele é lida com as suas chaves. Se elas montam os seus outros jogos, o arquivo não é uma cópia que o app"
+                    + " consiga ler, então faça a cópia do jogo de novo no seu console. Se nenhum jogo monta, copie as chaves do console de novo, escolha em Ajustes › Console ›"
+                    + " Chaves e toque em Repetir.";
         }
         int k = message.indexOf("prod.keys has no ");
         if (k < 0) return null;
-        String key = message.substring(k + 17).split("[\\s(]", 2)[0], game = name == null || name.isEmpty() ? "the game" : name;
-        return fileIn(message, "A game file") + " needs a key your prod.keys does not have (" + key + "), so " + game + " was not imported." + (unchanged ? " Nothing was changed." : "")
-                + " Your keys come from an older firmware than this file needs. Dump the keys again from your console after updating it, pick them in Settings › Console › Keys,"
-                + " then tap Retry.";
+        String key = message.substring(k + 17).split("[\\s(]", 2)[0], game = name == null || name.isEmpty() ? "o jogo" : name;
+        return fileIn(message, "Um arquivo do jogo") + " precisa de uma chave que o seu prod.keys não tem (" + key + "), então " + game + " não foi importado." + (unchanged ? " Nada foi mudado." : "")
+                + " As suas chaves são de um firmware mais antigo do que este arquivo pede. Copie as chaves do seu console de novo depois de atualizar o console, escolha em Ajustes › Console › Chaves"
+                + " e toque em Repetir.";
     }
 
     /**
@@ -138,14 +138,14 @@ public final class Compressed {
      */
     public static String notItsUpdate(String message, String name, boolean unchanged) {
         if (message == null || !message.contains("that was picked is not in the game's files")) return null;
-        String game = name == null || name.isEmpty() ? "the game" : name;
-        return "The update picked for " + game + " is not an update of this game, so " + game + " was not imported." + (unchanged ? " Nothing was changed." : "")
-                + " Its file may hold the update of another region or edition, which has another title ID, or it was replaced since. On the game's page, tap Update and pick"
-                + " this game's own update, or No update, then build again.";
+        String game = name == null || name.isEmpty() ? "o jogo" : name;
+        return "A atualização escolhida para " + game + " não é uma atualização deste jogo, então " + game + " não foi importado." + (unchanged ? " Nada foi mudado." : "")
+                + " O arquivo pode ter a atualização de outra região ou edição, que tem outro ID, ou foi trocado depois. Na página do jogo, toque em Atualização e escolha"
+                + " a deste jogo, ou Sem atualização, e monte de novo.";
     }
 
     /** The file an importer message names first (its messages start "<file name>: " or "<file name> is"), else "The compressed game file" */
-    static String fileIn(String message) { return fileIn(message, "The compressed game file"); }
+    static String fileIn(String message) { return fileIn(message, "O arquivo comprimido do jogo"); }
 
     /** The same, with another name for a file it cannot name. "<nca> in <path>: ..." (nximport.c) names the file by its path: its own name is taken */
     static String fileIn(String message, String otherwise) {

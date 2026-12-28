@@ -220,7 +220,7 @@ public final class ApkDownload {
                 if (n + k > size) {   // more than the release says: not its file
                     out.close();
                     part.delete();
-                    throw new Problem(Problem.Why.MISMATCH, "more than " + size + " bytes");
+                    throw new Problem(Problem.Why.MISMATCH, "mais de " + size + " bytes");
                 }
                 try { out.write(b, 0, k); } catch (IOException e) { throw full(e, size - n); }
                 n += k;

@@ -73,7 +73,7 @@ final class ModCheats {
             String mod = clean(dir.getParentFile() == null ? dir.getName() : dir.getParentFile().getName());
             for (File f : l) {
                 try {
-                    if (f.length() > Cheats.MAX_FILE) throw new IOException("larger than " + Cheats.MAX_FILE / 1024 + " KiB");
+                    if (f.length() > Cheats.MAX_FILE) throw new IOException("maior que " + Cheats.MAX_FILE / 1024 + " KiB");
                     String t = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
                     if (!build.equals(Cheats.buildOf(t, f.getName()))) continue;
                     String stem = f.getName().replaceFirst("(?i)\\.txt$", ""), text = renamed(t, mod);
@@ -87,7 +87,7 @@ final class ModCheats {
                     }
                     out.add(new ModFile(new Cheats.Named("mod " + mod + ": " + stem, text), mod, on));
                 } catch (IOException | RuntimeException e) {
-                    if (notes != null) notes.add("the cheat file " + f.getName() + " of the mod " + mod + " is left out (" + e + ")");
+                    if (notes != null) notes.add("o arquivo de trapaça " + f.getName() + " do mod " + mod + " fica de fora (" + e + ")");
                 }
             }
         }
@@ -138,7 +138,7 @@ final class ModCheats {
         legacyKeys(on, moved, m);
         if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot create " + folder);
         File[] old = folder.listFiles((d, n) -> n.endsWith(".txt") || n.endsWith(".enabled"));
-        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("cannot remove " + f);
+        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("não foi possível tirar " + f);
         if (m.cheats == 0 && m.masters == 0) return null;   // a file of master codes alone ({Name}) is a cheat file too: the host runs them, with nothing to toggle (#2813)
         List<Cheats.Entry> list = Cheats.parse(m.text);
         // The mods' own toggles, once: a key the list has that was never offered before and that its mod turns on

@@ -85,7 +85,7 @@ public final class GamePage {
     static Runnable again() { Facts f = facts; return f == null ? null : f.again; }
     private static LinearLayout pane;  // the right side (the page's column)
     private static View play, paneLast, panelView, modsBody, buildBody;
-    private static String playLabel = "Play";   // what Y does on the page: Play, or a game without a build's Build / Add to queue / Add keys
+    private static String playLabel = "Jogar";   // what Y does on the page: Play, or a game without a build's Build / Add to queue / Add keys
     private static Got got;
     private static Object explained;   // what the second screen explains now (a row, an area's key, "play", "game")
     private static final android.os.Handler UI = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -258,7 +258,7 @@ public final class GamePage {
         facts.setVisibility(View.GONE);
         PUi.add(col, facts, 6);
         if (f.edition) {
-            TextView ed = PUi.chip(a, "Switch 2 Edition");
+            TextView ed = PUi.chip(a, "Edição Switch 2");
             ed.setSingleLine(true);
             PUi.add(col, ed, 6, PUi.wrap());
         }
@@ -314,8 +314,8 @@ public final class GamePage {
     }
 
     private static Button playButton(Activity a, Facts f) {
-        playLabel = "Play";
-        Button b = PUi.button(a, "Play", PUi.Kind.PRIMARY, Feel.launch(v -> { dev.peanuts.local.LocalStart.clear(a); f.play.run(); }));   // a plain start: no Local start armed
+        playLabel = "Jogar";
+        Button b = PUi.button(a, "Jogar", PUi.Kind.PRIMARY, Feel.launch(v -> { dev.peanuts.local.LocalStart.clear(a); f.play.run(); }));   // a plain start: no Local start armed
         b.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.pn_on_primary), null, null, null);
         b.setCompoundDrawablePadding(PUi.dp(a, 4));
         b.setGravity(Gravity.CENTER);
@@ -374,7 +374,7 @@ public final class GamePage {
         PUi.add(side, facts, 6);
         facts.setVisibility(View.GONE);
         if (f.edition) {
-            TextView ed = PUi.chip(a, "Switch 2 Edition");
+            TextView ed = PUi.chip(a, "Edição Switch 2");
             ed.setSingleLine(true);
             PUi.add(side, ed, 6, PUi.wrap());
         }
@@ -470,7 +470,7 @@ public final class GamePage {
         if (m == null) return null;
         TextView t = PUi.chip(c, m);
         t.setSingleLine(true);
-        t.setContentDescription(m.equals(dev.peanuts.build.Kits.MARK) ? "Unsigned build kit, not checked by the project" : "Built with an unsigned build kit: needs a signed kit");
+        t.setContentDescription(m.equals(dev.peanuts.build.Kits.MARK) ? "Kit sem assinatura, não conferido" : "Montado com um kit sem assinatura: precisa de um kit assinado");
         return t;
     }
 
@@ -505,7 +505,7 @@ public final class GamePage {
 
     /** One-tap Update kit button when a compatible .pnk update is ready in the cached feed; hidden for newer-app entries. */
     private static View pnkUpdateButton(Activity a, Facts f) {
-        Button b = PUi.button(a, "Update kit", PUi.Kind.TONAL, null);
+        Button b = PUi.button(a, "Atualizar kit", PUi.Kind.TONAL, null);
         b.setMinimumHeight(PUi.dp(a, 48));
         b.setVisibility(View.GONE);
         applyPnkUpdateButton(a, f, b, KitsUi.cachedEntry(f.titleId));
@@ -521,9 +521,9 @@ public final class GamePage {
             b.setOnClickListener(null);
             return;
         }
-        b.setText(entry.fromFile ? "Signed kit" : entry.impact == dev.peanuts.build.PnkFeedClient.UpdateImpact.FRESH_INSTALL
-                ? "Get kit"
-                : KitsUi.pnkIsPlayOnly(entry) || entry.impact == dev.peanuts.build.PnkFeedClient.UpdateImpact.UPDATE ? "Update kit" : "Update kit (rebuild)");
+        b.setText(entry.fromFile ? "Kit assinado" : entry.impact == dev.peanuts.build.PnkFeedClient.UpdateImpact.FRESH_INSTALL
+                ? "Pegar kit"
+                : KitsUi.pnkIsPlayOnly(entry) || entry.impact == dev.peanuts.build.PnkFeedClient.UpdateImpact.UPDATE ? "Atualizar kit" : "Atualizar kit (montar de novo)");
         b.setContentDescription(KitsUi.pnkImpactDetail(entry));
         b.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> KitsUi.downloadPnkUpdate(a, entry, f.again)));
         b.setVisibility(View.VISIBLE);
@@ -679,17 +679,17 @@ public final class GamePage {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(PUi.dp(a, 10), 0, 0, 0);
-        TextView name = PUi.text(a, "Shader update", 14, R.color.pn_text, 600);
+        TextView name = PUi.text(a, "Atualização de shaders", 14, R.color.pn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         col.addView(name);
-        TextView line = PUi.text(a, "Optional", 12, R.color.pn_text_2, 400);
+        TextView line = PUi.text(a, "Opcional", 12, R.color.pn_text_2, 400);
         line.setSingleLine(true);
         col.addView(line);
         t.addView(col, PUi.weight());
         t.setFocusable(true);
         t.setClickable(true);
-        t.setContentDescription("Shader update available. Optional");
+        t.setContentDescription("Atualização de shaders disponível. Opcional");
         View press = update;
         CharSequence said = words;
         t.setOnClickListener(Feel.row(v -> shaderSheet(a, said, press)));
@@ -719,7 +719,7 @@ public final class GamePage {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(PUi.dp(a, 10), 0, 0, 0);
-        TextView name = PUi.text(a, "What's new", 14, R.color.pn_text, 600);
+        TextView name = PUi.text(a, "Novidades", 14, R.color.pn_text, 600);
         name.setSingleLine(true);
         col.addView(name);
         String when = v.version + (day == null ? "" : ", " + day);
@@ -730,7 +730,7 @@ public final class GamePage {
         t.addView(col, PUi.weight());
         t.setFocusable(true);
         t.setClickable(true);
-        t.setContentDescription("What's new in the build kit. " + when + (said == null ? "" : ". " + said));
+        t.setContentDescription("O que há de novo no kit. " + when + (said == null ? "" : ". " + said));
         t.setOnClickListener(Feel.row(x -> KitsUi.history(a, f.titleId, f.name, inUse(f))));
         newsView = t;
         return t;
@@ -750,22 +750,22 @@ public final class GamePage {
         Facts f = facts;
         List<dev.peanuts.build.KitNotes.Version> h = news;
         if (f == null || h == null) return;
-        BottomScreen.Explain e = start("news", "history", "What's new", f.name + ", build kit", null);
+        BottomScreen.Explain e = start("news", "history", "Novidades", f.name + ", kit de montagem", null);
         String used = inUse(f);
         e.rows = new ArrayList<>();
         for (int i = 0; i < h.size() && i < 3; i++) {
             dev.peanuts.build.KitNotes.Version v = h.get(i);
             String day = KitsUi.day(v.date), said = firstSentence(v);
-            e.rows.add(new CharSequence[] {v.version + (day == null ? "" : ", " + day) + (v.version.equals(used) ? ", in use" : ""), said});
+            e.rows.add(new CharSequence[] {v.version + (day == null ? "" : ", " + day) + (v.version.equals(used) ? ", em uso" : ""), said});
         }
-        e.keys = keys(new String[] {"A", "All versions"}, playKeyIf(), new String[] {"B", area == null ? "Home" : "Back"});
+        e.keys = keys(new String[] {"A", "Todas as versões"}, playKeyIf(), new String[] {"B", area == null ? "Início" : "Voltar"});
         show(e);
     }
 
     /** The shader update's words in the app's sheet: Update shaders (the card's own button, so upstream's action) or Later */
     private static void shaderSheet(Activity a, CharSequence words, View update) {
-        android.app.AlertDialog.Builder b = PUi.sheet(a, "Shader update available", PUi.body(a, words == null ? "" : words)).setNegativeButton("Later", null);
-        if (update != null) b.setPositiveButton("Update shaders", (d, w) -> update.performClick());
+        android.app.AlertDialog.Builder b = PUi.sheet(a, "Atualização de shaders disponível", PUi.body(a, words == null ? "" : words)).setNegativeButton("Depois", null);
+        if (update != null) b.setPositiveButton("Atualizar shaders", (d, w) -> update.performClick());
         android.app.AlertDialog d = b.create();
         Feel.dialog(d);
         d.show();
@@ -879,7 +879,7 @@ public final class GamePage {
         Facts f = facts;
         if (f == null) return;
         BottomScreen.Explain e = start("local", LOCAL.icon, LOCAL.label, f.name, LOCAL.line);
-        e.keys = keys(new String[] {"A", "Open"}, playKeyIf(), new String[] {"B", "Home"});
+        e.keys = keys(new String[] {"A", "Abrir"}, playKeyIf(), new String[] {"B", "Início"});
         show(e);
     }
 
@@ -1067,7 +1067,7 @@ public final class GamePage {
                 TextView head = headOf(v);
                 if (head != null) { heading = text(head); afterCard = false; continue; }   // Advanced's label with Show / Hide
                 if (v instanceof Button) {
-                    if (reset == null && "Reset to defaults".contentEquals(((Button) v).getText())) reset = v;
+                    if (reset == null && "Voltar ao padrão".contentEquals(((Button) v).getText())) reset = v;
                     continue;
                 }
                 if (v instanceof TextView) {
@@ -1077,8 +1077,8 @@ public final class GamePage {
                 if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;
                 LinearLayout card = (LinearLayout) v;
                 String first = card.getChildCount() > 0 && card.getChildAt(0) instanceof TextView ? text(card.getChildAt(0)) : null;
-                if ("Recommended for this phone".equals(first)) { if (recommend == null) recommend = card; continue; }
-                if ("Shader update available".equals(first)) { if (shader == null) shader = card; continue; }
+                if ("Recomendado para este aparelho".equals(first)) { if (recommend == null) recommend = card; continue; }
+                if ("Atualização de shaders disponível".equals(first)) { if (shader == null) shader = card; continue; }
                 boolean any = false;
                 View last = null;
                 for (View k : children(card)) {
@@ -1086,8 +1086,8 @@ public final class GamePage {
                     if (t != null) { last = add(k, t, heading) ? k : null; any = true; continue; }
                     if (k instanceof LinearLayout && ((LinearLayout) k).getOrientation() == LinearLayout.VERTICAL) {   // a section of Peanuts' own in the card
                         String label = ((LinearLayout) k).getChildCount() > 0 && ((LinearLayout) k).getChildAt(0) instanceof TextView ? text(((LinearLayout) k).getChildAt(0)) : null;
-                        if ("Companion".equalsIgnoreCase(label)) { if (companion == null) { companion = companionBody((LinearLayout) k); } any = true; continue; }
-                        if ("Mods & Cheats".equalsIgnoreCase(label) || "Mods".equalsIgnoreCase(label)) { any = true; continue; }   // its area has the page
+                        if ("Segunda tela".equalsIgnoreCase(label)) { if (companion == null) { companion = companionBody((LinearLayout) k); } any = true; continue; }
+                        if ("Mods e trapaças".equalsIgnoreCase(label) || "Mods".equalsIgnoreCase(label)) { any = true; continue; }   // its area has the page
                         if (last != null) after(last, k);
                         continue;
                     }
@@ -1121,11 +1121,11 @@ public final class GamePage {
             for (View v : children(col)) {
                 if (v instanceof TextView && v.isAccessibilityHeading()) {
                     heading = text(v);
-                    if ("Game files".equalsIgnoreCase(heading)) gameFiles.add(v);
+                    if ("Arquivos do jogo".equalsIgnoreCase(heading)) gameFiles.add(v);
                     continue;
                 }
                 if (v instanceof Button) { remove = v; continue; }
-                if ("Game files".equalsIgnoreCase(heading) && v instanceof LinearLayout && gameFiles.size() == 1) { gameFiles.add(v); filesIcons((LinearLayout) v); continue; }
+                if ("Arquivos do jogo".equalsIgnoreCase(heading) && v instanceof LinearLayout && gameFiles.size() == 1) { gameFiles.add(v); filesIcons((LinearLayout) v); continue; }
                 if (v.getClass().getSimpleName().equals("Details")) { details = v; continue; }
                 if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;
                 View last = null;
@@ -1216,7 +1216,7 @@ public final class GamePage {
         CharSequence line(String key) {
             switch (key) {
                 case GameAreas.GRAPHICS:
-                    return GameAreas.line(Boolean.TRUE.equals(f.recommended) ? "Recommended" : null, sv("Resolution"), sv("Upscaler"), sv("Frame rate cap"));
+                    return GameAreas.line(Boolean.TRUE.equals(f.recommended) ? "Recomendado" : null, sv("Resolução"), sv("Ampliação"), sv("Limite de quadros"));
                 case GameAreas.MODS:
                     return dev.peanuts.mods.CheatsPage.tileLine(a, f.titleId, f.name, f.gameDir, f.packDir);
                 case GameAreas.AMIIBO:
@@ -1224,32 +1224,32 @@ public final class GamePage {
                 case GameAreas.ONLINE:
                     return dev.peanuts.online.OnlineArea.tileLine(a, f.titleId, f.again);
                 case GameAreas.SAVES:
-                    return f.savesLine != null ? f.savesLine : "Back up, restore and import";
+                    return f.savesLine != null ? f.savesLine : "Cópia, restauração e importação";
                 case GameAreas.OPTIONS: {
                     int on = 0;
                     Map<String, List<View>> gs = rows.get(GameAreas.OPTIONS);
                     if (gs != null) for (List<View> l : gs.values()) for (View r : l) { String t = SettingsPage.title(r); if (t != null && Boolean.TRUE.equals(switches.get(t))) on++; }
-                    return GameAreas.line(sv("Game language"), on == 0 ? null : on + (on == 1 ? " switch on" : " switches on"));
+                    return GameAreas.line(sv("Idioma do jogo"), on == 0 ? null : on + (on == 1 ? " opção ligada" : " opções ligadas"));
                 }
                 case GameAreas.CONTROLS: {
-                    String map = values.get("Button mapping");
-                    return GameAreas.line(switches.containsKey("Rumble") ? (switches.get("Rumble") ? "Rumble on" : "Rumble off") : null,
-                            map == null ? null : map.startsWith("As in Settings") ? "buttons as in Settings" : "own buttons");
+                    String map = values.get("Mapa de botões");
+                    return GameAreas.line(switches.containsKey("Vibração") ? (switches.get("Vibração") ? "Vibração ligada" : "Vibração desligada") : null,
+                            map == null ? null : map.startsWith("Como nos Ajustes") ? "botões como nos Ajustes" : "botões próprios");
                 }
                 case GameAreas.COMPANION:
                     return f.titleId.equalsIgnoreCase(companionOf) ? companionLine : null;
                 case GameAreas.BUILD:
-                    return f.sheet != null ? f.sheet.tileLine() : f.built ? "Rebuild, import again" : "Not built yet";
+                    return f.sheet != null ? f.sheet.tileLine() : f.built ? "Montar de novo, importando outra vez" : "Ainda não montado";
                 case GameAreas.FILES:
-                    return f.scanned ? "Import pack, home screen shortcut" : "Pack, folders and shortcut";
+                    return f.scanned ? "Importar pacote, atalho na tela inicial" : "Pacote, pastas e atalho";
                 case GameAreas.HELP:
-                    return f.scanned ? "Build log and title ID" : "Share log, title ID and folders";
+                    return f.scanned ? "Relatório da montagem e ID do título" : "Compartilhar relatório, ID do título e pastas";
                 case GameAreas.ADVANCED: {   // Advanced switches' line says how many are set ("3 set"; none: "Search every switch; ...")
-                    String v = values.getOrDefault("Advanced switches", "");
+                    String v = values.getOrDefault("Opções avançadas", "");
                     int i = 0;
                     while (i < v.length() && Character.isDigit(v.charAt(i))) i++;
                     String n = v.substring(0, i);
-                    return !n.isEmpty() && v.startsWith(n + " set") ? n + (n.equals("1") ? " switch set" : " switches set") + ". For testing" : "For testing. Every switch at Auto";
+                    return !n.isEmpty() && v.startsWith(n + " set") ? n + (n.equals("1") ? " opção mudada" : " opções mudadas") + ". Para testes" : "Para testes. Todas as opções em Automático";
                 }
                 default:
                     return null;
@@ -1261,7 +1261,7 @@ public final class GamePage {
 
     // ---- The second screen: what the focus is on (BottomScreen.explain) ----
 
-    private static final String[] PLAY = {"Y", "Play"};
+    private static final String[] PLAY = {"Y", "Jogar"};
 
     /** What the focus is on, explained; false when it is on nothing of the page (or on Mods &amp; Cheats' rows, which explain themselves) */
     private static boolean explain(View now) {
@@ -1309,7 +1309,7 @@ public final class GamePage {
         return out;
     }
 
-    private static String[] playKeyIf() { return play != null && !GameAreas.MODS.equals(area) ? ("Play".equals(playLabel) ? PLAY : new String[] {"Y", playLabel}) : null; }
+    private static String[] playKeyIf() { return play != null && !GameAreas.MODS.equals(area) ? ("Jogar".equals(playLabel) ? PLAY : new String[] {"Y", playLabel}) : null; }
 
     /** The game: what is set in each of its areas */
     private static void explainGame() {
@@ -1317,13 +1317,13 @@ public final class GamePage {
         Got g = got;
         if (f == null || g == null) return;
         CharSequence played = dev.peanuts.launch.PlayTime.line(owner, f.titleId);
-        BottomScreen.Explain e = start("game:" + f.titleId, "game", f.name, f.edition ? "Switch 2 Edition" : "", f.missing != null ? f.missing : null);
+        BottomScreen.Explain e = start("game:" + f.titleId, "game", f.name, f.edition ? "Edição Switch 2" : "", f.missing != null ? f.missing : null);
         e.rows = new ArrayList<>();
-        if (played != null) e.rows.add(new CharSequence[] {"Played", played});   // a row: its bar between the time and the date is a span (PUi.joined)
+        if (played != null) e.rows.add(new CharSequence[] {"Jogado", played});   // a row: its bar between the time and the date is a span (PUi.joined)
         for (String k : shown)   // what a player looks at before a start (the others are a tile away): fits the screen
             if (k.equals(GameAreas.GRAPHICS) || k.equals(GameAreas.MODS) || k.equals(GameAreas.SAVES) || k.equals(GameAreas.OPTIONS) || k.equals(GameAreas.CONTROLS))
                 e.rows.add(new CharSequence[] {GameAreas.area(k).label, g.line(k)});
-        e.keys = keys(new String[] {"A", "Open"}, playKeyIf(), new String[] {"B", "Home"});
+        e.keys = keys(new String[] {"A", "Abrir"}, playKeyIf(), new String[] {"B", "Início"});
         show(e);
     }
 
@@ -1336,8 +1336,8 @@ public final class GamePage {
         BottomScreen.Explain e = start("area:" + key + (key.equals(area) ? ":in" : ""), ar.icon, ar.label, f.name, ar.line);
         e.rows = g.listed(key);
         if (e.rows.isEmpty()) e.rows.add(new CharSequence[] {ar.label, g.line(key)});
-        e.keys = key.equals(area) ? keys(playKeyIf(), new String[] {"B", "Back"}, new String[] {"L", ""}, new String[] {"R", "Areas"})
-                : keys(new String[] {"A", "Open"}, playKeyIf(), new String[] {"B", "Home"});
+        e.keys = key.equals(area) ? keys(playKeyIf(), new String[] {"B", "Voltar"}, new String[] {"L", ""}, new String[] {"R", "Áreas"})
+                : keys(new String[] {"A", "Abrir"}, playKeyIf(), new String[] {"B", "Início"});
         show(e);
     }
 
@@ -1345,8 +1345,8 @@ public final class GamePage {
     private static void explainShader() {
         Facts f = facts;
         if (f == null) return;
-        BottomScreen.Explain e = start("shader", "update", "Shader update available", f.name, shaderWords == null ? "" : shaderWords.toString());
-        e.keys = keys(new String[] {"A", "Details"}, new String[] {"B", area == null ? "Home" : "Back"});
+        BottomScreen.Explain e = start("shader", "update", "Atualização de shaders disponível", f.name, shaderWords == null ? "" : shaderWords.toString());
+        e.keys = keys(new String[] {"A", "Details"}, new String[] {"B", area == null ? "Início" : "Voltar"});
         show(e);
     }
 
@@ -1354,13 +1354,13 @@ public final class GamePage {
         Facts f = facts;
         Got g = got;
         if (f == null || g == null) return;
-        BottomScreen.Explain e = start("play", "play", "Play", f.name, f.edition ? "Starts the game's Switch 2 Edition with what is set on this page." : "Starts the game with what is set on this page.");
+        BottomScreen.Explain e = start("play", "play", "Jogar", f.name, f.edition ? "Abre a Edição Switch 2 do jogo com o que está definido nesta página." : "Abre o jogo com o que está definido nesta página.");
         e.rows = new ArrayList<>();
-        if (shown.contains(GameAreas.GRAPHICS)) e.rows.add(new CharSequence[] {"Graphics", g.line(GameAreas.GRAPHICS)});
-        if (shown.contains(GameAreas.MODS)) e.rows.add(new CharSequence[] {"Mods & Cheats", g.line(GameAreas.MODS)});
+        if (shown.contains(GameAreas.GRAPHICS)) e.rows.add(new CharSequence[] {"Gráficos", g.line(GameAreas.GRAPHICS)});
+        if (shown.contains(GameAreas.MODS)) e.rows.add(new CharSequence[] {"Mods e trapaças", g.line(GameAreas.MODS)});
         CharSequence played = dev.peanuts.launch.PlayTime.line(owner, f.titleId);
-        if (played != null) e.rows.add(new CharSequence[] {"Played", played});
-        e.keys = keys(new String[] {"A", "Play"}, new String[] {"B", area == null ? "Home" : "Back"});
+        if (played != null) e.rows.add(new CharSequence[] {"Jogado", played});
+        e.keys = keys(new String[] {"A", "Jogar"}, new String[] {"B", area == null ? "Início" : "Voltar"});
         show(e);
     }
 
@@ -1378,9 +1378,9 @@ public final class GamePage {
             e.on = sw.isChecked();
             e.flip = () -> { if (sw.isEnabled()) { sw.toggle(); explainRow(row, title, areaKey); } };
         } else if (v != null && v.getVisibility() == View.VISIBLE && !GameHelp.action(title)) e.value = v.getText();   // an action's line says what it does: no "Now"
-        String a = !row.isClickable() ? null : sw != null ? (sw.isChecked() ? "Turn off" : "Turn on") : GameHelp.action(title) ? "Open" : "Change";   // Played: nothing to press
-        e.keys = keys(a == null ? null : new String[] {"A", a}, playKeyIf(), new String[] {"B", area == null ? "Home" : "Back"},
-                area == null ? null : new String[] {"L", ""}, area == null ? null : new String[] {"R", "Areas"});
+        String a = !row.isClickable() ? null : sw != null ? (sw.isChecked() ? "Desligar" : "Ligar") : GameHelp.action(title) ? "Abrir" : "Mudar";   // Played: nothing to press
+        e.keys = keys(a == null ? null : new String[] {"A", a}, playKeyIf(), new String[] {"B", area == null ? "Início" : "Voltar"},
+                area == null ? null : new String[] {"L", ""}, area == null ? null : new String[] {"R", "Áreas"});
         boolean fresh = explained != row;
         show(e);
         if (sw != null && fresh) UI.postDelayed(new Runnable() {   // a switch flipped on the top screen (A, a tap) changes no text: looked at while it is explained
@@ -1418,7 +1418,7 @@ public final class GamePage {
     /** A row's value as the second screen lists it: On / Off for a switch, else its value line */
     private static CharSequence shown(View row) {
         android.widget.Switch sw = toggle(row);
-        if (sw != null) return sw.isChecked() ? "On" : "Off";
+        if (sw != null) return sw.isChecked() ? "Ligado" : "Desligado";
         TextView v = value(row);
         return v != null && v.getVisibility() == View.VISIBLE ? v.getText() : "";
     }

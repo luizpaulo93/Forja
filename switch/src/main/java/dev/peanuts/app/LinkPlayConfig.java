@@ -58,13 +58,13 @@ final class LinkPlayConfig {
     /** Match the native module's address scopes, including its localhost spelling. Tailscale needs internet mode. */
     static String addressError(String value, boolean internet) {
         Address a = parseAddress(value);
-        if (a == null) return "Enter an IPv4 address, optionally followed by :port (1-65535).";
+        if (a == null) return "Escreva um endereço IPv4, com :porta se quiser (1-65535).";
         long ip = a.ip;
         if (ip == 0 || ip == 0xffffffffL || (ip >>> 28) == 14 || (ip >>> 24) == 0)
-            return "Enter a host address, not an unspecified, broadcast or multicast address.";
+            return "Escreva o endereço de um anfitrião de verdade, não um de transmissão.";
         boolean lan = (ip >>> 24) == 127 || (ip >>> 24) == 10 || (ip >>> 20) == 0xac1
                 || (ip >>> 16) == 0xc0a8 || (ip >>> 16) == 0xa9fe;
-        return internet || lan ? null : "Turn on Internet / Tailscale and enter the host's room code for this address.";
+        return internet || lan ? null : "Ligue Internet / Tailscale e escreva o código da sala para este endereço.";
     }
 
     /** Crockford base32, as the host accepts it: spaces/hyphens and case do not matter; O/I/L are read as 0/1/1. */

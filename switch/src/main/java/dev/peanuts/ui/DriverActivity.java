@@ -65,15 +65,15 @@ public final class DriverActivity extends Activity {
     /** What a source is, in a sentence; a source upstream adds later shows its address only */
     private static final Map<String, String> ABOUT = new HashMap<>();
     static {
-        ABOUT.put("MrPurple666/purple-turnip", "Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.");
-        ABOUT.put("K11MCH1/AdrenoToolsDrivers", "Turnip builds, and Qualcomm's own drivers taken from other devices.");
-        ABOUT.put("whitebelyash/freedreno_turnip-CI", "Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.");
-        ABOUT.put("Weab-chan/freedreno_turnip-CI", "Turnip built from Mesa every two weeks, with builds for some phones' quirks.");
-        ABOUT.put("crueter/GameHub-8Elite-Drivers", "Qualcomm's drivers from GameHub, for Adreno 8xx (Snapdragon 8 Elite).");
-        ABOUT.put("StevenMXZ/Adreno-Tools-Drivers", "Turnip builds and Qualcomm's own drivers, most of them for Adreno 8xx.");
-        ABOUT.put("Balemuni/Balemunis-Aurora", "Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.");
-        ABOUT.put("JimVulkan/mali-panvk", "Mesa PanVK builds for supported Mali and Immortalis GPUs with Arm's kbase kernel driver.");
-        ABOUT.put("faux123/panvk-faux123-driver-rp4pro", "PanVK builds for Mali-G57, G77, G610 and G710; from v1.1.4 games also draw right on the Immortalis-G925 (older builds leave stray marks there). From v1.1.5 with placed memory maps on G57 and G77.");
+        ABOUT.put("MrPurple666/purple-turnip", "Turnip, o driver aberto da Mesa, num pacote só para Adreno 6xx, 7xx e 8xx.");
+        ABOUT.put("K11MCH1/AdrenoToolsDrivers", "Versões do Turnip e drivers da própria Qualcomm tirados de outros aparelhos.");
+        ABOUT.put("whitebelyash/freedreno_turnip-CI", "Versões de teste do Turnip para Adreno 8xx. Quem faz diz que são instáveis.");
+        ABOUT.put("Weab-chan/freedreno_turnip-CI", "Turnip feito da Mesa a cada duas semanas, com versões para as manias de alguns celulares.");
+        ABOUT.put("crueter/GameHub-8Elite-Drivers", "Drivers da Qualcomm tirados do GameHub, para Adreno 8xx (Snapdragon 8 Elite).");
+        ABOUT.put("StevenMXZ/Adreno-Tools-Drivers", "Versões do Turnip e drivers da Qualcomm, a maioria para Adreno 8xx.");
+        ABOUT.put("Balemuni/Balemunis-Aurora", "Versões do Turnip para Adreno, com uma edição ajustada para o Snapdragon 8 Gen 2.");
+        ABOUT.put("JimVulkan/mali-panvk", "Versões do Mesa PanVK para GPUs Mali e Immortalis compatíveis, com o driver kbase da Arm.");
+        ABOUT.put("faux123/panvk-faux123-driver-rp4pro", "Versões do PanVK para Mali-G57, G77, G610 e G710; a partir da v1.1.4 também desenham certo na Immortalis-G925. A partir da v1.1.5, com mapas de memória posicionados na G57 e na G77.");
     }
 
     static final class Asset {
@@ -168,13 +168,13 @@ public final class DriverActivity extends Activity {
     // ---- The main page ----
 
     private void main() {
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "GPU driver", gameName, null));
-        PUi.add(content, PUi.body(this, "System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. "
-                + (gameTitleId != null ? "Your choice applies to this game on its next start." : "Your choice applies to games using the app default.")), 4);
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Driver de vídeo", gameName, null));
+        PUi.add(content, PUi.body(this, "Sistema é o driver do próprio aparelho. Um personalizado pode deixar um jogo mais rápido ou desenhar certo, e outro pior. "
+                + (gameTitleId != null ? "A sua escolha vale para este jogo na próxima abertura." : "A sua escolha vale para os jogos que usam o padrão do app.")), 4);
 
         List<DriverPort.Driver> drivers = new ArrayList<>();
         String chosen = null;
-        String defaultTitle = "Default (System)";
+        String defaultTitle = "Padrão (Sistema)";
         try {
             drivers = DriverPort.installed(this);
             File appDriver = DriverPort.selected(this);
@@ -184,28 +184,28 @@ public final class DriverActivity extends Activity {
             } else {
                 chosen = DriverPort.gameChoice(this, gameTitleId);
                 String recommended = DriverPort.gameRecommendation(this, gameTitleId);
-                defaultTitle = recommended == null ? "Default (" + driverName(drivers, appChoice) + ")"
-                        : "Recommended (" + driverName(drivers, recommended) + ")";
+                defaultTitle = recommended == null ? "Padrão (" + driverName(drivers, appChoice) + ")"
+                        : "Recomendado (" + driverName(drivers, recommended) + ")";
             }
         }
         catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
         String gpu = DriverPort.gpu();
 
-        PUi.add(content, PUi.section(this, "On this phone"), PUi.SECTION_GAP);
+        PUi.add(content, PUi.section(this, "Neste aparelho"), PUi.SECTION_GAP);
         LinearLayout list = PUi.add(content, PUi.listCard(this), 8);
         boolean useDefault = gameTitleId != null && chosen == null;
         if (gameTitleId != null)
-            list.addView(choice(defaultTitle, "Follow the recommendation for this game or the app default.", useDefault, null, true));
+            list.addView(choice(defaultTitle, "Segue a recomendação para este jogo ou o padrão do app.", useDefault, null, true));
         boolean useSystem = !useDefault && pickedDriver(drivers, chosen) == null;
-        list.addView(choice("System", gpu != null ? "The phone's own driver for its " + gpu + "." : "The phone's own driver.", useSystem, null, false));
+        list.addView(choice("Sistema", gpu != null ? "O driver do próprio aparelho para a " + gpu + "." : "O driver do próprio aparelho.", useSystem, null, false));
         for (DriverPort.Driver d : drivers) list.addView(choice(d.name, withProblem(about(d), problem(d)), d.dir.getName().equals(chosen), d, false));
 
-        PUi.add(content, PUi.section(this, "Add a driver"), PUi.SECTION_GAP);
+        PUi.add(content, PUi.section(this, "Adicionar um driver"), PUi.SECTION_GAP);
         String family = DriverMatch.family(gpu);
-        if (gpu != null) PUi.add(content, PUi.small(this, "This phone's GPU is " + gpu + ". "
-                + (family == null ? "Check each release's supported GPUs."
+        if (gpu != null) PUi.add(content, PUi.small(this, "A GPU deste aparelho é " + gpu + ". "
+                + (family == null ? "Veja as GPUs aceitas em cada versão."
                 : family.equals(DriverMatch.MALI) ? MaliDriver.hint()
-                : "Look for drivers made for Adreno " + family + ".")), 8);
+                : "Procure drivers feitos para Adreno " + family + ".")), 8);
         LinearLayout sources = PUi.add(content, PUi.listCard(this), 8);
         String[][] all = new String[0][];
         try { all = DriverPort.sources(); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver sources: " + e); }
@@ -218,18 +218,18 @@ public final class DriverActivity extends Activity {
             if (s[0].equals(focusSource)) focus = r;
         }
 
-        PUi.add(content, PUi.section(this, "From a file"), PUi.SECTION_GAP);
+        PUi.add(content, PUi.section(this, "De um arquivo"), PUi.SECTION_GAP);
         LinearLayout files = PUi.add(content, PUi.listCard(this), 8);
         List<File> zips = new ArrayList<>();
         try { zips = DriverPort.zips(this); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver zips: " + e); }
         for (File z : zips) {
-            LinearLayout r = row(z.getName(), "In the app's driver folder.", null);
-            Button b = PUi.button(this, "Install", PUi.Kind.TONAL, v -> installFile(z.getName(), () -> DriverPort.install(this, z)));
+            LinearLayout r = row(z.getName(), "Na pasta de drivers do app.", null);
+            Button b = PUi.button(this, "Instalar", PUi.Kind.TONAL, v -> installFile(z.getName(), () -> DriverPort.install(this, z)));
             b.setEnabled(!installing);
             r.addView(b);
             files.addView(r);
         }
-        LinearLayout pick = row("Pick a zip file", "A driver zip with its meta.json, from anywhere on the phone.", v -> pickZip());
+        LinearLayout pick = row("Escolher um arquivo zip", "Um zip de driver com o meta.json dele, de qualquer lugar do aparelho.", v -> pickZip());
         pick.addView(chevron());
         files.addView(pick);
         if (installing) {
@@ -249,7 +249,7 @@ public final class DriverActivity extends Activity {
 
     private static String driverName(List<DriverPort.Driver> drivers, String folder) {
         DriverPort.Driver d = pickedDriver(drivers, folder);
-        return d == null ? "System" : d.name;
+        return d == null ? "Sistema" : d.name;
     }
 
     /** A known bad build's line for this phone (KnownDrivers through DriverPort.problem), null for none */
@@ -271,10 +271,10 @@ public final class DriverActivity extends Activity {
     /** A driver's line under its name: version and author, and the app's recommendation */
     private static String about(DriverPort.Driver d) {
         StringBuilder s = new StringBuilder();
-        if (!d.version.isEmpty()) s.append("Version ").append(d.version);
-        if (!d.author.isEmpty()) s.append(s.length() > 0 ? ", by " : "By ").append(d.author);
+        if (!d.version.isEmpty()) s.append("Versão ").append(d.version);
+        if (!d.author.isEmpty()) s.append(s.length() > 0 ? ", por " : "Por ").append(d.author);
         if (s.length() > 0) s.append('.');
-        if (d.recommended) s.append(s.length() > 0 ? " " : "").append("Recommended for this phone.");
+        if (d.recommended) s.append(s.length() > 0 ? " " : "").append("Recomendado para este aparelho.");
         return s.toString();
     }
 
@@ -287,8 +287,8 @@ public final class DriverActivity extends Activity {
         radio.setFocusable(false);
         radio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(radio, 0);
-        r.setContentDescription(title + (on ? ", in use" : ""));
-        if (d != null) r.addView(PUi.button(this, "Remove", PUi.Kind.QUIET, v -> remove(d)));
+        r.setContentDescription(title + (on ? ", em uso" : ""));
+        if (d != null) r.addView(PUi.button(this, "Tirar", PUi.Kind.QUIET, v -> remove(d)));
         return r;
     }
 
@@ -310,8 +310,8 @@ public final class DriverActivity extends Activity {
 
     private void remove(DriverPort.Driver d) {
         if (installing) return;
-        PUi.confirmDanger(this, "Remove " + d.name + "?", "Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. "
-                + "This removes the driver for every game in the app. Games that picked it will use System.", "Remove driver", () -> {
+        PUi.confirmDanger(this, "Tirar " + d.name + "?", "Apagado: a cópia deste driver no app.\n\nFicam: o zip de onde veio, os jogos, pacotes e saves. "
+                + "Isto tira o driver de todos os jogos do app. Os jogos que usavam ele passam para o Sistema.", "Tirar driver", () -> {
             if (installing) return;
             try { DriverPort.remove(this, d); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "remove driver: " + e); }
             render();
@@ -328,7 +328,7 @@ public final class DriverActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (request != REQ_ZIP || result != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
-        String name = u.getLastPathSegment() == null ? "the zip" : u.getLastPathSegment().replaceAll(".*[/:]", "");
+        String name = u.getLastPathSegment() == null ? "o zip" : u.getLastPathSegment().replaceAll(".*[/:]", "");
         installFile(name, () -> DriverPort.install(this, u));
     }
 
@@ -369,19 +369,19 @@ public final class DriverActivity extends Activity {
             return;
         }
         if (r.error != null) {
-            PUi.add(content, PUi.body(this, "The releases did not load: " + r.error + ". Check the connection and try again."), 16);
+            PUi.add(content, PUi.body(this, "Não foi possível carregar as versões: " + r.error + ". Veja a internet e tente de novo."), 16);
             LinearLayout row = PUi.row(this);
-            row.addView(PUi.button(this, "Try again", PUi.Kind.TONAL, v -> { READ.remove(repo); render(); }), PUi.wrap());
+            row.addView(PUi.button(this, "Tentar de novo", PUi.Kind.TONAL, v -> { READ.remove(repo); render(); }), PUi.wrap());
             PUi.add(content, row, 10);
             return;
         }
-        if (r.releases.isEmpty()) { PUi.add(content, PUi.body(this, "This source has no driver zips in its releases."), 16); return; }
+        if (r.releases.isEmpty()) { PUi.add(content, PUi.body(this, "Esta fonte não tem zips de driver nas versões."), 16); return; }
         String phone = DriverMatch.family(DriverPort.gpu());
         Map<String, String> from = installedFrom();
         for (int i = 0; i < r.releases.size() && i < shown; i++) PUi.add(content, release(r.releases.get(i), phone, from), i == 0 ? 16 : 12);
         if (r.releases.size() > shown) {
             LinearLayout row = PUi.row(this);
-            row.addView(PUi.button(this, "Show older releases", PUi.Kind.TONAL, v -> { shown += SHOWN; render(); }), PUi.wrap());
+            row.addView(PUi.button(this, "Mostrar versões antigas", PUi.Kind.TONAL, v -> { shown += SHOWN; render(); }), PUi.wrap());
             PUi.add(content, row, 12);
         }
     }
@@ -400,12 +400,12 @@ public final class DriverActivity extends Activity {
             n.setFocusable(false);   // the buttons are the stops; the page scrolls with them
             n.setPadding(0, 0, 0, 0);
             n.setVisibility(openNotes.contains(key) ? View.VISIBLE : View.GONE);
-            Button t = toggle = PUi.button(this, openNotes.contains(key) ? "Hide notes" : "Notes", PUi.Kind.QUIET, null);
+            Button t = toggle = PUi.button(this, openNotes.contains(key) ? "Esconder notas" : "Notas", PUi.Kind.QUIET, null);
             t.setOnClickListener(v -> {
                 boolean open = !openNotes.remove(key);
                 if (open) openNotes.add(key);
                 n.setVisibility(open ? View.VISIBLE : View.GONE);
-                t.setText(open ? "Hide notes" : "Notes");
+                t.setText(open ? "Esconder notas" : "Notas");
             });
         }
         if (r.assets.size() == 1) card.addView(file(r.assets.get(0), r.title, when, phone, from, toggle));
@@ -435,16 +435,16 @@ public final class DriverActivity extends Activity {
         col.addView(title != null ? PUi.text(this, title, 17, R.color.pn_text, 700) : PUi.text(this, a.name, 15, R.color.pn_text, 600));
         String gpus = DriverMatch.words(a.gpus);
         boolean other = DriverMatch.otherGpu(a.gpus, phone);
-        col.addView(PUi.small(this, (when != null ? when + ", " : "") + mb(a.size) + (gpus.isEmpty() ? "." : ", for " + gpus + ".")));
+        col.addView(PUi.small(this, (when != null ? when + ", " : "") + mb(a.size) + (gpus.isEmpty() ? "." : ", para " + gpus + ".")));
         boolean installed = from.containsKey(a.url);
         boolean mine = job != null && job.url.equals(a.url);
-        if (other) PUi.add(col, PUi.status(this, "Not made for this phone's " + DriverPort.gpu(), R.color.pn_danger), 2);
-        else if (installed && !(mine && job.finished)) PUi.add(col, PUi.status(this, "Installed from this file", R.color.pn_leaf), 2);   // else the install's own line says it
+        if (other) PUi.add(col, PUi.status(this, "Não foi feito para a " + DriverPort.gpu(), R.color.pn_danger), 2);
+        else if (installed && !(mine && job.finished)) PUi.add(col, PUi.status(this, "Instalado deste arquivo", R.color.pn_leaf), 2);   // else the install's own line says it
         top.addView(col, PUi.weight());
-        Button b = PUi.button(this, installed ? "Install again" : "Install", other || installed ? PUi.Kind.TONAL : PUi.Kind.PRIMARY, v -> {
+        Button b = PUi.button(this, installed ? "Instalar de novo" : "Instalar", other || installed ? PUi.Kind.TONAL : PUi.Kind.PRIMARY, v -> {
             if (!other) { download(a); return; }
-            new Sheet(this).setTitle("Install " + a.name + "?").setMessage("It is made for " + gpus + ". This phone's GPU is " + DriverPort.gpu()
-                    + ", so games may not start with it. You can pick System again at any time.").setPositiveButton("Install", (d, w) -> download(a)).setNegativeButton("Cancel", null).show();
+            new Sheet(this).setTitle("Instalar " + a.name + "?").setMessage("Foi feito para " + gpus + ". A GPU deste aparelho é " + DriverPort.gpu()
+                    + ", então os jogos podem não abrir com ele. Você pode voltar para Sistema quando quiser.").setPositiveButton("Instalar", (d, w) -> download(a)).setNegativeButton("Cancelar", null).show();
         });
         b.setEnabled(!installing);
         if (beside != null) top.addView(beside);
@@ -468,7 +468,7 @@ public final class DriverActivity extends Activity {
         if (jobBar == null || job == null) return;
         jobBar.setIndeterminate(job.total <= 0);
         if (job.total > 0) { jobBar.setMax(1000); jobBar.setProgress((int) (job.done * 1000 / job.total)); }
-        jobText.setText(job.done >= job.total && job.total > 0 ? "Installing" : mb(job.done) + " of " + mb(job.total));
+        jobText.setText(job.done >= job.total && job.total > 0 ? "Instalando" : mb(job.done) + " de " + mb(job.total));
     }
 
     /** Downloads a file into the cache with its progress, installs it through upstream and picks it */
@@ -483,7 +483,7 @@ public final class DriverActivity extends Activity {
             String msg; boolean failed = false;
             File tmp = null;
             try {
-                if (a.size > MAX_ZIP) throw new IOException("the file is larger than 512 MB, so it is no driver package");
+                if (a.size > MAX_ZIP) throw new IOException("o arquivo tem mais de 512 MB, então não é um pacote de driver");
                 tmp = File.createTempFile("driver-", ".zip", app.getCacheDir());
                 HttpsURLConnection c = open(a.url, "application/octet-stream");
                 long last = 0;
@@ -492,7 +492,7 @@ public final class DriverActivity extends Activity {
                     int k;
                     while ((k = in.read(buf)) > 0) {
                         j.done += k;
-                        if (j.done > MAX_ZIP) throw new IOException("the download is larger than 512 MB, so it is no driver package");
+                        if (j.done > MAX_ZIP) throw new IOException("o download tem mais de 512 MB, então não é um pacote de driver");
                         out.write(buf, 0, k);
                         long now = System.currentTimeMillis();
                         if (now - last > 250) { last = now; ui.post(this::progress); }
@@ -506,7 +506,7 @@ public final class DriverActivity extends Activity {
                 msg = installedMessage(d);
             } catch (Throwable e) {
                 failed = true;
-                msg = "Not installed: " + reason(e) + ". The drivers and your choice are as they were.";
+                msg = "Não instalado: " + reason(e) + ". Os drivers e a sua escolha estão como estavam.";
                 Log.w(TAG, "driver download " + a.url + ": " + e);
             } finally { if (tmp != null && !tmp.delete()) tmp.deleteOnExit(); }
             String m = msg; boolean f = failed;
@@ -515,8 +515,8 @@ public final class DriverActivity extends Activity {
     }
 
     private String installedMessage(DriverPort.Driver d) {
-        return "Installed and picked " + d.name + (gameTitleId == null ? "." : " for this game.")
-                + " It applies from the next game start.";
+        return "Instalado e escolhido " + d.name + (gameTitleId == null ? "." : " neste jogo.")
+                + " Vale a partir da próxima abertura de um jogo.";
     }
 
     private void load(String repo) {
@@ -560,7 +560,7 @@ public final class DriverActivity extends Activity {
 
     private static HttpsURLConnection open(String url, String accept) throws IOException {
         URL u = new URL(url);
-        if (!"https".equals(u.getProtocol())) throw new IOException("not an https address");
+        if (!"https".equals(u.getProtocol())) throw new IOException("não é um endereço https");
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-driver-page");
         c.setRequestProperty("Accept", accept);
@@ -568,15 +568,15 @@ public final class DriverActivity extends Activity {
         c.setReadTimeout(30000);
         c.setInstanceFollowRedirects(true);   // a release file redirects to GitHub's storage (https to https)
         int code = c.getResponseCode();
-        if (code == 403 || code == 429) { c.disconnect(); throw new IOException("GitHub's limit for this hour is reached"); }
-        if (code != 200) { c.disconnect(); throw new IOException("GitHub answered " + code); }
+        if (code == 403 || code == 429) { c.disconnect(); throw new IOException("O GitHub atingiu o limite desta hora"); }
+        if (code != 200) { c.disconnect(); throw new IOException("O GitHub respondeu " + code); }
         return c;
     }
 
     /** A failure for the page: what went wrong in a few words (the details go to the log) */
     private static String reason(Throwable e) {
-        if (e instanceof UnknownHostException || e instanceof ConnectException) return "no connection to GitHub";
-        if (e instanceof SocketTimeoutException) return "GitHub did not answer in time";
+        if (e instanceof UnknownHostException || e instanceof ConnectException) return "sem conexão com o GitHub";
+        if (e instanceof SocketTimeoutException) return "o GitHub não respondeu a tempo";
         String m = e.getMessage();
         return m != null && !m.isEmpty() ? m : e.getClass().getSimpleName();
     }

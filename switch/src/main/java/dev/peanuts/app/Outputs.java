@@ -56,7 +56,7 @@ final class Outputs {
 
     private static void removeMarker(File dir, String name) throws IOException {
         File m = new File(dir, name);
-        if (m.exists() && !m.delete()) throw new IOException("cannot delete " + m);
+        if (m.exists() && !m.delete()) throw new IOException("não foi possível apagar " + m);
     }
 
     /** Syncs every file under f to the disk */

@@ -117,15 +117,15 @@ public final class KitWork {
         changed();
     }
 
-    static final class Stopped extends IOException { Stopped() { super("Stopped."); } }
+    static final class Stopped extends IOException { Stopped() { super("Parado."); } }
 
     /** Why it did not work, in the player's words */
     static String words(Throwable e) {
         for (Throwable t = e; t != null; t = t.getCause())
-            if (t instanceof java.net.UnknownHostException || t instanceof java.net.ConnectException || t instanceof java.net.SocketTimeoutException) return "No internet";
+            if (t instanceof java.net.UnknownHostException || t instanceof java.net.ConnectException || t instanceof java.net.SocketTimeoutException) return "Sem internet";
         String m = e.getMessage();
-        if (m != null && m.startsWith("cannot activate ") && !android.os.Environment.isExternalStorageManager()) return "The app may not change the game's folder. Allow file access on Home, then try again";   // Installer.swap
-        return m == null || m.isEmpty() ? "It did not work" : m;
+        if (m != null && m.startsWith("não foi possível ativar ") && !android.os.Environment.isExternalStorageManager()) return "O app não pode mudar a pasta do jogo. Permita o acesso aos arquivos na tela inicial e tente de novo";   // Installer.swap
+        return m == null || m.isEmpty() ? "Não funcionou" : m;
     }
 
     // ---- Build kits ----
@@ -142,7 +142,7 @@ public final class KitWork {
         try {
             checks.run();
             PnkImporter.ProbeResult probe = new PnkImporter().probeKit(staged);
-            if (!id.equalsIgnoreCase(probe.titleId) || probe.tier.level >= 2) throw new IOException("This is not the signed kit of the game.");
+            if (!id.equalsIgnoreCase(probe.titleId) || probe.tier.level >= 2) throw new IOException("Este não é o kit assinado do jogo.");
             PnkFeedClient.FeedEntry e = PnkFeedClient.entryFor(app, id);
             put(app, staged, probe, false);
             PnkFeedClient.KitVersion newest = e == null ? null : e.newest();
@@ -157,7 +157,7 @@ public final class KitWork {
         PnkFeedClient.FeedEntry e = PnkFeedClient.entryFor(app, id);
         if (e == null) { PnkFeedClient.syncFeed(app, p); e = PnkFeedClient.entryFor(app, id); }
         String left = e == null ? PnkFeedClient.skipped(app, id) : null;
-        if (e == null || e.newest() == null) throw new IOException(left == null ? "the feed has no kit of it for this app" : "this app cannot read its entry in the feed: " + left);
+        if (e == null || e.newest() == null) throw new IOException(left == null ? "não há kit dele na lista para este app" : "este app não consegue ler o item dele na lista: " + left);
         bring(app, id, e.newest(), p, () -> { });
         UI.post(KitsUi::kitChanged);
     }
@@ -189,7 +189,7 @@ public final class KitWork {
     static PnkStore.InstalledKit put(Context app, File staged, PnkImporter.ProbeResult probe, boolean allowUnsigned) throws IOException, PnkImporter.PnkException {
         String id = PnkStore.requireTitleId(probe.titleId);
         String why = dev.peanuts.build.Kits.pnkCodeProblem(app, staged, id, probe.tier.level);   // the packer's own check, before anything is replaced
-        if (why != null) throw new IOException("This kit cannot be used: " + why + ".");
+        if (why != null) throw new IOException("Este kit não pode ser usado: " + why + ".");
         PnkImporter importer = new PnkImporter();
         File dir = PnkStore.kitDir(app, id), root = PnkStore.dir(app);
         boolean same = false;

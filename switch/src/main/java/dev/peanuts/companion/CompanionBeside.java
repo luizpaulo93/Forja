@@ -55,7 +55,7 @@ public final class CompanionBeside {
     public static boolean on() { return shown != null; }
 
     /** Why Arrange screens cannot open now, for the in-game menu's row; null: it can (the game's picture alone while no companion is beside it) */
-    public static String notArrangeable(Activity a) { return a != game || !on() && picture() == null ? "Not now" : null; }
+    public static String notArrangeable(Activity a) { return a != game || !on() && picture() == null ? "Agora não" : null; }
 
     /** The game's picture in its touch layer, for Arrange screens */
     static ArrangeScreens.Picture picture() { return controls instanceof ArrangeScreens.Picture ? (ArrangeScreens.Picture) controls : null; }

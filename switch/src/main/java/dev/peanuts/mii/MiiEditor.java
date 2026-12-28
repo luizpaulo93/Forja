@@ -54,7 +54,7 @@ public final class MiiEditor extends Activity {
     /** Opens the editor on Mii id (its create ID, 32 hex digits), or on a new Mii when id is null; not for a new one while there are 100 already */
     public static void edit(Activity a, int request, String id) {
         if (id == null && MiiStore.load(a.getFilesDir()).size() >= MiiStore.MAX_MIIS) {   // Done could not save it: say so before the player makes one
-            dev.peanuts.ui.Toasts.makeText(a, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(a, "Já há " + MiiStore.MAX_MIIS + " Miis. Apague um antes.", Toast.LENGTH_LONG).show();
             return;
         }
         a.startActivityForResult(new Intent(a, MiiEditor.class).putExtra(EXTRA_MII, id), request);
@@ -82,19 +82,19 @@ public final class MiiEditor extends Activity {
 
     static final int COMMON = 0, SKIN = 1, FAVORITE = 2;
     static final Tab[] TABS = {
-        new Tab("Hair", new Group[] {new Group("hair_type", 132, null, 0.95f)}, "hair_color", COMMON, null, null, new String[0][]),
-        new Tab("Eyes", new Group[] {new Group("eye_type", 60, null, 2.1f)}, "eye_color", COMMON, "eye_x", "eye_y",
-                new String[][] {{"eye_scale", "Size", "Smaller", "Bigger"}, {"eye_aspect", "Shape", "Rounder", "Taller"}, {"eye_rotate", "Turn", "Less", "More"}}),
-        new Tab("Mouth", new Group[] {new Group("mouth_type", 36, null, 2.1f)}, "mouth_color", COMMON, null, "mouth_y",
-                new String[][] {{"mouth_scale", "Size", "Smaller", "Bigger"}, {"mouth_aspect", "Shape", "Flatter", "Taller"}}),
-        new Tab("Brows", new Group[] {new Group("eyebrow_type", 24, null, 2.1f)}, "eyebrow_color", COMMON, "eyebrow_x", "eyebrow_y",
-                new String[][] {{"eyebrow_scale", "Size", "Smaller", "Bigger"}, {"eyebrow_aspect", "Shape", "Flatter", "Taller"}, {"eyebrow_rotate", "Turn", "Less", "More"}}),
-        new Tab("Nose", new Group[] {new Group("nose_type", 18, null, 2.1f)}, null, COMMON, null, "nose_y", new String[][] {{"nose_scale", "Size", "Smaller", "Bigger"}}),
-        new Tab("Face", new Group[] {new Group("faceline_type", 12, "Shape", 1.35f), new Group("faceline_wrinkle", 12, "Wrinkles", 1.6f), new Group("faceline_make", 12, "Make-up", 1.6f)},
+        new Tab("Cabelo", new Group[] {new Group("hair_type", 132, null, 0.95f)}, "hair_color", COMMON, null, null, new String[0][]),
+        new Tab("Olhos", new Group[] {new Group("eye_type", 60, null, 2.1f)}, "eye_color", COMMON, "eye_x", "eye_y",
+                new String[][] {{"eye_scale", "Tamanho", "Menor", "Maior"}, {"eye_aspect", "Formato", "Mais redondo", "Mais alto"}, {"eye_rotate", "Girar", "Menos", "Mais"}}),
+        new Tab("Boca", new Group[] {new Group("mouth_type", 36, null, 2.1f)}, "mouth_color", COMMON, null, "mouth_y",
+                new String[][] {{"mouth_scale", "Tamanho", "Menor", "Maior"}, {"mouth_aspect", "Formato", "Mais achatado", "Mais alto"}}),
+        new Tab("Sobrancelhas", new Group[] {new Group("eyebrow_type", 24, null, 2.1f)}, "eyebrow_color", COMMON, "eyebrow_x", "eyebrow_y",
+                new String[][] {{"eyebrow_scale", "Tamanho", "Menor", "Maior"}, {"eyebrow_aspect", "Formato", "Mais achatado", "Mais alto"}, {"eyebrow_rotate", "Girar", "Menos", "Mais"}}),
+        new Tab("Nariz", new Group[] {new Group("nose_type", 18, null, 2.1f)}, null, COMMON, null, "nose_y", new String[][] {{"nose_scale", "Tamanho", "Menor", "Maior"}}),
+        new Tab("Rosto", new Group[] {new Group("faceline_type", 12, "Formato", 1.35f), new Group("faceline_wrinkle", 12, "Rugas", 1.6f), new Group("faceline_make", 12, "Make-up", 1.6f)},
                 "faceline_color", SKIN, null, null, new String[0][]),
-        new Tab("Extras", new Group[] {new Group("glass_type", 20, "Glasses", 1.6f), new Group("beard_type", 6, "Beard", 1.4f), new Group("mustache_type", 6, "Mustache", 1.8f),
-                new Group("mole_type", 2, "Mole", 1.8f)}, null, COMMON, null, null, new String[0][]),
-        new Tab("Body", new Group[0], "favorite_color", FAVORITE, null, null, new String[0][]),
+        new Tab("Extras", new Group[] {new Group("glass_type", 20, "Óculos", 1.6f), new Group("beard_type", 6, "Barba", 1.4f), new Group("mustache_type", 6, "Bigode", 1.8f),
+                new Group("mole_type", 2, "Pinta", 1.8f)}, null, COMMON, null, null, new String[0][]),
+        new Tab("Corpo", new Group[0], "favorite_color", FAVORITE, null, null, new String[0][]),
     };
     /** In Extras, what the chosen group's colour, placement and steps are */
     private static final Map<String, String[]> EXTRA_FIELDS = new LinkedHashMap<>();
@@ -105,7 +105,7 @@ public final class MiiEditor extends Activity {
         EXTRA_FIELDS.put("mole_type", new String[] {null, "mole_x", "mole_y", "mole_scale"});
     }
     /** The views of a part, under the tabs */
-    static final String STYLE = "Style", COLOUR = "Colour", PLACE = "Size and place";
+    static final String STYLE = "Estilo", COLOUR = "Cor", PLACE = "Tamanho e lugar";
 
     // ---- State ----
     private List<MiiStore.Mii> all;
@@ -212,14 +212,14 @@ public final class MiiEditor extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(16), dp(12), dp(16), dp(8));
         frame.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        LinearLayout head = PUi.header(this, PUi.back(this, v -> leave()), index >= 0 ? "Edit " + m.name : "New Mii", null);
+        LinearLayout head = PUi.header(this, PUi.back(this, v -> leave()), index >= 0 ? "Editar " + m.name : "Novo Mii", null);
         // Random, Undo and Done as icons (a die, an arrow turning back, a check), so the title keeps its room on a phone; the controller's Y and X do the same
-        head.addView(headIcon("random", "Random", PUi.Kind.TONAL, Feel.button(v -> random())), square(8));
-        undoButton = headIcon("undo", "Undo", PUi.Kind.TONAL, Feel.button(v -> undo()));
+        head.addView(headIcon("random", "Aleatório", PUi.Kind.TONAL, Feel.button(v -> random())), square(8));
+        undoButton = headIcon("undo", "Desfazer", PUi.Kind.TONAL, Feel.button(v -> undo()));
         undoState();
         head.addView(undoButton, square(8));
-        if (index >= 0) head.addView(headIcon("more", "Save as a copy or delete", PUi.Kind.TONAL, Feel.button(v -> more())), square(8));   // a saved Mii: its copy and Delete, which the Miis list does not show any more
-        head.addView(headIcon("check", "Done", PUi.Kind.PRIMARY, Feel.heavy(v -> done())), square(8));
+        if (index >= 0) head.addView(headIcon("more", "Salvar como cópia ou apagar", PUi.Kind.TONAL, Feel.button(v -> more())), square(8));   // a saved Mii: its copy and Delete, which the Miis list does not show any more
+        head.addView(headIcon("check", "Pronto", PUi.Kind.PRIMARY, Feel.heavy(v -> done())), square(8));
         page.addView(head);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(mode == WIDE ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
@@ -272,7 +272,7 @@ public final class MiiEditor extends Activity {
             stage.addView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             preview.show(m);
         } else {
-            TextView t = PUi.small(c, "Your firmware's Mii parts are missing, so there is no picture. Add your firmware under Console in Settings to see your Mii here.");
+            TextView t = PUi.small(c, "Faltam as peças de Mii do seu firmware, então não há imagem. Adicione o firmware em Ajustes, em Console, para ver o Mii aqui.");
             t.setGravity(Gravity.CENTER);
             int p = PUi.dp(c, 16);
             t.setPadding(p, p, p, p);
@@ -295,7 +295,7 @@ public final class MiiEditor extends Activity {
         String[] f = current().equals(PLACE) ? placed() : null;
         if (f != null && (f[0] != null || f[1] != null))
             PUi.add(col, pad(c, f[0], f[1]), 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(c, 130)));
-        TextView hint = PUi.small(c, f != null ? "Drag on the pad to move the part. The steps are on the top screen." : "Drag the Mii to turn it.");
+        TextView hint = PUi.small(c, f != null ? "Arraste no quadro para mover a parte. Os passos estão na tela de cima." : "Arraste o Mii para girar.");
         hint.setGravity(Gravity.CENTER);
         PUi.add(col, hint, 10);
         return col;
@@ -393,7 +393,7 @@ public final class MiiEditor extends Activity {
 
     private String current() {
         String[] v = views();
-        return v.length == 0 ? "Body" : v[Math.max(0, Math.min(v.length - 1, view))];
+        return v.length == 0 ? "Corpo" : v[Math.max(0, Math.min(v.length - 1, view))];
     }
 
     /** The band under the tabs: the switch between the part's views, then in Extras' Colour and Size and place which part of it they are for */
@@ -425,7 +425,7 @@ public final class MiiEditor extends Activity {
         String v = current();
         if (!TABS[tab].name.equals("Extras") || v.equals(STYLE)) return;
         boolean colour = v.equals(COLOUR);
-        String[] labels = colour ? new String[] {"Glasses", "Beard and mustache"} : new String[] {"Glasses", "Mustache", "Mole"};
+        String[] labels = colour ? new String[] {"Óculos", "Barba e bigode"} : new String[] {"Óculos", "Bigode", "Pinta"};
         String[] fields = colour ? new String[] {"glass_type", "beard_type"} : new String[] {"glass_type", "mustache_type", "mole_type"};
         String g = currentGroup().field;
         int sel = g.equals("glass_type") ? 0 : colour ? (g.equals("mole_type") ? 0 : 1) : g.equals("mole_type") ? 2 : 1;   // a part without this view: the nearest that has it
@@ -456,7 +456,7 @@ public final class MiiEditor extends Activity {
         Tab t = TABS[tab];
         if (!t.name.equals("Extras")) return t.steps;
         String[] x = EXTRA_FIELDS.get(currentGroup().field);
-        return x[3] != null ? new String[][] {{x[3], "Size", "Smaller", "Bigger"}} : new String[0][];
+        return x[3] != null ? new String[][] {{x[3], "Tamanho", "Menor", "Maior"}} : new String[0][];
     }
 
     /**
@@ -474,7 +474,7 @@ public final class MiiEditor extends Activity {
         col.setPadding(0, dp(8), 0, dp(8));
         sv.addView(col);
         String v = current();
-        View first = v.equals("Body") ? body(col) : v.equals(STYLE) ? style(col) : v.equals(COLOUR) ? colours(col) : place(col);
+        View first = v.equals("Corpo") ? body(col) : v.equals(STYLE) ? style(col) : v.equals(COLOUR) ? colours(col) : place(col);
         View old = content.getChildCount() > 0 ? content.getChildAt(0) : null;
         content.addView(sv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (first != null) first.setFocusedByDefault(true);   // the first D-pad press after touch lands on the picked item
@@ -497,9 +497,9 @@ public final class MiiEditor extends Activity {
     /** The part's styles as pictures of this Mii with each (Hair: the parting first); returns the picked one */
     private View style(LinearLayout col) {
         Tab t = TABS[tab];
-        if (t.name.equals("Hair")) {
+        if (t.name.equals("Cabelo")) {
             LinearLayout card = PUi.add(col, PUi.listCard(this), 0);
-            PUi.Setting flip = new PUi.Setting(this, "", "Part on the other side", null).toggle(this, m.get("hair_flip") != 0, (b, on) -> { Feel.toggled(b, on); change("hair_flip", on ? 1 : 0, true); });
+            PUi.Setting flip = new PUi.Setting(this, "", "Repartir do outro lado", null).toggle(this, m.get("hair_flip") != 0, (b, on) -> { Feel.toggled(b, on); change("hair_flip", on ? 1 : 0, true); });
             flip.view.setOnClickListener(v -> flip.toggle.toggle());
             dev.peanuts.users.UserFace.rowIcon(this, flip.view, "flip");
             card.addView(flip.view);
@@ -514,7 +514,7 @@ public final class MiiEditor extends Activity {
                 grid.addView(tile, cell());
                 if (m.get(g.field) == k && (group == null ? g == t.groups[0] : g.field.equals(group))) first = tile;
             }
-            PUi.add(col, grid, t.name.equals("Hair") && g == t.groups[0] ? 10 : 0);
+            PUi.add(col, grid, t.name.equals("Cabelo") && g == t.groups[0] ? 10 : 0);
         }
         return first;
     }
@@ -636,10 +636,10 @@ public final class MiiEditor extends Activity {
     private boolean changed() { return !java.util.Arrays.equals(original, MiiStore.charInfo(m)) || index < 0; }
 
     private void done() {
-        if (index < 0 && all.size() >= MiiStore.MAX_MIIS) { dev.peanuts.ui.Toasts.makeText(this, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show(); return; }
+        if (index < 0 && all.size() >= MiiStore.MAX_MIIS) { dev.peanuts.ui.Toasts.makeText(this, "Já há " + MiiStore.MAX_MIIS + " Miis. Apague um antes.", Toast.LENGTH_LONG).show(); return; }
         if (index >= 0) all.set(index, m); else all.add(m);
         try { MiiStore.save(getFilesDir(), all); }
-        catch (IOException e) { dev.peanuts.ui.Toasts.makeText(this, "The Mii was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
+        catch (IOException e) { dev.peanuts.ui.Toasts.makeText(this, "O Mii não foi salvo: o app não conseguiu escrever os arquivos. Tente de novo.", Toast.LENGTH_LONG).show(); return; }
         Feel.done(this);
         if (index < 0) dev.peanuts.ui.Cracked.mii(this);   // Peanuts cracked: the first Mii of the player's own
         if (index >= 0) dev.peanuts.users.UserImages.miiChanged(this, MiiStore.hex(m.createId));   // a user whose picture it is gets the new face, in games too
@@ -650,29 +650,29 @@ public final class MiiEditor extends Activity {
     /** The header's menu for a saved Mii: Save as a copy (the Mii as it is now, as a new Mii; this one stays as it was) and Delete */
     private void more() {
         AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle(m.name)
-                .setItems(new String[] {"Save as a copy", "Delete " + m.name}, (x, w) -> { Feel.picked(x); if (w == 0) saveCopy(); else delete(); })
-                .setNegativeButton("Cancel", null).create();
+                .setItems(new String[] {"Salvar como cópia", "Apagar " + m.name}, (x, w) -> { Feel.picked(x); if (w == 0) saveCopy(); else delete(); })
+                .setNegativeButton("Cancelar", null).create();
         Feel.dialog(d);
         d.show();
         if (d.getWindow() != null) dev.peanuts.app.PadFocus.watch(d.getWindow());
     }
 
     private void saveCopy() {
-        if (all.size() >= MiiStore.MAX_MIIS) { dev.peanuts.ui.Toasts.makeText(this, "There are already " + MiiStore.MAX_MIIS + " Miis. Delete one first.", Toast.LENGTH_LONG).show(); return; }
+        if (all.size() >= MiiStore.MAX_MIIS) { dev.peanuts.ui.Toasts.makeText(this, "Já há " + MiiStore.MAX_MIIS + " Miis. Apague um antes.", Toast.LENGTH_LONG).show(); return; }
         MiiStore.Mii copy = m.copy(MiiStore.copyName(m.name));   // a create ID of its own: another Mii for games and pictures
         all.add(copy);
         try { MiiStore.save(getFilesDir(), all); }
-        catch (IOException e) { all.remove(copy); dev.peanuts.ui.Toasts.makeText(this, "The copy was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
+        catch (IOException e) { all.remove(copy); dev.peanuts.ui.Toasts.makeText(this, "A cópia não foi salva: o app não conseguiu escrever os arquivos. Tente de novo.", Toast.LENGTH_LONG).show(); return; }
         Feel.done(this);
         setResult(RESULT_OK, new Intent().putExtra(EXTRA_MII, MiiStore.hex(copy.createId)));
         finish();
     }
 
     private void delete() {
-        PUi.confirmDanger(this, "Delete " + m.name + "?", "Games no longer list this Mii. A game that saved it keeps its own copy. A user whose picture it was keeps their background.", "Delete", () -> {
+        PUi.confirmDanger(this, "Apagar " + m.name + "?", "Os jogos não mostram mais este Mii. Um jogo que salvou ele fica com a própria cópia.", "Apagar", () -> {
             MiiStore.Mii gone = all.remove(index);
             try { MiiStore.save(getFilesDir(), all); }
-            catch (IOException e) { all.add(index, gone); dev.peanuts.ui.Toasts.makeText(this, "The Mii was not deleted: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
+            catch (IOException e) { all.add(index, gone); dev.peanuts.ui.Toasts.makeText(this, "O Mii não foi apagado: o app não conseguiu escrever os arquivos. Tente de novo.", Toast.LENGTH_LONG).show(); return; }
             MiiActivity.forget(this, MiiStore.hex(gone.createId));
             setResult(RESULT_OK);   // no Mii to pick: result() gives null
             finish();
@@ -681,8 +681,8 @@ public final class MiiEditor extends Activity {
 
     private void leave() {
         if (!changed() || index < 0 && undo.isEmpty()) { setResult(RESULT_CANCELED); finish(); return; }
-        AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle("Leave without saving?").setMessage("The changes to this Mii are not kept.")
-                .setPositiveButton("Leave", (x, w) -> { setResult(RESULT_CANCELED); finish(); }).setNegativeButton("Keep editing", null).create();
+        AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle("Sair sem salvar?").setMessage("As mudanças neste Mii não são guardadas.")
+                .setPositiveButton("Sair", (x, w) -> { setResult(RESULT_CANCELED); finish(); }).setNegativeButton("Continuar editando", null).create();
         Feel.dialog(d);
         d.show();
         if (d.getWindow() != null) dev.peanuts.app.PadFocus.watch(d.getWindow());   // its buttons show the controller's frame too
@@ -740,7 +740,7 @@ public final class MiiEditor extends Activity {
                 View f = swatches(col, field, palette, every, 10, 30);
                 if (!inClassic) first = f;
             } else {
-                View b = PUi.button(this, "More colours", PUi.Kind.QUIET, Feel.button(v -> { more = true; content(false); }));
+                View b = PUi.button(this, "Mais cores", PUi.Kind.QUIET, Feel.button(v -> { more = true; content(false); }));
                 col.addView(b, PUi.wrap());
             }
             return first;
@@ -792,10 +792,10 @@ public final class MiiEditor extends Activity {
         String[][] steps = steps();
         if (mode != TWO && (across != null || down != null)) PUi.add(col, pad(this, across, down), 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(110)));
         View first = null;
-        if (down != null) first = stepper(col, down, "Height", "Up", "Down");
+        if (down != null) first = stepper(col, down, "Altura", "Cima", "Baixo");
         if (across != null) {
             boolean mole = across.equals("mole_x");
-            View s = stepper(col, across, mole ? "Across" : "Spacing", mole ? "Left" : "Closer", mole ? "Right" : "Wider");
+            View s = stepper(col, across, mole ? "Na horizontal" : "Espaço", mole ? "Esquerda" : "Mais perto", mole ? "Direita" : "Mais longe");
             if (first == null) first = s;
         }
         for (String[] s : steps) {
@@ -806,7 +806,7 @@ public final class MiiEditor extends Activity {
         if (resetFields.length > 0) {
             LinearLayout r = PUi.row(this);
             r.setGravity(Gravity.END);
-            r.addView(PUi.button(this, "Reset", PUi.Kind.QUIET, Feel.button(v -> reset(resetFields))));
+            r.addView(PUi.button(this, "Voltar ao padrão", PUi.Kind.QUIET, Feel.button(v -> reset(resetFields))));
             PUi.add(col, r, 6);
         }
         return first;
@@ -855,7 +855,7 @@ public final class MiiEditor extends Activity {
     private View pad(Context c, String across, String down) {
         FrameLayout f = new FrameLayout(c);
         f.setBackground(PUi.round(PUi.col(c, R.color.pn_tint), PUi.dp(c, 16), PUi.col(c, R.color.pn_card_stroke), PUi.dp(c, 1)));
-        TextView t = PUi.small(c, across != null && down != null ? "Drag up and down to move it, sideways to space it" : across != null ? "Drag sideways to move it" : "Drag up and down to move it");
+        TextView t = PUi.small(c, across != null && down != null ? "Arraste para cima e para baixo para mover, para os lados para afastar" : across != null ? "Arraste para os lados para mover" : "Arraste para cima e para baixo para mover");
         t.setGravity(Gravity.CENTER);
         f.addView(t, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         float step = PUi.dp(c, 10);
@@ -886,14 +886,14 @@ public final class MiiEditor extends Activity {
 
     /** Body: the favourite colour, name, gender, height and build. Returns the picked colour */
     private View body(LinearLayout col) {
-        col.addView(PUi.section(this, "Favourite colour"));
+        col.addView(PUi.section(this, "Cor favorita"));
         View first = palette(col, "favorite_color", FAVORITE);
         LinearLayout card = PUi.add(col, PUi.listCard(this), 12);
-        nameRow = new PUi.Setting(this, "", "Name", Feel.row(v -> rename())).value(m.name).chevron(this);
+        nameRow = new PUi.Setting(this, "", "Nome", Feel.row(v -> rename())).value(m.name).chevron(this);
         dev.peanuts.users.UserFace.rowIcon(this, nameRow.view, "mii");
         card.addView(nameRow.view);
-        PUi.add(col, UiPort.segmented(this, new String[] {"Male", "Female"}, m.get("gender"), k -> change("gender", k, true)), 10);
-        for (String[] s : new String[][] {{"height", "Height"}, {"build", "Build"}}) {
+        PUi.add(col, UiPort.segmented(this, new String[] {"Masculino", "Feminino"}, m.get("gender"), k -> change("gender", k, true)), 10);
+        for (String[] s : new String[][] {{"height", "Altura"}, {"build", "Montar"}}) {
             PUi.add(col, PUi.section(this, s[1]), 10);
             SeekBar bar = new SeekBar(this);
             bar.setMax(127);
@@ -915,9 +915,9 @@ public final class MiiEditor extends Activity {
         e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(MiiStore.NAME_MAX)});
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);   // the field in a column: PUi.sheet clears the padding of the view it gets, the field keeps its own
         box.group(e);
-        AlertDialog d = PUi.sheet(this, "Name (up to " + MiiStore.NAME_MAX + " characters)", box)
+        AlertDialog d = PUi.sheet(this, "Nome (até " + MiiStore.NAME_MAX + " letras)", box)
                 .setPositiveButton("OK", Feel.confirm((x, w) -> { m.name = MiiStore.cleanName(e.getText().toString()); if (nameRow != null) nameRow.value(m.name); }))
-                .setNegativeButton("Cancel", null).create();
+                .setNegativeButton("Cancelar", null).create();
         Feel.dialog(d);
         d.show();
         if (d.getWindow() != null) dev.peanuts.app.PadFocus.watch(d.getWindow());

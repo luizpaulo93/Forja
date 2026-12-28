@@ -93,12 +93,12 @@ public final class PeanutsTab extends LinearLayout {
         // Where you left off: the last picture and the player's own note
         LastTime before = h.lastTime();
         if (before != null || !h.note().isEmpty()) {
-            k.section("Where you left off");
+            k.section("Onde você parou");
             if (before != null) k.add(lastTime(a, before));
             noteRow(a, k, h);
         }
 
-        k.section("This session");
+        k.section("Esta sessão");
         TextView against = text(a, 12, Look.TAN, false);
         k.add(sessionCard(a, against));
         Session.last(f -> {
@@ -111,13 +111,13 @@ public final class PeanutsTab extends LinearLayout {
         });
 
         // Right now: what holds the game back and what helps (Doctor)
-        k.section("Right now");
-        Row now = k.open(ID, "gauge", Doctor.Finding.NOTHING_YET.says, "Opens Performance, where the limit and the resolution are.", "", () -> h.go("Performance"));
+        k.section("Agora");
+        Row now = k.open(ID, "gauge", Doctor.Finding.NOTHING_YET.says, "Abre Desempenho, onde ficam o limite e a resolução.", "", () -> h.go("Desempenho"));
         now.sub(Doctor.Finding.NOTHING_YET.helps).leads(false);
         Watch watch = new Watch(a);
-        live.add(() -> { Doctor.Finding f = watch.look(tid); now.name(f.says).sub(f.helps).value(f.act() ? "Fix" : "").leads(f.act()); });
-        Row pic = k.open(ID + 1, "picture", "Take a picture", "The game alone, without the menu. It goes to Pictures, Peanuts.", "", null);
-        pic.leads(false).act(() -> { pic.value("Saving"); h.capture(ok -> pic.value(ok ? "Saved" : "Not saved")); });
+        live.add(() -> { Doctor.Finding f = watch.look(tid); now.name(f.says).sub(f.helps).value(f.act() ? "Corrigir" : "").leads(f.act()); });
+        Row pic = k.open(ID + 1, "picture", "Tirar uma foto", "Só o jogo, sem o menu. Vai para Imagens, Forja.", "", null);
+        pic.leads(false).act(() -> { pic.value("Salvando"); h.capture(ok -> pic.value(ok ? "Salvo" : "Não salvo")); });
         if (before == null && h.note().isEmpty()) noteRow(a, k, h);
 
         // Saves: a copy each time the game saves (SaveGuard), and the way back to one
@@ -125,8 +125,8 @@ public final class PeanutsTab extends LinearLayout {
         TextView[] guardLine = new TextView[1];
         Row[] back = new Row[1];
         Runnable[] load = new Runnable[1];
-        k.toggle(ID + 5, "saves", "Save timeline", "Keeps a copy each time the game saves, with its picture.", h.guardOn(), on -> { h.guard(on); guardLine[0].setText(guardText(h)); });
-        back[0] = k.open(ID + 6, "history", "Go back to a save", "The game's own saves. The game starts again from the one you pick.", "", () -> SaveTimeline.open(a, saves, h, load[0]));
+        k.toggle(ID + 5, "saves", "Linha do tempo dos saves", "Guarda uma cópia cada vez que o jogo salva, com a imagem.", h.guardOn(), on -> { h.guard(on); guardLine[0].setText(guardText(h)); });
+        back[0] = k.open(ID + 6, "history", "Voltar a um save", "Os saves do próprio jogo. O jogo abre de novo a partir do que você escolher.", "", () -> SaveTimeline.open(a, saves, h, load[0]));
         LinearLayout strip = new LinearLayout(a);
         strip.setPadding(Look.dp(a, 12), 0, Look.dp(a, 12), Look.dp(a, 6));
         k.add(strip);
@@ -143,9 +143,9 @@ public final class PeanutsTab extends LinearLayout {
         live.add(() -> guardLine[0].setText(guardText(h)));
 
         // Battery target (#477)
-        k.section("Battery target");
+        k.section("Meta de bateria");
         TextView[] notNow = new TextView[1];
-        k.choice(ID + 2, "battery", "Aim", "Sets the frame rate limit, as Performance does, and keeps it for this game.", Power.NAMES, Power.profile(a), i -> {
+        k.choice(ID + 2, "battery", "Meta", "Define o limite de quadros, como em Desempenho, e guarda para este jogo.", Power.NAMES, Power.profile(a), i -> {
             String why = Power.profile(a, i);
             notNow[0].setText(why);
             notNow[0].setVisibility(why == null ? GONE : VISIBLE);
@@ -156,17 +156,17 @@ public final class PeanutsTab extends LinearLayout {
         int at = 0;
         for (int i = 0; i < hours.length; i++) {
             int m = Power.GOALS[i];
-            hours[i] = m == 0 ? "Off" : m == 60 || m >= 120 && m % 60 == 0 ? m / 60 + " h" : "";
+            hours[i] = m == 0 ? "Desligado" : m == 60 || m >= 120 && m % 60 == 0 ? m / 60 + " h" : "";
             if (m == Power.goal()) at = i;
         }
-        k.notches(ID + 3, "clock", "Play for", "Moves the limit a step every 30 seconds so the battery lasts that long. For this session.", hours, at, i -> goalText(Power.GOALS[i]), i -> Power.goal(Power.GOALS[i]));
+        k.notches(ID + 3, "clock", "Jogar por", "Mexe no limite um passo a cada 30 segundos para a bateria durar esse tempo. Só nesta sessão.", hours, at, i -> goalText(Power.GOALS[i]), i -> Power.goal(Power.GOALS[i]));
         TextView powerLine = k.note(Power.line(a));
         live.add(() -> powerLine.setText(Power.line(a)));
 
         // Learn shaders while playing: this game's own choice over the one for all games (Settings, Graphics)
-        k.section("Smoother next start");
+        k.section("Próxima abertura mais suave");
         TextView[] learnLine = new TextView[1];
-        k.toggle(ID + 8, "shader-learn", "Learn shaders while playing", "What this game uses is made ready before its next start, so nothing shows up late because of it. For this game.", ShaderWatch.on(a, tid),
+        k.toggle(ID + 8, "shader-learn", "Aprender shaders jogando", "O que este jogo usa fica pronto antes da próxima abertura, para nada aparecer atrasado. Vale para este jogo.", ShaderWatch.on(a, tid),
                 on -> { ShaderWatch.on(a, tid, on); learnLine[0].setText(learnText(a, tid)); });
         learnLine[0] = k.note("");
         live.add(() -> { String s = learnText(a, tid); learnLine[0].setText(s); learnLine[0].setVisibility(s == null ? GONE : VISIBLE); });
@@ -174,13 +174,13 @@ public final class PeanutsTab extends LinearLayout {
         // The bottom screen, while the game shows Peanuts' own page there (no companion has it)
         if (dev.peanuts.ui.GameScreen.playing()) {
             String[] pages = {dev.peanuts.PeanutsPrefs.GAMES_STATS, dev.peanuts.PeanutsPrefs.GAMES_COVER, dev.peanuts.PeanutsPrefs.GAMES_OFF};
-            k.section("Bottom screen");
-            k.choice(ID + 4, "companion", "Shows", "For this game, at once and at its next starts. Off keeps it black, which saves battery.", new String[] {"Stats", "Cover", "Off"},
+            k.section("Tela de baixo");
+            k.choice(ID + 4, "companion", "Mostra", "Vale para este jogo, agora e nas próximas vezes. Desligado deixa a tela preta, o que economiza bateria.", new String[] {"Números", "Capa", "Desligado"},
                     Math.max(0, java.util.Arrays.asList(pages).indexOf(dev.peanuts.ui.GameScreen.page(a))), i -> dev.peanuts.ui.GameScreen.page(a, pages[i]));
         }
 
         // The session report, with what shader learning did
-        k.section("Session report");
+        k.section("Relatório da sessão");
         k.add(report(a, tid, h));
 
         refresh();
@@ -224,7 +224,7 @@ public final class PeanutsTab extends LinearLayout {
         java.time.LocalDateTime t = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(l.at), java.time.ZoneId.systemDefault());
         TextView when = text(a, 14, Look.TEXT, true), long_ = text(a, 12, Look.TEXT, false);
         when.setText(SaveNames.day(t.toLocalDate(), java.time.LocalDate.now()) + ", " + SaveNames.time(t));
-        long_.setText("You played " + GameStats.duration((int) (l.played / 60000)));
+        long_.setText("Você jogou " + GameStats.duration((int) (l.played / 60000)));
         long_.setPadding(0, Look.dp(a, 3), 0, 0);
         w.addView(when);
         if (l.played >= 60000) w.addView(long_);
@@ -234,11 +234,11 @@ public final class PeanutsTab extends LinearLayout {
 
     private void noteRow(Activity a, Cards k, Host h) {
         Row[] r = new Row[1];
-        java.util.function.Supplier<String> says = () -> h.note().isEmpty() ? "Write a note for next time" : h.note();
-        r[0] = k.open(ID + 7, "edit", says.get(), "Your note for this game. You see it when you come back.", "", () -> {
+        java.util.function.Supplier<String> says = () -> h.note().isEmpty() ? "Escrever um lembrete para a próxima vez" : h.note();
+        r[0] = k.open(ID + 7, "edit", says.get(), "O seu lembrete deste jogo. Aparece quando você voltar.", "", () -> {
             android.widget.EditText e = new android.widget.EditText(a);
             e.setText(h.note());
-            e.setHint("Where do you want to go next?");
+            e.setHint("Onde você quer ir depois?");
             e.setTextColor(Look.TEXT);
             e.setHintTextColor(Look.QUIET);
             e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -253,8 +253,8 @@ public final class PeanutsTab extends LinearLayout {
             e.setSelection(e.length());
             dev.peanuts.ui.Sheet.Body b = new dev.peanuts.ui.Sheet.Body(a);
             b.group(e);
-            dev.peanuts.ui.Sheet s = Pop.sheet(a, "edit", "Your note").closes().setView(b);
-            s.setPositiveButton("Save", (x, w) -> { h.note(e.getText().toString().trim().replace('\n', ' ')); r[0].name(says.get()); }).setNegativeButton("Cancel", null);
+            dev.peanuts.ui.Sheet s = Pop.sheet(a, "edit", "O seu lembrete").closes().setView(b);
+            s.setPositiveButton("Salvar", (x, w) -> { h.note(e.getText().toString().trim().replace('\n', ' ')); r[0].name(says.get()); }).setNegativeButton("Cancelar", null);
             Pop.show(a, s, 440, e);
         });
     }
@@ -348,13 +348,13 @@ public final class PeanutsTab extends LinearLayout {
         card.addView(line);
         live.add(() -> {
             int min = (int) (Session.playedMs() / 60000);
-            played.setText(min < 1 ? "Just started" : GameStats.duration(min));
+            played.setText(min < 1 ? "Acabou de começar" : GameStats.duration(min));
             float f = Session.fps(), l = Session.low1(), w = Session.watts();
             fps[0].setText(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f", f));
-            fps[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "1%% low %.0f", l));
+            fps[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "1%% mais baixo %.0f", l));
             pow[0].setText(Session.charging() || Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
             float avg = Session.average(true, 150);   // the last five minutes
-            pow[1].setText(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W average", avg));
+            pow[1].setText(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W em média", avg));
             int lv = Session.level(), left = Session.minutesLeft();
             bat[0].setText(lv < 0 ? NONE : lv + "%");
             bat[1].setText(Session.charging() ? "charging" : left > 0 ? GameStats.duration(left) + " left" : "");   // here, not as the power: four narrow tiles have no room for the word at full size
@@ -399,8 +399,8 @@ public final class PeanutsTab extends LinearLayout {
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Look.dp(a, 1)));
         rl.topMargin = Look.dp(a, 12);
         card.addView(rule, rl);
-        TextView[] last = fact(a, card, "Last time"), driver = fact(a, card, "Driver"), settings = fact(a, card, "Settings"), shaders = fact(a, card, "Shaders");
-        TextView image = button(a, "Session card", true);
+        TextView[] last = fact(a, card, "Da última vez"), driver = fact(a, card, "Driver"), settings = fact(a, card, "Ajustes"), shaders = fact(a, card, "Shaders");
+        TextView image = button(a, "Cartão da sessão", true);
         image.setOnClickListener(v -> SessionCard.open(a, facts(a, tid), h));
         LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Look.dp(a, 40));
         il.topMargin = Look.dp(a, 14);
@@ -408,18 +408,18 @@ public final class PeanutsTab extends LinearLayout {
         card.addView(image, il);
         LinearLayout buttons = new LinearLayout(a);
         buttons.setOrientation(HORIZONTAL);
-        TextView export = button(a, "Export", false), share = button(a, "Share text", false);
+        TextView export = button(a, "Exportar", false), share = button(a, "Compartilhar texto", false);
         // Export: the report's file (JSON, for tools and an issue); Share: its text (a chat, a comment)
         export.setOnClickListener(v -> {
             File f = Session.save();
-            if (f == null) { dev.peanuts.ui.Toasts.makeText(a, "The report could not be written. Try again in a moment.", Toast.LENGTH_LONG).show(); return; }
+            if (f == null) { dev.peanuts.ui.Toasts.makeText(a, "Não foi possível escrever o relatório. Tente de novo daqui a pouco.", Toast.LENGTH_LONG).show(); return; }
             File j = new File(f.getParentFile(), f.getName().replace(".txt", ".json"));
-            send(a, j, "application/json", "Export the session report");
+            send(a, j, "application/json", "Exportar o relatório da sessão");
         });
         share.setOnClickListener(v -> {
             Session.save();
-            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Session.text()).putExtra(Intent.EXTRA_SUBJECT, "Peanuts session report");
-            start(a, Intent.createChooser(send, "Share the session report"));
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Session.text()).putExtra(Intent.EXTRA_SUBJECT, "Relatório da sessão no Forja");
+            start(a, Intent.createChooser(send, "Compartilhar o relatório da sessão"));
         });
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(0, Look.dp(a, 38), 1);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, Look.dp(a, 38), 1);
@@ -429,7 +429,7 @@ public final class PeanutsTab extends LinearLayout {
         // peanuts-native.dev (BuildConfig.NX_SITE_LINK): Send, a report from this session's own file (latest.json is rewritten every minute) and this run's log
         String uid = dev.peanuts.users.WhoPlays.uid(a.getIntent().getStringExtra(dev.peanuts.users.WhoPlays.EXTRA), dev.peanuts.users.UsersPort.defaultUid(a));
         if (dev.peanuts.app.SiteSend.offered(uid)) {   // an unlinked user links first (SiteSend.open)
-            TextView send = button(a, "Send", false);
+            TextView send = button(a, "Enviar", false);
             send.setOnClickListener(v -> {
                 File f = Session.save();
                 dev.peanuts.app.SiteSend.Draft d = new dev.peanuts.app.SiteSend.Draft();
@@ -473,7 +473,7 @@ public final class PeanutsTab extends LinearLayout {
 
     private static SessionCard.Facts facts(Activity a, String tid) {
         SessionCard.Facts f = new SessionCard.Facts();
-        String[] n = numbers(a, tid), names = {"Average", "1% low", "Stutters", "Power", "Energy", "Peak heat"};
+        String[] n = numbers(a, tid), names = {"Média", "1% mais baixo", "Travadinhas", "Consumo", "Energia", "Pico de calor"};
         List<String[]> shown = new ArrayList<>();
         for (int i = 1; i < n.length; i++) if (n[i] != null) shown.add(new String[] {n[i], names[i]});
         f.numbers = shown.toArray(new String[0][]);
@@ -485,7 +485,7 @@ public final class PeanutsTab extends LinearLayout {
         f.device = model.toLowerCase(Locale.ROOT).startsWith(make.toLowerCase(Locale.ROOT)) ? model : make + " " + model;
         int cap = Power.cap();
         String d = Session.driverNow();
-        f.how = (d == null ? "" : d) + (cap > 0 ? (d == null ? "" : ", ") + cap + " fps limit" : "");
+        f.how = (d == null ? "" : d) + (cap > 0 ? (d == null ? "" : ", ") + cap + " fps de limite" : "");
         return f;
     }
 
@@ -510,34 +510,34 @@ public final class PeanutsTab extends LinearLayout {
     /** The share sheet with one of the reports folder's files (ReportProvider) */
     static void send(Activity a, File f, String type, String title) {
         android.net.Uri u = ReportProvider.uri(a, f);
-        Intent send = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, "Peanuts session report").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent send = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, "Relatório da sessão no Forja").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         send.setClipData(android.content.ClipData.newRawUri(f.getName(), u));
         start(a, Intent.createChooser(send, title));
     }
 
     private static void start(Activity a, Intent i) {
-        try { a.startActivity(i); } catch (RuntimeException e) { dev.peanuts.ui.Toasts.makeText(a, "No app on this device takes it.", android.widget.Toast.LENGTH_LONG).show(); }
+        try { a.startActivity(i); } catch (RuntimeException e) { dev.peanuts.ui.Toasts.makeText(a, "Nenhum app deste aparelho aceita isto.", android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     // ---- Lines ----
 
-    private static String goalText(int minutes) { return minutes <= 0 ? "No goal" : GameStats.duration(minutes); }
+    private static String goalText(int minutes) { return minutes <= 0 ? "Sem meta" : GameStats.duration(minutes); }
 
     private static String guardText(Host h) {
         String why = h.guardNote();
-        if (h.guardOn() && why != null) return "The last save was not kept: " + why;
-        if (!h.guardOn()) return "Off. When it is on, the newest 10 stay, and those you keep for good.";
+        if (h.guardOn() && why != null) return "O último save não foi guardado: " + why;
+        if (!h.guardOn()) return "Desligado. Quando ligado, ficam os 10 mais novos e os que você guardar para sempre.";
         int n = h.guardCount();
-        if (n == 0) return "Waits for the game to save.";
+        if (n == 0) return "Espera o jogo salvar.";
         long min = (android.os.SystemClock.elapsedRealtime() - h.guardLast()) / 60000;
-        return n + (n == 1 ? " save" : " saves") + " kept this session, the last one " + (min < 1 ? "just now" : min + " min ago") + ".";
+        return n + (n == 1 ? " save" : " saves") + " guardados nesta sessão, o último " + (min < 1 ? "agora mesmo" : min + " min atrás") + ".";
     }
 
     private static String learnText(Context c, String tid) {
         ShaderWatch.Status s = ShaderWatch.status(c, tid);
         if (!ShaderWatch.available(c, tid)) return null;
-        if (!ShaderWatch.on(c, tid)) return "Not learning";
-        return (s.ahead > 0 ? s.ahead + " were ready before the start, " : "") + (s.learned >= 0 ? s.learned + " new while playing" : "learning");
+        if (!ShaderWatch.on(c, tid)) return "Não está aprendendo";
+        return (s.ahead > 0 ? s.ahead + " estavam prontos antes de abrir, " : "") + (s.learned >= 0 ? s.learned + " novos jogando" : "learning");
     }
 
     // ---- Small views in the panel's conventions (PanelPolish styles them) ----

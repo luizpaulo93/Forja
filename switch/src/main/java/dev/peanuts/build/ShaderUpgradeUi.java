@@ -84,7 +84,7 @@ public final class ShaderUpgradeUi {
         bar.setIndeterminate(true);
         bar.setMax(1000);
         box.group(bar);
-        AlertDialog wait = PUi.sheet(a, "Updating shaders", box).setCancelable(false).create();
+        AlertDialog wait = PUi.sheet(a, "Atualizando shaders", box).setCancelable(false).create();
 
         Runnable[] resume = {then};
         ServiceConnection[] conn = new ServiceConnection[1];

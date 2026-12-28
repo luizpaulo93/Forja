@@ -304,9 +304,9 @@ public final class MainActivity extends Activity {
     // FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
-                "Perguntas e respostas do Peanuts", null, v -> openLink(WIKI_URL)));
-        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",
-                "Settings (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> { if (!app.forja.tela.Inicio.ajustes(this)) page(true); }));   // Forja: na aba PS2, os ajustes do PS2
+                "Perguntas e respostas", null, v -> openLink(WIKI_URL)));
+        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Ajustes",
+                "Ajustes (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> { if (!app.forja.tela.Inicio.ajustes(this)) page(true); }));   // Forja: na aba PS2, os ajustes do PS2
         bar.addView(dev.peanuts.users.ProfileButton.make(this, () -> page(true)));   // the user playing now, with two users or more: Profile and switching (dev.peanuts.users)
     }
 
@@ -343,139 +343,139 @@ public final class MainActivity extends Activity {
 
     private void buildSettings(LinearLayout content) {
         gameBox = null;
-        content.addView(Ui.header(this, Ui.back(this, v -> page(false)), "Settings", null));
+        content.addView(Ui.header(this, Ui.back(this, v -> page(false)), "Ajustes", null));
 
         dev.peanuts.ui.LibrarySettings.add(this, content);   // Settings › Library (folders, keys, fonts, rescan, the companions catalog)
         // Updates first, so the version and the check are easy to find (Updater: the release app also checks at every fresh start)
-        Ui.add(content, Ui.section(this, "Updates"), 16);
+        Ui.add(content, Ui.section(this, "Atualizações"), 16);
         LinearLayout upd = settingsCard(content);
-        updateRow = new Ui.Setting(this, "🔄", "Updates", v -> dev.peanuts.ui.Toasts.makeText(this, "O Forja não se atualiza sozinho: instale o APK novo por cima.", Toast.LENGTH_LONG).show()).chevron(this);
+        updateRow = new Ui.Setting(this, "🔄", "Atualizações", v -> dev.peanuts.ui.Toasts.makeText(this, "O Forja não se atualiza sozinho: instale o APK novo por cima.", Toast.LENGTH_LONG).show()).chevron(this);
         upd.addView(updateRow.view);
-        upd.addView(new Ui.Setting(this, "📖", "Questions and answers", v -> openLink(WIKI_URL)).chevron(this)   // was "Player wiki" (WIKI_URL)
-                .value("Building, playing, updating and what to try when something fails (opens the browser)").view);
+        upd.addView(new Ui.Setting(this, "📖", "Perguntas e respostas", v -> openLink(WIKI_URL)).chevron(this)   // was "Player wiki" (WIKI_URL)
+                .value("Montar, jogar, atualizar e o que tentar quando algo falha").view);
 
-        Ui.add(content, Ui.section(this, "Display"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(this, "Tela"), Ui.SECTION_GAP);
         LinearLayout play = settingsCard(content);
-        Ui.add(content, Ui.section(this, "Controls"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(this, "Controles"), Ui.SECTION_GAP);
         LinearLayout ctl = settingsCard(content);
-        Ui.add(content, Ui.section(this, "Performance and picture"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(this, "Desempenho e imagem"), Ui.SECTION_GAP);
         LinearLayout perf = settingsCard(content);
-        overlayRow = new Ui.Setting(this, "👀", "Overlay", v -> overlayItems())
+        overlayRow = new Ui.Setting(this, "👀", "Painel", v -> overlayItems())
                 .toggle(this, Prefs.overlay(this), (b, on) -> { Prefs.overlay(this, on); refreshSettings(); });
         play.addView(overlayRow.view);
-        Ui.Setting pads = new Ui.Setting(this, "", "Controllers", v -> dev.peanuts.controllers.ControllersActivity.open(this)).chevron(this)   // the Controllers page: buttons, set-up, sticks and rumble
+        Ui.Setting pads = new Ui.Setting(this, "", "Controles", v -> dev.peanuts.controllers.ControllersActivity.open(this)).chevron(this)   // the Controllers page: buttons, set-up, sticks and rumble
                 .value(dev.peanuts.controllers.ControllersActivity.summary(this));
         pads.view.removeViewAt(0);   // player 1's controller as it looks, in place of the icon tile
         pads.view.addView(dev.peanuts.controllers.ControllersActivity.picture(this), 0, new LinearLayout.LayoutParams(Ui.dp(this, 104), Ui.dp(this, 80)));   // 0.77: room above for the tilted shoulders
         dev.peanuts.controllers.ControllersActivity.follow(this, pads.view, pads.value);   // a controller that comes or goes while Settings shows
         ctl.addView(pads.view);
-        ctl.addView(new Ui.Setting(this, "🎮", "On-screen controller", v -> TouchPage.open(this)).chevron(this)   // its own page: layout, when it shows, look and feel
-                .value("Layout, when it shows, size, opacity and vibration").view);
-        Ui.Setting rot = new Ui.Setting(this, "🔄", "Screen rotation", null).chevron(this);
-        rot.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Screen rotation")
+        ctl.addView(new Ui.Setting(this, "🎮", "Controle na tela", v -> TouchPage.open(this)).chevron(this)   // its own page: layout, when it shows, look and feel
+                .value("Layout, quando aparece, tamanho, opacidade e vibração").view);
+        Ui.Setting rot = new Ui.Setting(this, "🔄", "Giro da tela", null).chevron(this);
+        rot.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Giro da tela")
                 .setSingleChoiceItems(Prefs.ROTATION_NAMES, Prefs.rotation(this), (d, w) -> { Prefs.rotation(this, w); rot.value(rotationLabel(w)); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show());
+                .setNegativeButton("Cancelar", null).show());
         rot.value(rotationLabel(Prefs.rotation(this)));
         play.addView(rot.view);
-        play.addView(new Ui.Setting(this, "", "Arrange screens", v -> TouchEditor.arrange(this)).chevron(this)
-                .value("Where the game sits on this screen").view);
+        play.addView(new Ui.Setting(this, "", "Organizar telas", v -> TouchEditor.arrange(this)).chevron(this)
+                .value("Onde o jogo fica nesta tela").view);
         // How a controller opens the in-game panel (PadPanel); the panel opens by touch with a swipe in from the right edge or Back
-        Ui.Setting padPanel = new Ui.Setting(this, "🎛️", "Controller: in-game panel", null).chevron(this);
-        padPanel.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Open the in-game panel with a controller")
+        Ui.Setting padPanel = new Ui.Setting(this, "🎛️", "Controle: painel do jogo", null).chevron(this);
+        padPanel.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Abrir o painel do jogo com um controle")
                 .setSingleChoiceItems(PadPanel.OPEN_NAMES, Prefs.panelPad(this), (d, w) -> { Prefs.panelPad(this, w); padPanel.value(padPanelLabel(w)); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show());
+                .setNegativeButton("Cancelar", null).show());
         padPanel.value(padPanelLabel(Prefs.panelPad(this)));
         ctl.addView(padPanel.view);
-        resRow = new Ui.Setting(this, "🖼️", "Resolution", v -> gameRes()).chevron(this);
+        resRow = new Ui.Setting(this, "🖼️", "Resolução", v -> gameRes()).chevron(this);
         perf.addView(resRow.view);
         if (!Profile.anyResolution()) resRow.view.setVisibility(View.GONE);   // no game of this APK has a window_fn or graphics_scale lever: the default would do nothing
-        capRow = new Ui.Setting(this, "⏱️", "Frame rate cap", v -> fpsCap()).chevron(this);
+        capRow = new Ui.Setting(this, "⏱️", "Limite de quadros", v -> fpsCap()).chevron(this);
         perf.addView(capRow.view);
         perf.addView(ScreenMode.defaultRow(this).view);   // Console mode's default for every game
         perf.addView(ResScale.defaultRow(this).view);   // Resolution scale's default for every game
-        perf.addView(new Ui.Setting(this, "🚀", "Use fast cores", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))
-                .value("Keeps the busiest threads off the small cores").view);
-        perf.addView(new Ui.Setting(this, "✨", "Learn shaders while playing", null).toggle(this, dev.peanuts.PeanutsPrefs.learnShaders(this), (b, on) -> dev.peanuts.PeanutsPrefs.learnShaders(this, on))
-                .value("For all games. A game can have its own choice in the in-game menu").view);
+        perf.addView(new Ui.Setting(this, "🚀", "Usar os núcleos rápidos", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))
+                .value("Mantém as partes mais pesadas fora dos núcleos pequenos").view);
+        perf.addView(new Ui.Setting(this, "✨", "Aprender shaders jogando", null).toggle(this, dev.peanuts.PeanutsPrefs.learnShaders(this), (b, on) -> dev.peanuts.PeanutsPrefs.learnShaders(this, on))
+                .value("Para todos os jogos. Cada jogo pode ter a sua escolha no menu do jogo").view);
         // the Xbox button label swap row is removed (owner 2026-11-26; Prefs.dropXboxSwap)
-        upsRow = new Ui.Setting(this, "🔍", "Upscaler", v -> pick("Upscaler", GameUpscaler.MODES, GameUpscaler.mode(this), w -> GameUpscaler.modeDefault(this, w))).chevron(this);
+        upsRow = new Ui.Setting(this, "🔍", "Ampliação", v -> pick("Ampliação", GameUpscaler.MODES, GameUpscaler.mode(this), w -> GameUpscaler.modeDefault(this, w))).chevron(this);
         perf.addView(upsRow.view);
-        sharpRow = new Ui.Setting(this, "✨", "FSR sharpness", v -> pick("FSR sharpness", GameUpscaler.SHARP_NAMES, GameUpscaler.sharpIndex(GameUpscaler.sharp(this)),
+        sharpRow = new Ui.Setting(this, "✨", "Nitidez do FSR", v -> pick("Nitidez do FSR", GameUpscaler.SHARP_NAMES, GameUpscaler.sharpIndex(GameUpscaler.sharp(this)),
                 w -> GameUpscaler.sharpDefault(this, GameUpscaler.SHARPS[w]))).chevron(this);
         perf.addView(sharpRow.view);
-        Ui.Setting crt = new Ui.Setting(this, "📼", "CRT filter", null).chevron(this);   // the default for every game (CrtFilter)
-        crt.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("CRT filter")
+        Ui.Setting crt = new Ui.Setting(this, "📼", "Filtro CRT", null).chevron(this);   // the default for every game (CrtFilter)
+        crt.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Filtro CRT")
                 .setSingleChoiceItems(CrtFilter.MODES, CrtFilter.mode(this), (d, w) -> { CrtFilter.modeDefault(this, w); crt.value(CrtFilter.label(w)); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show());
+                .setNegativeButton("Cancelar", null).show());
         crt.value(CrtFilter.label(CrtFilter.mode(this)));
         perf.addView(crt.view);
         if (dev.peanuts.companion.CompanionCrt.supported())   // the CRT filter on the companion's page too (dev.peanuts.companion.CompanionCrt; Android 13 and later)
-            perf.addView(new Ui.Setting(this, "🖥️", "CRT filter on the bottom screen", null).toggle(this, CrtFilter.bottom(this), (b, on) -> CrtFilter.bottom(this, on))
-                    .value("The same look on a game's companion screen").view);
-        drsRow = new Ui.Setting(this, "📐", "Dynamic resolution", v -> DrsSlider.dialog(this, "", Prefs.drs(this), null, true, w -> Prefs.drsDefault(this, w),
+            perf.addView(new Ui.Setting(this, "🖥️", "Filtro CRT na tela de baixo", null).toggle(this, CrtFilter.bottom(this), (b, on) -> CrtFilter.bottom(this, on))
+                    .value("O mesmo visual na segunda tela do jogo").view);
+        drsRow = new Ui.Setting(this, "📐", "Resolução dinâmica", v -> DrsSlider.dialog(this, "", Prefs.drs(this), null, true, w -> Prefs.drsDefault(this, w),
                 this::refreshSettings)).chevron(this);
         perf.addView(drsRow.view);
         if (!Profile.anyDrs()) drsRow.view.setVisibility(View.GONE);   // as Resolution's: no game with drs_ctl rows, so the default would do nothing (GitHub #3484)
         // Frame generation as the Upscaler: the generator picked from a list (Off, ZeroFG, LSFG), and its options in a row of their own while one is chosen
-        lsfgRow = new Ui.Setting(this, "✨", "Frame generation", v -> {
+        lsfgRow = new Ui.Setting(this, "✨", "Geração de quadros", v -> {
             if (!BuildConfig.NX_LSFG) { frameGen(); return; }
             int[] o = FrameGenChoice.offered(BuildConfig.NX_ZEROFG);
-            pick("Frame generation", FrameGenChoice.labels(BuildConfig.NX_ZEROFG), FrameGenChoice.index(Lsfg.choice(this), BuildConfig.NX_ZEROFG), w -> {
+            pick("Geração de quadros", FrameGenChoice.labels(BuildConfig.NX_ZEROFG), FrameGenChoice.index(Lsfg.choice(this), BuildConfig.NX_ZEROFG), w -> {
                 Lsfg.choice(this, null, o[w]);
                 if (o[w] == FrameGenChoice.LSFG && Lsfg.find(this) == null) pickLosslessDll();   // LSFG needs the player's own DLL: the picker at once, never ZeroFG instead
             });
         }).chevron(this);
         perf.addView(lsfgRow.view);
-        fgOptionsRow = new Ui.Setting(this, "🎚️", "Frame generation options", v -> frameGen()).chevron(this);
+        fgOptionsRow = new Ui.Setting(this, "🎚️", "Opções da geração de quadros", v -> frameGen()).chevron(this);
         perf.addView(fgOptionsRow.view);
-        TextView hint = Ui.small(this, "A game's own settings (tap its tile) override these.");
+        TextView hint = Ui.small(this, "Os ajustes próprios de um jogo (toque na capa dele) valem mais que estes.");
         hint.setPadding(dp(4), 0, dp(4), 0);
         Ui.add(content, hint, 8);
 
-        Ui.add(content, Ui.section(this, "System"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(this, "Sistema"), Ui.SECTION_GAP);
         LinearLayout sys = settingsCard(content);
-        gpuRow = new Ui.Setting(this, "🎮", "GPU driver", v -> dev.peanuts.ui.DriverActivity.open(this)).chevron(this);   // the GPU driver page (dev.peanuts.ui.DriverActivity) in place of GpuDriver.dialog
+        gpuRow = new Ui.Setting(this, "🎮", "Driver de vídeo", v -> dev.peanuts.ui.DriverActivity.open(this)).chevron(this);   // the GPU driver page (dev.peanuts.ui.DriverActivity) in place of GpuDriver.dialog
         sys.addView(gpuRow.view);
-        timeRow = new Ui.Setting(this, "🕒", "Time of day", v -> TimeOfDay.dialog(this, this::refreshSettings)).chevron(this);   // the clock the next start gives the game (Prefs.timeOverride → DM_TIME)
+        timeRow = new Ui.Setting(this, "🕒", "Hora do dia", v -> TimeOfDay.dialog(this, this::refreshSettings)).chevron(this);   // the clock the next start gives the game (Prefs.timeOverride → DM_TIME)
         sys.addView(timeRow.view);
-        Ui.Setting usersRow = new Ui.Setting(this, "👤", "Users", null).chevron(this);   // the console's users and the one games start with (UsersUi.java)
+        Ui.Setting usersRow = new Ui.Setting(this, "👤", "Usuários", null).chevron(this);   // the console's users and the one games start with (UsersUi.java)
         usersRow.view.setOnClickListener(v -> UsersUi.dialog(this, () -> usersRow.value(UsersUi.summary(this))));
         usersRow.value(UsersUi.summary(this));
         sys.addView(usersRow.view);
         // global console language row in Settings > System
-        Ui.Setting langRow = new Ui.Setting(this, "🌐", "Console language", null).chevron(this);
+        Ui.Setting langRow = new Ui.Setting(this, "🌐", "Idioma do console", null).chevron(this);
         langRow.view.setOnClickListener(v -> {
             String[] labels = new String[GameLanguage.CODES.length + 1];
             labels[0] = GameLanguage.label(null, GameSettings.phoneTag());
             System.arraycopy(GameLanguage.NAMES, 0, labels, 1, GameLanguage.NAMES.length);
             String cur = Prefs.consoleLang(this);
             int checked = cur == null ? 0 : 1 + Math.max(0, java.util.Arrays.asList(GameLanguage.CODES).indexOf(cur));
-            new dev.peanuts.ui.Sheet(this).setTitle("Console language")
+            new dev.peanuts.ui.Sheet(this).setTitle("Idioma do console")
                     .setSingleChoiceItems(labels, checked, (x, w) -> {
                         String picked = w == 0 ? null : GameLanguage.CODES[w - 1];
                         Prefs.consoleLang(this, picked);
                         langRow.value(GameLanguage.label(picked, GameSettings.phoneTag()));
                         x.dismiss();
-                    }).setNegativeButton("Cancel", null).show();
+                    }).setNegativeButton("Cancelar", null).show();
         });
         langRow.value(GameLanguage.label(Prefs.consoleLang(this), GameSettings.phoneTag()));
         sys.addView(langRow.view);
-        Ui.Setting advRow = new Ui.Setting(this, "🛠️", "Advanced", null).chevron(this);   // every switch the host offers, by area, with search (AdvancedPage.java)
-        advRow.view.setOnClickListener(v -> AdvancedPage.show(this, null, null, () -> advRow.value(AdvancedSettings.count(this, null) == 0 ? "Search every switch; each starts at Auto" : AdvancedSettings.count(this, null) + " set")));
-        advRow.value(AdvancedSettings.count(this, null) == 0 ? "Search every switch; each starts at Auto" : AdvancedSettings.count(this, null) + " set");
+        Ui.Setting advRow = new Ui.Setting(this, "🛠️", "Avançado", null).chevron(this);   // every switch the host offers, by area, with search (AdvancedPage.java)
+        advRow.view.setOnClickListener(v -> AdvancedPage.show(this, null, null, () -> advRow.value(AdvancedSettings.count(this, null) == 0 ? "Busque qualquer opção; todas começam em Automático" : AdvancedSettings.count(this, null) + " set")));
+        advRow.value(AdvancedSettings.count(this, null) == 0 ? "Busque qualquer opção; todas começam em Automático" : AdvancedSettings.count(this, null) + " set");
         sys.addView(advRow.view);
-        sys.addView(new Ui.Setting(this, "📁", "Folders", v -> Folders.dialog(this)).value("Game, pack and save folders").chevron(this).view);
-        sys.addView(new Ui.Setting(this, "🧹", "Storage", v -> StorageUi.dialog(this)).value("Remove leftovers and old files; never saves").chevron(this).view);   // (StorageUi.java)
+        sys.addView(new Ui.Setting(this, "📁", "Pastas", v -> Folders.dialog(this)).value("Pastas de jogos, pacotes e saves").chevron(this).view);
+        sys.addView(new Ui.Setting(this, "🧹", "Armazenamento", v -> StorageUi.dialog(this)).value("Tira sobras e arquivos antigos; nunca os saves").chevron(this).view);   // (StorageUi.java)
         // some phones stop or slow a background job once the screen is off (GitHub discussion 58): Home keeps the screen on while preparing (Ondevice), the service its wake lock
-        sys.addView(new Ui.Setting(this, "🔆", "Keep the screen on while preparing", null).toggle(this, Prefs.keepScreenPreparing(this), (b, on) -> Prefs.keepScreenPreparing(this, on))
-                .value("While Home shows a game being prepared").view);   // the game, pack and save folders, kept across updates (Folders.java)
+        sys.addView(new Ui.Setting(this, "🔆", "Manter a tela ligada durante a preparação", null).toggle(this, Prefs.keepScreenPreparing(this), (b, on) -> Prefs.keepScreenPreparing(this, on))
+                .value("Enquanto a tela inicial mostra um jogo sendo preparado").view);   // the game, pack and save folders, kept across updates (Folders.java)
 
-        Ui.add(content, Ui.section(this, "Help"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(this, "Ajuda"), Ui.SECTION_GAP);
         LinearLayout help = settingsCard(content);
-        help.addView(new Ui.Setting(this, "📋", "Readiness check", v -> startActivityForResult(new Intent(this, ReadinessActivity.class), ReadinessActivity.REQUEST))
-                .value("Can this phone run your games?").chevron(this).view);   // (ReadinessActivity.java)
-        help.addView(new Ui.Setting(this, "🧪", "Graphics self-test", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Needs no game").chevron(this).view);
-        help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // the newest build instead, when a build log changed after the newest run (Share build log)
+        help.addView(new Ui.Setting(this, "📋", "Teste do aparelho", v -> startActivityForResult(new Intent(this, ReadinessActivity.class), ReadinessActivity.REQUEST))
+                .value("Este aparelho roda os seus jogos?").chevron(this).view);   // (ReadinessActivity.java)
+        help.addView(new Ui.Setting(this, "🧪", "Autoteste de gráficos", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Não precisa de jogo").chevron(this).view);
+        help.addView(new Ui.Setting(this, "📨", "Compartilhar relatório", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("O relatório mais novo").chevron(this).view);   // the newest build instead, when a build log changed after the newest run (Share build log)
         if (SiteLink.on()) {   // the peanuts-native.dev link and reports (BuildConfig.NX_SITE_LINK, SiteLink): the default user's link, and Send log for it
             String uid = dev.peanuts.users.UsersPort.defaultUid(this);
             Ui.Setting site = new Ui.Setting(this, "🔗", "peanuts-native.dev", null).chevron(this);
@@ -483,28 +483,28 @@ public final class MainActivity extends Activity {
             site.view.setOnClickListener(v -> SiteLink.tap(this, uid, shown));
             shown.run();
             help.addView(site.view);
-            help.addView(new Ui.Setting(this, "📋", "My reports", v -> SiteReports.show(this, uid)).value("Your reports, their replies and fixes to try").chevron(this).view);
+            help.addView(new Ui.Setting(this, "📋", "Meus relatos", v -> SiteReports.show(this, uid)).value("Your reports, their replies and fixes to try").chevron(this).view);
             help.addView(new Ui.Setting(this, "🔔", "Report updates", null).toggle(this, SiteReports.daily(this), (b, on) -> SiteReports.daily(this, on))
-                    .says("A daily check: a notice when a report gets a reply, a review or a fix", "Off").view);
-            help.addView(new Ui.Setting(this, "📤", "Send log", v -> sendLog(uid)).value("A report with the newest log, to peanuts-native.dev").chevron(this).view);
+                    .says("A daily check: a notice when a report gets a reply, a review or a fix", "Desligado").view);
+            help.addView(new Ui.Setting(this, "📤", "Send log", v -> sendLog(uid)).value("Um relatório com o registro mais novo").chevron(this).view);
         }
-        help.addView(new Ui.Setting(this, "🧰", "Tester settings", null).toggle(this, Prefs.testerRows(this), (b, on) -> Prefs.testerRows(this, on))
-                .says("Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution", "Hidden: a game with Resolution choices shows just those").view);   // (Prefs.simpleRes)
+        help.addView(new Ui.Setting(this, "🧰", "Ajustes de teste", null).toggle(this, Prefs.testerRows(this), (b, on) -> Prefs.testerRows(this, on))
+                .says("Mostrando as linhas feitas para testes: Resolução avançada, Ampliação e Resolução dinâmica", "Escondido: um jogo com opções de Resolução mostra só essas").view);   // (Prefs.simpleRes)
         if (BuildConfig.NX_RELEASE) {   // a test build always takes adb's commands (Prefs.adbControl); the Peanuts release has the switch too
-            Ui.Setting adb = new Ui.Setting(this, "🛠", "ADB control (debug)", null)
-                    .value("Lets adb commands add games, start Prepare and install GPU drivers. Off: only you, in the app");
+            Ui.Setting adb = new Ui.Setting(this, "🛠", "Controle por ADB (depuração)", null)
+                    .value("Deixa comandos adb adicionarem jogos, iniciarem a preparação e instalarem drivers de vídeo. Desligado: só você, no app");
             adb.toggle(this, Prefs.adbControl(this), (b, on) -> {
                 if (on == Prefs.adbControl(this)) return;   // the switch set back to what is stored (below): nothing to do
                 if (!on) { Prefs.adbControl(this, false); return; }
                 b.setChecked(false);   // stays off until confirmed
-                Ui.confirmDanger(this, "Turn ADB control on?", "While it is on, adb, and any other app on this phone, can add games, start Prepare and install or pick a GPU "
-                        + "driver through Peanuts Native's launcher, without asking you. A GPU driver is code that runs inside the game. Turn it on only while you use adb, then off again.",   // rebrand
-                        "Turn on", () -> { Prefs.adbControl(this, true); b.setChecked(true); });
+                Ui.confirmDanger(this, "Ligar o controle por ADB?", "Enquanto estiver ligado, o adb e qualquer outro app deste aparelho podem adicionar jogos, iniciar a preparação e instalar ou escolher um driver de vídeo "
+                        + "pelo Forja, sem perguntar. Um driver de vídeo é código que roda dentro do jogo. Ligue só enquanto usar o adb e depois desligue.",   // rebrand
+                        "Ligar", () -> { Prefs.adbControl(this, true); b.setChecked(true); });
             });
             help.addView(adb.view);
         }
 
-        Ui.add(content, Ui.section(this, "About"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(this, "Sobre"), Ui.SECTION_GAP);
         LinearLayout about = Ui.add(content, Ui.card(this), 8);
         TextView tag = Ui.chip(this, dev.peanuts.update.Shown.version(Prefs.buildTag(this)));   // which build this is (also the first line of every log)
         tag.setTextIsSelectable(true);
@@ -516,7 +516,7 @@ public final class MainActivity extends Activity {
         String basedOn = !BuildConfig.NX_PEANUTS_ID.isEmpty()   // the fork credits Banana Native and its maker first (a Peanuts build, whatever its -PnxAppId)
                 ? "Peanuts Native is a fork of Banana Native by moceure (GPL-3.0), which is based on nxnative by seedds. Companions run on the Eden Duo runtime. LSFG from Eden (GPL-3.0). ZeroFG by hy300leosquizz and the ZeroFG contributors (Apache-2.0)."
                 : "Based on nxnative by seedds. LSFG from Eden (GPL-3.0). ZeroFG by hy300leosquizz and the ZeroFG contributors (Apache-2.0).";
-        TextView t = Ui.small(this, "Games in this app:" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " Built without LSFG.") + (BuildConfig.NX_ZEROFG ? "" : " Built without ZeroFG."));   // basedOn above
+        TextView t = Ui.small(this, "Jogos neste app:" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " Compilado sem LSFG.") + (BuildConfig.NX_ZEROFG ? "" : " Compilado sem ZeroFG."));   // basedOn above
         t.setTextIsSelectable(true);
         Ui.add(about, t, 10);
         refreshSettings();
@@ -540,10 +540,10 @@ public final class MainActivity extends Activity {
         sharpRow.value(GameUpscaler.sharpName(GameUpscaler.sharp(this)));
         sharpRow.view.setVisibility(GameUpscaler.mode(this) == GameUpscaler.MODE_FSR ? View.VISIBLE : View.GONE);
         drsRow.value(Prefs.DRS_NAMES[Prefs.drs(this)]);
-        lsfgRow.value(!BuildConfig.NX_LSFG ? "Not in this build" : Lsfg.summary(this, null));   // Lsfg.summary: the generator with its multiplier or target, or that LSFG needs the DLL
+        lsfgRow.value(!BuildConfig.NX_LSFG ? "Não há nesta versão" : Lsfg.summary(this, null));   // Lsfg.summary: the generator with its multiplier or target, or that LSFG needs the DLL
         fgOptionsRow.view.setVisibility(BuildConfig.NX_LSFG && Lsfg.on(this) ? View.VISIBLE : View.GONE);   // as FSR sharpness under the Upscaler: only while a generator is chosen
         GpuDriver.Info d = GpuDriver.selected(this);
-        gpuRow.value(d == null ? "System" : d.label());
+        gpuRow.value(d == null ? "Sistema" : d.label());
         timeRow.value(TimeOfDay.label(this));
     }
 
@@ -584,7 +584,7 @@ public final class MainActivity extends Activity {
         try { id = Pack.playableIdOf(dir); } catch (IOException e) { error(e.getMessage()); return; }   // (a Switch 2 Edition this APK runs beside a game it does not)
         String p = i.getStringExtra("pack");
         File pack = p != null ? new File(p) : Folders.packFor(this, dir, id);
-        if (pack == null) { error("No pack found for " + id + " next to " + game + "."); return; }
+        if (pack == null) { error("Nenhum pacote encontrado para " + id + " ao lado de " + game + "."); return; }
         if (!addWithPack(dir, id, pack)) return;
         String save = i.getStringExtra("save");
         if (save != null) Prefs.folder(this, "save_" + id, new File(save).getPath());
@@ -598,7 +598,7 @@ public final class MainActivity extends Activity {
         List<String> asked = AdbControl.asked(i::hasExtra);
         if (asked.isEmpty()) return i;
         android.util.Log.w("nxnative", "launcher intent from " + getReferrer() + " with " + asked + " ignored: ADB control is off (Settings › Help › ADB control)");
-        if (!dev.peanuts.smooth.DevView.plain(this)) dev.peanuts.ui.Toasts.makeText(this, "A command from another app was ignored (Settings › ADB control is off)", Toast.LENGTH_LONG).show();   // Developer view off: the log only (the line above)
+        if (!dev.peanuts.smooth.DevView.plain(this)) dev.peanuts.ui.Toasts.makeText(this, "Um comando de outro app foi ignorado (Ajustes › Controle por ADB está desligado)", Toast.LENGTH_LONG).show();   // Developer view off: the log only (the line above)
         Intent out = new Intent(i);
         for (String k : asked) out.removeExtra(k);
         return out;
@@ -662,8 +662,8 @@ public final class MainActivity extends Activity {
             Game g = e.getValue();
             Job j = Ondevice.cardJob(this, g);
             if (j == null) {   // no update runs for this card: say why instead of "updating" with no count
-                String why = Ondevice.busy(this) ? "Ready · shader update waits for the other game's preparing"
-                        : Ondevice.deltaShaders(new File(g.packDir), g.titleId) < 0 ? "Ready · update" : "Ready · shader update starting";
+                String why = Ondevice.busy(this) ? "Pronto · a atualização de shaders espera o outro jogo"
+                        : Ondevice.deltaShaders(new File(g.packDir), g.titleId) < 0 ? "Pronto · atualizar" : "Pronto · atualização de shaders começando";
                 Ui.status(e.getKey(), why, R.color.pn_leaf);
                 continue;
             }
@@ -673,7 +673,7 @@ public final class MainActivity extends Activity {
                 if (!key.equals(updateDone)) { updateDone = key; done = true; }
                 continue;
             }
-            if (j.currentStep().equals("rewrite")) { Ui.status(e.getKey(), s.equals("running") ? "Ready · updating game code" : "Ready · game code update paused", R.color.pn_leaf); continue; }   // (its progress once the rewrite step reports one)
+            if (j.currentStep().equals("rewrite")) { Ui.status(e.getKey(), s.equals("running") ? "Pronto · atualizando o código do jogo" : "Pronto · atualização do código em pausa", R.color.pn_leaf); continue; }   // (its progress once the rewrite step reports one)
             Ui.status(e.getKey(), ShaderLibs.updatingText(java.util.Locale.getDefault(), j.shadersDone(), j.shadersTotal(), Job.etaText(j.shadersEta()), !s.equals("running")), R.color.pn_leaf);
         }
         if (done) { refresh(); return; }   // the new library is in: the cards' states are checked again ("Ready")
@@ -705,15 +705,15 @@ public final class MainActivity extends Activity {
         im.setImageResource(R.drawable.ic_peanut_happy);
         im.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         c.addView(im, new LinearLayout.LayoutParams(dp(80), dp(80)));
-        TextView h = Ui.heading(this, "Add your game");
+        TextView h = Ui.heading(this, "Adicione o seu jogo");
         h.setGravity(Gravity.CENTER);
         Ui.add(c, h, 12, Ui.wrap());
-        TextView t = Ui.small(this, "Pick your dump folder, the one with base/ (and updates/), or your game's .nup or .nsp file.");
+        TextView t = Ui.small(this, "Escolha a pasta da cópia, a que tem base/ (e updates/), ou o arquivo .nup ou .nsp do jogo.");
         t.setGravity(Gravity.CENTER);
         Ui.add(c, t, 6, Ui.wrap());
         LinearLayout steps = Ui.row(this);
         steps.setGravity(Gravity.CENTER);
-        String[] s = {"1  Pick dump", "2  Prepare", "3  Play"};
+        String[] s = {"1  Escolher a cópia", "2  Preparar", "3  Jogar"};
         for (int k = 0; k < s.length; k++) {
             LinearLayout.LayoutParams lp = Ui.wrap();
             if (k > 0) lp.leftMargin = dp(6);
@@ -722,7 +722,7 @@ public final class MainActivity extends Activity {
             steps.addView(chip, lp);
         }
         Ui.add(c, steps, 16, Ui.wrap());
-        Ui.add(c, Ui.action(this, R.drawable.ic_add, "Add game", Ui.Kind.PRIMARY, v -> addGame()), 20);
+        Ui.add(c, Ui.action(this, R.drawable.ic_add, "Adicionar jogo", Ui.Kind.PRIMARY, v -> addGame()), 20);
         return c;
     }
 
@@ -790,7 +790,7 @@ public final class MainActivity extends Activity {
         File pd = new File(g.packDir), gd = new File(g.gameDir);
         File saveGone = Folders.goneSave(this, g);
         if (saveGone != null) {   // a picked save folder that is gone: the start would make a new empty save there, so it asks first
-            Problem s = new Problem("Save folder gone", false);
+            Problem s = new Problem("A pasta do save sumiu", false);
             s.saveGone = saveGone;
             s.reason = GameFile.saveGoneText(saveGone.getName());
             s.detail = saveGone.getPath();
@@ -798,7 +798,7 @@ public final class MainActivity extends Activity {
         }
         String sf = Folders.savesFolderProblem(this, g);
         if (sf != null) {   // the saves folder out of reach: the start would refuse, so the card says it before Play
-            Problem s = new Problem(DefaultSaves.unreachable(this, dev.peanuts.PeanutsPrefs.saveDir(this)) != null ? "Saves folder out of reach" : "Game's save folder gone", false);   // (only this game's folder gone: the dialog's own title)
+            Problem s = new Problem(DefaultSaves.unreachable(this, dev.peanuts.PeanutsPrefs.saveDir(this)) != null ? "Pasta de saves fora de alcance" : "A pasta do save do jogo sumiu", false);   // (only this game's folder gone: the dialog's own title)
             s.savesFolder = sf;
             s.reason = sf;
             s.detail = String.valueOf(dev.peanuts.PeanutsPrefs.saveDir(this));
@@ -806,7 +806,7 @@ public final class MainActivity extends Activity {
         }
         String gone = gone(g);
         if (gone != null) {   // deleted, moved, renamed (or, for a .nup used where it is, its permission taken back): nothing else can be told
-            Problem s = new Problem("Game file gone", false);
+            Problem s = new Problem("O arquivo do jogo sumiu", false);
             s.repick = true;
             s.reason = GameFile.goneText(gd.getName());
             s.detail = gone;
@@ -821,26 +821,26 @@ public final class MainActivity extends Activity {
             // Why it needs preparing, so the card does not only say "Needs preparing": no pack yet, one that cannot be read, code left unfinished, or a Prepare that
             // stopped part way (its job beside the dump: the button continues it rather than asking to start over)
             Job j = stoppedJob(gd, g.titleId);
-            Problem s = new Problem(j != null ? "Build not finished" : dump ? "Not built yet" : p == null ? "No build" : "Build unfinished", dump || j != null);   // build text in the player's words (0.1.8)
+            Problem s = new Problem(j != null ? "Montagem não terminada" : dump ? "Ainda não montado" : p == null ? "Sem montagem" : "Montagem inacabada", dump || j != null);   // build text in the player's words (0.1.8)
             s.resume = j != null;
             s.reason = dump || j != null ? PrepareText.needsPreparing(pd.isDirectory() && readError != null && new File(pd, "pack.tsv").isFile(), unfinished != null, j != null)
-                    : "This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.";
-            s.detail = (j != null ? j.statusText(false) + "\n\n" : "") + (readError != null ? readError : p.missingFile(unfinished) + " is missing: the rewrite of " + unfinished + " did not finish, or the file was deleted.")
-                    + "\nPack: " + pd + (j != null ? "\n" + j.errorDetail() : "");
+                    : "Este jogo não tem uma montagem que sirva, e estes arquivos não podem ser montados daqui. Escolha uma montagem na página do jogo, em Pastas.";
+            s.detail = (j != null ? j.statusText(false) + "\n\n" : "") + (readError != null ? readError : p.missingFile(unfinished) + " está faltando: a reescrita de " + unfinished + " não terminou ou o arquivo foi apagado.")
+                    + "\nPacote: " + pd + (j != null ? "\n" + j.errorDetail() : "");
             return s;
         }
-        if (PackCheck.rewriting(this, pd, gd, p.titleId) != null) return new Problem("Preparing…", false);
+        if (PackCheck.rewriting(this, pd, gd, p.titleId) != null) return new Problem("Preparando…", false);
         BuildCheck.Result b = BuildCheck.build(p, gd);
         if (!b.ok()) {
             android.util.Log.w("nxnative", g.titleId + " " + g.gameDir + " with pack " + g.packDir + ": " + b.label() + ": " + b.detail);
             Problem s = new Problem(b.label(), dump && (b.kind == BuildCheck.Kind.OTHER_BUILD || b.kind == BuildCheck.Kind.MISSING));   // Prepare makes a pack of the dump's build; it cannot fix unreadable files, an unsupported build or another version's data
             s.anyway = b.kind == BuildCheck.Kind.UNSUPPORTED || b.kind == BuildCheck.Kind.ROMFS;
-            s.reason = s.anyway ? "Untested: it may not start or may crash. Play asks first." : s.prepare ? "The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept)." : "";
-            s.detail = b.message + "\n\n" + b.detail + "\nPack: " + pd;
+            s.reason = s.anyway ? "Não testado: pode não abrir ou fechar sozinho. Jogar pergunta antes." : s.prepare ? "O pacote é de outra atualização deste jogo. Preparar de novo reescreve o código do jogo (alguns minutos; os shaders ficam)." : "";
+            s.detail = b.message + "\n\n" + b.detail + "\nPacote: " + pd;
             return s;
         }
         if (Pack.libraryProblem(pd, g.titleId) != null) {
-            Problem s = new Problem("Shaders needed", dump);
+            Problem s = new Problem("Faltam shaders", dump);
             s.shadersOnly = true;
             s.playable = Pack.playableLibrary(pd, g.titleId) != null;
             s.legacy = !s.playable && Pack.legacyLibrary(pd, g.titleId) != null;
@@ -848,11 +848,11 @@ public final class MainActivity extends Activity {
                 int delta = Ondevice.deltaShaders(pd, g.titleId);
                 Profile prof = Profile.of(g.titleId);
                 if (dump && delta == 0) {
-                    s.reason = "Shaders up to date: nothing to translate.";
+                    s.reason = "Shaders em dia: nada a traduzir.";
                 } else if (dump && delta > 0 && prof != null) {
-                    s.reason = String.format(Locale.getDefault(), "Translating %,d new shaders (the other %,d are reused; code is kept).", delta, prof.shaderTotal - delta);
+                    s.reason = String.format(Locale.getDefault(), "Traduzindo %,d shaders novos (os outros %,d são aproveitados; o código fica).", delta, prof.shaderTotal - delta);
                 } else {
-                    s.reason = dump ? "This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept)." : "The pack has no shaders for this app version.";
+                    s.reason = dump ? "Esta versão do app precisa de shaders novos. Preparar shaders traduz com a cópia do seu jogo (o código fica)." : "O pacote não tem shaders para esta versão do app.";
                 }
                 s.detail = Pack.libraryProblem(pd, g.titleId);
             }
@@ -866,7 +866,7 @@ public final class MainActivity extends Activity {
         File gd = new File(g.gameDir);
         if (PickedNup.is(this, g.gameDir)) return PickedNup.problem(this, gd);
         boolean readable = Environment.isExternalStorageManager() || CopyPlan.inApp(AppStorage.root(this), g.gameDir);
-        return GameFile.gone(gd.exists(), readable) ? gd.getPath() + " is not there." : null;
+        return GameFile.gone(gd.exists(), readable) ? gd.getPath() + " não está lá." : null;
     }
 
     /** A Prepare of this dump that stopped part way (its job.json beside the dump, not done), else null */
@@ -899,10 +899,10 @@ public final class MainActivity extends Activity {
                 if (info.getParent() == null) return;
                 // An APK update's new shaders: made in the background with no question when the pack's older library is one the delta manifest knows (Ondevice.autoUpdate)
                 if (!variant && problem != null && problem.shadersOnly && problem.prepare) Ondevice.autoUpdate(this, new File(g.gameDir), new File(g.packDir), g.titleId);   // !variant (above)
-                if (problem == null) Ui.status(st, "Ready", R.color.pn_leaf);
-                else if (problem.playable && Pack.deltaShaders(new File(g.packDir), g.titleId) < 0) Ui.status(st, "Ready · update", R.color.pn_accent);   // an optional shader update: the game's page offers it (GameSettings.shaderUpdateCard)
-                else if (problem.playable) { Ui.status(st, "Ready · updating shaders", R.color.pn_leaf); updating.put(st, g); updateTick(); }   // the count follows (updateTick)
-                else if (problem.legacy) Ui.status(st, "Ready · shaders need one update", R.color.pn_accent);
+                if (problem == null) Ui.status(st, "Pronto", R.color.pn_leaf);
+                else if (problem.playable && Pack.deltaShaders(new File(g.packDir), g.titleId) < 0) Ui.status(st, "Pronto · atualizar", R.color.pn_accent);   // an optional shader update: the game's page offers it (GameSettings.shaderUpdateCard)
+                else if (problem.playable) { Ui.status(st, "Pronto · atualizando shaders", R.color.pn_leaf); updating.put(st, g); updateTick(); }   // the count follows (updateTick)
+                else if (problem.legacy) Ui.status(st, "Pronto · os shaders precisam de uma atualização", R.color.pn_accent);
                 else Ui.status(st, problem.label, problem.prepare || problem.anyway ? R.color.pn_accent : R.color.pn_danger);
                 if (problem != null && !problem.playable && !problem.legacy && (!problem.reason.isEmpty() || !problem.detail.isEmpty())) {   // why, and what the chip does, behind a badge
                     TextView why = Ui.warnChip(this, "Why?", problem.label, problem.reason);
@@ -913,38 +913,38 @@ public final class MainActivity extends Activity {
                 }
                 // an untested build: the tile opens the page; Play there asks first (launch)
                 if (problem != null && problem.saveGone != null) {
-                    play.setText("Fix the save folder");
+                    play.setText("Corrigir a pasta do save");
                     play.setOnClickListener(v -> Folders.saveGoneDialog(this, g, problem.saveGone));
                     st.setOnClickListener(v -> play.performClick());   // the state chip does what the state needs
                     st.setContentDescription(play.label.getText() + ": " + st.getText());
                 }
                 if (problem != null && problem.savesFolder != null) {   // the saves folder out of reach (Settings › Library)
-                    play.setText("Fix the saves folder");
+                    play.setText("Corrigir a pasta dos saves");
                     play.setOnClickListener(v -> Folders.savesFolderDialog(this, g, problem.savesFolder));
                     st.setOnClickListener(v -> play.performClick());
                     st.setContentDescription(play.label.getText() + ": " + st.getText());
                 }
                 if (problem != null && problem.repick) {
-                    play.setText("Pick it again");
+                    play.setText("Escolher de novo");
                     play.setIcon(R.drawable.ic_add);
                     play.setOnClickListener(v -> relink(g));
                     st.setOnClickListener(v -> play.performClick());   // the state chip does what the state needs
                     st.setContentDescription(play.label.getText() + ": " + st.getText());
                 }
                 if (problem != null && problem.legacy) {   // Play stays Play; a chip says why the shaders want one more update
-                    TextView n = Ui.warnChip(this, "Shaders need one update", "Shaders need one update", ShaderLibs.LEGACY_WARNING);
+                    TextView n = Ui.warnChip(this, "Os shaders precisam de uma atualização", "Os shaders precisam de uma atualização", ShaderLibs.LEGACY_WARNING);
                     LinearLayout.LayoutParams wl = Ui.wrap();
                     wl.topMargin = dp(6);
                     info.addView(n, wl);
                 }
                 if (saveOverlap != null) {   // Play stays Play; a chip tells the player where to pick another save folder
-                    TextView n = Ui.warnChip(this, "Save folder overlaps game", "Save folder overlaps game files", saveOverlap);
+                    TextView n = Ui.warnChip(this, "A pasta do save está misturada com o jogo", "A pasta do save está misturada com os arquivos do jogo", saveOverlap);
                     LinearLayout.LayoutParams wl = Ui.wrap();
                     wl.topMargin = dp(6);
                     info.addView(n, wl);
                 }
                 if (problem != null && problem.prepare && !problem.playable && !problem.legacy) {   // the big button prepares (Ondevice asks first and says what it will make)
-                    play.setText(problem.resume ? "Continue preparing" : problem.shadersOnly ? "Prepare shaders" : "Prepare");
+                    play.setText(problem.resume ? "Continuar a preparação" : problem.shadersOnly ? "Preparar shaders" : "Preparar");
                     play.setIcon(R.drawable.ic_build);
                     play.setOnClickListener(v -> { if (!needAccess(new File(g.gameDir))) Ondevice.prepare(this, new File(g.gameDir), g.titleId, false); });
                     st.setOnClickListener(v -> play.performClick());   // the state chip does what the state needs
@@ -955,9 +955,9 @@ public final class MainActivity extends Activity {
                 // the card says so like a shader update. Play stays on: the new code is swapped in only when the rewrite is complete
                 if (own) {
                     if (Ondevice.autoCodeUpdate(this, new File(g.gameDir), new File(g.packDir), g.titleId)) {
-                        Ui.status(st, "Ready · updating game code", R.color.pn_leaf);
+                        Ui.status(st, "Pronto · atualizando o código do jogo", R.color.pn_leaf);
                         updating.put(st, g); updateTick();
-                    } else Ui.status(st, "Ready · game code update waits", R.color.pn_leaf);   // a game or another job runs (or it was tried this run): the next check starts it
+                    } else Ui.status(st, "Pronto · a atualização do código espera", R.color.pn_leaf);   // a game or another job runs (or it was tried this run): the next check starts it
                     return;
                 }
                 // A pack whose code other tools made shows no chip: it usually runs; the game page offers Prepare again
@@ -991,13 +991,13 @@ public final class MainActivity extends Activity {
         if (savesTab) {
             UserSaves.picker(this, content, g);   // whose save the rows work on, with two or more users (UserSaves, #422)
             LinearLayout saves = Ui.add(content, Ui.listCard(this), 16);
-            saves.addView(new Ui.Setting(this, "💾", "Back up saves", v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g)).chevron(this).view);
-            saves.addView(new Ui.Setting(this, "♻️", "Restore saves", v -> SaveUi.restoreList(this, g)).value("From a backup; the current save is backed up first").chevron(this).view);
-            saves.addView(new Ui.Setting(this, "📥", "Import save", v -> SaveUi.importPick(this, g)).value("A .zip or a save folder").chevron(this).view);
+            saves.addView(new Ui.Setting(this, "💾", "Fazer cópia dos saves", v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g)).chevron(this).view);
+            saves.addView(new Ui.Setting(this, "♻️", "Restaurar saves", v -> SaveUi.restoreList(this, g)).value("De uma cópia; o save de agora é copiado antes").chevron(this).view);
+            saves.addView(new Ui.Setting(this, "📥", "Importar save", v -> SaveUi.importPick(this, g)).value("Um .zip ou uma pasta de save").chevron(this).view);
             UserSaves.copyRow(this, saves, g);   // Copy to another user
-            saves.addView(new Ui.Setting(this, "🗑", "Delete save data", v -> SaveUi.delete(this, g)).value("Backed up first; the game starts from the beginning").chevron(this).view);
+            saves.addView(new Ui.Setting(this, "🗑", "Apagar o save", v -> SaveUi.delete(this, g)).value("Copiado antes; o jogo começa do início").chevron(this).view);
             File save = UserSaves.save(this, g);   // the picked user's save (upstream: Folders.save)
-            TextView where = Ui.add(content, Ui.small(this, "The save: " + (save != null ? save.getPath() : "not set")), 6);
+            TextView where = Ui.add(content, Ui.small(this, "O save: " + (save != null ? save.getPath() : "não definido")), 6);
             UserSaves.where(where, g);   // kept on the picked user's
             where.setTextSize(12);
             where.setTextIsSelectable(true);
@@ -1005,9 +1005,9 @@ public final class MainActivity extends Activity {
             return;
         }
         // What the dump holds: base, updates, DLC (DumpLayout.contents, read off the main thread: a .nup's TOC is hashed)
-        Ui.add(content, Ui.section(this, "Game files"), 16);
+        Ui.add(content, Ui.section(this, "Arquivos do jogo"), 16);
         LinearLayout files = Ui.add(content, Ui.listCard(this), 6);
-        TextView reading = Ui.small(this, "Reading the game files…");
+        TextView reading = Ui.small(this, "Lendo os arquivos do jogo…");
         reading.setPadding(dp(10), dp(10), dp(10), dp(10));
         files.addView(reading);
         new Thread(() -> {
@@ -1026,39 +1026,39 @@ public final class MainActivity extends Activity {
                 dev.peanuts.ui.Feel.added(files);   // the rows read off the main thread fade in
             });
         }, "nx-game-files").start();
-        Ui.add(content, Ui.section(this, "Pack"), 16);
+        Ui.add(content, Ui.section(this, "Pacote"), 16);
         LinearLayout pack = Ui.add(content, Ui.listCard(this), 6);
         if (Ondevice.isDump(new File(g.gameDir)) && noProfile == null)
-            pack.addView(new Ui.Setting(this, "🔁", "Prepare again", v -> { page(false); Ondevice.prepare(this, new File(g.gameDir), g.titleId, true); }).value("Remakes what does not fit").chevron(this).view);
+            pack.addView(new Ui.Setting(this, "🔁", "Preparar de novo", v -> { page(false); Ondevice.prepare(this, new File(g.gameDir), g.titleId, true); }).value("Refaz o que não serve mais").chevron(this).view);
         if (Ondevice.shows(g))   // its card is the progress card: the job's own Manage (Forget, the deletes)
-            pack.addView(new Ui.Setting(this, "⏳", "Preparing", v -> { page(false); Ondevice.manageJob(this); }).value("Forget the job or delete its files").chevron(this).view);
-        pack.addView(new Ui.Setting(this, "📦", "Export pack…", v -> PackUi.exportPick(this, g)).value("One .zip, into a folder you pick").chevron(this).view);
+            pack.addView(new Ui.Setting(this, "⏳", "Preparando", v -> { page(false); Ondevice.manageJob(this); }).value("Esquecer o trabalho ou apagar os arquivos dele").chevron(this).view);
+        pack.addView(new Ui.Setting(this, "📦", "Exportar pacote…", v -> PackUi.exportPick(this, g)).value("Um .zip, na pasta que você escolher").chevron(this).view);
         if (noProfile == null)
-            pack.addView(new Ui.Setting(this, "📲", "Import pack…", v -> PackUi.importPick(this, g)).value("A .zip or a pack folder").chevron(this).view);
-        pack.addView(new Ui.Setting(this, "📁", "Folders", v -> Folders.dialog(this, g)).value("Game, pack and save folders").chevron(this).view);
-        Ui.add(content, Ui.section(this, "More"), 16);
+            pack.addView(new Ui.Setting(this, "📲", "Importar pacote…", v -> PackUi.importPick(this, g)).value("Um .zip ou uma pasta de pacote").chevron(this).view);
+        pack.addView(new Ui.Setting(this, "📁", "Pastas", v -> Folders.dialog(this, g)).value("Pastas de jogos, pacotes e saves").chevron(this).view);
+        Ui.add(content, Ui.section(this, "Mais"), 16);
         LinearLayout more = Ui.add(content, Ui.listCard(this), 6);
-        CharSequence played = dev.peanuts.launch.PlayTime.line(this, g.titleId); if (played != null) more.addView(new Ui.Setting(this, "⏱️", "Played", null).value(played).view);   // total play time (dev.peanuts.launch.PlayTime)
+        CharSequence played = dev.peanuts.launch.PlayTime.line(this, g.titleId); if (played != null) more.addView(new Ui.Setting(this, "⏱️", "Jogado", null).value(played).view);   // total play time (dev.peanuts.launch.PlayTime)
         if (noProfile == null && Shortcuts.supported(this))
-            more.addView(new Ui.Setting(this, "🏠", "Add to home screen", v -> Shortcuts.pin(this, g)).value("A shortcut that starts this game").chevron(this).view);
+            more.addView(new Ui.Setting(this, "🏠", "Pôr na tela inicial", v -> Shortcuts.pin(this, g)).value("Um atalho que abre este jogo").chevron(this).view);
         String siteUid = SiteLink.on() ? SiteLink.uidFor(this, g.titleId) : null;
         java.util.Map<String, String> retest = siteUid == null ? null : SiteReports.dueFor(this, siteUid, g.titleId);   // a fix to try in this app version (My reports)
         if (retest != null) {
-            Ui.Setting again = new Ui.Setting(this, "🔁", "Try again", null).value("Your report is marked fixed in " + BuildConfig.VERSION_NAME + ": does it work now?").chevron(this);
+            Ui.Setting again = new Ui.Setting(this, "🔁", "Tentar de novo", null).value("O seu relato aparece como resolvido na versão " + BuildConfig.VERSION_NAME + ": está funcionando agora?").chevron(this);
             again.view.setOnClickListener(v -> SiteReports.ask(this, siteUid, retest, () -> again.view.setVisibility(View.GONE)));
             more.addView(again.view);
         }
-        more.addView(new Ui.Setting(this, "📨", "Share log…", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, g.titleId, g.name, null, () -> shareLog(g.titleId))).value("This game's newest run or build").chevron(this).view);   // one row asks which (dev.peanuts.ui.BuildLogUi.shareLog; upstream: Share log, shareLog(g.titleId))
-        more.addView(new Ui.Setting(this, "🧪", "Report how it runs…", v -> dev.peanuts.ui.KitReport.open(this, g.titleId, g.name)).value("Helps others with your GPU").chevron(this).view);   // a test report for the game's build kit
+        more.addView(new Ui.Setting(this, "📨", "Compartilhar relatório…", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, g.titleId, g.name, null, () -> shareLog(g.titleId))).value("A partida ou montagem mais nova deste jogo").chevron(this).view);   // one row asks which (dev.peanuts.ui.BuildLogUi.shareLog; upstream: Share log, shareLog(g.titleId))
+        more.addView(new Ui.Setting(this, "🧪", "Contar como ele roda…", v -> dev.peanuts.ui.KitReport.open(this, g.titleId, g.name)).value("Ajuda outras pessoas com a mesma GPU").chevron(this).view);   // a test report for the game's build kit
         String lp = Pack.libraryProblem(new File(g.packDir), g.titleId);
         File save = Folders.save(this, g);
-        Ui.Details info = Ui.details(this, "Title ID: " + g.titleId + "\nGame: " + (PickedNup.is(this, g.gameDir) ? new File(g.gameDir).getName() + " (.nup used where it is, picked with the file picker)"
-                : g.gameDir + (Nup.isNup(new File(g.gameDir)) ? " (.nup)" : "")) + "\nPack: " + g.packDir
-                + "\nShaders: " + (lp == null ? "present (" + BuildConfig.NX_DMSH_VK_CHAIN + ")" : lp) + "\nSaves: " + (save != null ? save.getPath() : "not set"));
+        Ui.Details info = Ui.details(this, "ID do título: " + g.titleId + "\nJogo: " + (PickedNup.is(this, g.gameDir) ? new File(g.gameDir).getName() + " (.nup usado onde está, escolhido no seletor de arquivos)"
+                : g.gameDir + (Nup.isNup(new File(g.gameDir)) ? " (.nup)" : "")) + "\nPacote: " + g.packDir
+                + "\nShaders: " + (lp == null ? "presente (" + BuildConfig.NX_DMSH_VK_CHAIN + ")" : lp) + "\nSaves: " + (save != null ? save.getPath() : "não definido"));
         info.text.setTextSize(12);
         Ui.add(content, info, 8);
         Ui.add(content, Ui.divider(this), 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
-        Ui.add(content, Ui.button(this, "Remove from list", Ui.Kind.DANGER, v -> { page(false); confirmRemove(g); }), 12, Ui.wrap());
+        Ui.add(content, Ui.button(this, "Tirar da lista", Ui.Kind.DANGER, v -> { page(false); confirmRemove(g); }), 12, Ui.wrap());
     }
 
     private void openAccessSettings() {
@@ -1082,14 +1082,14 @@ public final class MainActivity extends Activity {
 
     /** A game copied into the app (Add game › Copy into the app): it is added as a picked one */
     void copied(File game) {
-        dev.peanuts.ui.Toasts.makeText(this, "Copied into the app: " + game.getName(), Toast.LENGTH_LONG).show();
+        dev.peanuts.ui.Toasts.makeText(this, "Copiado para o app: " + game.getName(), Toast.LENGTH_LONG).show();
         gamePicked(game);
     }
 
     boolean needAccess() {
         if (Environment.isExternalStorageManager()) return false;
-        new dev.peanuts.ui.Sheet(this).setTitle("Allow file access").setMessage("The app needs All files access to read your game dump. Allow it, then come back.")
-                .setPositiveButton("Open settings", (d, w) -> openAccessSettings()).setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle("Permitir acesso aos arquivos").setMessage("O app precisa do acesso a todos os arquivos para ler a cópia do seu jogo. Permita e volte para cá.")
+                .setPositiveButton("Abrir ajustes", (d, w) -> openAccessSettings()).setNegativeButton("Cancelar", null).show();
         return true;
     }
 
@@ -1103,12 +1103,12 @@ public final class MainActivity extends Activity {
     /** Add game: the dump is a folder (base/, updates/) or one .nup file (NUP.md); the user says which, then the system picker opens for it */
     void addGame() {
         if (!Environment.isExternalStorageManager()) { addWithoutAccess(); return; }
-        new dev.peanuts.ui.Sheet(this).setTitle("Add game: your dump is…")
-                .setItems(new String[] {"A folder (with base/, and updates/ if any)", "A .nup file, or an NSP Box .nsp file"}, (d, w) -> {
-                    if (w == 0) pickFolder(PICK_GAME, "Pick your dump folder (with base/, and updates/ if any)");
+        new dev.peanuts.ui.Sheet(this).setTitle("Adicionar jogo: a sua cópia é…")
+                .setItems(new String[] {"Uma pasta (com base/, e updates/ se houver)", "Um arquivo .nup, ou .nsp do NSP Box"}, (d, w) -> {
+                    if (w == 0) pickFolder(PICK_GAME, "Escolha a pasta da cópia (com base/, e updates/ se houver)");
                     else pickNup();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /**
@@ -1117,19 +1117,19 @@ public final class MainActivity extends Activity {
      * they are
      */
     private void addWithoutAccess() {
-        new dev.peanuts.ui.Sheet(this).setTitle("Add game: your dump is…")
-                .setItems(new String[] {"A .nup or .nsp file (used where it is)", "A dump folder (copied into the app: a folder needs All files access to be read where it is)",
-                        "Allow All files access"}, (d, w) -> {
+        new dev.peanuts.ui.Sheet(this).setTitle("Adicionar jogo: a sua cópia é…")
+                .setItems(new String[] {"Um arquivo .nup ou .nsp (usado onde está)", "Uma pasta de cópia (copiada para o app: para ler no lugar, é preciso o acesso a todos os arquivos)",
+                        "Permitir acesso a todos os arquivos"}, (d, w) -> {
                     if (w == 0) pickNupHere();
-                    else if (w == 1) { dev.peanuts.ui.Toasts.makeText(this, "Pick your dump folder (with base/, and updates/ if any)", Toast.LENGTH_LONG).show(); GameCopy.pickTree(this); }
+                    else if (w == 1) { dev.peanuts.ui.Toasts.makeText(this, "Escolha a pasta da cópia (com base/, e updates/ se houver)", Toast.LENGTH_LONG).show(); GameCopy.pickTree(this); }
                     else openAccessSettings();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /** The file picker for a .nup used where it is (PickedNup) */
     void pickNupHere() {
-        dev.peanuts.ui.Toasts.makeText(this, "Pick your game's .nup or .nsp file", Toast.LENGTH_LONG).show();
+        dev.peanuts.ui.Toasts.makeText(this, "Escolha o arquivo .nup ou .nsp do seu jogo", Toast.LENGTH_LONG).show();
         startActivityForResult(PickedNup.pickIntent(), PICK_NUP_HERE);
     }
 
@@ -1144,7 +1144,7 @@ public final class MainActivity extends Activity {
         boolean nup = Nup.extOf(g.gameDir) != null;
         if (!nup && needAccess()) return;
         relinkFor = g;
-        if (!nup) pickFolder(PICK_GAME, "Pick " + g.name + "'s dump folder again");
+        if (!nup) pickFolder(PICK_GAME, "Escolher de novo a pasta de " + g.name + "");
         else if (Environment.isExternalStorageManager()) pickNup();
         else pickNupHere();
     }
@@ -1168,7 +1168,7 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (fe != null) { error(fe); return; }
-                dev.peanuts.ui.Toasts.makeText(this, g.name + " now uses " + game.getName() + ".", Toast.LENGTH_LONG).show();
+                dev.peanuts.ui.Toasts.makeText(this, g.name + " agora usa " + game.getName() + ".", Toast.LENGTH_LONG).show();
                 refresh();
             });
         }, "nx-relink").start();
@@ -1188,8 +1188,8 @@ public final class MainActivity extends Activity {
                 if (isFinishing()) return;
                 if (ff == null) {
                     relinkFor = null;
-                    AlertDialog.Builder b = Ui.explain(this, "Cannot use this file", fe, u.toString()).setNegativeButton("OK", null);
-                    if (fs) b.setPositiveButton("Copy into the app", (d, w) -> GameCopy.copyNup(this, u));
+                    AlertDialog.Builder b = Ui.explain(this, "Este arquivo não serve", fe, u.toString()).setNegativeButton("OK", null);
+                    if (fs) b.setPositiveButton("Copiar para o app", (d, w) -> GameCopy.copyNup(this, u));
                     b.show();
                     return;
                 }
@@ -1204,7 +1204,7 @@ public final class MainActivity extends Activity {
      * (Recent, Downloads) is used where it is (PickedNup), so the picker asks for a lasting read permission too
      */
     private void pickNup() {
-        dev.peanuts.ui.Toasts.makeText(this, "Pick your game's .nup or .nsp file", Toast.LENGTH_LONG).show();
+        dev.peanuts.ui.Toasts.makeText(this, "Escolha o arquivo .nup ou .nsp do seu jogo", Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
@@ -1235,13 +1235,13 @@ public final class MainActivity extends Activity {
         }
         if (request == PICK_DLL) {
             String err = Lsfg.install(this, data.getData());
-            dev.peanuts.ui.Toasts.makeText(this, err == null ? "Lossless.dll installed" : "Lossless.dll not installed: " + err, Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(this, err == null ? "Lossless.dll instalado" : "Lossless.dll não foi instalado: " + err, Toast.LENGTH_LONG).show();
             refreshSettings();   // Frame generation's row: no more "needs your Lossless.dll"
             if (settingsGame != null) gameSettingsAgain();   // the game page's row too, when it was picked from there
             return;
         }
         String path = PathUtil.treeToPath(data.getData());
-        if (path == null) { error("That folder is not on this phone's storage (" + data.getData() + ")."); return; }
+        if (path == null) { error("Essa pasta não está no armazenamento deste aparelho (" + data.getData() + ")."); return; }
         File dir = new File(path);
         if (Folders.activityResult(this, request, dir)) return;
         if (PackUi.activityResult(this, request, dir)) return;
@@ -1260,7 +1260,7 @@ public final class MainActivity extends Activity {
         List<File> found = PackFind.gamesIn(game);
         if (found.size() == 1) { gamePicked(found.get(0)); return; }
         if (found.isEmpty()) {
-            error(game + " has no main.npdm (base/exefs/, updates/<version>/exefs/ or exefs/), no .nup file and no game folder in it. Pick the game's own folder, its .nup file, or the folder that holds your games.");
+            error(game + " não tem main.npdm (base/exefs/, updates/<versão>/exefs/ ou exefs/), nem arquivo .nup, nem pasta de jogo dentro. Escolha a pasta do próprio jogo, o arquivo .nup dele ou a pasta onde ficam os seus jogos.");
             return;
         }
         addAll(found, false);
@@ -1268,8 +1268,8 @@ public final class MainActivity extends Activity {
 
     /** A single .nup (NUP.md): its name and access checked here, the rest as every game (addAll) */
     private void nupPicked(File nup) {
-        if (Nup.wrongCase(nup)) { error(nup.getName() + ": rename it so that its name ends in \".nup\" or \".nsp\" (lower case); the game and the tools read only that name."); return; }
-        if (!Nup.picked(nup) && !nup.canRead()) { error(nup + " cannot be read. Check that All files access is on."); return; }
+        if (Nup.wrongCase(nup)) { error(nup.getName() + ": mude o nome para terminar em \".nup\" ou \".nsp\" (minúsculas); o jogo e as ferramentas só leem esse nome."); return; }
+        if (!Nup.picked(nup) && !nup.canRead()) { error(nup + " não pode ser lido. Veja se o acesso a todos os arquivos está ligado."); return; }
         addAll(List.of(nup), true);
     }
 
@@ -1306,7 +1306,7 @@ public final class MainActivity extends Activity {
         List<Game> list = Game.load(this);
         for (int i : GameList.others(list, k.id, g.getPath(), k.key, Game::key)) k.others.add(list.get(i));
         android.util.Log.i("nxnative", "Add game: " + g + " (" + k.id + ", " + k.key + "): " + (k.pack == null ? "no usable pack" : "pack " + k.pack.dir + (k.pack.tier == PackFind.READY ? " (ready)" : " (shader update)"))
-                + (k.others.isEmpty() ? "" : "; " + k.others.size() + " other dump(s) of it on the list"));
+                + (k.others.isEmpty() ? "" : "; " + k.others.size() + " outra(s) cópia(s) dele na lista"));
     }
 
     /**
@@ -1320,13 +1320,13 @@ public final class MainActivity extends Activity {
      * replace it or keep both) or kept beside it (several, said in the summary)
      */
     private void addAll(List<File> picked, boolean single) {
-        dev.peanuts.ui.Toasts.makeText(this, single ? "Checking " + picked.get(0).getName() + "…" : "Checking " + picked.size() + " games…", Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(this, single ? "Conferindo " + picked.get(0).getName() + "…" : "Conferindo " + picked.size() + " jogos…", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             List<Pick> out = new ArrayList<>();
             for (File g : picked) {
                 Pick k = new Pick(g);
                 out.add(k);
-                if (Nup.wrongCase(g)) { k.error = g.getName() + ": rename it so that its name ends in \".nup\" or \".nsp\" (lower case)."; continue; }
+                if (Nup.wrongCase(g)) { k.error = g.getName() + ": mude o nome para terminar em \".nup\" ou \".nsp\" (minúsculas)."; continue; }
                 try { k.id = Pack.playableIdOf(g); } catch (IOException e) {   // playableIdOf: program 0, else a program n > 0 this APK runs (a Switch 2 Edition)
                     k.error = e.getMessage();
                     if (e instanceof Nsp.Refused) k.plain = ((Nsp.Refused) e).plain;
@@ -1351,7 +1351,7 @@ public final class MainActivity extends Activity {
         if (single) {
             Pick k = picks.get(0);
             if (k.error != null) {
-                if (k.plain != null) Ui.explain(this, "Cannot use this NSP", k.plain, k.error).setPositiveButton("OK", null).show();
+                if (k.plain != null) Ui.explain(this, "Este NSP não serve", k.plain, k.error).setPositiveButton("OK", null).show();
                 else error(k.error);
                 return;
             }
@@ -1370,11 +1370,11 @@ public final class MainActivity extends Activity {
                 String what = Nup.isNup(k.game) ? ".nup" : "folder";
                 // Why Prepare cannot start from it (another build than this app's, an incomplete dump), plainly; a pack made elsewhere can still be picked
                 String why = k.found != null && k.found.error != null ? k.found.error
-                        : "No pack found for this " + what + ", and it is not a dump Prepare can start from.";
-                Ui.explain(this, "No pack for this " + what, why + "\n\nIf you have a pack folder made for exactly this " + what + " (with pack.tsv), you can pick it.",
+                        : "Nenhum pacote encontrado para este " + what + ", e não é uma cópia que dê para preparar.";
+                Ui.explain(this, "Nenhum pacote para este " + what, why + "\n\nSe você tem uma pasta de pacote feita para exatamente este " + what + " (com pack.tsv), pode escolher.",
                                 k.found != null ? k.found.detail : "")
                         .setPositiveButton("OK", null)
-                        .setNeutralButton("Pick a pack folder", (d, w) -> pickFolder(PICK_PACK, "Pick the pack folder (android-pack, with pack.tsv)")).show();
+                        .setNeutralButton("Escolher uma pasta de pacote", (d, w) -> pickFolder(PICK_PACK, "Escolha a pasta do pacote (android-pack, com pack.tsv)")).show();
             });
             return;
         }
@@ -1394,18 +1394,18 @@ public final class MainActivity extends Activity {
         }
         refresh();
         StringBuilder m = new StringBuilder();
-        if (!ok.isEmpty()) m.append("Added: ").append(TextUtils.join(", ", ok)).append(".");
-        if (!prepare.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Needs Prepare: ").append(TextUtils.join(", ", prepare))
-                .append(". No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).");
+        if (!ok.isEmpty()) m.append("Adicionado: ").append(TextUtils.join(", ", ok)).append(".");
+        if (!prepare.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Falta preparar: ").append(TextUtils.join(", ", prepare))
+                .append(". Nenhum pacote que sirva foi encontrado: Preparar, no cartão dele, faz um neste aparelho (um jogo por vez).");
         if (!unsupported.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(getString(R.string.not_supported_yet)).append(": ").append(TextUtils.join(", ", unsupported))   // shared unsupported-game label
-                .append(". Install a build that includes them (Settings › About lists the games this one has).");
-        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("No pack found: ").append(TextUtils.join(", ", noPack))
-                .append(". Add it on its own to pick its pack folder.");
-        if (!failed.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Not added: ").append(TextUtils.join(" ", failed));
-        if (!twice.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Another dump of the same game was on the list already, so both cards are kept: ")
-                .append(TextUtils.join(", ", twice)).append(". the game page › Remove from list takes one away (nothing is deleted).");
+                .append(". Instale uma versão do app que tenha esses jogos (Ajustes › Sobre mostra os desta).");
+        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Nenhum pacote encontrado: ").append(TextUtils.join(", ", noPack))
+                .append(". Adicione sozinho para escolher a pasta do pacote.");
+        if (!failed.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Não adicionado: ").append(TextUtils.join(" ", failed));
+        if (!twice.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Já havia outra cópia do mesmo jogo na lista, então os dois cartões ficam: ")
+                .append(TextUtils.join(", ", twice)).append(". Na página do jogo, Tirar da lista remove um (nada é apagado).");
         android.util.Log.i("nxnative", "Add game: " + m.toString().replace("\n\n", " | "));
-        new dev.peanuts.ui.Sheet(this).setTitle(ok.isEmpty() && prepare.isEmpty() ? "No game added" : "Games added").setMessage(m).setPositiveButton("OK", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle(ok.isEmpty() && prepare.isEmpty() ? "Nenhum jogo adicionado" : "Jogos adicionados").setMessage(m).setPositiveButton("OK", null).show();
     }
 
     /**
@@ -1417,11 +1417,11 @@ public final class MainActivity extends Activity {
         List<String> dirs = new ArrayList<>();
         StringBuilder s = new StringBuilder();
         for (Game o : others) { dirs.add(o.gameDir); s.append("\n• ").append(o.gameDir); }
-        new dev.peanuts.ui.Sheet(this).setTitle("Replace " + name + "?")
-                .setMessage("Another dump of " + name + " is on your list:" + s + "\n\nUse " + game.getName() + " instead? Only the list entry changes: no dump, pack or save is deleted.")
-                .setPositiveButton("Replace", (d, w) -> then.accept(dirs))
-                .setNeutralButton("Keep both", (d, w) -> then.accept(null))
-                .setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle("Trocar " + name + "?")
+                .setMessage("Outra cópia de " + name + " está na sua lista:" + s + "\n\nUsar " + game.getName() + "? Só muda a entrada na lista: nenhuma cópia, pacote ou save é apagado.")
+                .setPositiveButton("Trocar", (d, w) -> then.accept(dirs))
+                .setNeutralButton("Manter os dois", (d, w) -> then.accept(null))
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /** These game paths' list entries go (exact paths, as the list keeps them); nothing on the storage changes */
@@ -1453,7 +1453,7 @@ public final class MainActivity extends Activity {
     void pickPackFor(File game, String id) {
         pendingGame = game;
         pendingId = id;
-        pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)");
+        pickFolder(PICK_PACK, "Escolha a pasta do pacote (a que tem pack.tsv e shaders/)");
     }
 
     private boolean addWithPack(File game, String id, File packDir) { return addWithPack(game, id, packDir, null); }
@@ -1468,7 +1468,7 @@ public final class MainActivity extends Activity {
         if (lp != null) { note += " " + Pack.libraryText(packDir, id); android.util.Log.i("nxnative", id + ": added with " + packDir + ": " + lp); }   // plain words in the toast; the folders in the log
         String name;
         try { name = Pack.read(packDir).name; } catch (IOException e) { name = id; }
-        dev.peanuts.ui.Toasts.makeText(this, "Added " + (name.isEmpty() ? id : name) + "." + note, Toast.LENGTH_LONG).show();
+        dev.peanuts.ui.Toasts.makeText(this, "Adicionado " + (name.isEmpty() ? id : name) + "." + note, Toast.LENGTH_LONG).show();
         return true;
     }
 
@@ -1479,14 +1479,14 @@ public final class MainActivity extends Activity {
     private String add(File game, String id, File packDir, List<String> replace) {
         Pack pack;
         try { pack = Pack.read(packDir); } catch (IOException e) { return e.getMessage(); }
-        if (!pack.titleId.equals(id)) return "The pack is for " + pack.titleId + ", the game " + (Nup.isNup(game) ? ".nup" : "folder") + " holds " + id + ".";
+        if (!pack.titleId.equals(id)) return "O pacote é para " + pack.titleId + ", o jogo " + (Nup.isNup(game) ? ".nup" : "folder") + " holds " + id + ".";
         String why = Profile.missing(id, pack.name.isEmpty() ? null : pack.name);
         if (why != null) return why;
         if (Nup.isNup(game) || DumpLayout.Direct.is(game)) {   // direct NSP/XCI has no romfs/ directory
             String romfs;
-            try { romfs = pack.romfsPath(game); } catch (IOException e) { return game.getName() + " cannot be used: " + e.getMessage(); }
-            if (romfs == null) return game.getName() + " has no " + pack.romfsSelector() + " with a RomFS (the pack is for version " + pack.version + ").";
-        } else if (pack.romfs(game) == null) return "No RomFS in " + game + " (looked for " + pack.romfsRel + ", romfs/ and updates/<version>/romfs).";
+            try { romfs = pack.romfsPath(game); } catch (IOException e) { return game.getName() + " não pode ser usado: " + e.getMessage(); }
+            if (romfs == null) return game.getName() + " has no " + pack.romfsSelector() + " com RomFS (o pacote é para a versão " + pack.version + ").";
+        } else if (pack.romfs(game) == null) return "Sem RomFS em " + game + " (procurado em " + pack.romfsRel + ", romfs/ e updates/<versão>/romfs).";
         Game.put(this, new Game(id, pack.name.isEmpty() ? id : pack.name, game.getPath(), packDir.getPath()), replace);
         return null;
     }
@@ -1495,9 +1495,9 @@ public final class MainActivity extends Activity {
     private void confirmRemove(Game g) {
         File save = Folders.save(this, g);
         if (CopyPlan.isCopy(AppStorage.root(this), g.gameDir)) { confirmRemoveCopy(g, save); return; }
-        Ui.confirmDanger(this, "Remove " + g.name + "?",
-                "Only the list entry goes. Your dump, its pack and your saves" + (save != null ? " (" + save.getPath() + ")" : "") + " stay on the phone; Add game brings it back.",
-                "Remove", () -> {
+        Ui.confirmDanger(this, "Tirar " + g.name + "?",
+                "Só sai da lista. A sua cópia, o pacote e os saves" + (save != null ? " (" + save.getPath() + ")" : "") + " ficam no aparelho; Adicionar jogo traz de volta.",
+                "Tirar", () -> {
                     List<Game> list = Game.load(this);
                     list.removeIf(x -> x.gameDir.equals(g.gameDir) && !GameList.otherProgram(x.titleId, g.titleId, g.gameDir));
                     Game.save(this, list);
@@ -1509,15 +1509,15 @@ public final class MainActivity extends Activity {
     /** A game copied into the app: Remove can take the copy too (it is the app's own, and only Remove can free its space short of uninstalling) */
     private void confirmRemoveCopy(Game g, File save) {
         Runnable drop = () -> { List<Game> list = Game.load(this); list.removeIf(x -> x.gameDir.equals(g.gameDir) && !GameList.otherProgram(x.titleId, g.titleId, g.gameDir)); Game.save(this, list); refresh(); };
-        new dev.peanuts.ui.Sheet(this).setTitle("Remove " + g.name + "?")
-                .setMessage("This game is a copy in the app's storage (" + g.gameDir + "). Remove the list entry only, or delete the copy as well (it cannot be undone; "
-                        + "your original dump, the pack and your saves" + (save != null ? " (" + save.getPath() + ")" : "") + " stay).")
-                .setPositiveButton("Remove only", (d, w) -> drop.run())
-                .setNeutralButton("Delete the copy", (d, w) -> Ui.confirmDanger(this, "Delete the copy?", "Deleted: " + g.gameDir + ". This cannot be undone.", "Delete", () -> {
+        new dev.peanuts.ui.Sheet(this).setTitle("Tirar " + g.name + "?")
+                .setMessage("Este jogo é uma cópia no armazenamento do app (" + g.gameDir + "). Tire só da lista, ou apague também a cópia (não dá para desfazer; "
+                        + "a cópia original, o pacote e os saves" + (save != null ? " (" + save.getPath() + ")" : "") + " ficam).")
+                .setPositiveButton("Só tirar", (d, w) -> drop.run())
+                .setNeutralButton("Apagar a cópia", (d, w) -> Ui.confirmDanger(this, "Apagar a cópia?", "Apagado: " + g.gameDir + ". Não dá para desfazer.", "Apagar", () -> {
                     List<Game> list = Game.load(this); list.removeIf(x -> x.gameDir.equals(g.gameDir)); Game.save(this, list); refresh();   // every entry of the file goes with it (the other games of a collection's .nup too)
-                    if (!GameCopy.deleteCopy(this, new File(g.gameDir))) error("Not all of " + g.gameDir + " could be deleted.");
+                    if (!GameCopy.deleteCopy(this, new File(g.gameDir))) error("Não foi possível apagar tudo de " + g.gameDir + ".");
                 }))
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 
     void launch(Game card) {
@@ -1527,9 +1527,9 @@ public final class MainActivity extends Activity {
         if (Edition.on(this, card.titleId) && Edition.offered(card)) {   // the card's edition switch: program 1 of its set, as a game of its own (Edition.forPlay)
             Game e = Edition.forPlay(this, card);
             if (e == null) {
-                Ui.explain(this, "No pack for the Switch 2 Edition yet", Edition.name(card) + " needs its own pack (its own code and shaders). Prepare it on a computer with "
-                        + "scripts/pack_android.py --program 1 and put it in the app's packs/" + Edition.program1(new File(card.gameDir)) + ", or switch the edition back on the game's page.",
-                        "Game: " + card.gameDir).setPositiveButton("OK", null).show();
+                Ui.explain(this, "Ainda não há pacote para a Edição Switch 2", Edition.name(card) + " precisa do próprio pacote (código e shaders próprios). Prepare num computador com "
+                        + "scripts/pack_android.py --program 1 e ponha na pasta packs/ do app" + Edition.program1(new File(card.gameDir)) + ", ou volte a edição na página do jogo.",
+                        "Jogo: " + card.gameDir).setPositiveButton("OK", null).show();
                 return;
             }
             card = e;
@@ -1564,23 +1564,23 @@ public final class MainActivity extends Activity {
         if (savesFolder != null) { Folders.savesFolderDialog(this, g, savesFolder); return; }
         String gone = gone(g);
         if (gone != null) {
-            Ui.explain(this, "Game file gone", GameFile.goneText(new File(g.gameDir).getName()), gone)
-                    .setPositiveButton("Pick it again", (d, w) -> relink(g)).setNeutralButton("Remove", (d, w) -> confirmRemove(g)).setNegativeButton("Cancel", null).show();
+            Ui.explain(this, "O arquivo do jogo sumiu", GameFile.goneText(new File(g.gameDir).getName()), gone)
+                    .setPositiveButton("Escolher de novo", (d, w) -> relink(g)).setNeutralButton("Tirar", (d, w) -> confirmRemove(g)).setNegativeButton("Cancelar", null).show();
             return;
         }
         String why = Profile.missing(g.titleId, g.name);
         if (why != null) { error(why); return; }
-        if (SaveUi.busy(g.titleId)) { error("A save backup or restore of " + g.name + " is still working: Play waits for it."); return; }
-        if (PackUi.busy(g.titleId)) { error("An export or import of " + g.name + "'s pack is still working: Play waits for it."); return; }
+        if (SaveUi.busy(g.titleId)) { error("Uma cópia ou restauração do save de " + g.name + " ainda está em andamento: Jogar espera por ela."); return; }
+        if (PackUi.busy(g.titleId)) { error("Uma exportação ou importação do pacote de " + g.name + " ainda está em andamento: Jogar espera por ela."); return; }
         File gd = new File(g.gameDir);
         boolean dump = Ondevice.isDump(gd);
-        Runnable pickPack = () -> { pendingGame = gd; pendingId = g.titleId; pickFolder(PICK_PACK, "Pick the pack folder (the one with pack.tsv and shaders/)"); };
+        Runnable pickPack = () -> { pendingGame = gd; pendingId = g.titleId; pickFolder(PICK_PACK, "Escolha a pasta do pacote (a que tem pack.tsv e shaders/)"); };
         Pack p;
         try {
             p = Pack.read(new File(g.packDir));
         } catch (IOException e) {
-            if (dump) packProblem(g, "This game has no pack that can be used yet.", e.getMessage(), pickPack);
-            else Ui.explain(this, "No pack for this game", "This game has no pack that can be used. the game page › Folders picks one.", e.getMessage() + "\nPack: " + g.packDir)
+            if (dump) packProblem(g, "Este jogo ainda não tem um pacote que possa ser usado.", e.getMessage(), pickPack);
+            else Ui.explain(this, "Este jogo não tem pacote", "Este jogo não tem um pacote que possa ser usado. Escolha um na página do jogo › Pastas.", e.getMessage() + "\nPacote: " + g.packDir)
                     .setPositiveButton("OK", null).show();
             return;
         }
@@ -1603,22 +1603,22 @@ public final class MainActivity extends Activity {
             if (!remembered && !playAnyway.contains(g.gameDir)) {
                 dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
                 box.text(b.message + "\n\n" + PrepareText.ANYWAY_WARNING);
-                box.add(Ui.details(this, b.detail + "\nPack: " + g.packDir), dev.peanuts.ui.Sheet.LABEL);
+                box.add(Ui.details(this, b.detail + "\nPacote: " + g.packDir), dev.peanuts.ui.Sheet.LABEL);
 
                 android.widget.CheckBox again = new android.widget.CheckBox(this);
-                again.setText("Don't show for this game version again");
+                again.setText("Não mostrar de novo para esta versão do jogo");
                 if (rememberKey == null) again.setEnabled(false);
                 box.group(again);
 
-                new dev.peanuts.ui.Sheet(this).setTitle("Untested game version")
+                new dev.peanuts.ui.Sheet(this).setTitle("Versão do jogo não testada")
                         .setView(box)
-                        .setPositiveButton("Play anyway", (d, w) -> {
+                        .setPositiveButton("Jogar assim mesmo", (d, w) -> {
                             if (again.isChecked() && rememberKey != null)
                                 Prefs.of(this).edit().putBoolean(rememberKey, true).apply();
                             playAnyway.add(g.gameDir);
                             launch(g);
                         })
-                        .setNegativeButton("Cancel", null).show();
+                        .setNegativeButton("Cancelar", null).show();
                 return;
             }
             android.util.Log.w("nxnative", g.titleId + ": Play anyway: " + b.kind + ": " + b.detail);
@@ -1658,12 +1658,12 @@ public final class MainActivity extends Activity {
             return;
         }
         if (lp != null) {
-            AlertDialog.Builder b = new dev.peanuts.ui.Sheet(this).setTitle("Shaders missing")
-                    .setMessage((dump ? Ondevice.shadersText(new File(g.packDir), g.titleId) : "Without them the game draws nothing.")
+            AlertDialog.Builder b = new dev.peanuts.ui.Sheet(this).setTitle("Faltam shaders")
+                    .setMessage((dump ? Ondevice.shadersText(new File(g.packDir), g.titleId) : "Sem eles o jogo não desenha nada.")
                             + "\n\n" + lp)
-                    .setNeutralButton("Pick pack folder", (d, w) -> pickPack.run()).setNegativeButton("Cancel", null);
-            if (dump) b.setPositiveButton("Prepare", (d, w) -> Ondevice.prepare(this, gd, g.titleId, false));
-            else b.setPositiveButton("Start anyway", (d, w) -> start(g));
+                    .setNeutralButton("Escolher pasta do pacote", (d, w) -> pickPack.run()).setNegativeButton("Cancelar", null);
+            if (dump) b.setPositiveButton("Preparar", (d, w) -> Ondevice.prepare(this, gd, g.titleId, false));
+            else b.setPositiveButton("Abrir assim mesmo", (d, w) -> start(g));
             b.show();
             return;
         }
@@ -1680,13 +1680,13 @@ public final class MainActivity extends Activity {
 
     private void modsNotReady(Game card, Game g, boolean stale) {
         dev.peanuts.settings.ModsSection.due(this, g.titleId, g.name, g.gameDir, g.packDir);
-        Runnable plain = () -> Ui.confirmDanger(this, "Play without mods?", dev.peanuts.build.ModdedBuild.withoutModsWarning(g.name),
-                "Play without mods", () -> { withoutMods.add(g.gameDir); launch(card); withoutMods.remove(g.gameDir); });   // removed again: a launch that stopped earlier (an access question) leaves no plain start for later
+        Runnable plain = () -> Ui.confirmDanger(this, "Jogar sem mods?", dev.peanuts.build.ModdedBuild.withoutModsWarning(g.name),
+                "Jogar sem mods", () -> { withoutMods.add(g.gameDir); launch(card); withoutMods.remove(g.gameDir); });   // removed again: a launch that stopped earlier (an access question) leaves no plain start for later
         if (dev.peanuts.settings.ModsSection.convertAsk(this, g.titleId, g.name, g.gameDir, g.packDir, plain)) return;   // a mod made for another version, which its mod kit converts
-        new dev.peanuts.ui.Sheet(this).setTitle("The build with mods is not ready")
+        new dev.peanuts.ui.Sheet(this).setTitle("A montagem com mods não está pronta")
                 .setMessage(dev.peanuts.settings.ModsSection.waitText(g.titleId, g.name, stale))
                 .setPositiveButton("OK", null)
-                .setNeutralButton("Play without mods", (d, w) -> plain.run())
+                .setNeutralButton("Jogar sem mods", (d, w) -> plain.run())
                 .show();
     }
 
@@ -1695,10 +1695,10 @@ public final class MainActivity extends Activity {
     private void packProblem(Game g, String why, String detail, Runnable pickPack) {
         File gd = new File(g.gameDir);
         boolean dump = Ondevice.isDump(gd);
-        AlertDialog.Builder b = Ui.explain(this, "The pack cannot start this game", why + (dump ? "\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept)." : ""),
-                        (detail.isEmpty() ? "" : detail + "\n") + "Pack: " + g.packDir)
-                .setNegativeButton("Cancel", null).setNeutralButton("Pick pack folder", (d, w) -> pickPack.run());
-        if (dump) b.setPositiveButton("Prepare again", (d, w) -> Ondevice.prepare(this, gd, g.titleId, false));
+        AlertDialog.Builder b = Ui.explain(this, "O pacote não consegue abrir este jogo", why + (dump ? "\n\nPreparar de novo reescreve o código do jogo com a sua cópia (alguns minutos; os shaders ficam)." : ""),
+                        (detail.isEmpty() ? "" : detail + "\n") + "Pacote: " + g.packDir)
+                .setNegativeButton("Cancelar", null).setNeutralButton("Escolher pasta do pacote", (d, w) -> pickPack.run());
+        if (dump) b.setPositiveButton("Preparar de novo", (d, w) -> Ondevice.prepare(this, gd, g.titleId, false));
         b.show();
     }
 
@@ -1706,15 +1706,15 @@ public final class MainActivity extends Activity {
         // recommend Turnip before a system-driver launch, or warn before a known bad driver build's, each with a one-launch bypass.
         if (DriverDoForja.antes(this, g.titleId, g.name, () -> startWithDriver(g))) return;   // Forja: Xclipse (Exynos)
         if (!DriverDoForja.xclipse(this) && GpuDriver.launchesSystem(this, g.titleId) && Readiness.customDriversFit(Prefs.facts(this, Recommend.SYSTEM))) {   // only where a custom driver can load: a Mali, Xclipse or PowerVR GPU has its system driver alone
-            new dev.peanuts.ui.Sheet(this).setTitle("Turnip recommended")
-                    .setMessage("You're about to play with the system GPU driver. We recommend Turnip for better game compatibility and stability."
-                            + (GpuDriver.selected(this, g.titleId) != null ? "\n\nAn extra driver setting is forcing the system driver. Change that setting to use your selected driver." : ""))
-                    .setPositiveButton("Choose driver", (d, w) -> {
+            new dev.peanuts.ui.Sheet(this).setTitle("Turnip recomendado")
+                    .setMessage("O jogo vai abrir com o driver de vídeo do sistema. Recomendamos o Turnip, que roda melhor e com mais estabilidade."
+                            + (GpuDriver.selected(this, g.titleId) != null ? "\n\nUma opção extra de driver está forçando o driver do sistema. Mude essa opção para usar o driver escolhido." : ""))
+                    .setPositiveButton("Escolher driver", (d, w) -> {
                         gameSettings(g);
                         dev.peanuts.ui.DriverActivity.openForGame(this, g.titleId, g.name);
                     })
-                    .setNeutralButton("Play anyway", (d, w) -> startWithDriver(g))
-                    .setNegativeButton("Cancel", null).show();
+                    .setNeutralButton("Jogar assim mesmo", (d, w) -> startWithDriver(g))
+                    .setNegativeButton("Cancelar", null).show();
             return;
         }
         // A known bad build (KnownDrivers) on this GPU: asked at each start, the player decides
@@ -1722,12 +1722,12 @@ public final class MainActivity extends Activity {
         if (bad != null) {
             new dev.peanuts.ui.Sheet(this).setTitle(KnownDrivers.NOTICE_TITLE)
                     .setMessage(KnownDrivers.notice(bad))
-                    .setPositiveButton("Change driver", (d, w) -> {
+                    .setPositiveButton("Trocar driver", (d, w) -> {
                         gameSettings(g);
                         dev.peanuts.ui.DriverActivity.openForGame(this, g.titleId, g.name);
                     })
-                    .setNeutralButton("Play anyway", (d, w) -> startWithDriver(g))
-                    .setNegativeButton("Cancel", null).show();
+                    .setNeutralButton("Jogar assim mesmo", (d, w) -> startWithDriver(g))
+                    .setNegativeButton("Cancelar", null).show();
             return;
         }
         startWithDriver(g);
@@ -1774,7 +1774,7 @@ public final class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         Overlay.rows(this, box, null);
         dev.peanuts.overlay.HudSettings.rows(this, box);   // overlay style and preset
-        Ui.sheet(this, "Overlay", box).setPositiveButton("Done", null).setOnDismissListener(d -> refreshSettings()).show();
+        Ui.sheet(this, "Painel", box).setPositiveButton("Pronto", null).setOnDismissListener(d -> refreshSettings()).show();
     }
 
     private String resLabel() { return Prefs.windowName(Prefs.window(this), true); }
@@ -1782,11 +1782,11 @@ public final class MainActivity extends Activity {
     /** Game resolution: the window size the host gives the game (DM_WINDOW_SIZE), from the next start */
     private void gameRes() {
         int i = Math.max(0, java.util.Arrays.asList(Prefs.WINDOWS).indexOf(Prefs.window(this)));
-        new dev.peanuts.ui.Sheet(this).setTitle("Game resolution").setSingleChoiceItems(Prefs.WINDOW_NAMES, i, (d, w) -> { Prefs.window(this, Prefs.WINDOWS[w]); refreshSettings(); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle("Resolução do jogo").setSingleChoiceItems(Prefs.WINDOW_NAMES, i, (d, w) -> { Prefs.window(this, Prefs.WINDOWS[w]); refreshSettings(); d.dismiss(); })
+                .setNegativeButton("Cancelar", null).show();
     }
 
-    static String capLabel(int v) { return v < 0 ? "Default" : v == 0 ? "The game's own" : v + " fps"; }
+    static String capLabel(int v) { return v < 0 ? "Padrão" : v == 0 ? "A do próprio jogo" : v + " fps"; }
 
     /** The frame rate cap the next start uses (Prefs.fpsCap, DM_FPS_TARGET); the in-game panel changes it while the game runs */
     private void fpsCap() {
@@ -1799,9 +1799,9 @@ public final class MainActivity extends Activity {
             labels[k + 1] = capLabel(v);
             if (v == cur) checked = k + 1;
         }
-        new dev.peanuts.ui.Sheet(this).setTitle("Frame rate cap")
+        new dev.peanuts.ui.Sheet(this).setTitle("Limite de quadros")
                 .setSingleChoiceItems(labels, checked, (d, w) -> { Prefs.fpsCap(this, w == 0 ? -1 : Prefs.FPS_CAPS[w - 1]); refreshSettings(); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /** Frame generation's options for every game (Lsfg.optionRows: target, multiplier, LSFG's motion estimation), what the chosen generator needs, and the Lossless.dll found
@@ -1809,12 +1809,12 @@ public final class MainActivity extends Activity {
     private void frameGen() {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
         File dll = Lsfg.find(this);
-        String status = Lsfg.choice(this) == FrameGenChoice.ZEROFG ? "ZeroFG is built in and needs no file."
-                : Lsfg.note + (dll != null ? "" : ". Put it in Documents/Emulation/bios or Switch2, or pick it.");
+        String status = Lsfg.choice(this) == FrameGenChoice.ZEROFG ? "O ZeroFG já vem no app e não precisa de arquivo."
+                : Lsfg.note + (dll != null ? "" : ". Ponha em Documents/Emulation/bios ou Switch2, ou escolha o arquivo.");
         Lsfg.optionRows(this, box, status);
-        box.group(Ui.small(this, "LSFG is ported from Eden (GPL-3.0-or-later) and uses your own Lossless.dll, which is never part of the app. ZeroFG by hy300leosquizz and the ZeroFG contributors (Apache-2.0)."));
-        Ui.sheet(this, "Frame generation options", box).setPositiveButton("Done", null).setOnDismissListener(d -> refreshSettings())
-                .setNeutralButton("Pick Lossless.dll", (d, w) -> pickLosslessDll()).show();
+        box.group(Ui.small(this, "O LSFG foi adaptado do Eden (GPL-3.0-or-later) e usa o seu próprio Lossless.dll, que nunca vem no app. ZeroFG por hy300leosquizz e colaboradores do ZeroFG (Apache-2.0)."));
+        Ui.sheet(this, "Opções da geração de quadros", box).setPositiveButton("Pronto", null).setOnDismissListener(d -> refreshSettings())
+                .setNeutralButton("Escolher Lossless.dll", (d, w) -> pickLosslessDll()).show();
     }
 
     /** The system's file picker for Lossless.dll (onActivityResult: Lsfg.install); Settings' and a game page's LSFG choice open it when no DLL is found */
@@ -1828,7 +1828,7 @@ public final class MainActivity extends Activity {
     /** The newest log of a game (titleId), or of any run (null) */
     private void shareLog(String titleId) {
         File log = LogProvider.newest(this, titleId);
-        if (log == null) { error(titleId == null ? "No log yet." : "No log of this game yet."); return; }
+        if (log == null) { error(titleId == null ? "Ainda não há relatório." : "Ainda não há relatório deste jogo."); return; }
         shareLog(log);
     }
 
@@ -1849,13 +1849,13 @@ public final class MainActivity extends Activity {
         if (digest != null) clip.addItem(new ClipData.Item(LogProvider.uri(digest)));
         send.setClipData(clip);
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(send, "Share " + log.getName()));
+        startActivity(Intent.createChooser(send, "Compartilhar " + log.getName()));
     }
 
     /** A web page (a rule's doc from ExitWatch's notice) in the phone's browser */
     void openLink(String url) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-        catch (android.content.ActivityNotFoundException e) { error("No app can open " + url); }
+        catch (android.content.ActivityNotFoundException e) { error("Nenhum app consegue abrir " + url); }
     }
 
     /** The extras a failed build's Send report carries: the game's title ID and the notification's one-time value (SiteSend.buildNonce). It only opens the sheet; nothing is sent without the player's Send */
@@ -1874,12 +1874,12 @@ public final class MainActivity extends Activity {
         d.uid = uid;
         d.titleId = tid;
         d.rating = 1;
-        d.kind = "The game will not build";
-        d.when = "While building";
+        d.kind = "O jogo não é montado";
+        d.when = "Durante a montagem";
         // the summary from the app's own build history, never from the intent (any app can start this screen)
         dev.peanuts.build.BuildHistory.Record r = dev.peanuts.build.BuildPipeline.history(this).last(tid.toUpperCase(java.util.Locale.ROOT));
         d.game = r == null ? null : r.name;
-        d.head = "Build summary: " + (r == null ? "no record" : r.result + ", " + r.code + ", step " + r.stage + " at " + r.percent + "%: " + r.message) + "\nPhone: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + ", Android " + android.os.Build.VERSION.RELEASE + "\n";
+        d.head = "Resumo da montagem: " + (r == null ? "sem registro" : r.result + ", " + r.code + ", etapa " + r.stage + " em " + r.percent + "%: " + r.message) + "\nAparelho: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + ", Android " + android.os.Build.VERSION.RELEASE + "\n";
         File log = dev.peanuts.build.BuildLog.file(dev.peanuts.build.BuildLogShare.dir(this), tid);
         d.log = log.isFile() ? log : null;
         d.logName = "build-" + tid.toUpperCase(java.util.Locale.ROOT) + ".log";
@@ -1890,7 +1890,7 @@ public final class MainActivity extends Activity {
     private void sendLog(String uid) {
         File log = LogProvider.newest(this);
         String tid = log == null ? null : log.getName().replaceFirst("-.*", "");
-        if (tid == null || !tid.matches("[0-9A-Fa-f]{16}")) { error("There is no log of a game run yet. Play the game, then send the report."); return; }
+        if (tid == null || !tid.matches("[0-9A-Fa-f]{16}")) { error("Ainda não há relatório de uma partida. Jogue o jogo e volte aqui."); return; }
         SiteSend.Draft d = new SiteSend.Draft();
         d.uid = uid;
         d.titleId = tid;
@@ -1902,15 +1902,15 @@ public final class MainActivity extends Activity {
     void error(String msg) { new dev.peanuts.ui.Sheet(this).setMessage(msg).setPositiveButton("OK", null).show(); }
 
     private static String padPanelLabel(int v) {
-        return PadPanel.OPEN_NAMES[v] + ". By touch: swipe in from the left edge, or the right edge for the quick menu, or Back";   // the in-game menus (InGamePanel)
+        return PadPanel.OPEN_NAMES[v] + ". No toque: deslize da borda esquerda, ou da direita para o menu rápido, ou Voltar";   // the in-game menus (InGamePanel)
     }
     /** By Prefs.ROTATION_NAMES' order */
     private static String rotationLabel(int r) {
-        return new String[] {"Landscape: the game window stays horizontal on a phone", "Landscape (fixed): the game window keeps one landscape side and never flips",
-                "Reverse landscape (fixed): the game window keeps the other landscape side and never flips", "Automatic: the game follows the phone's rotation, portrait too"}[r];
+        return new String[] {"Deitada: a janela do jogo fica na horizontal no celular", "Deitada (fixa): a janela do jogo fica sempre do mesmo lado",
+                "Deitada ao contrário (fixa): a janela do jogo fica sempre do outro lado", "Automático: o jogo acompanha o giro do aparelho, também em pé"}[r];
     }
     /** A default's choice in Settings (no "Default" entry: this is the default) */
     private void pick(String title, String[] items, int cur, java.util.function.IntConsumer set) {
-        new dev.peanuts.ui.Sheet(this).setTitle(title).setSingleChoiceItems(items, cur, (d, w) -> { set.accept(w); refreshSettings(); d.dismiss(); }).setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle(title).setSingleChoiceItems(items, cur, (d, w) -> { set.accept(w); refreshSettings(); d.dismiss(); }).setNegativeButton("Cancelar", null).show();
     }
 }

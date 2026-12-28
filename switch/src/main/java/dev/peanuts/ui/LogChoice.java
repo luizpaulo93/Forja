@@ -25,12 +25,12 @@ public final class LogChoice {
 
     /** The on-device job's steps (Job.STEPS) and how a sentence names each */
     static final String[] STEPS = {"identify", "rewrite", "split", "shaders", "pack"};
-    static final String[] STEP_WORDS = {"checking the game files", "converting the game's code", "finding the shaders", "making shaders for this phone", "finishing up"};
+    static final String[] STEP_WORDS = {"conferindo os arquivos do jogo", "convertendo o código do jogo", "procurando os shaders", "fazendo os shaders para este aparelho", "terminando"};
     /** Prepare's progress words for the same steps (Prepare.STEP_TEXT), as the build log's progress lines carry them */
-    static final String[] STEP_TEXT = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
+    static final String[] STEP_TEXT = {"Conferindo os arquivos do jogo", "Convertendo o código do jogo", "Procurando os shaders", "Fazendo os shaders para este aparelho", "Terminando"};
 
     /** The same steps' words before 0.1.8 (logs of older builds carry them) */
-    static final String[] OLD_STEP_TEXT = {"Checking the dump", "Rewriting the game's code", "Finding the shaders", "Translating shaders", "Finishing the pack"};
+    static final String[] OLD_STEP_TEXT = {"Checking the dump", "Rewriting the game's code", "Procurando os shaders", "Translating shaders", "Finishing the pack"};
 
     private static final Pattern RUN_TIME = Pattern.compile("(\\d{8}-\\d{6})\\.log$");
     private static final Pattern LINE_TIME = Pattern.compile("^(\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3}) (.*)$");
@@ -46,11 +46,11 @@ public final class LogChoice {
     /** "today at 14:32", "yesterday at 21:05", "on 12 Nov at 09:10", "on 3 Dec 2025 at 18:40" (another year) */
     public static String when(long t, long now, TimeZone z) {
         String clock = format("HH:mm", t, z), day = format("yyyyMMdd", t, z);
-        if (day.equals(format("yyyyMMdd", now, z))) return "today at " + clock;
+        if (day.equals(format("yyyyMMdd", now, z))) return "hoje às " + clock;
         Calendar y = Calendar.getInstance(z, Locale.ROOT);
         y.setTimeInMillis(now);
         y.add(Calendar.DAY_OF_MONTH, -1);
-        if (day.equals(format("yyyyMMdd", y.getTimeInMillis(), z))) return "yesterday at " + clock;
+        if (day.equals(format("yyyyMMdd", y.getTimeInMillis(), z))) return "ontem às " + clock;
         boolean thisYear = format("yyyy", t, z).equals(format("yyyy", now, z));
         return "on " + format(thisYear ? "d MMM" : "d MMM yyyy", t, z) + " at " + clock;
     }
@@ -104,12 +104,12 @@ public final class LogChoice {
         String log = tail == null ? "" : tail;
         String st = name != null && name.equals(rec.get("log")) ? rec.get("state") : null;
         if ("running".equals(st) && alive) return null;
-        if ("stopped".equals(st)) return "Stopped";
-        if ("java".equals(st) || "native".equals(st) || crashed(log)) return "Crashed";
-        if ("host_exit".equals(st)) { String rc = rec.get("rc"); return rc == null || rc.equals("0") ? "Ended" : "Ended with an error"; }
-        if (log.contains("FATAL ")) return "Ended with an error";
-        if ("running".equals(st)) return log.contains("graceful exit") ? "Ended" : "Closed";
-        return "Ended";
+        if ("stopped".equals(st)) return "Parou";
+        if ("java".equals(st) || "native".equals(st) || crashed(log)) return "Fechou sozinho";
+        if ("host_exit".equals(st)) { String rc = rec.get("rc"); return rc == null || rc.equals("0") ? "Terminou" : "Terminou com um erro"; }
+        if (log.contains("FATAL ")) return "Terminou com um erro";
+        if ("running".equals(st)) return log.contains("graceful exit") ? "Terminou" : "Fechado";
+        return "Terminou";
     }
 
     /** The lines the host and the launcher write when the game crashes (ExitNotice reads the same) */
@@ -121,7 +121,7 @@ public final class LogChoice {
     public static String runLine(String name, long modified, String tail, Map<String, String> rec, boolean alive, long now, TimeZone z) {
         long start = runStart(name, z);
         String how = runHow(name, tail, rec, alive);
-        if (how == null) return "Running now, started " + when(start > 0 ? start : modified, now, z);
+        if (how == null) return "Aberto agora, começou " + when(start > 0 ? start : modified, now, z);
         return how + " " + when(modified, now, z) + (start > 0 && modified >= start ? " after " + took(modified - start) : "");
     }
 
@@ -139,32 +139,32 @@ public final class LogChoice {
         if (s != null) return s;
         if (step == null) return null;
         switch (step) {
-            case "import": return "importing the game files";
-            case "companion": return "installing the dual-screen companion";
+            case "import": return "importando os arquivos do jogo";
+            case "companion": return "instalar o app da segunda tela";
             case "prepare": break;
             default: return null;
         }
         String d = detail == null ? "" : detail;
         if (d.startsWith("Trying anyway: ")) d = d.substring(15);
-        if (d.startsWith("Paused: ")) { int dot = d.indexOf(". "); d = dot < 0 ? "" : d.substring(dot + 2); }
+        if (d.startsWith("Em pausa: ")) { int dot = d.indexOf(". "); d = dot < 0 ? "" : d.substring(dot + 2); }
         for (int i = 0; i < STEP_TEXT.length; i++) if (d.startsWith(STEP_TEXT[i]) || d.startsWith(OLD_STEP_TEXT[i])) return STEP_WORDS[i];
-        if (d.startsWith("Checking ")) return STEP_WORDS[0];
-        if (d.startsWith("Finishing graphics setup") || d.startsWith("Completing graphics setup")) return "finishing graphics setup";   // "Completing": logs before 0.1.8
-        return "building the game";
+        if (d.startsWith("Conferindo ")) return STEP_WORDS[0];
+        if (d.startsWith("Terminando de preparar os gráficos") || d.startsWith("Terminando de preparar os gráficos")) return "terminando de preparar os gráficos";   // "Completing": logs before 0.1.8
+        return "montando o jogo";
     }
 
     /** How a build that did not finish ended, from its end line's failure category (BuildListener's codes) and where it was */
     static String failed(String code, String at) {
         switch (code) {
-            case "cancelled": return "Stopped";
-            case "stalled": return at == null ? "Stopped responding" : "Stopped responding while " + at;
-            case "out_of_space": return at == null ? "Ran out of space" : "Ran out of space while " + at;
-            case "wrong_version": return "Stopped at an untested game version";
-            case "addon_missing": return "Stopped because it needs the DLC";
-            case "file_missing": return "Failed because a game file is missing";
-            case "file_damaged": return "Failed because a game file cannot be read";
-            case "invalid_dump": return "Failed because the game files cannot be used";
-            default: return at == null ? "Failed" : "Failed while " + at;
+            case "cancelled": return "Parou";
+            case "stalled": return at == null ? "Parou de responder" : "Parou de responder: " + at;
+            case "out_of_space": return at == null ? "Faltou espaço" : "Faltou espaço: " + at;
+            case "wrong_version": return "Parou numa versão do jogo não testada";
+            case "addon_missing": return "Parou porque precisa da DLC";
+            case "file_missing": return "Falhou porque falta um arquivo do jogo";
+            case "file_damaged": return "Falhou porque não dá para ler um arquivo do jogo";
+            case "invalid_dump": return "Falhou porque os arquivos do jogo não servem";
+            default: return at == null ? "Falhou" : "Falhou: " + at;
         }
     }
 
@@ -194,16 +194,16 @@ public final class LogChoice {
             if (p.matches()) { step = p.group(1); detail = p.group(2); }
         }
         if (last < 0) return null;
-        if (from < 0) return "Ended " + when(last, now, z);
+        if (from < 0) return "Terminou " + when(last, now, z);
         String how;
-        if (end == null) how = runningNow ? null : "Stopped when the app closed";
-        else if (end.startsWith("ready")) how = "Finished";
+        if (end == null) how = runningNow ? null : "Parou quando o app fechou";
+        else if (end.startsWith("ready")) how = "Terminado";
         else {
             int a = end.indexOf('('), b = end.indexOf(')');
             String code = a > 0 && b > a ? end.substring(a + 1, b) : "other";
             how = failed(code, where(failedStep, step, detail));
         }
-        if (how == null) return "Building now, started " + when(start > 0 ? start : last, now, z);
+        if (how == null) return "Montando agora, começou " + when(start > 0 ? start : last, now, z);
         long at = endAt > 0 ? endAt : last;
         return how + " " + when(at, now, z) + (start > 0 && at >= start ? " after " + took(at - start) : "");
     }
@@ -213,13 +213,13 @@ public final class LogChoice {
         String at = stepWords(step);
         long t = updated > 0 ? updated : created;
         String s = state == null ? "" : state;
-        if (t <= 0) return s.equals("done") ? "Finished" : s.equals("failed") ? "Failed" : "Not started yet";
+        if (t <= 0) return s.equals("done") ? "Terminado" : s.equals("failed") ? "Falhou" : "Ainda não começou";
         switch (s) {
-            case "done": return "Finished " + when(t, now, z);
-            case "failed": return (at == null ? "Failed" : "Failed while " + at) + " " + when(t, now, z);
-            case "paused": return (at == null ? "Paused" : "Paused while " + at) + " " + when(t, now, z);
-            case "running": return "Building now, started " + when(created > 0 ? created : t, now, z);
-            default: return "Not started yet";
+            case "done": return "Terminado " + when(t, now, z);
+            case "failed": return (at == null ? "Falhou" : "Falhou: " + at) + " " + when(t, now, z);
+            case "paused": return (at == null ? "Em pausa" : "Em pausa: " + at) + " " + when(t, now, z);
+            case "running": return "Montando agora, começou " + when(created > 0 ? created : t, now, z);
+            default: return "Ainda não começou";
         }
     }
 }

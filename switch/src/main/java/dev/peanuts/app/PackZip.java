@@ -51,14 +51,14 @@ final class PackZip {
 
     private static void files(File dir, String rel, TreeMap<String, File> out) throws IOException {
         String[] names = dir.list();
-        if (names == null) throw new IOException("cannot list " + dir);
+        if (names == null) throw new IOException("não foi possível listar " + dir);
         for (String n : names) {
             File f = new File(dir, n);
             String r = rel.isEmpty() ? n : rel + "/" + n;
-            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " is a link: a pack holds files and folders only");
+            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " é um atalho: um pacote só tem arquivos e pastas");
             if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) files(f, r, out);
             else if (Files.isRegularFile(f.toPath(), LinkOption.NOFOLLOW_LINKS)) out.put(r, f);
-            else throw new IOException(r + " is neither a file nor a folder");
+            else throw new IOException(r + " não é arquivo nem pasta");
         }
     }
 
@@ -83,7 +83,7 @@ final class PackZip {
     /** Exports the pack folder as a stored zip into outDir (see the class comment); returns the zip */
     static File export(File packDir, File outDir) throws IOException {
         Pack p = Pack.read(packDir);
-        if (SaveStore.inside(outDir, packDir)) throw new IOException("the zip cannot go inside the pack folder " + packDir);
+        if (SaveStore.inside(outDir, packDir)) throw new IOException("o zip não pode ficar dentro da pasta do pacote " + packDir);
         if (!outDir.isDirectory() && !outDir.mkdirs()) throw new IOException("cannot create " + outDir);
         TreeMap<String, File> fl = files(packDir);
         File zip = freeFile(outDir, exportName(p)), tmp = new File(zip.getPath() + PARTIAL);
@@ -107,7 +107,7 @@ final class PackZip {
                         int k;
                         while ((k = in.read(b)) > 0) { z.write(b, 0, k); n += k; }
                     }
-                    if (n != size) throw new IOException(e.getKey() + " changed while it was written");   // ZipOutputStream checks the CRC too
+                    if (n != size) throw new IOException(e.getKey() + " mudou enquanto era escrito");   // ZipOutputStream checks the CRC too
                     z.closeEntry();
                     want.put(e.getKey(), new long[] {size, c});
                 }
@@ -120,10 +120,10 @@ final class PackZip {
                 for (Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements(); ) {
                     ZipEntry ze = en.nextElement();
                     long[] w = want.get(ze.getName());
-                    if (w == null || w[0] != ze.getSize() || w[1] != ze.getCrc()) throw new IOException("the zip does not match the pack at " + ze.getName());
+                    if (w == null || w[0] != ze.getSize() || w[1] != ze.getCrc()) throw new IOException("o zip não bate com o pacote em " + ze.getName());
                     count++;
                 }
-                if (count != want.size()) throw new IOException("the zip has " + count + " files, the pack " + want.size());
+                if (count != want.size()) throw new IOException("o zip tem " + count + " arquivos, o pacote " + want.size());
             }
             if (!tmp.renameTo(zip)) throw new IOException("cannot name the zip " + zip);
         } finally {
@@ -135,11 +135,11 @@ final class PackZip {
     /** A zip entry's name as a path inside the pack (the top folder stripped when the zip has one); null for the top folder itself. Refuses zip slip */
     static String safeName(String name, String prefix) throws IOException {
         if (name.indexOf('\\') >= 0 || name.startsWith("/") || name.indexOf('\0') >= 0 || name.matches("^[A-Za-z]:.*"))
-            throw new IOException("the zip has an entry outside the pack (" + name + "): it is not imported");
+            throw new IOException("o zip tem algo fora do pacote (" + name + "): não foi importado");
         for (String s : name.split("/", -1))
-            if (s.equals("..") || s.equals(".")) throw new IOException("the zip has an entry outside the pack (" + name + "): it is not imported");
+            if (s.equals("..") || s.equals(".")) throw new IOException("o zip tem algo fora do pacote (" + name + "): não foi importado");
         if (!prefix.isEmpty()) {
-            if (!name.startsWith(prefix)) throw new IOException("the zip has files beside its top folder (" + name + ")");
+            if (!name.startsWith(prefix)) throw new IOException("o zip tem arquivos ao lado da pasta principal (" + name + ")");
             name = name.substring(prefix.length());
         }
         while (name.endsWith("/")) name = name.substring(0, name.length() - 1);
@@ -154,10 +154,10 @@ final class PackZip {
             String n = en.nextElement().getName();
             int s = n.indexOf('/');
             String t = s < 0 ? null : n.substring(0, s + 1);
-            if (t == null || top != null && !top.equals(t)) throw new IOException("the zip has no pack.tsv at its root");
+            if (t == null || top != null && !top.equals(t)) throw new IOException("o zip não tem pack.tsv na raiz");
             top = t;
         }
-        if (top == null || zf.getEntry(top + "pack.tsv") == null) throw new IOException("the zip has no pack.tsv (it is not a pack made by Export pack…)");
+        if (top == null || zf.getEntry(top + "pack.tsv") == null) throw new IOException("o zip não tem pack.tsv (não é um pacote feito por Exportar pacote…)");
         return top;
     }
 
@@ -166,20 +166,20 @@ final class PackZip {
         byte[] tsv;
         if (source.isDirectory()) {
             File f = new File(source, "pack.tsv");
-            if (!f.isFile()) throw new IOException(source + " has no pack.tsv: not a pack folder");
+            if (!f.isFile()) throw new IOException(source + " não tem pack.tsv: não é uma pasta de pacote");
             tsv = Files.readAllBytes(f.toPath());
         } else {
             try (ZipFile zf = new ZipFile(source)) {
                 ZipEntry e = zf.getEntry(prefix(zf) + "pack.tsv");
                 try (InputStream in = zf.getInputStream(e)) { tsv = Streams.readAll(in); }   // Android 12 (Streams: the same call from API 33)
             } catch (java.util.zip.ZipException e) {
-                throw new IOException(source.getName() + " is not a zip file (" + e.getMessage() + ")");
+                throw new IOException(source.getName() + " não é um arquivo zip (" + e.getMessage() + ")");
             }
         }
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) {
             if (l.startsWith("title_id\t")) return l.substring(9).trim().toUpperCase(Locale.ROOT);
         }
-        throw new IOException("pack.tsv has no title_id");
+        throw new IOException("o pack.tsv não tem title_id");
     }
 
     /** Unpacks a zip into to (which must not exist), every entry checked by safeName */
@@ -196,11 +196,11 @@ final class PackZip {
                 String n = safeName(e.getName(), prefix);
                 if (n == null) continue;
                 File f = new File(to, n);
-                if (!f.getCanonicalPath().startsWith(root)) throw new IOException("the zip has an entry outside the pack (" + e.getName() + "): it is not imported");
+                if (!f.getCanonicalPath().startsWith(root)) throw new IOException("o zip tem algo fora do pacote (" + e.getName() + "): não foi importado");
                 if (e.isDirectory()) { if (!f.isDirectory() && !f.mkdirs()) throw new IOException("cannot create " + f); continue; }
                 File parent = f.getParentFile();
                 if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot create " + parent);
-                if (f.exists()) throw new IOException("the zip has " + n + " twice");
+                if (f.exists()) throw new IOException("o zip tem " + n + " twice");
                 try (InputStream in = zf.getInputStream(e); OutputStream out = new FileOutputStream(f)) {   // ZipFile checks each entry's CRC as it reads
                     int k;
                     while ((k = in.read(b)) > 0) out.write(b, 0, k);
@@ -208,7 +208,7 @@ final class PackZip {
                 }
             }
         } catch (java.util.zip.ZipException e) {
-            throw new IOException(zip.getName() + " is not a whole zip file (" + e.getMessage() + ")");
+            throw new IOException(zip.getName() + " não é um zip inteiro (" + e.getMessage() + ")");
         }
     }
 
@@ -218,12 +218,12 @@ final class PackZip {
      */
     static Pack stage(File source, File packs, String want) throws IOException {
         String id = titleOf(source);
-        if (!id.matches("[0-9A-F]{16}")) throw new IOException("pack.tsv names the title " + id + ", not a title ID");
+        if (!id.matches("[0-9A-F]{16}")) throw new IOException("o pack.tsv traz o título " + id + ", que não é um ID de título");
         String why = Profile.missing(id, null);
         if (why != null) throw new IOException(why);
-        if (want != null && !want.equals(id)) throw new IOException("that pack is for " + id + ", not " + want);
+        if (want != null && !want.equals(id)) throw new IOException("esse pacote é para " + id + ", não " + want);
         File target = new File(packs, id), part = new File(packs, id + PARTIAL);
-        if (SaveStore.inside(source, packs) || SaveStore.inside(packs, source)) throw new IOException(source + " is the app's own pack folder (or holds it): nothing to import");
+        if (SaveStore.inside(source, packs) || SaveStore.inside(packs, source)) throw new IOException(source + " é a pasta de pacote do próprio app (ou contém ela): nada a importar");
         if (part.exists()) SaveStore.deleteTree(part);   // an import that stopped: only this code writes there
         if (part.exists()) throw new IOException("cannot clear " + part);
         try {
@@ -237,10 +237,10 @@ final class PackZip {
             } else extract(source, part);
             Pack p = Pack.read(part);
             if (!p.titleId.equals(id)) throw new IOException("pack.tsv names " + p.titleId);
-            if (p.simulated) throw new IOException("that pack is a placeholder of the simulated engine, not a pack to play");
+            if (p.simulated) throw new IOException("esse pacote é só um exemplo, não dá para jogar");
             String m = p.unfinishedModule();
-            if (m != null) throw new IOException("the pack's code is unfinished (it has no " + p.missingFile(m) + "): prepare it again where it was made");
-            if (Pack.libraryOf(part) == null && Pack.libraryVersions(part).isEmpty()) throw new IOException("the pack has no shader library (shaders/v-<version>/dmsh_vk.lib)");
+            if (m != null) throw new IOException("o código do pacote está inacabado (não tem " + p.missingFile(m) + "): prepare de novo onde ele foi feito");
+            if (Pack.libraryOf(part) == null && Pack.libraryVersions(part).isEmpty()) throw new IOException("o pacote não tem biblioteca de shaders");
             return p;
         } catch (IOException | RuntimeException e) {
             SaveStore.deleteTree(part);

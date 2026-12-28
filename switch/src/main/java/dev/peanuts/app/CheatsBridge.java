@@ -179,9 +179,9 @@ public final class CheatsBridge {
         int n = CheatSources.list(folder).size();
         Profile p = Profile.of(g.titleId);
         boolean own = p != null && p.cheats;   // a profile with its own cheat file
-        String value = own ? (n == 0 ? "The game's own" : "The game's own and " + n + " imported") : n == 0 ? "None imported yet" : n + " imported";
+        String value = own ? (n == 0 ? "A do próprio jogo" : "As do próprio jogo e " + n + " importado(s)") : n == 0 ? "Nenhuma importada ainda" : n + " importado(s)";
         Ui.Setting row = new Ui.Setting(a, "", a.getString(R.string.cheats_files_title), v -> sheet(a, g, again)).value(value)
-                .note("Atmosphère, Eden or Ryujinx cheats for this game's build: a .txt, a .zip or a folder").chevron(a).sub();
+                .note("Trapaças do Atmosphère, Eden ou Ryujinx para a versão deste jogo: um .txt, um .zip ou uma pasta").chevron(a).sub();
         dev.peanuts.ui.Icons.tile(row.tile, "folder");   // after sub(): the icon fits the smaller tile
         return row;
     }
@@ -199,7 +199,7 @@ public final class CheatsBridge {
         if (own) items.add(shipped != null ? a.getString(R.string.cheats_shipped, shipped.getName()) : a.getString(R.string.cheats_shipped_missing));
         for (CheatSources.Source s : sources) items.add(sourceLine(s, build));
         items.add(a.getString(R.string.cheats_import_file));
-        items.add("Import cheat folder…");
+        items.add("Importar pasta de trapaças…");
         items.add(a.getString(R.string.cheats_export));
         items.add(a.getString(R.string.cheats_import_zip));
         int base = own ? 1 : 0;
@@ -214,38 +214,38 @@ public final class CheatsBridge {
             else if (k == 2) pick(a, new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
                     .putExtra(Intent.EXTRA_TITLE, Cheats.zipName(g.titleId, new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date()))), REQ_EXPORT);
             else pick(a, new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT_ZIP);
-        }).setNegativeButton("Close", null).show();
+        }).setNegativeButton("Fechar", null).show();
     }
 
     /** A source's line in the sheet: its name, how many cheats it has for this build, off */
     static String sourceLine(CheatSources.Source s, String build) {
         String t = null;
         try { t = s.text(build); } catch (IOException ignored) { }
-        String what = t == null ? "for another version" : CheatFile.parse(t, -1).switchable() + " cheats";
-        return s.name + " (" + what + (s.enabled ? "" : ", off") + ")";
+        String what = t == null ? "para outra versão" : CheatFile.parse(t, -1).switchable() + " trapaças";
+        return s.name + " (" + what + (s.enabled ? "" : ", desligado") + ")";
     }
 
     private static void source(MainActivity a, File folder, CheatSources.Source s, String build, Runnable again) {
         String t = null;
         try { t = s.text(build); } catch (IOException ignored) { }
         int n = t == null ? 0 : CheatFile.parse(t, -1).switchable();
-        String msg = (t == null ? "None of its cheats are for this game's build: they start to work when the game is that version." : n + " cheats for this game's build.")
-                + (s.enabled ? " They are listed in the in-game panel from the next start." : " It is off: its cheats are not in the in-game panel.");
+        String msg = (t == null ? "Nenhuma das trapaças é para esta versão do jogo: começam a funcionar quando o jogo for dessa versão." : n + " trapaças para esta versão do jogo.")
+                + (s.enabled ? " Aparecem no painel do jogo a partir da próxima abertura." : " Está desligado: as trapaças não aparecem no painel do jogo.");
         new dev.peanuts.ui.Sheet(a).setTitle(s.name).setMessage(msg)
-                .setPositiveButton(s.enabled ? "Turn off" : "Turn on", (x, y) -> {
-                    try { CheatSources.enabled(folder, s.id, !s.enabled); } catch (IOException e) { a.error(a.getString(R.string.cheats_refused, "It could not be changed. Its files are as they were.")); }
+                .setPositiveButton(s.enabled ? "Desligar" : "Ligar", (x, y) -> {
+                    try { CheatSources.enabled(folder, s.id, !s.enabled); } catch (IOException e) { a.error(a.getString(R.string.cheats_refused, "Não foi possível mudar. Os arquivos estão como estavam.")); }
                     again.run();
                 })
                 .setNeutralButton(a.getString(R.string.cheats_remove), (x, y) -> new dev.peanuts.ui.Sheet(a).setTitle(a.getString(R.string.cheats_remove) + " " + s.name + "?")
-                        .setMessage("Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.")
+                        .setMessage("As trapaças saem do painel do jogo a partir da próxima abertura, e os arquivos são apagados deste aparelho. O jogo e os saves não mudam.")
                         .setPositiveButton(a.getString(R.string.cheats_remove), (u, v) -> { CheatSources.remove(folder, s.id); again.run(); })
-                        .setNegativeButton("Cancel", null).show())
-                .setNegativeButton("Cancel", null).show();
+                        .setNegativeButton("Cancelar", null).show())
+                .setNegativeButton("Cancelar", null).show();
     }
 
     private static void pick(Activity a, Intent i, int request) {
         try { a.startActivityForResult(i, request); }
-        catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(a, "Este aparelho não tem seletor de arquivos.", Toast.LENGTH_LONG).show(); }
     }
 
     // ---- The pickers' results ----
@@ -271,14 +271,14 @@ public final class CheatsBridge {
         try {
             if (request == REQ_EXPORT) {
                 try (OutputStream os = a.getContentResolver().openOutputStream(doc)) {
-                    if (os == null) throw new IOException("the place picked cannot be written");
+                    if (os == null) throw new IOException("não dá para escrever no lugar escolhido");
                     CheatSources.exportZip(os, g.titleId, first(builds), folder, Prefs.cheats(a, g.titleId), Prefs.cheatsOn(a, g.titleId));
                 }
                 dev.peanuts.ui.Toasts.makeText(a, a.getString(R.string.cheats_exported), Toast.LENGTH_LONG).show();
             } else {   // upstream's Import cheats…: its zip into imported/, then made sources
                 Cheats.ZipContent c;
                 try (InputStream in = a.getContentResolver().openInputStream(doc)) {
-                    if (in == null) throw new IOException("the zip cannot be opened");
+                    if (in == null) throw new IOException("não dá para abrir o zip");
                     c = Cheats.readZip(in, g.titleId, builds);
                 }
                 Cheats.takeZip(folder, c, builds);
@@ -299,17 +299,17 @@ public final class CheatsBridge {
         if (r.error != null) { a.error(a.getString(R.string.cheats_refused, r.error)); return; }
         CheatImport.Found f = r.found;
         String build = first(builds);
-        if (f.mod) { a.error(a.getString(R.string.cheats_refused, "It is a mod (it has romfs or exefs folders). Install it with Install mod… in the Mods section below.")); return; }
-        if (builds.isEmpty()) { a.error(a.getString(R.string.cheats_refused, "This game's build ID is not known yet: Prepare the game first.")); return; }
+        if (f.mod) { a.error(a.getString(R.string.cheats_refused, "É um mod (tem pastas romfs ou exefs). Instale com Instalar mod…, na parte Mods abaixo.")); return; }
+        if (builds.isEmpty()) { a.error(a.getString(R.string.cheats_refused, "O build ID deste jogo ainda não é conhecido: monte o jogo antes.")); return; }
         if (f.forGame.isEmpty()) {
             String why;
             if (!f.otherVersion.isEmpty()) {
                 List<String> theirs = new ArrayList<>();
                 for (CheatImport.Hit h : f.otherVersion) if (!theirs.contains(h.bid)) theirs.add(h.bid);
-                why = "It is for build " + String.join(", ", theirs) + "; this game is build " + String.join(", ", builds) + ". Cheats of another build write the wrong places, so it was not imported.";
-            } else if (!f.otherGame.isEmpty()) why = "It is for another game (" + f.otherGame.get(0).tid + "), not " + g.titleId + ".";
-            else if (!f.noBuild.isEmpty()) why = "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\". This game is build " + build + ".";
-            else why = "There is no cheat file in it ([Name] followed by code lines).";
+                why = "É para a versão " + String.join(", ", theirs) + "; este jogo é a versão " + String.join(", ", builds) + ". Trapaças de outra versão escrevem nos lugares errados, então não foi importado.";
+            } else if (!f.otherGame.isEmpty()) why = "É para outro jogo (" + f.otherGame.get(0).tid + "), não de " + g.titleId + ".";
+            else if (!f.noBuild.isEmpty()) why = "Não diz para qual versão do jogo é: dê o nome <build ID>.txt (como nos arquivos do Atmosphère) ou comece com uma linha \"build <build ID>\". Este jogo é a versão " + build + ".";
+            else why = "Não há arquivo de trapaça dentro ([Nome] seguido de linhas de código).";
             a.error(a.getString(R.string.cheats_refused, why));
             return;
         }
@@ -324,10 +324,10 @@ public final class CheatsBridge {
             }
         } catch (IOException | RuntimeException e) {
             android.util.Log.w("peanuts", "cheats: keeping a source: " + e);
-            a.error(a.getString(R.string.cheats_refused, "It could not be kept in the app's storage. Free some space and import it again."));
+            a.error(a.getString(R.string.cheats_refused, "Não foi possível guardar no armazenamento do app. Libere espaço e importe de novo."));
             return;
         }
-        if (added.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, "Imported already: " + String.join(", ", same) + ".", Toast.LENGTH_LONG).show(); return; }
+        if (added.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, "Já importado: " + String.join(", ", same) + ".", Toast.LENGTH_LONG).show(); return; }
         dev.peanuts.ui.Toasts.makeText(a, a.getString(R.string.cheats_imported, String.join(", ", added)), Toast.LENGTH_LONG).show();
     }
 }

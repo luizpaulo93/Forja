@@ -151,7 +151,7 @@ final class GitHubTextStyle {
     }
 
     private static int alertColor(Context c, String label) {
-        return "Warning".equals(label) || "Caution".equals(label) ? PUi.col(c, R.color.pn_danger) : PUi.col(c, R.color.pn_accent);
+        return "Aviso".equals(label) || "Cuidado".equals(label) ? PUi.col(c, R.color.pn_danger) : PUi.col(c, R.color.pn_accent);
     }
 
     /** The tab stops of the table that starts at blocks[from]: each column as wide as its widest cell, and a gap */

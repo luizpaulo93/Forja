@@ -35,7 +35,7 @@ public final class GameFilesBridge {
      */
     public static byte[] romfsFile(File game, File packDir, String path, BooleanSupplier keys) throws IOException {
         String romfs = Pack.read(packDir).romfsPath(game);
-        if (romfs == null) throw new IOException("the game's RomFS is not there");
+        if (romfs == null) throw new IOException("o RomFS do jogo não está lá");
         // #1552: a game played from its NSP or XCI files (Load NSP / XCI directly) has the RomFS nsp:<base>[|<update>], which the importer reads.
         // Nup.parse took it for a .nup (it ends in .nsp), so every mod a port installs failed with "nsp:<base>|<update> is not a file".
         // The importer reads it only with the player's keys, which this process may not have loaded yet (a fresh app start whose library came from its cache):
@@ -43,11 +43,11 @@ public final class GameFilesBridge {
         // A file the read cannot give whole is refused, never edited cut short
         if (romfs.startsWith("nsp:")) {
             if (!keys.getAsBoolean())
-                throw new IOException("Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.");
+                throw new IOException("As suas chaves não carregaram, então não dá para ler os arquivos NSP ou XCI do jogo. Escolha as chaves em Ajustes › Console › Chaves e tente de novo.");
             byte[] b = dev.peanuts.build.NspDirect.readRomfsFileOrFail(romfs, path, DIRECT_MAX);
             if (b != null && b.length >= DIRECT_MAX)
-                throw new IOException(path + " of the game is " + (DIRECT_MAX >> 20) + " MB or more, more than the app reads at once from NSP or XCI files. Turn off"
-                        + " Load NSP / XCI directly (Settings › Library), build the game again, then try again.");
+                throw new IOException(path + " do jogo tem " + (DIRECT_MAX >> 20) + " MB ou mais, acima do que o app lê de uma vez de arquivos NSP ou XCI. Desligue"
+                        + " Ler NSP / XCI direto (Ajustes › Biblioteca), monte o jogo de novo e tente outra vez.");
             return b;
         }
         Nup.Ref r = Nup.parse(romfs);

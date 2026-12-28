@@ -332,7 +332,7 @@ final class Up {
             case "menu_layout": return Settings.MENU_LAYOUTS.get(dev.peanuts.PeanutsPrefs.menuLayout(c));   // the newer of the launcher's pick and the menu's own Layout
             case "display": {
                 String l = str(call(k("GameSettings"), null, "displayLabel", new Class<?>[] {Context.class, String.class}, c, titleId));
-                return l.startsWith("Fill") ? "fill" : l.startsWith("Stretch") ? "stretch" : "fit";
+                return l.startsWith("Preencher") ? "fill" : l.startsWith("Esticar") ? "stretch" : "fit";
             }
             default: return null;
         }

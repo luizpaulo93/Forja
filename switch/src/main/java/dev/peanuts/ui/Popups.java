@@ -113,7 +113,7 @@ public final class Popups {
 
     // ---- Settings › App › Pop-ups
 
-    static final String[] PLACES = {"Top center", "Top left", "Top right", "Bottom left", "Bottom center", "Bottom right"};
+    static final String[] PLACES = {"Em cima, no centro", "Em cima, à esquerda", "Em cima, à direita", "Embaixo, à esquerda", "Embaixo, no centro", "Embaixo, à direita"};
     private static final int[] GRAVITY = {Gravity.TOP | Gravity.CENTER_HORIZONTAL, Gravity.TOP | Gravity.LEFT, Gravity.TOP | Gravity.RIGHT,
             Gravity.BOTTOM | Gravity.LEFT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, Gravity.BOTTOM | Gravity.RIGHT};
 
@@ -121,11 +121,11 @@ public final class Popups {
     private enum Edge { TOP, LEFT, BOTTOM, RIGHT }
 
     private static final Edge[] EDGE = {Edge.TOP, Edge.TOP, Edge.TOP, Edge.LEFT, Edge.BOTTOM, Edge.RIGHT};
-    static final String[] TIMES = {"2 seconds", "3 seconds", "5 seconds", "8 seconds"};
+    static final String[] TIMES = {"2 segundos", "3 segundos", "5 segundos", "8 segundos"};
     private static final int[] SECONDS = {2, 3, 5, 8};
-    static final String[] SIZES = {"Small", "Normal", "Large"};
+    static final String[] SIZES = {"Pequeno", "Normal", "Grande"};
     private static final float[] SP = {13, 15.5f, 18};
-    static final String[] AT_ONCE = {"Up to four", "Up to two", "One at a time"};
+    static final String[] AT_ONCE = {"Até quatro", "Até dois", "Um por vez"};
     private static final int[] MAX = {PopupQueue.ON_SCREEN, 2, 1};
 
     @SuppressWarnings("deprecation")
@@ -140,12 +140,12 @@ public final class Popups {
 
     /** The rows of Settings › App › Pop-ups, added to the card Settings builds its rows in (SettingsSections puts them in their group) */
     public static void rows(Activity a, LinearLayout card) {
-        toggle(a, card, "Pop-ups", "popups_on", "Short messages over the game and in the app, like when the second screen hides or comes back.");
-        choice(a, card, "Place in games", "popups_place", PLACES, 0);
-        choice(a, card, "Pop-up time", "popups_time", TIMES, 1);
-        choice(a, card, "Pop-up size", "popups_size", SIZES, 1);
-        choice(a, card, "Pop-ups at once", "popups_at_once", AT_ONCE, 0);
-        toggle(a, card, "Pop-up sound", "popups_sound", "The menus' soft open sound when a pop-up comes, while Sounds is on.");
+        toggle(a, card, "Pop-ups", "popups_on", "Mensagens curtas sobre o jogo e no app, como quando a segunda tela some ou volta.");
+        choice(a, card, "Lugar nos jogos", "popups_place", PLACES, 0);
+        choice(a, card, "Tempo dos avisos", "popups_time", TIMES, 1);
+        choice(a, card, "Tamanho dos avisos", "popups_size", SIZES, 1);
+        choice(a, card, "Avisos ao mesmo tempo", "popups_at_once", AT_ONCE, 0);
+        toggle(a, card, "Som dos avisos", "popups_sound", "O som suave dos menus quando chega um aviso, com Sons ligado.");
     }
 
     private static void toggle(Activity a, LinearLayout card, String title, String key, String line) {
@@ -164,15 +164,15 @@ public final class Popups {
                     d.dismiss();
                     sample(a);
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("Cancelar", null)
                 .show()));
         card.addView(r.view);
     }
 
     // the samples: each kind once, one with a second line, and the one that waits its turn
     private static final PopupQueue.Kind[] SAMPLE_KIND = {PopupQueue.Kind.INFO, PopupQueue.Kind.SUCCESS, PopupQueue.Kind.WARNING, PopupQueue.Kind.INFO};
-    private static final String[] SAMPLE_TEXT = {"Pop-ups look like this", "Something worked", "A warning stays longer", "A pop-up can have a second line"};
-    private static final String[] SAMPLE_LINE = {null, null, null, "Quieter, under it"};
+    private static final String[] SAMPLE_TEXT = {"Os avisos são assim", "Algo deu certo", "Um alerta fica mais tempo", "Um aviso pode ter uma segunda linha"};
+    private static final String[] SAMPLE_LINE = {null, null, null, "Mais discreta, embaixo"};
 
     /**
      * Pop-ups as the settings make them now, after one changed: the launcher's own, as every screen of the app shows them. One at a time shows one; more
@@ -184,7 +184,7 @@ public final class Popups {
         int n = PopupQueue.samples(p == null ? 1 : p.max, SAMPLE_TEXT.length);
         for (int i = 0; i < n; i++) {
             boolean waits = n > 1 && i == n - 1;
-            show(a, waits ? PopupQueue.Kind.INFO : SAMPLE_KIND[i], waits ? "This one waited its turn" : SAMPLE_TEXT[i], waits ? null : SAMPLE_LINE[i],
+            show(a, waits ? PopupQueue.Kind.INFO : SAMPLE_KIND[i], waits ? "Este esperou a vez" : SAMPLE_TEXT[i], waits ? null : SAMPLE_LINE[i],
                     "sample" + i, false, false);
         }
     }
@@ -419,7 +419,7 @@ public final class Popups {
                 layer.addView(m, lp);
                 layer.bringToFront();
                 m.animate().translationY(0).setDuration(PopupQueue.MOVE_MS).setInterpolator(OUT);
-                m.post(() -> m.setContentDescription("Weak connection"));
+                m.post(() -> m.setContentDescription("Conexão fraca"));
             } else {
                 Mark m = mark;
                 mark = null;

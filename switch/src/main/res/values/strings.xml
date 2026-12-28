@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="not_supported_yet">Not Supported Yet</string> <!-- the shared library and Prepare label -->
+    <string name="not_supported_yet">Ainda não compatível</string> <!-- the shared library and Prepare label -->
     <!-- Cheats (a game whose profile has cheat files: Game settings › Game options, its Cheat files sheet, and the in-game panel's General tab; Cheats.java, CheatsUi.java) -->
-    <string name="cheats_title">Cheats</string>
-    <string name="cheats_caution">Cheated values are stored when the game saves.</string>
-    <string name="cheats_off">No cheats</string>
-    <string name="cheats_files_title">Cheat files</string>
-    <string name="cheats_files_note">The game\'s own file, and Atmosphère-format files you import for this game\'s build</string>
-    <string name="cheats_shipped">%1$s (comes with the app)</string>
-    <string name="cheats_shipped_missing">The game\'s own file: Prepare again to add it to this game\'s pack</string>
-    <string name="cheats_import_file">Import cheat file…</string>
-    <string name="cheats_export">Export cheats…</string>
-    <string name="cheats_import_zip">Import cheats…</string>
-    <string name="cheats_remove">Remove</string>
-    <string name="cheats_imported">Imported %1$s. Its cheats are listed in the in-game panel from the next start.</string>
-    <string name="cheats_refused">Not imported: %1$s</string>
-    <string name="cheats_zip_done">Imported %1$d cheat files and the cheat switches.</string>
-    <string name="cheats_exported">Cheats exported.</string>
+    <string name="cheats_title">Trapaças</string>
+    <string name="cheats_caution">Valores mudados por trapaças são gravados quando o jogo salva.</string>
+    <string name="cheats_off">Sem trapaças</string>
+    <string name="cheats_files_title">Arquivos de trapaça</string>
+    <string name="cheats_files_note">O arquivo do próprio jogo e os do formato Atmosphère que você importar para esta versão do jogo</string>
+    <string name="cheats_shipped">%1$s (vem com o app)</string>
+    <string name="cheats_shipped_missing">O arquivo do próprio jogo: monte de novo para colocar no pacote dele</string>
+    <string name="cheats_import_file">Importar arquivo de trapaça…</string>
+    <string name="cheats_export">Exportar trapaças…</string>
+    <string name="cheats_import_zip">Importar trapaças…</string>
+    <string name="cheats_remove">Tirar</string>
+    <string name="cheats_imported">Importado: %1$s. As trapaças aparecem no painel do jogo a partir da próxima abertura.</string>
+    <string name="cheats_refused">Não importado: %1$s</string>
+    <string name="cheats_zip_done">%1$d arquivos de trapaça importados, com as opções ligadas e desligadas.</string>
+    <string name="cheats_exported">Trapaças exportadas.</string>
 </resources>

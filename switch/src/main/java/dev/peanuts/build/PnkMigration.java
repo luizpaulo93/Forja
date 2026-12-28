@@ -128,7 +128,7 @@ public final class PnkMigration {
             PnkFeedClient.Progress progress) {
         Set<String> legacyIds = findLegacyTitleIds(legacyKitsDir);
         if (legacyIds.isEmpty()) {
-            return new MigrationSummary(0, 0, 0, Collections.emptyList(), "No legacy kit data found.");
+            return new MigrationSummary(0, 0, 0, Collections.emptyList(), "Nenhum kit antigo encontrado.");
         }
 
         int migrated = 0;

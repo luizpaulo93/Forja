@@ -122,7 +122,7 @@ final class Nup {
             ByteBuffer bb = ByteBuffer.wrap(b, off, n);
             while (bb.hasRemaining()) {
                 int k = ch.read(bb, pos + (bb.position() - off));
-                if (k < 0) throw new EOFException("the file ends at byte " + (pos + bb.position() - off) + ", before byte " + (pos + n));
+                if (k < 0) throw new EOFException("o arquivo termina no byte " + (pos + bb.position() - off) + ", antes do byte " + (pos + n));
             }
         }
 
@@ -153,7 +153,7 @@ final class Nup {
     static Source source(File f) throws IOException {
         Opener o = opener;
         if (o != null && o.owns(f)) return o.open(f);
-        if (!f.isFile()) throw new IOException(f + " is not a file");
+        if (!f.isFile()) throw new IOException(f + " não é um arquivo");
         RandomAccessFile r = new RandomAccessFile(f, "r");
         try {
             return new Source(r.getChannel(), r.length(), f.getAbsolutePath() + "|" + r.length() + "|" + f.lastModified(), r);
@@ -268,7 +268,7 @@ final class Nup {
         {
             long len = r.size;
             boolean nsp = f.getName().endsWith(EXT_NSP);
-            if (len < 0x80) throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " is too short for an NSP") : new IOException(f.getName() + " is too short for a .nup");
+            if (len < 0x80) throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " é curto demais para um NSP") : new IOException(f.getName() + " é curto demais para um .nup");
             byte[] sb = new byte[0x80];
             r.read(0, sb, 0, sb.length);
             if (sb[0] == 'P' && sb[1] == 'F' && sb[2] == 'S' && sb[3] == '0') {   // a plaintext NSP (Nsp): its TOC is made from it and kept in memory
@@ -278,15 +278,15 @@ final class Nup {
                 return n;
             }
             if (sb[0] != 'N' || sb[1] != 'U' || sb[2] != 'P')
-                throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " is not an NSP (no PFS0 header)") : new IOException(f.getName() + " is not a .nup (no NUP magic)");
-            if (sb[3] != 1) throw new IOException(f.getName() + " is .nup format " + (sb[3] & 0xff) + "; this app reads format 1");
+                throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " não é um NSP") : new IOException(f.getName() + " não é um .nup");
+            if (sb[3] != 1) throw new IOException(f.getName() + " é do formato .nup " + (sb[3] & 0xff) + "; este app lê o formato 1");
             int headerSize = u16(sb, 4);
             long tocOff = u64(sb, 8), tocSize = u64(sb, 0x10), blob = u64(sb, 0x38), size = u64(sb, 0x40);
             long pkgCount = u32(sb, 0x48), flags = u32(sb, 0x4C);
             if (headerSize < 0x80) throw new IOException(f.getName() + ": header size " + headerSize);
             if (tocOff != headerSize) throw new IOException(f.getName() + ": the TOC is not right after the header");
             if ((blob & 15) != 0 || tocSize < 0x30 || blob < tocOff + tocSize) throw new IOException(f.getName() + ": the TOC and blob offsets do not fit");
-            if (size != len) throw new IOException(f.getName() + " is " + len + " bytes, its header says " + size + ": it is incomplete (still being copied?) or damaged");
+            if (size != len) throw new IOException(f.getName() + " is " + len + " bytes, o começo dele diz " + size + ": está incompleto (ainda copiando?) ou danificado");
             if (flags != 0) throw new IOException(f.getName() + " has flags " + flags + " this app does not know");
             if (pkgCount < 1 || pkgCount > 65536) throw new IOException(f.getName() + " has " + pkgCount + " packages");
             if (0x30 + 0x40 * pkgCount > tocSize) throw new IOException(f.getName() + ": the package records do not fit in the TOC");
@@ -305,7 +305,7 @@ final class Nup {
                     left -= n;
                 }
                 if (!Arrays.equals(h.digest(), Arrays.copyOfRange(sb, 0x18, 0x38)))
-                    throw new IOException(f.getName() + ": its table of contents does not match its SHA-256: the file is damaged");
+                    throw new IOException(f.getName() + ": o índice não bate com a conferência SHA-256: o arquivo está danificado");
             }
             if (head[0] != 'T' || head[1] != 'O' || head[2] != 'C' || head[3] != 1) throw new IOException(f.getName() + ": no TOC magic");
             if (u32(head, 4) != pkgCount) throw new IOException(f.getName() + ": the TOC and the header count different packages");
@@ -516,7 +516,7 @@ final class Nup {
     byte[] read(Node f, long max) throws IOException {
         if (f.dir) throw new IOException(f.name + " is a directory");
         if (f.size == 0) return new byte[0];
-        if (f.extentSize > Integer.MAX_VALUE - 16 || (max < 0 && f.size > Integer.MAX_VALUE - 16)) throw new IOException(f.name + " is too large to read into memory");
+        if (f.extentSize > Integer.MAX_VALUE - 16 || (max < 0 && f.size > Integer.MAX_VALUE - 16)) throw new IOException(f.name + " é grande demais para ler na memória");
         byte[] out;
         try (Source r = source(file)) {
             if (f.codec == 0) {
@@ -545,7 +545,7 @@ final class Nup {
         } catch (IOException e) {
             throw new IOException(file.getName() + ": " + f.name + ": " + e.getMessage(), e);
         }
-        if (synth == null && !Arrays.equals(sha256().digest(out), f.sha256)) throw new IOException(file.getName() + ": " + f.name + " does not match its SHA-256: the file is damaged");
+        if (synth == null && !Arrays.equals(sha256().digest(out), f.sha256)) throw new IOException(file.getName() + ": " + f.name + " não bate com a conferência SHA-256: o arquivo está danificado");
         return out;
     }
 
@@ -576,7 +576,7 @@ final class Nup {
                     sink.accept(buf, 0, k);
                 }
             } else {
-                if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " is too large to read into memory");
+                if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " é grande demais para ler na memória");
                 byte[] z = new byte[(int) f.extentSize];
                 r.read(f.extentOffset, z, 0, z.length);
                 try {
@@ -591,7 +591,7 @@ final class Nup {
         } catch (IOException e) {
             throw new IOException(file.getName() + ": " + f.name + ": " + e.getMessage(), e);
         }
-        if (synth == null && !Arrays.equals(own.digest(), f.sha256)) throw new IOException(file.getName() + ": " + f.name + " does not match its SHA-256: the file is damaged");
+        if (synth == null && !Arrays.equals(own.digest(), f.sha256)) throw new IOException(file.getName() + ": " + f.name + " não bate com a conferência SHA-256: o arquivo está danificado");
     }
 
     // ---- Little-endian fields ----

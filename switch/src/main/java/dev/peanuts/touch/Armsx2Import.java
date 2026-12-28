@@ -44,10 +44,10 @@ public final class Armsx2Import {
     public static Result read(String text) {
         Object root;
         try { root = Json.read(text == null ? "" : text); } catch (IllegalArgumentException e) { root = null; }
-        if (!looksLike(root)) throw new IllegalArgumentException("This file is not an ARMSX2 touch profile.");
+        if (!looksLike(root)) throw new IllegalArgumentException("Este arquivo não é um perfil de toque do ARMSX2.");
         Map<?, ?> m = (Map<?, ?>) root;
         Result r = new Result();
-        r.name = m.get("name") instanceof String && !((String) m.get("name")).trim().isEmpty() ? ((String) m.get("name")).trim() : "ARMSX2 profile";
+        r.name = m.get("name") instanceof String && !((String) m.get("name")).trim().isEmpty() ? ((String) m.get("name")).trim() : "Perfil do ARMSX2";
         r.landscape = screen((Map<?, ?>) m.get("layout"), true, r);
         if (m.get("portraitLayout") instanceof Map && ((Map<?, ?>) m.get("portraitLayout")).get("buttons") instanceof List) {
             int land = r.taken;
@@ -55,7 +55,7 @@ public final class Armsx2Import {
             r.portrait = screen((Map<?, ?>) m.get("portraitLayout"), false, r);
             r.taken = Math.max(land, r.taken);   // the larger screen's count, not both added
         }
-        if (r.taken == 0) throw new IllegalArgumentException("This ARMSX2 touch profile has no buttons of a controller.");
+        if (r.taken == 0) throw new IllegalArgumentException("Este perfil de toque do ARMSX2 não tem botões de um controle.");
         return r;
     }
 
@@ -75,8 +75,8 @@ public final class Armsx2Import {
             c.size = Math.max(ControlsDoc.SIZE_MIN, Math.min(ControlsDoc.SIZE_MAX, dp / 2 * UNITS_PER_DP / ControlsDoc.baseRadius(id)));
             c.shown = !Boolean.FALSE.equals(b.get("on"));
             if (Boolean.TRUE.equals(b.get("hold")) && ControlsDoc.BUTTON.equals(c.kind)) c.toggle = true;
-            else if (Boolean.TRUE.equals(b.get("hold"))) r.skipped.add("tap to hold on " + name(theirs));
-            if (number(b.get("turbo"), 0) > 0) r.skipped.add("rapid fire on " + name(theirs));
+            else if (Boolean.TRUE.equals(b.get("hold"))) r.skipped.add("tocar para segurar em " + name(theirs));
+            if (number(b.get("turbo"), 0) > 0) r.skipped.add("disparo rápido em " + name(theirs));
             placed.put(id, c);
         }
         List<ControlsDoc.Control> out = new ArrayList<>();

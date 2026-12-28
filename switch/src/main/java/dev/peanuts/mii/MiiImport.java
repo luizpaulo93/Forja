@@ -42,7 +42,7 @@ public final class MiiImport {
         b.reset();
         if (n == 4 && head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4) return fromZip(b);
         byte[] all = readAtMost(b, ENTRY_MAX);
-        return all == null ? new Found(new ArrayList<>(), "too large") : parse(all);
+        return all == null ? new Found(new ArrayList<>(), "grande demais") : parse(all);
     }
 
     private static Found fromZip(InputStream in) throws IOException {
@@ -59,7 +59,7 @@ public final class MiiImport {
                 if (bestInSave) break;
             }
         }
-        if (best == null) return new Found(new ArrayList<>(), "a zip without a Mii database");
+        if (best == null) return new Found(new ArrayList<>(), "um zip sem o arquivo de Miis");
         return parse(best);
     }
 
@@ -83,11 +83,11 @@ public final class MiiImport {
                 MiiStore.Mii m = fromStoreData(d, 4 + i * STORE_DATA);
                 if (m != null) out.add(m);
             }
-            return new Found(out, "a Mii database");
+            return new Found(out, "um arquivo de Miis");
         }
-        if (d.length == STORE_DATA) { MiiStore.Mii m = fromStoreData(d, 0); if (m != null) out.add(m); return new Found(out, "a Mii"); }
-        if (d.length == MiiStore.CHARINFO) { MiiStore.Mii m = fromCharInfo(d, 0); if (m != null) out.add(m); return new Found(out, "a Mii"); }
-        return new Found(out, "no Mii file");
+        if (d.length == STORE_DATA) { MiiStore.Mii m = fromStoreData(d, 0); if (m != null) out.add(m); return new Found(out, "um Mii"); }
+        if (d.length == MiiStore.CHARINFO) { MiiStore.Mii m = fromCharInfo(d, 0); if (m != null) out.add(m); return new Found(out, "um Mii"); }
+        return new Found(out, "nenhum arquivo de Mii");
     }
 
     private static int bits(int word, int at, int n) { return (word >>> at) & ((1 << n) - 1); }

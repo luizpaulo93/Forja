@@ -46,13 +46,13 @@ final class FpsLine extends View {
         draw(c, v, 0, 7 * d, getWidth() - 26 * d, h - 18 * d, d, 1f, Look.HAIRLINE, Look.QUIET);
         Paint p = text(11 * getResources().getDisplayMetrics().scaledDensity, Look.QUIET);
         float w = getWidth() - 26 * d, base = h - 3 * d;
-        c.drawText("Start", 0, base, p);
+        c.drawText("Início", 0, base, p);
         p.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("Now", w, base, p);
+        c.drawText("Agora", w, base, p);
         int dip = dip(v);
         if (dip < 0) return;
         int min = (int) (playedMs * dip / Math.max(1, v.length - 1) / 60000);
-        String s = Math.round(v[dip]) + " fps " + (min < 1 ? "in the first minute" : "after " + dev.peanuts.ui.GameStats.duration(min));
+        String s = Math.round(v[dip]) + " fps " + (min < 1 ? "no primeiro minuto" : "depois de " + dev.peanuts.ui.GameStats.duration(min));
         float half = p.measureText(s) / 2, x = Math.max(44 * d + half, Math.min(w - 36 * d - half, w * dip / (v.length - 1)));
         if (x - half < 40 * d) return;   // a narrow menu: the mark alone
         p.setTextAlign(Paint.Align.CENTER);

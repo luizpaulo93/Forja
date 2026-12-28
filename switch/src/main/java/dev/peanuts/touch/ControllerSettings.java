@@ -78,7 +78,7 @@ public final class ControllerSettings {
             if (ControlsDoc.HOME.equals(c.kind)) home = c.shown;
             if (ControlsDoc.CAPTURE.equals(c.kind)) capture = c.shown;
         }
-        return shown(cs) + " of " + cs.size() + (home || capture ? "" : ". Home and Capture are off");
+        return shown(cs) + " de " + cs.size() + (home || capture ? "" : ". Home e Captura estão desligados");
     }
 
     /**

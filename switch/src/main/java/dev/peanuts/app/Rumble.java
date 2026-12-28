@@ -76,7 +76,7 @@ final class Rumble {
     boolean start() {
         if (!Native.setRumbleListener(this)) return false;
         set(0, phone);
-        Native.note("rumble: " + (phone != null ? "the phone's vibrator" + (phoneVibrator.hasAmplitudeControl() ? "" : " (no amplitude control: full strength)") : "no vibrator in the phone"));
+        Native.note("rumble: " + (phone != null ? "o vibrador do aparelho" + (phoneVibrator.hasAmplitudeControl() ? "" : " (sem controle de força: força total)") : "o aparelho não tem vibrador"));
         return true;
     }
 
@@ -98,7 +98,7 @@ final class Rumble {
         Motor v = ids.length > 0 ? new Vib(vm.getDefaultVibrator()) : (p == 0 ? phone : null);
         float g = dev.peanuts.controllers.PadSetup.RUMBLE[dev.peanuts.controllers.PadPrefs.get(context, d).rumble];
         synchronized (this) { gain.put(p, g); }
-        if (set(p, v)) Native.note("rumble: player " + (p + 1) + " (" + d.getName() + ") on " + (v == null ? "no vibrator" : ids.length > 0 ? "the controller's vibrator" : "the phone's vibrator"));
+        if (set(p, v)) Native.note("rumble: player " + (p + 1) + " (" + d.getName() + ") on " + (v == null ? "sem vibrador" : ids.length > 0 ? "o vibrador do controle" : "o vibrador do aparelho"));
     }
 
     /** The host moved controllers to other players (GameActivity.padPlayers, Native.deviceFirst): every route is made again from the devices' players now */

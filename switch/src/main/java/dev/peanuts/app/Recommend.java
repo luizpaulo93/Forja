@@ -231,15 +231,15 @@ final class Recommend {
     /** A setting's name as Game settings shows it (an option's is its label, from the profile) */
     static String label(String setting) {
         switch (setting) {
-            case RES_PRESET: return "Resolution";
-            case DRIVER: return "GPU driver";
-            case UPSCALER: return "Upscaler";
-            case HOLD60: return "Hold 60 fps";
-            case FPS_CAP: return "Frame rate cap";
-            case DRS: return "Dynamic resolution";
-            case VEGETATION: return "Full vegetation";
+            case RES_PRESET: return "Resolução";
+            case DRIVER: return "Driver de vídeo";
+            case UPSCALER: return "Ampliação";
+            case HOLD60: return "Segurar 60 fps";
+            case FPS_CAP: return "Limite de quadros";
+            case DRS: return "Resolução dinâmica";
+            case VEGETATION: return "Vegetação completa";
             case SKIP_LAYERS: return "Speedhack";
-            case PSO_ASYNC: return "Background pipelines";
+            case PSO_ASYNC: return "Pipelines em segundo plano";
             default: return setting;
         }
     }
@@ -273,10 +273,10 @@ final class Recommend {
     static int changedCount(List<State> states) { int n = 0; for (State st : states) if (st.changed()) n++; return n; }
 
     /** The card's muted line, null when nothing was changed (no line, no button) */
-    static String changedLine(int n) { return n <= 0 ? null : "You changed " + n + " of these."; }
+    static String changedLine(int n) { return n <= 0 ? null : "Você mudou " + n + " destes."; }
 
     /** A row's tag: "Changed" (warning tint) where the player's value is not the recommended one, else "Recommended" (the value is the recommended one); none without a recommendation */
-    static String tag(State st) { return st == null || st.recommended == null ? null : st.changed() ? "Changed" : "Recommended"; }
+    static String tag(State st) { return st == null || st.recommended == null ? null : st.changed() ? "Mudado" : "Recomendado"; }
 
     /** Where a value comes from, for the log: the player's own for this game, the recommendation, or the default (Settings or built-in) */
     static String source(boolean own, String recommended) { return own ? "yours" : recommended != null ? "recommended" : "default"; }

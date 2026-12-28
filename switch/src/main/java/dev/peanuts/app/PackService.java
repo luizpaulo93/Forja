@@ -134,8 +134,8 @@ public final class PackService extends Service {
         super.onCreate();
         nm = getSystemService(NotificationManager.class);
         pm = getSystemService(PowerManager.class);
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Building a game", NotificationManager.IMPORTANCE_LOW);   // build text in the player's words (0.1.8)
-        ch.setDescription("Progress while the app builds a game from your game files");
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "Montando um jogo", NotificationManager.IMPORTANCE_LOW);   // build text in the player's words (0.1.8)
+        ch.setDescription("O andamento enquanto o app monta um jogo com os seus arquivos");
         nm.createNotificationChannel(ch);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nxnative:pack");
         wake.setReferenceCounted(false);
@@ -1354,7 +1354,7 @@ public final class PackService extends Service {
                 if (!gone.isEmpty()) {
                     for (String g : gone) if (ranNow.contains(g)) {   // made in this very run and gone already: something else deletes it, a rerun would loop
                         String why = "the " + g + " step's outputs are gone right after it finished (pack folder " + pack + ")";
-                        failure = new PrepareText.Failure(Job.STEP_TEXT[i] + " stopped. Some of the build's files for " + j.name() + " went missing. Tap Retry.", why, PrepareText.FIX_RETRY);   // build text in the player's words (0.1.8)
+                        failure = new PrepareText.Failure(Job.STEP_TEXT[i] + " parou. Alguns arquivos da montagem de " + j.name() + " sumiram. Toque em Repetir.", why, PrepareText.FIX_RETRY);   // build text in the player's words (0.1.8)
                         return why;
                     }
                     return "interrupted";   // work() sets this step pending and goes on with the first step not done
@@ -1565,7 +1565,7 @@ public final class PackService extends Service {
         if (code != 0) {
             String why = tail.reason();   // the last [RED] line, or a traceback's last line after it (PrepareText.StopReason)
             failure = PrepareText.toolStopped(Job.STEP_TEXT[i], code, why, log.getPath());
-            return s + " stopped with code " + code + (why != null ? ": " + why.replaceFirst("^\\[RED\\] ", "") : "") + " (log: " + log + ")";
+            return s + " parou com o código " + code + (why != null ? ": " + why.replaceFirst("^\\[RED\\] ", "") : "") + " (log: " + log + ")";
         }
         if (s.equals("pack") && !checking) {   // the marker of a library with kept shaders goes into the pack with it (CheckDue.copyMarker, review M3)
             String lv = "v-" + BuildConfig.NX_DMSH_VK_CHAIN + "/" + dev.peanuts.build.ShaderUpgrade.LIB;
@@ -1624,7 +1624,7 @@ public final class PackService extends Service {
                 if (sets != null && sets.length > 0) {
                     String why = "installed .pnk kit for " + j.titleId() + " declares shader sets but placed no shader_map.tsv";
                     failure = new PrepareText.Failure(
-                            "The installed build kit for " + j.name() + " is missing its shader map. Reinstall or update the kit, then tap Retry.",
+                            "O kit instalado de " + j.name() + " está sem o mapa de shaders. Reinstale ou atualize o kit e toque em Repetir.",
                             why, PrepareText.FIX_RETRY);
                     return why;
                 }
@@ -1637,7 +1637,7 @@ public final class PackService extends Service {
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
             // the app's own list is missing (work() refuses a game this APK does not include, so this is an app built without the profile's tables) or the split's
             String why = "cannot compare the dump's shaders with the app's list: " + e.getMessage();
-            failure = new PrepareText.Failure("The app could not compare the shaders in your game files with its list for " + j.name() + ". " + PrepareText.RETRY_SHARE,   // build text in the player's words (0.1.8)
+            failure = new PrepareText.Failure("O app não conseguiu comparar os shaders dos seus arquivos com a lista de " + j.name() + ". " + PrepareText.RETRY_SHARE,   // build text in the player's words (0.1.8)
                     why, PrepareText.FIX_RETRY);
             return why;
         }
@@ -1656,7 +1656,7 @@ public final class PackService extends Service {
         // add-on content and the tables are of this one version, DLC that was not imported is named as one possible reason (ShaderLibs.addonCase, the rule of
         // scripts/pack_android.py lacking_shaders); an import that could not be asked gets the old words and the DLC as a possible reason
         String logVer = Profile.versionName(j.version()), ver = Profile.shownVersion(j.titleId(), j.version());   // ver: the player's words for the card ("" when game.tsv names none)
-        String differs = "The shaders found in the game files (split " + have.getName() + ") differ from the app's list for this game (games/" + j.titleId() + "/shader_map.tsv)";
+        String differs = "Os shaders achados nos arquivos do jogo ( " + have.getName() + ") são diferentes da lista do app para este jogo (games/" + j.titleId() + "/shader_map.tsv)";
         if (lack == null) {
             failure = PrepareText.shadersDifferUnread(j.name(), ver, differs + ".\n" + log);
             return "the dump's shaders are not the ones this app knows for " + j.name() + " (" + logVer + ", " + have.getName() + " differs). The dump may be incomplete or "
@@ -1719,7 +1719,7 @@ public final class PackService extends Service {
         j.stepState("split", "pending");
         String unread = splitUnread(j);   // no shader because the files could not be read (the rewrite beside failed, a decoder, memory): say that, not "dump again"
         if (unread != null) return unread;
-        failure = PrepareText.noShadersRead(j.name(), "No shader was found in " + j.dump() + ": the build would have an empty shader library. A game that draws "
+        failure = PrepareText.noShadersRead(j.name(), "Nenhum shader foi achado em " + j.dump() + ": the build would have an empty shader library. A game that draws "
                 + "through the Vulkan or OpenGL layer says \"no NVN shaders\" in its profile's shader_note (games/" + j.titleId() + "/game.tsv).\nLog: "
                 + new File(new File(j.dir(), "logs"), "split.log"));
         return "the split read no shader from the dump of " + j.name() + ": the pack would have an empty shader library and the game could not draw. The dump is "
@@ -1796,7 +1796,7 @@ public final class PackService extends Service {
         for (String w : skipped) if (w.contains("MemoryError")) { mem = w; break; }
         String log = "Log: " + new File(new File(j.dir(), "logs"), "split.log");
         if (mem != null) {
-            failure = new PrepareText.Failure("The phone ran out of memory while finding the shaders. Close other apps, then tap Retry.", "Left out: " + mem + "\n" + log, PrepareText.FIX_RETRY);
+            failure = new PrepareText.Failure("O aparelho ficou sem memória procurando os shaders. Feche outros apps e toque em Repetir.", "Ficou de fora: " + mem + "\n" + log, PrepareText.FIX_RETRY);
             return "the phone ran out of memory while finding the shaders in " + mem.replaceFirst(":.*", "") + " (its shaders were left out). Close other apps, then Retry";
         }
         // the rewrite beside the split failed (rewrite_wait.py): the game's own decoder had no modules, so every compressed file went. Before the decoder's
@@ -1804,8 +1804,8 @@ public final class PackService extends Service {
         String rw = null;
         for (String w : skipped) if (w.contains("the rewrite beside the split failed")) { rw = w; break; }
         if (rw != null) {
-            failure = new PrepareText.Failure("Rewriting the game's code stopped, so the app could not unpack the game's compressed files to find its shaders. This is not a fault of your game files. "
-                    + PrepareText.RETRY_SHARE, "Not unpacked: " + String.join("\n", skipped) + "\nLog: " + new File(new File(j.dir(), "logs"), "rewrite.log") + "\n" + log, PrepareText.FIX_RETRY);
+            failure = new PrepareText.Failure("A reescrita do código do jogo parou, então o app não conseguiu abrir os arquivos comprimidos do jogo para achar os shaders. Os seus arquivos não têm culpa. "
+                    + PrepareText.RETRY_SHARE, "Não aberto: " + String.join("\n", skipped) + "\nRegistro: " + new File(new File(j.dir(), "logs"), "rewrite.log") + "\n" + log, PrepareText.FIX_RETRY);
             return "the rewrite beside the split failed, so the game's own decoder could not unpack " + skipped.size() + (skipped.size() == 1 ? " file" : " files") + " of " + j.name()
                     + " (" + rw + "): see rewrite.log, not the dump's fault";
         }
@@ -1814,7 +1814,7 @@ public final class PackService extends Service {
         for (String w : skipped) if (w.contains(PrepareText.DAMAGED)) empty.add(w);
         if (!empty.isEmpty()) {
             String first = empty.get(0).substring(0, empty.get(0).indexOf(PrepareText.DAMAGED));
-            failure = PrepareText.blocksEmpty(Job.STEP_TEXT[java.util.Arrays.asList(Job.STEPS).indexOf("split")], first, empty.size(), "Not read: " + String.join("\n", skipped) + "\n" + log);
+            failure = PrepareText.blocksEmpty(Job.STEP_TEXT[java.util.Arrays.asList(Job.STEPS).indexOf("split")], first, empty.size(), "Não lido: " + String.join("\n", skipped) + "\n" + log);
             return "the game file is damaged: " + empty.size() + " of the parts the split read have no data (first: " + empty.get(0) + "). Copy or dump the game again, then import it again";
         }
         // files compressed with the game's own decoder that the app could not run are the app's limit, not a damaged dump (Pokemon Legends: Arceus's 678 GFPAK archives)
@@ -1823,16 +1823,16 @@ public final class PackService extends Service {
         if (dec != null) {
             // Retry runs the same decoder on the same files: nothing to offer but the log, for a later app version (2026-11-24: Retry was offered, and the card
             // ended in the tool's own line, "the game's decoder in the Mac host failed on a 284517 1729136 byte stream; ---- host output ----")
-            failure = new PrepareText.Failure("This game cannot be built on the phone yet. " + (skipped.size() == 1 ? "One of its compressed files uses" : skipped.size() + " of its compressed files use")
-                    + " a format this app version cannot unpack, which is not a fault of your game files. Share the build log so a later version can add it.",
-                    "Not unpacked: " + String.join("\n", skipped) + "\n" + log, PrepareText.FIX_NONE);
+            failure = new PrepareText.Failure("Este jogo ainda não pode ser montado no aparelho. " + (skipped.size() == 1 ? "Um dos arquivos comprimidos dele usa" : skipped.size() + " dos arquivos comprimidos dele usam")
+                    + " um formato que esta versão do app não abre; os seus arquivos não têm culpa. Compartilhe o relatório da montagem para uma versão futura aceitar.",
+                    "Não aberto: " + String.join("\n", skipped) + "\n" + log, PrepareText.FIX_NONE);
             return "the split could not decode " + skipped.size() + (skipped.size() == 1 ? " compressed file" : " compressed files") + " of " + j.name() + " (" + dec
                     + "): the app's limit, not the dump's";
         }
 
         if (!skipped.isEmpty()) {
-            failure = new PrepareText.Failure("The app could not read " + (skipped.size() == 1 ? "one of the game's files, which may be damaged" : String.format(Locale.getDefault(),
-                    "%,d of the game's files, which may be damaged", skipped.size())) + ". Dump the game again, then tap Retry.", "Not read: " + String.join("\n", skipped) + "\n" + log, PrepareText.FIX_RETRY);
+            failure = new PrepareText.Failure("O app não conseguiu ler " + (skipped.size() == 1 ? "um dos arquivos do jogo, que pode estar danificado" : String.format(Locale.getDefault(),
+                    "%,d dos arquivos do jogo, que podem estar danificados", skipped.size())) + ". Faça a cópia do jogo de novo e toque em Repetir.", "Não lido: " + String.join("\n", skipped) + "\n" + log, PrepareText.FIX_RETRY);
             return "the split could not read " + skipped.size() + (skipped.size() == 1 ? " file" : " files") + " of the dump (" + skipped.get(0)
                     + "), so its shaders are not the ones this app knows for " + j.name() + ". The file may be damaged: dump the game again, then Retry";
         }
@@ -2022,30 +2022,30 @@ public final class PackService extends Service {
         Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_peanut_mono).setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_PROGRESS).setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                 .setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        String name = j == null ? "a game" : j.name();
+        String name = j == null ? "um jogo" : j.name();
         String sim = engine.simulated() ? ", simulated" : "";
-        if (j == null) return b.setContentTitle("Building " + name + sim).setContentText("Starting…").build();
-        if ((checking || checkRunning) && j == job) return b.setContentTitle("Checking " + name + "'s shaders").setContentText(dev.peanuts.build.ReuseCheck.NOTE).setOngoing(true).build();   // checkKept
+        if (j == null) return b.setContentTitle("Montando " + name + sim).setContentText("Iniciando…").build();
+        if ((checking || checkRunning) && j == job) return b.setContentTitle("Conferindo " + name + ": shaders").setContentText(dev.peanuts.build.ReuseCheck.NOTE).setOngoing(true).build();   // checkKept
         String state = j.state();
         int pct = (int) Math.round(j.overall() * 100);
         int i = j.current();
-        if (state.equals("done")) return b.setContentTitle(name + " is ready to play" + sim).setContentText("Open " + getString(R.string.app_name) + " and tap Play.")   /* the app's own name */.setAutoCancel(true).build();
+        if (state.equals("done")) return b.setContentTitle(name + " está pronto para jogar" + sim).setContentText("Abra o " + getString(R.string.app_name) + " e toque em Jogar.")   /* the app's own name */.setAutoCancel(true).build();
         boolean running = state.equals("running") && worker != null;
         boolean waiting = state.equals("paused") && worker != null;   // the policy's pause: it goes on by itself
-        b.setContentTitle((running ? "Building " + name : waiting ? "Waiting to build " + name : state.equals("failed") ? "Building " + name + " stopped" : "Paused: " + name) + sim);
+        b.setContentTitle((running ? "Montando " + name : waiting ? "Esperando para montar " + name : state.equals("failed") ? "Montando " + name + " stopped" : "Em pausa: " + name) + sim);
         Intent pause = new Intent(this, PackService.class).setAction(ACTION_PAUSE).putExtra(EXTRA_FROM, "notification");
-        Notification.Action pauseAction = new Notification.Action.Builder(null, "Pause",
+        Notification.Action pauseAction = new Notification.Action.Builder(null, "Pausar",
                 PendingIntent.getService(this, 1, pause, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();
         if (waiting) {
             String why = PrepareText.capital(Job.reasonText(j.reason())) + "." + (j.reasonDetail().isEmpty() ? "" : "\n" + PrepareText.capital(j.reasonDetail()) + ".");   // build text in the player's words (0.1.8)
             boolean again = j.canGoOn() && j.hotAgain();   // repeated heat pauses: Go on anyway first, and why (#803)
             if (again) why += "\n" + PackPolicy.HOT_AGAIN;
             b.setContentText(again ? PackPolicy.HOT_AGAIN : PrepareText.capital(Job.reasonText(j.reason())) + ".").setStyle(new Notification.BigTextStyle().bigText(j.stepText() + ", " + pct + " %\n" + why))   // again
-                    .setSubText("Step " + (i + 1) + " of " + Job.STEPS.length + ", " + pct + " %").setOngoing(true);   // the Pause action after Go on anyway when it comes first
+                    .setSubText("Etapa " + (i + 1) + " de " + Job.STEPS.length + ", " + pct + " %").setOngoing(true);   // the Pause action after Go on anyway when it comes first
             Notification.Action goOnAction = null;
             if (j.canGoOn()) {
                 Intent goOn = new Intent(this, PackService.class).setAction(ACTION_GO_ON).putExtra(EXTRA_FROM, "notification");
-                goOnAction = new Notification.Action.Builder(null, "Go on anyway",   // goOnAction
+                goOnAction = new Notification.Action.Builder(null, "Continuar assim mesmo",   // goOnAction
                         PendingIntent.getService(this, 3, goOn, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();
             }
             // #803
@@ -2058,12 +2058,12 @@ public final class PackService extends Service {
             long d = j.stepDone(i), t = j.stepTotal(i);
             if (t > 1) b.setProgress((int) Math.min(t, Integer.MAX_VALUE), (int) Math.min(d, t), false);
             else b.setProgress(100, pct, false);
-            b.setContentText(j.stepText() + j.quietText()).setSubText("Step " + (i + 1) + " of " + Job.STEPS.length + ", " + pct + " %").setOngoing(true).addAction(pauseAction);   // build text in the player's words (0.1.8)
+            b.setContentText(j.stepText() + j.quietText()).setSubText("Etapa " + (i + 1) + " de " + Job.STEPS.length + ", " + pct + " %").setOngoing(true).addAction(pauseAction);   // build text in the player's words (0.1.8)
         } else {
-            String why = state.equals("failed") ? j.failureSummary() : "Paused: " + Job.reasonText(j.reason()) + ".";
+            String why = state.equals("failed") ? j.failureSummary() : "Em pausa: " + Job.reasonText(j.reason()) + ".";
             b.setContentText(j.stepText() + ", " + pct + " %").setStyle(new Notification.BigTextStyle().bigText(j.stepText() + ", " + pct + " %\n" + why)).setOngoing(false);
             Intent resume = new Intent(this, PackService.class).setAction(ACTION_START).putExtra(EXTRA_JOB, j.file.getPath());
-            b.addAction(new Notification.Action.Builder(null, state.equals("failed") ? "Retry" : "Resume",
+            b.addAction(new Notification.Action.Builder(null, state.equals("failed") ? "Repetir" : "Retomar",
                     PendingIntent.getForegroundService(this, 2, resume, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         }
         return b.build();

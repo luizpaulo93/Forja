@@ -103,8 +103,8 @@ public final class OrigFill {
     public static long fill(File pack, String name, Module module, String label) throws IOException {
         File dst = new File(pack, name + ".orig.bin"), tsv = new File(pack, name + ".changed.tsv"), patched = new File(pack, name + ".patched.bin");
         if (dst.isFile()) return -1;
-        if (!tsv.isFile()) throw new Refused("the pack has no " + tsv.getName() + " (made before the rewriter listed what it changed): only a rebuild makes " + dst.getName());
-        if (!patched.isFile()) throw new Refused("the pack has no " + patched.getName());
+        if (!tsv.isFile()) throw new Refused("o pacote não tem " + tsv.getName() + " (made before the rewriter listed what it changed): only a rebuild makes " + dst.getName());
+        if (!patched.isFile()) throw new Refused("o pacote não tem " + patched.getName());
         Table t = table(tsv, name);
         byte[] out;
         try (InputStream in = module.open(); InputStream pin = new BufferedInputStream(new FileInputStream(patched), 1 << 16)) {

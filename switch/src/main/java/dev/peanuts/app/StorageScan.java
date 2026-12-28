@@ -34,16 +34,16 @@ final class StorageScan {
     private StorageScan() {}
 
     enum Kind {
-        OLD_SHADERS("Old shader library versions", true, "Libraries of earlier app versions in packs that already have this version's library."),
-        UNFINISHED("Unfinished copies and imports", true, "Left by a copy, pack import, driver install or restamp that was stopped part way."),
-        DOWNLOADS("Downloads", true, "Update and driver downloads left in the cache."),
-        FILEBACK("RAM saver files", true, "Memory files a game left behind when it was stopped."),
-        OLD_LOGS("Old logs", true, "Run logs, except the newest of each game."),
-        GAME_TEMP("Game temporary files", false, "Each game's temporary folder and pipeline cache. They come back as you play; the first minutes may stutter again."),
-        BUILD_CACHES("Build caches", false, "What each game's builds keep, so that a Build after an update, an added DLC or an Import again makes only what changed. Without it the game's next build takes as long as its first."),   // no_backup/reuse (issue #120)
-        UNUSED_PACKS("Packs of games not in your list", false, "Adding such a game again would need Prepare again."),
-        UNUSED_COPIES("Game copies not in your list", false, "Copies made with Copy into the app that no game in the list uses."),
-        GAME_DATA("Game data", false, "The game's pack with its shaders, temporary files, logs and DLC links. Play then needs Prepare again; saves stay.");
+        OLD_SHADERS("Versões antigas da biblioteca de shaders", true, "Bibliotecas de versões anteriores do app em pacotes que já têm a desta versão."),
+        UNFINISHED("Cópias e importações inacabadas", true, "Sobras de uma cópia, importação ou instalação de driver que parou no meio."),
+        DOWNLOADS("Downloads", true, "Downloads de atualizações e drivers que ficaram guardados."),
+        FILEBACK("Arquivos da economia de RAM", true, "Arquivos de memória que um jogo deixou ao ser parado."),
+        OLD_LOGS("Registros antigos", true, "Registros das partidas, menos o mais novo de cada jogo."),
+        GAME_TEMP("Arquivos temporários dos jogos", false, "A pasta temporária e os pipelines de cada jogo. Voltam conforme você joga; os primeiros minutos podem ter travadinhas."),
+        BUILD_CACHES("Sobras das montagens", false, "O que as montagens guardam para que a próxima, depois de uma atualização, DLC ou nova importação, só refaça o que mudou. Sem isso a próxima demora como a primeira."),   // no_backup/reuse (issue #120)
+        UNUSED_PACKS("Pacotes de jogos fora da sua lista", false, "Para adicionar um jogo desses de novo, seria preciso montar outra vez."),
+        UNUSED_COPIES("Cópias de jogos fora da sua lista", false, "Cópias feitas com Copiar para o app que nenhum jogo da lista usa."),
+        GAME_DATA("Dados do jogo", false, "O pacote do jogo com os shaders, arquivos temporários, registros e ligações de DLC. Depois é preciso montar de novo; os saves ficam.");
 
         final String title, about;
         final boolean preselected;
@@ -157,14 +157,14 @@ final class StorageScan {
         Result res = new Result();
         for (Item it : items) {
             String why = refuse(r, it.file);
-            if (why != null) { res.problems.add("not removed (" + why + ")"); continue; }
+            if (why != null) { res.problems.add("não apagado (" + why + ")"); continue; }
             ReuseLock held = it.kind == Kind.BUILD_CACHES ? reuseLock(r.noBackup, it.file.getName(), false) : null;   // never under a build of the game (issue #120)
-            if (it.kind == Kind.BUILD_CACHES && held == null) { res.problems.add("not removed (a build of the game uses them now, or they cannot be locked): " + it.label); continue; }
+            if (it.kind == Kind.BUILD_CACHES && held == null) { res.problems.add("não apagado (uma montagem do jogo está usando agora): " + it.label); continue; }
             try {
                 deleteTree(it.file.toPath());
                 res.freed += it.bytes;
             } catch (IOException | SecurityException e) {
-                res.problems.add("not all of " + it.label + " could be removed: " + e.getMessage());
+                res.problems.add("não foi possível apagar tudo de " + it.label + ": " + e.getMessage());
             } finally {
                 if (held != null) held.close();
             }

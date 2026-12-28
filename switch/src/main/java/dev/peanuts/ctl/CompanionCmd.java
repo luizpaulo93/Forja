@@ -102,7 +102,7 @@ final class CompanionCmd {
         if (act.equals("remove")) {
             if (pkg == null) throw new Request.Bad("not_installed", x.name + " has no companion installed.");
             Installer.remove(root, pkg, c);   // refuses while a game runs
-            res.ok("Removed " + pkg + (have == null ? "" : " " + have) + ". The game and its saves stay.").put("package", pkg).put("removed", have);
+            res.ok("Tirado: " + pkg + (have == null ? "" : " " + have) + ". The game and its saves stay.").put("package", pkg).put("removed", have);
             return;
         }
         Catalog.Item it = find(Catalog.fetch(), x.titleId);
@@ -113,7 +113,7 @@ final class CompanionCmd {
             return;
         }
         Installer.install(it, root, c.getCacheDir(), (what, done, total) -> { }, null, c);   // downloads, checks the digest and the runtime version; refuses while a game runs
-        res.ok((have == null ? "Installed " : "Updated ") + it.packageName + (have == null ? " " : " " + have + " to ") + it.version + ".")
+        res.ok((have == null ? "Instalado " : "Atualizado ") + it.packageName + (have == null ? " " : " " + have + " para ") + it.version + ".")
                 .put("package", it.packageName).put("version", it.version).put("was", have).put("changed", true);
     }
 }

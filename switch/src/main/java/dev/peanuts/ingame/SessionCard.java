@@ -71,11 +71,11 @@ final class SessionCard {
         big.setTextAlign(Paint.Align.RIGHT);
         c.drawText(f.average, right, 134, big);
         s.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("fps on average", right, 178, s);
+        c.drawText("fps em média", right, 178, s);
         s.setTextAlign(Paint.Align.LEFT);
-        float room = right - Math.max(big.measureText(f.average), s.measureText("fps on average")) - 40 - x;
+        float room = right - Math.max(big.measureText(f.average), s.measureText("fps em média")) - 40 - x;
         c.drawText(TextUtils.ellipsize(f.game, t, room, TextUtils.TruncateAt.END).toString(), x, 100, t);
-        c.drawText(TextUtils.ellipsize(f.played + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)), s, room, TextUtils.TruncateAt.END).toString(), x, 146, s);
+        c.drawText(TextUtils.ellipsize(f.played + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.ENGLISH)), s, room, TextUtils.TruncateAt.END).toString(), x, 146, s);
         FpsLine.draw(c, f.line, 52, 268, right - 50, 436, 2, 1.1f, 0x33FFFFFF, 0xFFF4EBD8);
         TextPaint n = words(40, 0xFFFFFFFF, true), l = words(24, 0xFFB7C5D6, false);
         float each = (right - 52) / (float) Math.max(1, f.numbers.length);
@@ -87,7 +87,7 @@ final class SessionCard {
         c.drawRect(52, 592, right, 594, p);
         Drawable nut = Look.icon(a, "peanut", Look.Ink.SELECTED);
         if (nut != null) { nut.setBounds(50, 616, 90, 656); nut.draw(c); }
-        c.drawText("Peanuts Native", 100, 646, words(28, 0xFFEAF0F7, true));
+        c.drawText("Forja", 100, 646, words(28, 0xFFEAF0F7, true));
         TextPaint d = words(26, 0xFFB7C5D6, false);
         String who = device ? f.device + (f.how.isEmpty() ? "" : ", " + f.how) : f.how;
         who = TextUtils.ellipsize(who, d, right - 340, TextUtils.TruncateAt.END).toString();
@@ -131,7 +131,7 @@ final class SessionCard {
         all.setClipChildren(false);
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(w, w * H / W);
         all.addView(v, vl);
-        v.setContentDescription("The session card: " + f.played + " in " + f.game + ", " + f.average + " fps on average");
+        v.setContentDescription("O cartão da sessão: " + f.played + " em " + f.game + ", " + f.average + " fps em média");
         // Under it, as wide as the card: whether it names the device at the left, what to do with it at the right
         LinearLayout foot = new LinearLayout(a), who = new LinearLayout(a);
         foot.setGravity(Gravity.CENTER_VERTICAL);
@@ -139,7 +139,7 @@ final class SessionCard {
         who.setPadding(Look.dp(a, 10), 0, Look.dp(a, 12), 0);
         Bars.Toggle on = new Bars.Toggle(a, true);
         who.addView(on);
-        TextView says = Pop.text(a, "Show my device", 14, Look.TEXT);
+        TextView says = Pop.text(a, "Mostrar o meu aparelho", 14, Look.TEXT);
         says.setPadding(Look.dp(a, 11), 0, 0, 0);
         who.addView(says);
         who.setFocusable(true);
@@ -149,13 +149,13 @@ final class SessionCard {
                 n.setClassName("android.widget.Switch");
                 n.setCheckable(true);
                 n.setChecked(device[0]);
-                n.setContentDescription("Show my device");
+                n.setContentDescription("Mostrar o meu aparelho");
             }
         });
         who.setOnClickListener(x -> { MenuFeel.select(x); device[0] = !device[0]; on.set(device[0]); draw.run(); });
         foot.addView(who, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Look.dp(a, 42)));
         foot.addView(new android.widget.Space(a), new LinearLayout.LayoutParams(0, 1, 1));
-        TextView close = pill(a, "Close", false), save = pill(a, "Save picture", false), share = pill(a, "Share", true);
+        TextView close = pill(a, "Fechar", false), save = pill(a, "Salvar imagem", false), share = pill(a, "Compartilhar", true);
         Drawable icon = Look.line(a, "share");
         if (icon != null) {
             icon.setTint(Look.ON_YELLOW);
@@ -173,8 +173,8 @@ final class SessionCard {
         all.addView(foot, fl);
         save.setOnClickListener(x -> {
             MenuFeel.select(x);
-            save.setText("Saving");
-            host.savePicture(card[0], "Peanuts session " + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new java.util.Date()), ok -> save.setText(ok ? "Saved" : "Not saved"));
+            save.setText("Salvando");
+            host.savePicture(card[0], "Sessão no Forja " + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new java.util.Date()), ok -> save.setText(ok ? "Salvo" : "Não salvo"));
         });
         share.setOnClickListener(x -> {
             MenuFeel.select(x);
@@ -184,7 +184,7 @@ final class SessionCard {
                 boolean ok;
                 try (FileOutputStream o = new FileOutputStream(to)) { ok = b.compress(Bitmap.CompressFormat.PNG, 100, o); } catch (IOException e) { ok = false; }
                 boolean done = ok;
-                x.post(() -> { if (done) PeanutsTab.send(a, to, "image/png", "Share the session card"); else share.setText("Not shared"); });
+                x.post(() -> { if (done) PeanutsTab.send(a, to, "image/png", "Compartilhar o cartão da sessão"); else share.setText("Não compartilhado"); });
             }, "peanuts-session-card").start();
         });
         android.app.Dialog d = Pop.bare(a, all, share);

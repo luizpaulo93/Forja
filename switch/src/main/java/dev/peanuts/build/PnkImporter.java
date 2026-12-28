@@ -48,9 +48,9 @@ public final class PnkImporter {
 
     /** 3-tier trust classification matching `pnk_format::TrustTier`. */
     public enum Tier {
-        OFFICIAL(0, "official", "Official"),
-        TRUSTED_CREATOR(1, "trusted_creator", "Trusted creator"),
-        LOCAL_UNSIGNED(2, "local_unsigned", "Local or unsigned");
+        OFFICIAL(0, "official", "Oficial"),
+        TRUSTED_CREATOR(1, "trusted_creator", "Autor de confiança"),
+        LOCAL_UNSIGNED(2, "local_unsigned", "Local ou sem assinatura");
 
         public final int level;
         public final String wireName;
@@ -484,7 +484,7 @@ public final class PnkImporter {
         if (probed.requiresTier2OptIn() && !allowTier2) {
             throw new PnkException(
                     "tier_gate",
-                    "Local or unsigned kit requires explicit user confirmation before installation.");
+                    "Um kit local ou sem assinatura precisa da sua confirmação antes de ser instalado.");
         }
         return parseInstallJson(backend.installKit(pnkFile.getPath(), destDir.getPath(), allowTier2));
     }

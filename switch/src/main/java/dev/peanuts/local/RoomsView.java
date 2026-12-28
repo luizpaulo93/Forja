@@ -146,7 +146,7 @@ public final class RoomsView {
             TextView et = PUi.text(a, LocalText.NO_ROOMS, 17, R.color.pn_text, 700);
             et.setGravity(Gravity.CENTER);
             PUi.add(empty, et, 10, PUi.wrap());
-            emptyText = PUi.small(a, LocalText.empty("this game"));
+            emptyText = PUi.small(a, LocalText.empty("este jogo"));
             emptyText.setGravity(Gravity.CENTER);
             PUi.add(empty, emptyText, 6);
             empty.setVisibility(View.GONE);
@@ -181,7 +181,7 @@ public final class RoomsView {
                     here = l;
                     names = n;
                     built = b;
-                    emptyText.setText(LocalText.empty(gameName(titleId, "this game")));
+                    emptyText.setText(LocalText.empty(gameName(titleId, "este jogo")));
                     browser.start();
                     render();
                 });
@@ -225,7 +225,7 @@ public final class RoomsView {
             List<RoomBrowser.Found> mine = new ArrayList<>(), other = new ArrayList<>();
             for (RoomBrowser.Found f : rooms) (titleId.equals(f.txt.titleId) ? mine : other).add(f);
             if (!mine.isEmpty()) {
-                PUi.add(list, LocalPage.label(a, gameName(titleId, "This game")), 0);
+                PUi.add(list, LocalPage.label(a, gameName(titleId, "Este jogo")), 0);
                 for (RoomBrowser.Found f : mine) PUi.add(list, row(f), 10);
             }
             if (!other.isEmpty()) {
@@ -278,7 +278,7 @@ public final class RoomsView {
             wait.setVisibility(View.GONE);
             end.addView(wait, new FrameLayout.LayoutParams(PUi.dp(a, 24), PUi.dp(a, 24), Gravity.CENTER));
             r.addView(end);
-            r.setContentDescription(title + ", " + sub + ", " + (state == null ? "can join" : state));
+            r.setContentDescription(title + ", " + sub + ", " + (state == null ? "pode entrar" : state));
             if (grey) r.setAlpha(0.62f);
             r.setFocusable(true);
             r.setClickable(true);
@@ -297,12 +297,12 @@ public final class RoomsView {
         /** What stands in the way of joining, in player words; null when nothing does */
         String state(Room room, boolean inLibrary) {
             switch (room.compat) {
-                case OTHER_PROTOCOL: return newer(room) ? "Needs a newer Peanuts" : "Host needs to update Peanuts";
-                case OTHER_GAME: return !inLibrary ? "Not in your games" : built.contains(room.titleId) ? "Other game" : "Build first";
-                case NOT_BUILT: return "Build first";
+                case OTHER_PROTOCOL: return newer(room) ? "Precisa de um app mais novo" : "O anfitrião precisa atualizar o app";
+                case OTHER_GAME: return !inLibrary ? "Não está nos seus jogos" : built.contains(room.titleId) ? "Outro jogo" : "Primeiro monte";
+                case NOT_BUILT: return "Primeiro monte";
                 case OTHER_VERSION: return LocalText.otherVersion(room.display, here.display);
-                case OTHER_MODS: return "Different mods";
-                default: return room.joinable() ? null : "Full";
+                case OTHER_MODS: return "Mods diferentes";
+                default: return room.joinable() ? null : "Cheia";
             }
         }
 

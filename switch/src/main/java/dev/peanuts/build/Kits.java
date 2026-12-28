@@ -538,7 +538,7 @@ public final class Kits {
         if (PnkStore.installedMeta(c, titleId) != null) return PnkStore.tables(PnkStore.dir(c), new File(c.getCacheDir(), "pnk-tables"), titleId);
         if (!remote()) return c.getAssets().open("pack/tools.zip");
         File f = kit(c, titleId);
-        if (f == null) throw new FileNotFoundException("no build kit for " + titleId + " on this phone");
+        if (f == null) throw new FileNotFoundException("não há kit de montagem para " + titleId + " neste aparelho");
         return new FileInputStream(f);
     }
 
@@ -554,8 +554,8 @@ public final class Kits {
             try { unsignedInfo(c, unsigned(c, titleId), "", BuildConfig.NX_PROFILES); }
             catch (IOException | RuntimeException e) {
                 log.line("build kit: the unsigned kit of this game is not used: " + e.getMessage());
-                throw new BuildListener.Failure("The unsigned build kit of " + name + " cannot be used any more: " + e.getMessage() + ". Get its signed kit in "
-                        + "Settings › App › Build kits, then build it again.", BuildListener.OTHER);
+                throw new BuildListener.Failure("O kit sem assinatura de " + name + " não pode mais ser usado: " + e.getMessage() + ". Pegue o kit assinado em "
+                        + "Ajustes › App › Kits de montagem e monte de novo.", BuildListener.OTHER);
             }
             log.line(UNSIGNED_LOG + unsignedWhat(c, titleId));
             return unsigned(c, titleId);
@@ -566,7 +566,7 @@ public final class Kits {
         Kit k = manifest(c).get(titleId);
         String newer = needsNewer(c, titleId);
         if (newer != null) log.line("build kit: the releases' newer kit of this game needs app " + newer + " or newer; this app keeps the one it has" + (k == null ? "" : " (" + k.version + ")"));
-        if (k == null) throw new BuildListener.Failure("This app version has no build kit for " + name + ". Update the app, then build it again.", BuildListener.OTHER);
+        if (k == null) throw new BuildListener.Failure("Esta versão do app não tem kit de montagem para " + name + ". Atualize o app e monte de novo.", BuildListener.OTHER);
         File f = cached(c, k);
         if (f.isFile() && matches(f, k.sha256)) { log.line("build kit: " + k.file + " (" + k.version + ") in the cache, checked"); pin(c, k); return f; }
         if (f.isFile()) { log.line("build kit: " + k.file + " in the cache does not match its SHA-256: getting it again"); f.delete(); }
@@ -576,12 +576,12 @@ public final class Kits {
         if (before == null || !here(c, before).isFile()) before = baked(c).get(titleId);   // Forja: else the one the APK brings
         boolean beforeHere = before != null && !before.sha256.equals(k.sha256) && here(c, before).isFile() && matches(cached(c, before), before.sha256);
         if (!reached) {   // say so now, not after a download's own timeout
-            if (beforeHere) return olderKit(c, before, log, allowed(c) ? "there is no internet" : "downloads are not allowed");
+            if (beforeHere) return olderKit(c, before, log, allowed(c) ? "não há internet" : "os downloads não estão permitidos");
             if (!allowed(c))
-                throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") from Peanuts Native's releases on GitHub. "
-                        + "Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file.", BuildListener.NO_KIT);
-            throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. There is no internet now, so nothing was started. "
-                    + "Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+                throw new BuildListener.Failure("Montando " + name + " precisa do kit de montagem dele (" + BuildLogBundle.size(k.size) + "). "
+                        + "Nada é baixado sem a sua permissão, então nada começou. Toque em Permitir baixar kits de montagem ou use um arquivo de kit.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("Montando " + name + " precisa do kit de montagem dele (" + BuildLogBundle.size(k.size) + ") uma vez. Não há internet agora, então nada começou. "
+                    + "Conecte e toque em Tentar de novo, ou use um arquivo de kit.", BuildListener.NO_KIT);
         }
         log.line("build kit: downloading " + k.file + ", " + k.size + " bytes");
         try {
@@ -589,17 +589,17 @@ public final class Kits {
             catch (Mismatch e) { log.line("build kit: " + e.getMessage() + ", downloading it once more"); download(c, k, p); }
         } catch (Mismatch e) {
             log.line("build kit: " + e.getMessage());
-            if (beforeHere) return olderKit(c, before, log, "it did not match its checksum");
-            throw new BuildListener.Failure("The build kit for " + name + " did not match its checksum, so it was not used. Nothing was changed. Try again later.", BuildListener.NO_KIT);
+            if (beforeHere) return olderKit(c, before, log, "ele não passou na conferência");
+            throw new BuildListener.Failure("O kit de montagem de " + name + " não passou na conferência, então não foi usado. Nada foi mudado. Tente mais tarde.", BuildListener.NO_KIT);
         } catch (Busy e) {
             log.line("build kit: " + e.getMessage());
-            if (beforeHere) return olderKit(c, before, log, "GitHub is busy");
-            throw new BuildListener.Failure("GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.", BuildListener.NO_KIT);
+            if (beforeHere) return olderKit(c, before, log, "O GitHub está ocupado");
+            throw new BuildListener.Failure("O GitHub está ocupado, então o kit não foi baixado. Nada foi mudado. Tente de novo em alguns minutos.", BuildListener.NO_KIT);
         } catch (IOException e) {
             log.line("build kit: " + e);
-            if (beforeHere) return olderKit(c, before, log, offline(e) ? "there is no internet" : "it could not be downloaded");
-            throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. "
-                    + (offline(e) ? "There is no internet now" : "It could not be downloaded") + ", so nothing was started. Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+            if (beforeHere) return olderKit(c, before, log, offline(e) ? "não há internet" : "não foi possível baixar");
+            throw new BuildListener.Failure("Montando " + name + " precisa do kit de montagem dele (" + BuildLogBundle.size(k.size) + ") uma vez. "
+                    + (offline(e) ? "Não há internet agora" : "Não foi possível baixar") + ", então nada começou. Conecte e toque em Tentar de novo, ou use um arquivo de kit.", BuildListener.NO_KIT);
         }
         log.line("build kit: " + k.file + " checked (SHA-256 " + k.sha256 + ")");
         pin(c, k);
@@ -620,8 +620,8 @@ public final class Kits {
 
     /** What the build card adds about the kit a build took: a kit file that is not checked, or the previous kit because the newer one was not downloaded */
     public static String builtWith(Context c, String titleId) {
-        return (isUnsigned(c, titleId) ? " Built with an unsigned build kit." : isUnchecked(c, titleId) ? " Built with a build kit that is not checked." : "")
-                + (fellBack(titleId) ? " Built with the previous build kit. The newer one could not be downloaded." : "");
+        return (isUnsigned(c, titleId) ? " Montado com um kit sem assinatura." : isUnchecked(c, titleId) ? " Montado com um kit que não foi conferido." : "")
+                + (fellBack(titleId) ? " Montado com o kit anterior. Não foi possível baixar o mais novo." : "");
     }
 
     /** After an app update: the kits no manifest of this version names go (packs keep what they play with, and a rebuild takes this version's kit) */
@@ -795,7 +795,7 @@ public final class Kits {
     private static final class Busy extends IOException { Busy(String m) { super(m); } }
 
     private static void download(Context c, Kit k, Progress p) throws IOException {
-        if (!allowed(c)) throw new IOException("downloads of build kits are not allowed");
+        if (!allowed(c)) throw new IOException("os downloads de kits não estão permitidos");
         File part = partOf(dir(c), k.sha256);   // its own: a build and the kits-ahead job may download the same kit at once
         HttpsURLConnection conn = open(BASE + k.file, CONNECT_MS, READ_MS, false);
         try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(part)) {
@@ -899,12 +899,12 @@ public final class Kits {
         File part = partOf(dir(c), "import");
         String sha;
         try (OutputStream out = new FileOutputStream(part)) { sha = copy(in, out, MAX_KIT, null); }
-        catch (IOException e) { part.delete(); throw new IOException("This file is not a kit this app knows, so it was not used.", e); }
+        catch (IOException e) { part.delete(); throw new IOException("Este arquivo não é um kit que o app conhece, então não foi usado.", e); }
         ModKits.Kit mod;
         try { mod = part.length() > ModKits.MAX_KIT ? null : ModKits.importBytes(c, Files.readAllBytes(part.toPath())); }
         catch (IOException e) { part.delete(); throw e; }
         if (mod != null) { part.delete(); return new Taken(mod.titleId, true, mod); }
-        if (!remote()) { part.delete(); throw new IOException("This file is not a mod kit this app knows, so it was not used. Download it from the Peanuts Native releases page, or connect once so the app can check newer kits."); }
+        if (!remote()) { part.delete(); throw new IOException("Este arquivo não é um kit de mod que o app conhece, então não foi usado. Conecte à internet uma vez para o app procurar kits mais novos."); }
         Kit match = null;
         for (Map<String, Kit> m : Arrays.asList(manifest(c), baked(c)))
             for (Kit k : m.values()) if (k.sha256.equals(sha) && match == null) match = k;
@@ -918,11 +918,11 @@ public final class Kits {
         String[] id = new String[1];
         String problem;
         try { problem = uncheckedProblem(c, part, id, apkFiles); }
-        catch (IOException | IllegalArgumentException e) { problem = "it is not a build kit"; }   // IllegalArgumentException: an entry name that is not UTF-8 (ZipInputStream)
+        catch (IOException | IllegalArgumentException e) { problem = "não é um kit de montagem"; }   // IllegalArgumentException: an entry name that is not UTF-8 (ZipInputStream)
         if (problem != null) {
             part.delete();
-            throw new IOException("This file does not match a build kit this app knows, so it was not used: " + problem + ". Download the kit from the Peanuts Native "
-                    + "releases page, or connect once so the app can check newer kits.");
+            throw new IOException("Este arquivo não bate com nenhum kit que o app conhece, então não foi usado: " + problem + ". Conecte à internet "
+                    + "uma vez para o app procurar kits mais novos.");
         }
         Files.move(part.toPath(), unchecked(c, id[0]).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         return new Taken(id[0], false);
@@ -944,7 +944,7 @@ public final class Kits {
                 String n = e.getName();
                 if (n.equals("kit.tsv") || n.endsWith("/game.tsv") || n.endsWith("/patches.tsv") || n.startsWith("profiles/")) {
                     byte[] data = readAll(z, Math.min(left, MAX_HELD));
-                    if (data == null) return "its " + n.substring(n.lastIndexOf('/') + 1) + " is too large";
+                    if (data == null) return "its " + n.substring(n.lastIndexOf('/') + 1) + " é grande demais";
                     left -= data.length;
                     files.put(n, data);
                 } else {   // a table: only its name counts here
@@ -954,17 +954,17 @@ public final class Kits {
             }
         }
         byte[] tsv = files.get("kit.tsv");
-        if (tsv == null) return "it is not a build kit";
+        if (tsv == null) return "não é um kit de montagem";
         Map<String, String> head = new HashMap<>();
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) { int t = l.indexOf('\t'); if (t > 0 && !l.startsWith("file\t")) head.put(l.substring(0, t), l.substring(t + 1)); }
         String id = head.getOrDefault("title_id", "");
-        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) return "it is not a build kit of a format this app knows";
-        if (!manifest(c).containsKey(id) && !baked(c).containsKey(id)) return "this app version has no game " + id;
+        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) return "não é um kit de um formato que este app conhece";
+        if (!manifest(c).containsKey(id) && !baked(c).containsKey(id)) return "esta versão do app não tem o jogo " + id;
         String dirPrefix = KIT_GAMES + id + "/", playPrefix = "profiles/" + id + ".";
         for (String n : files.keySet()) {
-            if (n.endsWith(".py") || n.endsWith(".pyc")) return "it holds code (" + n + ")";   // compiled code too, as an unsigned kit (unsignedInfo)
-            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !n.startsWith(playPrefix)) return "it holds a file of another game (" + n + ")";
-            if (n.contains("..")) return "it holds a file outside its folder (" + n + ")";
+            if (n.endsWith(".py") || n.endsWith(".pyc")) return "ele traz código (" + n + ")";   // compiled code too, as an unsigned kit (unsignedInfo)
+            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !n.startsWith(playPrefix)) return "ele traz um arquivo de outro jogo (" + n + ")";
+            if (n.contains("..")) return "ele traz um arquivo fora da pasta dele (" + n + ")";
         }
         Map<String, byte[]> own = apkFiles != null ? apkFiles.apply(id) : apkFiles(c, id);
         // its patch tables (patches.tsv) must be the app's own too (tablesProblem). A remote tools.zip has no patches.tsv; the APK carries its SHA-256 (apkFiles)
@@ -1045,7 +1045,7 @@ public final class Kits {
         try { u = unsignedInfo(c, part, sha, apkTable); }
         catch (IOException | IllegalArgumentException e) {
             part.delete();
-            throw new IOException("This unsigned build kit was not used: " + (e instanceof Refused ? e.getMessage() : "it is not a build kit") + ". Nothing was changed.");
+            throw new IOException("Este kit sem assinatura não foi usado: " + (e instanceof Refused ? e.getMessage() : "não é um kit de montagem") + ". Nada foi mudado.");
         }
         if (said(c, sha)) { take(c, part, u.titleId); return new Taken(u.titleId, false, null, true, null); }
         Files.move(part.toPath(), pending(c, sha).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -1060,12 +1060,12 @@ public final class Kits {
 
     static Taken acceptUnsigned(Context c, String sha, String apkTable) throws IOException {
         File f = sha == null || !sha.matches("[0-9a-f]{64}") ? null : pending(c, sha);
-        if (f == null || !f.isFile()) throw new IOException("This unsigned build kit is no longer here. Pick the file again.");
-        if (!unsignedAllowed(c)) { f.delete(); throw new IOException("Allow unsigned build kits is off, so the kit was not used."); }
-        if (!matches(f, sha)) { f.delete(); throw new IOException("This unsigned build kit changed since you were asked, so it was not used."); }
+        if (f == null || !f.isFile()) throw new IOException("Este kit sem assinatura não está mais aqui. Escolha o arquivo de novo.");
+        if (!unsignedAllowed(c)) { f.delete(); throw new IOException("Permitir kits sem assinatura está desligado, então o kit não foi usado."); }
+        if (!matches(f, sha)) { f.delete(); throw new IOException("Este kit sem assinatura mudou desde a pergunta, então não foi usado."); }
         Unsigned u;
         try { u = unsignedInfo(c, f, sha, apkTable); }
-        catch (IOException | IllegalArgumentException e) { f.delete(); throw new IOException("This unsigned build kit was not used: " + e.getMessage() + "."); }
+        catch (IOException | IllegalArgumentException e) { f.delete(); throw new IOException("Este kit sem assinatura não foi usado: " + e.getMessage() + "."); }
         String list = said(c, sha) ? null : readText(new File(dir(c), UNSIGNED_YES));
         if (list != null) replace(new File(dir(c), UNSIGNED_YES), ((list.isEmpty() ? "# unsigned build kits the player said yes to: SHA-256, title ID\n" : list) + sha + "\t" + u.titleId + "\n").getBytes(StandardCharsets.UTF_8));
         take(c, f, u.titleId);
@@ -1108,28 +1108,28 @@ public final class Kits {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 if (e.isDirectory()) continue;
                 String n = e.getName();
-                if (n.endsWith(".py") || n.endsWith(".pyc")) throw new Refused("it holds code (" + n + "). An unsigned kit may hold only data: code comes only with an app update");
-                if (files.containsKey(n)) throw new Refused("it holds " + n + " twice");
+                if (n.endsWith(".py") || n.endsWith(".pyc")) throw new Refused("ele traz código (" + n + "). Um kit sem assinatura só pode trazer dados: código só vem com uma atualização do app");
+                if (files.containsKey(n)) throw new Refused("ele traz " + n + " twice");
                 byte[] data = readAll(z, Math.min(left, MAX_HELD));
-                if (data == null) throw new Refused("its " + n.substring(n.lastIndexOf('/') + 1) + " is too large, or it unpacks to more than " + (MAX_UNPACKED >> 20) + " MB");
+                if (data == null) throw new Refused("its " + n.substring(n.lastIndexOf('/') + 1) + " é grande demais, ou ocupa aberto mais de " + (MAX_UNPACKED >> 20) + " MB");
                 left -= data.length;
                 files.put(n, data);
             }
         }
         byte[] tsv = files.get("kit.tsv");
-        if (tsv == null) throw new Refused("it is not a build kit");
+        if (tsv == null) throw new Refused("não é um kit de montagem");
         Map<String, String> head = new HashMap<>();
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) { int t = l.indexOf('\t'); if (t > 0 && !l.startsWith("file\t")) head.putIfAbsent(l.substring(0, t), l.substring(t + 1)); }
         String id = head.getOrDefault("title_id", "");
-        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) throw new Refused("it is not a build kit of a format this app knows");
+        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) throw new Refused("não é um kit de um formato que este app conhece");
         String dirPrefix = KIT_GAMES + id + "/", playPrefix = "profiles/" + id + ".";
         java.util.Set<String> play = new java.util.HashSet<>(Arrays.asList(playPrefix + "profile.bin", playPrefix + "seed", playPrefix + "programs"));
         for (String n : files.keySet()) {
-            if (n.contains("..") || n.startsWith("/") || n.contains("\\")) throw new Refused("it holds a file outside its folder (" + n + ")");
-            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !play.contains(n)) throw new Refused("it holds a file that is not its game's (" + n + ")");
+            if (n.contains("..") || n.startsWith("/") || n.contains("\\")) throw new Refused("ele traz um arquivo fora da pasta dele (" + n + ")");
+            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !play.contains(n)) throw new Refused("ele traz um arquivo que não é do jogo dele (" + n + ")");
         }
         byte[] game = files.get(dirPrefix + "game.tsv");
-        if (game == null) throw new Refused("it holds no game.tsv of " + id);
+        if (game == null) throw new Refused("ele não traz o game.tsv de " + id);
         String gameText = strictText(game, "game.tsv");
         String name = "";
         int n = 0;
@@ -1140,7 +1140,7 @@ public final class Kits {
             String key = line.split("\t", -1)[0].trim();
             if (!key.matches("[a-z][a-z0-9_]*")) throw new Refused("its game.tsv has a row that is not a key and its values (line " + n + ")");
             String value = line.indexOf('\t') < 0 ? "" : line.substring(line.indexOf('\t') + 1).trim();
-            if ((key.equals("title_id") || key.equals("program_id")) && !value.equals(id)) throw new Refused("its game.tsv is of another game (" + key + " " + value + ")");
+            if ((key.equals("title_id") || key.equals("program_id")) && !value.equals(id)) throw new Refused("o game.tsv dele é de outro jogo (" + key + " " + value + ")");
             if (key.equals("name") && name.isEmpty()) name = value;
         }
         byte[] tables = files.get(dirPrefix + "patches.tsv");
@@ -1150,7 +1150,7 @@ public final class Kits {
         boolean adds = !knows(c, id, apkTable);
         if (adds) {
             String row = head.get("index");
-            if (row == null) throw new Refused("this app version has no game " + id + ", and the kit has no index row that adds it");
+            if (row == null) throw new Refused("esta versão do app não tem o jogo " + id + ", and the kit has no index row that adds it");
             String[] cols = row.split("\t", -1);
             if (!cols[0].equals(id)) throw new Refused("its index row is of another game (" + cols[0] + ")");
             int width = 0;
@@ -1169,9 +1169,9 @@ public final class Kits {
         try {
             String t = StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
                     .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(b)).toString();
-            if (t.indexOf('\0') >= 0) throw new Refused("its " + what + " is not text");
+            if (t.indexOf('\0') >= 0) throw new Refused("its " + what + " não é texto");
             return t;
-        } catch (java.nio.charset.CharacterCodingException e) { throw new Refused("its " + what + " is not UTF-8 text"); }
+        } catch (java.nio.charset.CharacterCodingException e) { throw new Refused("its " + what + " não é texto UTF-8"); }
     }
 
     /** A kit.tsv field for the question: printable, at most MAX_FIELD characters */
@@ -1211,7 +1211,7 @@ public final class Kits {
         boolean on = unsignedAllowed(c);
         for (String id : games) {
             if (has.contains(id)) continue;
-            if (!on) { notAdded.accept(id, "it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)"); continue; }
+            if (!on) { notAdded.accept(id, "vem de um kit sem assinatura, e Permitir kits sem assinatura está desligado (Ajustes › App › Kits de montagem)"); continue; }
             try {
                 File f = unsigned(c, id);
                 Unsigned u = unsignedInfo(c, f, "", apkTable);
@@ -1224,7 +1224,7 @@ public final class Kits {
                 if (!u.adds || row == null) continue;
                 out.append(out.length() > 0 ? "\n" : "").append(row);
             } catch (IOException | RuntimeException e) {
-                notAdded.accept(id, "its unsigned build kit cannot add it: " + e.getMessage());
+                notAdded.accept(id, "o kit sem assinatura não pode acrescentar isso: " + e.getMessage());
             }
         }
         return out.toString();
@@ -1235,7 +1235,7 @@ public final class Kits {
         File f = unsigned(c, titleId);
         try {
             Unsigned u = unsignedInfo(c, f, sha256(Files.readAllBytes(f.toPath())), BuildConfig.NX_PROFILES);
-            return "SHA-256 " + u.sha256 + (u.version.isEmpty() ? "" : ", version " + u.version) + (u.source.isEmpty() ? "" : ", source " + u.source);
+            return "SHA-256 " + u.sha256 + (u.version.isEmpty() ? "" : ", versão " + u.version) + (u.source.isEmpty() ? "" : ", source " + u.source);
         } catch (IOException | RuntimeException e) { return "(" + e.getMessage() + ")"; }
     }
 
@@ -1247,7 +1247,7 @@ public final class Kits {
         return false;
     }
 
-    public static final String MARK = "Unsigned kit", MARK_OFF = "Needs a signed kit";
+    public static final String MARK = "Kit sem assinatura", MARK_OFF = "Precisa de um kit assinado";
 
     /**
      * The game's mark on its card and page: {@link #MARK} while it builds with an unsigned kit or its pack was built with one and the switch is on;
@@ -1283,8 +1283,8 @@ public final class Kits {
     public static String shareLine(Context c, String titleId, File pack) {
         if (!remote()) return "bundled tables (no build kits)";
         boolean uns = unsigned(c, titleId).isFile(), built = builtUnsigned(pack);
-        return "Allow unsigned build kits " + (unsignedAllowed(c) ? "on" : "off")
-                + (uns ? "; UNSIGNED kit on this phone for this game, " + (isUnsigned(c, titleId) ? "used: " + unsignedWhat(c, titleId) : "not used") : "")
+        return "Permitir kits sem assinatura " + (unsignedAllowed(c) ? "on" : "off")
+                + (uns ? "; UNSIGNED kit on this phone for this game, " + (isUnsigned(c, titleId) ? "used: " + unsignedWhat(c, titleId) : "não usado") : "")
                 + (built ? "; its pack was built with an UNSIGNED kit" : "")
                 + (!uns && !built ? "; this game uses signed kits" : "");
     }
@@ -1422,7 +1422,7 @@ public final class Kits {
     public static void place(Context c, File repo, String titleId) throws IOException {
         if (!remote()) return;
         File kit = kit(c, titleId);
-        if (kit == null) throw new IOException("The build kit for this game is not on this phone. Build the game again, so it is downloaded.");
+        if (kit == null) throw new IOException("O kit deste jogo não está no aparelho. Monte o jogo de novo para ele ser usado.");
         String prefix = KIT_GAMES + titleId + "/";
         File dest = new File(repo, TOOLS_GAMES + titleId + "/"), tmp = new File(repo, TOOLS_GAMES + titleId + ".kit");
         deleteTree(tmp);
@@ -1556,9 +1556,9 @@ public final class Kits {
 
     /** The fix question's button and its sentence (Library.askKitFix): the step the fix names, Rebuild now for both steps */
     public static String[] fixStep(String fix) {
-        return FIX_SHADERS.equals(fix) ? new String[] {"Update shaders", "Update shaders makes its shaders again and keeps its code."}
-                : FIX_CODE.equals(fix) ? new String[] {"Rebuild code", "Rebuild code rewrites its code and keeps its shaders."}
-                : new String[] {"Rebuild now", "Rebuild now keeps what did not change."};
+        return FIX_SHADERS.equals(fix) ? new String[] {"Atualizar shaders", "Atualizar shaders refaz os shaders e mantém o código."}
+                : FIX_CODE.equals(fix) ? new String[] {"Refazer o código", "Refazer o código reescreve o código e mantém os shaders."}
+                : new String[] {"Montar de novo agora", "Montar de novo agora aproveita o que não mudou."};
     }
 
     /**

@@ -219,26 +219,26 @@ final class KitShelf {
     // ---- What a row says ----
 
     /** A version as the player reads it: a kit made from an older .zip has none (OldKit gives it 0.0.0), nor has a companion put beside the game by hand ("?") */
-    static String number(String version) { return "0.0.0".equals(version) ? "Older .zip" : "?".equals(version) ? "unknown" : version; }
+    static String number(String version) { return "0.0.0".equals(version) ? ".zip antigo" : "?".equals(version) ? "unknown" : version; }
 
     static String line(Item i) {
         if (i.state == null) return "";   // not read yet
         String size = i.size > 0 ? ", " + dev.peanuts.build.BuildLogBundle.size(i.size) : "";
         switch (i.state) {
-            case UPDATE: return i.next + " is ready" + size;
-            case SIGNED: return i.companion ? "From a file. The catalog has it now" : "From a file. The signed kit is here now";
-            case BUILD: return "Build again to use it";
-            case RUNNING: return i.next + " is ready. Close the game first";
-            case WAITS: return i.next + (i.app == null ? " waits for the next app" : " waits for app " + i.app);
-            case APP: return i.app == null ? "Needs a newer app" : "Needs app " + i.app;
-            case GET: return i.here ? "Downloaded, not in use yet" : (i.companion ? "Not installed" : "Not on this device yet") + size;
-            case FILE: return i.companion ? "From a file, not checked" : "From a file, not signed";
-            case KEPT: return "From a file. You keep it";
-            case HELD: return "You keep this one. " + i.next + " is out";
-            case DONE: return i.have == null ? "Comes with the app" : "Up to date";
-            case UNBUILT: return "Build the game first";
-            case ADD: return "Add the game first" + size;
-            default: return i.companion ? "No companion for this game yet" : "No build kit for this game yet";
+            case UPDATE: return i.next + " está pronto" + size;
+            case SIGNED: return i.companion ? "De um arquivo. O catálogo agora tem" : "De um arquivo. O kit assinado chegou";
+            case BUILD: return "Monte de novo para usar";
+            case RUNNING: return i.next + " está pronto. Feche o jogo antes";
+            case WAITS: return i.next + (i.app == null ? " espera a próxima versão do app" : " espera o app " + i.app);
+            case APP: return i.app == null ? "Precisa de um app mais novo" : "Precisa do app " + i.app;
+            case GET: return i.here ? "Baixado, ainda sem uso" : (i.companion ? "Não instalado" : "Ainda não está neste aparelho") + size;
+            case FILE: return i.companion ? "De um arquivo, não conferido" : "De um arquivo, sem assinatura";
+            case KEPT: return "De um arquivo. Você manteve";
+            case HELD: return "Você manteve este. Saiu a " + i.next + "";
+            case DONE: return i.have == null ? "Vem com o app" : "Em dia";
+            case UNBUILT: return "Primeiro monte o jogo";
+            case ADD: return "Primeiro adicione o jogo" + size;
+            default: return i.companion ? "Ainda não há app de segunda tela para este jogo" : "Ainda não há kit para este jogo";
         }
     }
 

@@ -68,7 +68,7 @@ public final class Reimport {
         p.freeBytes = freeBytes;
         List<String> gone = new ArrayList<>();
         for (Part f : found) if (f.kind == BASE && f.file != null && f.file.isFile() && p.base == null) p.base = f.file;
-        if (p.base == null) gone.add("the base game's file (an .nsp, .nsz, .xci or .xcz file)");
+        if (p.base == null) gone.add("o arquivo do jogo base (.nsp, .nsz, .xci ou .xcz)");
         // the update: the one picked in the sheet, else the newest found; older than the one the .nup has, or none, only when the player chose that
         long had = -1;
         for (Part i : inside) if (i.kind == UPDATE) had = Math.max(had, i.version);
@@ -80,13 +80,13 @@ public final class Reimport {
             if (chosenUpdate != null && f.file.equals(chosenUpdate)) { up = f; break; }
             if (up == null || f.version > up.version) up = f;
         }
-        if (picked && up == null && choice.update != FileChoice.NONE) gone.add("the update picked on the game page (" + version(choice.update) + ")");
+        if (picked && up == null && choice.update != FileChoice.NONE) gone.add("a atualização escolhida na página do jogo (" + version(choice.update) + ")");
         else if (picked) {
             if (up != null) { p.update = up.file; p.updateVersion = up.version; }
-            if (had > (up == null ? 0 : up.version)) p.leaves.add("the update the .nup has (" + version(had) + ")");
-        } else if (up == null && had >= 0) gone.add("the update the .nup has (" + version(had) + ")");
+            if (had > (up == null ? 0 : up.version)) p.leaves.add("a atualização que o .nup tem (" + version(had) + ")");
+        } else if (up == null && had >= 0) gone.add("a atualização que o .nup tem (" + version(had) + ")");
         else if (up != null && had >= 0 && up.version != 0 && up.version < had)
-            gone.add("an update as new as the one the .nup has (" + version(had) + "; " + up.file.getName() + " is " + version(up.version) + ")");
+            gone.add("uma atualização tão nova quanto a do .nup (" + version(had) + "; " + up.file.getName() + " is " + version(up.version) + ")");
         else if (up != null) { p.update = up.file; p.updateVersion = up.version; }
         // the add-on content: every one the .nup has, and whatever else was found
         List<String> have = new ArrayList<>();
@@ -98,52 +98,52 @@ public final class Reimport {
         List<String> lost = new ArrayList<>();
         int left = 0;
         for (Part i : inside) if (i.kind == DLC) { if (!choice.dlc(i.titleId)) left++; else if (!have.contains(i.titleId) && !lost.contains(i.titleId)) lost.add(i.titleId); }
-        if (left > 0) p.leaves.add(left + " of the DLC the .nup has");
+        if (left > 0) p.leaves.add(left + " das DLC que o .nup tem");
         p.take = new FileChoice(p.update == null ? choice.update : p.updateVersion > 0 ? p.updateVersion : FileChoice.ANY, choice.without);
-        if (!lost.isEmpty()) gone.add(lost.size() + " of the DLC the .nup has (" + String.join(", ", lost) + ")");
+        if (!lost.isEmpty()) gone.add(lost.size() + " das DLC que o .nup tem (" + String.join(", ", lost) + ")");
         for (File f : p.inputs()) p.needBytes += f.length();
         if (!gone.isEmpty()) {
             List<String> where = new ArrayList<>();
             if (roots != null) for (File r : roots) where.add(r.getPath());
-            p.missing = "Import again makes the .nup from your game files, and not all of them were found. Missing: " + String.join("; ", gone) + ". Looked in "
-                    + (where.isEmpty() ? "no folder (none is set in Settings › Library)" : String.join(", ", where))
-                    + ", two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap "
-                    + "Import again. Nothing was changed.";
+            p.missing = "Importar de novo faz o .nup com os seus arquivos do jogo, e nem todos foram encontrados. Faltam: " + String.join("; ", gone) + ". Procurado em "
+                    + (where.isEmpty() ? "nenhuma pasta (nenhuma definida em Ajustes › Biblioteca)" : String.join(", ", where))
+                    + ", até duas pastas para dentro, e nos arquivos adicionados na página do jogo. Ponha os arquivos de volta, ou defina as pastas em Ajustes › Biblioteca, e toque em "
+                    + "Importar de novo. Nada foi mudado.";
         }
         return p;
     }
 
     /** The question before anything is done: what is deleted, what is kept, what was found */
     public static String confirm(Plan p, String name) {
-        return "This makes the .nup of " + name + " again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\n"
-                + "Deleted: the .nup that is there now (" + size(p.oldBytes) + ", " + p.nup.getPath() + "). It is replaced only when the new one is complete: if the "
-                + "import fails or is stopped, the game stays as it is.\n\n"
-                + "Kept: your saves, mods and settings, and the built game until the new build replaces it.\n\n"
-                + (p.leaves.isEmpty() ? "" : "Left out, as you chose on the game page: " + String.join(", ", p.leaves) + ".\n\n")
-                + "Found: " + found(p) + ". These files must stay in their folders until the import is done.";
+        return "Isto faz de novo o .nup de " + name + " com os seus arquivos do jogo e a DLC encontrada agora, e depois monta o jogo outra vez. Demora cerca de 25 minutos, em segundo plano.\n\n"
+                + "Apagado: o .nup de agora (" + size(p.oldBytes) + ", " + p.nup.getPath() + "). Ele só é trocado quando o novo estiver completo: se a "
+                + "importação falhar ou for parada, o jogo fica como está.\n\n"
+                + "Ficam: os saves, mods e ajustes, e o jogo montado até a nova montagem tomar o lugar.\n\n"
+                + (p.leaves.isEmpty() ? "" : "Fica de fora, como você escolheu na página do jogo: " + String.join(", ", p.leaves) + ".\n\n")
+                + "Encontrado: " + found(p) + ". Estes arquivos precisam ficar nas pastas até a importação terminar.";
     }
 
     /** The dumps in words: "the base game (Game.nsp), update v3 (Update.nsp), 2 DLC" */
     public static String found(Plan p) {
-        return "the base game (" + p.base.getName() + "), " + (p.update == null ? "no update" : "update " + version(p.updateVersion) + " (" + p.update.getName() + ")") + ", "
-                + (p.dlcs.isEmpty() ? "no DLC" : p.dlcs.size() + " DLC");
+        return "o jogo base (" + p.base.getName() + "), " + (p.update == null ? "sem atualização" : "atualização " + version(p.updateVersion) + " (" + p.update.getName() + ")") + ", "
+                + (p.dlcs.isEmpty() ? "sem DLC" : p.dlcs.size() + " DLC");
     }
 
     /** The new file does not fit beside the old one: how much is needed, and the second choice when deleting the old one first makes room */
     public static String lowSpace(Plan p) {
         File dir = p.nup.getParentFile();
-        String s = "Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about " + size(p.needBytes)
-                + " free in " + (dir == null ? "its folder" : dir.getPath()) + ", and " + size(p.freeBytes) + " is free now. Free up " + size(p.needBytes - p.freeBytes)
-                + " and tap Import again. Nothing was changed.";
-        if (p.fitsWithoutOld()) s += "\n\nOr delete the old .nup first (" + size(p.oldBytes) + "): then there is room. The risk: if the import fails or is stopped, the "
-                + "game has no .nup and cannot be played until a build from its sheet has made one.";
+        String s = "Importar de novo guarda o .nup antigo até o novo estar completo, então os dois ocupam espaço por um tempo. O novo precisa de cerca de " + size(p.needBytes)
+                + " livres em " + (dir == null ? "a pasta dele" : dir.getPath()) + ", e " + size(p.freeBytes) + " livres agora. Libere " + size(p.needBytes - p.freeBytes)
+                + " e toque em Importar de novo. Nada foi mudado.";
+        if (p.fitsWithoutOld()) s += "\n\nOu apague antes o .nup antigo (" + size(p.oldBytes) + "): aí cabe. O risco: se a importação falhar ou for parada, o "
+                + "jogo fica sem .nup e só volta a rodar depois de montado pela página dele.";
         return s;
     }
 
     /** The second choice's own question: the old file goes before the new one is made */
     public static String deleteFirst(Plan p, String name) {
-        return p.nup.getPath() + " (" + size(p.oldBytes) + ") is deleted before the new one is made. If the import fails or is stopped, " + name + " cannot be played "
-                + "until a build from its sheet has made the .nup again. Your saves, mods and settings are kept.";
+        return p.nup.getPath() + " (" + size(p.oldBytes) + ") é apagado antes de o novo ser feito. Se a importação falhar ou for parada, " + name + " só volta a rodar "
+                + "depois que a montagem pela página dele fizer o .nup de novo. Os saves, mods e ajustes ficam.";
     }
 
     /** A version as the game sheet writes it: the Switch form when it is one (upper 16 bits = release), else the number */
@@ -152,7 +152,7 @@ public final class Reimport {
     /** A size in words: "6.2 GB", "310 MB" */
     public static String size(long bytes) {
         if (bytes < 0) bytes = 0;
-        if (bytes == Long.MAX_VALUE) return "an unknown amount";
+        if (bytes == Long.MAX_VALUE) return "uma quantidade desconhecida";
         return bytes >= 1L << 30 ? String.format(Locale.US, "%.1f GB", bytes / (double) (1L << 30)) : String.format(Locale.US, "%.0f MB", Math.ceil(bytes / (double) (1L << 20)));
     }
 }

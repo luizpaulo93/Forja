@@ -15,7 +15,7 @@ public final class SmoothItems {
     private SmoothItems() {}
 
     /** The setting's name, the one place the Smooth classes take it from (SettingsSections, SettingsHelp and LibrarySettings spell it too; the test holds them to it) */
-    public static final String NAME = "Smooth Experience";
+    public static final String NAME = "Experiência suave";
 
     /** The defaults with nothing stored (PeanutsPrefs "smooth", "smooth_<key>"): the switch on and each part on, so a new player starts without log
      *  lines and notices; a choice the player made is stored and wins */
@@ -34,9 +34,9 @@ public final class SmoothItems {
     }
 
     public static final List<Item> ALL = Collections.unmodifiableList(java.util.Arrays.asList(
-            new Item(START_LOG, "Start screen", "The game's cover and a peanut instead of log lines, until the game shows."),
-            new Item(WARM, "Preparing graphics notice", "No notice while the game makes graphics in the background. On a first run parts of the picture may be missing for a moment."),
-            new Item(SKIP, "Graphics driver notice", "No notice when the graphics driver left out parts of the picture.")));
+            new Item(START_LOG, "Tela de abertura", "A capa do jogo e a forja em vez de linhas de registro, até o jogo aparecer."),
+            new Item(WARM, "Aviso de gráficos em preparação", "Nenhum aviso enquanto o jogo faz gráficos em segundo plano. Na primeira vez, partes da imagem podem faltar por um momento."),
+            new Item(SKIP, "Aviso do driver de vídeo", "Nenhum aviso quando o driver de vídeo deixa de desenhar partes da imagem.")));
 
     public static Item of(String key) {
         for (Item it : ALL) if (it.key.equals(key)) return it;
@@ -45,9 +45,9 @@ public final class SmoothItems {
 
     /** The settings row's line: off, or on with how many of the switches under it are on */
     public static String rowLine(boolean on, int picked) {
-        if (!on) return "Off. Turn it on for a start and play without logs and notices.";
-        if (picked == ALL.size()) return "On. A calm start and no notices over the game. Pick each part below.";
-        if (picked == 0) return "On, but nothing below is picked.";
-        return "On. " + picked + " of " + ALL.size() + " parts below picked.";
+        if (!on) return "Desligado. Ligue para abrir e jogar sem registros e avisos.";
+        if (picked == ALL.size()) return "Ligado. Uma abertura calma e nenhum aviso sobre o jogo. Escolha cada parte abaixo.";
+        if (picked == 0) return "Ligado, mas nada abaixo está escolhido.";
+        return "Ligado. " + picked + " de " + ALL.size() + " partes abaixo escolhidas.";
     }
 }

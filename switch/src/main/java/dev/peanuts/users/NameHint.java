@@ -9,8 +9,8 @@ public final class NameHint {
     private NameHint() {}
 
     public static final int GAME_CHARS = 10;
-    public static final String SEEN = "Games show this name. Others see it when you play together.";
-    public static final String LONG = "Switch games show up to 10 characters. A longer name is kept, but a game may cut it.";
+    public static final String SEEN = "Os jogos mostram este nome. As outras pessoas veem quando vocês jogam juntos.";
+    public static final String LONG = "Jogos de Switch mostram até 10 letras. Um nome maior fica guardado, mas o jogo pode cortar.";
 
     /** The characters of a name as the player sees them (code points), after trimming as Users.clean does */
     public static int chars(String name) {

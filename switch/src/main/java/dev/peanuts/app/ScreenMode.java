@@ -17,8 +17,8 @@ final class ScreenMode {
     private ScreenMode() {}
 
     static final String KEY = "console_mode";   // int: 0 docked, 1 handheld; absent: the default (the game's own key: Prefs.gameKey)
-    static final String[] NAMES = {"Docked: the TV picture, up to 1080p", "Handheld: up to 720p, lighter on the GPU"};
-    static final String[] SHORT = {"Docked", "Handheld"};
+    static final String[] NAMES = {"Na base: a imagem da TV, até 1080p", "Portátil: até 720p, mais leve para a GPU"};
+    static final String[] SHORT = {"Na base", "Portátil"};
     /** Title IDs whose profile says op_mode handheld (build.gradle handheldGames) */
     private static final Set<String> HANDHELD = new HashSet<>(Arrays.asList(BuildConfig.NX_PEANUTS_HANDHELD.split(" ")));
     /** op_mode handheld: an APK game by HANDHELD, as before; a game a build kit added (not compiled into NX_PEANUTS_HANDHELD) by its index row (Profile.kitHandheld) */
@@ -51,7 +51,7 @@ final class ScreenMode {
     static String fixed(String id) {
         Profile p = Profile.of(id);
         if (p != null && p.resolution.startsWith("scale:")) return "";
-        if (handheld(id) && !free(id)) return "Handheld: this game needs it (touch or pointer)";
+        if (handheld(id) && !free(id)) return "Portátil: este jogo precisa dele (toque ou ponteiro)";
         return null;
     }
 
@@ -82,34 +82,34 @@ final class ScreenMode {
         if (m != profile(id)) env.add("DM_OPMODE=" + (1 - m));
     }
 
-    static String globalLabel(Context c) { int g = global(c); return g < 0 ? "Each game's own (most: Docked)" : SHORT[g]; }
+    static String globalLabel(Context c) { int g = global(c); return g < 0 ? "O de cada jogo (na maioria: Na base)" : SHORT[g]; }
 
     /** The game's row in Picture, or null for a game without one */
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId, fx = fixed(id);
         if (fx != null && fx.isEmpty()) return null;
-        if (fx != null) return new Ui.Setting(a, "📺", "Console mode", null).value(fx);
-        Ui.Setting s = new Ui.Setting(a, "📺", "Console mode", v -> {
-            String[] labels = {"Default (" + (global(a) < 0 ? "this game: " + SHORT[ownMode(a, id)] /* ownMode */ : "Settings: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1]};
-            new dev.peanuts.ui.Sheet(a).setTitle("Console mode \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
+        if (fx != null) return new Ui.Setting(a, "📺", "Modo do console", null).value(fx);
+        Ui.Setting s = new Ui.Setting(a, "📺", "Modo do console", v -> {
+            String[] labels = {"Padrão (" + (global(a) < 0 ? "este jogo: " + SHORT[ownMode(a, id)] /* ownMode */ : "Ajustes: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1]};
+            new dev.peanuts.ui.Sheet(a).setTitle("Modo do console \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
                 set(a, id, w == 0 ? null : w - 1);
                 x.dismiss();
                 done.run();
-            }).setNegativeButton("Cancel", null).show();
+            }).setNegativeButton("Cancelar", null).show();
         }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : " (default)")).chevron(a);
         String n = note(id);
-        return s.note((n != null ? n + " " : "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. ") + "From the next start; while the game runs, its in-game panel changes it at once.");
+        return s.note((n != null ? n + " " : "O tamanho da imagem do jogo, como num Switch. Portátil também liga a tela de toque do jogo. ") + "Vale na próxima abertura; com o jogo aberto, o painel do jogo muda na hora.");
     }
 
     /** Settings › Performance and picture */
     static Ui.Setting defaultRow(MainActivity a) {
         Ui.Setting[] s = new Ui.Setting[1];
-        s[0] = new Ui.Setting(a, "📺", "Console mode", v -> new dev.peanuts.ui.Sheet(a).setTitle("Console mode")
-                .setSingleChoiceItems(new String[] {"Each game's own", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
+        s[0] = new Ui.Setting(a, "📺", "Modo do console", v -> new dev.peanuts.ui.Sheet(a).setTitle("Modo do console")
+                .setSingleChoiceItems(new String[] {"O de cada jogo", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
                     global(a, w - 1);
                     s[0].value(globalLabel(a));
                     d.dismiss();
-                }).setNegativeButton("Cancel", null).show()).chevron(a);
+                }).setNegativeButton("Cancelar", null).show()).chevron(a);
         return s[0].value(globalLabel(a));
     }
 }

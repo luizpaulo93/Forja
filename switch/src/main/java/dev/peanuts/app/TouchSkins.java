@@ -51,12 +51,12 @@ public final class TouchSkins extends Activity {
         String all = name(a, p.getString("skin", ""));
         if (titleId == null) return all;
         String own = p.getString(ControllerSettings.gameKey("skin", titleId), null);
-        return own == null ? "As for all games: " + all : name(a, own);
+        return own == null ? "Como em todos os jogos: " + all : name(a, own);
     }
 
     private static String name(Activity a, String folder) {
         SkinZip.Skin s = folder == null || folder.isEmpty() ? null : SkinZip.load(Skins.root(a), folder);
-        return s == null ? "Default" : s.name;
+        return s == null ? "Padrão" : s.name;
     }
 
     @Override protected void onCreate(Bundle saved) {
@@ -68,12 +68,12 @@ public final class TouchSkins extends Activity {
         LinearLayout content = PUi.page(this, frame, 900);
         titleId = getIntent().getStringExtra("title_id");
         String game = getIntent().getStringExtra("name");
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Skin",
-                titleId == null ? "For all games" : game != null ? game + ": its own" : "This game's own", null));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Visual",
+                titleId == null ? "Para todos os jogos" : game != null ? game + ": o próprio" : "O próprio deste jogo", null));
         preview = TouchControls.withoutHost(this);
         if (titleId != null) preview.setGame(titleId);
         PUi.add(content, TouchPage.previewBox(this, preview), 8);
-        PUi.add(content, PUi.small(this, "A skin changes how the controls look. Where they are, their size and what they press stay."), 6);
+        PUi.add(content, PUi.small(this, "Um visual muda a aparência dos botões. O lugar, o tamanho e o que apertam ficam."), 6);
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         content.addView(rows);
@@ -86,19 +86,19 @@ public final class TouchSkins extends Activity {
         rows.removeAllViews();
         SharedPreferences p = prefs();
         String now = p.getString(key(), null);   // a game's page: null is as for all games
-        LinearLayout list = TouchPage.card(this, rows, "Skins");
+        LinearLayout list = TouchPage.card(this, rows, "Visuais");
         if (titleId != null)
-            list.addView(TouchPage.row(this, "undo", "As for all games", null, v -> use(null)).value(PUi.joined(now == null ? "In use" : null, name(this, p.getString("skin", "")))).view);
+            list.addView(TouchPage.row(this, "undo", "Como em todos os jogos", null, v -> use(null)).value(PUi.joined(now == null ? "Em uso" : null, name(this, p.getString("skin", "")))).view);
         boolean plain = now != null ? now.isEmpty() : titleId == null;
-        list.addView(TouchPage.row(this, "touch_controls", "Default", null, v -> use("")).value(PUi.joined(plain ? "In use" : null, "Without a skin")).view);
+        list.addView(TouchPage.row(this, "touch_controls", "Padrão", null, v -> use("")).value(PUi.joined(plain ? "Em uso" : null, "Sem visual")).view);
         for (SkinZip.Skin s : SkinZip.list(Skins.root(this))) {
             String[] about = s.parts();
-            PUi.Setting row = TouchPage.row(this, "picture", s.name, null, v -> sheet(s)).value(PUi.joined(s.folder.equals(now) ? "In use" : null, about[0], about[1], about[2])).chevron(this);
+            PUi.Setting row = TouchPage.row(this, "picture", s.name, null, v -> sheet(s)).value(PUi.joined(s.folder.equals(now) ? "Em uso" : null, about[0], about[1], about[2])).chevron(this);
             thumb(row, s);
             list.addView(row.view);
         }
-        LinearLayout add = TouchPage.card(this, rows, "Add");
-        add.addView(TouchPage.row(this, "download", "Import a skin (.zip)", "A .zip with skin.json and pictures of the controls, from this device", v -> startActivityForResult(
+        LinearLayout add = TouchPage.card(this, rows, "Adicionar");
+        add.addView(TouchPage.row(this, "download", "Importar um visual (.zip)", "Um .zip com skin.json e imagens dos botões, deste aparelho", v -> startActivityForResult(
                 new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT)).view);
         preview.reload();
     }
@@ -119,10 +119,10 @@ public final class TouchSkins extends Activity {
 
     private void sheet(SkinZip.Skin s) {
         new dev.peanuts.ui.Sheet(this).setTitle(s.name).setMessage(PUi.joined(s.parts()))
-                .setPositiveButton("Use", (d, b) -> use(s.folder))
-                .setNeutralButton("Delete", (d, b) -> Ui.confirmDanger(this, "Delete " + s.name + "?",
-                        "The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.", "Delete", () -> delete(s)))
-                .setNegativeButton("Cancel", null).show();
+                .setPositiveButton("Usar", (d, b) -> use(s.folder))
+                .setNeutralButton("Apagar", (d, b) -> Ui.confirmDanger(this, "Apagar " + s.name + "?",
+                        "O visual sai deste aparelho. Onde estava em uso, os botões voltam ao visual padrão.", "Apagar", () -> delete(s)))
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /** A skin's folder in use here ("" the default look; null on a game's page: as for all games) */
@@ -160,7 +160,7 @@ public final class TouchSkins extends Activity {
                 why = e.getMessage();
             } catch (IOException | SecurityException e) {
                 android.util.Log.w("nxnative", "on-screen controls: skin import failed: " + e);
-                why = "It could not be read as a .zip.";
+                why = "Não foi possível ler como .zip.";
             }
             if (why != null) SkinZip.discard(root);
             SkinZip.Skin got = s;
@@ -188,10 +188,10 @@ public final class TouchSkins extends Activity {
         File root = Skins.root(this);
         SkinZip.Skin old = SkinZip.installed(root, s.folder) ? SkinZip.load(root, s.folder) : null;
         if (old == null) { keep(s); return; }
-        new dev.peanuts.ui.Sheet(this).setTitle("Replace " + old.name + "?")
-                .setMessage("The skin " + old.name + (old.version != null ? " " + old.version : "") + " on this device becomes " + s.name + (s.version != null ? " " + s.version : "") + ".")
-                .setPositiveButton("Replace", (d, b) -> keep(s))
-                .setNegativeButton("Cancel", null)
+        new dev.peanuts.ui.Sheet(this).setTitle("Trocar " + old.name + "?")
+                .setMessage("O visual " + old.name + (old.version != null ? " " + old.version : "") + " neste aparelho passa a ser " + s.name + (s.version != null ? " " + s.version : "") + ".")
+                .setPositiveButton("Trocar", (d, b) -> keep(s))
+                .setNegativeButton("Cancelar", null)
                 .setOnDismissListener(d -> SkinZip.discard(root))   // kept: nothing is left to throw away
                 .show();
     }
@@ -202,14 +202,14 @@ public final class TouchSkins extends Activity {
         catch (IOException e) {
             android.util.Log.w("nxnative", "on-screen controls: skin not kept: " + e);
             SkinZip.discard(root);
-            failed("It could not be kept on this device (" + e.getMessage() + ").");
+            failed("Não foi possível guardar neste aparelho (" + e.getMessage() + ").");
             return;
         }
         use(s.folder);
-        dev.peanuts.ui.Toasts.makeText(this, s.name + " imported and in use", android.widget.Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(this, s.name + " importado e em uso", android.widget.Toast.LENGTH_SHORT).show();
     }
 
     private void failed(String why) {
-        new dev.peanuts.ui.Sheet(this).setTitle("The skin was not imported").setMessage(why + " Nothing was changed.").setPositiveButton("OK", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle("O visual não foi importado").setMessage(why + " Nada foi mudado.").setPositiveButton("OK", null).show();
     }
 }

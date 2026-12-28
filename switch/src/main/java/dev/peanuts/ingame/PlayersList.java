@@ -18,7 +18,7 @@ import dev.peanuts.local.RoomState;
 public final class PlayersList {
     private PlayersList() {}
 
-    public static final String KEEP_ON = "Keep this screen on, or everyone leaves the room.";
+    public static final String KEEP_ON = "Deixe esta tela ligada, ou todos saem da sala.";
 
     /** The module's disconnect reasons after phase=left (Peanuts Co-op coop.h COOP_DR_*, the values of nn::ldn::DisconnectReason); 0 is none */
     static final int BY_USER = 1, BY_SYSTEM = 2, DESTROYED_BY_USER = 3, DESTROYED_BY_SYSTEM = 4, REJECTED = 5, SIGNAL_LOST = 6;
@@ -31,7 +31,7 @@ public final class PlayersList {
         Row(RoomState.Node node, boolean self, boolean removable) { this.node = node; this.self = self; this.removable = removable; }
 
         /** The name as the game set it; a quiet stand-in when the game set none */
-        public String name() { return node.name.isEmpty() ? "No name" : node.name; }
+        public String name() { return node.name.isEmpty() ? "Sem nome" : node.name; }
     }
 
     /** The rows while there is a room: the host first (node 0), then the others by node index; for the host Remove on every other row */
@@ -53,27 +53,27 @@ public final class PlayersList {
     public static String state(RoomState r) {
         if (r.inRoom()) return null;
         if (RoomState.LEFT.equals(r.phase)) return reason(r.reason, r.host);
-        return "Open the game's local play to see players here.";
+        return "Abra o modo local do jogo para ver os jogadores aqui.";
     }
 
     /** Why the room was left, by the module's disconnect reason; host: this device hosted it */
     static String reason(int reason, boolean host) {
         switch (reason) {
-            case BY_USER: return "You left the room.";
-            case BY_SYSTEM: return "The connection to the room ended.";
-            case DESTROYED_BY_USER: return host ? "You closed the room." : "The host closed the room.";
-            case DESTROYED_BY_SYSTEM: return "The room closed.";
-            case REJECTED: return "Removed by the host.";
-            case SIGNAL_LOST: return "Lost the connection to the room. Is the host's screen on and on the same Wi-Fi?";
-            default: return "Local play ended.";
+            case BY_USER: return "Você saiu da sala.";
+            case BY_SYSTEM: return "A conexão com a sala terminou.";
+            case DESTROYED_BY_USER: return host ? "Você fechou a sala." : "O anfitrião fechou a sala.";
+            case DESTROYED_BY_SYSTEM: return "A sala fechou.";
+            case REJECTED: return "Removido pelo anfitrião.";
+            case SIGNAL_LOST: return "A conexão com a sala caiu. A tela do anfitrião está ligada e no mesmo Wi-Fi?";
+            default: return "O jogo local terminou.";
         }
     }
 
     /** The list's heading: the host's own room, else the host's room by name */
     public static String heading(RoomState r) {
-        if (r.host) return "In your room";
+        if (r.host) return "Na sua sala";
         RoomState.Node h = r.node(0);
-        return h == null || h.name.isEmpty() ? "In the room" : h.name + "'s room";
+        return h == null || h.name.isEmpty() ? "Na sala" : h.name + ": sala";
     }
 
     /** "3 of 8" beside the heading, null while the room's size is not known */
@@ -81,14 +81,14 @@ public final class PlayersList {
 
     /** The sentence under the list */
     public static String note(RoomState r) {
-        return r.host ? "Removing someone takes them out of the game's session, as if their connection dropped. They can join again."
-                : "To leave, use the game's own menu. If the host's game stops, the room closes for everyone.";
+        return r.host ? "Remover alguém tira a pessoa da sessão do jogo, como se a conexão tivesse caído. Ela pode entrar de novo."
+                : "Para sair, use o menu do próprio jogo. Se o jogo do anfitrião parar, a sala fecha para todos.";
     }
 
-    public static String ask(Row w) { return "Remove " + (w.node.name.isEmpty() ? "this player" : w.node.name) + " from the room?"; }
-    public static String removed(Row w) { return (w.node.name.isEmpty() ? "The player" : w.node.name) + " was removed from the room."; }
-    public static String gone(Row w) { return (w.node.name.isEmpty() ? "The player" : w.node.name) + " already left the room."; }
-    public static String notRemoved(Row w) { return "Couldn't remove " + (w.node.name.isEmpty() ? "the player" : w.node.name) + ". They are still in the room. Try again."; }
+    public static String ask(Row w) { return "Tirar " + (w.node.name.isEmpty() ? "este jogador" : w.node.name) + " da sala?"; }
+    public static String removed(Row w) { return (w.node.name.isEmpty() ? "O jogador" : w.node.name) + " foi removido da sala."; }
+    public static String gone(Row w) { return (w.node.name.isEmpty() ? "O jogador" : w.node.name) + " já saiu da sala."; }
+    public static String notRemoved(Row w) { return "Não foi possível remover " + (w.node.name.isEmpty() ? "o jogador" : w.node.name) + ". Ele ainda está na sala. Tente de novo."; }
 
     /** The same player: one node index can go to someone else once its player left */
     public static boolean same(RoomState.Node a, RoomState.Node b) { return a != null && b != null && a.index == b.index && a.address.equals(b.address) && a.name.equals(b.name); }
@@ -115,15 +115,15 @@ public final class PlayersList {
         Long at = r.host && !w.self ? SEEN.get(id(w.node)) : null;
         if (at == null) return null;
         long min = Math.max(0, now - at) / 60000;
-        if (min < 1) return "Joined just now";
-        if (min < 60) return "Joined " + min + " min ago";
-        return min < 120 ? "Joined 1 hour ago" : "Joined " + min / 60 + " hours ago";
+        if (min < 1) return "Acabou de entrar";
+        if (min < 60) return "Entrou " + min + " min atrás";
+        return min < 120 ? "Entrou há 1 hora" : "Entrou " + min / 60 + " horas atrás";
     }
 
     /** The game's notification while this device hosts an open room (P8): "2 of 8 players. Room code C1CH2" (no code: no LAN address); null: the normal text */
     public static String hosting(RoomState r, String code) {
         if (!r.host || !r.inRoom() || r.max < 1) return null;
-        return count(r) + " players." + (code != null ? " Room code " + code : "");
+        return count(r) + " jogadores." + (code != null ? " Código da sala " + code : "");
     }
 
     /** Everything the tab shows of r, so the tab is built again only when it changed (a rebuild moves the controller's focus) */

@@ -112,6 +112,6 @@ final class SceneRes {
     /** The choice's label in Game settings: the preset's, "Game default" for none */
     static String label(List<Preset> presets, String choice) {
         Preset p = of(presets, choice);
-        return p == null ? "Game default" : p.label;
+        return p == null ? "Padrão do jogo" : p.label;
     }
 }

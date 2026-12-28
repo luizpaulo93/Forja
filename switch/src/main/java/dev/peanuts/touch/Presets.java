@@ -76,7 +76,7 @@ public final class Presets {
     public static Set saveAs(Set s, ControlsDoc now, String name) {
         String n = clean(name);
         ControlsDoc copy = ControlsDoc.read(now.write());
-        copy.name = unique(s, n.isEmpty() ? "My layout" : n);
+        copy.name = unique(s, n.isEmpty() ? "Meu layout" : n);
         List<ControlsDoc> others = new ArrayList<>(s.others);
         if (s.active != null) others.add(s.active);
         while (others.size() > MAX) others.remove(0);

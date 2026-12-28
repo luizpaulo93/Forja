@@ -149,12 +149,12 @@ public final class KitsPage extends Activity {
         LinearLayout end = PUi.row(this);
         end.setGravity(Gravity.CENTER_VERTICAL);
         if (wide) end.addView(count);
-        bin = icon("trash", "Remove", v -> remove(!removing));
+        bin = icon("trash", "Tirar", v -> remove(!removing));
         end.addView(bin);
-        ImageView glass = icon("search", "Search", v -> search(!searching));
+        ImageView glass = icon("search", "Buscar", v -> search(!searching));
         ((LinearLayout.LayoutParams) glass.getLayoutParams()).setMarginStart(PUi.dp(this, 8));
         end.addView(glass);
-        return PUi.header(this, PUi.back(this, v -> leave()), companions ? "Companions" : "Build kits", end);
+        return PUi.header(this, PUi.back(this, v -> leave()), companions ? "Segunda tela" : "Kits de montagem", end);
     }
 
     private ImageView icon(String name, String says, View.OnClickListener l) {
@@ -224,11 +224,11 @@ public final class KitsPage extends Activity {
     }
 
     private View tiles() {
-        check = new Tile("update", "Check now", v -> check());
+        check = new Tile("update", "Procurar agora", v -> check());
         download = new Tile("download", "Download", v -> { if (KitsAhead.running() && !companions) KitsUi.progress(this, this::load); else choose(); });
-        file = new Tile("folder", "Import a file", v -> KitFile.pick(this, companions, null, this::load));
-        all = new Tile("sync", "Update all", v -> { if (KitWork.run(companions) != null) KitWork.stop(companions); else updateAll(); });
-        file.say("Import a file", companions ? ".dsmod.zip" : ".pnk or older .zip", 0, false, -1);
+        file = new Tile("folder", "Importar um arquivo", v -> KitFile.pick(this, companions, null, this::load));
+        all = new Tile("sync", "Atualizar todos", v -> { if (KitWork.run(companions) != null) KitWork.stop(companions); else updateAll(); });
+        file.say("Importar um arquivo", companions ? ".dsmod.zip" : ".pnk ou .zip antigo", 0, false, -1);
         Tile[] t = {check, download, file, all};
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -247,32 +247,32 @@ public final class KitsPage extends Activity {
     /** The tiles as the work stands now */
     private void work() {
         if (isDestroyed()) return;
-        if (checking) check.say("Check now", "Looking at GitHub", 0, true, -1);
-        else check.say("Check now", offline ? "No internet" : checked(), offline ? R.color.pn_danger : 0, false, -1);
+        if (checking) check.say("Procurar agora", "Procurando na internet", 0, true, -1);
+        else check.say("Procurar agora", offline ? "Sem internet" : checked(), offline ? R.color.pn_danger : 0, false, -1);
         Kits.Tally t = KitsAhead.run();
         if (!companions && KitsAhead.running() && t != null && t.end == null)
-            download.say("Downloading", t.of == 0 ? "Looking what is new" : t.have + " of " + t.of + " kits", 0, true, t.of == 0 ? -1 : t.permille());
-        else download.say("Download", offline ? "Needs internet" : modeWord(), 0, false, -1);
+            download.say("Baixando", t.of == 0 ? "Vendo o que há de novo" : t.have + " de " + t.of + " kits", 0, true, t.of == 0 ? -1 : t.permille());
+        else download.say("Download", offline ? "Precisa de internet" : modeWord(), 0, false, -1);
         int[] run = KitWork.run(companions);
         int ups = 0;
         for (KitShelf.Item i : items) if (i.state == KitShelf.State.UPDATE) ups++;
-        if (run != null) all.say(run[1] == 1 ? "Working" : "Updating " + run[0] + " of " + run[1], "Tap to stop", 0, true, run[2]);
-        else all.say("Update all", offline ? "Needs internet" : ups == 0 ? "Nothing to do" : ups == 1 ? "1 ready" : ups + " ready", ups > 0 && !offline ? R.color.pn_accent : 0, false, -1);
+        if (run != null) all.say(run[1] == 1 ? "Trabalhando" : "Atualizando " + run[0] + " de " + run[1], "Toque para parar", 0, true, run[2]);
+        else all.say("Atualizar todos", offline ? "Precisa de internet" : ups == 0 ? "Nada a fazer" : ups == 1 ? "1 pronto" : ups + " pronto(s)", ups > 0 && !offline ? R.color.pn_accent : 0, false, -1);
         banner();
     }
 
     private String checked() {
         long at = companions ? KitShelf.catalogAt() : KitsUi.fetchedAt();
-        if (at <= 0) return "Not checked yet";
+        if (at <= 0) return "Ainda não procurado";
         long min = Math.max(0, (System.currentTimeMillis() - at) / 60_000);
-        return min < 1 ? "Just now" : min == 1 ? "1 minute ago" : min < 60 ? min + " minutes ago" : min < 120 ? "1 hour ago" : min < 48 * 60 ? min / 60 + " hours ago" : min / 1440 + " days ago";
+        return min < 1 ? "Agora mesmo" : min == 1 ? "1 minuto atrás" : min < 60 ? min + " minutos atrás" : min < 120 ? "1 hora atrás" : min < 48 * 60 ? min / 60 + " horas atrás" : min / 1440 + " dias atrás";
     }
 
     private String modeWord() {
-        if (companions) return PeanutsPrefs.companionsAuto(this) ? "For my games" : "Only when I ask";
-        if (!PnkFeedClient.feedAllowed(this)) return "Off";
+        if (companions) return PeanutsPrefs.companionsAuto(this) ? "Para os meus jogos" : "Só quando eu pedir";
+        if (!PnkFeedClient.feedAllowed(this)) return "Desligado";
         String m = PeanutsPrefs.kitsAhead(this);
-        return m.equals("all") ? "All games" : m.equals("build") ? "Only when I build" : "My games";
+        return m.equals("all") ? "Todos os jogos" : m.equals("build") ? "Só quando eu montar" : "Meus jogos";
     }
 
     // ---- What they do ----
@@ -320,9 +320,9 @@ public final class KitsPage extends Activity {
         int games = 0;
         long bytes = 0;
         for (KitShelf.Item i : items) if (i.entry != null && i.entry.newest() != null) { games++; bytes += i.entry.newest().sizeBytes; }
-        String[][] m = companions ? new String[][] {{"mine", "For my games", "After a build, and updates once a day"}, {"ask", "Only when I ask", "The app shows what is new and waits for you"}}
-                : new String[][] {{"mine", "My games", "New kits and updates, once a day"}, {"all", games == 0 ? "All games" : "All " + games + " games", (bytes == 0 ? "" : BuildLogBundle.size(bytes) + " once, then ") + "only what is new"},
-                        {"build", "Only when I build", "A game gets its kit when you build it"}, {"off", "Off", "Nothing is looked for or downloaded by itself"}};
+        String[][] m = companions ? new String[][] {{"mine", "Para os meus jogos", "Depois de montar, e atualizações uma vez por dia"}, {"ask", "Só quando eu pedir", "O app mostra o que há de novo e espera você"}}
+                : new String[][] {{"mine", "Meus jogos", "Kits novos e atualizações, uma vez por dia"}, {"all", games == 0 ? "Todos os jogos" : "Todos " + games + " jogos", (bytes == 0 ? "" : BuildLogBundle.size(bytes) + " uma vez, depois ") + "só o que for novo"},
+                        {"build", "Só quando eu montar", "Um jogo pega o kit quando você monta"}, {"off", "Desligado", "Nada é procurado nem baixado sozinho"}};
         String now = companions ? PeanutsPrefs.companionsAuto(this) ? "mine" : "ask" : !PnkFeedClient.feedAllowed(this) ? "off" : PeanutsPrefs.kitsAhead(this);
         for (String[] x : m) {
             android.widget.RadioButton rb = new android.widget.RadioButton(this);
@@ -340,9 +340,9 @@ public final class KitsPage extends Activity {
         }
         g.setOnCheckedChangeListener((x, id) -> { View v = g.findViewById(id); if (v != null) mode((String) v.getTag()); });
         box.group(g);
-        if (!companions) box.row(toggle("clock", "Kits for the next app too", "They wait here and are used after its update", PeanutsPrefs.kitsNext(this), on -> PeanutsPrefs.kitsNext(this, on)));
-        box.row(toggle("globe", "Use mobile data", "Off, they load on Wi-Fi only", PeanutsPrefs.kitsMobile(this), on -> { PeanutsPrefs.kitsMobile(this, on); KitsAhead.schedule(this); }));
-        AlertDialog d = new Sheet(this).icon("download").setTitle(companions ? "Download companions" : "Download kits").setView(box).setPositiveButton("Done", (x, w) -> {
+        if (!companions) box.row(toggle("clock", "Também kits para o próximo app", "Eles esperam aqui e são usados depois da atualização", PeanutsPrefs.kitsNext(this), on -> PeanutsPrefs.kitsNext(this, on)));
+        box.row(toggle("globe", "Usar dados móveis", "Desligado, só baixa no Wi-Fi", PeanutsPrefs.kitsMobile(this), on -> { PeanutsPrefs.kitsMobile(this, on); KitsAhead.schedule(this); }));
+        AlertDialog d = new Sheet(this).icon("download").setTitle(companions ? "Baixar apps de segunda tela" : "Baixar kits").setView(box).setPositiveButton("Pronto", (x, w) -> {
             work();
             if (companions) { if (PeanutsPrefs.companionsAuto(this)) KitsAhead.start(this, false); }
             else if (PnkFeedClient.feedAllowed(this) && !PeanutsPrefs.kitsAhead(this).equals("build")) KitsUi.download(this, this::load);
@@ -438,7 +438,7 @@ public final class KitsPage extends Activity {
         filters.removeAllViews();
         if (searching) {
             EditText e = new EditText(this);
-            e.setHint("Search for a game");
+            e.setHint("Buscar um jogo");
             e.setSingleLine(true);
             e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);   // held sideways: the keyboard below the list, not over it
             e.setText(find);
@@ -462,8 +462,8 @@ public final class KitsPage extends Activity {
         int sel = 0;
         for (int i = 0; i < keys.length; i++) {
             if (keys[i].equals(filter)) sel = i;
-            words[i] = keys[i].equals("mine") ? "My games" : keys[i].equals("all") ? "All " + items.size()
-                    : (keys[i].equals("up") ? "Updates " : keys[i].equals("wait") ? "Waiting " : wide ? "From a file " : "Files ") + n(keys[i]);
+            words[i] = keys[i].equals("mine") ? "Meus jogos" : keys[i].equals("all") ? "Todos " + items.size()
+                    : (keys[i].equals("up") ? "Atualizações " : keys[i].equals("wait") ? "Esperando " : wide ? "De um arquivo " : "Arquivos ") + n(keys[i]);
         }
         PUi.Segmented s = new PUi.Segmented(this, words, sel, k -> { filter = keys[k]; show(); });
         if (!wide && keys.length > 4) {   // held upright five do not fit with their words: they move sideways, the chosen one in sight
@@ -479,7 +479,7 @@ public final class KitsPage extends Activity {
         if (focused) s.getChildAt(sel).requestFocus();
         int here = 0;
         for (KitShelf.Item i : items) if (i.have != null || i.here) here++;
-        count.setText(items.isEmpty() ? "" : here + " of " + items.size() + " on this device");
+        count.setText(items.isEmpty() ? "" : here + " de " + items.size() + " neste aparelho");
     }
 
     private static boolean isIn(View v, View group) {
@@ -517,7 +517,7 @@ public final class KitsPage extends Activity {
         for (int k = from; k < to; k++) {
             KitShelf.Item i = l.get(k);
             if (heads && (k == 0 || l.get(k - 1).mine != i.mine)) {
-                TextView h = PUi.section(this, i.mine ? "My games" : "Games you do not have yet");
+                TextView h = PUi.section(this, i.mine ? "Meus jogos" : "Jogos que você ainda não tem");
                 h.setPadding(PUi.dp(this, 10), PUi.dp(this, k == 0 ? 8 : 16), 0, PUi.dp(this, 4));
                 list.addView(h);
             }
@@ -532,12 +532,12 @@ public final class KitsPage extends Activity {
     }
 
     private void nothing() {
-        String[] s = searching ? new String[] {"No game with that name", "Try a part of it"}
-                : filter.equals("up") ? new String[] {"Everything is up to date", "The app looks again tomorrow"}
-                : filter.equals("wait") ? new String[] {"Nothing waits", "Every kit here works with this app"}
-                : filter.equals("file") ? new String[] {"Nothing from a file", "Import a file puts it here"}
-                : filter.equals("mine") ? new String[] {"No games yet", "Your games show here once they are in the library"}
-                : new String[] {"Nothing to show yet", "Check now looks what is there"};
+        String[] s = searching ? new String[] {"Nenhum jogo com esse nome", "Tente uma parte dele"}
+                : filter.equals("up") ? new String[] {"Tudo em dia", "O app procura de novo amanhã"}
+                : filter.equals("wait") ? new String[] {"Nada esperando", "Todos os kits daqui funcionam com este app"}
+                : filter.equals("file") ? new String[] {"Nada de arquivo", "Importar um arquivo põe aqui"}
+                : filter.equals("mine") ? new String[] {"Nenhum jogo ainda", "Os seus jogos aparecem aqui quando estiverem na biblioteca"}
+                : new String[] {"Nada para mostrar ainda", "Procurar agora vê o que há"};
         TextView t = PUi.text(this, s[0], 16, R.color.pn_text, 700), u = PUi.small(this, s[1]);
         t.setGravity(Gravity.CENTER);
         u.setGravity(Gravity.CENTER);
@@ -554,18 +554,18 @@ public final class KitsPage extends Activity {
         int failed = 0;
         for (KitShelf.Item i : items) { KitWork.Step s = KitWork.of(i.key()); if (s != null && !s.runs()) failed++; }
         Kits.Tally t = companions ? null : KitsAhead.run();
-        if (offline) { say = "No internet. This is what is on this device."; word = "Try again"; r = this::check; }
+        if (offline) { say = "Sem internet. Isto é o que está neste aparelho."; word = "Tentar de novo"; r = this::check; }
         else if (failed > 0) {
-            say = (failed == 1 ? "1 " + (companions ? "companion" : "kit") : failed + (companions ? " companions" : " kits")) + " could not be downloaded.";
-            word = "Try again";
+            say = (failed == 1 ? "1 " + (companions ? "companion" : "kit") : failed + (companions ? " apps de segunda tela" : " kits")) + " não pôde ser baixado.";
+            word = "Tentar de novo";
             r = () -> { for (KitShelf.Item i : items) { KitWork.Step s = KitWork.of(i.key()); if (s != null && !s.runs()) KitRow.start(this, i, null); } };
         } else if (t != null && t.end == Kits.Tally.End.METERED) {
-            say = (t.of - t.have <= 0 ? "Kits wait" : t.of - t.have == 1 ? "1 kit waits" : (t.of - t.have) + " kits wait") + " for Wi-Fi.";
-            word = "Use mobile data this time";
+            say = (t.of - t.have <= 0 ? "Os kits esperam" : t.of - t.have == 1 ? "1 kit espera" : (t.of - t.have) + " kits esperam") + " pelo Wi-Fi.";
+            word = "Usar dados móveis desta vez";
             r = () -> KitsUi.start(this, true);
         } else if (t != null && t.end == Kits.Tally.End.SPACE) {
-            say = "Not enough space for " + BuildLogBundle.size(t.ofBytes - t.haveBytes) + " of kits.";
-            word = "Only my games";
+            say = "Falta espaço para " + BuildLogBundle.size(t.ofBytes - t.haveBytes) + " de kits.";
+            word = "Só os meus jogos";
             r = () -> { mode("mine"); KitsUi.download(this, this::load); };
         }
         if (java.util.Objects.equals(say, said)) return;

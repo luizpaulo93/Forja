@@ -40,19 +40,19 @@ public final class CompanionImport {
 
         /** The sentence the page, the toast and the companion command give */
         public String message() {
-            String game = target.inLibrary ? target.name : "the game with title ID " + info.titleId;
+            String game = target.inLibrary ? target.name : "o jogo com ID " + info.titleId;
             String what;
             switch (result.kind) {
-                case SAME: what = cap(info.label()) + " version " + result.version + " is installed already for " + game + ". Nothing changed."; break;
-                case UPDATE: what = result.was == null || result.was.equals("?") ? "Updated " + info.label() + " to version " + result.version + ", for " + game + "."
-                        : "Updated " + info.label() + " from version " + result.was + " to " + result.version + ", for " + game + "."; break;
-                case OLDER: what = "Installed the older version " + result.version + " of " + info.label() + " for " + game + ". Version " + result.was + " stays on this device under Versions."; break;
-                default: what = "Installed " + info.label() + ", version " + result.version + ", for " + game + "."; break;
+                case SAME: what = cap(info.label()) + " versão " + result.version + " já está instalado para " + game + ". Nada mudou."; break;
+                case UPDATE: what = result.was == null || result.was.equals("?") ? "Atualizado " + info.label() + " para a versão " + result.version + ", para " + game + "."
+                        : "Atualizado " + info.label() + " da versão " + result.was + " para " + result.version + ", para " + game + "."; break;
+                case OLDER: what = "Instalada a versão mais antiga " + result.version + " de " + info.label() + " para " + game + ". Versão " + result.was + " fica neste aparelho, em Versões."; break;
+                default: what = "Instalado " + info.label() + ", versão " + result.version + ", para " + game + "."; break;
             }
             if (!result.changed()) return what;
-            if (!target.inLibrary) return what + " That game is not in your library yet. The companion is used once you add and build it.";
-            if (!target.built) return what + " It is used once the game is built.";
-            return what + " It shows on the second screen the next time the game starts.";
+            if (!target.inLibrary) return what + " Esse jogo ainda não está na sua biblioteca. O app da segunda tela é usado quando você adicionar e montar.";
+            if (!target.built) return what + " É usado quando o jogo estiver montado.";
+            return what + " Aparece na segunda tela na próxima abertura do jogo.";
         }
     }
 
@@ -72,7 +72,7 @@ public final class CompanionImport {
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
         File to = new File(dir, "picked-" + System.nanoTime() + ".dsmod.zip");
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("the picker gave no file");
+            if (in == null) throw new IOException("o seletor não devolveu nenhum arquivo");
             CompanionFile.copy(in, to, MAX_BYTES);
         } catch (IOException | RuntimeException e) {
             to.delete();

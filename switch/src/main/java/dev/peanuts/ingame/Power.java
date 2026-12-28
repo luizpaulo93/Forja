@@ -28,7 +28,7 @@ public final class Power {
     }
 
     public static final int BATTERY = PowerPlan.BATTERY, BALANCED = PowerPlan.BALANCED, MAX = PowerPlan.MAX;
-    public static final String[] NAMES = {"Battery", "Balanced", "Max"};
+    public static final String[] NAMES = {"Bateria", "Equilibrado", "Máx."};
     /** The goal's steps (minutes): off, then 30 minutes to 5 hours */
     public static final int[] GOALS = {0, 30, 45, 60, 90, 120, 150, 180, 240, 300};
 
@@ -64,9 +64,9 @@ public final class Power {
         prefs(c).edit().putInt("power_" + titleId, p).apply();
         if (caps == null) return null;
         int[] live = caps.live();
-        if (live.length == 0) return "This game changes its frame rate only at its next start, so there is nothing to move now.";
+        if (live.length == 0) return "Este jogo só muda a taxa de quadros na próxima abertura, então não há o que mexer agora.";
         int v = PowerPlan.start(PowerPlan.range(live, p), p);
-        if (v < 0) return "This game runs only at its own frame rate, so there is nothing to move.";
+        if (v < 0) return "Este jogo só roda na própria taxa de quadros, então não há o que mexer.";
         caps.set(v, true);
         return null;
     }
@@ -104,17 +104,17 @@ public final class Power {
         float w = Session.watts();
         int left = Session.minutesLeft();
         StringBuilder s = new StringBuilder();
-        if (Session.charging()) s.append("Charging.");
-        else if (!Float.isNaN(w)) s.append(String.format(java.util.Locale.ROOT, "Now %.1f W", w)).append(left > 0 ? ", about " + dev.peanuts.ui.GameStats.duration(left) + " left." : ".");
-        else if (left > 0) s.append("About ").append(dev.peanuts.ui.GameStats.duration(left)).append(" left.");
+        if (Session.charging()) s.append("Carregando.");
+        else if (!Float.isNaN(w)) s.append(String.format(java.util.Locale.ROOT, "Agora %.1f W", w)).append(left > 0 ? ", cerca de " + dev.peanuts.ui.GameStats.duration(left) + " restantes." : ".");
+        else if (left > 0) s.append("Cerca de ").append(dev.peanuts.ui.GameStats.duration(left)).append(" restantes.");
         int cur = caps == null ? -1 : caps.current();
-        String at = cur == 0 ? "the game's own rate" : cur + " fps";
+        String at = cur == 0 ? "a taxa do próprio jogo" : cur + " fps";
         if (goal > 0 && cur >= 0) {
             long l = left();
-            if (l <= 0) s.append(s.length() > 0 ? " " : "").append("The time to play for is over; the cap stays at ").append(at).append('.');
-            else s.append(s.length() > 0 ? " " : "").append("To last another ").append(dev.peanuts.ui.GameStats.duration((int) Math.ceil(l / 60_000.0))).append(", Peanuts holds ").append(at).append('.');
+            if (l <= 0) s.append(s.length() > 0 ? " " : "").append("O tempo de jogo definido acabou; o limite fica em ").append(at).append('.');
+            else s.append(s.length() > 0 ? " " : "").append("Para durar mais ").append(dev.peanuts.ui.GameStats.duration((int) Math.ceil(l / 60_000.0))).append(", o Forja segura ").append(at).append('.');
         } else if (cur >= 0) {
-            s.append(s.length() > 0 ? " " : "").append("Frame rate limit: ").append(at).append('.');
+            s.append(s.length() > 0 ? " " : "").append("Limite de quadros: ").append(at).append('.');
         }
         return s.toString();
     }

@@ -51,9 +51,9 @@ public final class SiteSend {
             "Objects, characters, water or sky are black, missing or invisible", "Flicker, glow, particles or effects look wrong", "Text, menus or videos look wrong",
             "It runs slowly, stutters or the frame rate drops", "The game runs too fast or too slow (its speed, not the frame rate)",
             "The device gets hot, or the app says it is too hot", "Sound (crackling, missing, out of sync)", "Controls, gyro or touch",
-            "Saves (not saved, lost, or will not load)", "The companion on the second screen", "The game will not build", "Something else (say what in the notes)"};
+            "Saves (not saved, lost, or will not load)", "The companion on the second screen", "O jogo não é montado", "Something else (say what in the notes)"};
     static final String[] WHENS = {"When the game starts, before its title screen", "In the game's menus", "While playing", "After playing for a while (minutes or hours)",
-            "After coming back to the game (from Home, or closing and opening the lid)", "While building", "Other (say when in the notes)"};
+            "After coming back to the game (from Home, or closing and opening the lid)", "Durante a montagem", "Other (say when in the notes)"};
     static final String[] OFTENS = {"Every time", "Sometimes", "Once so far"};
     static final String[] REGRESSIONS = {"It never worked, or this is the first try", "It worked in an older app version (say which in the notes)",
             "It worked before a game update", "It worked before I changed a setting, the driver or a mod", "I don't know"};
@@ -166,7 +166,7 @@ public final class SiteSend {
         box.group(attach);
         lock.run();
         box.under(Ui.button(a, "What is sent", Ui.Kind.QUIET, v -> preview(a, d, attach.isChecked())));
-        android.app.AlertDialog dlg = Ui.sheet(a, "Send report", box).setPositiveButton("Send", null).setNegativeButton("Cancel", null).show();
+        android.app.AlertDialog dlg = Ui.sheet(a, "Ver relatório", box).setPositiveButton("Enviar", null).setNegativeButton("Cancelar", null).show();
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (rating[0] < 3 && d.log == null && d.head == null) { dev.peanuts.ui.Toasts.makeText(a, "Playable and Won't start reports need a log, and this game has none yet.", Toast.LENGTH_LONG).show(); return; }
             String note = notes.getText().toString();
@@ -218,7 +218,7 @@ public final class SiteSend {
 
     private static Spinner choice(Activity a, dev.peanuts.ui.Sheet.Body box, String label, String[] items, String preset) {
         String[] all = new String[items.length + 1];
-        all[0] = "Not set";
+        all[0] = "Não definido";
         System.arraycopy(items, 0, all, 1, items.length);
         Spinner s = new Spinner(a);
         ArrayAdapter<String> ad = new ArrayAdapter<>(a, android.R.layout.simple_spinner_item, all);
@@ -280,14 +280,14 @@ public final class SiteSend {
     private static void preview(Activity a, Draft d, boolean withLog) {
         new Thread(() -> {
             fill(a, d);
-            StringBuilder t = new StringBuilder("Sent: the game (" + d.titleId + (d.gameVersion == null ? "" : ", version " + d.gameVersion) + "), "
+            StringBuilder t = new StringBuilder("Sent: the game (" + d.titleId + (d.gameVersion == null ? "" : ", versão " + d.gameVersion) + "), "
                     + (d.fps == null ? "" : "its frame rate (" + Math.round(d.fps) + " fps on average this run), ") + "this app's version ("
                     + BuildConfig.VERSION_NAME + "), your answers and notes, and this phone as the site keeps it:\n");
             // soc goes as Android reports it (the site maps it to a name): labelled so the raw id does not look wrong beside the site's
             try { for (Map.Entry<String, Object> e : SiteLink.profile(a).entrySet()) t.append("  ").append("soc".equals(e.getKey()) ? "chip id" : e.getKey()).append(": ").append(e.getValue()).append('\n'); }
             catch (IOException e) { t.append("  (could not be read)\n"); }
             t.append("  device_name: ").append(android.os.Build.MODEL).append(" (sent when this user linked)\n");
-            if (!withLog || (d.log == null && d.head == null)) t.append("\nNo log.");
+            if (!withLog || (d.log == null && d.head == null)) t.append("\nSem registro.");
             else {
                 java.io.StringWriter w = new java.io.StringWriter();
                 String text;

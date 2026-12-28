@@ -34,8 +34,8 @@ final class PackUi {
 
     private static boolean ready(MainActivity a, Game g) {
         if (a.needAccess()) return false;
-        if (busy(g.titleId)) { a.error("An export or import of " + g.name + "'s pack is still working."); return false; }
-        if (SaveUi.gameRunning(a, g)) { a.error(g.name + " is running: stop it first (its in-game panel › Stop the game)."); return false; }
+        if (busy(g.titleId)) { a.error("Uma exportação ou importação do pacote de " + g.name + ": o pacote ainda está em uso."); return false; }
+        if (SaveUi.gameRunning(a, g)) { a.error(g.name + " está aberto: pare antes (painel do jogo › Parar o jogo)."); return false; }
         return true;
     }
 
@@ -44,25 +44,25 @@ final class PackUi {
         try {
             Pack.read(new File(g.packDir));
         } catch (IOException e) {
-            a.error("There is no pack to export: " + e.getMessage());
+            a.error("Não há pacote para exportar: " + e.getMessage());
             return;
         }
         pending = g;
-        a.pickFolder(PICK_EXPORT, "Pick the folder for the pack's .zip");
+        a.pickFolder(PICK_EXPORT, "Escolha a pasta para o .zip do pacote");
     }
 
     static void importPick(MainActivity a, Game g) {
         if (!ready(a, g)) return;
-        new dev.peanuts.ui.Sheet(a).setTitle("Import " + g.name + "'s pack from…")
-                .setItems(new String[] {"A .zip file (made by Export pack…)", "A pack folder (with pack.tsv and shaders/)"}, (d, w) -> {
+        new dev.peanuts.ui.Sheet(a).setTitle("Importar o pacote de " + g.name + " a partir de…")
+                .setItems(new String[] {"Um arquivo .zip (feito por Exportar pacote…)", "Uma pasta de pacote (com pack.tsv e shaders/)"}, (d, w) -> {
                     pending = g;
-                    if (w == 1) { a.pickFolder(PICK_IMPORT_DIR, "Pick the pack folder (the one with pack.tsv and shaders/)"); return; }
-                    dev.peanuts.ui.Toasts.makeText(a, "Pick the pack's .zip file", Toast.LENGTH_LONG).show();
+                    if (w == 1) { a.pickFolder(PICK_IMPORT_DIR, "Escolha a pasta do pacote (a que tem pack.tsv e shaders/)"); return; }
+                    dev.peanuts.ui.Toasts.makeText(a, "Escolha o .zip do pacote", Toast.LENGTH_LONG).show();
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
                     i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
                     a.startActivityForResult(i, PICK_IMPORT_ZIP);
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 
     /**
@@ -79,7 +79,7 @@ final class PackUi {
             else importRun(a, g, new File(im));
             return;
         }
-        a.error("No game of " + id + " in the list.");
+        a.error("Nenhum jogo de " + id + " na lista.");
     }
 
     /** MainActivity.onActivityResult, before a folder's path is read: the .zip picked for Import pack… */
@@ -89,7 +89,7 @@ final class PackUi {
         pending = null;
         if (g == null) return true;
         String p = PathUtil.documentToPath(doc);
-        if (p == null) { a.error("That file is not on this phone's storage by a path the app can read (" + doc + "). Pick it from the phone's storage (☰ › the phone's name), not from Recent or Downloads."); return true; }
+        if (p == null) { a.error("Esse arquivo não está no armazenamento deste aparelho num lugar que o app consiga ler (" + doc + "). Escolha no armazenamento do aparelho (☰ › nome do aparelho), não em Recentes ou Downloads."); return true; }
         importRun(a, g, new File(p));
         return true;
     }
@@ -116,37 +116,37 @@ final class PackUi {
     private static void exportRun(MainActivity a, Game g, File dir) {
         if (!ready(a, g)) return;
         File pack = new File(g.packDir);
-        run(a, g, "Exporting " + g.name + "'s pack…", () -> {
+        run(a, g, "Exportando o pacote de " + g.name + "…", () -> {
             long need = size(pack);
             if (dir.isDirectory() && dir.getUsableSpace() < need + (64L << 20))
-                throw new IOException("the zip needs " + SaveStore.size(need) + ", and " + dir + " has " + SaveStore.size(dir.getUsableSpace()) + " free");
+                throw new IOException("o zip precisa de " + SaveStore.size(need) + ", e " + dir + " tem " + SaveStore.size(dir.getUsableSpace()) + " livres");
             return PackZip.export(pack, dir);
         }, (r, err) -> {
-            if (err != null) { a.error("No pack was exported: " + err + "\n\nThe pack in " + pack + " was only read."); return; }
+            if (err != null) { a.error("Nenhum pacote foi exportado: " + err + "\n\nO pacote em " + pack + " só foi lido."); return; }
             File z = (File) r;
-            new dev.peanuts.ui.Sheet(a).setTitle("Pack exported").setMessage(z + "\n\n" + SaveStore.size(z.length()) + ", checked against the pack file by file. Import pack… on another "
-                    + "phone (or after a new install) puts it back.").setPositiveButton("OK", null).show();
+            new dev.peanuts.ui.Sheet(a).setTitle("Pacote exportado").setMessage(z + "\n\n" + SaveStore.size(z.length()) + ", conferido arquivo por arquivo. Importar pacote… em outro "
+                    + "aparelho (ou depois de uma nova instalação) traz de volta.").setPositiveButton("OK", null).show();
         });
     }
 
     private static void importRun(MainActivity a, Game g, File source) {
         if (!ready(a, g)) return;
         File packs = AppStorage.packs(a), target = AppStorage.pack(a, g.titleId);
-        run(a, g, "Importing " + g.name + "'s pack…", () -> {
+        run(a, g, "Importando o pacote de " + g.name + "…", () -> {
             long need = size(source);
             if (packs.getParentFile() != null && packs.getParentFile().getUsableSpace() < need + (256L << 20))
-                throw new IOException("the pack needs " + SaveStore.size(need) + ", and the app's storage has " + SaveStore.size(packs.getParentFile().getUsableSpace()) + " free");
+                throw new IOException("o pacote precisa de " + SaveStore.size(need) + ", e o armazenamento do app tem " + SaveStore.size(packs.getParentFile().getUsableSpace()) + " livres");
             File remembered = Job.remembered(a);
             if (remembered != null && remembered.isFile()) {
                 Job j = Job.read(remembered);
                 if (SaveStore.same(j.pack(), target) && !"done".equals(j.state()))
-                    throw new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(false) + "): let it finish, or forget it in its ⋯ Manage, first");
+                    throw new IOException("um trabalho de preparação deste jogo escreve em " + target + " (" + j.statusText(false) + "): deixe terminar, ou esqueça em ⋯ Gerenciar, antes");
             }
             Pack p = PackZip.stage(source, packs, g.titleId);
             try {
                 String bad = PackCheck.blocking(a, p, new File(g.gameDir));
                 if (bad != null) throw new IOException(bad);
-                if (SaveUi.gameRunning(a, g)) throw new IOException(g.name + " was started meanwhile");
+                if (SaveUi.gameRunning(a, g)) throw new IOException(g.name + " foi aberto enquanto isso");
                 PackZip.swapIn(p.dir, target);
             } finally {
                 if (p.dir.exists()) SaveStore.deleteTree(p.dir);
@@ -155,8 +155,8 @@ final class PackUi {
         }, (r, err) -> {
             if (err != null) {
                 int cut = err.indexOf("\n\n");   // a build check's sentence, then the build IDs
-                Ui.explain(a, "Pack not imported", PrepareText.capital(cut > 0 ? err.substring(0, cut) : err) + (err.endsWith(".") ? "" : ".") + " Nothing was changed.",
-                        (cut > 0 ? err.substring(cut + 2) + "\n" : "") + "Pack folder: " + target).setPositiveButton("OK", null).show();
+                Ui.explain(a, "O pacote não foi importado", PrepareText.capital(cut > 0 ? err.substring(0, cut) : err) + (err.endsWith(".") ? "" : ".") + " Nada foi mudado.",
+                        (cut > 0 ? err.substring(cut + 2) + "\n" : "") + "Pasta do pacote: " + target).setPositiveButton("OK", null).show();
                 return;
             }
             String old = Folders.pickedPack(a, g.titleId);
@@ -164,10 +164,10 @@ final class PackUi {
             if (old != null && old.equals(Prefs.folder(a, "pack"))) Prefs.folder(a, "pack", null);
             Folders.setPack(a, g.titleId, target);
             String lp = Pack.libraryProblem(target, g.titleId);
-            String shaders = lp == null ? "It has this app's shader library (" + BuildConfig.NX_DMSH_VK_CHAIN + "): ready to play."
+            String shaders = lp == null ? "Ele tem a biblioteca de shaders deste app (" + BuildConfig.NX_DMSH_VK_CHAIN + "): pronto para jogar."
                     : Pack.playableLibrary(target, g.titleId) != null || Pack.legacyLibrary(target, g.titleId) != null
-                    ? "Its shaders are of an older version: the game plays with them while the app updates them, as after an app update." : lp + " The game's card offers what fixes it.";
-            Ui.explain(a, "Pack imported", shaders, "Pack folder: " + target + (old != null ? "\nThe pack folder picked before (" + old + ") is kept as it was; the game now uses this one." : ""))
+                    ? "Os shaders são de uma versão anterior: o jogo roda com eles enquanto o app atualiza." : lp + " O cartão do jogo mostra o que resolve.";
+            Ui.explain(a, "Pacote importado", shaders, "Pasta do pacote: " + target + (old != null ? "\nA pasta de pacote escolhida antes (" + old + ") ficou como estava; o jogo agora usa esta." : ""))
                     .setPositiveButton("OK", null).show();
         });
     }

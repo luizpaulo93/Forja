@@ -33,7 +33,7 @@ public final class ShaderCapture {
     public static File save(Activity a) throws IOException {
         if (!active(a)) return null;
         File save = new File(a.getIntent().getStringExtra(SAVE));
-        if (!save.isDirectory() && !save.mkdirs()) throw new IOException("Finishing graphics setup could not make its folder.");
+        if (!save.isDirectory() && !save.mkdirs()) throw new IOException("O fim da preparação dos gráficos não conseguiu criar a pasta.");
         return save;
     }
 
@@ -63,7 +63,7 @@ public final class ShaderCapture {
         box.setClickable(true);
         box.addView(new ProgressBar(a));
         TextView text = new TextView(a);
-        text.setText("Finishing graphics setup\n\nThis step finishes automatically.");
+        text.setText("Terminando de preparar os gráficos\n\nEsta etapa termina sozinha.");
         text.setGravity(Gravity.CENTER);
         text.setTextColor(Color.WHITE);
         text.setTextSize(20);
@@ -71,7 +71,7 @@ public final class ShaderCapture {
         text.setPadding(pad, pad, pad, pad);
         box.addView(text);
         Button cancel = new Button(a);
-        cancel.setText("Cancel");
+        cancel.setText("Cancelar");
         cancel.setOnClickListener(v -> cancel(a));
         box.addView(cancel, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         root.addView(box, new FrameLayout.LayoutParams(-1, -1));
@@ -86,16 +86,16 @@ public final class ShaderCapture {
         catch (IOException e) { android.util.Log.w("peanuts.build", "capture error: " + e); }
     }
 
-    private static final String NOT_READY = "This phone is not ready for the game, so its graphics setup cannot finish. ";
+    private static final String NOT_READY = "Este aparelho ainda não consegue abrir o jogo, então a preparação dos gráficos não pode terminar. ";
 
     /** {@link #failure}'s reason on a phone that fails the readiness check, in a player's words: missing "Missing: a, b", otherDriver whether the app has other
      *  GPU drivers for this GPU; line, the check's line for the log */
     public static String notReady(String missing, boolean otherDriver, String line) {
-        return NOT_READY + missing + "." + (otherDriver ? " Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry." : "") + "\n" + line;
+        return NOT_READY + missing + "." + (otherDriver ? " Outro driver de vídeo pode ter o que falta: escolha um em Ajustes › Driver de vídeo e toque em Repetir." : "") + "\n" + line;
     }
 
     /** What the build says for the reason the game's side wrote: the card shows the first line, Details the rest */
-    static String failed(String why) { return why.startsWith(NOT_READY) ? why : "Finishing graphics setup stopped. " + Prepare.RETRY_SHARE + "\n" + why; }
+    static String failed(String why) { return why.startsWith(NOT_READY) ? why : "A preparação dos gráficos parou. " + Prepare.RETRY_SHARE + "\n" + why; }
 
     static File error(File dir) { return new File(dir, "capture-error.txt"); }
 }

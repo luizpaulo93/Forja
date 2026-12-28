@@ -128,7 +128,7 @@ final class SaveStore {
     /** The lock, or IOException with a sentence when the save is in use */
     static Lock lock(File save) throws IOException {
         Lock l = tryLock(save);
-        if (l == null) throw new IOException("the save " + save + " is in use: its game is running (stop it first) or a backup or restore of it is working");
+        if (l == null) throw new IOException("o save " + save + " está em uso: o jogo está aberto (pare antes) ou uma cópia ou restauração dele está em andamento");
         return l;
     }
 
@@ -163,10 +163,10 @@ final class SaveStore {
             Map<String, String> a = keyed(ignoreCase), b = o.keyed(ignoreCase);
             for (Map.Entry<String, String> e : a.entrySet()) {
                 String v = b.get(e.getKey());
-                if (v == null) return e.getKey() + " is missing";
+                if (v == null) return e.getKey() + " está faltando";
                 if (!v.equals(e.getValue())) return e.getKey() + " differs";
             }
-            for (String k : b.keySet()) if (!a.containsKey(k)) return k + " is extra";
+            for (String k : b.keySet()) if (!a.containsKey(k)) return k + " está sobrando";
             return null;
         }
 
@@ -199,7 +199,7 @@ final class SaveStore {
 
     static Manifest scan(File root) throws IOException {
         Manifest m = new Manifest();
-        if (!root.isDirectory()) throw new IOException(root + " is not a folder");
+        if (!root.isDirectory()) throw new IOException(root + " não é uma pasta");
         scan(root, "", m);
         return m;
     }
@@ -213,12 +213,12 @@ final class SaveStore {
 
     private static void scan(File dir, String rel, Manifest m) throws IOException {
         String[] names = dir.list();
-        if (names == null) throw new IOException("cannot list " + dir);
+        if (names == null) throw new IOException("não foi possível listar " + dir);
         Arrays.sort(names);
         for (String n : names) {
             File f = new File(dir, n);
             String r = rel.isEmpty() ? n : rel + "/" + n;
-            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " is a link: a save folder holds files and folders only");
+            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " é um atalho: uma pasta de save só tem arquivos e pastas");
             if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 m.entries.put(r, "d");
                 scan(f, r, m);
@@ -227,7 +227,7 @@ final class SaveStore {
                 m.entries.put(r, "f " + sha256(f) + " " + size);
                 m.bytes += size;
                 m.files++;
-            } else throw new IOException(r + " is neither a file nor a folder");
+            } else throw new IOException(r + " não é arquivo nem pasta");
         }
     }
 
@@ -372,30 +372,30 @@ final class SaveStore {
     }
 
     private static Backup copyLocked(File save, File backups, String name, boolean running) throws IOException {
-        if (running && pending(save)) throw new IOException("the save changed while it was copied (the game is saving it)");
+        if (running && pending(save)) throw new IOException("o save mudou durante a cópia (o jogo está salvando)");
 
         Map<String, File> parts = parts(save);
-        if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("there is no save folder at " + save);
+        if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("não há pasta de save em " + save);
         if (!save.isDirectory()) parts.remove(MAIN);
         if (!backups.isDirectory() && !backups.mkdirs()) throw new IOException("cannot create " + backups);
-        for (File p : parts.values()) if (inside(backups, p) || inside(p, backups)) throw new IOException("the backups folder " + backups + " and the save folder " + p + " overlap");
+        for (File p : parts.values()) if (inside(backups, p) || inside(p, backups)) throw new IOException("a pasta das cópias " + backups + " e a pasta do save " + p + " overlap");
         cleanStale(backups, System.currentTimeMillis());
         String n = freeName(backups, name);
         File tmp = new File(backups, PARTIAL + n), dir = new File(backups, n);
         Manifest want = scanParts(parts);
         want.source = save.getAbsolutePath();
         want.user = userOf(save); want.who = userName(want.user);   // whose save (userOf)
-        if (running && want.files == 0) throw new IOException("there is no save folder with a file in it at " + save);   // a new game: an empty copy was "backed up"
+        if (running && want.files == 0) throw new IOException("não há pasta de save com arquivos em " + save);   // a new game: an empty copy was "backed up"
         try {
             if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
             for (Map.Entry<String, File> e : parts.entrySet()) copyTree(e.getValue(), new File(tmp, e.getKey()));
             String d = want.diff(scan(tmp));
-            if (d != null && running && want.diff(scanParts(parts)) != null) throw new IOException("the save changed while it was copied (" + d + ")");   // a Commit, not a bad copy (backupRunning)
-            if (d != null) throw new IOException("the copy does not match the save (" + d + ")");
+            if (d != null && running && want.diff(scanParts(parts)) != null) throw new IOException("o save mudou durante a cópia (" + d + ")");   // a Commit, not a bad copy (backupRunning)
+            if (d != null) throw new IOException("a cópia não bate com o save (" + d + ")");
             Manifest again = scanParts(parts);
             String changed = want.diff(again);
-            if (changed != null) throw new IOException("the save changed while it was copied (" + changed + "): is the game running?");
-            if (running && pending(save)) throw new IOException("the save changed while it was copied (the game started saving it)");   // a Commit began meanwhile (backupRunning)
+            if (changed != null) throw new IOException("o save mudou durante a cópia (" + changed + "): o jogo está aberto?");
+            if (running && pending(save)) throw new IOException("o save mudou durante a cópia (o jogo começou a salvar)");   // a Commit began meanwhile (backupRunning)
             writeManifest(want, new File(backups, n + MANIFEST));
             if (!tmp.renameTo(dir)) { new File(backups, n + MANIFEST).delete(); throw new IOException("cannot name the backup " + dir); }
         } finally {
@@ -416,7 +416,7 @@ final class SaveStore {
         if (mf.isFile()) {
             Manifest want = readManifest(mf);
             String d = want.diff(scan(from));
-            if (d != null) throw new IOException("the backup " + from + " does not match its manifest (" + d + "): it is damaged, so it is not restored");
+            if (d != null) throw new IOException("a cópia " + from + " does not match its manifest (" + d + "): está danificada, então não é restaurada");
             if (want.layout >= 2) {
                 for (String p : new String[] {MAIN, DEVICE}) if (want.entries.containsKey(p)) s.parts.put(p, new File(from, p));
                 s.manifest = want;
@@ -443,8 +443,8 @@ final class SaveStore {
     /** Why a folder may not be restored from into this save (it is the save, inside it, holds it, or is one of the working folders beside it); null when it may */
     static String refuseSource(File from, File save) {
         for (File t : new File[] {save, device(save)}) {
-            if (inside(from, t) || inside(t, from)) return "the folder to restore from (" + from + ") and the save folder (" + t + ") overlap";
-            for (String x : SIBLINGS) if (same(from, new File(t.getPath() + x))) return from + " is a working folder of the save (" + x + "), not a save to restore";
+            if (inside(from, t) || inside(t, from)) return "a pasta de onde restaurar (" + from + ") e a pasta do save (" + t + ") estão misturadas";
+            for (String x : SIBLINGS) if (same(from, new File(t.getPath() + x))) return from + " é uma pasta de trabalho do save (" + x + "), não um save para restaurar";
         }
         return null;
     }
@@ -462,7 +462,7 @@ final class SaveStore {
             // another user's save is their account save alone, so a backup's device save is not restored into it; and the first user's save takes another
             // user's without one and keeps its device save, which that other save was played with too (the device save is the game's, every user's: userOf)
             if (accountOnly(save)) src.parts.remove(DEVICE);
-            if (src.parts.isEmpty()) throw new IOException(from + " holds only a device save, which is every user's: nothing of this user's save to restore");
+            if (src.parts.isEmpty()) throw new IOException(from + " só tem o save do aparelho, que é de todos os usuários: nada deste usuário para restaurar");
             if (!src.parts.containsKey(DEVICE) && hasFiles(device(save)) && !fromUser(from, src.manifest))   // fromUser
                 throw new IOException(from + " has no device save, but " + device(save) + " has one: restoring only the main save would pair it with another device save, so it is not "
                         + "restored. A backup made by this app holds both");
@@ -480,7 +480,7 @@ final class SaveStore {
                     copyTree(e.getValue(), a);
                     pairs.put(target, a);
                     String d = src.manifest.sub(e.getKey()).diff(scan(a));
-                    if (d != null) throw new IOException("the copy beside the save does not match the backup (" + d + "): the save was not changed");
+                    if (d != null) throw new IOException("a cópia ao lado do save não bate com a guardada (" + d + "): o save não mudou");
                     if (!target.isDirectory() && !target.mkdirs()) throw new IOException("cannot create " + target);
                     r.parts.add(e.getKey());
                 }
@@ -494,7 +494,7 @@ final class SaveStore {
             for (Map.Entry<File, File> e : pairs.entrySet()) set.append(e.getKey().getAbsolutePath()).append('\t').append(e.getValue().getAbsolutePath()).append('\n');
             writeSynced(setFile(save), set.toString().getBytes(StandardCharsets.UTF_8));
             for (Map.Entry<File, File> e : pairs.entrySet()) writeSynced(marker(e.getKey(), 1), e.getValue().getAbsolutePath().getBytes(StandardCharsets.UTF_8));
-            if (!setFile(save).delete()) throw new IOException("cannot remove " + setFile(save));
+            if (!setFile(save).delete()) throw new IOException("não foi possível tirar " + setFile(save));
             for (Map.Entry<File, File> e : pairs.entrySet()) { apply(e.getValue(), e.getKey(), true); deleteTree(e.getValue()); }
             Map<String, File> now = new LinkedHashMap<>();
             for (String p : r.parts) now.put(p, p.equals(MAIN) ? save : device(save));
@@ -502,7 +502,7 @@ final class SaveStore {
             Manifest want = new Manifest();
             for (String p : r.parts) want.add(p, src.manifest.sub(p));
             String d = want.diff(r.now, true);
-            if (d != null) throw new IOException("the save does not match the backup after the restore (" + d + ")");
+            if (d != null) throw new IOException("o save não bate com a cópia depois da restauração (" + d + ")");
             return r;
         }
     }
@@ -538,10 +538,10 @@ final class SaveStore {
             writeSynced(marker(b, 2), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
             dirSync(marker(b, 2));   // .pend2's directory entry on the storage before .pend1 goes
         }
-        if (!marker(b, 1).delete() && marker(b, 1).exists()) throw new IOException("cannot remove " + marker(b, 1));
+        if (!marker(b, 1).delete() && marker(b, 1).exists()) throw new IOException("não foi possível tirar " + marker(b, 1));
         dirSync(b);
         stage2(a, b, true);
-        if (!marker(b, 2).delete() && marker(b, 2).exists()) throw new IOException("cannot remove " + marker(b, 2));
+        if (!marker(b, 2).delete() && marker(b, 2).exists()) throw new IOException("não foi possível tirar " + marker(b, 2));
         settleAside(b);   // the journal is done (#1270)
     }
 
@@ -574,7 +574,7 @@ final class SaveStore {
                 // no swap has started while the set file is there: a part whose .pend1 is missing, empty or names anything but this pair's copy gets it written again
                 if (a.isDirectory() && !marker(b, 2).exists() && !names(marker(b, 1), a, b)) writeSynced(marker(b, 1), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
             }
-            if (!set.delete()) throw new IOException("cannot remove " + set);
+            if (!set.delete()) throw new IOException("não foi possível tirar " + set);
             did = true;
         }
         for (File b : new File[] {save, device(save)}) did |= recoverPart(b);
@@ -624,11 +624,11 @@ final class SaveStore {
             String a = new String(Files.readAllBytes(m.toPath()), StandardCharsets.UTF_8).trim();
             if (a.isEmpty()) { m.delete(); did = true; continue; }   // written but empty: that stage had not started; the other marker may hold the swap
             File af = new File(a);
-            if (!markerOk(af, b)) throw new IOException(m + " names " + a + ", not " + b.getName() + ".new / .re / .restore: the save is left as it is; move that marker away to use the save");
+            if (!markerOk(af, b)) throw new IOException(m + " names " + a + ", não " + b.getName() + ".new / .re / .restore: the save is left as it is; move that marker away to use the save");
             // stage 1 deletes from b whatever a lacks: with a gone it would empty b, so it is never run then
             if (k == 1 && !af.isDirectory()) throw new IOException(m + " names " + a + ", which is gone: the save is left as it is; move that marker away to use the save");
             if (k == 1 && !hasFiles(af) && hasFiles(b)) {   // a .pend1 left by an older recovery after its stage 2 emptied a: the swap was done, b is the new version
-                if (!m.delete()) throw new IOException("cannot remove " + m);
+                if (!m.delete()) throw new IOException("não foi possível tirar " + m);
                 dirSync(b);
                 deleteTree(af);
                 return true;
@@ -735,11 +735,11 @@ final class SaveStore {
 
     /** Copies a folder (files and folders only; no attributes: shared storage keeps none), each file synced */
     static void copyTree(File from, File to) throws IOException {
-        if (Files.isSymbolicLink(from.toPath())) throw new IOException(from + " is a link");
+        if (Files.isSymbolicLink(from.toPath())) throw new IOException(from + " é um atalho");
         if (from.isDirectory()) {
             if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
             String[] l = from.list();
-            if (l == null) throw new IOException("cannot list " + from);
+            if (l == null) throw new IOException("não foi possível listar " + from);
             for (String n : l) copyTree(new File(from, n), new File(to, n));
             return;
         }
@@ -791,7 +791,7 @@ final class SaveStore {
     static String when(String name) {
         if (!name.matches("\\d{8}-\\d{6}.*")) return name;
         String d = name.substring(0, 4) + "-" + name.substring(4, 6) + "-" + name.substring(6, 8) + " " + name.substring(9, 11) + ":" + name.substring(11, 13) + ":" + name.substring(13, 15);
-        return d + (name.contains(BEFORE_RESTORE) ? " (automatic, before a restore)" : name.contains(BEFORE_UPDATE) ? " (automatic, before the first start of a new build)" : "");   // BEFORE_UPDATE
+        return d + (name.contains(BEFORE_RESTORE) ? " (automática, antes de uma restauração)" : name.contains(BEFORE_UPDATE) ? " (automática, antes da primeira abertura de uma montagem nova)" : "");   // BEFORE_UPDATE
     }
 
     // a backup before the first start of a new build (issue #514). After an app update a game whose code mods' build was not made again started

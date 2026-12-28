@@ -97,7 +97,7 @@ public final class PlayTogether {
         title.setAccessibilityHeading(true);
         words.addView(title);
         words.addView(PUi.small(a, LocalText.where(g.name)));
-        PUi.add(words, PUi.chip(a, LdnGames.tested(titleId) ? "Tested" : "Not tested yet"), 6, PUi.wrap());
+        PUi.add(words, PUi.chip(a, LdnGames.tested(titleId) ? "Testado" : "Ainda não testado"), 6, PUi.wrap());
         head.addView(words, PUi.weight());
         box.group(head);
         AlertDialog[] d = new AlertDialog[1];
@@ -391,9 +391,9 @@ public final class PlayTogether {
                 if (a.isFinishing() || !p.d.isShowing()) return;
                 p.busy(false);
                 if (reached) { room(a, g, list, RoomsView.find(list, to.host(), to.port), true, to, closeJoin); return; }
-                AlertDialog q = new dev.peanuts.ui.Sheet(a).setTitle("Couldn't reach the room").setMessage(LocalText.REACH)
+                AlertDialog q = new dev.peanuts.ui.Sheet(a).setTitle("Não foi possível chegar à sala").setMessage(LocalText.REACH)
                         .setPositiveButton(LocalText.TRY_AGAIN, Feel.confirm((x, w) -> probe(a, p, g, to, list, closeJoin)))
-                        .setNeutralButton("Start anyway", (x, w) -> start(a, p, g, to, closeJoin))
+                        .setNeutralButton("Abrir assim mesmo", (x, w) -> start(a, p, g, to, closeJoin))
                         .setNegativeButton(LocalText.BACK, null).create();
                 Feel.dialog(q);
                 LocalPage.keys(q);
@@ -464,7 +464,7 @@ public final class PlayTogether {
                 if (a.isFinishing()) return;
                 p.busy(false);
                 if (!LocalStart.arm(a, g.titleId, join)) {
-                    AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle("The game was not started")
+                    AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle("O jogo não foi aberto")
                             .setMessage(LocalStart.NOT_ARMED.substring(LocalStart.NOT_ARMED.indexOf(". ") + 2)).setNegativeButton("OK", null).create();
                     LocalPage.keys(d);
                     d.show();

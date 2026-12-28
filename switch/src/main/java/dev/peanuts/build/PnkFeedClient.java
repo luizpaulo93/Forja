@@ -398,7 +398,7 @@ public final class PnkFeedClient {
     public static synchronized FeedSnapshot syncFeed(Context c, Progress progress) {
         if (!feedAllowed(c)) {
             return new FeedSnapshot(false, "", "", 0L, 0L, Collections.emptyList(),
-                    "Remote feed downloads are turned off.");
+                    "A busca de kits novos está desligada.");
         }
         return syncFeedInternal(c, progress);
     }
@@ -475,7 +475,7 @@ public final class PnkFeedClient {
                     fetchedAtMs,
                     cacheDir(c));
             if (!snap.signatureVerified || snap.error != null) {
-                return storeError(c, snap.error != null ? snap.error : "Feed verification failed.");
+                return storeError(c, snap.error != null ? snap.error : "A busca de kits novos não passou na conferência.");
             }
             prefs.edit()
                     .putLong(KEY_LAST_SERIAL, Math.max(watermark.lastSerial, snap.feedSerial))
@@ -511,7 +511,7 @@ public final class PnkFeedClient {
 
     /** One version of a kit the player chose, as fetchKitToStage: it must be one this app can use */
     public static File fetchVersionToStage(Context c, String titleId, KitVersion v, Progress progress) throws IOException {
-        if (!v.usable) throw new IOException("This version needs a newer app.");
+        if (!v.usable) throw new IOException("Esta versão precisa de um app mais novo.");
         File ahead = aheadFile(c, titleId, v.sha256);
         if (isKit(ahead, v.sha256)) return stageAhead(c, ahead);
         return fetchTo(PnkStore.stagingDir(c), titleId, v.downloadUrl, v.sha256, progress, PnkFeedClient::fetchHttpsToFile);
@@ -563,7 +563,7 @@ public final class PnkFeedClient {
             File cacheDirectory) throws IOException {
         if (feedJson == null || feedJson.isEmpty()) {
             return new FeedSnapshot(false, "", "", watermark.lastSerial, fetchedAtMs,
-                    Collections.emptyList(), "Feed manifest is empty.");
+                    Collections.emptyList(), "A lista de kits está vazia.");
         }
         if (feedJson.getBytes(StandardCharsets.UTF_8).length > PnkFeed.MAX_CACHED_FEED_BYTES) {
             return new FeedSnapshot(false, "", "", watermark.lastSerial, fetchedAtMs,
@@ -586,7 +586,7 @@ public final class PnkFeedClient {
         boolean ok = eval.optBoolean("ok", false);
         if (!verified || !ok) {
             return new FeedSnapshot(false, "", "", watermark.lastSerial, fetchedAtMs,
-                    Collections.emptyList(), eval.optString("error", "Feed signature verification failed."));
+                    Collections.emptyList(), eval.optString("error", "A assinatura da lista de kits não confere."));
         }
 
         String generatedAt = eval.optString("generated_at", "").trim();
@@ -876,7 +876,7 @@ public final class PnkFeedClient {
             throw new IOException("Feed entry is missing.");
         }
         if (!entry.compatible || entry.impact == UpdateImpact.NEEDS_NEWER_APP) {
-            throw new IOException("This kit update requires a newer app version.");
+            throw new IOException("Este kit precisa de uma versão mais nova do app.");
         }
         return fetchTo(stagingDir, entry.titleId, entry.downloadUrl, entry.sha256, progress, downloader);
     }
@@ -902,7 +902,7 @@ public final class PnkFeedClient {
         try {
             for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
                 if (p.stopped()) {
-                    throw new IOException("Download cancelled.");
+                    throw new IOException("Download cancelado.");
                 }
                 PnkStore.deleteQuietly(tmp);
                 try {
@@ -930,7 +930,7 @@ public final class PnkFeedClient {
                 }
             }
             PnkStore.deleteQuietly(target);
-            throw last != null ? last : new IOException("Failed to download kit.");
+            throw last != null ? last : new IOException("Não foi possível baixar o kit.");
         } finally {
             PnkStore.deleteQuietly(tmp);
         }
@@ -1062,7 +1062,7 @@ public final class PnkFeedClient {
     private static byte[] fetchWithRetry(String url, long maxBytes, Progress progress) throws IOException {
         IOException last = null;
         for (int i = 0; i <= MAX_RETRIES; i++) {
-            if (progress.stopped()) throw new IOException("Cancelled.");
+            if (progress.stopped()) throw new IOException("Cancelado.");
             try {
                 return fetchHttpsBytes(url, maxBytes, progress);
             } catch (IOException e) {
@@ -1072,7 +1072,7 @@ public final class PnkFeedClient {
                 }
             }
         }
-        throw last != null ? last : new IOException("Download failed.");
+        throw last != null ? last : new IOException("O download falhou.");
     }
 
     static String resolveRedirectUrl(String current, String location) throws IOException {
@@ -1124,7 +1124,7 @@ public final class PnkFeedClient {
         long total = 0;
         int n;
         while ((n = in.read(buf)) > 0) {
-            if (progress != null && progress.stopped()) throw new IOException("Cancelled.");
+            if (progress != null && progress.stopped()) throw new IOException("Cancelado.");
             total += n;
             if (total > maxBytes) {
                 throw new IOException("Response exceeds size limit.");
@@ -1155,7 +1155,7 @@ public final class PnkFeedClient {
             long total = 0;
             int n;
             while ((n = in.read(buf)) > 0) {
-                if (progress.stopped()) throw new IOException("Download cancelled.");
+                if (progress.stopped()) throw new IOException("Download cancelado.");
                 total += n;
                 if (total > maxBytes) {
                     throw new IOException("Archive exceeds size limit.");

@@ -171,13 +171,13 @@ public final class PnkStore {
                 while ((n = in.read(buf)) > 0) {
                     total += n;
                     if (total > maxBytes) {
-                        throw new IOException("Kit file exceeds " + (maxBytes >> 20) + " MB limit.");
+                        throw new IOException("O kit tem mais de " + (maxBytes >> 20) + " MB.");
                     }
                     out.write(buf, 0, n);
                 }
             }
             if (total == 0) {
-                throw new IOException("Kit file is empty.");
+                throw new IOException("O kit está vazio.");
             }
             moveReplacing(tmp, destFile);
             moved = true;
@@ -227,7 +227,7 @@ public final class PnkStore {
         boolean done = false;
         try {
             PnkImporter.InstallResult result = importer.installKit(probe, pnk, fresh, allowTier2);
-            if (!id.equalsIgnoreCase(result.titleId)) throw new IOException("the kit installed is of another game (" + result.titleId + ")");
+            if (!id.equalsIgnoreCase(result.titleId)) throw new IOException("o kit instalado é de outro jogo (" + result.titleId + ")");
             String archiveSha = (pnk != null && pnk.isFile()) ? sha256File(pnk) : null;
             InstalledKit kit = writeMeta(fresh, id, probe, result, archiveSha);
             if (dest.exists()) moveReplacing(dest, old);
@@ -324,9 +324,9 @@ public final class PnkStore {
     /** The kit sheet's line of the installed kit's version and the file's: an update, or the older file replacing it, or the same version again */
     public static String versionLine(String installed, String candidate) {
         int c = compareVersions(candidate, installed);
-        return c < 0 ? "Installed version " + installed + ", replacing it with the older " + candidate + "."
-                : c == 0 ? "Version " + installed + " is installed; this file replaces it."
-                : "Installed version " + installed + " updating to " + candidate + ".";
+        return c < 0 ? "A versão instalada é a " + installed + ", trocada pela mais antiga " + candidate + "."
+                : c == 0 ? "Versão " + installed + " está instalado; este arquivo toma o lugar."
+                : "A versão instalada é a " + installed + " atualizando para " + candidate + ".";
     }
 
     /** Dotted versions compared number by number (1.0.10 after 1.0.9); what is no version comes before every one that is, as in pnk-crates */
@@ -350,7 +350,7 @@ public final class PnkStore {
     }
 
     /** What the game's page, Home and the update question say of a pack built with another .pnk kit than the game has now (changedSince) */
-    public static final String KIT_CHANGED = "The build kit changed: build the game again.";
+    public static final String KIT_CHANGED = "O kit mudou: monte o jogo de novo.";
 
     /** What a build records when it starts (recordBuilt): never an identity, so the pack needs a build until the build ends and records the kit it placed */
     public static String pending(String identity) { return "pending " + identity; }
@@ -707,7 +707,7 @@ public final class PnkStore {
             if (!key.matches("[a-z][a-z0-9_]*")) return "its game.tsv has a row that is not a key and its values (line " + n + ")";
             String value = line.indexOf('\t') < 0 ? "" : line.substring(line.indexOf('\t') + 1).trim();
             String bare = value.regionMatches(true, 0, "0x", 0, 2) ? value.substring(2) : value;
-            if ((key.equals("title_id") || key.equals("program_id")) && !bare.equalsIgnoreCase(id)) return "its game.tsv is of another game (" + key + " " + value + ")";
+            if ((key.equals("title_id") || key.equals("program_id")) && !bare.equalsIgnoreCase(id)) return "o game.tsv dele é de outro jogo (" + key + " " + value + ")";
         }
         if (tierLevel < 2) return null;
         Map<String, List<String>> mine = codeRows(kitGameTsv), theirs = codeRows(base);

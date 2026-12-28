@@ -87,7 +87,7 @@ public final class CheatSources {
             return out;
         }
 
-        @Override public String toString() { return id + "(" + name + (enabled ? "" : ", off") + ")"; }
+        @Override public String toString() { return id + "(" + name + (enabled ? "" : ", desligado") + ")"; }
     }
 
     static File root(File folder) { return new File(folder, "sources"); }
@@ -170,7 +170,7 @@ public final class CheatSources {
     static String uniqueName(List<Source> have, String name) {
         Set<String> low = new HashSet<>();
         for (Source s : have) low.add(s.name.toLowerCase(Locale.ROOT));
-        String n = name.trim().isEmpty() ? "Cheats" : name.trim();
+        String n = name.trim().isEmpty() ? "Trapaças" : name.trim();
         if (n.length() > 60) n = n.substring(0, 60).trim();
         String base = n;
         for (int k = 2; low.contains(n.toLowerCase(Locale.ROOT)); k++) n = base + " " + k;
@@ -264,7 +264,7 @@ public final class CheatSources {
             Map<String, String> files = new LinkedHashMap<>();
             files.put(p.build, text);
             out.add(add(folder, f.getName().replaceFirst("(?i)\\.txt$", ""), FROM_EARLIER, files, now + k++));
-            if (!f.delete()) throw new IOException("cannot remove " + f);
+            if (!f.delete()) throw new IOException("não foi possível tirar " + f);
         }
         new File(folder, "imported").delete();
         return out;
@@ -494,7 +494,7 @@ public final class CheatSources {
      */
     public static List<Block> blocks(File folder, String appText, boolean appOn, String build, long textEnd) {
         List<Block> out = new ArrayList<>();
-        if (appText != null && !appText.isEmpty()) out.add(new Block(APP, "Comes with the app", appOn, CheatFile.parse(appText, textEnd)));
+        if (appText != null && !appText.isEmpty()) out.add(new Block(APP, "Vem com o app", appOn, CheatFile.parse(appText, textEnd)));
         for (Source s : list(folder)) {
             try {
                 String t = s.text(build);
@@ -571,7 +571,7 @@ public final class CheatSources {
                     boolean row = c.master || c.switchable();
                     if (!row && c.reason == null) continue;   // Not supported: never in the merged file
                     String base = safe(c.key), n = base;
-                    if (n.isEmpty()) n = base = "Cheat";
+                    if (n.isEmpty()) n = base = "Trapaça";
                     if (taken.contains(n.toLowerCase(Locale.ROOT))) n = fit(base, " (" + safe(b.name) + ")");
                     for (int k = 2; taken.contains(n.toLowerCase(Locale.ROOT)); k++) n = fit(base, " (" + safe(b.name) + " " + k + ")");
                     taken.add(n.toLowerCase(Locale.ROOT));

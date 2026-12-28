@@ -49,5 +49,5 @@
         <item name="android:windowExitAnimation">@anim/peanuts_pop_out</item>
     </style>
     <!-- The game page's Cheats row (upstream's strings.xml): the cheats are the quick menu's Cheats tab now (InGamePanel) -->
-    <string name="cheats_on">Cheat list in the quick menu (Cheats tab). Cheated values are stored when the game saves</string>
+    <string name="cheats_on">Lista de trapaças no menu rápido (aba Trapaças). Valores mudados por elas são gravados quando o jogo salva</string>
 </resources>

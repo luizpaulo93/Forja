@@ -8,14 +8,14 @@ public final class Doctor {
     private Doctor() {}
 
     public enum Finding {
-        NOTHING_YET("Measuring", "One moment, the game has to draw first."),
-        HOT("Too hot, so it slows down", "A lower frame rate limit or resolution cools it."),
-        GPU("The GPU is at its limit", "A lower resolution helps most."),
-        CPU("The processor is at its limit", "A lower frame rate limit makes it run evenly."),
-        SLOW("Slower than the limit", "A lower frame rate limit or resolution helps."),
-        STUTTERS("Short stutters", "Often new shaders. They get fewer the longer you play."),
-        WARM("Runs well, getting warm", "Nothing to do yet."),
-        FINE("Runs well", "Nothing holds it back.");
+        NOTHING_YET("Medindo", "Um momento, o jogo precisa desenhar primeiro."),
+        HOT("Quente demais, por isso fica lento", "Um limite de quadros ou uma resolução menor esfria."),
+        GPU("A GPU está no limite", "Uma resolução menor é o que mais ajuda."),
+        CPU("O processador está no limite", "Um limite de quadros menor deixa mais uniforme."),
+        SLOW("Mais lento que o limite", "Um limite de quadros ou uma resolução menor ajuda."),
+        STUTTERS("Travadinhas curtas", "Quase sempre são shaders novos. Diminuem conforme você joga."),
+        WARM("Roda bem, esquentando", "Nada a fazer por enquanto."),
+        FINE("Roda bem", "Nada atrapalha.");
 
         public final String says, helps;
         Finding(String says, String helps) { this.says = says; this.helps = helps; }
@@ -41,6 +41,6 @@ public final class Doctor {
     public static String against(float now, float last) {
         if (!(now > 0) || !(last > 0)) return null;
         int d = Math.round(now) - Math.round(last);
-        return d == 0 ? "As fast as last time" : Math.abs(d) + " fps " + (d > 0 ? "more" : "less") + " than last time";
+        return d == 0 ? "Tão rápido quanto da última vez" : Math.abs(d) + " fps " + (d > 0 ? "more" : "less") + " que da última vez";
     }
 }

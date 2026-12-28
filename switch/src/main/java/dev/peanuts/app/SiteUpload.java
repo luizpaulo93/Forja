@@ -102,7 +102,7 @@ public final class SiteUpload extends JobService {
                 }
                 if (a == SiteRules.Act.DROP || a == SiteRules.Act.DROP_TELL || tries > SiteRules.MAX_TRIES) {
                     box.done(id);
-                    String game = job.optString("game", "a game");
+                    String game = job.optString("game", "um jogo");
                     tell(c, "A report was not sent", a == SiteRules.Act.DROP_TELL ? "peanuts-native.dev does not list " + game + ", so the report about it was not sent."
                             : r != null && !r.error().isEmpty() ? "The report about " + game + " was not sent: " + r.error() : "The report about " + game + " could not be sent.");
                     continue;
@@ -164,7 +164,7 @@ public final class SiteUpload extends JobService {
                 h.put("X-Filename", job.optString("log_name", "run.log"));
                 SiteApi.Reply r = api.call("POST", "/api/v1/logs", token(c, uid), key, Files.readAllBytes(log.toPath()), "text/plain", h);
                 if (r.code == 413 && report.optInt("rating") < 3) {   // the site needs the log for these: the report waits, the player is told once
-                    if (!job.optBoolean("log_too_large")) tell(c, "A report waits", "The log of the report about " + job.optString("game", "a game")
+                    if (!job.optBoolean("log_too_large")) tell(c, "A report waits", "The log of the report about " + job.optString("game", "um jogo")
                             + " is too large for peanuts-native.dev. The report waits; send a new one with a shorter run's log.");
                     job.put("log_too_large", true);
                     return r;

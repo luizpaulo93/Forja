@@ -20,7 +20,7 @@ public final class VersionFolder {
     public static String why(File dump) {
         if (!is(dump)) return null;
         String n = dump.getName();
-        return n + " has one version's exefs and romfs folders at its top, and Build looks for them in a folder named base. Make a folder named base in "
-                + n + ", move exefs and romfs into it, then Rescan and build again.";
+        return n + " tem as pastas exefs e romfs de uma versão logo no começo, e a montagem procura por elas numa pasta chamada base. Crie uma pasta chamada base em "
+                + n + ", mova exefs e romfs para dentro, toque em Procurar de novo e monte outra vez.";
     }
 }

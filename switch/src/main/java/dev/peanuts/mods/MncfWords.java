@@ -17,29 +17,29 @@ public final class MncfWords {
     public static String reason(String reason) {
         String r = reason == null ? "" : reason, token = r.contains(":") ? r.substring(0, r.indexOf(':')) : r, detail = r.contains(":") ? r.substring(r.indexOf(':') + 1) : "";
         switch (token) {
-            case OWN_ONLY: return "You keep it to the version it was made for" + (detail.isEmpty() ? "" : ", " + detail) + ".";
-            case "pattern-not-found": return "Its place was not found in this version of the game.";
-            case "pattern-ambiguous": return "Its place was found more than once in this version of the game, so it is not clear which one it is.";
-            case "expect-mismatch": return "Other code is at its place in this version of the game, not the code it was made for.";
-            case "build-unknown": return "It is made only for the version its file is for: its place cannot be found again in another one.";
-            case "outside": return "Its place lies outside the game.";
-            case "module-unknown": return "It changes a part of the game this version does not have.";
-            case "region-unknown": return "It writes a part of the game's memory Peanuts does not know.";
-            case "invalid": return "It does nothing: it has no change to make.";
+            case OWN_ONLY: return "Você deixou só na versão para que foi feita" + (detail.isEmpty() ? "" : ", " + detail) + ".";
+            case "pattern-not-found": return "O lugar dela não foi achado nesta versão do jogo.";
+            case "pattern-ambiguous": return "O lugar dela foi achado mais de uma vez nesta versão do jogo, então não dá para saber qual é.";
+            case "expect-mismatch": return "Há outro código no lugar dela nesta versão do jogo.";
+            case "build-unknown": return "Foi feita só para a versão do arquivo: o lugar dela não pode ser achado em outra.";
+            case "outside": return "O lugar dela fica fora do jogo.";
+            case "module-unknown": return "Muda uma parte do jogo que esta versão não tem.";
+            case "region-unknown": return "Escreve numa parte da memória do jogo que o app não conhece.";
+            case "invalid": return "Não faz nada: não tem mudança nenhuma.";
             case "runtime": return runtime(detail);
-            default: return "It cannot run in this version of the game.";
+            default: return "Não consegue rodar nesta versão do jogo.";
         }
     }
 
     /** The runtime's reasons: runtime:rewritten (section 11.3), and Peanuts' own (MncfBuild.runtimeReason) */
     static String runtime(String why) {
         switch (why.toLowerCase(Locale.ROOT)) {
-            case "rewritten": return "Peanuts rewrote this place of the game's code while building it, so this cheat cannot change it.";
-            case "module": return "It changes a part of the game other than its main code, which Peanuts cannot do yet.";
-            case "region": return "It writes a part of the game's memory Peanuts cannot reach yet.";
-            case "address": return "It writes a fixed address, which the Switch does not have.";
-            case "too-long": return "Its code is longer than Peanuts can run yet.";
-            default: return "It cannot run in this version of the game.";
+            case "rewritten": return "O app reescreveu esta parte do código do jogo na montagem, então a trapaça não consegue mudar.";
+            case "module": return "Muda uma parte do jogo fora do código principal, o que o app ainda não faz.";
+            case "region": return "Escreve numa parte da memória do jogo que o app ainda não alcança.";
+            case "address": return "Escreve num endereço fixo, que o Switch não tem.";
+            case "too-long": return "O código dela é maior do que o app consegue rodar.";
+            default: return "Não consegue rodar nesta versão do jogo.";
         }
     }
 }

@@ -40,17 +40,17 @@ final class FontGate {
     static String refusal(Activity a, String titleId, String name) {
         GameEnv.ensureDefaults(a, titleId);
         if (PeanutsPrefs.hasFonts(a)) return null;
-        return needs(titleId) ? name + " stops at startup with Android's fonts. Add your firmware first (Settings › Console › Firmware), then play." : null;
+        return needs(titleId) ? name + " para ao abrir com as fontes do Android. Adicione antes o firmware (Ajustes › Console › Firmware) e depois jogue." : null;
     }
 
     /** Runs {@code go} at once when the game can start; else a dialog with "Choose firmware…" and "Play anyway" (which runs it) */
     static void check(Activity a, String titleId, String name, Runnable go) {
         String why = refusal(a, titleId, name);
         if (why == null) { go.run(); return; }
-        new Sheet(a).setTitle("Firmware needed")
+        new Sheet(a).setTitle("Falta o firmware")
                 .setMessage(why)
-                .setPositiveButton("Choose firmware…", (d, w) -> LibrarySettings.pickFirmwareSource(a))
-                .setNeutralButton("Play anyway", (d, w) -> go.run())
-                .setNegativeButton("Cancel", null).show();
+                .setPositiveButton("Escolher firmware…", (d, w) -> LibrarySettings.pickFirmwareSource(a))
+                .setNeutralButton("Jogar assim mesmo", (d, w) -> go.run())
+                .setNegativeButton("Cancelar", null).show();
     }
 }

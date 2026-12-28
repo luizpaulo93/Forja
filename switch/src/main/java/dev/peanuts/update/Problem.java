@@ -27,8 +27,8 @@ public final class Problem extends IOException {
     }
 
     public enum Why {
-        OFFLINE("No internet", "The download goes on where it stopped when you are online again.", Next.RETRY),
-        CHECK_OFFLINE("No internet", "The app could not ask GitHub for a newer version. Connect, then check again.", Next.RETRY),
+        OFFLINE("Sem internet", "The download goes on where it stopped when you are online again.", Next.RETRY),
+        CHECK_OFFLINE("Sem internet", "The app could not ask GitHub for a newer version. Connect, then check again.", Next.RETRY),
         SLOW("GitHub did not answer", "The connection is too slow or GitHub is busy. The download goes on where it stopped.", Next.RETRY),
         SECURE("No secure connection", "Open a page in the browser first: the Wi-Fi may want a sign-in. Check the date and time of this device too.", Next.RETRY),
         HOST("This network sent the download somewhere else", "Nothing was taken from there. The Wi-Fi may want a sign-in: open a page in the browser, then try again.", Next.RETRY),
@@ -37,7 +37,7 @@ public final class Problem extends IOException {
         GONE("This version is not there any more", "Check for updates again, or open the release page.", Next.PAGE),
         LIST("The answer could not be read", "This network may have answered in GitHub's place, for example a Wi-Fi sign-in. Open a page in the browser, then check again.", Next.RETRY),
         METERED("This network may cost money", "Nothing of the download is lost. Connect to Wi-Fi and go on, or download now.", Next.ANYWAY),
-        NO_SPACE("Not enough space", "Free up space, then go on.", Next.STORAGE),
+        NO_SPACE("Falta espaço", "Free up space, then go on.", Next.STORAGE),
         NOT_WRITTEN("The download could not be saved", "Restart the device if this comes again.", Next.RETRY),
         MISMATCH("The download is damaged", "It is not the file the release lists, so it was deleted and not installed.", Next.AGAIN),
         NO_CHECKSUM("This release cannot be checked", "It lists no checksum, so the app does not install it. Get it from the release page.", Next.PAGE),
@@ -51,12 +51,12 @@ public final class Problem extends IOException {
         GAME_RUNS("A game is running", "Installing closes the app. Save in the game and close it, then install.", Next.RETRY),
         BUILD_RUNS("A build is running", "Installing closes the app. Wait until the build is done, or pause it in Builds, then install.", Next.RETRY),
         NOT_ALLOWED("Installing is not allowed yet", "Android asks once: allow Peanuts Native to install apps. The download is kept.", Next.RETRY),
-        ABORTED("Not installed", "You or Android closed the question. The download is kept, so you can install it any time.", Next.RETRY),
+        ABORTED("Não instalado", "You or Android closed the question. The download is kept, so you can install it any time.", Next.RETRY),
         BLOCKED("Android blocked the installation", "Play Protect, another security app or the owner of this device stopped it. The download is kept.", Next.PAGE),
         CONFLICT("It does not fit the installed app", "Your app, games and saves are as they were. Do not uninstall the app to get around this: that can delete them. Report it on the release page.", Next.PAGE),
         INVALID("Android could not read the file", "It was not installed. Download it again.", Next.AGAIN),
         TIMEOUT("Android did not finish in time", "The download is kept. Try again.", Next.RETRY),
-        INSTALLER("Not installed", "Android gave no reason. The download is kept. Try again, or restart the device first.", Next.RETRY);
+        INSTALLER("Não instalado", "Android gave no reason. The download is kept. Try again, or restart the device first.", Next.RETRY);
 
         public final String title, text;
         public final Next next;

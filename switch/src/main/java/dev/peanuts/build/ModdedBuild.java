@@ -128,35 +128,35 @@ public final class ModdedBuild {
      * none runs; elapsedMs: how long it has run; waits: it waits for another build, an install or a delete; failed: why its last try failed, null: none
      */
     public static String waitText(String name, boolean stale, int percent, long elapsedMs, boolean waits, String failed) {
-        StringBuilder b = new StringBuilder(name).append(stale ? " has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again. "
-                : " has code mods on, and their build with mods is not ready yet. ");
+        StringBuilder b = new StringBuilder(name).append(stale ? " tem mods de código ligados, e a montagem com eles foi feita para outra versão do app ou do jogo. Precisa ser refeita. "
+                : " tem mods de código ligados, e a montagem com eles ainda não está pronta. ");
         if (percent >= 0) {
-            b.append("It is being made now: ").append(percent).append(" %");
+            b.append("Está sendo feita agora: ").append(percent).append(" %");
             String eta = eta(elapsedMs, percent);
-            if (eta != null) b.append(", ready in ").append(eta);
+            if (eta != null) b.append(", pronta em ").append(eta);
             b.append(". ");
-        } else if (waits) b.append("It starts by itself when the build that is running now finishes. ");
-        else if (failed != null) b.append("The last try failed: ").append(failed.trim()).append(failed.trim().endsWith(".") ? " " : ". ").append("The game's Mods & Cheats area can start it again. ");
-        else if (stale) b.append("Tap Rebuild with mods in the game's Mods & Cheats area to make it again. ");
-        else b.append("The game's Mods & Cheats area makes it. ");
-        return b.append("Play when it is ready: without its mods the game can write over the save you made with them, even before its first picture shows.").toString();
+        } else if (waits) b.append("Começa sozinha quando terminar a montagem em andamento. ");
+        else if (failed != null) b.append("A última tentativa falhou: ").append(failed.trim()).append(failed.trim().endsWith(".") ? " " : ". ").append("A parte Mods e trapaças do jogo pode começar de novo. ");
+        else if (stale) b.append("Toque em Montar de novo com mods, na parte Mods e trapaças do jogo. ");
+        else b.append("A parte Mods e trapaças do jogo faz essa montagem. ");
+        return b.append("Jogue quando estiver pronta: sem os mods, o jogo pode escrever por cima do save feito com eles, até antes de a primeira imagem aparecer.").toString();
     }
 
     /** What is left of a build with mods, from how long it has run and how far it is: "about a minute", "about 4 min"; null below 5 % (too early to tell) and at 100 % */
     public static String eta(long elapsedMs, int percent) {
         if (percent < 5 || percent >= 100 || elapsedMs <= 0) return null;
         long min = (elapsedMs * (100 - percent) / percent + 59_999) / 60_000;
-        return min <= 1 ? "about a minute" : "about " + min + " min";
+        return min <= 1 ? "cerca de um minuto" : "cerca de " + min + " min";
     }
 
     /** The warning before Play without mods (issue #514): what can happen to the save, and the backup the start makes first (dev.peanuts.app.SaveStore.beforeNewBuild) */
     public static String withoutModsWarning(String name) {
-        return name + " starts without its code mods. The game may change or replace the save you made with the mods, even before its first picture shows, and that "
-                + "cannot be undone in the game. The app backs up the save first when it changed since the last backup, and Restore saves on the game's Saves tab brings it back. If that backup fails, the game does not start.";
+        return name + " abre sem os mods de código. O jogo pode mudar ou trocar o save feito com os mods, até antes de a primeira imagem aparecer, e isso "
+                + "não pode ser desfeito no jogo. O app copia o save antes, se ele mudou desde a última cópia, e Restaurar saves, na aba Saves do jogo, traz de volta. Se essa cópia falhar, o jogo não abre.";
     }
 
     /** {@link #variantProblem}'s answer for a variant that has no pack yet */
-    public static final String NOT_BUILT = "not built";
+    public static final String NOT_BUILT = "não foi montado";
 
     /**
      * Whether a start of the game can take a variant's pack: null when it can, else why not, in a few words for "Build with mods" to show. NOT_BUILT: no
@@ -169,9 +169,9 @@ public final class ModdedBuild {
     public static String variantProblem(File variantPack) {
         if (!new File(variantPack, "pack.tsv").isFile()) return NOT_BUILT;
         List<String> modules = normalModules(variantPack);
-        if (modules == null || modules.isEmpty()) return "its build is not complete";
+        if (modules == null || modules.isEmpty()) return "a montagem não está completa";
         for (String m : modules)
-            if (!new File(variantPack, m + ".patched.bin").isFile() || !new File(variantPack, m + ".fixups.tsv").isFile() || !new File(variantPack, m + ".android.key").isFile()) return "its build did not finish: " + m;
+            if (!new File(variantPack, m + ".patched.bin").isFile() || !new File(variantPack, m + ".fixups.tsv").isFile() || !new File(variantPack, m + ".android.key").isFile()) return "a montagem não terminou: " + m;
         return null;
     }
 
@@ -251,9 +251,9 @@ public final class ModdedBuild {
             if (name.equals("main") || mod == null) continue;
             boolean added = name.equals("subsdk9") && (profileModules == null || !profileModules.contains(name));
             if (!added && !containsExlaunchMarker(new File(mod.exefs(), name))) continue;
-            out.add(name + " (from " + mod.name + ") looks like an exlaunch-style hook module. It changes the game's code while the game runs. "
-                    + "A change to a part of the code this app converts differently does not take effect, and the game's log names it. "
-                    + "The log (Share log) shows whether it ran: a \"hooks:\" line for each change; with none, the game started without this module.\n"
+            out.add(name + " (de " + mod.name + ") parece um módulo de código do tipo exlaunch. Ele muda o código do jogo enquanto o jogo roda. "
+                    + "Uma mudança numa parte do código que este app converte de outro jeito não faz efeito, e o registro do jogo diz qual foi. "
+                    + "O registro (Compartilhar relatório) mostra se ele rodou: uma linha \"hooks:\" para cada mudança; sem nenhuma, o jogo abriu sem este módulo.\n"
                     + "Technical: the host gives the module real writable views of the code (svcMapProcessMemory over memfd-backed modules); a hook on a word "
                     + "main.changed.tsv lists is a [RED] hooks line, and a far hook over such a word is written back (engine/host/hle_hooks.c).");
         }

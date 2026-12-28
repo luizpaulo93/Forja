@@ -83,11 +83,11 @@ final class PcBar {
         v.setVisibility(on ? View.VISIBLE : View.GONE);
         if (!on) return;
         ((TextView) v.findViewWithTag("text")).setText(pc.barText);
-        ((TextView) v.findViewWithTag("from")).setText(pc.hold ? PUi.joined(pc.name, "Do not unplug") : pc.name);
+        ((TextView) v.findViewWithTag("from")).setText(pc.hold ? PUi.joined(pc.name, "Não desconecte") : pc.name);
         ProgressBar bar = v.findViewWithTag("progress");
         bar.setVisibility(pc.progress == null ? View.GONE : View.VISIBLE);
         if (pc.progress != null) bar.setProgress((int) Math.round(pc.progress * 1000));
-        v.setContentDescription(pc.barText + ". " + pc.name + (pc.hold ? ". Do not unplug." : ""));
+        v.setContentDescription(pc.barText + ". " + pc.name + (pc.hold ? ". Não desconecte." : ""));
     }
 
     /** Home's "On your PC" shelf (Library.render, at the end): the PC's offers of new games, each with Get it; hidden while there are none */
@@ -100,7 +100,7 @@ final class PcBar {
         strip.setHorizontalScrollBarEnabled(false);
         strip.setClipToPadding(false);
         strip.addView(row, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView title = PUi.section(a, "On your PC");
+        TextView title = PUi.section(a, "No seu PC");
         box.addView(title);
         PUi.add(box, strip, 8);
         String[] shown = {null};
@@ -160,15 +160,15 @@ final class PcBar {
         TextView name = PUi.body(a, o.name);
         name.setMaxLines(2);
         PUi.add(card, name, 10);
-        PUi.add(card, PUi.small(a, o.bytes > 0 ? Formatter.formatShortFileSize(a, o.bytes) : o.version != null ? "Version " + o.version : ""), 2);
+        PUi.add(card, PUi.small(a, o.bytes > 0 ? Formatter.formatShortFileSize(a, o.bytes) : o.version != null ? "Versão " + o.version : ""), 2);
         if (waits(o, COPY)) {
-            PUi.add(card, PUi.small(a, "The PC is getting it ready"), 10);
+            PUi.add(card, PUi.small(a, "O PC está preparando"), 10);
             PUi.add(card, progressLine(a, o.titleId), 8);
             card.setFocusable(true);   // no button now: the controller's focus can still rest on the card
-            card.setContentDescription(o.name + ". The PC is getting it ready");
+            card.setContentDescription(o.name + ". O PC está preparando");
         } else {
-            Button get = PUi.button(a, "Get it", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> PcWatch.request(a, o.titleId, COPY)));
-            get.setContentDescription("Get " + o.name + " from the PC");
+            Button get = PUi.button(a, "Pegar", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> PcWatch.request(a, o.titleId, COPY)));
+            get.setContentDescription("Pegar " + o.name + " do PC");
             PUi.add(card, get, 10);
         }
         return card;
@@ -178,7 +178,7 @@ final class PcBar {
     static View updateButton(Activity a, String titleId) {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        Button b = PUi.button(a, "Get the update from the PC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> PcWatch.request(a, titleId, UPDATE)));
+        Button b = PUi.button(a, "Pegar a atualização do PC", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> PcWatch.request(a, titleId, UPDATE)));
         b.setSingleLine(false);   // the game's panel on a wide page is narrow: two lines, not a cut-off label
         b.setMaxLines(2);
         box.addView(b, PUi.fill());
@@ -193,8 +193,8 @@ final class PcBar {
             if (o == null) return;
             boolean asked = waits(o, UPDATE);
             b.setEnabled(!asked);
-            String what = (o.version != null ? "Version " + o.version : "An update") + (o.bytes > 0 ? ", " + Formatter.formatShortFileSize(a, o.bytes) : "");
-            line.setText(asked ? "The PC is getting it ready" : what + " on " + pc.name);
+            String what = (o.version != null ? "Versão " + o.version : "Uma atualização") + (o.bytes > 0 ? ", " + Formatter.formatShortFileSize(a, o.bytes) : "");
+            line.setText(asked ? "O PC está preparando" : what + " em " + pc.name);
             progress(bar, o.progress);
         });
         return box;
@@ -203,10 +203,10 @@ final class PcBar {
     /** Settings › Library › Ignore PCs: its value, the last PC whose file counted and when ("Last PC: DESKTOP-4F2K, today 14:02") */
     static String lastLine(Context c) {
         Object[] last = PcWatch.last(c);
-        if (last == null) return "No PC has connected yet";
+        if (last == null) return "Nenhum PC conectou ainda";
         long at = (Long) last[1];
         String when = DateUtils.isToday(at) ? "today " + DateUtils.formatDateTime(c, at, DateUtils.FORMAT_SHOW_TIME)
                 : DateUtils.formatDateTime(c, at, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_ABBREV_MONTH);
-        return "Last PC: " + last[0] + ", " + when;
+        return "Último PC: " + last[0] + ", " + when;
     }
 }

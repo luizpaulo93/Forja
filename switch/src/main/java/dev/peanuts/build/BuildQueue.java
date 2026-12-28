@@ -177,11 +177,11 @@ public final class BuildQueue {
         }
         if (total == 0) return "";
         StringBuilder s = new StringBuilder();
-        if (stopped.isEmpty()) s.append(total == 1 ? "The game is ready to play." : total == 2 ? "Both games are ready to play." : "All " + total + " games are ready to play.");
-        else s.append(ready == 0 ? (total == 1 ? "The game is not ready." : "None of the " + total + " games is ready.") : ready + " of " + total + " games are ready to play.");
+        if (stopped.isEmpty()) s.append(total == 1 ? "O jogo está pronto para jogar." : total == 2 ? "Os dois jogos estão prontos." : "Todos " + total + " jogos estão prontos.");
+        else s.append(ready == 0 ? (total == 1 ? "O jogo não ficou pronto." : "Nenhum dos " + total + " jogos ficou pronto.") : ready + " de " + total + " jogos estão prontos.");
         for (Item i : stopped) {
             String why = firstLine(i.message);
-            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " was stopped." : " stopped" + (why.isEmpty() ? "." : ": " + withStop(why)));
+            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " foi parado." : " stopped" + (why.isEmpty() ? "." : ": " + withStop(why)));
         }
         return s.toString();
     }
@@ -368,7 +368,7 @@ public final class BuildQueue {
             if (i.tries >= MAX_TRIES) {
                 i.state = STOPPED;
                 i.code = BuildListener.OTHER;
-                i.message = "The app ended " + i.tries + " times while building " + i.name() + ", so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.";
+                i.message = "O app fechou " + i.tries + " vezes montando " + i.name() + ", então a fila seguiu sem ele. O relatório da montagem diz até onde chegou. Toque em Repetir para montar de novo.";
                 items.add(firstOpen(), i);
             } else {
                 i.state = WAITING;
@@ -513,18 +513,18 @@ public final class BuildQueue {
 
     /** The wait in words, for the notification and the Up next card: why, and that it goes on by itself */
     public static String waitText(String reason) {
-        if (WAIT_HEAT.equals(reason)) return "The phone is hot. The next build starts when it has cooled down.";
-        if (WAIT_BATTERY.equals(reason)) return "The battery is low. The next build starts when the phone charges.";
-        if (WAIT_GAME.equals(reason)) return "A game is running. The next build starts when you close it.";
-        if (WAIT_MODS.equals(reason)) return "A build with mods is running. The next build starts when it has finished.";
-        if (WAIT_PACK.equals(reason)) return "Import pack is working on the next game. Its build starts when the import has finished.";
-        if (WAIT_CHARGER.equals(reason)) return "Only while charging is on. The next build starts when the phone charges.";
-        if (WAIT_NIGHT.equals(reason)) return "Overnight is on. The next build starts at " + NIGHT_FROM + ":00.";
+        if (WAIT_HEAT.equals(reason)) return "O aparelho está quente. A próxima montagem começa quando esfriar.";
+        if (WAIT_BATTERY.equals(reason)) return "A bateria está fraca. A próxima montagem começa quando o aparelho estiver carregando.";
+        if (WAIT_GAME.equals(reason)) return "Um jogo está aberto. A próxima montagem começa quando você fechar.";
+        if (WAIT_MODS.equals(reason)) return "Uma montagem com mods está em andamento. A próxima começa quando ela terminar.";
+        if (WAIT_PACK.equals(reason)) return "Importar pacote está trabalhando no próximo jogo. A montagem começa quando terminar.";
+        if (WAIT_CHARGER.equals(reason)) return "Só carregando está ligado. A próxima montagem começa quando o aparelho estiver carregando.";
+        if (WAIT_NIGHT.equals(reason)) return "Durante a noite está ligado. A próxima montagem começa às " + NIGHT_FROM + ":00.";
         return "";
     }
 
     /** "23:00 to 7:00": Overnight's hours */
-    public static String nightHours() { return NIGHT_FROM + ":00 to " + NIGHT_TO + ":00"; }
+    public static String nightHours() { return NIGHT_FROM + ":00 até as " + NIGHT_TO + ":00"; }
 
     /** Whether Overnight lets a new build start at this hour of the day (0 to 23) */
     public static boolean night(int hour) { return hour >= NIGHT_FROM || hour < NIGHT_TO; }
@@ -554,6 +554,6 @@ public final class BuildQueue {
     @Override public synchronized String toString() {
         List<String> l = new ArrayList<>();
         for (Item i : items) l.add(i.id + ":" + i.titleId() + ":" + i.state);
-        return String.join(" ", l) + String.format(Locale.ROOT, " (batch %d)", batch);
+        return String.join(" ", l) + String.format(Locale.ROOT, " (vez %d)", batch);
     }
 }

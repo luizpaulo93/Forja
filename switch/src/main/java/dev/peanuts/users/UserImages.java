@@ -44,7 +44,7 @@ public final class UserImages {
         try {
             if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot create " + d);
             try (FileOutputStream o = new FileOutputStream(tmp)) { if (!b.compress(Bitmap.CompressFormat.JPEG, 90, o)) throw new IOException("JPEG"); }
-            if (!tmp.renameTo(f)) throw new IOException("cannot replace " + f);
+            if (!tmp.renameTo(f)) throw new IOException("não foi possível trocar " + f);
         } catch (IOException e) { Log.w("peanuts", "user picture " + f.getName() + ": " + e.getMessage()); if (tmp.exists() && !tmp.delete()) Log.w("peanuts", "user picture: " + tmp + " left behind"); }
     }
 

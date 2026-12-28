@@ -34,7 +34,7 @@ final class SavePick {
     /** What a restore, an import, a delete and a copy say before they change a save that several games play; others: the names of its other games */
     static String sharedNote(List<String> others) {
         int n = others.size();
-        String who = n == 0 ? "its other games" : n == 1 ? others.get(0) : String.join(", ", others.subList(0, n - 1)) + " and " + others.get(n - 1);
-        return "\n\nAll games of this collection share one save. This changes it for " + who + " too.";
+        String who = n == 0 ? "os outros jogos dela" : n == 1 ? others.get(0) : String.join(", ", others.subList(0, n - 1)) + " e " + others.get(n - 1);
+        return "\n\nTodos os jogos desta coletânea usam o mesmo save. Isto muda para " + who + " também.";
     }
 }

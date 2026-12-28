@@ -77,10 +77,10 @@ public final class DumpLayout {   // the library previews the same snapshot as P
                 for (Nup n : all)
                 for (Nup.Pkg p : n.packages) {
                     if (p.program() != 0) continue;   // another program of the game (NUP.md, Programs): its pack reads it
-                    if (p.kind == Nup.BASE) out.add(new Item("base", "Base game", p.exefsDir == Nup.NONE ? "no game code of its own" : null));
+                    if (p.kind == Nup.BASE) out.add(new Item("base", "Jogo base", p.exefsDir == Nup.NONE ? "sem código de jogo próprio" : null));
                     else if (p.kind == Nup.UPDATE)
-                        out.add(new Item("update", "Update " + versionLabel(prof, p.version), "version " + p.version + (supported.contains(p.version) ? ", a build this app supports" : "")
-                                + (p.flags != 0 ? ", a whole game (packed from an update dump)" : "")));
+                        out.add(new Item("update", "Atualização " + versionLabel(prof, p.version), "versão " + p.version + (supported.contains(p.version) ? ", uma versão que este app aceita" : "")
+                                + (p.flags != 0 ? ", um jogo inteiro (feito a partir de uma atualização)" : "")));
                     else if (p.kind == Nup.ADDON) {
                         String name = null;
                         try { byte[] m = n.metaBlock(p); if (m != null) name = Nup.Meta.parse(m).title; } catch (IOException e) { /* no name */ }
@@ -90,17 +90,17 @@ public final class DumpLayout {   // the library previews the same snapshot as P
                 }
             } else if (Direct.is(dump)) {   // direct NSP/XCI dump folder
                 Direct.Manifest m = Direct.read(dump);
-                out.add(new Item("base", "Base game", m.base.getName() + " (direct)" + (m.version == 0 && supported.contains(0L) ? ", a build this app supports" : "")));
+                out.add(new Item("base", "Jogo base", m.base.getName() + " (direto)" + (m.version == 0 && supported.contains(0L) ? ", uma versão que este app aceita" : "")));
                 if (m.version > 0)
-                    out.add(new Item("update", "Update " + versionLabel(prof, m.version),
-                            "version " + m.version + (m.update != null ? ", " + m.update.getName() : "") + (supported.contains(m.version) ? ", a build this app supports" : "")));
+                    out.add(new Item("update", "Atualização " + versionLabel(prof, m.version),
+                            "versão " + m.version + (m.update != null ? ", " + m.update.getName() : "") + (supported.contains(m.version) ? ", uma versão que este app aceita" : "")));
                 for (Direct.Aoc a : m.aoc.values())
                     out.add(new Item("dlc", "DLC " + a.titleId, a.file.getName() + " (add-on " + a.index + ")"));
 
             } else {
                 for (long v : versions(dump))
-                    out.add(v == 0 ? new Item("base", "Base game", supported.contains(0L) ? "a build this app supports" : null)
-                            : new Item("update", "Update " + versionLabel(prof, v), "version " + v + (supported.contains(v) ? ", a build this app supports" : "")));
+                    out.add(v == 0 ? new Item("base", "Jogo base", supported.contains(0L) ? "uma versão que este app aceita" : null)
+                            : new Item("update", "Atualização " + versionLabel(prof, v), "versão " + v + (supported.contains(v) ? ", uma versão que este app aceita" : "")));
                 File[] dlc = new File(dump, "dlc").listFiles(File::isDirectory);
                 if (dlc != null) {
                     java.util.Arrays.sort(dlc);
@@ -111,7 +111,7 @@ public final class DumpLayout {   // the library previews the same snapshot as P
                 }
             }
         } catch (IOException | RuntimeException e) {
-            out.add(new Item("problem", "Cannot be read", e.getMessage()));
+            out.add(new Item("problem", "Não dá para ler", e.getMessage()));
         }
         if (out.stream().noneMatch(i -> i.kind.equals("dlc"))) out.add(new Item("dlc", "No DLC", null));
         return out;
@@ -282,12 +282,12 @@ public final class DumpLayout {   // the library previews the same snapshot as P
     }
 
     /** "the base", "update 458752" */
-    static String name(long v) { return v == 0 ? "the base" : "update " + v; }
+    static String name(long v) { return v == 0 ? "a base" : "atualização " + v; }
 
     /** What a dump holds, for a message: "the base (main 9e244438c3d8ef1c…) and update 65536 (main 1a2b…)" */
     static String describe(File dump) {
         List<Long> vs = versions(dump);
-        if (vs.isEmpty()) return "no game code (no exefs/main in the base or an update)";
+        if (vs.isEmpty()) return "sem código de jogo (sem exefs/main na base ou numa atualização)";
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < vs.size(); i++) {
             long v = vs.get(i);
@@ -344,40 +344,40 @@ public final class DumpLayout {   // the library previews the same snapshot as P
         boolean nup = Nup.isNup(dump);
         if (Nup.wrongCase(dump)) {   // build text in the player's words (0.1.8)
             f.detail = dump.getPath();
-            return "Rename " + fn + " so that its name ends in .nup or .nsp in lower case. The app and the game read only those names.";
+            return "Mude o nome de " + fn + " para terminar em .nup ou .nsp, em minúsculas. O app e o jogo só leem esses nomes.";
         }
         if (nup) {
             if (!Nup.picked(dump) && (!dump.isFile() || !dump.canRead())) {
-                f.detail = dump + " is not a readable file.";
-                return "The app cannot read " + fn + ". Check that All files access is on for the app.";
+                f.detail = dump + " não é um arquivo que dê para ler.";
+                return "O app não consegue ler " + fn + ". Veja se o acesso a todos os arquivos está ligado para o app.";
             }
             try { Nup.open(dump); } catch (IOException e) {
                 f.detail = fn + ": " + e.getMessage();
                 if (e instanceof Nsp.Refused) return ((Nsp.Refused) e).plain;   // already in the player's words
-                return "The app cannot open " + fn + ". Pick it again, or copy it to the phone's storage and pick it there.";
+                return "O app não consegue abrir " + fn + ". Escolha de novo, ou copie para o armazenamento do aparelho e escolha lá.";
             }
         } else if (!dump.isDirectory()) {
-            f.detail = dump + " is not a readable folder.";
-            return "The app cannot read the folder " + fn + ". Check that All files access is on for the app.";
+            f.detail = dump + " não é uma pasta que dê para ler.";
+            return "O app não consegue ler a pasta " + fn + ". Veja se o acesso a todos os arquivos está ligado para o app.";
         }
         List<Long> have = versions(dump);
         if (have.isEmpty()) {
             if (!nup && new File(dump, "exefs/main.npdm").isFile()) {
-                f.detail = dump + " has exefs/ at its top, and no base/ or updates/.";
-                return "This folder holds one version's files. Pick the folder above it, the one that holds a folder named base.";
+                f.detail = dump + " tem exefs/ logo no começo, e não tem base/ nem updates/.";
+                return "Esta pasta tem os arquivos de uma versão só. Escolha a pasta acima dela, a que tem uma pasta chamada base.";
             }
             if (nup) {
-                f.detail = fn + ": no exefs/main in its base or an update package.";
-                return "There is no game code in " + fn + ". Make it again from the game and its update.";
+                f.detail = fn + ": sem exefs/main na base ou numa atualização.";
+                return "Não há código de jogo em " + fn + ". Faça de novo com o jogo e a atualização dele.";
             }
-            f.detail = dump + ": no base/exefs/main and no updates/<version>/exefs/main.";
-            return "The app cannot find a game in " + fn + ". Pick the folder that holds a folder named base or updates.";
+            f.detail = dump + ": sem base/exefs/main e sem updates/<versão>/exefs/main.";
+            return "O app não achou um jogo em " + fn + ". Escolha a pasta que tem dentro uma pasta chamada base ou updates.";
         }
         try {
             f.titleId = Pack.titleIdOf(dump);
         } catch (IOException e) {
             f.detail = e.getMessage();   // build text in the player's words (0.1.8)
-            return "The app cannot tell which game these game files hold. Dump the game again.";
+            return "O app não sabe qual jogo há nestes arquivos. Faça a cópia do jogo de novo.";
         }
         Profile prof = Profile.of(f.titleId);
         if (prof == null) {
@@ -418,38 +418,38 @@ public final class DumpLayout {   // the library previews the same snapshot as P
             f.otherBuild = true;
             long newest = have.get(have.size() - 1);   // build text in the player's words (0.1.8)
             String shown = shownVersion(dump, newest);
-            f.detail = "The game files hold " + describe(dump) + ".\n" + prof.supported();
-            return "These game files hold " + (shown != null ? prof.name + " " + shown + ", a version" : "a version of " + prof.name) + " this app has not been tested with. It is tested with "
-                    + prof.supportedShort() + ". Dump that version, or use Try anyway, but the game may not start or may crash.";
+            f.detail = "Os arquivos do jogo têm " + describe(dump) + ".\n" + prof.supported();
+            return "Estes arquivos do jogo têm " + (shown != null ? prof.name + " " + shown + ", uma versão" : "uma versão de " + prof.name) + " com que este app não foi testado. Ele foi testado com "
+                    + prof.supportedShort() + ". Faça a cópia dessa versão, ou use Tentar assim mesmo, mas o jogo pode não abrir ou fechar sozinho.";
         }
         long v = f.version;
         String where = nup ? fn + ":" + selector(dump, v, false) : name(v);
         if (!exists(dump, v, "exefs/main.npdm")) {   // build text in the player's words (0.1.8)
-            f.detail = where + " has no exefs/main.npdm.";
-            return "Part of the game's code is missing from these game files. Dump the game again.";
+            f.detail = where + " não tem exefs/main.npdm.";
+            return "Falta parte do código do jogo nestes arquivos. Faça a cópia do jogo de novo.";
         }
         if (!hasRomfs(dump, v)) {
             // direct NSP/XCI source file moved or removed
             if (Direct.is(dump)) {
                 List<File> missing = Direct.missing(dump);
-                f.detail = "Missing source file(s) referenced by " + dump + "/" + Direct.MANIFEST + ": " + missing;
-                return "One of the game's original NSP/XCI files is missing. Put it back where it was, or build the game again.";
+                f.detail = "Faltam arquivos de origem usados por " + dump + "/" + Direct.MANIFEST + ": " + missing;
+                return "Falta um dos arquivos NSP/XCI originais do jogo. Ponha de volta onde estava ou monte o jogo de novo.";
             }
 
-            f.detail = name(v) + " of " + fn + " has no RomFS with files, neither its own nor the base's.";
-            return "The game data is missing from these game files. Dump the game again.";
+            f.detail = name(v) + " de " + fn + " não tem RomFS com arquivos, nem próprio nem da base.";
+            return "Faltam os dados do jogo nestes arquivos. Faça a cópia do jogo de novo.";
         }
         try {
             String id = npdmTitle(dump, v);
             if (!id.equals(f.titleId)) {
-                f.detail = where + " is of " + id + ", the game is " + f.titleId + ".";
-                return "These game files mix parts of two different games. Keep only one game's files together, then try again.";
+                f.detail = where + " é de " + id + ", o jogo é " + f.titleId + ".";
+                return "Estes arquivos misturam partes de dois jogos diferentes. Deixe juntos só os de um jogo e tente de novo.";
             }
             if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
             else if (Direct.is(dump)) f.dlc = Direct.read(dump).aoc.size();   // direct NSP/XCI add-ons
         } catch (IOException e) {
             f.detail = where + ": " + e.getMessage();
-            return "The app cannot read part of these game files. Dump the game again.";
+            return "O app não consegue ler parte destes arquivos do jogo. Faça a cópia do jogo de novo.";
         }
         if (!nup && !Direct.is(dump)) {   // direct NSP/XCI sets f.dlc above
             File[] dlc = new File(dump, "dlc").listFiles(File::isDirectory);
@@ -536,7 +536,7 @@ public final class DumpLayout {   // the library previews the same snapshot as P
         String sel = selector(dump, v, false);
         Nup.Pkg p = n.find(sel);
         Nup.Node x = p == null ? null : n.lookup(p, "exefs/main.npdm");
-        if (x == null || x.dir) throw new IOException("no exefs/main.npdm");
+        if (x == null || x.dir) throw new IOException("sem exefs/main.npdm");
         return Pack.programId(n.read(x, -1), dump.getName() + ":" + sel + "/exefs/main.npdm");
     }
 
@@ -574,7 +574,7 @@ public final class DumpLayout {   // the library previews the same snapshot as P
         static String pythonRomfsPath(File dir) { return new File(dir, MANIFEST).getPath() + ":romfs"; }
         static Manifest read(File dir) throws IOException {
             File f = new File(dir, MANIFEST);
-            if (!f.isFile()) throw new IOException(f + " does not exist");
+            if (!f.isFile()) throw new IOException(f + " não existe");
             String fmt = null; long ver = 0; File base = null, upd = null; Map<Integer, Aoc> aoc = new LinkedHashMap<>();
             for (String raw : java.nio.file.Files.readAllLines(f.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
                 String line = raw.trim(); if (line.isEmpty() || line.startsWith("#")) continue;

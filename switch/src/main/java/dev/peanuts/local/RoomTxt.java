@@ -77,7 +77,7 @@ public final class RoomTxt {
         if (titleId == null || !titleId.matches("[0-9A-Fa-f]{16}")) throw new IllegalArgumentException("title ID is not 16 hex digits: " + titleId);
         if (mods == null || !mods.matches("[0-9A-Fa-f]{16}")) throw new IllegalArgumentException("mods fingerprint is not 16 hex digits: " + mods);
         String name = cut(clean(nickname == null ? "" : nickname).trim(), NAME_MAX);
-        if (name.isEmpty()) throw new IllegalArgumentException("no nickname");
+        if (name.isEmpty()) throw new IllegalArgumentException("sem apelido");
         Map<String, String> m = new LinkedHashMap<>();
         m.put("v", String.valueOf(VERSION));
         m.put("t", titleId.toUpperCase(Locale.ROOT));

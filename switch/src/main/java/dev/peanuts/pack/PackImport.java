@@ -54,7 +54,7 @@ public final class PackImport {
     /** A failure: the plain refusal, or, when the old pack was left aside, the sentence that says so */
     static Refused failed(FirstImport.Game g, String why, String detail) {
         if (!aside(g.target)) return new Refused(why, detail);
-        return new Refused(FirstImport.swapFailed(g), "Kept as: " + g.target.getPath() + ".replaced\n" + detail, false);
+        return new Refused(FirstImport.swapFailed(g), "Guardado como: " + g.target.getPath() + ".replaced\n" + detail, false);
     }
 
     /** The pack is in: whether the game got its list entry, what the player reads, the details */
@@ -81,33 +81,33 @@ public final class PackImport {
     /** Imports source (a .zip or a pack folder) for g, whose import the caller took ({@link #take}); see the class comment. Gives it back at its end, whatever
      *  happened. Off the main thread */
     public static Done run(Context c, FirstImport.Game g, File source, Titles titles) throws Refused {
-        if (!busy(g.titleId)) throw new IllegalStateException("import pack: " + g.titleId + " was not taken");
+        if (!busy(g.titleId)) throw new IllegalStateException("import pack: " + g.titleId + " não foi aceito");
         try {
             return run0(c, g, source, titles);
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.w(TAG, "import pack: " + g.titleId + " from " + source + ": " + e, e);
-            throw failed(g, "The pack could not be imported: the app ran into an error (see Details)", "Pack folder: " + g.target + "\n" + e);
+            throw failed(g, "Não foi possível importar o pacote: o app teve um erro (veja Detalhes)", "Pasta do pacote: " + g.target + "\n" + e);
         } finally {
             give(g.titleId);
         }
     }
 
     private static Done run0(Context c, FirstImport.Game g, File source, Titles titles) throws Refused, ReflectiveOperationException {
-        String where = "Pack folder: " + g.target;
+        String where = "Pasta do pacote: " + g.target;
         try {
             before(c, g, where);
             String id = Upstream.titleOf(source);
-            if (!id.equals(g.titleId)) throw new Refused(FirstImport.otherTitle(g, id, titles.name(id), titles.where(id)), "The pack's title ID: " + id + "\nThis game's: " + g.titleId);
+            if (!id.equals(g.titleId)) throw new Refused(FirstImport.otherTitle(g, id, titles.name(id), titles.where(id)), "O ID do pacote: " + id + "\nO deste jogo: " + g.titleId);
             long need = size(source), free = freeSpace(g.target);
             if (!FirstImport.fits(need, free)) throw new Refused(FirstImport.lowSpace(need, free), where);
         } catch (IOException e) {
-            throw new Refused(e.getMessage(), "Source: " + source + "\n" + where);
+            throw new Refused(e.getMessage(), "Origem: " + source + "\n" + where);
         }
         Object pack;
         try {
             pack = Upstream.stage(source, g.target.getParentFile(), g.titleId);   // beside the pack folder: the rename stays on its storage
         } catch (IOException e) {
-            throw new Refused(e.getMessage(), "Source: " + source + "\n" + where);
+            throw new Refused(e.getMessage(), "Origem: " + source + "\n" + where);
         }
         File part = Upstream.packDir(pack);
         try {
@@ -130,17 +130,17 @@ public final class PackImport {
         boolean packThere = new File(g.target, "pack.tsv").isFile();
         for (String[] row : Upstream.listed(c, g.titleId)) {   // {name, gameDir, packDir}
             boolean same = g.file != null && Upstream.samePath(row[1], g.file.getPath());   // this game's own entry (not ready): Game.put replaces it
-            if (!same && packThere && Upstream.samePath(row[2], g.target.getPath())) throw new Refused(FirstImport.inUse(g), where + "\nThe other copy: " + row[1]);
+            if (!same && packThere && Upstream.samePath(row[2], g.target.getPath())) throw new Refused(FirstImport.inUse(g), where + "\nA outra cópia: " + row[1]);
         }
         if (g.buildFile != null) {   // this game's own job: the next Build resumes it whatever pack folder it writes to (dev.peanuts.build.Prepare, step 2)
             File work = Upstream.workOf(g.buildFile, g.titleId), jf = Upstream.jobFileOf(work);
             String[] j = jf.isFile() ? job(jf) : null;
-            if (j != null && !"done".equals(j[0]) && !j[0].isEmpty()) throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "Working files: " + work + "\n" + where);
+            if (j != null && !"done".equals(j[0]) && !j[0].isEmpty()) throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "Arquivos de trabalho: " + work + "\n" + where);
         }
         File remembered = Upstream.rememberedJob(c);   // Home's Prepare card: a job of any game that writes to this pack folder (upstream's import asks the same)
         String[] j = remembered != null && remembered.isFile() ? job(remembered) : null;
         if (j != null && !"done".equals(j[0]) && Upstream.samePath(j[1], g.target.getPath()))
-            throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "Working files: " + remembered.getParentFile().getParentFile() + "\n" + where);
+            throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "Arquivos de trabalho: " + remembered.getParentFile().getParentFile() + "\n" + where);
     }
 
     /** A job file's {state, pack}, null when it is not one of this app's format (it then writes nothing) */
@@ -153,12 +153,12 @@ public final class PackImport {
         String version = Upstream.packVersion(pack);
         if (g.file == null) {
             String bad = FirstImport.versionProblem(g, version);
-            if (bad != null) throw new Refused(bad, "The pack's version: " + version + "\n" + where);
+            if (bad != null) throw new Refused(bad, "A versão do pacote: " + version + "\n" + where);
             return;
         }
         String[] r = Upstream.buildCheck(pack, g.file);   // {kind, message, detail}
         if (r[0].equals("OK")) return;
-        String detail = (r[2] == null || r[2].isEmpty() ? "" : r[2] + "\n") + "Game file: " + g.file + "\n" + where;
+        String detail = (r[2] == null || r[2].isEmpty() ? "" : r[2] + "\n") + "Arquivo do jogo: " + g.file + "\n" + where;
         if (r[0].equals("OTHER_BUILD") || r[0].equals("MISSING")) throw new Refused(FirstImport.otherBuild(g, version), detail);
         throw new Refused(r[1], detail);   // UNREADABLE, UNSUPPORTED, ROMFS: upstream's own sentence
     }
@@ -171,7 +171,7 @@ public final class PackImport {
             if (picked != null && !Upstream.samePath(picked, g.target.getPath())) {
                 Upstream.forgetPickedPack(c, g.titleId);   // Folders.packFor takes a picked folder first: Build would not use the imported pack
                 if (picked.equals(Upstream.lastPackFolder(c))) Upstream.forgetLastPackFolder(c);
-                detail += "\nThe pack folder picked before (" + picked + ") is kept as it was; the game now uses this one.";
+                detail += "\nA pasta de pacote escolhida antes (" + picked + ") ficou como estava; o jogo agora usa esta.";
             }
             String lp = Upstream.libraryProblem(g.target, g.titleId);
             boolean older = lp != null && Upstream.olderLibrary(g.target, g.titleId);

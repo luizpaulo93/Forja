@@ -182,7 +182,7 @@ public final class Installer {
             String active = installedVersion(root, packageName);
             if (version.equals(active)) return null;
             File src = versionDir(root, packageName, version);
-            if (!src.isDirectory()) throw new IOException(packageName + " " + version + " is not on this device");
+            if (!src.isDirectory()) throw new IOException(packageName + " " + version + " não está neste aparelho");
             refuseIfIncompatible(src);
             String warning = buildIdWarning(src, knownBuildId);
             refuseIfGameRunning(ctx);   // re-check right before the swap (found in review): this window is tiny, but still a window
@@ -219,7 +219,7 @@ public final class Installer {
         ReentrantLock lock = lockFor(packageName);
         lock.lock();
         try {
-            if (version.equals(installedVersion(root, packageName))) throw new IOException("cannot remove the installed version; switch away from it first");
+            if (version.equals(installedVersion(root, packageName))) throw new IOException("não é possível tirar a versão instalada; troque antes para outra");
             delete(versionDir(root, packageName, version));
         } finally {
             lock.unlock();
@@ -250,7 +250,7 @@ public final class Installer {
     }
 
     private static void refuseIfGameRunning(Context ctx) throws IOException {
-        if (gameRunning(ctx)) throw new IOException("close the game first. Its companion cannot be changed while the game runs.");
+        if (gameRunning(ctx)) throw new IOException("primeiro feche o jogo. O app da segunda tela não pode mudar com o jogo aberto.");
     }
 
     // ---- Compatibility: refuse a package this runtime cannot load, warn when it may not support the running game's build ----
@@ -271,7 +271,7 @@ public final class Installer {
     /** Refuses before anything is touched (pkgDir is still just a staging/archived folder, safe to abandon) when the package needs a newer runtime than this app has */
     private static void refuseIfIncompatible(File pkgDir) throws IOException {
         int min = minRuntimeOf(pkgDir);
-        if (min > RUNTIME_VERSION) throw new IOException("this version needs a newer app (companion runtime " + min + ", this app has " + RUNTIME_VERSION + "). Update the app first.");
+        if (min > RUNTIME_VERSION) throw new IOException("esta versão precisa de um app mais novo (versão " + min + ", este app tem a " + RUNTIME_VERSION + "). Atualize o app antes.");
     }
 
     /** Null when ok, unknown (knownBuildId null), or the package declares no native module (asset-only, nothing to check); else a warning the caller should
@@ -305,9 +305,9 @@ public final class Installer {
     private static void verify(File zip, Catalog.Item item, Progress progress) throws IOException {
         String want = item.sha256;
         if (want == null && item.sha256Url != null) want = parseSha256(fetchText(item.sha256Url));   // a network/parse failure here throws out of fetchText/is left null by parseSha256 - either way "want" stays null and the check below refuses, it does not silently downgrade
-        if (want == null) throw new IOException("no checksum published for " + item.packageName + " " + item.version + " - refusing to install an unverified native package (no release digest and no .sha256 asset)");
+        if (want == null) throw new IOException("no checksum published for " + item.packageName + " " + item.version + ": não é instalado sem uma conferência publicada");
         String got = sha256(zip, progress);
-        if (!want.equalsIgnoreCase(got)) throw new IOException("sha256 mismatch for " + item.packageName + " " + item.version + ": the download does not match the published checksum - refusing to install it");
+        if (!want.equalsIgnoreCase(got)) throw new IOException("sha256 mismatch for " + item.packageName + " " + item.version + ": o download não passou na conferência, então não foi instalado");
     }
 
     private static String sha256(File f, Progress progress) throws IOException {
@@ -363,10 +363,10 @@ public final class Installer {
         if (!fresh.mkdirs()) throw new IOException("cannot create " + fresh);
         try {
             extract(zip, fresh, progress);
-            if (!new File(fresh, "package.json").isFile() || !new File(fresh, "dualscreen/manifest.json").isFile()) throw new IOException("this file is not a dual-screen companion (no package.json and dualscreen/manifest.json)");
+            if (!new File(fresh, "package.json").isFile() || !new File(fresh, "dualscreen/manifest.json").isFile()) throw new IOException("este arquivo não é um app de segunda tela (sem package.json e dualscreen/manifest.json)");
             String manifest = new String(Files.readAllBytes(new File(fresh, "dualscreen/manifest.json").toPath()), StandardCharsets.UTF_8);
             String title = new JSONObject(manifest).optString("title_id", "").toUpperCase(Locale.ROOT);
-            if (!title.isEmpty() && !title.equals(titleId)) throw new IOException("package is for title " + title + ", not " + titleId);
+            if (!title.isEmpty() && !title.equals(titleId)) throw new IOException("o pacote é do título " + title + ", não " + titleId);
             refuseIfIncompatible(fresh);   // before anything is activated - fresh is still just a staging folder, safe to abandon on throw (the finally below deletes it)
             String warning = buildIdWarning(fresh, knownBuildId);
             try (OutputStream o = new FileOutputStream(new File(fresh, "installed.json"))) {
@@ -404,13 +404,13 @@ public final class Installer {
         }
         boolean movedOld = false;
         if (active.isDirectory()) {
-            if (!active.renameTo(oldSlot)) throw new IOException("cannot activate " + packageName + " " + newVersion + ": the currently active version would not move aside");
+            if (!active.renameTo(oldSlot)) throw new IOException("não foi possível ativar " + packageName + " " + newVersion + ": the currently active version would not move aside");
             movedOld = true;
         }
         if (!newActiveSource.renameTo(active)) {
-            if (movedOld && oldSlot.renameTo(active)) throw new IOException("cannot activate " + packageName + " " + newVersion + "; the previous version is still active");
+            if (movedOld && oldSlot.renameTo(active)) throw new IOException("não foi possível ativar " + packageName + " " + newVersion + "; a versão anterior continua valendo");
             // both renames failed - the rarest case. The previous version (if any) stays parked in "<package>.old", never deleted, so repair() can restore it later
-            throw new IOException("cannot activate " + packageName + " " + newVersion + (movedOld ? "; the previous version is safely parked and will be restored automatically" : ""));
+            throw new IOException("não foi possível ativar " + packageName + " " + newVersion + (movedOld ? "; a versão anterior está guardada e volta sozinha" : ""));
         }
         if (movedOld) archiveOldSlot(root, packageName, oldSlot);
     }

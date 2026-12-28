@@ -44,7 +44,7 @@ public final class ProfileButton {
         UsersPort.User now = current(a, users);
         item.content(UserFace.box(a, now.name, UserPictures.of(a.getFilesDir(), now.uid, users.indexOf(now)), HomeBar.ICON, HomeBar.ICON / 2, false));   // round in the capsule
         item.name = now.name;
-        item.setContentDescription(now.name + ", playing now. Profile and switching users");
+        item.setContentDescription(now.name + ", jogando agora. Perfil e troca de usuário");
     }
 
     private static UsersPort.User current(Context c, List<UsersPort.User> users) {
@@ -67,14 +67,14 @@ public final class ProfileButton {
         pop.setBackgroundDrawable(new ColorDrawable(0));
         pop.setOutsideTouchable(true);
 
-        View profile = row(a, null, users, 0, "Profile", "Picture, name and saves", v -> {
+        View profile = row(a, null, users, 0, "Profile", "Imagem, nome e saves", v -> {
             pop.dismiss();
             openSettings.run();
             a.getWindow().getDecorView().post(() -> dev.peanuts.ui.SettingsPage.go(a, "users"));   // once Settings is laid out: its Users section, this user's card focused
         });
         UserFace.rowIcon(a, profile, "user");
         card.addView(profile);
-        View change = PUi.button(a, "Switch profile", PUi.Kind.TONAL, Feel.button(v -> { pop.dismiss(); switchDialog(a, anchor, openSettings); }));
+        View change = PUi.button(a, "Trocar de perfil", PUi.Kind.TONAL, Feel.button(v -> { pop.dismiss(); switchDialog(a, anchor, openSettings); }));
         LinearLayout.LayoutParams lp = PUi.fill();
         lp.setMargins(PUi.dp(a, 8), PUi.dp(a, 6), PUi.dp(a, 8), PUi.dp(a, 8));
         card.addView(change, lp);
@@ -95,10 +95,10 @@ public final class ProfileButton {
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         int p = PUi.dp(a, 20);
         card.setPadding(p, p, p, p);
-        TextView title = PUi.text(a, "Switch profile", 22, R.color.pn_text, 800);
+        TextView title = PUi.text(a, "Trocar de perfil", 22, R.color.pn_text, 800);
         title.setAccessibilityHeading(true);
         card.addView(title, PUi.wrap());
-        PUi.add(card, PUi.small(a, "Games you start here play as the user you pick."), 4, PUi.wrap());
+        PUi.add(card, PUi.small(a, "Os jogos que você abre aqui usam o usuário que você escolher."), 4, PUi.wrap());
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(a);
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout row = new LinearLayout(a);
@@ -118,7 +118,7 @@ public final class ProfileButton {
             c.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.pn_card), PUi.dp(a, 16), PUi.col(a, on ? R.color.pn_primary : R.color.pn_card_stroke), PUi.dp(a, on ? 2 : 1))));
             c.setFocusable(true);
             c.setClickable(true);
-            c.setContentDescription(u.name + (on ? ", playing now" : ""));
+            c.setContentDescription(u.name + (on ? ", jogando agora" : ""));
             c.addView(UserFace.box(a, u.name, UserPictures.of(a.getFilesDir(), u.uid, i), 112, 14, false));
             TextView n = PUi.text(a, u.name, 16, R.color.pn_text, 700);
             n.setSingleLine(true);
@@ -164,7 +164,7 @@ public final class ProfileButton {
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setGravity(Gravity.CENTER_HORIZONTAL);
         mid.addView(new dev.peanuts.ui.CrackingPeanut(a), new LinearLayout.LayoutParams(PUi.dp(a, 180), PUi.dp(a, 180)));
-        TextView t = PUi.text(a, "Switching to " + u.name, 20, R.color.pn_text, 700);
+        TextView t = PUi.text(a, "Trocando para " + u.name, 20, R.color.pn_text, 700);
         t.setPadding(0, PUi.dp(a, 12), 0, 0);
         mid.addView(t, PUi.wrap());
         cover.addView(mid, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));

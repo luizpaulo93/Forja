@@ -46,73 +46,73 @@ public final class SettingsSections {
         @Override public String toString() { return section.key + "/" + group; }
     }
 
-    public static final String MORE = "More";
-    private static final String DEFAULTS = "For every game. A game's own settings come first.";
+    public static final String MORE = "Mais";
+    private static final String DEFAULTS = "Para todos os jogos. Os ajustes próprios de um jogo valem mais.";
 
     private static Row r(String title, String icon) { return new Row(title, icon); }
 
     public static final List<Section> ALL = Collections.unmodifiableList(java.util.Arrays.asList(
-            new Section("library", "Library", "library", "Where the app finds your games, the space they take and the time you played.",
-                    new Group("Folders", r("Game folder", "folder-games"), r("Update and DLC folder", "addons"), r("Build folder", "folder-build"), r("Saves folder", "folder-saves"), r("Frontend pictures", "picture"), r("Frontend folder", "external"), r("Add folder", "add"),
-                            r("Folders", "folder"), r("Rescan", "search")),
-                    new Group("Builds", r("Only while charging", "battery"), r("Overnight", "sleep")),
-                    new Group("PC", r("Ignore PCs", "link")),
-                    new Group("Space", r("Load NSP / XCI directly", "storage"), r("Free up space", "trash"), r("Storage", "storage")),
-                    new Group("Play time", r("Played", "clock"))),
-            new Section("console", "Console", "console", "What games find on a console of their own: its keys, its firmware, its language and its clock.",
-                    new Group("Keys and firmware", r("Keys", "key"), r("Firmware", "firmware")),
-                    new Group("Language", r("Console language", "language")),
-                    new Group("Clock", r("Time of day", "clock"))),
-            new Section("graphics", "Graphics", "driver", DEFAULTS,
-                    new Group("Driver", r("GPU driver", "driver")),
-                    new Group("Picture", r("Console mode", "docked"), r("Resolution", "resolution"), r("Resolution scale", "scale"), r("Upscaler", "upscale"),
-                            r("FSR sharpness", "sharpness"), r("CRT filter", "crt"), r("CRT filter on the bottom screen", "crt"), r("Dynamic resolution", "dynamic")),
-                    new Group("Speed", r("Frame rate cap", "gauge"), r("Frame generation", "frame-gen"), r("Frame generation options", "frame-gen"), r("Use fast cores", "cores"), r("Learn shaders while playing", "shader-learn"), r("Overlay", "overlay"))),
-            new Section("controls", "Controls", "controller", DEFAULTS,
-                    new Group("Controllers", r("Controllers", "controller")),
-                    new Group("Touch", r("On-screen controller", "touch-controls")),
-                    new Group("In game", r("Controller: in-game panel", "controller"), r("Quick menu button", "menu"))),
+            new Section("library", "Biblioteca", "library", "Onde o app acha os jogos, o espaço que ocupam e o tempo que você jogou.",
+                    new Group("Pastas", r("Pasta de jogos", "folder-games"), r("Pasta de atualizações e DLC", "addons"), r("Pasta de montagem", "folder-build"), r("Pasta de saves", "folder-saves"), r("Imagens do launcher", "picture"), r("Pasta do launcher", "external"), r("Adicionar pasta", "add"),
+                            r("Pastas", "folder"), r("Procurar de novo", "search")),
+                    new Group("Montagens", r("Só carregando", "battery"), r("Durante a noite", "sleep")),
+                    new Group("PC", r("Ignorar computadores", "link")),
+                    new Group("Espaço", r("Ler NSP / XCI direto", "storage"), r("Liberar espaço", "trash"), r("Armazenamento", "storage")),
+                    new Group("Tempo de jogo", r("Jogado", "clock"))),
+            new Section("console", "Console", "console", "O que os jogos encontram num console de verdade: chaves, firmware, idioma e relógio.",
+                    new Group("Chaves e firmware", r("Chaves", "key"), r("Firmware", "firmware")),
+                    new Group("Idioma", r("Idioma do console", "language")),
+                    new Group("Relógio", r("Hora do dia", "clock"))),
+            new Section("graphics", "Gráficos", "driver", DEFAULTS,
+                    new Group("Driver", r("Driver de vídeo", "driver")),
+                    new Group("Imagem", r("Modo do console", "docked"), r("Resolução", "resolution"), r("Escala da resolução", "scale"), r("Ampliação", "upscale"),
+                            r("Nitidez do FSR", "sharpness"), r("Filtro CRT", "crt"), r("Filtro CRT na tela de baixo", "crt"), r("Resolução dinâmica", "dynamic")),
+                    new Group("Velocidade", r("Limite de quadros", "gauge"), r("Geração de quadros", "frame-gen"), r("Opções da geração de quadros", "frame-gen"), r("Usar os núcleos rápidos", "cores"), r("Aprender shaders jogando", "shader-learn"), r("Painel", "overlay"))),
+            new Section("controls", "Controles", "controller", DEFAULTS,
+                    new Group("Controles", r("Controles", "controller")),
+                    new Group("Toque", r("Controle na tela", "touch-controls")),
+                    new Group("No jogo", r("Controle: painel do jogo", "controller"), r("Botão do menu rápido", "menu"))),
             // Screens: a device without a second screen builds no row of Second screen (LibrarySettings), so the group is not there (ScreensCard names its rows)
-            new Section("screens", "Screens", "companion", "What each screen shows, where the companion goes, and when the screen stays on.",
-                    new Group("Second screen", r("Bottom screen", "companion"), r("Games without a companion", "screens-cover"), r("Swap screens", "swap-off"),
-                            r("Match main screen brightness", "sun")),
-                    new Group("Companion", r("Companion beside the game", "beside"), r("Companion on a TV", "tv-companion")),
-                    new Group("TV", r("TV and monitors", "tv")),
-                    new Group("Display", r("Screen rotation", "screen-landscape"), r("Arrange screens", "picture"), r("Keep the screen on while preparing", "awake"))),
-            new Section("users", "Users", "user", "Who plays, and the Miis and amiibo games can use.",
-                    new Group("Users", r("Users", "user")),
+            new Section("screens", "Telas", "companion", "O que cada tela mostra, onde fica o app da segunda tela e quando a tela fica ligada.",
+                    new Group("Segunda tela", r("Tela de baixo", "companion"), r("Jogos sem app de segunda tela", "screens-cover"), r("Trocar as telas", "swap-off"),
+                            r("Igualar o brilho da tela principal", "sun")),
+                    new Group("Segunda tela", r("Segunda tela ao lado do jogo", "beside"), r("Segunda tela numa TV", "tv-companion")),
+                    new Group("TV", r("TV e monitores", "tv")),
+                    new Group("Tela", r("Giro da tela", "screen-landscape"), r("Organizar telas", "picture"), r("Manter a tela ligada durante a preparação", "awake"))),
+            new Section("users", "Usuários", "user", "Quem joga, e os Miis e amiibo que os jogos podem usar.",
+                    new Group("Usuários", r("Usuários", "user")),
                     new Group("Miis", r("Miis", "mii")),
-                    new Group("amiibo", r("amiibo", "amiibo"), r("amiibo pictures", "amiibo"))),
-            new Section("app", "App", "settings", "How the app looks and feels, its pop-ups, its in-game panel, and its updates.",
-                    new Group("For your games", r("Build kits", "kit"), r("Companions", "companion")),
-                    new Group("Look", r("Home view", "library"), r("Theme", "contrast")),
-                    new Group("Feel", r("Haptics", "haptics"), r("Motion", "motion"), r("Sounds", "sound")),
-                    new Group("Pop-ups", r("Pop-ups", "info"), r("Place in games", "aim"), r("Pop-up time", "clock"), r("Pop-up size", "resize"),
-                            r("Pop-ups at once", "layers"), r("Pop-up sound", "sound")),
-                    new Group("In-game panel", r("Mods tab", "mods")),
-                    new Group("Updates", r("App update", "download"), r("Check for updates", "update"), r("Changelog", "log"), r("Beta updates", "update"), r("Mod kits", "kit")),
-                    new Group("Account", r("peanuts-native.dev", "user"), r("My reports", "list"), r("Report updates", "update")),
-                    new Group("Extras", r("Smooth Experience", "peanut"), r("Start screen", "play"), r("Preparing graphics notice", "hourglass"),
-                            r("Graphics driver notice", "driver"), r("Play with other apps' sound", "audio"))),
-            new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
-                    new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
-                    new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Send log", "share"))),
-            new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
-                    new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
-            new Section("about", "About", "peanut", "The app, the games in it and the people who made it.")));
+                    new Group("amiibo", r("amiibo", "amiibo"), r("Fotos dos amiibo", "amiibo"))),
+            new Section("app", "App", "settings", "A aparência do app, os avisos, o painel do jogo e as atualizações.",
+                    new Group("Para os seus jogos", r("Kits de montagem", "kit"), r("Segunda tela", "companion")),
+                    new Group("Aparência", r("Visual da tela inicial", "library"), r("Tema", "contrast")),
+                    new Group("Sensação", r("Vibração ao toque", "haptics"), r("Movimento", "motion"), r("Sons", "sound")),
+                    new Group("Pop-ups", r("Pop-ups", "info"), r("Lugar nos jogos", "aim"), r("Tempo dos avisos", "clock"), r("Tamanho dos avisos", "resize"),
+                            r("Avisos ao mesmo tempo", "layers"), r("Som dos avisos", "sound")),
+                    new Group("Painel do jogo", r("Aba Mods", "mods")),
+                    new Group("Atualizações", r("Atualização do app", "download"), r("Procurar atualizações", "update"), r("Novidades", "log"), r("Atualizações beta", "update"), r("Kits de mod", "kit")),
+                    new Group("Conta", r("peanuts-native.dev", "user"), r("Meus relatos", "list"), r("Report updates", "update")),
+                    new Group("Extras", r("Experiência suave", "peanut"), r("Tela de abertura", "play"), r("Aviso de gráficos em preparação", "hourglass"),
+                            r("Aviso do driver de vídeo", "driver"), r("Tocar junto com o som de outros apps", "audio"))),
+            new Section("help", "Ajuda", "info", "Testes deste aparelho, o registro e respostas para dúvidas comuns.",
+                    new Group("Testes", r("Teste do aparelho", "check"), r("Autoteste de gráficos", "self-test")),
+                    new Group("Dúvidas e registros", r("Perguntas e respostas", "question"), r("Compartilhar relatório", "share"), r("Send log", "share"))),
+            new Section("developer", "Desenvolvedor", "developer", "Para testes e para o adb. Deixe como está, a não ser que alguém peça para mudar.",
+                    new Group("Em teste", r("Avançado", "settings"), r("Ajustes de teste", "flask"), r("Controle por ADB (depuração)", "usb"), r("Visão de desenvolvedor", "terminal"))),
+            new Section("about", "Sobre", "peanut", "O app, os jogos dele e quem fez.")));
 
     /** What each section holds, in a few words: a tablet's tile of it (SettingsPage's hub) */
     private static final String[][] SUMMARY = {
-            {"library", "Game, update and DLC folders, builds, space and play time"}, {"console", "Keys, firmware, language and the clock"},
-            {"graphics", "GPU driver, picture and speed"}, {"controls", "Buttons, touch controls and the controller"},
-            {"screens", "Both screens, the companion, a TV, rotation, keeping the screen on"}, {"users", "Users, Miis and amiibo"},
-            {"app", "Home view, theme, haptics, motion, sounds, pop-ups, the in-game panel, updates, Smooth Experience and other apps' sound"},
-            {"help", "Readiness check, self-test, log and answers"}, {"developer", "Advanced, tester settings, adb and Developer view"},
-            {"about", "The app, its games, credits, licenses and Peanuts cracked"}};
+            {"library", "Pastas de jogos, atualizações e DLC, montagens, espaço e tempo de jogo"}, {"console", "Chaves, firmware, idioma e relógio"},
+            {"graphics", "Driver de vídeo, imagem e velocidade"}, {"controls", "Botões, botões na tela e controle"},
+            {"screens", "As duas telas, o app da segunda tela, TV, giro e tela sempre ligada"}, {"users", "Usuários, Miis e amiibo"},
+            {"app", "Visual, tema, vibração, movimento, sons, avisos, painel do jogo, atualizações, Experiência suave e som de outros apps"},
+            {"help", "Teste do aparelho, autoteste, registro e respostas"}, {"developer", "Avançado, ajustes de teste, adb e visão de desenvolvedor"},
+            {"about", "O app, os jogos, créditos e licenças"}};
 
     /** A section's few words of what it holds; its line when there are none. Screens' on a device without a second screen speaks of one screen */
     public static String summary(Section s, DeviceScreens.Kind kind) {
-        if (s.key.equals("screens") && kind != DeviceScreens.Kind.TWO_SCREENS) return "The companion beside the game, a TV, rotation, keeping the screen on";
+        if (s.key.equals("screens") && kind != DeviceScreens.Kind.TWO_SCREENS) return "O app da segunda tela ao lado do jogo, TV, giro e tela sempre ligada";
         for (String[] x : SUMMARY) if (x[0].equals(s.key)) return x[1];
         return s.line;
     }
@@ -124,8 +124,8 @@ public final class SettingsSections {
 
     /** The rows whose values a phone's card of a section shows (SettingsPage's overview), each as its row's title then the word it is shown under */
     private static final String[][] GLANCE = {
-            {"library", "Played", "Played"}, {"graphics", "GPU driver", "Driver", "Frame rate cap", "Frame rate"},
-            {"screens", "Bottom screen", "Bottom screen"}, {"app", "Theme", "Theme", "Home view", "Home"}};
+            {"library", "Jogado", "Jogado"}, {"graphics", "Driver de vídeo", "Driver", "Limite de quadros", "Taxa de quadros"},
+            {"screens", "Tela de baixo", "Tela de baixo"}, {"app", "Tema", "Tema", "Visual da tela inicial", "Início"}};
 
     /** A longer value is a sentence about its row (what it does, what to pick), not what it is set to */
     static final int GLANCE_LONGEST = 26;
@@ -153,11 +153,11 @@ public final class SettingsSections {
     static CharSequence shorten(String title, CharSequence v) {
         if (v == null) return null;
         String t = v.toString();
-        if (title.equals("Played")) {
+        if (title.equals("Jogado")) {
             int at = t.indexOf(" across ");
             return at > 0 ? t.substring(0, at) : t;
         }
-        if (title.equals("GPU driver")) {
+        if (title.equals("Driver de vídeo")) {
             int at = t.indexOf(" (");
             if (at > 0 && t.endsWith(")")) t = t.substring(0, at);
             return t.length() > GLANCE_LONGEST ? t.substring(0, GLANCE_LONGEST - 1).trim() + "\u2026" : t;
@@ -167,10 +167,10 @@ public final class SettingsSections {
 
     /** What each section holds in the fewest words: a phone's card of it when it has no value to show */
     private static final String[][] BRIEF = {
-            {"library", "Folders, builds and space"}, {"console", "Keys, firmware and the clock"}, {"graphics", "Driver, picture and speed"},
-            {"controls", "Buttons, touch and controller"}, {"screens", "Companion, TV and rotation"}, {"users", "Users, Miis and amiibo"},
-            {"app", "Look, feel and updates"}, {"help", "Checks, log and answers"}, {"developer", "Advanced and testing"},
-            {"about", "The app, credits and licenses"}};
+            {"library", "Pastas, montagens e espaço"}, {"console", "Chaves, firmware e relógio"}, {"graphics", "Driver, imagem e velocidade"},
+            {"controls", "Botões, toque e controle"}, {"screens", "Segunda tela, TV e giro"}, {"users", "Usuários, Miis e amiibo"},
+            {"app", "Aparência, toque e atualizações"}, {"help", "Testes, registro e respostas"}, {"developer", "Avançado e testes"},
+            {"about", "O app, créditos e licenças"}};
 
     public static String brief(Section s) {
         for (String[] x : BRIEF) if (x[0].equals(s.key)) return x[1];
@@ -182,14 +182,14 @@ public final class SettingsSections {
      * for it. A row with a switch has the pairs "on" and "off" instead. A value that starts otherwise (upstream changed its text) keeps the table's icon
      */
     static final String[][] BY_VALUE = {
-            {"Bottom screen", "On", "companion", "Off", "screens-android"},
-            {"Games without a companion", "The game's cover", "screens-cover", "Stats", "gauge", "Android's", "screens-android", "Needs", "screens-android"},
-            {"Swap screens", "On", "swap-on", "Off", "swap-off"},
-            {"Companion beside the game", "on", "beside", "off", "screen-landscape"},
-            {"Companion on a TV", "on", "tv-companion", "off", "tv"},
-            {"Screen rotation", "Automatic", "screen-rotate", "Landscape", "screen-landscape", "Reverse", "screen-landscape-reverse"},
-            {"Keep the screen on while preparing", "on", "awake", "off", "sleep"},
-            {"Console mode", "Docked", "docked", "Handheld", "console"}};
+            {"Tela de baixo", "Ligado", "companion", "Desligado", "screens-android"},
+            {"Jogos sem app de segunda tela", "A capa do jogo", "screens-cover", "Números", "gauge", "Android's", "screens-android", "Precisa de", "screens-android"},
+            {"Trocar as telas", "Ligado", "swap-on", "Desligado", "swap-off"},
+            {"Segunda tela ao lado do jogo", "on", "beside", "off", "screen-landscape"},
+            {"Segunda tela numa TV", "on", "tv-companion", "off", "tv"},
+            {"Giro da tela", "Automático", "screen-rotate", "Deitada", "screen-landscape", "Inverter", "screen-landscape-reverse"},
+            {"Manter a tela ligada durante a preparação", "on", "awake", "off", "sleep"},
+            {"Modo do console", "Na base", "docked", "Portátil", "console"}};
 
     /** Whether the row's icon follows its value (BY_VALUE) */
     public static boolean followsValue(String title) {
@@ -216,8 +216,8 @@ public final class SettingsSections {
 
     /** Upstream's headings of the one long page, and the section their rows belong to now (for a row the table does not know, and for Ctl's old names) */
     private static final String[][] HEADINGS = {
-            {"Library", "library"}, {"Updates", "app"}, {"Display", "screens"}, {"Controls", "controls"}, {"Performance and picture", "graphics"},
-            {"Game defaults", "graphics"}, {"System", "console"}, {"Help", "help"}, {"About", "about"}};
+            {"Biblioteca", "library"}, {"Atualizações", "app"}, {"Tela", "screens"}, {"Controles", "controls"}, {"Desempenho e imagem", "graphics"},
+            {"Padrões do jogo", "graphics"}, {"Sistema", "console"}, {"Ajuda", "help"}, {"Sobre", "about"}};
 
     public static Section section(String key) {
         for (Section s : ALL) if (s.key.equals(key)) return s;

@@ -62,7 +62,7 @@ final class DriverFetch {
 
     private static HttpsURLConnection open(String url, String accept) throws IOException {
         URL u = new URL(url);
-        if (!"https".equals(u.getProtocol())) throw new Failure("not an https link: " + url);
+        if (!"https".equals(u.getProtocol())) throw new Failure("não é um link https: " + url);
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-driver-fetch");
         c.setRequestProperty("Accept", accept);
@@ -70,16 +70,16 @@ final class DriverFetch {
         c.setReadTimeout(30000);
         c.setInstanceFollowRedirects(true);   // release assets redirect to GitHub's object storage (https to https)
         int code = c.getResponseCode();
-        if (code == 403 || code == 429) { c.disconnect(); throw new Failure("GitHub rate limit, try again later"); }
+        if (code == 403 || code == 429) { c.disconnect(); throw new Failure("O GitHub atingiu o limite de pedidos, tente mais tarde"); }
         if (code != 200) { c.disconnect(); throw new Failure("GitHub answered HTTP " + code); }
         return c;
     }
 
     private static String why(Throwable e) {
-        if (e instanceof UnknownHostException || e instanceof ConnectException) return "No network (cannot reach GitHub)";
-        if (e instanceof SocketTimeoutException) return "No network (GitHub did not answer in time)";
+        if (e instanceof UnknownHostException || e instanceof ConnectException) return "Sem internet (não foi possível alcançar o GitHub)";
+        if (e instanceof SocketTimeoutException) return "Sem internet (o GitHub não respondeu a tempo)";
         if (e instanceof Failure) return e.getMessage();
-        if (e instanceof JSONException) return "GitHub's answer could not be read: " + e.getMessage();
+        if (e instanceof JSONException) return "Não foi possível ler a resposta do GitHub: " + e.getMessage();
         return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();   // GpuDriver.install's reasons (no meta.json, …)
     }
 
@@ -108,13 +108,13 @@ final class DriverFetch {
 
     /** Downloads the asset into the cache, installs it and returns the driver (network: call off the UI thread) */
     static GpuDriver.Info fetch(Activity a, Asset as) throws IOException {
-        if (as.size > MAX_ZIP) throw new Failure("the zip is larger than 512 MB: not a driver package");
+        if (as.size > MAX_ZIP) throw new Failure("o zip tem mais de 512 MB: não é um pacote de driver");
         File tmp = File.createTempFile("driver-", ".zip", a.getCacheDir());
         try {
             HttpsURLConnection c = open(as.url, "application/octet-stream");
             try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
                 byte[] b = new byte[1 << 16]; long n = 0; int k;
-                while ((k = in.read(b)) > 0) { if ((n += k) > MAX_ZIP) throw new Failure("the download is larger than 512 MB: not a driver package"); out.write(b, 0, k); }
+                while ((k = in.read(b)) > 0) { if ((n += k) > MAX_ZIP) throw new Failure("o download tem mais de 512 MB: não é um pacote de driver"); out.write(b, 0, k); }
             } finally { c.disconnect(); }
             try (InputStream in = new FileInputStream(tmp)) { return GpuDriver.install(a, in, as.name.replaceAll("(?i)(\\.adpkg)?\\.zip$", "")); }
         } finally { tmp.delete(); }
@@ -132,13 +132,13 @@ final class DriverFetch {
     static void dialog(Activity a, int request) {
         String[] labels = new String[REPOS.length];
         for (int k = 0; k < REPOS.length; k++) labels[k] = REPOS[k][1] + "\n  github.com/" + REPOS[k][0];
-        new dev.peanuts.ui.Sheet(a).setTitle("Download a driver (GitHub releases)")
+        new dev.peanuts.ui.Sheet(a).setTitle("Baixar um driver (GitHub)")
                 .setItems(labels, (d, w) -> releases(a, REPOS[w][0], request))
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("Cancelar", null).show();
     }
 
     private static void releases(Activity a, String repo, int request) {
-        AlertDialog wait = busy(a, "Reading the releases of " + repo + "…");
+        AlertDialog wait = busy(a, "Lendo as versões de " + repo + "…");
         new Thread(() -> {
             List<Asset> l = null; String err = null;
             try { l = list(repo); } catch (Throwable e) { err = why(e); }   // nothing on this thread may end the app
@@ -147,18 +147,18 @@ final class DriverFetch {
                 if (gone(a)) return;
                 wait.dismiss();
                 if (fail != null) { dev.peanuts.ui.Toasts.makeText(a, repo + ": " + fail, Toast.LENGTH_LONG).show(); return; }
-                if (got.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, repo + ": no .zip assets in its releases", Toast.LENGTH_LONG).show(); return; }
+                if (got.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, repo + ": nenhum arquivo .zip nas versões", Toast.LENGTH_LONG).show(); return; }
                 String[] labels = new String[got.size()];
                 for (int k = 0; k < got.size(); k++) labels[k] = got.get(k).label();
                 new dev.peanuts.ui.Sheet(a).setTitle(repo)
                         .setItems(labels, (d, w) -> download(a, got.get(w), request))
-                        .setNegativeButton("Back", (d, w) -> dialog(a, request)).show();
+                        .setNegativeButton("Voltar", (d, w) -> dialog(a, request)).show();
             });
         }, "driver-list").start();
     }
 
     private static void download(Activity a, Asset as, int request) {
-        AlertDialog wait = busy(a, "Downloading " + as.name + "…");
+        AlertDialog wait = busy(a, "Baixando " + as.name + "…");
         new Thread(() -> {
             GpuDriver.Info i = null; String err = null;
             try { i = fetch(a, as); } catch (Throwable e) { err = why(e); }   // a damaged zip throws unchecked exceptions too (DriverZip turns them into reasons)
@@ -167,8 +167,8 @@ final class DriverFetch {
             UI.post(() -> {
                 if (gone(a)) return;
                 wait.dismiss();
-                if (fail != null) { dev.peanuts.ui.Toasts.makeText(a, "Not installed: " + fail, Toast.LENGTH_LONG).show(); return; }
-                dev.peanuts.ui.Toasts.makeText(a, "Installed and picked " + got.label(), Toast.LENGTH_LONG).show();
+                if (fail != null) { dev.peanuts.ui.Toasts.makeText(a, "Não instalado: " + fail, Toast.LENGTH_LONG).show(); return; }
+                dev.peanuts.ui.Toasts.makeText(a, "Instalado e escolhido " + got.label(), Toast.LENGTH_LONG).show();
                 GpuDriver.dialog(a, request);
             });
         }, "driver-download").start();

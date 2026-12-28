@@ -17,7 +17,7 @@ final class HomeViews {
     static final int GRID = 0, ROW = 1, COMPACT = 2, CAROUSEL = 3, COVERS = 4, COUNT = 5;
     /** The stored word of each view (PeanutsPrefs.homeView, the control interface's nav view=) */
     static final String[] KEYS = {"grid", "row", "compact", "carousel", "covers"};
-    static final String[] NAMES = {"Grid", "Row", "Compact", "Carousel", "Covers"};
+    static final String[] NAMES = {"Grade", "Linha", "Compacto", "Carrossel", "Capas"};
     /** Each view's Peanuts icon (Icons.get): Grid is the library's four squares, Compact the list */
     static final String[] ICONS = {"library", "view_row", "list", "view_carousel", "view_covers"};
 
@@ -156,15 +156,15 @@ final class HomeViews {
 
     /** "Played today", "Played yesterday", "Played 3 days ago", "Played on <date>"; "Not played" when never */
     static String played(long at, long now) {
-        if (at <= 0) return "Not played";
+        if (at <= 0) return "Nunca jogado";
         Calendar then = Calendar.getInstance(), today = Calendar.getInstance();
         then.setTimeInMillis(at);
         today.setTimeInMillis(now);
         int days = days(then, today);
-        if (days <= 0) return "Played today";
-        if (days == 1) return "Played yesterday";
-        if (days < 7) return "Played " + days + " days ago";
-        return "Played on " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(at));
+        if (days <= 0) return "Jogado hoje";
+        if (days == 1) return "Jogado ontem";
+        if (days < 7) return "Jogado " + days + " dias atrás";
+        return "Jogado em " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(at));
     }
 
     private static int days(Calendar a, Calendar b) {
@@ -174,12 +174,12 @@ final class HomeViews {
     }
 
     /** Compact's right column: "3 h 43 min", "Not played" */
-    static String playShort(long ms) { return ms <= 0 ? "Not played" : PlayLedger.text(ms); }
+    static String playShort(long ms) { return ms <= 0 ? "Nunca jogado" : PlayLedger.text(ms); }
 
     /** The play time as one quiet line: {"3 h 43 min", " played", "7 min", " last time"}, the numbers bold; the last pair empty when the last run is not known */
     static String[] playLine(long ms, long lastRun) {
         if (ms <= 0) return new String[] {"", "", "", ""};
-        return new String[] {PlayLedger.text(ms), " played", lastRun > 0 ? PlayLedger.text(lastRun) : "", lastRun > 0 ? " last time" : ""};
+        return new String[] {PlayLedger.text(ms), " jogado", lastRun > 0 ? PlayLedger.text(lastRun) : "", lastRun > 0 ? " da última vez" : ""};
     }
 
     /** The NO SUPPORT tape's letters in dp: they grow with the cover, 9 to 12; 0 under 72 dp, where the tape has only peanuts and the row says it in words */

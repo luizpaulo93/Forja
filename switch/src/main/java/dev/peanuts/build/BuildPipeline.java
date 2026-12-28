@@ -390,7 +390,7 @@ public final class BuildPipeline {
     static void started(int id, String titleId, String gameName) {
         synchronized (CLOCK) { if (clockId != id) clockStart(id); }
         running = id;
-        lastStep = "import"; lastPercent = 0; lastDetail = "Starting";
+        lastStep = "import"; lastPercent = 0; lastDetail = "Iniciando";
         title = titleId == null ? "" : titleId; name = gameName == null ? "" : gameName; startedAt = System.currentTimeMillis(); endOk = null;
         changed();
     }
@@ -558,7 +558,7 @@ public final class BuildPipeline {
      */
     static String endChannel(android.app.NotificationManager nm, String progressChannel, boolean stoppedByUser) {
         if (front || stoppedByUser) return progressChannel;
-        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, "Build finished", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, "Montagem terminada", android.app.NotificationManager.IMPORTANCE_DEFAULT);
         c.enableVibration(true);
         c.setSound(null, null);
         nm.createNotificationChannel(c);   // no change when it exists already (the user's own settings for it are kept)
@@ -608,7 +608,7 @@ public final class BuildPipeline {
             BuildQueue.Item it = items.get(j);
             if (it == null) {   // this very game builds now
                 String nm = req.name == null || req.name.isEmpty() ? req.titleId : req.name;
-                if (l != null) MAIN.post(() -> l.done(false, nm + " is being built now. Wait for it to finish.", BuildListener.OTHER));
+                if (l != null) MAIN.post(() -> l.done(false, nm + " está sendo montado agora. Espere terminar.", BuildListener.OTHER));
                 continue;
             }
             ids[at.get(j)] = it.id;
@@ -618,7 +618,7 @@ public final class BuildPipeline {
             if (q.running() == null && running == 0 && waitReason == null && next != null && next.id == it.id) {   // nothing before it: it starts now, as before the queue
                 running = it.id;
                 clockStart(it.id);
-                lastStep = "import"; lastPercent = 0; lastDetail = "Starting";
+                lastStep = "import"; lastPercent = 0; lastDetail = "Iniciando";
                 title = req.titleId; name = req.name == null ? "" : req.name; startedAt = System.currentTimeMillis(); endOk = null;
             }
         }
@@ -630,7 +630,7 @@ public final class BuildPipeline {
         } catch (RuntimeException e) {   // not in the manifest, or Android refused a foreground service from the background
             Log.w(TAG, "BuildService start: " + e);
             q.removeAll(added);
-            String refused = "Android did not let the build start. Tap Build again.";   // Android's own words are in the log line above
+            String refused = "O Android não deixou a montagem começar. Toque em Montar de novo.";   // Android's own words are in the log line above
             for (int k = 0; k < n; k++) {
                 int id = ids[k];
                 if (id == 0) continue;
@@ -672,12 +672,12 @@ public final class BuildPipeline {
     }
 
     private static String check(Context ctx, BuildRequest r) {
-        if (r == null) return "Nothing to build.";
-        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "The app cannot tell which game this is. Rescan your games, then build again.";
-        if (r.base == null) return "Pick the game's base file first.";
+        if (r == null) return "Nada para montar.";
+        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "O app não sabe qual jogo é este. Toque em Procurar de novo e monte outra vez.";
+        if (r.base == null) return "Primeiro escolha o arquivo base do jogo.";
         if (!r.base.exists()) { Log.w(TAG, "check: the base file is missing: " + r.base); return "The game's base file is missing. Open the game page to pick it again."; }
         if (r.needsImport() && r.gameDir == null && r.buildDestination == null && dev.peanuts.PeanutsPrefs.buildDir(ctx) == null)
-            return "Add a game folder in Settings › Library, or pick a Build destination, then build.";
+            return "Adicione uma pasta de jogos em Ajustes › Biblioteca, ou escolha um Destino da montagem, e monte.";
         return null;
     }
 

@@ -52,7 +52,7 @@ final class KitAsk {
 
     /** The player vouches for the file: the yes stays off until this is on */
     KitAsk trust() {
-        trust = new PUi.Setting(a, "", "I trust this file", null).value("Only this file. The app asks for each one").toggle(a, false, (b, on) -> Feel.toggled(b, on));
+        trust = new PUi.Setting(a, "", "Confio neste arquivo", null).value("Só este arquivo. O app pergunta para cada um").toggle(a, false, (b, on) -> Feel.toggled(b, on));
         trust.view.setOnClickListener(v -> trust.toggle.toggle());
         Icons.tile((android.widget.TextView) trust.view.getChildAt(0), "info");
         box.row(trust.view);
@@ -80,17 +80,17 @@ final class KitAsk {
 
     private static void enable(Button b, boolean on) { b.setEnabled(on); b.setAlpha(on ? 1f : 0.42f); }
 
-    static final String UNSIGNED = "It can change the settings and shader lists of this game. It cannot change the game's code, the app refuses that without a signature.";
+    static final String UNSIGNED = "Ele pode mudar os ajustes e as listas de shaders deste jogo. Não pode mudar o código do jogo: o app recusa isso sem assinatura.";
 
     /** A kit that was hardly tried says so before it is put in place; go runs at once for any other */
     static void get(Activity a, KitShelf.Item i, dev.peanuts.build.KitRun.Says says, String version, Runnable go) {
         if (i.companion || says == null || !says.asks()) { go.run(); return; }
         dev.peanuts.build.KitStage stage = says.stage;
         boolean broken = stage == dev.peanuts.build.KitStage.BROKEN;
-        new KitAsk(a, "kit", broken ? says.here() ? "This game does not run here yet" : "This game does not run yet" : stage == dev.peanuts.build.KitStage.UNTESTED ? "This kit is untested" : "This kit is experimental", i.name + ", build kit " + version)
-                .say(broken && says.here() ? "It was tried on " + says.run.where() + ", like yours, and did not run." + (says.instead == null ? "" : " It runs with " + dev.peanuts.build.KitRun.driverWord(says.instead.driver) + ": choose that driver for the game first.") : stage.words)
-                .card(false, "What can happen", "The game may not build, not start or look wrong. You can remove the kit again at any time.")
-                .show("Not now", null, null, null, "Get it anyway", go);
+        new KitAsk(a, "kit", broken ? says.here() ? "Este jogo ainda não roda aqui" : "Este jogo ainda não roda" : stage == dev.peanuts.build.KitStage.UNTESTED ? "Este kit não foi testado" : "Este kit é experimental", i.name + ", kit de montagem " + version)
+                .say(broken && says.here() ? "Foi testado em " + says.run.where() + ", como o seu, e não rodou." + (says.instead == null ? "" : " Funciona com " + dev.peanuts.build.KitRun.driverWord(says.instead.driver) + ": escolha esse driver para o jogo antes.") : stage.words)
+                .card(false, "O que pode acontecer", "O jogo pode não ser montado, não abrir ou aparecer errado. Você pode tirar o kit quando quiser.")
+                .show("Agora não", null, null, null, "Pegar assim mesmo", go);
     }
 
     // ---- A file's kit or companion, and the project's own is there now ----
@@ -98,25 +98,25 @@ final class KitAsk {
     static void signed(Activity a, KitShelf.Item i, Runnable again) {
         Context c = a.getApplicationContext();
         if (i.companion) {
-            new KitAsk(a, "companion", "The catalog has this companion now", i.name + ", companion " + i.next)
-                    .say("You use one from a file. The catalog has a companion for this game now, and the app can check it.")
-                    .card(true, "If you switch", "You see its updates here. Your file stays on this device, so you can go back.")
-                    .show("Switch", () -> KitRow.start(a, i, null), null, null, "Keep my file", () -> { PeanutsPrefs.companionKept(c, i.titleId, i.next); if (again != null) again.run(); });
+            new KitAsk(a, "companion", "O catálogo agora tem este app de segunda tela", i.name + ", segunda tela " + i.next)
+                    .say("Você usa um que veio de arquivo. O catálogo agora tem um para este jogo, e o app consegue conferir.")
+                    .card(true, "Se você trocar", "As atualizações dele aparecem aqui. O seu arquivo fica no aparelho, então dá para voltar.")
+                    .show("Trocar", () -> KitRow.start(a, i, null), null, null, "Manter o meu arquivo", () -> { PeanutsPrefs.companionKept(c, i.titleId, i.next); if (again != null) again.run(); });
             return;
         }
         boolean higher = i.have != null && PnkStore.compareVersions(i.have, i.next) > 0;
-        new KitAsk(a, "kit", "The signed kit is here now", i.name + ", build kit " + i.next)
-                .say(higher ? "Your file calls itself " + i.have + ", the signed kit is " + i.next + ". The number of a file kit is up to the person who made it, so it says nothing about which one is newer."
-                        : "You use a kit from a file. The project has checked one for this game now and signed it.")
-                .card(true, "If you switch", "Updates come by themselves. Your file stays on this device, so you can go back.")
-                .card(false, "If you keep your file", "The app asks again only when there is a newer signed kit.")
-                .show("Switch", () -> { KitRow.start(a, i, e -> { if (e == null) switched(a, i); }); fetching(a, "Switching to the signed kit", i.name + ", build kit " + i.next, i.key()); }, null, null, "Keep my file", () -> keep(a, i, again));
+        new KitAsk(a, "kit", "O kit assinado chegou", i.name + ", kit de montagem " + i.next)
+                .say(higher ? "O seu arquivo diz ser " + i.have + ", o kit assinado é " + i.next + ". O número de um kit de arquivo é escolhido por quem fez, então não diz qual é mais novo."
+                        : "Você usa um kit que veio de arquivo. Agora existe um conferido e assinado para este jogo.")
+                .card(true, "Se você trocar", "As atualizações vêm sozinhas. O seu arquivo fica no aparelho, então dá para voltar.")
+                .card(false, "Se você mantiver o seu arquivo", "O app só pergunta de novo quando houver um kit assinado mais novo.")
+                .show("Trocar", () -> { KitRow.start(a, i, e -> { if (e == null) switched(a, i); }); fetching(a, "Trocando para o kit assinado", i.name + ", kit de montagem " + i.next, i.key()); }, null, null, "Manter o meu arquivo", () -> keep(a, i, again));
     }
 
     /** The steps of a signed kit on its way in, as KitWork says them; they close with it, and what comes after says how it ended */
     static void fetching(Activity a, String title, String sub, String key) {
         if (KitWork.of(key) == null) return;
-        Steps s = new Steps(a, "kit", title, sub, "The kit you have now stays in use until this one is complete.", () -> { KitWork.Step w = KitWork.of(key); if (w != null) w.stop = true; }, "Downloading the signed kit", "Checking the signature and putting it in place");
+        Steps s = new Steps(a, "kit", title, sub, "O kit que você tem continua em uso até este ficar completo.", () -> { KitWork.Step w = KitWork.of(key); if (w != null) w.stop = true; }, "Baixando o kit assinado", "Conferindo a assinatura e colocando no lugar");
         Runnable[] on = new Runnable[1];
         on[0] = () -> {
             KitWork.Step w = KitWork.of(key);
@@ -139,9 +139,9 @@ final class KitAsk {
         if (a.isFinishing() || a.isDestroyed()) return;
         LibraryScanner.Title t = KitShelf.titleOf(a, i.titleId);
         boolean built = t != null && t.status == LibraryScanner.Status.READY && t.packDir != null, changed = built && PnkStore.changedSince(a, i.titleId, t.packDir);
-        KitAsk q = new KitAsk(a, "check", built && !changed ? "Your kit is signed now" : "You use the signed kit now", i.name + ", build kit " + i.next);
-        if (!changed) q.say(built ? "The signed kit is the same as your file, so there is nothing to build again." : "The next build uses it.").show("OK", null, null, null, null, null);
-        else q.say("It is different from your file, so build the game again to use it. Your saves stay.").show("Build the game", () -> build(a, i.titleId), null, null, "Later", null);
+        KitAsk q = new KitAsk(a, "check", built && !changed ? "O seu kit agora é assinado" : "Você agora usa o kit assinado", i.name + ", kit de montagem " + i.next);
+        if (!changed) q.say(built ? "O kit assinado é igual ao seu arquivo, então não é preciso montar nada de novo." : "A próxima montagem usa ele.").show("OK", null, null, null, null, null);
+        else q.say("Ele é diferente do seu arquivo, então monte o jogo de novo para usar. Os seus saves ficam.").show("Montar o jogo", () -> build(a, i.titleId), null, null, "Depois", null);
     }
 
     /** The game's own page, at its Build area */
@@ -153,26 +153,26 @@ final class KitAsk {
 
     static void remove(Activity a, KitShelf.Item i, Runnable again) {
         Context c = a.getApplicationContext();
-        KitAsk q = new KitAsk(a, "trash", i.companion ? "Remove the companion?" : "Remove this kit?", i.name + ", " + (i.companion ? "companion " : "build kit ") + KitShelf.number(i.have));
-        if (i.companion) q.say("It is deleted from this device. The game and its saves stay.").note("The catalog can install it again at any time.");
+        KitAsk q = new KitAsk(a, "trash", i.companion ? "Tirar o app da segunda tela?" : "Tirar este kit?", i.name + ", " + (i.companion ? "companion " : "kit de montagem ") + KitShelf.number(i.have));
+        if (i.companion) q.say("Ele é apagado deste aparelho. O jogo e os saves ficam.").note("O catálogo pode instalar de novo quando quiser.");
         else {
             boolean own = Upstream.profiles().containsKey(i.titleId) && ("\n" + dev.peanuts.app.BuildConfig.NX_PROFILES).contains("\n" + i.titleId + "\t");
-            q.say("The game you built keeps working. " + (own ? "The next build uses what the app brings itself." : "To build it again you need a kit."))
-                    .note(i.file() ? "It is gone from the app. Your own copy of the file is not touched." : "It can be downloaded again at any time.");
+            q.say("O jogo que você montou continua funcionando. " + (own ? "A próxima montagem usa o que o próprio app traz." : "Para montar de novo você precisa de um kit."))
+                    .note(i.file() ? "Ele sai do app. A sua cópia do arquivo não é tocada." : "Dá para baixar de novo quando quiser.");
         }
-        q.show("Remove", () -> new Thread(() -> {
+        q.show("Tirar", () -> new Thread(() -> {
             String failed = null;
             try {
                 if (i.companion) CompanionPort.remove(i.root, i.pack, c);
-                else if (!KitWork.remove(c, i.titleId)) failed = "The kit could not be removed.";
+                else if (!KitWork.remove(c, i.titleId)) failed = "Não foi possível tirar o kit.";
             } catch (java.io.IOException | RuntimeException e) { failed = KitWork.words(e); }
             String why = failed;
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) return;
-                if (why != null) { Feel.refused(a); new Sheet(a).setTitle("Not removed").setMessage(why).setPositiveButton("OK", null).show(); }
+                if (why != null) { Feel.refused(a); new Sheet(a).setTitle("Não foi tirado").setMessage(why).setPositiveButton("OK", null).show(); }
                 if (!i.companion) KitsUi.kitChanged();
                 if (again != null) again.run();
             });
-        }, "kit-remove").start(), null, null, "Cancel", null);
+        }, "kit-remove").start(), null, null, "Cancelar", null);
     }
 }

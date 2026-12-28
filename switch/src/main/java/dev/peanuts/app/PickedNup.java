@@ -72,14 +72,14 @@ final class PickedNup implements Nup.Opener {
             return new Nup.Source(in.getChannel(), st.st_size, uriOf(app, f) + "|" + st.st_size + "|" + st.st_mtime, in);
         } catch (ErrnoException e) {
             pfd.close();
-            throw new IOException(f.getName() + " cannot be read (" + e.getMessage() + ")");
+            throw new IOException(f.getName() + " não pode ser lido (" + e.getMessage() + ")");
         }
     }
 
     /** A read descriptor of the picked document (a regular file); an IOException with a plain sentence when it cannot be opened */
     static ParcelFileDescriptor descriptor(Context c, File f) throws IOException {
         String u = uriOf(c, f);
-        if (u == null) throw new IOException(f.getName() + " is not a file this app was given.");
+        if (u == null) throw new IOException(f.getName() + " não é um arquivo que este app recebeu.");
         ParcelFileDescriptor pfd;
         try {
             pfd = c.getContentResolver().openFileDescriptor(Uri.parse(u), "r");
@@ -95,7 +95,7 @@ final class PickedNup implements Nup.Opener {
             }
         } catch (ErrnoException e) {
             pfd.close();
-            throw new IOException(f.getName() + " cannot be read (" + e.getMessage() + ")");
+            throw new IOException(f.getName() + " não pode ser lido (" + e.getMessage() + ")");
         }
         return pfd;
     }
@@ -103,15 +103,15 @@ final class PickedNup implements Nup.Opener {
     /** The provider streams the file (a cloud folder): the app must read a .nup at any position, so it can only be copied */
     static final class Streamed extends IOException {
         Streamed(String name) {
-            super(name + " is in a place that only streams files, such as a cloud folder, and the game needs to read any part of the file at any time. Copy it into the "   // build text in the player's words (0.1.8)
-                    + "app, or put it on the phone's storage or an SD card and pick it there.");
+            super(name + " está num lugar que só transmite arquivos, como uma pasta na nuvem, e o jogo precisa ler qualquer parte a qualquer hora. Copie para o "   // build text in the player's words (0.1.8)
+                    + "app, ou ponha no armazenamento do aparelho ou num cartão SD e escolha lá.");
         }
     }
 
     /** The app can no longer open a picked .nup: moved, renamed, deleted, or its permission was taken back */
     static final class Lost extends IOException {
         Lost(String name, String detail) {
-            super("The app can no longer open " + name + ". It may have been moved, renamed or deleted. Pick it again." + (detail == null ? "" : " (" + detail + ")"));
+            super("O app não consegue mais abrir " + name + ". Pode ter sido movido, renomeado ou apagado. Escolha de novo." + (detail == null ? "" : " (" + detail + ")"));
         }
     }
 
@@ -148,13 +148,13 @@ final class PickedNup implements Nup.Opener {
         try {
             cr.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (SecurityException e) {
-            throw new IOException("The place " + name + " is in does not let the app keep reading it after a restart. Put the .nup on the phone's storage or an SD card and "
-                    + "pick it there, or copy it into the app.");
+            throw new IOException("O lugar onde está " + name + " não deixa o app continuar lendo depois de reiniciar. Ponha o .nup no armazenamento do aparelho ou num cartão SD e "
+                    + "escolha lá, ou copie para o app.");
         }
         String key = PickedPath.key(u.toString());
         File f = PickedPath.standIn(AppStorage.root(c), key, name);
         File dir = f.getParentFile();
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot make " + dir + ".");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Não foi possível criar " + dir + ".");
         prefs(c).edit().putString(key, u.toString()).commit();
         try (ParcelFileDescriptor p = descriptor(c, f)) {
             return f;

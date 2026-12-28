@@ -81,10 +81,10 @@ public final class ModKitUi {
         if (s.port == null) return null;
         String id = titleId.toUpperCase(Locale.ROOT);
         if (s.raw != null || s.old != null) {
-            if (s.update == null) return row.make("Its mod kit needs a newer Peanuts Native.", null);
-            return shut(chip(a, row.make(s.raw != null ? "Made for another version of the game. Version " + s.update.version + " converts it, without adding it again."
-                    : "Converted without its mod kit's record. Add the mod's own download once more to get version " + s.update.version + " and its updates.",
-                    Haptics.on(Haptics.Word.TICK, v -> { if (s.raw != null) act.convert(s.raw); else act.again(s.old); })), s.raw != null ? "Convert" : "Add again"), enabled);
+            if (s.update == null) return row.make("O kit de mod dele precisa de uma versão mais nova do app.", null);
+            return shut(chip(a, row.make(s.raw != null ? "Feito para outra versão do jogo. A versão " + s.update.version + " converte, sem adicionar de novo."
+                    : "Convertido sem o registro do kit de mod. Adicione mais uma vez o arquivo original para ter a versão " + s.update.version + " e as atualizações dela.",
+                    Haptics.on(Haptics.Word.TICK, v -> { if (s.raw != null) act.convert(s.raw); else act.again(s.old); })), s.raw != null ? "Converter" : "Adicionar de novo"), enabled);
         }
         View.OnClickListener tap = Haptics.on(Haptics.Word.TICK, v -> whatsNew(a, id, m.name, s, act::change));
         String date = KitsUi.day(ModKits.date(a, id, s.port, s.version)), now = s.version + (date == null ? "" : ", " + date);
@@ -92,8 +92,8 @@ public final class ModKitUi {
         if (s.update != null) {
             String line = "";
             for (KitNotes.Note n : ModKits.notes(a, id, s.port)) if (n.version.equals(s.update.version) && !n.kind.equals(KitNotes.ABOUT)) { line = " " + n.text; break; }
-            r = chip(a, row.make(s.update.version + " is ready." + line, tap), "Update");
-        } else r = row.make(now + (s.newer != null ? ". Version " + s.newer.version + " needs a newer Peanuts Native." : ". What's new"), tap);
+            r = chip(a, row.make(s.update.version + " está pronto." + line, tap), "Atualização");
+        } else r = row.make(now + (s.newer != null ? ". Versão " + s.newer.version + " precisa de uma versão mais nova do app." : ". O que há de novo"), tap);
         return shut(r, enabled);
     }
 
@@ -123,13 +123,13 @@ public final class ModKitUi {
             String v = notes.get(from).version;
             for (to = from; to < notes.size() && notes.get(to).version.equals(v); ) to++;
             ModKits.Kit k = ModKits.find(a, titleId, s.port, v);
-            wrap.group(KitsUi.version(a, v + (v.equals(s.version) ? ", in use" : k != null && !k.runs() ? ", needs a newer Peanuts Native" : ""), k == null ? null : KitsUi.day(k.date),
+            wrap.group(KitsUi.version(a, v + (v.equals(s.version) ? ", em uso" : k != null && !k.runs() ? ", precisa de uma versão mais nova do app" : ""), k == null ? null : KitsUi.day(k.date),
                     notes.subList(from, to), true));
         }
-        if (notes.isEmpty()) wrap.text("No notes for this mod kit yet.");
-        android.app.AlertDialog.Builder d = PUi.sheet(a, "What's new in " + name, wrap).setNegativeButton(s.update != null ? "Later" : "Close", null);
-        if (s.update != null) d.setPositiveButton("Update to " + s.update.version, Feel.confirm((x, w) -> change.accept(s.update)));
-        if (s.back != null) d.setNeutralButton("Go back to " + s.back.version, Feel.confirm((x, w) -> change.accept(s.back)));
+        if (notes.isEmpty()) wrap.text("Ainda não há notas deste kit de mod.");
+        android.app.AlertDialog.Builder d = PUi.sheet(a, "O que há de novo na " + name, wrap).setNegativeButton(s.update != null ? "Depois" : "Fechar", null);
+        if (s.update != null) d.setPositiveButton("Atualizar para " + s.update.version, Feel.confirm((x, w) -> change.accept(s.update)));
+        if (s.back != null) d.setNeutralButton("Voltar para " + s.back.version, Feel.confirm((x, w) -> change.accept(s.back)));
         d.show();
     }
 }

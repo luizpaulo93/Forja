@@ -61,10 +61,10 @@ final class Ondevice {
     static String shadersText(File packDir, String titleId) {
         int n = deltaShaders(packDir, titleId);
         Profile p = Profile.of(titleId);
-        if (n == 0) return "The shaders are up to date: nothing to make.";   // build text in the player's words (0.1.8)
-        if (n > 0 && p != null) return String.format(Locale.getDefault(), "Making %,d new shaders for this phone, %s, in the background. The other %,d are kept from before.",
+        if (n == 0) return "Os shaders estão em dia: nada a fazer.";   // build text in the player's words (0.1.8)
+        if (n > 0 && p != null) return String.format(Locale.getDefault(), "Fazendo %,d shaders novos para este aparelho, %s, em segundo plano. Os outros %,d são aproveitados.",
                 n, ShaderLibs.minutesText(n), p.shaderTotal - n);
-        return "Making the game's shaders for this phone, " + (p != null ? ShaderLibs.minutesText(p.shaderTotal) : "about 20 to 35 minutes") + ", in the background.";
+        return "Fazendo os shaders do jogo para este aparelho, " + (p != null ? ShaderLibs.minutesText(p.shaderTotal) : "cerca de 20 a 35 minutos") + ", em segundo plano.";
     }
 
     private static final java.util.Set<String> autoTried = new java.util.HashSet<>();
@@ -154,7 +154,7 @@ final class Ondevice {
         if (request != PICK_DUMP) return false;
         if (result != MainActivity.RESULT_OK || data == null || data.getData() == null || panel == null || panel.a != a) return true;
         String path = PathUtil.treeToPath(data.getData());
-        if (path == null) a.error("That folder is not on this phone's storage (" + data.getData() + ").");
+        if (path == null) a.error("Essa pasta não está no armazenamento deste aparelho (" + data.getData() + ").");
         else panel.picked(new File(path), false, null);
         return true;
     }
@@ -219,7 +219,7 @@ final class Ondevice {
             tc.addView(title);
             top.addView(tc, Ui.weight());
             // ⋯: a listed game's own Manage (Game settings, saves, packs ... and Preparing, which leads here: manageJob); a game not listed yet: the job's
-            more = Ui.more(a, "Manage", v -> { Game g = job != null ? listedGame(job) : null; if (g != null) a.manageGame(g); else manage(); });
+            more = Ui.more(a, "Gerenciar", v -> { Game g = job != null ? listedGame(job) : null; if (g != null) a.manageGame(g); else manage(); });
             LinearLayout.LayoutParams mp = (LinearLayout.LayoutParams) more.getLayoutParams();
             mp.leftMargin = dp(8);
             top.addView(more, mp);
@@ -238,18 +238,18 @@ final class Ondevice {
             go.setPadding(dp(12), 0, dp(12), 0);   // "Prepare again" fits half a narrow card
             go.setMinHeight(dp(56));
             go.setMinimumHeight(dp(56));
-            play = Ui.action(a, R.drawable.ic_play, "Play", Ui.Kind.PRIMARY, v -> play());
+            play = Ui.action(a, R.drawable.ic_play, "Jogar", Ui.Kind.PRIMARY, v -> play());
             Ui.add(card, Ui.pair(a, go, play), 16);
             // a heat pause (PackPolicy): the phone may report heat it does not have (a thermal HAL that says SEVERE on a cool handheld, GitHub #38)
-            goOn = Ui.button(a, "Go on anyway", Ui.Kind.SOFT, v -> goOnAnyway("launcher"));
+            goOn = Ui.button(a, "Continuar assim mesmo", Ui.Kind.SOFT, v -> goOnAnyway("launcher"));
             goOn.setVisibility(View.GONE);
             Ui.add(card, goOn, 8);
             // a failed job whose check can be relaxed (PrepareText.FIX_ANYWAY): asked first, with what may go wrong
-            anyway = Ui.button(a, "Try anyway…", Ui.Kind.SOFT, v -> tryAnyway());
+            anyway = Ui.button(a, "Tentar assim mesmo…", Ui.Kind.SOFT, v -> tryAnyway());
             anyway.setVisibility(View.GONE);
             Ui.add(card, anyway, 8);
             // a failed job that this app build cannot finish (PrepareText.FIX_UPDATE): the release app's updater, where it has one
-            update = Ui.button(a, "Check for updates", Ui.Kind.SOFT, v -> Updater.checkNow(a));
+            update = Ui.button(a, "Procurar atualizações", Ui.Kind.SOFT, v -> Updater.checkNow(a));
             update.setVisibility(View.GONE);
             Ui.add(card, update, 8);
             dev.peanuts.ui.BuildLogUi.card(a, card, () -> job == null ? null : new String[] {job.titleId(), job.name(), job.state()});   // Share log (the build, or the game's newest run) while the job has failed or is paused
@@ -384,7 +384,7 @@ final class Ondevice {
                 });
             }
             String st = job.state();
-            String sim = "fake".equals(BuildConfig.NX_PACK_ENGINE) ? ", simulated build" : "";   // build text in the player's words (0.1.8)
+            String sim = "fake".equals(BuildConfig.NX_PACK_ENGINE) ? ", montagem simulada" : "";   // build text in the player's words (0.1.8)
             head.setText(job.name());
             String n = job.name().trim();
             tile.setText(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT));
@@ -392,8 +392,8 @@ final class Ondevice {
             String notIncluded = Profile.missing(job.titleId(), job.name());
             boolean failed = "failed".equals(st);
             String unsupported = a.getString(R.string.not_supported_yet);   // match the Home filter
-            title.setText((metaLine != null ? metaLine + ", " : "") + (notIncluded != null ? unsupported : "done".equals(st) ? "Built" : "pending".equals(st) ? "Not built yet" : failed ? "Build stopped"
-                    : "paused".equals(st) ? "Paused" : "Building") + (job.tryAnyway() ? ", built with Try anyway" : "") + sim);
+            title.setText((metaLine != null ? metaLine + ", " : "") + (notIncluded != null ? unsupported : "done".equals(st) ? "Montado" : "pending".equals(st) ? "Ainda não montado" : failed ? "A montagem parou"
+                    : "paused".equals(st) ? "Em pausa" : "Montando") + (job.tryAnyway() ? ", montado com Tentar assim mesmo" : "") + sim);
             status.setText(notIncluded != null ? notIncluded : failed ? job.failureSummary() : job.statusText(alive));   // show the tool error beside Share build log
             int pct = (int) Math.round(job.overall() * 1000);
             bar.setProgress(pct);
@@ -405,7 +405,7 @@ final class Ondevice {
             boolean running = alive && ("running".equals(st) || "paused".equals(st) && !"user".equals(job.reason()) && !"timeout".equals(job.reason()));
             boolean noFix = notIncluded != null || failed && PrepareText.FIX_NONE.equals(job.fix());   // nothing in this app can make it work: no Retry that cannot succeed
             boolean broken = failed && !alive && job.brokenApk(Job.installed(a));   // this app build cannot do it: no Retry until another install; an older pack may still play
-            go.setText(running ? "Pause" : "done".equals(st) && !job.apkChanged() ? "Prepare again" : failed ? "Retry" : "pending".equals(st) ? "Start" : "Resume");
+            go.setText(running ? "Pausar" : "done".equals(st) && !job.apkChanged() ? "Preparar de novo" : failed ? "Repetir" : "pending".equals(st) ? "Início" : "Retomar");
             go.setEnabled(!"done".equals(st) || job.apkChanged());
             go.setVisibility(noFix || broken ? View.GONE : View.VISIBLE);
             update.setVisibility(broken && Updater.available(a) ? View.VISIBLE : View.GONE);
@@ -420,20 +420,20 @@ final class Ondevice {
         void tryAnyway() {
             Job j = job;
             if (j == null || alive()) return;
-            new dev.peanuts.ui.Sheet(a).setTitle("Try anyway?").setMessage(PrepareText.ANYWAY_WARNING)
-                    .setPositiveButton("Try anyway", (d, w) -> {
+            new dev.peanuts.ui.Sheet(a).setTitle("Tentar assim mesmo?").setMessage(PrepareText.ANYWAY_WARNING)
+                    .setPositiveButton("Tentar assim mesmo", (d, w) -> {
                         if (a.needAccess(j.dump())) return;
                         try {
                             j.tryAnyway(true);
                             j.save();
                         } catch (IOException e) {
-                            a.error("The app could not save this build's progress: " + e.getMessage());   // build text in the player's words (0.1.8)
+                            a.error("O app não conseguiu salvar o andamento desta montagem: " + e.getMessage());   // build text in the player's words (0.1.8)
                             return;
                         }
                         show();
                         startService(j);
                     })
-                    .setNegativeButton("Cancel", null).show();
+                    .setNegativeButton("Cancelar", null).show();
         }
 
         // A listed game whose shaders are being updated plays with its older library of the same ABI meanwhile (Pack.playableLibrary), as its own card did: the list
@@ -511,7 +511,7 @@ final class Ondevice {
             a.refresh();
             long[] miss = j.shadersMissing();   // Try anyway on a game version the profile was not made from: say briefly what it lacks and which version has it all
             Profile prof = Profile.of(j.titleId());
-            android.widget.Toast.makeText(a, g.name + " is ready to play." + (miss[0] > 0 && prof != null ? " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort()) : ""),
+            android.widget.Toast.makeText(a, g.name + " está pronto para jogar." + (miss[0] > 0 && prof != null ? " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort()) : ""),
                     android.widget.Toast.LENGTH_LONG).show();
         }
 
@@ -551,7 +551,7 @@ final class Ondevice {
          */
         void picked(File dump, String titleId, boolean start, File packOverride, boolean again, boolean card, boolean anyBuild) {
             if (a.needAccess(dump)) return;
-            android.widget.Toast.makeText(a, "Checking the game files…", android.widget.Toast.LENGTH_SHORT).show();   // build text in the player's words (0.1.8)
+            android.widget.Toast.makeText(a, "Conferindo os arquivos do jogo…", android.widget.Toast.LENGTH_SHORT).show();   // build text in the player's words (0.1.8)
             new Thread(() -> {
                 Found f = new Found();
                 boolean any = anyBuild;
@@ -589,7 +589,7 @@ final class Ondevice {
             if (!r.ok()) {
                 if (card) return;
                 if (r.otherBuild) untested(r, start, packOverride, again);   // a build this app does not list: say so, and offer Try anyway
-                else Ui.explain(a, "Cannot build this game", r.error, r.detail).setPositiveButton("OK", null).show();   // build text in the player's words (0.1.8)
+                else Ui.explain(a, "Não dá para montar este jogo", r.error, r.detail).setPositiveButton("OK", null).show();   // build text in the player's words (0.1.8)
                 show();
                 return;
             }
@@ -604,13 +604,13 @@ final class Ondevice {
                         job = j;
                         show();
                         if (start) startService(j);
-                        else confirm("Resume the build?", j.statusText(false) + "\n\nTap Resume to go on from where it stopped.", "Resume", () -> startService(j));   // build text in the player's words (0.1.8)
+                        else confirm("Retomar a montagem?", j.statusText(false) + "\n\nToque em Retomar para continuar de onde parou.", "Retomar", () -> startService(j));   // build text in the player's words (0.1.8)
                         return;
                     }
                     if (!s.equals("done") && !s.isEmpty()) {   // unfinished, for another pack folder: never written over (its job.json is this dump's)
                         if (card) return;   // an automatic update leaves it to the user
-                        Ui.explain(a, "The build is not finished", "These game files are already being built into another folder. Tap Resume on its card, or delete "   // build text in the player's words (0.1.8)
-                                + "its working files first: tap ⋯, then Delete working files.", j.statusText(false) + "\n\n" + j.errorDetail())
+                        Ui.explain(a, "A montagem não terminou", "Estes arquivos já estão sendo montados em outra pasta. Toque em Retomar no cartão dele, ou apague antes "   // build text in the player's words (0.1.8)
+                                + "os arquivos de trabalho: toque em ⋯ e em Apagar arquivos de trabalho.", j.statusText(false) + "\n\n" + j.errorDetail())
                                 .setPositiveButton("OK", null).show();
                         Job.remember(a, f.existing);
                         job = j;
@@ -623,7 +623,7 @@ final class Ondevice {
             }
             // One job at a time: the service runs only the job it has, so a new one is not written or remembered while it runs
             if (alive() && job != null && !"done".equals(job.state())) {
-                a.error(job.name() + " is being built now. Tap Pause on its card first, then try again.");   // build text in the player's words (0.1.8)
+                a.error(job.name() + " está sendo montado agora. Toque antes em Pausar no cartão dele e tente de novo.");   // build text in the player's words (0.1.8)
                 return;
             }
             if (card && (f.pack == null || f.build != null)) return;   // an automatic update only updates the shaders of the card's own pack, when its code fits
@@ -637,26 +637,26 @@ final class Ondevice {
                 Runnable redo = () -> adopt(r, pd, code, shaders);
                 if (start) { redo.run(); return; }
                 int delta = shaders ? deltaShaders(pd, r.titleId) : -1;
-                String what = code && shaders ? (delta >= 0 ? "Converting the game's code takes a few minutes. " + shadersText(pd, r.titleId)   // build text in the player's words (0.1.8)
-                                : "Converting the game's code takes a few minutes. Then the app makes its shaders for this phone, " + ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal) + ", in the background.")
-                        : code ? "Converting the game's code takes a few minutes, in the background. The shaders are up to date."
+                String what = code && shaders ? (delta >= 0 ? "Converter o código do jogo leva alguns minutos. " + shadersText(pd, r.titleId)   // build text in the player's words (0.1.8)
+                                : "Converter o código do jogo leva alguns minutos. Depois o app faz os shaders para este aparelho, " + ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal) + ", em segundo plano.")
+                        : code ? "Converter o código do jogo leva alguns minutos, em segundo plano. Os shaders estão em dia."
                         : shadersText(pd, r.titleId);
                 String why = (f.build != null ? f.build + "\n\n" : kitChanged ? dev.peanuts.build.PnkStore.KIT_CHANGED + "\n\n"
-                        : again && code ? "The build's game code was made by other tools than this app's.\n\n" : "") + (lp != null ? lp + "\n\n" : "");
-                Ui.explain(a, code ? "Update the build?" : "Make the shaders?", what, why + "Build: " + pd)
-                        .setPositiveButton(code ? "Prepare again" : "Prepare", (d, w) -> redo.run())
-                        .setNeutralButton("Pick another pack folder", (d, w) -> Folders.pickPack(a))
-                        .setNegativeButton("Cancel", null).show();
+                        : again && code ? "O código desta montagem foi feito com outras ferramentas.\n\n" : "") + (lp != null ? lp + "\n\n" : "");
+                Ui.explain(a, code ? "Atualizar a montagem?" : "Fazer os shaders?", what, why + "Montagem: " + pd)
+                        .setPositiveButton(code ? "Preparar de novo" : "Preparar", (d, w) -> redo.run())
+                        .setNeutralButton("Escolher outra pasta de pacote", (d, w) -> Folders.pickPack(a))
+                        .setNegativeButton("Cancelar", null).show();
                 return;
             }
             Profile prof = Profile.of(r.titleId);   // DumpCheck refused a dump without one
             // what it makes, how long, and the space it needs, plainly; where the files go is in Details
             String shown = Profile.shownVersion(r.titleId, r.version);   // build text in the player's words (0.1.8)
-            String text = String.format(Locale.getDefault(), "%s, %d DLC.\n\nThe app builds the game from your game files. Converting the game's code takes a few minutes, then it makes %s for this phone, %s in the background, best on the charger. You can tap Pause at any time.\n\nNeeds about 1.5 GB of free space, %.1f GB free now.",
-                    (!shown.isEmpty() ? PrepareText.capital(shown) : r.version == 0 ? "Base game" : "With an update") + (r.untested ? ", an untested game version" : ""), r.dlc, ShaderLibs.countText(Locale.getDefault(), prof.shaderTotal),
+            String text = String.format(Locale.getDefault(), "%s, %d DLC.\n\nO app monta o jogo com os seus arquivos. Converter o código leva alguns minutos, depois ele faz %s para este aparelho, %s em segundo plano, de preferência no carregador. Você pode tocar em Pausar quando quiser.\n\nPrecisa de cerca de 1,5 GB livre; há %.1f GB livres agora.",
+                    (!shown.isEmpty() ? PrepareText.capital(shown) : r.version == 0 ? "Jogo base" : "Com uma atualização") + (r.untested ? ", uma versão do jogo não testada" : ""), r.dlc, ShaderLibs.countText(Locale.getDefault(), prof.shaderTotal),
                     ShaderLibs.jobMinutesText(prof.shaderTotal), r.free / 1073741824.0);
-            String where = "Game files: " + r.dump + "\nVersion: " + Profile.versionName(r.version) + "\nWorking files: " + r.work + "\nBuild: " + AppStorage.pack(a, r.titleId)
-                    + (r.build >= 0 && r.build != r.version ? "\nIts code is " + prof.buildName(r.build) : "") + (r.buildIds.isEmpty() ? "" : "\nBuild IDs: " + r.buildIds);
+            String where = "Arquivos do jogo: " + r.dump + "\nVersão: " + Profile.versionName(r.version) + "\nArquivos de trabalho: " + r.work + "\nMontagem: " + AppStorage.pack(a, r.titleId)
+                    + (r.build >= 0 && r.build != r.version ? "\nO código é " + prof.buildName(r.build) : "") + (r.buildIds.isEmpty() ? "" : "\nBuild IDs: " + r.buildIds);
             Runnable go = () -> {
                 try {
                     Job j = Job.create(r, AppStorage.pack(a, r.titleId));
@@ -667,7 +667,7 @@ final class Ondevice {
                     show();
                     startService(j);
                 } catch (Exception e) {
-                    a.error("The build could not start: " + e.getMessage());   // build text in the player's words (0.1.8)
+                    a.error("A montagem não começou: " + e.getMessage());   // build text in the player's words (0.1.8)
                 }
             };
             if (start) go.run();
@@ -683,11 +683,11 @@ final class Ondevice {
             dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
             box.text(text);
             box.add(Ui.details(a, where), dev.peanuts.ui.Sheet.LABEL);
-            box.group(Ui.small(a, "Have a pack made elsewhere (on a computer, or exported from another phone)?"));
+            box.group(Ui.small(a, "Você tem um pacote feito em outro lugar (num computador ou exportado de outro aparelho)?"));
             AlertDialog[] d = new AlertDialog[1];
-            box.under(Ui.button(a, "Use an existing pack…", Ui.Kind.SOFT, v -> { d[0].dismiss(); a.pickPackFor(r.dump, r.titleId); }));
-            box.under(Ui.button(a, "Import pack…", Ui.Kind.SOFT, v -> { d[0].dismiss(); PackUi.importPick(a, a.cardFor(r.dump, r.titleId)); }));
-            d[0] = Ui.sheet(a, "Prepare " + prof.name + "?", box).setPositiveButton("Prepare", (x, w) -> go.run()).setNegativeButton("Cancel", null).show();
+            box.under(Ui.button(a, "Usar um pacote pronto…", Ui.Kind.SOFT, v -> { d[0].dismiss(); a.pickPackFor(r.dump, r.titleId); }));
+            box.under(Ui.button(a, "Importar pacote…", Ui.Kind.SOFT, v -> { d[0].dismiss(); PackUi.importPick(a, a.cardFor(r.dump, r.titleId)); }));
+            d[0] = Ui.sheet(a, "Preparar " + prof.name + "?", box).setPositiveButton("Preparar", (x, w) -> go.run()).setNegativeButton("Cancelar", null).show();
         }
 
         /** A pack that is already there (PackCheck): ready (a done job pointing at it, the game added to the list), or a job that redoes its code, its shaders or both */
@@ -713,9 +713,9 @@ final class Ondevice {
                     return;
                 }
                 show();
-                new dev.peanuts.ui.Sheet(a).setTitle("Ready to play").setMessage("Its build fits these game files: nothing needs building.\n\nBuild: " + packDir).setPositiveButton("OK", null).show();   // build text in the player's words (0.1.8)
+                new dev.peanuts.ui.Sheet(a).setTitle("Pronto para jogar").setMessage("A montagem serve para estes arquivos: não é preciso montar nada.\n\nMontagem: " + packDir).setPositiveButton("OK", null).show();   // build text in the player's words (0.1.8)
             } catch (Exception e) {
-                a.error("The app could not use this build: " + e.getMessage() + "\n\nBuild: " + packDir);
+                a.error("O app não conseguiu usar esta montagem: " + e.getMessage() + "\n\nMontagem: " + packDir);
             }
         }
 
@@ -725,14 +725,14 @@ final class Ondevice {
          */
         void untested(DumpCheck.Result r, boolean start, File packOverride, boolean again) {
             Profile p = Profile.of(r.titleId);
-            Ui.explain(a, "Untested game version" + (p != null ? " of " + p.name : ""), r.error + "\n\n" + PrepareText.ANYWAY_WARNING, r.detail)   // build text in the player's words (0.1.8)
-                    .setPositiveButton("Try anyway", (d, w) -> picked(r.dump, r.titleId, start, packOverride, again, false, true))
-                    .setNeutralButton("Use a pack…", (d, w) -> a.pickPackFor(r.dump, r.titleId))
-                    .setNegativeButton("Cancel", null).show();
+            Ui.explain(a, "Versão do jogo não testada" + (p != null ? " de " + p.name : ""), r.error + "\n\n" + PrepareText.ANYWAY_WARNING, r.detail)   // build text in the player's words (0.1.8)
+                    .setPositiveButton("Tentar assim mesmo", (d, w) -> picked(r.dump, r.titleId, start, packOverride, again, false, true))
+                    .setNeutralButton("Usar um pacote…", (d, w) -> a.pickPackFor(r.dump, r.titleId))
+                    .setNegativeButton("Cancelar", null).show();
         }
 
         void confirm(String t, String msg, String yes, Runnable r) {
-            new dev.peanuts.ui.Sheet(a).setTitle(t).setMessage(msg).setPositiveButton(yes, (d, w) -> r.run()).setNegativeButton("Cancel", null).show();
+            new dev.peanuts.ui.Sheet(a).setTitle(t).setMessage(msg).setPositiveButton(yes, (d, w) -> r.run()).setNegativeButton("Cancelar", null).show();
         }
 
         void startService(Job j) {
@@ -756,7 +756,7 @@ final class Ondevice {
 
         void goOrPause() {
             if (job == null) return;
-            if (go.getText().toString().equals("Pause")) { pauseJob("launcher"); return; }
+            if (go.getText().toString().equals("Pausar")) { pauseJob("launcher"); return; }
             // a finished job of an earlier app version (its shaders or code are another version's: the card comes back with "Resume" after an update). Its
             // game is built again from this fork's build sheet, which keeps the pack's note, its companion and its builds with mods in step (dev.peanuts.build.Prepare);
             // upstream's own job from here made the shaders again and nothing else
@@ -773,7 +773,7 @@ final class Ondevice {
             Pack p;
             try { p = Pack.read(job.pack()); } catch (IOException e) { a.error(e.getMessage()); return; }
             if (p.simulated) {
-                a.error("This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.");   // build text in the player's words (0.1.8)
+                a.error("Esta montagem foi feita pelo motor simulado, então é só um exemplo e o jogo não abre.");   // build text in the player's words (0.1.8)
                 return;
             }
             Game g = new Game(job.titleId(), p.name.isEmpty() ? job.name() : p.name, job.dump().getPath(), job.pack().getPath());
@@ -791,7 +791,7 @@ final class Ondevice {
             Job j = job;
             boolean running = alive() && ("running".equals(j.state()) || "paused".equals(j.state()) && !"user".equals(j.reason()) && !"timeout".equals(j.reason()));
             dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-            TextView info = Ui.small(a, j.statusText(alive()) + "\n\nDump: " + j.dump() + "\nWorking files: " + j.dir() + "\nPack: " + j.pack() + "\nLogs: " + new File(j.dir(), "logs"));
+            TextView info = Ui.small(a, j.statusText(alive()) + "\n\nCópia: " + j.dump() + "\nArquivos de trabalho: " + j.dir() + "\nPacote: " + j.pack() + "\nRegistros: " + new File(j.dir(), "logs"));
             info.setTextIsSelectable(true);
             box.group(info);
             android.app.AlertDialog[] d = new android.app.AlertDialog[1];
@@ -799,32 +799,32 @@ final class Ondevice {
             line.setBackgroundColor(Ui.col(a, R.color.pn_card_stroke));
             line.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
             box.group(line);
-            Button share = Ui.button(a, "Share log", Ui.Kind.QUIET, v -> { d[0].dismiss(); dev.peanuts.ui.BuildLogUi.shareLog(a, j.titleId(), j.name(), null, null); });   // Share log, the build or the game's newest run
+            Button share = Ui.button(a, "Compartilhar relatório", Ui.Kind.QUIET, v -> { d[0].dismiss(); dev.peanuts.ui.BuildLogUi.shareLog(a, j.titleId(), j.name(), null, null); });   // Share log, the build or the game's newest run
             share.setLayoutParams(Ui.wrap());
             box.group(share);
-            if (running) box.note("Pause first to forget or delete.");
-            Button f = Ui.button(a, "Forget this job…", Ui.Kind.QUIET, v -> { d[0].dismiss(); forget(); });
+            if (running) box.note("Pause antes de esquecer ou apagar.");
+            Button f = Ui.button(a, "Esquecer este trabalho…", Ui.Kind.QUIET, v -> { d[0].dismiss(); forget(); });
             f.setEnabled(!running);
             f.setLayoutParams(Ui.wrap());
             box.group(f);
-            Button w = Ui.button(a, "Delete working files…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, false); });
+            Button w = Ui.button(a, "Apagar arquivos de trabalho…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, false); });
             w.setEnabled(!running);
             w.setLayoutParams(Ui.wrap());
             box.under(w);
             if (ownPack(j) != null) {
-                Button pk = Ui.button(a, "Delete the prepared pack too…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, true); });
+                Button pk = Ui.button(a, "Apagar também o pacote preparado…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, true); });
                 pk.setEnabled(!running);
                 pk.setLayoutParams(Ui.wrap());
                 box.under(pk);
             }
-            d[0] = Ui.sheet(a, "Preparing " + j.name(), box).setPositiveButton("Done", null).show();
+            d[0] = Ui.sheet(a, "Preparando " + j.name(), box).setPositiveButton("Pronto", null).show();
         }
 
         void forget() {
             if (job == null) return;
-            Ui.confirmDanger(a, "Forget this job?", "Deleted: nothing. The screen stops showing the job.\n\nKept: its files in " + job.dir()
-                    + ", the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) "
-                    + "is deleted when a job of another game starts; until then an unfinished split resumes from it.", "Forget", () -> {
+            Ui.confirmDanger(a, "Esquecer este trabalho?", "Apagado: nada. A tela só para de mostrar o trabalho.\n\nFicam: os arquivos em " + job.dir()
+                    + ", o pacote, a sua cópia e os saves. Escolher a mesma cópia de novo encontra o trabalho.\n\nO andamento guardado (no armazenamento do app) "
+                    + "é apagado quando começa o trabalho de outro jogo; até lá, continua dele.", "Esquecer", () -> {
                 Job.remember(a, null);
                 job = null;
                 show();
@@ -853,18 +853,18 @@ final class Ondevice {
             if (pk != null && !inside(pk, dir)) gone.add(pk);
             for (File g : gone) {
                 if (inside(g, j.dump()) || save != null && inside(g, save)) {
-                    a.error("Not deleted: " + g + " holds or is inside " + (inside(g, j.dump()) ? "your dump" : "your save folder") + ".");
+                    a.error("Não apagado: " + g + " contém ou está dentro de " + (inside(g, j.dump()) ? "a sua cópia" : "a sua pasta de saves") + ".");
                     return;
                 }
             }
-            StringBuilder m = new StringBuilder("Deleted:\n· the working files in " + dir + " (rewritten code, split and translated shaders, the job's progress)"
-                    + "\n· the split's kept progress and the translated shaders kept in the app's own storage");
-            if (pk != null) m.append(inside(pk, dir) ? " with the pack inside it" : "\n· the prepared pack and its shader library in " + pk);
-            m.append("\n\nKept: your dump (" + j.dump() + ") and your saves").append(save != null ? " (" + save + ")" : "")
-                    .append(pk == null ? ", and the pack (" + j.pack() + ")" : "").append(". Saves are never deleted here.");
-            m.append(pk != null ? "\n\nThe game will not start until it is prepared again (about 30-45 minutes)." : "\n\nA new Prepare starts from the beginning.");
-            Ui.confirmDanger(a, pk != null ? "Delete the prepared pack?" : "Delete working files?", m, "Delete", () -> {
-                android.app.AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Deleting…").setCancelable(false).show();
+            StringBuilder m = new StringBuilder("Apagado:\n· os arquivos de trabalho em " + dir + " (código reescrito, shaders separados e traduzidos, o andamento)"
+                    + "\n· o andamento e os shaders traduzidos guardados no armazenamento do app");
+            if (pk != null) m.append(inside(pk, dir) ? " com o pacote dentro" : "\n· o pacote preparado e a biblioteca de shaders em " + pk);
+            m.append("\n\nFicam: a sua cópia (" + j.dump() + ") e os saves").append(save != null ? " (" + save + ")" : "")
+                    .append(pk == null ? ", e o pacote (" + j.pack() + ")" : "").append(". Os saves nunca são apagados aqui.");
+            m.append(pk != null ? "\n\nO jogo só abre depois de ser preparado de novo (cerca de 30 a 45 minutos)." : "\n\nUma preparação nova começa do início.");
+            Ui.confirmDanger(a, pk != null ? "Apagar o pacote preparado?" : "Apagar os arquivos de trabalho?", m, "Apagar", () -> {
+                android.app.AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Apagando…").setCancelable(false).show();
                 new Thread(() -> {
                     for (File g : gone) Job.deleteTree(g);
                     Job.deleteTree(j.splitScan(a));   // the split's kept scan results, in the app's own storage
@@ -875,7 +875,7 @@ final class Ondevice {
                         job = null;
                         show();
                         a.refresh();
-                        android.widget.Toast.makeText(a, "Deleted. Your game files and saves are untouched.", android.widget.Toast.LENGTH_LONG).show();   // build text in the player's words (0.1.8)
+                        android.widget.Toast.makeText(a, "Apagado. Os arquivos do jogo e os saves estão como estavam.", android.widget.Toast.LENGTH_LONG).show();   // build text in the player's words (0.1.8)
                     });
                 }, "nxpack-delete").start();
             });

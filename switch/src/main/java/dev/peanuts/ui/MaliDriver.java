@@ -30,21 +30,21 @@ public final class MaliDriver {
      * Never "Pick System": the phone's own driver lacks them as well.
      */
     public static String advice(String driver, Map<String, String> f) {
-        String where = "Settings › GPU driver › Add a driver";
+        String where = "Ajustes › Driver de vídeo › Adicionar um driver";
         if (driver == null)
-            return ".\n\nThe phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. "
-                    + "Install a PanVK driver that has them (" + where + ") and pick it there, or in this game's Game settings.";
+            return ".\n\nO driver Mali do próprio aparelho não tem mapas de memória posicionados, então nada é desenhado: a tela fica preta enquanto o jogo roda. "
+                    + "Instale um driver PanVK que tenha (" + where + ") e escolha ali, ou nos Ajustes do jogo.";
         boolean loaded = f != null && f.containsKey("gpu.name") && !f.getOrDefault("driver.custom", "").isEmpty();
         if (!loaded && f != null && f.containsKey("gpu.name"))
-            return ".\n\nThe picked GPU driver (" + driver + ") did not load, so the phone's own Mali driver ran, and it has no placed memory maps: "
-                    + "the screen stays black while the game runs. Try another PanVK build (" + where + "), there or in this game's Game settings.";
-        return ".\n\nWith this GPU driver (" + driver + ") nothing is drawn: the screen stays black while the game runs. "
-                + "The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (" + where + "), "
-                + "there or in this game's Game settings.";
+            return ".\n\nO driver de vídeo escolhido (" + driver + ") não carregou, então rodou o driver Mali do próprio aparelho, que não tem mapas de memória posicionados: "
+                    + "a tela fica preta enquanto o jogo roda. Tente outra versão do PanVK (" + where + "), ali ou nos Ajustes do jogo.";
+        return ".\n\nCom este driver de vídeo (" + driver + ") nada é desenhado: a tela fica preta enquanto o jogo roda. "
+                + "O driver Mali do próprio aparelho também não tem mapas de memória posicionados. Escolha uma versão do PanVK que tenha (" + where + "), "
+                + "ali ou nos Ajustes do jogo.";
     }
 
     /** The GPU driver page's hint under Add a driver on a Mali or Immortalis phone */
     static String hint() {
-        return "Games need a PanVK build with placed memory maps, and not every build has them. Check the release notes for your GPU model.";
+        return "Os jogos precisam de uma versão do PanVK com mapas de memória posicionados, e nem todas têm. Veja nas notas o modelo da sua GPU.";
     }
 }

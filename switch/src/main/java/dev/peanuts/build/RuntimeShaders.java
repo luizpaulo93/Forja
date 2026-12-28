@@ -102,19 +102,19 @@ final class RuntimeShaders {
     boolean capture(String titleId, File work, File game, File pack, int need, Prepare.Progress p, java.util.function.BooleanSupplier cancelled) throws IOException {
         File dir = captureDir(work);
         if (captured(dir) >= need) return true;
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Finishing graphics setup could not make its folder. " + Prepare.RETRY_SHARE + "\n" + dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("O fim da preparação dos gráficos não conseguiu criar a pasta. " + Prepare.RETRY_SHARE + "\n" + dir);
         // A game already running (the player's, perhaps another title) would count as this capture's start, and endGame() would then end it, unsaved
-        if (gameAlive()) throw new IOException("Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.");
+        if (gameAlive()) throw new IOException("O fim da preparação dos gráficos precisa abrir o jogo, e há um jogo aberto. Feche e toque em Repetir.");
         File save = new File(work, "shader-capture-save");
         Files.deleteIfExists(ShaderCapture.error(dir).toPath());
         try {
-            p.on(0, "Finishing graphics setup");
+            p.on(0, "Terminando de preparar os gráficos");
             Intent i = ShaderCapture.intent(c, titleId, game, pack, dir, save, captureKeys(c, titleId));
             long began = System.currentTimeMillis();
             try {
                 c.startActivity(i);
             } catch (RuntimeException e) {
-                throw new IOException("Android did not let graphics setup start. Open the app and tap Retry.", e);
+                throw new IOException("O Android não deixou a preparação dos gráficos começar. Abra o app e toque em Repetir.", e);
             }
             long t0 = SystemClock.elapsedRealtime();
             boolean seen = false;
@@ -123,16 +123,16 @@ final class RuntimeShaders {
                 int have = captured(dir);
                 boolean alive = gameAlive();
                 seen |= alive;
-                if (have >= need) { p.on(100, "Finishing graphics setup"); break; }
+                if (have >= need) { p.on(100, "Terminando de preparar os gráficos"); break; }
                 // The game's side said why it cannot start, or its process was over before this look (#3400: 0.85 s after its start): neither is a start that
                 // is still to come, and waiting for one lost the reason
                 if (ShaderCapture.error(dir).isFile()) break;
                 if (!seen) seen = ended(began);
                 long t = SystemClock.elapsedRealtime() - t0;
                 if (seen && !alive) { Log.w(TAG, "capture: the game ended with " + have + " of " + need); break; }
-                if (!seen && t > START_MS) throw new IOException("Finishing graphics setup could not start the game. " + Prepare.RETRY_SHARE);
+                if (!seen && t > START_MS) throw new IOException("O fim da preparação dos gráficos não conseguiu abrir o jogo. " + Prepare.RETRY_SHARE);
                 if (t > CAPTURE_MS) { Log.w(TAG, "capture: " + have + " of " + need + " after " + t / 1000 + " s"); break; }
-                p.on((int) Math.min(95, 5 + have * 90L / Math.max(1, need)), String.format(java.util.Locale.ROOT, "Finishing graphics setup: %,d of %,d", have, need));
+                p.on((int) Math.min(95, 5 + have * 90L / Math.max(1, need)), String.format(java.util.Locale.ROOT, "Terminando de preparar os gráficos: %,d de %,d", have, need));
             }
         } finally {
             endGame();   // also on cancellation, a start failure or timeout
@@ -151,7 +151,7 @@ final class RuntimeShaders {
         try {
             JSONObject o = new JSONObject(new String(Files.readAllBytes(jobFile.toPath()), StandardCharsets.UTF_8));
             JSONObject steps = o.optJSONObject("steps");
-            if (steps == null) throw new IOException("Finishing graphics setup could not go on with the build. " + Prepare.RETRY_SHARE + "\njob.json has no steps: " + jobFile);
+            if (steps == null) throw new IOException("O fim da preparação dos gráficos não conseguiu continuar a montagem. " + Prepare.RETRY_SHARE + "\njob.json has no steps: " + jobFile);
             for (String s : new String[] {"split", "shaders", "pack"}) {
                 JSONObject st = steps.optJSONObject(s);
                 if (st == null) { st = new JSONObject(); steps.put(s, st); }
@@ -163,7 +163,7 @@ final class RuntimeShaders {
             o.remove("shader_cache");
             Files.write(jobFile.toPath(), o.toString(1).getBytes(StandardCharsets.UTF_8));
         } catch (JSONException e) {
-            throw new IOException("Finishing graphics setup could not go on with the build. " + Prepare.RETRY_SHARE + "\njob.json cannot be reset: " + e.getMessage());
+            throw new IOException("O fim da preparação dos gráficos não conseguiu continuar a montagem. " + Prepare.RETRY_SHARE + "\njob.json cannot be reset: " + e.getMessage());
         }
     }
 

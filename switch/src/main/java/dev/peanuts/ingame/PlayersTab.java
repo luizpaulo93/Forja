@@ -62,7 +62,7 @@ public final class PlayersTab extends LinearLayout {
     }
 
     /** The online players' heading (the card's own words would need Nextendo's classes here) */
-    static final String PLAYING_WITH = "Playing with you";
+    static final String PLAYING_WITH = "Jogando com você";
 
     private final Consumer<View> style;
     private final Card card;
@@ -321,7 +321,7 @@ public final class PlayersTab extends LinearLayout {
                 .setTitle(LocalText.CODE_BUTTON)
                 .setView(pad)
                 .setPositiveButton(LocalText.JOIN_BUTTON, (x, w) -> typed(in.getText().toString()))
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("Cancelar", null)
                 .create();
         in.setOnEditorActionListener((v, action, e) -> {
             if (action != EditorInfo.IME_ACTION_GO) return false;
@@ -430,7 +430,7 @@ public final class PlayersTab extends LinearLayout {
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         hl.leftMargin = Look.dp(c, 12);
         card.addView(hint, hl);
-        StringBuilder spelled = new StringBuilder("Room code");
+        StringBuilder spelled = new StringBuilder("Código da sala");
         for (char ch : code.toCharArray()) spelled.append(' ').append(ch);   // read out one character at a time
         card.setContentDescription(spelled + ". " + LocalText.CODE_FOR);
         card.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -463,14 +463,14 @@ public final class PlayersTab extends LinearLayout {
     /** One player: the initial, the name (and This device, or when they joined), the Host mark, and for the host a Remove that asks first */
     private View row(Context c, PlayersList.Row w, String joined) {
         String name = w.node.name;
-        LinearLayout r = entry(c, initial(name), w.name(), name.isEmpty(), w.self ? "This device" : joined);
-        if (w.node.isHost()) r.addView(pill(c, "Host", Look.YELLOW, Look.ON_YELLOW));
+        LinearLayout r = entry(c, initial(name), w.name(), name.isEmpty(), w.self ? "Este aparelho" : joined);
+        if (w.node.isHost()) r.addView(pill(c, "Anfitrião", Look.YELLOW, Look.ON_YELLOW));
         StringBuilder desc = new StringBuilder(w.name());
-        if (w.node.isHost()) desc.append(", host");
-        if (w.self) desc.append(", this device");
+        if (w.node.isHost()) desc.append(", anfitrião");
+        if (w.self) desc.append(", este aparelho");
         else if (joined != null) desc.append(", ").append(joined.toLowerCase(Locale.ROOT));
         if (w.removable) {
-            TextView rm = text(c, "Remove", 13, Look.TEXT, true);   // the row itself is the button (a tap, or the controller's A on the row)
+            TextView rm = text(c, "Tirar", 13, Look.TEXT, true);   // the row itself is the button (a tap, or the controller's A on the row)
             rm.setGravity(Gravity.CENTER);
             rm.setPadding(Look.dp(c, 12), 0, Look.dp(c, 12), 0);
             rm.setMinHeight(Look.dp(c, 34));
@@ -478,7 +478,7 @@ public final class PlayersTab extends LinearLayout {
             r.addView(rm);
             r.setClickable(true);
             r.setOnClickListener(v -> ask(w));
-            desc.append(". Remove from the room");
+            desc.append(". Remover da sala");
         }
         r.setFocusable(true);   // every row: the controller steps through the list
         r.setTag("node:" + w.node.index);
@@ -551,8 +551,8 @@ public final class PlayersTab extends LinearLayout {
             }
         };
         b.setOrientation(HORIZONTAL);
-        TextView cancel = button(c, "Cancel", Look.TEXT, v -> cancel());
-        TextView remove = button(c, "Remove", Look.BAD, v -> remove(w));
+        TextView cancel = button(c, "Cancelar", Look.TEXT, v -> cancel());
+        TextView remove = button(c, "Tirar", Look.BAD, v -> remove(w));
         cancel.setTag("cancel");
         remove.setTag("remove");
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(0, Look.dp(c, 40), 1);

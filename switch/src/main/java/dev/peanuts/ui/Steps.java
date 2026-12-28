@@ -54,7 +54,7 @@ final class Steps {
         if (note != null) box.add(PUi.small(a, note), 12);
         Sheet s = new Sheet(a).icon(icon).setTitle(title).setView(box);
         s.setCancelable(false);
-        if (cancel != null) s.setNegativeButton("Cancel", (d, w) -> { closed = true; cancel.run(); });
+        if (cancel != null) s.setNegativeButton("Cancelar", (d, w) -> { closed = true; cancel.run(); });
         dialog = s.show();
         to(0);
     }
@@ -64,7 +64,7 @@ final class Steps {
         ProgressBar p = new ProgressBar(c, null, android.R.attr.progressBarStyleSmall);
         p.setIndeterminateTintList(ColorStateList.valueOf(PUi.col(c, R.color.pn_primary)));
         p.setMinimumWidth(PUi.dp(c, dp));
-        p.setContentDescription("Working");
+        p.setContentDescription("Trabalhando");
         return p;
     }
 

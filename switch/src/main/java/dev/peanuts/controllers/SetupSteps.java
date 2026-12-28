@@ -50,29 +50,29 @@ public final class SetupSteps {
 
     /** The words for the current step, in the controller's labels once the layout is known */
     public String prompt() {
-        if (done()) return "All set. Try it.";
+        if (done()) return "Tudo pronto. Teste.";
         String[] lab = thor && layout() == PadSetup.NINTENDO ? new String[] {"L1", "R1", "L2", "R2"} : layout() == PadSetup.NINTENDO ? new String[] {"L", "R", "ZL", "ZR"} : layout() == PadSetup.PLAYSTATION ? new String[] {"L1", "R1", "L2", "R2"}
                 : layout() == PadSetup.XBOX ? new String[] {"LB", "RB", "LT", "RT"} : new String[] {"L", "R", "ZL", "ZR"};
         switch (at) {
-            case 0: return "Press the bottom button";
-            case 1: return "Press the right button";
-            case 2: return "Press the left button";
-            case 3: return "Press the top button";
-            case 4: return "Press the button with the letter A";
-            case 5: return "Press " + lab[0] + ", the left shoulder button";
-            case 6: return "Press " + lab[1] + ", the right shoulder button";
-            case 7: return "Press " + lab[2] + ", the left trigger";
-            case 8: return "Press " + lab[3] + ", the right trigger";
-            case 9: return "Push the left stick to the right";
-            case 10: return "Push the left stick down";
-            case 11: return "Push the right stick to the right";
-            case 12: return "Push the right stick down";
-            case 13: return "Press the left stick in";
-            case 14: return "Press the right stick in";
-            case 15: return "Press up on the D-pad";
-            case 16: return "Press right on the D-pad";
-            case 17: return "Press the right menu button (+ or Start)";
-            default: return "Press the left menu button (− or Select)";
+            case 0: return "Aperte o botão de baixo";
+            case 1: return "Aperte o botão da direita";
+            case 2: return "Aperte o botão da esquerda";
+            case 3: return "Aperte o botão de cima";
+            case 4: return "Aperte o botão com a letra A";
+            case 5: return "Aperte " + lab[0] + ", o botão de ombro esquerdo";
+            case 6: return "Aperte " + lab[1] + ", o botão de ombro direito";
+            case 7: return "Aperte " + lab[2] + ", o gatilho esquerdo";
+            case 8: return "Aperte " + lab[3] + ", o gatilho direito";
+            case 9: return "Empurre o direcional esquerdo para a direita";
+            case 10: return "Empurre o direcional esquerdo para baixo";
+            case 11: return "Empurre o direcional direito para a direita";
+            case 12: return "Empurre o direcional direito para baixo";
+            case 13: return "Aperte o direcional esquerdo para dentro";
+            case 14: return "Aperte o direcional direito para dentro";
+            case 15: return "Aperte para cima na cruz";
+            case 16: return "Aperte para a direita na cruz";
+            case 17: return "Aperte o botão de menu da direita (+ ou Start)";
+            default: return "Aperte o botão de menu da esquerda (− ou Select)";
         }
     }
 
@@ -81,25 +81,25 @@ public final class SetupSteps {
         if (done() || src == null) return "";
         Step st = step();
         boolean axis = src.startsWith("AXIS_");
-        if (st.stick != axis) return st.stick ? "Move the stick, not a button." : "Press a button, not a stick.";
+        if (st.stick != axis) return st.stick ? "Mova o direcional, não um botão." : "Aperte um botão, não um direcional.";
         if (axis) {   // the left stick is X / Y; the right one Z / RZ (Android's key layouts) or RX / RY (generic HID pads)
             boolean left = st.part.startsWith("ls"), right = st.part.endsWith("right"), x = src.startsWith("AXIS_X"), y = src.startsWith("AXIS_Y");
             boolean other = !x && !y;
-            if (left == other) return left ? "That is the right stick. Move the left one." : "That is the left stick. Move the right one.";
+            if (left == other) return left ? "Esse é o direcional direito. Mova o esquerdo." : "Esse é o direcional esquerdo. Mova o direito.";
             boolean across = left ? x : src.startsWith("AXIS_Z") || src.startsWith("AXIS_RX");
-            if (across != right) return right ? "Push it to the right." : "Push it down.";
+            if (across != right) return right ? "Empurre para a direita." : "Empurre para baixo.";
         }
         if (at == LAYOUT_STEP) {
             int pos = -1;
             for (int p = 0; p < 4; p++) if (src.equals(got[faceStep(p)])) pos = p;
-            if (pos < 0) return "Press one of the four buttons on the right.";
+            if (pos < 0) return "Aperte um dos quatro botões da direita.";
             layout = PadSetup.layoutFromA(pos);
-            if (layout == PadSetup.UNKNOWN) return "A is at the bottom or on the right. Press the one that says A.";
+            if (layout == PadSetup.UNKNOWN) return "O A fica embaixo ou à direita. Aperte o que tem a letra A.";
             got[at++] = src;
             return null;
         }
-        if (!axis && !mappable(src)) return "Peanuts cannot use this button yet. Skip it.";
-        for (int i = 0; i < at; i++) if (i != LAYOUT_STEP && src.equals(got[i])) return "That one is already set. Press another, or Skip.";
+        if (!axis && !mappable(src)) return "O app ainda não consegue usar este botão. Pule.";
+        for (int i = 0; i < at; i++) if (i != LAYOUT_STEP && src.equals(got[i])) return "Esse já está definido. Aperte outro, ou Pular.";
         got[at++] = src;
         return null;
     }
@@ -153,14 +153,14 @@ public final class SetupSteps {
 
     public String groupName(int g) {
         switch (g) {
-            case 0: return "Face buttons";
+            case 0: return "Botões da frente";
             case 1: return "Layout";
             case 2: return layout() == PadSetup.XBOX ? "LB, RB, LT, RT" : layout() == PadSetup.PLAYSTATION || thor && layout() == PadSetup.NINTENDO ? "L1, R1, L2, R2" : "L, R, ZL, ZR";
-            case 3: return "Left stick";
-            case 4: return "Right stick";
-            case 5: return "Stick presses";
+            case 3: return "Direcional esquerdo";
+            case 4: return "Direcional direito";
+            case 5: return "Cliques dos direcionais";
             case 6: return "D-pad";
-            default: return "+ and −";
+            default: return "+ e −";
         }
     }
 

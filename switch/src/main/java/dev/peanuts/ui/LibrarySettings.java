@@ -29,7 +29,7 @@ import java.util.List;
  * sheet's Add keys….
  */
 public final class LibrarySettings {
-    static final String KEYS_FIRMWARE_GUIDANCE = "Firmware and keys should be the same version.";
+    static final String KEYS_FIRMWARE_GUIDANCE = "O firmware e as chaves precisam ser da mesma versão, ou as chaves mais novas.";
     /** 61, 62 and 68 are the folder pickers of FolderKinds (games, updates and DLC, builds); 63 was the DLC folder's, a kind of its own before issue #546 */
     static final int REQ_KEYS = 60, REQ_FIRMWARE = 64, REQ_SHEET_UPDATE = 65, REQ_SHEET_DLC = 66, REQ_FIRMWARE_ZIP = 67;
     /** dev.peanuts.settings.ModsSection's "Install mod…" (ACTION_OPEN_DOCUMENT_TREE / ACTION_OPEN_DOCUMENT), public: the section lives in another
@@ -47,47 +47,47 @@ public final class LibrarySettings {
     public static void add(Activity a, LinearLayout content) {
         rowsOf = a;
         BottomScreen.page(a);   // bottom screen: logo
-        PUi.add(content, PUi.section(a, "Library"), 16);
+        PUi.add(content, PUi.section(a, "Biblioteca"), 16);
         LinearLayout card = PUi.add(content, PUi.listCard(a), 8);
         // a row that opens a picker or another screen ticks; Rescan, which acts at once, clicks (Haptics)
         LibraryFolders.rows(a, card);   // each folder a row, then Add folder (issue #546)
-        keysRow = new PUi.Setting(a, "🔑", "Keys", Haptics.on(Haptics.Word.TICK, v -> pickKeys(a))).chevron(a);
+        keysRow = new PUi.Setting(a, "🔑", "Chaves", Haptics.on(Haptics.Word.TICK, v -> pickKeys(a))).chevron(a);
         card.addView(keysRow.view);
         fontsRow = new PUi.Setting(a, "🔤", "Firmware", Haptics.on(Haptics.Word.TICK, v -> pickFirmwareSource(a))).chevron(a);
         card.addView(fontsRow.view);
         PUi.add(card, PUi.body(a, KEYS_FIRMWARE_GUIDANCE), 12);
-        rescanRow = new PUi.Setting(a, "🔄", "Rescan", Haptics.on(Haptics.Word.CLICK, v -> { rescanAsked = true; Library.rescan(a); scanned(); })).value(rescanValue(a)).chevron(a);
+        rescanRow = new PUi.Setting(a, "🔄", "Procurar de novo", Haptics.on(Haptics.Word.CLICK, v -> { rescanAsked = true; Library.rescan(a); scanned(); })).value(rescanValue(a)).chevron(a);
         card.addView(rescanRow.view);
         // Builds (SettingsSections): when a new build of the queue may start (BuildService.waitFor); the game that builds goes on either way
-        PUi.Setting charge = new PUi.Setting(a, "🔌", "Only while charging", null).value("A new build starts only while the phone charges")
+        PUi.Setting charge = new PUi.Setting(a, "🔌", "Só carregando", null).value("Uma montagem nova só começa com o aparelho carregando")
                 .toggle(a, PeanutsPrefs.buildOnlyCharging(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildOnlyCharging(a, on); dev.peanuts.build.BuildPipeline.lookAgain(a); });
         charge.view.setOnClickListener(v -> charge.toggle.toggle());
         card.addView(charge.view);
-        PUi.Setting night = new PUi.Setting(a, "🌙", "Overnight", null).value("Builds start from " + dev.peanuts.build.BuildQueue.nightHours())
+        PUi.Setting night = new PUi.Setting(a, "🌙", "Durante a noite", null).value("As montagens começam a partir das " + dev.peanuts.build.BuildQueue.nightHours())
                 .toggle(a, PeanutsPrefs.buildOvernight(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildOvernight(a, on); dev.peanuts.build.BuildPipeline.lookAgain(a); if (on) askAlarms(a); });
         night.view.setOnClickListener(v -> night.toggle.toggle());
         card.addView(night.view);
-        directNspRow = new PUi.Setting(a, "", "Load NSP / XCI directly", null)
+        directNspRow = new PUi.Setting(a, "", "Ler NSP / XCI direto", null)
                 .toggle(a, PeanutsPrefs.directNsp(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.directNsp(a, on); refreshRows(); });
         directNspRow.view.setOnClickListener(v -> directNspRow.toggle.toggle());
         card.addView(directNspRow.view);
         // PC: the builder on a computer may show what it does and what it can bring (PcBar); Ignore PCs leaves its file unread until it is off again
-        PUi.Setting pcRow = new PUi.Setting(a, "", "Ignore PCs", null).value(PcBar.lastLine(a))
+        PUi.Setting pcRow = new PUi.Setting(a, "", "Ignorar computadores", null).value(PcBar.lastLine(a))
                 .toggle(a, dev.peanuts.ctl.PcWatch.ignore(a), (b, on) -> { Feel.toggled(b, on); dev.peanuts.ctl.PcWatch.ignore(a, on); });
         pcRow.view.setOnClickListener(v -> pcRow.toggle.toggle());
         card.addView(pcRow.view);
-        card.addView(new PUi.Setting(a, "🧹", "Free up space", Haptics.on(Haptics.Word.TICK, v -> freeUpSpace(a)))
-                .value("Delete original dumps of games already built").chevron(a).view);
+        card.addView(new PUi.Setting(a, "🧹", "Liberar espaço", Haptics.on(Haptics.Word.TICK, v -> freeUpSpace(a)))
+                .value("Apagar as cópias originais dos jogos já montados").chevron(a).view);
         String played = dev.peanuts.launch.PlayTime.totalLine(a);   // the total play time of every game (dev.peanuts.launch.PlayTime), once one was played
-        if (played != null) { PUi.Setting pr = new PUi.Setting(a, "⏱️", "Played", null).value(played); pr.view.setClickable(false); pr.view.setFocusable(false); card.addView(pr.view); }
+        if (played != null) { PUi.Setting pr = new PUi.Setting(a, "⏱️", "Jogado", null).value(played); pr.view.setClickable(false); pr.view.setFocusable(false); card.addView(pr.view); }
         // Home view (Settings › App › Look): how Home shows the games; the five at once, as the View button held on Home (Library.chooseView)
-        homeViewRow = new PUi.Setting(a, "", "Home view", Haptics.on(Haptics.Word.TICK, v -> Library.chooseView(a, LibrarySettings::refreshRows))).chevron(a);   // no emoji: its tile is the "library" icon (SettingsSections)
+        homeViewRow = new PUi.Setting(a, "", "Visual da tela inicial", Haptics.on(Haptics.Word.TICK, v -> Library.chooseView(a, LibrarySettings::refreshRows))).chevron(a);   // no emoji: its tile is the "library" icon (SettingsSections)
         card.addView(homeViewRow.view);
         // Theme: the Theme page (dev.peanuts.ui.ThemePage), the chosen theme's name as the value
-        themeRow = new PUi.Setting(a, "🎨", "Theme", Haptics.on(Haptics.Word.TICK, v -> ThemePage.open(a))).chevron(a);
+        themeRow = new PUi.Setting(a, "🎨", "Tema", Haptics.on(Haptics.Word.TICK, v -> ThemePage.open(a))).chevron(a);
         card.addView(themeRow.view);
         // Haptics and Motion: each row is its own switch between two values, System (the default: what Android's settings say) and the quieter one
-        hapticsRow = new PUi.Setting(a, "📳", "Haptics", v -> {
+        hapticsRow = new PUi.Setting(a, "📳", "Vibração ao toque", v -> {
             boolean off = !PeanutsPrefs.hapticsOff(a);
             PeanutsPrefs.hapticsOff(a, off);
             Haptics.refresh(a);
@@ -95,7 +95,7 @@ public final class LibrarySettings {
             refreshRows();
         });
         card.addView(hapticsRow.view);
-        motionRow = new PUi.Setting(a, "🎞️", "Motion", v -> {
+        motionRow = new PUi.Setting(a, "🎞️", "Movimento", v -> {
             PeanutsPrefs.motionReduced(a, !PeanutsPrefs.motionReduced(a));
             Motion.refresh(a);
             Haptics.play(v, Haptics.Word.CLICK);
@@ -103,7 +103,7 @@ public final class LibrarySettings {
         });
         card.addView(motionRow.view);
         // Sounds: the app's feedback sounds (Sounds), the same switch as the in-game menu's Menu sounds
-        soundsRow = new PUi.Setting(a, "", "Sounds", v -> {   // no emoji: its tile is Peanuts' "sound" icon (SettingsSections)
+        soundsRow = new PUi.Setting(a, "", "Sons", v -> {   // no emoji: its tile is Peanuts' "sound" icon (SettingsSections)
             Sounds.on(a, !Sounds.on(a));
             Haptics.refresh(a);
             Haptics.play(v, Haptics.Word.CLICK);   // heard when it turns on, nothing when it turns off
@@ -114,7 +114,7 @@ public final class LibrarySettings {
         // Swap screens: only where there is a second display to swap with (dev.peanuts.screens.Screens)
         swapRow = null;
         if (dev.peanuts.companion.Companion.hasSecondDisplay(a)) {
-            swapRow = new PUi.Setting(a, "🔃", "Swap screens", v -> {
+            swapRow = new PUi.Setting(a, "🔃", "Trocar as telas", v -> {
                 PeanutsPrefs.swapScreens(a, !PeanutsPrefs.swapScreens(a));
                 Haptics.play(v, Haptics.Word.CLICK);
                 refreshRows();
@@ -122,7 +122,7 @@ public final class LibrarySettings {
             card.addView(swapRow.view);
         }
         // TV and monitors: the system decides what a TV shows (the default), or a game plays on it (dev.peanuts.screens.Screens, #358)
-        tvRow = new PUi.Setting(a, "", "TV and monitors", v -> {   // no emoji: its tile is Peanuts' "tv" icon (SettingsSections, SettingsPage.rowIcon)
+        tvRow = new PUi.Setting(a, "", "TV e monitores", v -> {   // no emoji: its tile is Peanuts' "tv" icon (SettingsSections, SettingsPage.rowIcon)
             PeanutsPrefs.tvPlay(a, !PeanutsPrefs.tvPlay(a));
             Haptics.play(v, Haptics.Word.CLICK);
             refreshRows();
@@ -132,14 +132,14 @@ public final class LibrarySettings {
         // use the device's own second screen only, dev.peanuts.screens.Screens.deviceScreen); Settings › Screens names them in a line on any other device (ScreensCard)
         bottomRow = gamesRow = null;
         if (dev.peanuts.companion.Companion.hasSecondDisplay(a)) {
-            bottomRow = new PUi.Setting(a, "📱", "Bottom screen", v -> {
+            bottomRow = new PUi.Setting(a, "📱", "Tela de baixo", v -> {
                 PeanutsPrefs.bottomScreen(a, !PeanutsPrefs.bottomScreen(a));
                 BottomScreen.settingChanged();
                 Haptics.play(v, Haptics.Word.CLICK);
                 refreshRows();
             });
             card.addView(bottomRow.view);
-            gamesRow = new PUi.Setting(a, "🎮", "Games without a companion", v -> {
+            gamesRow = new PUi.Setting(a, "🎮", "Jogos sem app de segunda tela", v -> {
                 if (!PeanutsPrefs.bottomScreen(a)) { Haptics.play(v, Haptics.Word.REJECT); return; }
                 // Android, then Stats, then Cover, then Android again
                 boolean in = PeanutsPrefs.bottomScreenInGames(a);
@@ -153,59 +153,59 @@ public final class LibrarySettings {
             card.addView(gamesRow.view);
             // Match main screen brightness (#1666): off by default, so the second screen keeps its own brightness; on, the companion follows the main
             // screen's slider (dev.peanuts.companion.CompanionPage). From the next game start
-            PUi.Setting bright = new PUi.Setting(a, "", "Match main screen brightness", null).value("The companion's screen follows the main screen's brightness")
+            PUi.Setting bright = new PUi.Setting(a, "", "Igualar o brilho da tela principal", null).value("A segunda tela acompanha o brilho da tela principal")
                     .toggle(a, PeanutsPrefs.companionBrightness(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.companionBrightness(a, on); });
             bright.view.setOnClickListener(v -> bright.toggle.toggle());
             card.addView(bright.view);
         }
         // Companion on a TV (#1087): while a game plays on this device, a connected TV or monitor shows its companion (dev.peanuts.companion.Companion.companionDisplay).
         // No emoji: its tile is Peanuts' "tv-companion" icon, "tv" while it is off (SettingsSections)
-        tvCompanionRow = new PUi.Setting(a, "", "Companion on a TV", null).toggle(a, PeanutsPrefs.tvCompanion(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.tvCompanion(a, on); refreshRows(); });
+        tvCompanionRow = new PUi.Setting(a, "", "Segunda tela numa TV", null).toggle(a, PeanutsPrefs.tvCompanion(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.tvCompanion(a, on); refreshRows(); });
         tvCompanionRow.view.setOnClickListener(v -> { if (tvCompanionRow.toggle.isEnabled()) tvCompanionRow.toggle.toggle(); });
         card.addView(tvCompanionRow.view);
         // Companion beside the game (dev.peanuts.companion.CompanionBeside): only on a device without a second screen, where it shares the one screen with the game.
         // No emoji: its tile is Peanuts' "beside" icon, "screen-landscape" while it is off (SettingsSections)
         besideRow = null;
         if (!dev.peanuts.companion.Companion.hasSecondDisplay(a)) {
-            besideRow = new PUi.Setting(a, "", "Companion beside the game", null).toggle(a, PeanutsPrefs.beside(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.beside(a, on); refreshRows(); });
+            besideRow = new PUi.Setting(a, "", "Segunda tela ao lado do jogo", null).toggle(a, PeanutsPrefs.beside(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.beside(a, on); refreshRows(); });
             besideRow.view.setOnClickListener(v -> besideRow.toggle.toggle());
             card.addView(besideRow.view);
         }
-        companionsRow = new PUi.Setting(a, "", "Companions", Haptics.on(Haptics.Word.TICK, v -> KitsPage.open(a, true)))
+        companionsRow = new PUi.Setting(a, "", "Segunda tela", Haptics.on(Haptics.Word.TICK, v -> KitsPage.open(a, true)))
                 .chevron(a);
         card.addView(companionsRow.view);
         // Companions (KitsPage; SettingsSections puts the row under App › For your games, beside Build kits)
         // Your own Miis, which games list as the console's (dev.peanuts.mii.MiiActivity, DM_MII_DB)
         card.addView(new PUi.Setting(a, "🙂", "Miis", Haptics.on(Haptics.Word.TICK, v -> a.startActivity(new Intent().setClassName(a.getPackageName(), "dev.peanuts.mii.MiiActivity"))))
-                .value("Make your own Miis for games").chevron(a).view);
+                .value("Faça os seus próprios Miis para os jogos").chevron(a).view);
         // Developer-only, no row of its own (PeanutsPrefs.developerReadout): a long press flips whether a title with no companion package shows the raw
         // chains/scan readout on the second display instead of leaving it free for Android's own launcher. The row's own value says so when it's on, so
         // it can't be left on by accident when the device is handed back.
         companionsRow.view.setOnLongClickListener(v -> {
             boolean on = !PeanutsPrefs.developerReadout(a);
             PeanutsPrefs.developerReadout(a, on);
-            Toasts.makeText(a, "Developer second-screen readout: " + (on ? "on" : "off"), Toast.LENGTH_SHORT).show();
+            Toasts.makeText(a, "Números de desenvolvedor na segunda tela: " + (on ? "on" : "off"), Toast.LENGTH_SHORT).show();
             refreshRows();
             return true;
         });
         // The in-game panel's Mods tab for every game (dev.peanuts.mods.ModsTab; SettingsSections puts the row under App › In-game panel)
-        PUi.Setting modsTab = new PUi.Setting(a, "", "Mods tab", null).value("Cheats and mods in the quick menu")
+        PUi.Setting modsTab = new PUi.Setting(a, "", "Aba Mods", null).value("Trapaças e mods no menu rápido")
                 .toggle(a, PeanutsPrefs.modsTabAll(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.modsTabAll(a, on); });
         modsTab.view.setOnClickListener(v -> modsTab.toggle.toggle());
         card.addView(modsTab.view);
         // The player's own button for the in-game quick menu (QuickButton; SettingsSections puts the row under Controls › Controller)
-        PUi.Setting quick = new PUi.Setting(a, "", "Quick menu button", null).chevron(a).value(QuickButton.label(a));
+        PUi.Setting quick = new PUi.Setting(a, "", "Botão do menu rápido", null).chevron(a).value(QuickButton.label(a));
         quick.view.setOnClickListener(v -> QuickButton.row(a, () -> quick.value(QuickButton.label(a))));
         card.addView(quick.view);
         // The app's own update (dev.peanuts.update.Updates; SettingsSections puts the rows under App › Updates): a newer version that is known, and what this one brought
         if (dev.peanuts.update.Updates.offer() != null) {
-            PUi.Setting up = new PUi.Setting(a, "", "App update", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.open(a))).chevron(a);
+            PUi.Setting up = new PUi.Setting(a, "", "Atualização do app", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.open(a))).chevron(a);
             UpdateHint.follow(up.view, () -> up.value(UpdateHint.line()));
             card.addView(up.view);
         }
-        card.addView(new PUi.Setting(a, "", "Changelog", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.openNotes(a))).chevron(a)
-                .value("What is new in " + dev.peanuts.update.Shown.version(dev.peanuts.app.BuildConfig.VERSION_NAME)).view);
-        PUi.Setting beta = new PUi.Setting(a, "", "Beta updates", null).value("Also offer a new version on its first day, before it is a full release")
+        card.addView(new PUi.Setting(a, "", "Novidades", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.openNotes(a))).chevron(a)
+                .value("O que há de novo na " + dev.peanuts.update.Shown.version(dev.peanuts.app.BuildConfig.VERSION_NAME)).view);
+        PUi.Setting beta = new PUi.Setting(a, "", "Atualizações beta", null).value("Oferecer a versão nova já no primeiro dia, antes de ser definitiva")
                 .toggle(a, PeanutsPrefs.betaUpdates(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.betaUpdates(a, on); UpdatePage.betaChanged(a, on); });
         beta.view.setOnClickListener(v -> beta.toggle.toggle());
         card.addView(beta.view);
@@ -216,7 +216,7 @@ public final class LibrarySettings {
         // Smooth Experience (dev.peanuts.smooth; SettingsSections puts the row under App › Extras): its switch (on by default), and right under it, while it is on, one switch
         // per thing it takes away (SmoothItems, all on by default), in a tinted block set in under the switch's title, so they read as its parts. The block
         // is not a row of its own: SettingsPage carries it with the row it follows
-        smoothRow = new PUi.Setting(a, "", "Smooth Experience", null)
+        smoothRow = new PUi.Setting(a, "", "Experiência suave", null)
                 .toggle(a, dev.peanuts.smooth.Smooth.on(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.smooth(a, on); refreshRows(); });
         smoothRow.view.setOnClickListener(v -> smoothRow.toggle.toggle());
         card.addView(smoothRow.view);
@@ -226,12 +226,12 @@ public final class LibrarySettings {
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         bp.leftMargin = PUi.dp(a, 52); bp.rightMargin = PUi.dp(a, 6); bp.bottomMargin = PUi.dp(a, 6);   // under the switch's title, not its tile
         card.addView(smoothBox, bp);
-        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Start screen", null), dev.peanuts.smooth.SmoothItems.START_LOG);
-        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Preparing graphics notice", null), dev.peanuts.smooth.SmoothItems.WARM);
-        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Graphics driver notice", null), dev.peanuts.smooth.SmoothItems.SKIP);
+        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Tela de abertura", null), dev.peanuts.smooth.SmoothItems.START_LOG);
+        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Aviso de gráficos em preparação", null), dev.peanuts.smooth.SmoothItems.WARM);
+        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Aviso do driver de vídeo", null), dev.peanuts.smooth.SmoothItems.SKIP);
         // Play with other apps' sound (#819; SettingsSections puts the row under App › Extras): off, a game asks for the audio focus as before; on, it plays beside
         // a video in picture-in-picture or music, and only a phone call interrupts its sound (GameActivity.hostSetup, AudioFocus). From the next game start
-        mixAudioRow = new PUi.Setting(a, "", "Play with other apps' sound", null)
+        mixAudioRow = new PUi.Setting(a, "", "Tocar junto com o som de outros apps", null)
                 .toggle(a, PeanutsPrefs.mixAudio(a), (b, on) -> {
                     Feel.toggled(b, on);
                     PeanutsPrefs.mixAudio(a, on);
@@ -240,20 +240,20 @@ public final class LibrarySettings {
         mixAudioRow.view.setOnClickListener(v -> mixAudioRow.toggle.toggle());
         card.addView(mixAudioRow.view);
         // Developer view (dev.peanuts.smooth.DevView; under Developer › Testing): the testers' toasts and the in-game menu's tool words, or neither
-        devRow = new PUi.Setting(a, "", "Developer view", null)
+        devRow = new PUi.Setting(a, "", "Visão de desenvolvedor", null)
                 .toggle(a, dev.peanuts.smooth.DevView.on(a), (b, on) -> { Feel.toggled(b, on); dev.peanuts.smooth.DevView.on(a, on); refreshRows(); });
         devRow.view.setOnClickListener(v -> devRow.toggle.toggle());
         card.addView(devRow.view);
         // amiibo for every game (dev.peanuts.amiibo.AmiiboSwitch; SettingsSections puts the row under Users › amiibo): off by default, a game's own switch
         // in its Game options comes first
-        PUi.Setting amiibo = new PUi.Setting(a, "", "amiibo", null).value("Games find your amiibo on Peanuts' stand, from their next start. Off: they find none, as before.")
+        PUi.Setting amiibo = new PUi.Setting(a, "", "amiibo", null).value("Os jogos acham os seus amiibo guardados no app a partir da próxima abertura. Desligado: não acham nenhum.")
                 .toggle(a, dev.peanuts.amiibo.AmiiboSwitch.all(a), (b, on) -> { Feel.toggled(b, on); dev.peanuts.amiibo.AmiiboSwitch.all(a, on); });
         amiibo.view.setOnClickListener(v -> amiibo.toggle.toggle());
         card.addView(amiibo.view);
         // amiibo pictures (dev.peanuts.amiibo.AmiiboPictures, under Users › amiibo with amiibo): off by default, says where the pictures are downloaded
         // from, nothing downloaded until on (and while amiibo is off everywhere: AmiiboSwitch.picturesOn)
-        PUi.Setting pics = new PUi.Setting(a, "", "amiibo pictures", null)
-                .value("Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it. Off: Peanuts' own card, nothing downloaded.")
+        PUi.Setting pics = new PUi.Setting(a, "", "Fotos dos amiibo", null)
+                .value("Ligado, baixa a foto de cada amiibo da AmiiboAPI no GitHub (raw.githubusercontent.com) quando uma página mostra. Desligado: cartão próprio do app, nada é baixado.")
                 .toggle(a, dev.peanuts.amiibo.AmiiboSwitch.pictures(a), (b, on) -> { Feel.toggled(b, on); dev.peanuts.amiibo.AmiiboSwitch.pictures(a, on); });
         pics.view.setOnClickListener(v -> pics.toggle.toggle());
         card.addView(pics.view);
@@ -275,64 +275,64 @@ public final class LibrarySettings {
     }
 
     private static CharSequence companionsValue(Activity a) {
-        String base = dev.peanuts.companion.Companion.hasSecondDisplay(a) ? "Pages for your games on the second screen" : "Pages for your games beside them, or in the in-game menu";
-        return PeanutsPrefs.developerReadout(a) ? PUi.joined(base, "developer readout on (long press to turn off)") : base;
+        String base = dev.peanuts.companion.Companion.hasSecondDisplay(a) ? "Páginas para os seus jogos na segunda tela" : "Páginas para os seus jogos ao lado deles ou no menu do jogo";
+        return PeanutsPrefs.developerReadout(a) ? PUi.joined(base, "números de desenvolvedor ligados (segure para desligar)") : base;
     }
 
     static void refreshRows() {
         Activity a = rowsOf;
         if (a == null || keysRow == null) return;
         keysRow.value(keysValue(a));
-        fontsRow.value(fontsValue(a, "Used by games and companions. Missing characters in Android's fonts can prevent a game from starting."));
+        fontsRow.value(fontsValue(a, "Usado pelos jogos. Se faltarem letras nas fontes do Android, um jogo pode não abrir."));
         if (directNspRow != null) directNspRow.value(PeanutsPrefs.directNsp(a)
-                ? "On: no .nup copy for NSP and XCI"
-                : "Off: imports into a .nup copy");
+                ? "Ligado: sem cópia .nup para NSP e XCI"
+                : "Desligado: importa para uma cópia .nup");
         if (companionsRow != null) companionsRow.value(companionsValue(a));
         if (homeViewRow != null) homeViewRow.value(HomeViews.NAMES[HomeViews.of(PeanutsPrefs.homeView(a))]);
         if (themeRow != null) themeRow.value(Themes.name(Themes.current(a)));
-        if (hapticsRow != null) hapticsRow.value(PeanutsPrefs.hapticsOff(a) ? "Off. Tap to follow the system's touch feedback setting again."
-                : "System: follows Android's touch feedback setting. Tap to turn the app's own haptics off.");
-        if (motionRow != null) motionRow.value(PeanutsPrefs.motionReduced(a) ? "Reduced: fades and progress only. Tap to follow the system's animation setting again."
-                : "System: follows Android's animation setting. Tap for reduced motion (fades and progress only).");
-        if (soundsRow != null) soundsRow.value(Sounds.on(a) ? "On: soft sounds for each step, choice and Play. Silent when Android's touch sounds are off or the phone is on silent."
-                : "Off. Tap for soft sounds on each step, choice and Play, here and in the in-game menus.");
+        if (hapticsRow != null) hapticsRow.value(PeanutsPrefs.hapticsOff(a) ? "Desligado. Toque para voltar a seguir a vibração do sistema."
+                : "Sistema: segue a vibração ao toque do Android. Toque para desligar a do app.");
+        if (motionRow != null) motionRow.value(PeanutsPrefs.motionReduced(a) ? "Reduzido: só transições e progresso. Toque para voltar a seguir as animações do sistema."
+                : "Sistema: segue as animações do Android. Toque para menos movimento (só transições e progresso).");
+        if (soundsRow != null) soundsRow.value(Sounds.on(a) ? "Ligado: sons suaves a cada passo, escolha e ao Jogar. Mudo quando os sons de toque do Android estão desligados ou o aparelho está no silencioso."
+                : "Desligado. Toque para sons suaves a cada passo, escolha e ao Jogar, aqui e nos menus do jogo.");
         if (smoothRow != null) {
             boolean on = dev.peanuts.smooth.Smooth.on(a);
             smoothRow.value(dev.peanuts.smooth.SmoothItems.rowLine(on, dev.peanuts.smooth.Smooth.picked(a)));
             if (smoothBox != null) smoothBox.setVisibility(on ? android.view.View.VISIBLE : android.view.View.GONE);   // the page grows under the switch while it is on
         }
         if (mixAudioRow != null) mixAudioRow.value(PeanutsPrefs.mixAudio(a)
-                ? "On: music or a video keeps playing beside the game."
-                : "Off: starting a game pauses music or a video.");
-        if (devRow != null) devRow.value(dev.peanuts.smooth.DevView.on(a) ? "On: messages for testers and the in-game menu's tool words show. Tap to turn them off."
-                : "Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them.");
+                ? "Ligado: música ou vídeo continua tocando junto com o jogo."
+                : "Desligado: abrir um jogo pausa a música ou o vídeo.");
+        if (devRow != null) devRow.value(dev.peanuts.smooth.DevView.on(a) ? "Ligado: aparecem mensagens para testes e os nomes técnicos no menu do jogo. Toque para desligar."
+                : "Desligado: sem mensagens para testes, e o menu do jogo em palavras simples. O registro guarda tudo. Toque para mostrar.");
         if (swapRow != null) swapRow.value(PeanutsPrefs.swapScreens(a)
-                ? "On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start."
-                : "Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.");
+                ? "Ligado: os jogos abrem na outra tela e o app da segunda tela fica nesta. Toque para voltar. Vale na próxima abertura de um jogo."
+                : "Desligado: os jogos abrem nesta tela e o app da segunda tela fica na outra. Toque para trocar, se usar uma tela encaixada em cima. Vale na próxima abertura de um jogo.");
         if (tvRow != null) tvRow.value(PeanutsPrefs.tvPlay(a)
-                ? "Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system."
-                : "System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead.");
-        if (bottomRow != null) bottomRow.value(PeanutsPrefs.bottomScreen(a) ? "On: a second screen shows the game you are on, with Play and its page. Tap to leave that screen to Android."
-                : "Off: a second screen shows Android's own launcher while you are here. Tap to turn it on.");
+                ? "Jogar na TV: o jogo abre em tela cheia numa TV ou monitor. Toque para seguir o sistema."
+                : "Sistema: a TV ou o monitor mostra o que o Android enviar. Toque para abrir os jogos na TV.");
+        if (bottomRow != null) bottomRow.value(PeanutsPrefs.bottomScreen(a) ? "Ligado: uma segunda tela mostra o jogo em que você está, com Jogar e a página dele. Toque para deixar essa tela com o Android."
+                : "Desligado: uma segunda tela mostra a tela inicial do Android enquanto você está aqui. Toque para ligar.");
         if (besideRow != null) besideRow.value(PeanutsPrefs.beside(a)
-                ? "On: with a controller connected, the game shares this screen with its companion. Arrange screens in the in-game menu moves them."
-                : "Off: the game keeps the whole screen; Companion in the in-game menu opens the companion over it.");
+                ? "Ligado: com um controle conectado, o jogo divide esta tela com o app da segunda tela. Organizar telas, no menu do jogo, muda os lugares."
+                : "Desligado: o jogo fica com a tela toda; Segunda tela, no menu do jogo, abre o app por cima.");
         if (tvCompanionRow != null) {   // Play on the TV has the game there, and the companion on this device
             boolean play = PeanutsPrefs.tvPlay(a);
             tvCompanionRow.view.setAlpha(play ? 0.5f : 1f);
             tvCompanionRow.toggle.setEnabled(!play);
-            tvCompanionRow.value(play ? "Play on the TV is on: the game goes to the TV, its companion stays on this device."
-                    : PeanutsPrefs.tvCompanion(a) ? "On: while you play on this device, a connected TV or monitor shows the companion."
-                    : "Off: the companion stays on this device.");
+            tvCompanionRow.value(play ? "Jogar na TV está ligado: o jogo vai para a TV e o app da segunda tela fica neste aparelho."
+                    : PeanutsPrefs.tvCompanion(a) ? "Ligado: enquanto você joga neste aparelho, uma TV ou monitor conectado mostra o app da segunda tela."
+                    : "Desligado: o app da segunda tela fica neste aparelho.");
         }
         if (gamesRow != null) {
             boolean on = PeanutsPrefs.bottomScreen(a);
             gamesRow.view.setAlpha(on ? 1f : 0.5f);
-            gamesRow.value(!on ? "Needs Bottom screen on."
-                    : !PeanutsPrefs.bottomScreenInGames(a) ? "Android's own screen while you play. Tap for the game's live stats there."
+            gamesRow.value(!on ? "Precisa de Tela de baixo ligada."
+                    : !PeanutsPrefs.bottomScreenInGames(a) ? "A tela do próprio Android enquanto você joga. Toque para mostrar os números do jogo ali."
                     : PeanutsPrefs.bottomScreenGamesPage(a).equals(PeanutsPrefs.GAMES_STATS)
-                    ? "Stats: frame rate, frame times, GPU, CPU, temperature, battery and the game's RAM while you play. A four-finger tap on the game hides or shows it. Tap for the game's cover instead."
-                    : "The game's cover stays on the second screen while you play. A four-finger tap on the game hides or shows it. Tap to leave it to Android.");
+                    ? "Números: quadros, GPU, processador, temperatura, bateria e memória do jogo enquanto você joga. Um toque com quatro dedos no jogo esconde ou mostra. Toque para mostrar a capa do jogo."
+                    : "A capa do jogo fica na segunda tela enquanto você joga. Um toque com quatro dedos no jogo esconde ou mostra. Toque para deixar com o Android.");
         }
         ScreensCard.refresh();   // Settings › Screens' picture of the device follows these rows
     }
@@ -346,15 +346,15 @@ public final class LibrarySettings {
     /** What Rescan does; while the folders are read, Home's "Looking in 2 folders…"; after a Rescan, the games Home shows (its All) */
     private static String rescanValue(Activity a) {
         Library lib = Library.of(a);
-        if (lib != null && lib.scanningNow()) { int n = PeanutsPrefs.roots(a).size(); return "Looking in " + n + (n == 1 ? " folder…" : " folders…"); }
-        if (!rescanAsked || lib == null) return "Reads the folders again";
+        if (lib != null && lib.scanningNow()) { int n = PeanutsPrefs.roots(a).size(); return "Procurando em " + n + (n == 1 ? " pasta…" : " pastas…"); }
+        if (!rescanAsked || lib == null) return "Lê as pastas de novo";
         int n = lib.gamesShown();
-        return "Done: " + n + (n == 1 ? " game" : " games") + " in your library. Tap to read the folders again.";
+        return "Pronto: " + n + (n == 1 ? " jogo" : " jogos") + " na sua biblioteca. Toque para ler as pastas de novo.";
     }
 
     static CharSequence keysValue(Activity a) {
-        if (!PeanutsPrefs.hasKeys(a)) return "Needed to build a game (Build asks for them). Tap to pick the prod.keys from your own console.";
-        return PUi.joined("prod.keys is in the app (" + PeanutsPrefs.keysFile(a).length() + " bytes)", ImporterPort.get().available() ? null : "the importer is not in this build");
+        if (!PeanutsPrefs.hasKeys(a)) return "Necessário para montar um jogo. Toque para escolher o prod.keys do seu próprio console.";
+        return PUi.joined("O prod.keys está no app (" + PeanutsPrefs.keysFile(a).length() + " bytes)", ImporterPort.get().available() ? null : "o importador não está nesta versão");
     }
 
     private static String firmwareTried;   // the firmware path a read was last started for by firmwareAfterAccess: once a path, not at every drawing of the row
@@ -364,14 +364,14 @@ public final class LibrarySettings {
     private static void firmwareAfterAccess(Activity a) {
         String fw = PeanutsPrefs.firmwareDir(a);
         if (fw == null || !fw.startsWith("/") || fw.equals(firmwareTried) || PeanutsPrefs.hasFonts(a) || !Environment.isExternalStorageManager()) return;
-        if ("Reading the firmware…".equals(fontsState) || !new File(fw).exists()) return;
+        if ("Lendo o firmware…".equals(fontsState) || !new File(fw).exists()) return;
         firmwareTried = fw;
         extractFonts(a, fw, null);
     }
 
     /** The launcher is in front again (MainActivity.onResume): coming back from Android's All files access page reads a firmware that waited for it */
     public static void resume(Activity a) {
-        if (fontsState != null && fontsState.startsWith("Waiting for file access") && Environment.isExternalStorageManager()) fontsState = null;
+        if (fontsState != null && fontsState.startsWith("Esperando o acesso aos arquivos") && Environment.isExternalStorageManager()) fontsState = null;
         firmwareAfterAccess(a);
         LibraryFolders.resumed(a);
         SetupPage.resumed(a);   // the setup on Home: upstream's file access card stays aside (its own games step asks for the access)
@@ -385,8 +385,8 @@ public final class LibrarySettings {
         firmwareAfterAccess(a);
         String fw = PeanutsPrefs.firmwareDir(a);
         if (fontsState != null) return fontsState;
-        if (PeanutsPrefs.hasFonts(a)) return "Firmware added" + (fw != null ? " from " + fw : "");
-        return fw != null ? PUi.joined(fw, "not added yet") : none;
+        if (PeanutsPrefs.hasFonts(a)) return "Firmware adicionado" + (fw != null ? " de " + fw : "");
+        return fw != null ? PUi.joined(fw, "ainda não adicionado") : none;
     }
 
     // ---- Pickers ----
@@ -395,9 +395,9 @@ public final class LibrarySettings {
     public static void pickKeys(Activity a) {
         Sheet.Body box = new Sheet.Body(a);
         box.text(KEYS_FIRMWARE_GUIDANCE);
-        PUi.sheet(a, "Firmware and keys", box)
-                .setPositiveButton("Choose keys", (d, w) -> pickFile(a, REQ_KEYS, "Pick your prod.keys"))
-                .setNegativeButton("Cancel", null).show();
+        PUi.sheet(a, "Firmware e chaves", box)
+                .setPositiveButton("Escolher chaves", (d, w) -> pickFile(a, REQ_KEYS, "Escolha o seu prod.keys"))
+                .setNegativeButton("Cancelar", null).show();
     }
 
     static void pickFile(Activity a, int request, String title) { pickFile(a, request, title, "*/*"); }
@@ -419,11 +419,11 @@ public final class LibrarySettings {
     static void pickFirmwareSource(Activity a) {   // also the game sheet's and the first-run setup's firmware step
         Sheet.Body box = new Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
-        box.text("Pick the folder your firmware is extracted into, or a firmware .zip (its NCA files flat inside, stored or deflated).");
+        box.text("Escolha a pasta onde o firmware foi extraído, ou um .zip do firmware (com os arquivos NCA dentro).");
         box.text(KEYS_FIRMWARE_GUIDANCE);
-        box.row(new PUi.Setting(a, "📁", "Folder", v -> { d[0].dismiss(); pickFolder(a, REQ_FIRMWARE, "Pick your firmware folder"); }).chevron(a).view);
-        box.row(new PUi.Setting(a, "🗜️", "Zip file", v -> { d[0].dismiss(); pickFile(a, REQ_FIRMWARE_ZIP, "Pick your firmware zip", "application/zip"); }).chevron(a).view);
-        d[0] = PUi.sheet(a, "Firmware", box).setPositiveButton("Cancel", null).show();
+        box.row(new PUi.Setting(a, "📁", "Pasta", v -> { d[0].dismiss(); pickFolder(a, REQ_FIRMWARE, "Escolha a pasta do seu firmware"); }).chevron(a).view);
+        box.row(new PUi.Setting(a, "🗜️", "Arquivo zip", v -> { d[0].dismiss(); pickFile(a, REQ_FIRMWARE_ZIP, "Escolha o zip do seu firmware", "application/zip"); }).chevron(a).view);
+        d[0] = PUi.sheet(a, "Firmware", box).setPositiveButton("Cancelar", null).show();
     }
 
     /** As upstream's MainActivity.pickFolder: the system folder picker opened at the shared storage's root */
@@ -469,7 +469,7 @@ public final class LibrarySettings {
         if (request == REQ_MOD_ZIP) { dev.peanuts.settings.ModsSection.pickedZip(a, u, displayName(a, u)); return true; }
         if (request == REQ_SHEET_UPDATE || request == REQ_SHEET_DLC) {
             String p = Upstream.documentToPath(u);
-            if (p == null || !new File(p).isFile()) { error(a, "Pick the file from the phone's storage (not Recent or a cloud provider), so the app can open it by its path."); return true; }
+            if (p == null || !new File(p).isFile()) { error(a, "Escolha o arquivo no armazenamento do aparelho (não em Recentes nem na nuvem), para o app conseguir abrir."); return true; }
             if (GameSheet.current != null) GameSheet.current.picked(request, new File(p));
             return true;
         }
@@ -481,11 +481,11 @@ public final class LibrarySettings {
                 // The importer opens the folder by its path, which needs All files access. Without it the read failed here, the dialog below asked for the
                 // access, and nothing read the firmware again once it was given: the row stayed at "not added" (GitHub issue #42). The read now waits for it
                 if (Environment.isExternalStorageManager()) extractFonts(a, p, null);
-                else { firmwareTried = null; fontsState = "Waiting for file access: allow All files access for the app, and the firmware is read."; }
+                else { firmwareTried = null; fontsState = "Esperando o acesso aos arquivos: permita o acesso a todos os arquivos para o app, e o firmware é lido."; }
                 break;
             default: return true;
         }
-        if (!Environment.isExternalStorageManager()) askAccess(a, "The app needs All files access to read " + p + ". Allow it, then come back.");
+        if (!Environment.isExternalStorageManager()) askAccess(a, "O app precisa do acesso a todos os arquivos para ler " + p + ". Permita e volte para cá.");
         refreshRows();
         Library.changed(a);
         return true;
@@ -497,18 +497,18 @@ public final class LibrarySettings {
      */
     static void askAlarms(Activity a) {
         if (dev.peanuts.build.BuildPipeline.exactAlarms(a)) return;
-        new Sheet(a).setTitle("Allow alarms")
-                .setMessage("Overnight sets an alarm for " + dev.peanuts.build.BuildQueue.NIGHT_FROM + ":00 so the builds start on time. Allow Alarms & reminders for the app. "
-                        + "Without it the app waits in the background, and Android may stop that wait before the night.")
-                .setPositiveButton("Open settings", (d, w) -> {
+        new Sheet(a).setTitle("Permitir alarmes")
+                .setMessage("Durante a noite usa um alarme para as " + dev.peanuts.build.BuildQueue.NIGHT_FROM + ":00, para as montagens começarem na hora. Permita Alarmes e lembretes para o app. "
+                        + "Sem isso o app espera em segundo plano, e o Android pode encerrar essa espera antes da noite.")
+                .setPositiveButton("Abrir ajustes", (d, w) -> {
                     try { a.startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + a.getPackageName()))); }
-                    catch (RuntimeException e) { Toasts.makeText(a, "Android has no Alarms & reminders page here", Toast.LENGTH_LONG).show(); }
-                }).setNegativeButton("Later", null).show();
+                    catch (RuntimeException e) { Toasts.makeText(a, "O Android deste aparelho não tem a página Alarmes e lembretes", Toast.LENGTH_LONG).show(); }
+                }).setNegativeButton("Depois", null).show();
     }
 
     /** "Allow file access": why, and the button to the app's All files access page */
     static void askAccess(Activity a, String why) {
-        new Sheet(a).setTitle("Allow file access").setMessage(why).setPositiveButton("Open settings", (d, w) -> openAccessSettings(a)).setNegativeButton("Later", null).show();
+        new Sheet(a).setTitle("Permitir acesso aos arquivos").setMessage(why).setPositiveButton("Abrir ajustes", (d, w) -> openAccessSettings(a)).setNegativeButton("Depois", null).show();
     }
 
     /** As upstream's MainActivity.openAccessSettings: the app's own All files access page, else the list */
@@ -533,15 +533,15 @@ public final class LibrarySettings {
         // the read too: a provider (a cloud one) can take seconds for the file, on the UI thread an ANR
         new Thread(() -> {
             try (InputStream in = a.getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(tmp)) {
-                if (in == null) throw new IOException("the picker gave no file");
+                if (in == null) throw new IOException("o seletor não devolveu nenhum arquivo");
                 byte[] buf = new byte[65536]; int n; long total = 0;
-                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 1 << 20) throw new IOException("that file is too large for a prod.keys"); }
+                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 1 << 20) throw new IOException("esse arquivo é grande demais para um prod.keys"); }
             } catch (IOException | SecurityException e) { tmp.delete(); String why = "keys: " + e.getMessage(); UI.post(() -> keysRefused(a, why)); return; }   // SecurityException: a grant the provider refused
             if (!imp.available()) {
                 boolean moved = tmp.renameTo(out);
                 if (!moved) tmp.delete();
                 UI.post(() -> {
-                    if (!moved) { error(a, "Could not place the keys in " + out); return; }
+                    if (!moved) { error(a, "Não foi possível colocar as chaves em " + out); return; }
                     SetupPage.keysRejected = false;
                     keysLanded(a);
                 });
@@ -559,7 +559,7 @@ public final class LibrarySettings {
                 if (!placed) { keysRefused(a, "keys refused by the importer: " + err); return; }
                 SetupPage.keysRejected = false;
                 Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
-                Toasts.makeText(a, "Keys loaded", Toast.LENGTH_LONG).show();
+                Toasts.makeText(a, "Chaves carregadas", Toast.LENGTH_LONG).show();
                 keysLanded(a);
             });
         }, "peanuts-keys").start();
@@ -569,13 +569,13 @@ public final class LibrarySettings {
     private static void keysRefused(Activity a, String why) {
         android.util.Log.w("peanuts", why);
         if (SetupPage.needed(a)) { SetupPage.keysRejected = true; Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT); keysLanded(a); return; }
-        error(a, "That file is not a prod.keys the app can read. Your keys were not changed. Pick the prod.keys from your own console, the same version as your firmware.");
+        error(a, "Esse arquivo não é um prod.keys que o app consiga ler. As suas chaves não mudaram. Escolha o prod.keys do seu próprio console, da mesma versão do firmware ou mais novo.");
     }
 
     private static void keysLanded(Activity a) {
         // A firmware picked before the keys said "add your prod.keys first" and stayed so after the keys came, until it was picked a second time (seen on a
         // fresh install; GitHub issue #42 reads like it): with keys in the app it is read now
-        if (PeanutsPrefs.hasKeys(a) && fontsState != null && fontsState.startsWith("Firmware not added: add your prod.keys")) { fontsState = null; firmwareTried = null; }
+        if (PeanutsPrefs.hasKeys(a) && fontsState != null && fontsState.startsWith("Firmware não adicionado: adicione o seu prod.keys")) { fontsState = null; firmwareTried = null; }
         firmwareAfterAccess(a);
         refreshRows();
         if (GameSheet.current != null) GameSheet.current.keysChanged();
@@ -588,12 +588,12 @@ public final class LibrarySettings {
     private static void extractFonts(Activity a, String source, File deleteAfter) {
         ImporterPort imp = ImporterPort.get();
         if (!imp.available()) {
-            fontsState = "The importer is not in this build: the firmware is read when it is.";
+            fontsState = "O importador não está nesta versão: o firmware é lido quando estiver.";
             refreshRows();
             if (deleteAfter != null) deleteAfter.delete();
             return;
         }
-        fontsState = "Reading the firmware…";
+        fontsState = "Lendo o firmware…";
         refreshRows();
         File out = PeanutsPrefs.fontsDir(a);
         out.mkdirs();
@@ -602,14 +602,14 @@ public final class LibrarySettings {
             // loaded" unless prod.keys had been picked in the same session), and a plain line when there are none
             if (!ImporterPort.ensureKeys(a)) {
                 if (deleteAfter != null) deleteAfter.delete();
-                UI.post(() -> { fontsState = "Firmware not added: add your prod.keys first (Keys, above). The firmware is read then; choose it again if it is not."; fontsLanded(a); });
+                UI.post(() -> { fontsState = "Firmware não adicionado: primeiro adicione o seu prod.keys (Chaves, acima). Depois o firmware é lido; se não for, escolha de novo."; fontsLanded(a); });
                 return;
             }
             int r = imp.firmwareFonts(source, out.getPath());
             String err = imp.lastError();
             if (r == 0) PeanutsPrefs.firmwareRead(a, FIRMWARE_READ);   // read whole: what this firmware lacks is not looked for again (addMissingFonts)
             if (deleteAfter != null) deleteAfter.delete();
-            UI.post(() -> { fontsState = r == 0 ? null : "Firmware not added: " + err
+            UI.post(() -> { fontsState = r == 0 ? null : "Firmware não adicionado: " + err
                     + "\n" + KEYS_FIRMWARE_GUIDANCE; fontsLanded(a); });
         }, "peanuts-fonts").start();
     }
@@ -656,31 +656,31 @@ public final class LibrarySettings {
             extractFonts(a, local, null);
             return;
         }
-        fontsState = "Copying the firmware zip…";
+        fontsState = "Copiando o zip do firmware…";
         refreshRows();
         new Thread(() -> {
             File tmp = new File(a.getCacheDir(), "firmware_import.zip");
             long size = sizeOf(a, u);   // 0: the provider does not say
             try (InputStream in = a.getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(tmp)) {
-                if (in == null) throw new IOException("the picker gave no file");
+                if (in == null) throw new IOException("o seletor não devolveu nenhum arquivo");
                 byte[] buf = new byte[1 << 20]; int n; long total = 0, shown = 0;
                 while ((n = in.read(buf)) > 0) {
                     o.write(buf, 0, n); total += n;
-                    if (total > 8L << 30) throw new IOException("that file is too large for a firmware zip");
+                    if (total > 8L << 30) throw new IOException("esse arquivo é grande demais para um zip de firmware");
                     long now = android.os.SystemClock.elapsedRealtime();
                     if (now - shown >= 500) {   // from a cloud app a zip of 300 MB takes a while: the row says how far, twice a second
                         shown = now;
-                        String line = "Copying the firmware zip, " + (total >> 20) + (size > 0 ? " of " + (size >> 20) : "") + " MB";
-                        UI.post(() -> { if (fontsState != null && fontsState.startsWith("Copying the firmware zip")) { fontsState = line; refreshRows(); } });
+                        String line = "Copiando o zip do firmware, " + (total >> 20) + (size > 0 ? " de " + (size >> 20) : "") + " MB";
+                        UI.post(() -> { if (fontsState != null && fontsState.startsWith("Copiando o zip do firmware")) { fontsState = line; refreshRows(); } });
                     }
                 }
             } catch (IOException | RuntimeException e) {   // RuntimeException: a SecurityException or a provider's own failure, off the main thread
                 tmp.delete();
-                UI.post(() -> { fontsState = "Firmware not added: could not copy the zip (" + e.getMessage() + ")"; refreshRows(); });
+                UI.post(() -> { fontsState = "Firmware não adicionado: não foi possível copiar o zip (" + e.getMessage() + ")"; refreshRows(); });
                 return;
             }
             String name = displayName(a, u);
-            UI.post(() -> { PeanutsPrefs.firmwareDir(a, name != null ? name : "a firmware zip"); extractFonts(a, tmp.getPath(), tmp); });
+            UI.post(() -> { PeanutsPrefs.firmwareDir(a, name != null ? name : "um zip de firmware"); extractFonts(a, tmp.getPath(), tmp); });
         }, "peanuts-firmware-copy").start();
     }
 
@@ -722,19 +722,19 @@ public final class LibrarySettings {
         }
         Sheet.Body box = new Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
-        if (ready.isEmpty()) box.text("Nothing to free: no built game still has its original game files in your folders (or the library is still scanning).");
-        else box.text("These games are built, so they play and rebuild without their original dump. Keep the original if you will add a later game update: an update can only be applied to the original.");
+        if (ready.isEmpty()) box.text("Nada a liberar: nenhum jogo montado ainda tem os arquivos originais nas suas pastas (ou a biblioteca ainda está procurando).");
+        else box.text("Estes jogos estão montados, então rodam e são montados de novo sem a cópia original. Guarde o original se for adicionar uma atualização depois: ela só pode ser aplicada no original.");
         for (LibraryScanner.Title t : ready) {
             for (LibraryScanner.Source s : t.originals) {
                 if (!s.file.isFile() || protectedDirect.contains(dev.peanuts.build.NspDirect.canon(s.file))) continue;
                 File f = s.file;
                 String size = String.format(java.util.Locale.ROOT, "%.1f GB", f.length() / 1e9);
                 PUi.Setting[] row = new PUi.Setting[1];
-                row[0] = new PUi.Setting(a, "🗑️", t.name.isEmpty() ? t.titleId : t.name, v -> PUi.confirmDanger(a, "Delete the original dump?",
-                        f.getName() + " (" + size + ") is deleted. " + (t.name.isEmpty() ? "The game" : t.name) + " keeps playing from its built copy, with its saves. "
-                                + "To add a later game update you will need this file again.", "Delete", () -> {
+                row[0] = new PUi.Setting(a, "🗑️", t.name.isEmpty() ? t.titleId : t.name, v -> PUi.confirmDanger(a, "Apagar a cópia original?",
+                        f.getName() + " (" + size + ") é apagado. " + (t.name.isEmpty() ? "O jogo" : t.name) + " continua rodando com o que foi montado, com os saves. "
+                                + "Para adicionar uma atualização depois, você vai precisar deste arquivo de novo.", "Apagar", () -> {
                             // seconds for a large file on an SD card: the row says so and takes no second tap, which asked again and then could not delete
-                            row[0].value("Deleting " + f.getName() + "…");
+                            row[0].value("Apagando " + f.getName() + "…");
                             row[0].view.setEnabled(false);
                             row[0].view.setAlpha(0.6f);
                             new Thread(() -> {
@@ -742,7 +742,7 @@ public final class LibrarySettings {
                             boolean ok = f.isFile() && t.base.file.isFile() && t.base.file.length() > 0 && f.delete();   // the built copy checked again just before
                             UI.post(() -> {
                                 if (a.isFinishing() || a.isDestroyed()) return;
-                                Toasts.makeText(a, ok ? "Deleted " + f.getName() + ", " + size + " freed" : "Could not delete " + f.getName(), Toast.LENGTH_LONG).show();
+                                Toasts.makeText(a, ok ? "Apagado " + f.getName() + ", " + size + " liberados" : "Não foi possível apagar " + f.getName(), Toast.LENGTH_LONG).show();
                                 if (d[0] != null) d[0].dismiss();
                                 Library.rescan(a);
                             });
@@ -752,8 +752,8 @@ public final class LibrarySettings {
                 box.row(row[0].view);
             }
         }
-        d[0] = PUi.sheet(a, "Free up space", box).setPositiveButton("Done", null).show();
+        d[0] = PUi.sheet(a, "Liberar espaço", box).setPositiveButton("Pronto", null).show();
     }
 
-    static void error(Activity a, String msg) { if (a.isFinishing() || a.isDestroyed()) return; Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT); new Sheet(a).setTitle("Library").setMessage(msg).setPositiveButton("OK", null).show(); }
+    static void error(Activity a, String msg) { if (a.isFinishing() || a.isDestroyed()) return; Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT); new Sheet(a).setTitle("Biblioteca").setMessage(msg).setPositiveButton("OK", null).show(); }
 }

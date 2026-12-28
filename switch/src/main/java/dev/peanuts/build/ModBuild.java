@@ -88,17 +88,17 @@ public final class ModBuild {
                 if (source.containsKey(name)) continue;   // an earlier (higher-priority) mod already claimed this module
                 boolean adds = !modules.contains(name);
                 if (adds) {
-                    if (!genericHost) return refuse(mod.name + " adds a part of the game's code that this app version cannot load for this game, so it cannot "
-                            + "be built with that mod. Turn " + mod.name + " off, or remove " + name + " from its exefs folder.\n"
-                            + "Technical: " + name + " has no module slot in this game's build, which was not made with the generic host.");
+                    if (!genericHost) return refuse(mod.name + " acrescenta uma parte de código que esta versão do app não consegue carregar neste jogo, então ele não pode "
+                            + "ser montado com esse mod. Desligue " + mod.name + ", ou tire " + name + " da pasta exefs dele.\n"
+                            + "Detalhe técnico: " + name + " has no module slot in this game's build, which was not made with the generic host.");
                     insertInConsoleOrder(modules, name);
                 }
                 source.put(name, mod);
             }
         }
         if (modules.size() > MODULES_CAP)
-            return refuse("The mods that are on add too many parts of the game's code: " + modules.size() + ", and the app can load " + MODULES_CAP
-                    + ". Turn a mod off, then build again.\nTechnical: modules " + String.join(" ", modules) + ", the generic host's limit is DM_PROFILE_MODULES_CAP "
+            return refuse("Os mods ligados acrescentam partes de código demais ao jogo: " + modules.size() + ", e o app consegue carregar " + MODULES_CAP
+                    + ". Desligue um mod e monte de novo.\nTechnical: modules " + String.join(" ", modules) + ", the generic host's limit is DM_PROFILE_MODULES_CAP "
                     + "in engine/peanuts/profile/profile_rt.h.");
         Plan plan = new Plan(modules, source, patchSets, null);
         for (ModStore.Mod mod : codeMods) plan.nros.addAll(mod.nros());
@@ -140,7 +140,7 @@ public final class ModBuild {
      */
     public static String checkMainBuildId(String moddedMainBuildId16, List<String> registeredBuildIds16) {
         for (String id : registeredBuildIds16) if (id.equalsIgnoreCase(moddedMainBuildId16)) return null;
-        return "The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\n"
-                + "Technical: the mod's main is build " + moddedMainBuildId16 + ", the app's list for this game has " + String.join(", ", registeredBuildIds16) + ".";
+        return "O mod troca o código do jogo por uma versão que o app não testou, então o jogo pode não rodar direito com ele. Não foi montado.\n"
+                + "Detalhe técnico: o main do mod é da versão " + moddedMainBuildId16 + ", a lista do app para este jogo tem " + String.join(", ", registeredBuildIds16) + ".";
     }
 }

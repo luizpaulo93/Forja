@@ -106,19 +106,19 @@ public final class RoomCode {
     /** The sentence under the Join field when it holds no room code or LAN address, else null */
     public static String joinError(String input) {
         String t = input == null ? "" : input.trim();
-        if (t.isEmpty()) return "Type the room code or the address the host sees.";
+        if (t.isEmpty()) return "Escreva o código da sala ou o endereço que o anfitrião vê.";
         if (t.indexOf('.') >= 0) {
             Endpoint a = address(t);
-            if (a == null || a.ip >>> 24 == 0 || a.ip >>> 28 >= 14) return "That address is not complete. It looks like 192.168.x.y.";
-            return lan(a.ip) ? null : "That address is on the internet, not on this Wi-Fi.";
+            if (a == null || a.ip >>> 24 == 0 || a.ip >>> 28 >= 14) return "O endereço não está completo. Ele é parecido com 192.168.x.y.";
+            return lan(a.ip) ? null : "Esse endereço é da internet, não deste Wi-Fi.";
         }
         String s = normalize(t);
-        if (s == null) return "That code has a letter codes don't use. Check it with the host.";
-        if (s.length() == 16) return "That's an online room code. Online play comes later.";
-        if (s.length() < 5 || s.length() > 12) return "Room codes have 5 to 12 characters.";
+        if (s == null) return "Esse código tem uma letra que os códigos não usam. Confira com o anfitrião.";
+        if (s.length() == 16) return "Esse é um código de sala online.";
+        if (s.length() < 5 || s.length() > 12) return "Os códigos têm de 5 a 12 letras ou números.";
         Endpoint e = decode(s);
-        if (e == null) return "That isn't a room code. Check it with the host.";
-        return lan(e.ip) ? null : "That address is on the internet, not on this Wi-Fi.";
+        if (e == null) return "Isso não é um código de sala. Confira com o anfitrião.";
+        return lan(e.ip) ? null : "Esse endereço é da internet, não deste Wi-Fi.";
     }
 
     private static Endpoint parse(String input) {

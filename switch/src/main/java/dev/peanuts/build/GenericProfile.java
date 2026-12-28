@@ -104,7 +104,7 @@ public final class GenericProfile {
                 try (InputStream in = c.getAssets().open("profiles/" + titleId + ".profile.bin")) { return null; }
                 catch (FileNotFoundException e) { /* a game that only a kit knows */ }
         } catch (IOException e) { return null; }
-        return "Another version of this app made this build. Build the game again" + (mods ? " with its mods" : "") + " to play it. Your saves are kept, and what did not change is not made again.";
+        return "Esta montagem foi feita por outra versão do app. Monte o jogo de novo" + (mods ? " com os mods" : "") + " para jogar. Os saves ficam, e o que não mudou não é refeito.";
     }
 
     /**
@@ -166,7 +166,7 @@ public final class GenericProfile {
             stream = c.getAssets().open(path);
         } catch (FileNotFoundException e) {
             if (!required) return null;
-            throw new IOException("This app version is missing a file it needs for this game. Install the app again, then tap Retry.\nNo generic host profile at assets/" + path, e);
+            throw new IOException("Falta nesta versão do app um arquivo que este jogo precisa. Instale o app de novo e toque em Repetir.\nNo generic host profile at assets/" + path, e);
         }
         try (InputStream in = stream) {
             return install(in, dest, installed);

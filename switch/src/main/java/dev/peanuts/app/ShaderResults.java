@@ -72,7 +72,7 @@ final class ShaderResults {
         for (File f : l) {
             String[] h = head(f);
             if (h == null || h[0].equals("ok")) continue;
-            if (!f.delete() && f.exists()) throw new IOException("cannot delete " + f);
+            if (!f.delete() && f.exists()) throw new IOException("não foi possível apagar " + f);
             out.add(new Failed(h[1], h[0], h[2]));
         }
         return out;

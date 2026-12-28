@@ -43,7 +43,7 @@ final class ResPresets {
         /** The second line: "window 1280x720 · 3D about 960x540" */
         String detail() {
             String w = window.equals("original") ? "the game's own" : window;
-            String scene = !overlay() ? "the game's own dynamic resolution" : mode.equals("floor") ? "dynamic, at least " + sceneSize() : sceneSize();
+            String scene = !overlay() ? "a resolução dinâmica do próprio jogo" : mode.equals("floor") ? "dinâmica, no mínimo " + sceneSize() : sceneSize();
             return "window " + w + " · 3D " + scene;
         }
 
@@ -75,11 +75,11 @@ final class ResPresets {
     static List<Preset> presets(Profile p) { return p == null ? Collections.emptyList() : parse(p.presets); }
 
     /** The subtitle of the Resolution setting, the same in Game settings and the in-game panel: what it sets, and when each part applies */
-    static final String NOTE = "Window and 3D picture together; lower is faster and softer. In a running game the window changes at once, the 3D picture the next time the game starts.";
+    static final String NOTE = "Janela e imagem 3D juntas; menor é mais rápido e menos nítido. Com o jogo aberto a janela muda na hora, a imagem 3D na próxima abertura.";
 
     /** One choice as both lists show it: "Quality (game default, recommended for this phone)" over its second line */
     static String itemText(Preset p, boolean dflt, boolean recommended) {
-        String tag = recommended ? " (recommended)" : dflt ? " (the game's own)" : "";
+        String tag = recommended ? " (recomendado)" : dflt ? " (a do próprio jogo)" : "";
         return p.label + tag + "\n" + p.detail();
     }
 
@@ -147,6 +147,6 @@ final class ResPresets {
     /** The choice's label in Game settings: "Balanced · window 1920x1080 · 3D dynamic, at least about 1280x720", or "Advanced" */
     static String label(List<Preset> ps, String choice) {
         Preset p = of(ps, choice);
-        return p != null ? p.label + " · " + p.detail() : "Advanced";
+        return p != null ? p.label + " · " + p.detail() : "Avançado";
     }
 }

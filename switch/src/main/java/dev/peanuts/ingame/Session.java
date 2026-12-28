@@ -205,19 +205,19 @@ public final class Session {
         String settings = settingsNow(), driver = driverNow(), av = appVersion();
         ShaderWatch.Status sw = ShaderWatch.status(app, titleId);
         StringBuilder s = new StringBuilder();
-        s.append("Peanuts session report\n");
-        s.append("Game: ").append(name).append(" (").append(titleId).append(version != null ? ", " + version : "").append(")\n");
-        if (av != null) s.append("App: Peanuts Native ").append(av).append('\n');
-        s.append("Device: ").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append(", Android ").append(android.os.Build.VERSION.RELEASE).append('\n');
-        if (driver != null) s.append("GPU driver: ").append(driver).append('\n');
-        s.append("Played: ").append(GameStats.duration((int) (playedMs() / 60000))).append('\n');
+        s.append("Relatório da sessão no Forja\n");
+        s.append("Jogo: ").append(name).append(" (").append(titleId).append(version != null ? ", " + version : "").append(")\n");
+        if (av != null) s.append("App: Forja ").append(av).append('\n');
+        s.append("Aparelho: ").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append(", Android ").append(android.os.Build.VERSION.RELEASE).append('\n');
+        if (driver != null) s.append("Driver de vídeo: ").append(driver).append('\n');
+        s.append("Jogado: ").append(GameStats.duration((int) (playedMs() / 60000))).append('\n');
         float f = fpsAverage(), l = low1Session(), w = wattsAverage();
-        if (!Float.isNaN(f)) s.append(String.format(Locale.ROOT, "Frame rate: %.1f fps on average, 1%% low %.0f fps%n", f, l));
-        s.append("Stutters: ").append(sw.stutters).append('\n');
-        if (!Float.isNaN(w)) s.append(String.format(Locale.ROOT, "Power: %.1f W on average, %.1f Wh used%n", w, whUsed()));
-        if (socPeak != Integer.MIN_VALUE) s.append("SoC: peak ").append(socPeak).append(" C\n");
-        if (settings != null && !settings.isEmpty()) s.append("Settings: ").append(settings).append('\n');
-        s.append("Written: ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date())).append('\n');
+        if (!Float.isNaN(f)) s.append(String.format(Locale.ROOT, "Taxa de quadros: %.1f fps em média, 1%% mais baixo %.0f fps%n", f, l));
+        s.append("Travadinhas: ").append(sw.stutters).append('\n');
+        if (!Float.isNaN(w)) s.append(String.format(Locale.ROOT, "Consumo: %.1f W em média, %.1f Wh usados%n", w, whUsed()));
+        if (socPeak != Integer.MIN_VALUE) s.append("SoC: pico ").append(socPeak).append(" C\n");
+        if (settings != null && !settings.isEmpty()) s.append("Ajustes: ").append(settings).append('\n');
+        s.append("Escrito: ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date())).append('\n');
         return s.toString();
     }
 

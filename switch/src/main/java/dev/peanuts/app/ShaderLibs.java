@@ -117,8 +117,8 @@ final class ShaderLibs {
     }
 
     /** The warning for a game played on such a library */
-    static final String LEGACY_WARNING = "This game's shaders were made before versioned shader updates, so this app version cannot update them in part. "
-            + "You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.";
+    static final String LEGACY_WARNING = "Os shaders deste jogo foram feitos antes das atualizações por partes, então esta versão do app não consegue atualizar só um pedaço. "
+            + "Você pode continuar jogando com eles, mas é bom atualizar mais uma vez com Preparar shaders: depois disso as correções chegam em partes pequenas.";
 
     /** The versions of the libraries of titleId's game a pack folder has, other than current (what a delta update can start from) */
     static List<String> older(File packDir, String titleId, String current) {
@@ -248,19 +248,19 @@ final class ShaderLibs {
      */
     static String updatingText(Locale l, long done, long total, String eta, boolean paused) {
         String count = total > 0 ? String.format(l, " %,d / %,d", Math.min(done, total), total) : "";
-        return (paused ? "Ready · shader update paused" : "Ready · updating shaders") + count + (!paused && eta != null && !eta.isEmpty() ? " · " + eta : "");
+        return (paused ? "Pronto · atualização de shaders em pausa" : "Pronto · atualizando shaders") + count + (!paused && eta != null && !eta.isEmpty() ? " · " + eta : "");
     }
 
     /** What a time says while the count of shaders is not known: 0 is Profile.shaderTotal of a game a .pnk kit adds (PnkStore.overlayIndex), not a game without shaders */
-    private static final String UNKNOWN_MINUTES = "a few minutes to over half an hour";
+    private static final String UNKNOWN_MINUTES = "de alguns minutos a mais de meia hora";
 
     /** The shaders a Prepare makes, for a sentence: "22,852 shaders", or "the game's shaders" while the count is not known (0) */
-    static String countText(Locale l, int n) { return n > 0 ? String.format(l, "%,d shaders", n) : "the game's shaders"; }
+    static String countText(Locale l, int n) { return n > 0 ? String.format(l, "%,d shaders", n) : "os shaders do jogo"; }
 
     static String minutesText(int n) {
         if (n <= 0) return UNKNOWN_MINUTES;
         int[] m = minutes(n);
-        return String.format(Locale.ROOT, "about %d-%d minutes", m[0], m[1]);
+        return String.format(Locale.ROOT, "cerca de %d-%d minutos", m[0], m[1]);
     }
 
     /**
@@ -270,7 +270,7 @@ final class ShaderLibs {
     static String jobMinutesText(int n) {
         if (n <= 0) return UNKNOWN_MINUTES;
         int[] m = minutes(n);
-        return String.format(Locale.ROOT, "about %d-%d minutes", m[0] + 2, m[1] + 5);
+        return String.format(Locale.ROOT, "cerca de %d-%d minutos", m[0] + 2, m[1] + 5);
     }
 
     /** The profile's selected shader set: its file in games/&lt;title ID&gt;/ (rows "key&lt;TAB&gt;stage"; peanuts-docs/development/android/SHADERS.md "Selected shaders") */
@@ -387,7 +387,7 @@ final class ShaderLibs {
 
     /** The one line for the log when a dump lacks only what other listed versions have (PackService), as scripts/pack_android.py prints it */
     static String otherVersionsLine(int theirs, int total, List<String> others, long version) {
-        return String.format(java.util.Locale.US, "%,d of %,d shaders in this app's table belong to other versions of the game (%s): not needed for v%d", theirs, total,
+        return String.format(java.util.Locale.US, "%,d de %,d shaders da tabela deste app são de outras versões do jogo (%s): não são necessários na v%d", theirs, total,
                 String.join(", ", others), version);
     }
 

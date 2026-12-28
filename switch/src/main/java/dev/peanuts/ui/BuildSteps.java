@@ -21,8 +21,8 @@ final class BuildSteps {
     private BuildSteps() {}
 
     /** The steps in the order a build runs them (BuildHistory's constants) */
-    static final String[] NAMES = {"Importing the game", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up",
-            "Installing the companion"};
+    static final String[] NAMES = {"Importando o jogo", "Convertendo o código do jogo", "Procurando os shaders", "Fazendo os shaders para este aparelho", "Terminando",
+            "Instalando o app da segunda tela"};
 
     /** What runs now */
     static final class Now {
@@ -90,7 +90,7 @@ final class BuildSteps {
     /** "3 min", "Less than a minute" for a step's time; "" when it was not timed */
     static String took(long ms) {
         if (ms < 0) return "";
-        if (ms < 60_000) return "Less than a minute";
+        if (ms < 60_000) return "Menos de um minuto";
         return Math.round(ms / 60_000.0) + " min";
     }
 
@@ -106,12 +106,12 @@ final class BuildSteps {
         String first = message == null ? "" : message.split("\n")[0].trim();
         if (code == null) code = "";
         switch (code) {
-            case BuildListener.CANCELLED: return first.startsWith("Paused") ? first : "Stopped by you. What it made so far is kept.";
-            case BuildListener.OUT_OF_SPACE: return first.isEmpty() ? "Not enough space. What it made so far is kept." : first;
-            case BuildListener.ADDON_MISSING: return first.isEmpty() ? "Its shaders need DLC that was not imported." : first;
-            case BuildListener.FILE_MISSING: return first.isEmpty() ? "A game file is no longer where it was found." : first;
-            case BuildListener.WRONG_VERSION: return first.isEmpty() ? "This game version is untested." : first;
-            default: return first.isEmpty() ? "The build stopped." : first;
+            case BuildListener.CANCELLED: return first.startsWith("Em pausa") ? first : "Parada por você. O que já foi feito fica guardado.";
+            case BuildListener.OUT_OF_SPACE: return first.isEmpty() ? "Falta espaço. O que já foi feito fica guardado." : first;
+            case BuildListener.ADDON_MISSING: return first.isEmpty() ? "Os shaders precisam de uma DLC que não foi importada." : first;
+            case BuildListener.FILE_MISSING: return first.isEmpty() ? "Um arquivo do jogo não está mais onde foi encontrado." : first;
+            case BuildListener.WRONG_VERSION: return first.isEmpty() ? "Esta versão do jogo não foi testada." : first;
+            default: return first.isEmpty() ? "A montagem parou." : first;
         }
     }
 
@@ -119,16 +119,16 @@ final class BuildSteps {
     static String shortCause(String code) {
         if (code == null) code = "";
         switch (code) {
-            case BuildListener.CANCELLED: return "Stopped by you";
-            case BuildListener.OUT_OF_SPACE: return "Stopped: not enough space";
-            case BuildListener.ADDON_MISSING: return "Stopped: its shaders need the DLC";
-            case BuildListener.FILE_MISSING: return "Stopped: a game file is gone";
-            case BuildListener.FILE_DAMAGED: return "Stopped: a game file cannot be read";
-            case BuildListener.WRONG_VERSION: return "Stopped: untested game version";
-            case BuildListener.INVALID_DUMP: return "Stopped: the game files cannot be used";
-            case BuildListener.VERSION_UNPLAYABLE: return "Stopped: it needs another game version";   // a guest Vulkan game's other version (#2184)
-            case BuildListener.STALLED: return "Stopped: it made no progress";
-            default: return "Stopped";
+            case BuildListener.CANCELLED: return "Parada por você";
+            case BuildListener.OUT_OF_SPACE: return "Parou: falta espaço";
+            case BuildListener.ADDON_MISSING: return "Parou: os shaders precisam da DLC";
+            case BuildListener.FILE_MISSING: return "Parou: um arquivo do jogo sumiu";
+            case BuildListener.FILE_DAMAGED: return "Parou: não dá para ler um arquivo do jogo";
+            case BuildListener.WRONG_VERSION: return "Parou: versão do jogo não testada";
+            case BuildListener.INVALID_DUMP: return "Parou: os arquivos do jogo não servem";
+            case BuildListener.VERSION_UNPLAYABLE: return "Parou: precisa de outra versão do jogo";   // a guest Vulkan game's other version (#2184)
+            case BuildListener.STALLED: return "Parou: não avançava mais";
+            default: return "Parou";
         }
     }
 }

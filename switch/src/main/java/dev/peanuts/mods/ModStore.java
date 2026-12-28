@@ -284,7 +284,7 @@ public final class ModStore {
     private static void deleteTree(File f, DeleteProgress progress, long[] n) throws IOException {
         File[] kids = f.listFiles();
         if (kids != null) for (File k : kids) deleteTree(k, progress, n);
-        if (!f.delete() && f.exists()) throw new IOException("could not delete " + f);
+        if (!f.delete() && f.exists()) throw new IOException("não foi possível apagar " + f);
         if (progress != null && (++n[0] & 31) == 0) progress.on(n[0], n[1]);
     }
 
@@ -292,7 +292,7 @@ public final class ModStore {
         if (f == null || !f.exists()) return;
         File[] kids = f.listFiles();
         if (kids != null) for (File k : kids) deleteTree(k);
-        if (!f.delete() && f.exists()) throw new IOException("could not delete " + f);
+        if (!f.delete() && f.exists()) throw new IOException("não foi possível apagar " + f);
     }
 
     /** True when at least one enabled mod is a code mod (its exefs/exefs_patches part needs a modded build, not play-time) */

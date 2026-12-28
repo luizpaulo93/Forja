@@ -78,18 +78,18 @@ public final class Themes {
     /** The theme's name on screen */
     public static String name(String k) {
         switch (known(k)) {
-            case BLACK: return "Black";
+            case BLACK: return "Preto";
             case AURORA: return "Aurora";
-            case CONTOURS: return "Contours";
-            case HORIZON: return "Horizon";
-            case PAPER: return "Paper";
-            case MONO: return "Monochrome";
-            case FROST: return "Liquid frost";
-            case IRIDESCENT: return "Iridescent";
-            case GLASS: return "Lens";
-            case GAMEART: return "Game art";
-            case CUSTOM: return "Custom";
-            case WINTER: return "Winter";
+            case CONTOURS: return "Contornos";
+            case HORIZON: return "Horizonte";
+            case PAPER: return "Papel";
+            case MONO: return "Monocromático";
+            case FROST: return "Gelo líquido";
+            case IRIDESCENT: return "Iridescente";
+            case GLASS: return "Lente";
+            case GAMEART: return "Arte do jogo";
+            case CUSTOM: return "Personalizado";
+            case WINTER: return "Inverno";
             default: return "Forja";
         }
     }
@@ -97,19 +97,19 @@ public final class Themes {
     /** One line on what the theme is (the Theme page and the bottom screen's preview) */
     public static String line(String k) {
         switch (known(k)) {
-            case BLACK: return "True black, and nothing moves.";
-            case AURORA: return "Northern lights moving slowly over both screens.";
-            case CONTOURS: return "The lines of a map, standing still.";
-            case HORIZON: return "Sky above, hills below. Small stars drift slowly.";
-            case PAPER: return "Light and calm, the same day and night.";
-            case MONO: return "Only greys, from white to black. Nothing moves.";
-            case FROST: return "Frosted glass, with light shapes flowing slowly behind it.";
-            case IRIDESCENT: return "Colours that shift like a soap bubble, slowly.";
-            case GLASS: return "Clear glass panels that bend the light flowing behind them.";
-            case GAMEART: return "The game you are on fills both screens, softly blurred.";
-            case CUSTOM: return "Your own picture or colour, with your accent.";
-            case WINTER: return "Limited edition, winter 2026. Snow falls softly over both screens.";
-            default: return "Peanuts drifting across both screens. Follows Android’s dark mode.";
+            case BLACK: return "Preto de verdade, e nada se move.";
+            case AURORA: return "Uma aurora se movendo devagar nas duas telas.";
+            case CONTOURS: return "As linhas de um mapa, paradas.";
+            case HORIZON: return "Céu em cima, montes embaixo. Estrelas pequenas passam devagar.";
+            case PAPER: return "Claro e calmo, igual de dia e de noite.";
+            case MONO: return "Só cinzas, do branco ao preto. Nada se move.";
+            case FROST: return "Vidro fosco, com formas de luz passando devagar atrás.";
+            case IRIDESCENT: return "Cores que mudam como numa bolha de sabão, devagar.";
+            case GLASS: return "Painéis de vidro que curvam a luz que passa atrás.";
+            case GAMEART: return "O jogo em que você está enche as duas telas, desfocado.";
+            case CUSTOM: return "A sua própria imagem ou cor, com o seu destaque.";
+            case WINTER: return "Neve caindo devagar nas duas telas.";
+            default: return "Azul-grafite e laranja de brasa, com fagulhas subindo devagar. Segue o modo escuro do Android.";
         }
     }
 
@@ -131,8 +131,8 @@ public final class Themes {
     static String style(String k) {
         switch (known(k)) {
             case GAMEART: return "GameArt";
-            case FROST: return "Frost";
-            case GLASS: return "Glass";
+            case FROST: return "Geada";
+            case GLASS: return "Vidro";
             default: return name(k);
         }
     }

@@ -96,7 +96,7 @@ public final class SkinZip {
         public int pictures() { return images.size() - (images.containsKey(PREVIEW) ? 1 : 0); }
 
         /** What the skin list shows under its name: its author, "19 images" and its version, null where it says nothing (PUi.joined skips those) */
-        public String[] parts() { return new String[] {author, pictures() == 1 ? "1 image" : pictures() + " images", version}; }
+        public String[] parts() { return new String[] {author, pictures() == 1 ? "1 imagem" : pictures() + " imagens", version}; }
     }
 
     /** The skin a manifest (null: none) and the files of a skin make; fallbackName when it names itself not (the file's name). Throws Refused */
@@ -105,16 +105,16 @@ public final class SkinZip {
         if (manifest != null) {
             Object o;
             try { o = Json.read(manifest.startsWith("\uFEFF") ? manifest.substring(1) : manifest); }   // a byte order mark from a Windows editor
-            catch (IllegalArgumentException e) { throw new Refused("Its skin.json is not readable JSON (" + e.getMessage() + ")."); }
-            if (!(o instanceof Map)) throw new Refused("Its skin.json is not a skin's description.");
+            catch (IllegalArgumentException e) { throw new Refused("Não dá para ler o skin.json dele (" + e.getMessage() + ")."); }
+            if (!(o instanceof Map)) throw new Refused("O skin.json dele não descreve um visual.");
             m = (Map<?, ?>) o;
         }
         Object f = m.get("format");
-        if (f instanceof Number && ((Number) f).doubleValue() > FORMAT) throw new Refused("It was made for a newer version of Peanuts Native.");
+        if (f instanceof Number && ((Number) f).doubleValue() > FORMAT) throw new Refused("Foi feito para uma versão mais nova do app.");
         Skin s = new Skin();
         s.name = text(m.get("name"));
         if (s.name == null) s.name = text(fallbackName);
-        if (s.name == null) s.name = "Skin";
+        if (s.name == null) s.name = "Visual";
         s.author = text(m.get("author"));
         s.version = text(m.get("version"));
         s.source = text(m.get("source"));
@@ -126,7 +126,7 @@ public final class SkinZip {
         for (String slot : SLOTS) {
             String file = named.get(slot);
             if (file != null) {
-                if (!plain(file)) throw new Refused("Its skin.json names a picture outside the skin: " + file + ".");
+                if (!plain(file)) throw new Refused("O skin.json dele aponta uma imagem fora do visual: " + file + ".");
                 file = have.get(file.toLowerCase(Locale.ROOT));   // a name it lists but does not have: the slot's own name below
             }
             for (int k = 0; file == null && k < TYPES.length; k++) file = have.get(slot + TYPES[k]);
@@ -140,8 +140,8 @@ public final class SkinZip {
         }
         for (String n : sorted) if (!s.images.containsValue(n)) s.unused.add(n);
         if (s.pictures() == 0)
-            throw new Refused("It has no pictures for the controls. A skin's pictures are named after the control (a.png, dpad.png, stick_knob.png), "
-                    + "as an ARMSX2 skin's are (ic_controller_cross_button.png), or listed in its skin.json.");
+            throw new Refused("Não tem imagens para os botões. As imagens de um visual têm o nome do botão (a.png, dpad.png, stick_knob.png), "
+                    + "como num visual do ARMSX2 (ic_controller_cross_button.png), ou aparecem no skin.json.");
         s.folder = folder(s.name);
         return s;
     }
@@ -192,7 +192,7 @@ public final class SkinZip {
     public static Skin unpack(InputStream zip, File root, String fallbackName) throws IOException {
         recover(root);
         File dir = new File(root, INSTALLING);
-        if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException("the skins folder cannot be written");
+        if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException("não dá para escrever na pasta dos visuais");
         boolean ok = false;
         try {
             String manifest = null;
@@ -205,16 +205,16 @@ public final class SkinZip {
                     String n = new File(e.getName().replace('\\', '/')).getName(), lower = n.toLowerCase(Locale.ROOT);   // flat: the zip's folders are dropped
                     boolean man = lower.equals(MANIFEST);
                     if (n.isEmpty() || n.startsWith(".") || !man && !pictureName(lower) || man && manifest != null || files.contains(n)) continue;
-                    if (++count > MAX_FILES) throw new Refused("It has more than " + MAX_FILES + " pictures: not a skin.");
+                    if (++count > MAX_FILES) throw new Refused("Tem mais de " + MAX_FILES + " imagens: não é um visual.");
                     byte[] b = read(z, man ? MAX_MANIFEST : MAX_PICTURE, n);
-                    if ((total += b.length) > MAX_BYTES) throw new Refused("It unpacks to more than " + (MAX_BYTES >> 20) + " MB: not a skin.");
+                    if ((total += b.length) > MAX_BYTES) throw new Refused("Aberto, ocupa mais de " + (MAX_BYTES >> 20) + " MB: não é um visual.");
                     if (man) { manifest = new String(b, StandardCharsets.UTF_8); continue; }
                     if (!picture(b)) continue;   // named like a picture but not one
                     try (OutputStream out = new FileOutputStream(new File(dir, n))) { out.write(b); }
                     files.add(n);
                 }
             }
-            if (manifest == null && files.isEmpty()) throw new Refused("This file is not a skin: a skin is a .zip with pictures of the controls.");
+            if (manifest == null && files.isEmpty()) throw new Refused("Este arquivo não é um visual: um visual é um .zip com imagens dos botões.");
             Skin s = read(manifest, files, fallbackName);
             for (String n : files) if (!s.images.containsValue(n)) Files.delete(new File(dir, n).toPath());   // only what it uses
             Files.write(new File(dir, MANIFEST).toPath(), Json.write(describe(s)).getBytes(StandardCharsets.UTF_8));
@@ -263,7 +263,7 @@ public final class SkinZip {
             private long n;
             @Override public int read() throws IOException { int c = super.read(); if (c >= 0) count(1); return c; }
             @Override public int read(byte[] b, int off, int len) throws IOException { int k = super.read(b, off, len); if (k > 0) count(k); return k; }
-            private void count(int k) { if ((n += k) > MAX_ZIP) throw new Refused("It is larger than " + (MAX_ZIP >> 20) + " MB: not a skin."); }
+            private void count(int k) { if ((n += k) > MAX_ZIP) throw new Refused("É maior que " + (MAX_ZIP >> 20) + " MB: não é um visual."); }
         };
     }
 

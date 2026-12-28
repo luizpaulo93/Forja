@@ -79,10 +79,10 @@ public final class ModImporter {
         File dest = null;   // the mod's folder once it is being written: taken away again when the install does not end well
         try {
             Layout layout = detect(staging, titleId);
-            if (layout == null) return Result.fail("No romfs, exefs or cheats folder found. Point to the mod's own folder (with romfs/exefs inside), "
-                    + "an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a Ryujinx-layout folder with one mod (mods/contents/<title ID>/<mod>/...), or its zip.");
-            if (layout.mismatchedTitleId != null) return Result.fail("This mod is for title ID " + layout.mismatchedTitleId + ", not this game ("
-                    + titleId.toUpperCase(Locale.ROOT) + "). Not imported.");
+            if (layout == null) return Result.fail("Nenhuma pasta romfs, exefs ou cheats encontrada. Aponte para a pasta do próprio mod (com romfs/exefs dentro), "
+                    + "uma pasta no formato do Atmosphère (atmosphere/contents/<title ID>/...), do Ryujinx com um mod (mods/contents/<title ID>/<mod>/...), ou o zip dele.");
+            if (layout.mismatchedTitleId != null) return Result.fail("Este mod é para o ID " + layout.mismatchedTitleId + ", não para este jogo ("
+                    + titleId.toUpperCase(Locale.ROOT) + "). Não foi importado.");
             // A pick named after one of the game's add-ons (atmosphere/contents/<add-on ID>/ picked on its own) holds that add-on's files, which went over the
             // game's own RomFS instead (#2569)
             int pickAddOn = layout.root == staging && layout.addOns.isEmpty() && layout.romfs.isDirectory()
@@ -94,18 +94,18 @@ public final class ModImporter {
                     && ModStore.list(modsRoot, titleId).stream().noneMatch(m -> m.hasCode() || m.hasNros())) {
                 List<String> names = new ArrayList<>();
                 for (File d : layout.sdcard) names.add(d.getName());
-                return Result.fail("No romfs, exefs or cheats folder for the game is in it. Its folders (" + String.join(", ", names) + ") would be SD card files, which only a mod "
-                        + "with code reads, and this game has no such mod. If they are the game's own files, put them in a folder named romfs and add that folder. Not installed.");
+                return Result.fail("Não há pasta romfs, exefs ou cheats do jogo dentro dele. As pastas (" + String.join(", ", names) + ") seriam arquivos do cartão SD, que só um mod "
+                        + "com código lê, e este jogo não tem um. Se são arquivos do próprio jogo, ponha numa pasta chamada romfs e adicione essa pasta. Não foi instalado.");
             }
             String npdmId = layout.exefs == null || layout.byTitleId ? null : npdmTitleId(new File(layout.exefs, "main.npdm"));
-            if (npdmId != null && !npdmId.equalsIgnoreCase(titleId)) return Result.fail("This mod is for another game: its exefs/main.npdm is for title ID "
-                    + npdmId + ", not this game (" + titleId.toUpperCase(Locale.ROOT) + "). Not installed.");
+            if (npdmId != null && !npdmId.equalsIgnoreCase(titleId)) return Result.fail("Este mod é para outro jogo: o exefs/main.npdm dele é do ID "
+                    + npdmId + ", não para este jogo (" + titleId.toUpperCase(Locale.ROOT) + "). Não foi instalado.");
             ModPort port = ModPort.find(ports, layout.root);
             // a port's install picked as it lies, with its record (another build folder's, a copy): taken with the record, so its mod kit updates it (PortInstall.carried)
             PortInstall.Receipt carried = port == null ? PortInstall.carried(layout.root, titleId) : null;
             if (port == null && layout.exefs != null && npdm32(new File(layout.exefs, "main.npdm")))
-                return Result.fail("This mod's code is made for a 32-bit version of the game (its exefs/main.npdm says so). This app plays only the game's 64-bit "
-                        + "versions, so that code cannot run here. Not installed.");
+                return Result.fail("O código deste mod é para uma versão de 32 bits do jogo. Este app só roda as versões de 64 "
+                        + "bits, então esse código não funciona aqui. Não foi instalado.");
             String wrongBuild = port != null ? null : buildIdProblem(layout, gameBuilds);
             if (wrongBuild != null) return Result.fail(wrongBuild);
             // The Yuzu/Eden "load" layout's wrapper folder name is the mod's real name (that is how those tools organize mods); it wins over whatever
@@ -115,7 +115,7 @@ public final class ModImporter {
                     : displayName != null && !displayName.isBlank() ? displayName : staging.getName();
             String name = ModStore.freeName(modsRoot, titleId, preferred);
             File made = new File(ModStore.gameDir(modsRoot, titleId), name);
-            if (!made.mkdirs()) throw new IOException("could not create " + made);
+            if (!made.mkdirs()) throw new IOException("não foi possível criar " + made);
             dest = made;
             // Marked until it is complete: a process that ends in the middle of the copy (GBs, minutes) leaves a folder no list shows (it has no mod.json yet),
             // and ModStore.sweepDeleted knows it by this file
@@ -147,7 +147,7 @@ public final class ModImporter {
             if (!new File(dest, "romfs").isDirectory() && !new File(dest, "exefs").isDirectory() && !new File(dest, "exefs_patches").isDirectory()
                     && !new File(dest, "cheats").isDirectory() && !new File(dest, "aoc").isDirectory() && !new File(dest, "sdcard").isDirectory()) {
                 deleteTree(dest);
-                return Result.fail("The mod's folders were all empty once copied; nothing was imported.");
+                return Result.fail("As pastas do mod estavam vazias depois de copiadas; nada foi importado.");
             }
             ModStore.Mod m = new ModStore.Mod(dest);
             if (m.hasNros()) anyCode = true;   // plugins its code loads at run time: they need the build with mods (ModStore.Mod.nros)
@@ -166,7 +166,7 @@ public final class ModImporter {
             // import's thread without a result, and the section showed "Installing a mod" until the app was closed. What was copied goes: a failed copy
             // (the storage is full, most often) left GBs in a folder without a manifest, which no list shows and no delete reaches
             if (dest != null) deleteTree(dest);
-            return Result.fail("Could not import the mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+            return Result.fail("Não foi possível importar o mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
         }
     }
 
@@ -399,8 +399,8 @@ public final class ModImporter {
             for (String n : named) if (n.length() == 16 ? game.startsWith(n) : build32(n).equals(game)) return null;
         }
         String main = gameBuilds.containsKey("main") ? gameBuilds.get("main") : gameBuilds.values().iterator().next();
-        return "This mod is for another game or another version of this game: its patches are for build " + build32(named.get(0)).substring(0, 16)
-                + ", and this game's build is " + build32(main).substring(0, 16) + ". Not installed. Use the mod made for this game and version.";
+        return "Este mod é para outro jogo ou outra versão deste jogo: as mudanças são para a versão " + build32(named.get(0)).substring(0, 16)
+                + ", e a deste jogo é " + build32(main).substring(0, 16) + ". Não foi instalado. Use o mod feito para este jogo e esta versão.";
     }
 
     private static void addIpsBuilds(File dir, List<String> out) {
@@ -522,7 +522,7 @@ public final class ModImporter {
         while (probe != null && !probe.exists()) probe = probe.getParentFile();
         long free = probe == null ? Long.MAX_VALUE : probe.getUsableSpace();
         if (free >= need) return null;
-        return "Needs about " + words(need) + " free; only " + words(free) + " is available.";
+        return "Precisa de cerca de " + words(need) + " livres; só há " + words(free) + ".";
     }
 
     private static String words(long bytes) {

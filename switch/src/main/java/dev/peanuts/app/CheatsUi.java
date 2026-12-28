@@ -71,9 +71,9 @@ final class CheatsUi {
             if (w <= imported.size()) {
                 File f = imported.get(w - 1);
                 new dev.peanuts.ui.Sheet(a).setTitle(a.getString(R.string.cheats_remove) + " " + f.getName() + "?")
-                        .setMessage("Its cheats leave the in-game panel from the next start. The game's own file stays.")
+                        .setMessage("As trapaças saem do painel do jogo a partir da próxima abertura. O arquivo do próprio jogo fica.")
                         .setPositiveButton(a.getString(R.string.cheats_remove), (x, y) -> { Cheats.remove(folder, f.getName()); again.run(); })
-                        .setNegativeButton("Cancel", null).show();
+                        .setNegativeButton("Cancelar", null).show();
                 return;
             }
             int k = w - imported.size();
@@ -82,7 +82,7 @@ final class CheatsUi {
             else if (k == 2) a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
                     .putExtra(Intent.EXTRA_TITLE, Cheats.zipName(g.titleId, new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date()))), CREATE_ZIP);
             else a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK_ZIP);
-        }).setNegativeButton("Close", null).show();
+        }).setNegativeButton("Fechar", null).show();
     }
 
     /** MainActivity.onActivityResult: the documents of Import cheat file…, Export cheats… and Import cheats… */
@@ -101,7 +101,7 @@ final class CheatsUi {
             } else if (request == PICK_ZIP) {
                 Cheats.ZipContent c;
                 try (InputStream in = cr.openInputStream(doc)) {
-                    if (in == null) throw new IOException("the zip cannot be opened");
+                    if (in == null) throw new IOException("não dá para abrir o zip");
                     c = Cheats.readZip(in, g.titleId, builds);
                 }
                 int n = Cheats.takeZip(folder, c, builds);
@@ -111,7 +111,7 @@ final class CheatsUi {
             } else {
                 String build = builds.isEmpty() ? "" : builds.iterator().next();
                 try (OutputStream os = cr.openOutputStream(doc)) {
-                    if (os == null) throw new IOException("the place picked cannot be written");
+                    if (os == null) throw new IOException("não dá para escrever no lugar escolhido");
                     Cheats.exportZip(os, g.titleId, build, folder, Prefs.cheats(a, g.titleId), Prefs.cheatsOn(a, g.titleId));
                 }
                 dev.peanuts.ui.Toasts.makeText(a, a.getString(R.string.cheats_exported), Toast.LENGTH_LONG).show();
@@ -125,7 +125,7 @@ final class CheatsUi {
 
     private static byte[] read(ContentResolver cr, Uri doc) throws IOException {
         try (InputStream in = cr.openInputStream(doc)) {
-            if (in == null) throw new IOException("the file cannot be opened");
+            if (in == null) throw new IOException("não dá para abrir o arquivo");
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             byte[] b = new byte[8192];
             for (int n; (n = in.read(b)) > 0; ) { o.write(b, 0, n); if (o.size() > Cheats.MAX_FILE) break; }   // checkImport refuses it by its size

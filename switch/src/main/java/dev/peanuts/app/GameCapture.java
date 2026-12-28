@@ -101,12 +101,12 @@ final class GameCapture {
             uri = a.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
             if (uri == null) throw new java.io.IOException("no MediaStore entry");
             try (OutputStream out = a.getContentResolver().openOutputStream(uri)) {
-                if (out == null || !bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) throw new java.io.IOException("not written");
+                if (out == null || !bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) throw new java.io.IOException("não foi escrito");
             }
             v.clear();
             v.put(MediaStore.Images.Media.IS_PENDING, 0);
             a.getContentResolver().update(uri, v, null, null);
-            Native.note("capture: saved Pictures/Peanuts/" + name + ".png");
+            Native.note("capture: saved Pictures/Forja/" + name + ".png");
             return true;
         } catch (java.io.IOException | RuntimeException e) {
             Native.note("capture: not saved: " + e);
@@ -117,6 +117,6 @@ final class GameCapture {
 
     private static void done(Activity a, boolean ok, java.util.function.Consumer<Boolean> told) {
         if (told != null) { told.accept(ok); return; }   // the menu's row says it
-        dev.peanuts.ui.Toasts.makeText(a, ok ? "Picture saved" : "The picture was not saved. Try again.", Toast.LENGTH_SHORT).show();   // the theme's note, as every screen
+        dev.peanuts.ui.Toasts.makeText(a, ok ? "Foto salva" : "A foto não foi salva. Tente de novo.", Toast.LENGTH_SHORT).show();   // the theme's note, as every screen
     }
 }

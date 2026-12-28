@@ -85,7 +85,7 @@ public final class PlayLedger {
     /** "Less than a minute", "42 min", "3 h 5 min", "120 h" */
     public static String text(long ms) {
         long min = ms / 60_000;
-        if (min < 1) return "Less than a minute";
+        if (min < 1) return "Menos de um minuto";
         if (min < 60) return min + " min";
         long h = min / 60, m = min % 60;
         return h >= 100 || m == 0 ? h + " h" : h + " h " + m + " min";

@@ -83,7 +83,7 @@ public final class PackUpgrade {
             part.delete();
             String why = e instanceof OutOfMemoryError ? "the app ran out of memory reading the game's main" : e.getMessage() == null ? e.toString() : e.getMessage();
             Log.w(TAG, "pack " + id + ": main.orig.bin not made: " + why + ". Companions read main's code as rewritten and a companion's direct actions (its load plan) stay off"
-                    + " until the game is built again");
+                    + " até o jogo ser montado de novo");
             note(app, id, pack, why);
         }
     }
@@ -102,10 +102,10 @@ public final class PackUpgrade {
         if (error != null) throw new IOException(error.toString());
         if (file != null) {
             File f = (File) file;
-            if (!f.isFile()) throw new IOException("the game's file is not there (" + f + ")");
+            if (!f.isFile()) throw new IOException("o arquivo do jogo não está lá (" + f + ")");
             return () -> new BufferedInputStream(new FileInputStream(f), 1 << 16);
         }
-        if (nup == null || node == null || Boolean.TRUE.equals(get(node, "dir"))) throw new IOException("the game has no " + label[0] + " (" + game.getName() + ")");
+        if (nup == null || node == null || Boolean.TRUE.equals(get(node, "dir"))) throw new IOException("o jogo não tem " + label[0] + " (" + game.getName() + ")");
         byte[] all = (byte[]) call(nup.getClass(), nup, "read", new Class<?>[] {node.getClass(), long.class}, node, -1L);
         return () -> new ByteArrayInputStream(all);
     }
@@ -162,7 +162,7 @@ public final class PackUpgrade {
             plan = new String(b, 0, n, StandardCharsets.UTF_8).contains("\"load_plan\"");
         } catch (IOException e) { /* no manifest to read: the general sentence */ }
         return plan
-                ? new String[] {"Direct actions are off", "This companion can act in the game directly, but the game's build is missing a file it needs for that, so it presses buttons instead. Rebuild the game to turn direct actions on."}
-                : new String[] {"Built before companions could read the game", "Parts of this companion may stay empty because the game's build is missing a file they need. Rebuild the game to fix that."};
+                ? new String[] {"As ações diretas estão desligadas", "Este app de segunda tela pode agir direto no jogo, mas falta um arquivo na montagem, então ele aperta botões. Monte o jogo de novo para ligar as ações diretas."}
+                : new String[] {"Montado antes de a segunda tela poder ler o jogo", "Partes deste app de segunda tela podem ficar vazias porque falta um arquivo na montagem. Monte o jogo de novo para resolver."};
     }
 }

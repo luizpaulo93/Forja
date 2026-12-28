@@ -79,23 +79,23 @@ final class SaveMigrate {
             // again under the locks: a restore or a game may have written either before they were taken
             if (SaveStore.hasFiles(app) || SaveStore.pending(app)) return new Result(State.APP_HAS_SAVE, null, null);
             if (!hasSave(old)) return new Result(State.NO_OLD_SAVE, null, null);
-            if (oldPending(old)) return new Result(State.FAILED, "the save in " + old + " has an unfinished commit or restore: it is finished at this start, and copied at the next", null);
+            if (oldPending(old)) return new Result(State.FAILED, "o save em " + old + " tem uma gravação ou restauração inacabada: termina nesta abertura e é copiado na próxima", null);
             Map<String, File> parts = SaveStore.parts(old);
             if (!old.isDirectory()) parts.remove(SaveStore.MAIN);
             SaveStore.Manifest want = SaveStore.scanParts(parts);
             want.source = old.getAbsolutePath();
             File appDevice = SaveStore.device(app);
             if (SaveStore.hasFiles(appDevice)) {   // left by a copy that stopped between its two renames: the old device save's exact copy, made again below
-                String d = parts.containsKey(SaveStore.DEVICE) ? want.sub(SaveStore.DEVICE).diff(SaveStore.scan(appDevice)) : "the old save has none";
+                String d = parts.containsKey(SaveStore.DEVICE) ? want.sub(SaveStore.DEVICE).diff(SaveStore.scan(appDevice)) : "o save antigo não tem";
                 if (d != null) return new Result(State.FAILED, appDevice + " holds a device save but " + app + " has no save, and it is not a copy of " + SaveStore.device(old) + " (" + d + ")", null);
             }
             if (stage.exists()) SaveStore.deleteTree(stage);   // a copy that stopped before its renames: only the launcher writes here
             if (stage.exists() || !stage.mkdirs()) throw new IOException("cannot create " + stage);
             for (Map.Entry<String, File> e : parts.entrySet()) SaveStore.copyTree(e.getValue(), new File(stage, e.getKey()));
             String d = want.diff(SaveStore.scan(stage));
-            if (d != null) throw new IOException("the copy does not match the save (" + d + ")");
+            if (d != null) throw new IOException("a cópia não bate com o save (" + d + ")");
             String changed = want.diff(SaveStore.scanParts(parts));
-            if (changed != null) throw new IOException("the save changed while it was copied (" + changed + ")");
+            if (changed != null) throw new IOException("o save mudou durante a cópia (" + changed + ")");
             // device first, main last: the main save appearing is the commit
             File sd = new File(stage, SaveStore.DEVICE), sm = new File(stage, SaveStore.MAIN);
             if (appDevice.exists()) SaveStore.deleteTree(appDevice);   // empty folders, or the checked copy above

@@ -292,7 +292,7 @@ public final class BuildLogShare {
 
         s.kv("build kits", Kits.shareLine(c, t, pack(c, t)));   // an issue from an unsigned build kit is told apart here (Kits.mark)
 
-        s.head("Phone");
+        s.head("Aparelho");
         s.kv("model", Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ")");
         s.kv("chip", Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL);
         s.kv("android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
@@ -335,8 +335,8 @@ public final class BuildLogShare {
             if (json == null) { s.kv("job.json", j.file.isFile() ? "could not be read" : "missing (only its logs are there)"); continue; }
             try {
                 JSONObject o = new JSONObject(json);
-                s.kv("game", o.optString("name") + ", version " + o.optLong("version") + (o.optBoolean("try_anyway") ? ", Try anyway" : ""));
-                s.kv("state", o.optString("state") + (o.optString("reason").isEmpty() ? "" : " (" + o.optString("reason") + ")") + ", step " + o.optString("step"));
+                s.kv("game", o.optString("name") + ", versão " + o.optLong("version") + (o.optBoolean("try_anyway") ? ", Try anyway" : ""));
+                s.kv("state", o.optString("state") + (o.optString("reason").isEmpty() ? "" : " (" + o.optString("reason") + ")") + ", etapa " + o.optString("step"));
                 if (!o.optString("error").isEmpty()) s.kv("error", o.optString("error"));
                 if (!o.optString("error_detail").isEmpty()) s.kv("error detail", o.optString("error_detail"));
                 if (o.has("fix")) s.kv("fix offered", o.optString("fix"));
@@ -374,7 +374,7 @@ public final class BuildLogShare {
         s.kv("plan", BuildMemory.plan(ram, avail, memLevel, Upstream.cpuWorkers()).why);
 
         s.head("Free space");
-        for (String d : dev.peanuts.PeanutsPrefs.gameDirs(c)) free(s, "game folder", d);
+        for (String d : dev.peanuts.PeanutsPrefs.gameDirs(c)) free(s, "pasta de jogos", d);
         for (String d : dev.peanuts.PeanutsPrefs.buildDirs(c)) free(s, "build folder", d);
         File ext = c.getExternalFilesDir(null);
         free(s, "app storage", ext == null ? null : ext.getPath());
@@ -393,7 +393,7 @@ public final class BuildLogShare {
     }
 
     private static void free(BuildLogBundle.Text s, String what, String path) {
-        if (path == null) { s.kv(what, "not set"); return; }
+        if (path == null) { s.kv(what, "não definido"); return; }
         File f = new File(path);
         s.kv(what, path + ": " + (f.isDirectory() ? BuildLogBundle.size(f.getUsableSpace()) + " free of " + BuildLogBundle.size(f.getTotalSpace()) : "cannot be read now (not there, its volume is out, or no access)"));
     }

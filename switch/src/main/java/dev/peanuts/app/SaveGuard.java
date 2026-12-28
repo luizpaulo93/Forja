@@ -112,8 +112,8 @@ final class SaveGuard {
             String err = null, why = null;
             long need = size(save) * 2 + SPARE_BYTES, free = usable(to);
             if (free >= 0 && free < need) {
-                err = "not enough free space: " + free + " bytes free, " + need + " wanted";
-                why = "there is not enough free space for a copy of the save.";
+                err = "falta espaço livre: " + free + " bytes free, " + need + " wanted";
+                why = "não há espaço livre para uma cópia do save.";
             } else {
                 for (int i = 0; i < 3 && b == null; i++) {
                     try { b = SaveStore.backupRunning(save, to, SaveUi.stamp() + SUFFIX); err = null; }
@@ -123,7 +123,7 @@ final class SaveGuard {
                         try { Thread.sleep(400); } catch (InterruptedException ie) { break; }   // the game saved again during the copy (it only reads): again
                     }
                 }
-                if (b == null) why = err != null && err.contains("changed while") ? "the game kept saving while it was copied. It is tried again at its next save." : "the save was only read, never changed.";
+                if (b == null) why = err != null && err.contains("changed while") ? "o jogo continuou salvando durante a cópia. Tenta de novo no próximo save." : "o save só foi lido, nunca mudado.";
             }
             if (b != null) {
                 SaveBack.picture(a, id, b.name, picture);

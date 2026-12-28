@@ -78,7 +78,7 @@ final class PathUtil {
         }
         String volume = id == null || id.indexOf(':') < 1 ? null : id.substring(0, id.indexOf(':'));
         boolean drive = "com.android.externalstorage.documents".equals(tree.getAuthority()) && volume != null && !volume.equals("primary") && !volume.equals("home");   // home: the phone's Documents
-        return drive ? "That SD card or USB drive is not readable yet. Wait a moment, then pick the folder again."
-                     : "That folder is not on the phone's storage (a cloud provider, say). Pick one on the phone or its SD card.";
+        return drive ? "Ainda não dá para ler esse cartão SD ou USB. Espere um momento e escolha a pasta de novo."
+                     : "Essa pasta não está no armazenamento do aparelho (talvez esteja na nuvem). Escolha uma do aparelho ou do cartão SD.";
     }
 }

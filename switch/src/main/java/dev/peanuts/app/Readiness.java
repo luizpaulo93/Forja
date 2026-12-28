@@ -55,21 +55,21 @@ final class Readiness {
     /** What the host needs or uses whatever the game: vka_dev.c stops without the first ones (Vulkan 1.3, the queue, timeline semaphores, dynamic rendering), and without
      *  placed memory maps, update-after-bind texture tables or a swapchain it runs but draws or shows nothing (its [RED] lines say so) */
     static final List<Req> HOST = Collections.unmodifiableList(List.of(
-            new Req(true, "android.sdk", "33", "Android 13 or newer: games need it (the app itself runs on Android 12)"),   // Android 12 (the reason shows only when the row fails, below API 33)
-            new Req(true, "vk.instance", "1.3", "Vulkan 1.3 loader: the graphics replay is written for Vulkan 1.3"),
-            new Req(true, "vk.api", "1.3", "Vulkan 1.3 GPU driver: the graphics replay is written for Vulkan 1.3"),
-            new Req(true, "queue.graphicsCompute", "1", "A graphics and compute queue: everything is submitted to one such queue"),
-            new Req(true, "feature.timelineSemaphore", "1", "Timeline semaphores: the game's fences are built on them"),
-            new Req(true, "feature.dynamicRendering", "1", "Dynamic rendering: every render pass is recorded with it"),
-            new Req(true, "ext.VK_KHR_swapchain", "1", "Swapchain: without it no picture reaches the screen"),
-            new Req(true, "ext.VK_KHR_map_memory2", "1", "Memory map 2: placed memory maps need it"),
-            new Req(true, "ext.VK_EXT_map_memory_placed", "1", "Placed memory maps: the game's GPU memory is mapped at the game's own addresses; without them nothing is drawn"),
-            new Req(true, "feature.memoryMapPlaced", "1", "Placed memory maps: the game's GPU memory is mapped at the game's own addresses; without them nothing is drawn"),
-            new Req(true, "feature.descriptorBindingSampledImageUpdateAfterBind", "1", "Texture tables (update after bind): the game's texture pools live in them"),
-            new Req(true, "feature.descriptorBindingPartiallyBound", "1", "Texture tables (partially bound): the game's texture pools live in them"),
-            new Req(true, "feature.runtimeDescriptorArray", "1", "Texture tables (runtime arrays): the game's texture pools live in them"),
+            new Req(true, "android.sdk", "33", "Android 13 ou mais novo: os jogos precisam dele (o app em si roda no Android 12)"),   // Android 12 (the reason shows only when the row fails, below API 33)
+            new Req(true, "vk.instance", "1.3", "Carregador Vulkan 1.3: o desenho dos jogos usa Vulkan 1.3"),
+            new Req(true, "vk.api", "1.3", "Driver de vídeo Vulkan 1.3: o desenho dos jogos usa Vulkan 1.3"),
+            new Req(true, "queue.graphicsCompute", "1", "Uma fila de gráficos e cálculo: tudo é enviado para uma fila dessas"),
+            new Req(true, "feature.timelineSemaphore", "1", "Semáforos de linha do tempo: a sincronia do jogo depende deles"),
+            new Req(true, "feature.dynamicRendering", "1", "Desenho dinâmico: todos os passes são gravados com ele"),
+            new Req(true, "ext.VK_KHR_swapchain", "1", "Swapchain: sem ela nenhuma imagem chega à tela"),
+            new Req(true, "ext.VK_KHR_map_memory2", "1", "Mapa de memória 2: os mapas de memória posicionados precisam dele"),
+            new Req(true, "ext.VK_EXT_map_memory_placed", "1", "Mapas de memória posicionados: a memória de vídeo do jogo fica nos endereços do próprio jogo; sem eles nada é desenhado"),
+            new Req(true, "feature.memoryMapPlaced", "1", "Mapas de memória posicionados: a memória de vídeo do jogo fica nos endereços do próprio jogo; sem eles nada é desenhado"),
+            new Req(true, "feature.descriptorBindingSampledImageUpdateAfterBind", "1", "Tabelas de texturas (atualizar depois de ligar): as texturas do jogo ficam nelas"),
+            new Req(true, "feature.descriptorBindingPartiallyBound", "1", "Tabelas de texturas (parcialmente ligadas): as texturas do jogo ficam nelas"),
+            new Req(true, "feature.runtimeDescriptorArray", "1", "Tabelas de texturas (tamanho variável): as texturas do jogo ficam nelas"),
             // degraded: the game still starts and plays (GitHub #3330, #3365: a PowerVR BXM-8-256, which has none of them, was called ready)
-            new Req(false, "feature.textureCompressionBC", "1", "BC textures: most games keep their pictures in BC1 to BC7 formats, which are read as they are; without them those pictures are missing or black")));
+            new Req(false, "feature.textureCompressionBC", "1", "Texturas BC: a maioria dos jogos guarda as imagens nos formatos BC1 a BC7, lidos como estão; sem eles essas imagens somem ou ficam pretas")));
 
     /** A profile's req rows as build.gradle hands them over (Profile.reqs): "level|fact|min|what" rows, ';' between them; a malformed row is skipped */
     static List<Req> parseReqs(String table) {
@@ -115,7 +115,7 @@ final class Readiness {
     /** The facts this game is checked against: the host's Vulkan facts (null: this host cannot report them) and the launcher's */
     static Map<String, String> merge(String vulkan, double ramGib, int sdk) {
         Map<String, String> f = facts(vulkan);
-        if (vulkan == null && !f.containsKey("unchecked")) f.put("unchecked", "this build's host cannot report the GPU's features");
+        if (vulkan == null && !f.containsKey("unchecked")) f.put("unchecked", "o motor desta versão não informa os recursos da GPU");
         f.put("ram_gib", String.format(Locale.ROOT, "%.1f", ramGib));
         f.put("android.sdk", String.valueOf(sdk));
         return f;
@@ -136,8 +136,8 @@ final class Readiness {
             if (have == null && vulkan && (err != null || unchecked != null)) {   // nothing to compare with: said once
                 if (!seen.contains("error")) {
                     seen.add("error");
-                    out.add(err != null ? new Check("GPU features", Status.FAIL, "The GPU driver could not be used (" + err + "): the game needs Vulkan 1.3.", "driver")
-                            : new Check("GPU features", Status.WARNING, "Not checked (" + unchecked + "): whether this GPU has what the game needs is not known.", null));
+                    out.add(err != null ? new Check("Recursos da GPU", Status.FAIL, "Não foi possível usar o driver de vídeo (" + err + "): o jogo precisa de Vulkan 1.3.", "driver")
+                            : new Check("Recursos da GPU", Status.WARNING, "Não conferido (" + unchecked + "): não se sabe se esta GPU tem o que o jogo precisa.", null));
                 }
                 continue;
             }
@@ -147,24 +147,24 @@ final class Readiness {
             seen.add(key);
             if ("1".equals(facts.get("memory.fdAlias")) && compare("1", r.min) >= 0 &&
                     (r.fact.equals("ext.VK_EXT_map_memory_placed") || r.fact.equals("feature.memoryMapPlaced") || r.fact.equals("ext.VK_KHR_map_memory2"))) {
-                out.add(new Check(r.title, Status.PASS, "Guest-address memory is available through a tested exported-memory alias (memory.fdAlias=1).", null));
+                out.add(new Check(r.title, Status.PASS, "A memória nos endereços do jogo está disponível por um caminho alternativo já testado (memory.fdAlias=1).", null));
                 continue;
             }
             // advertised placed maps that fail a real guest-buffer remap are unusable (#47).
             if (r.fact.equals("feature.memoryMapPlaced") && "0".equals(facts.get("memory.placedUsable"))) {
-                out.add(new Check(r.title, Status.FAIL, "The driver reports placed memory maps, but its guest-buffer remap test failed. " + facts.get("memory.placedProbe"), "driver", r.fact));
+                out.add(new Check(r.title, Status.FAIL, "O driver diz ter mapas de memória posicionados, mas o teste deles falhou. " + facts.get("memory.placedProbe"), "driver", r.fact));
                 failed.add(r.fact); failed.add("title " + r.title);
                 continue;
             }
 
             boolean ok = have != null && compare(have, r.min) >= 0;
-            String shown = have == null ? "not reported" : "reports " + have;
-            if (ok) out.add(new Check(r.title, Status.PASS, "Present (" + label(r.fact) + " " + have + ", needs " + r.min + ").", null));
+            String shown = have == null ? "não informado" : "reports " + have;
+            if (ok) out.add(new Check(r.title, Status.PASS, "Presente (" + label(r.fact) + " " + have + ", precisa de " + r.min + ").", null));
             else {
                 if (r.required) { failed.add(r.fact); failed.add("title " + r.title); }
-                String msg = (r.required ? "This device lacks it; this game needs it. " : "Missing: this game runs without it, with less. ")
+                String msg = (r.required ? "Este aparelho não tem; este jogo precisa. " : "Falta: este jogo roda sem isso, com menos. ")
                         + (r.why.isEmpty() ? "" : r.why.substring(0, 1).toUpperCase(Locale.ROOT) + r.why.substring(1) + ". ")
-                        + "(" + label(r.fact) + " " + shown + ", needs " + r.min + ")";
+                        + "(" + label(r.fact) + " " + shown + ", precisa de " + r.min + ")";
                 out.add(new Check(r.title, r.required ? Status.FAIL : Status.WARNING, msg, r.fact.equals("ram_gib") ? "memory" : "driver", r.fact));
             }
         }
@@ -175,8 +175,8 @@ final class Readiness {
     static Check status(String status) {
         if (status == null || status.isEmpty() || status.equals("playable")) return null;
         if (status.equals("bring-up"))
-            return new Check("Status on Android", Status.WARNING, "This game is still being brought up on Android: it may stop or draw wrongly on any phone, this one included.", null);
-        return new Check("Status on Android", Status.INFO, status, null);
+            return new Check("Situação no Android", Status.WARNING, "Este jogo ainda está sendo adaptado ao Android: pode parar ou desenhar errado em qualquer aparelho, inclusive neste.", null);
+        return new Check("Situação no Android", Status.INFO, status, null);
     }
 
     /** Of a game's environment (KEY=VALUE, in start's order), the lines that pick its GPU driver: what the readiness facts must be read on */
@@ -300,15 +300,15 @@ final class Readiness {
 
     /** The GPU and driver in one line: name, driver name and info, driver ID and version, and a custom driver's name */
     static String gpu(Map<String, String> f) {
-        if (!f.containsKey("gpu.name")) return "GPU not reported" + (f.containsKey("error") ? " (" + f.get("error") + ")" : f.containsKey("unchecked") ? " (" + f.get("unchecked") + ")" : "");
+        if (!f.containsKey("gpu.name")) return "GPU não informada" + (f.containsKey("error") ? " (" + f.get("error") + ")" : f.containsKey("unchecked") ? " (" + f.get("unchecked") + ")" : "");
         StringBuilder s = new StringBuilder(f.get("gpu.name"));
         s.append(", Vulkan ").append(f.getOrDefault("vk.api", "?"));
         s.append("; driver ").append(f.getOrDefault("driver.name", "?"));
         String info = f.getOrDefault("driver.info", "");
         if (!info.isEmpty()) s.append(" (").append(info).append(')');
-        s.append(", driver ID ").append(f.getOrDefault("driver.id", "?")).append(", version ").append(f.getOrDefault("driver.version", "?"));
+        s.append(", ID do driver ").append(f.getOrDefault("driver.id", "?")).append(", versão ").append(f.getOrDefault("driver.version", "?"));
         String custom = f.getOrDefault("driver.custom", "");
-        s.append(custom.isEmpty() ? ", the system's driver" : ", custom driver " + custom);
+        s.append(custom.isEmpty() ? ", o driver do sistema" : ", driver personalizado " + custom);
         return s.toString();
     }
 
@@ -320,7 +320,7 @@ final class Readiness {
         for (Status st : new Status[] {Status.FAIL, Status.WARNING}) {
             List<Check> m = of(l, st);
             if (m.isEmpty()) continue;
-            s.append("; ").append(st == Status.FAIL ? "missing (required): " : "missing (degraded): ");
+            s.append("; ").append(st == Status.FAIL ? "falta (obrigatório): " : "falta (com perda): ");
             for (int i = 0; i < m.size(); i++) s.append(i == 0 ? "" : ", ").append(m.get(i).title);
         }
         return s.toString();
@@ -332,7 +332,7 @@ final class Readiness {
         s.append("GPU: ").append(gpu(f)).append('\n');
         s.append("RAM: ").append(f.get("ram_gib")).append(" GiB; Android SDK ").append(f.get("android.sdk")).append('\n');
         for (Check c : l) s.append(c).append('\n');
-        s.append("-- facts --\n");
+        s.append("-- dados --\n");
         for (Map.Entry<String, String> e : f.entrySet()) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         return s.toString();
     }

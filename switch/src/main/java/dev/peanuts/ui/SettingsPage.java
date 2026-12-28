@@ -232,11 +232,11 @@ public final class SettingsPage {
         LinearLayout h = PUi.row(a);
         h.setMinimumHeight(PUi.dp(a, 56));
         h.addView(PUi.back(a, v -> back(a)));
-        TextView title = PUi.title(a, "Settings");
+        TextView title = PUi.title(a, "Ajustes");
         title.setAccessibilityHeading(true);
         title.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         h.addView(title, PUi.weight());
-        h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
+        h.addView(iconButton(a, "search", R.drawable.ic_search, "Buscar nos ajustes", v -> openSearch(a)));
         col.addView(h);
         app.forja.tela.Inicio.linhaSistema(a, col);   // Forja: a pasta Sistema dos dois consoles e os ajustes do PS2
         if (!tablet) { overview(a, col); return col; }
@@ -328,15 +328,15 @@ public final class SettingsPage {
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
-        t.addView(PUi.text(a, "Peanuts Native", 20, R.color.pn_text, 800));
+        t.addView(PUi.text(a, "Forja", 20, R.color.pn_text, 800));
         TextView line = PUi.text(a, "", 13, R.color.pn_text_2, 400);
         PUi.add(t, line, 2);
         c.addView(t, PUi.weight());
         c.addView(chevron(a));
         Runnable g = () -> {
             long n = Cracked.total(a);
-            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " peanut cracked" : " peanuts cracked") : SettingsSections.brief(s));
-            c.setContentDescription(s.label + ", Peanuts Native. " + line.getText());
+            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " vez a forja acendeu" : " vezes a forja acendeu") : SettingsSections.brief(s));
+            c.setContentDescription(s.label + ", Forja. " + line.getText());
         };
         g.run();
         glances.add(g);
@@ -436,20 +436,20 @@ public final class SettingsPage {
         List<String[]> facts = new ArrayList<>();
         if (s.key.equals("library")) {
             Library lib = Library.of(a);
-            if (lib != null && !lib.scanningNow()) facts.add(new String[] {"Games", String.valueOf(lib.gamesShown())});
+            if (lib != null && !lib.scanningNow()) facts.add(new String[] {"Jogos", String.valueOf(lib.gamesShown())});
             List<String[]> played = SettingsSections.glance(s, SettingsPage::valueNow);
             if (!played.isEmpty()) facts.addAll(played);
-            else facts.add(new String[] {"Folders", String.valueOf(dev.peanuts.PeanutsPrefs.roots(a).size())});
+            else facts.add(new String[] {"Pastas", String.valueOf(dev.peanuts.PeanutsPrefs.roots(a).size())});
         } else if (s.key.equals("console")) {   // a third word: missing, shown in the accent colour
-            facts.add(dev.peanuts.PeanutsPrefs.hasKeys(a) ? new String[] {"Keys", "Added"} : new String[] {"Keys", "Missing", "missing"});
-            facts.add(dev.peanuts.PeanutsPrefs.hasFonts(a) ? new String[] {"Firmware", "Added"} : new String[] {"Firmware", "Missing", "missing"});
+            facts.add(dev.peanuts.PeanutsPrefs.hasKeys(a) ? new String[] {"Chaves", "Adicionado"} : new String[] {"Chaves", "Falta", "missing"});
+            facts.add(dev.peanuts.PeanutsPrefs.hasFonts(a) ? new String[] {"Firmware", "Adicionado"} : new String[] {"Firmware", "Falta", "missing"});
         } else if (s.key.equals("users")) {
             List<dev.peanuts.users.UsersPort.User> users = dev.peanuts.users.UsersPort.list(a);
             dev.peanuts.users.UsersPort.User now = player(a, users);
-            if (now != null) facts.add(new String[] {"Playing", now.name});
-            if (users.size() > 1) facts.add(new String[] {"Users", String.valueOf(users.size())});
+            if (now != null) facts.add(new String[] {"Ao jogar", now.name});
+            if (users.size() > 1) facts.add(new String[] {"Usuários", String.valueOf(users.size())});
         } else if (s.key.equals("controls")) {   // the Controllers row names each controller, longer than a card shows: here only how many
-            facts.add(new String[] {"Controllers", dev.peanuts.controllers.ControllersActivity.connectedShort(dev.peanuts.controllers.ControllersActivity.connected(a))});
+            facts.add(new String[] {"Controles", dev.peanuts.controllers.ControllersActivity.connectedShort(dev.peanuts.controllers.ControllersActivity.connected(a))});
         } else facts = SettingsSections.glance(s, SettingsPage::valueNow);
         if (facts.isEmpty()) return SettingsSections.brief(s);
         android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder();
@@ -476,7 +476,7 @@ public final class SettingsPage {
     /** A row's value as it shows: On or Off for a switch, else its value line; null when it shows none */
     private static CharSequence shown(View row) {
         android.widget.Switch sw = toggle(row);
-        if (sw != null) return sw.isChecked() ? "On" : "Off";
+        if (sw != null) return sw.isChecked() ? "Ligado" : "Desligado";
         TextView v = value(row);
         return v != null && v.getVisibility() == View.VISIBLE ? v.getText() : null;
     }
@@ -627,7 +627,7 @@ public final class SettingsPage {
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(top(a, s));
         if (!wide) PUi.add(col, line(a, s.line, 13), 4);
-        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("Check for updates"), () -> press("Questions and answers")); return col; }   // a tablet: About in two columns, as on a wide screen
+        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("Procurar atualizações"), () -> press("Perguntas e respostas")); return col; }   // a tablet: About in two columns, as on a wide screen
         if (s.key.equals("users")) {   // the users as cards, Who's playing? and the Miis (dev.peanuts.users); a tablet: four a row
             LinearLayout more = new LinearLayout(a);   // then the section's other groups (amiibo): UsersPage puts them back at its end each time it draws anew
             more.setOrientation(LinearLayout.VERTICAL);
@@ -645,7 +645,7 @@ public final class SettingsPage {
     }
 
     /** The groups of Settings › Users that the users' part draws itself (its Users cards, Who's playing? and the Miis) */
-    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("Users", "Miis");
+    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("Usuários", "Miis");
 
     /** The section's groups in the table's order, each a heading over a card of its rows, into into, but those in skip; first: nothing above yet. Still first */
     private static boolean cards(Activity a, SettingsSections.Section s, Map<String, List<Item>> groups, LinearLayout into, boolean first, java.util.Collection<String> skip) {
@@ -675,9 +675,9 @@ public final class SettingsPage {
         TextView title = wide ? PUi.heading(a, s.label) : PUi.text(a, s.label, 22, R.color.pn_text, 800);
         title.setAccessibilityHeading(true);
         t.addView(title);
-        t.addView(wide ? line(a, s.line, 13) : line(a, "Settings", 12));
+        t.addView(wide ? line(a, s.line, 13) : line(a, "Ajustes", 12));
         h.addView(t, PUi.weight());
-        h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
+        h.addView(iconButton(a, "search", R.drawable.ic_search, "Buscar nos ajustes", v -> openSearch(a)));
         return h;
     }
 
@@ -821,7 +821,7 @@ public final class SettingsPage {
         LinearLayout h = PUi.row(a);
         h.setMinimumHeight(PUi.dp(a, 48));
         h.addView(PUi.back(a, v -> back(a)));
-        TextView title = PUi.title(a, "Settings");
+        TextView title = PUi.title(a, "Ajustes");
         title.setAccessibilityHeading(true);
         title.setPadding(PUi.dp(a, 12), 0, 0, 0);
         h.addView(title, PUi.weight());
@@ -1010,7 +1010,7 @@ public final class SettingsPage {
      */
     static void adopt(View row, String title) {
         if (pane == null || owner == null || owner != row.getContext()) return;
-        SettingsSections.Place p = SettingsSections.place(title, "Library");
+        SettingsSections.Place p = SettingsSections.place(title, "Biblioteca");
         likeUpstream(row);
         places.put(row, new Explained(title, p));
         rowIcon(row);
@@ -1120,7 +1120,7 @@ public final class SettingsPage {
         e.icon = icon(s);
         e.title = s.label;
         if (s.key.equals("about")) e.cracked = Cracked.total(a);   // About: Peanuts cracked, big
-        e.place = "Settings";
+        e.place = "Ajustes";
         e.text = s.line;
         e.rows = new ArrayList<>();
         LinearLayout page = pages.get(key);
@@ -1161,7 +1161,7 @@ public final class SettingsPage {
         if (search != null && search.isShowing()) return;
         Sheet.Body box = new Sheet.Body(a);
         android.widget.EditText q = new android.widget.EditText(a);
-        q.setHint("Search every setting");
+        q.setHint("Buscar em todos os ajustes");
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -1175,7 +1175,7 @@ public final class SettingsPage {
         });
         box.group(q);
         Sheet.Body results = box.group(new Sheet.Body(a));
-        android.app.AlertDialog d = PUi.sheet(a, "Search settings", box).setNegativeButton("Close", null).create();
+        android.app.AlertDialog d = PUi.sheet(a, "Buscar nos ajustes", box).setNegativeButton("Fechar", null).create();
         q.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence x, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence x, int st, int b, int c) {}
@@ -1203,7 +1203,7 @@ public final class SettingsPage {
     private static void results(Activity a, android.app.AlertDialog d, Sheet.Body out, String query) {
         out.removeAllViews();
         if (SettingsSearch.words(query).length == 0) {
-            out.note("A row's name, a word of what it does or its value. Advanced's switches are found too.");
+            out.note("O nome de uma linha, uma palavra do que ela faz ou o valor. As opções de Avançado também aparecem.");
             return;
         }
         List<View> rows = new ArrayList<>();
@@ -1223,7 +1223,7 @@ public final class SettingsPage {
         }
         List<Integer> hits = SettingsSearch.find(titles, texts, query);
         if (!hits.isEmpty()) {
-            out.group(PUi.section(a, "Settings"));
+            out.group(PUi.section(a, "Ajustes"));
             LinearLayout card = out.under(PUi.listCard(a));
             for (int i : hits) {
                 View row = rows.get(i);
@@ -1237,25 +1237,25 @@ public final class SettingsPage {
         }
         List<AdvancedPort.Hit> adv = AdvancedPort.find(a, query);
         if (!adv.isEmpty()) {
-            out.group(PUi.section(a, "Advanced"));
+            out.group(PUi.section(a, "Avançado"));
             LinearLayout card = out.under(PUi.listCard(a));
             int shown = Math.min(adv.size(), 5);
             for (int i = 0; i < shown; i++) {
                 AdvancedPort.Hit h = adv.get(i);
                 PUi.Setting r = new PUi.Setting(a, "", h.title, v -> { d.dismiss(); AdvancedPort.open(a, query); })
-                        .value(h.tryIf.isEmpty() ? null : "Try this if " + h.tryIf + ".").chevron(a);
+                        .value(h.tryIf.isEmpty() ? null : "Tente isto se " + h.tryIf + ".").chevron(a);
                 likeUpstream(r.view);
                 tileIcon(r.view, "settings");
                 card.addView(r.view);
             }
             if (adv.size() > shown) {
-                PUi.Setting more = new PUi.Setting(a, "", "All " + adv.size() + " in Advanced", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
+                PUi.Setting more = new PUi.Setting(a, "", "Todos " + adv.size() + " em Avançado", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
                 likeUpstream(more.view);
                 tileIcon(more.view, "search");
                 card.addView(more.view);
             }
         }
-        if (hits.isEmpty() && adv.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
+        if (hits.isEmpty() && adv.isEmpty()) out.note("Nada combina. Tente outra palavra, ou uma palavra do que o ajuste faz.");
     }
 
     /** A row found by the search: its section shows, scrolled to the row, the focus on it (a controller) or a calm highlight (touch), and it is explained */

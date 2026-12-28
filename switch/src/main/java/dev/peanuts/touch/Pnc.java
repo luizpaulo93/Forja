@@ -266,9 +266,9 @@ public final class Pnc {
     public static Bundle read(List<Input> files, String land, float w, float h) {
         Bundle b = new Bundle();
         for (Input f : files) one(b, f, land, w, h);
-        if (skinBytes(b) > MAX_UNPACKED) throw new IllegalArgumentException("Their skins are larger than " + (MAX_UNPACKED >> 20) + " MB together: not a controller's.");
+        if (skinBytes(b) > MAX_UNPACKED) throw new IllegalArgumentException("Os visuais dele têm mais de " + (MAX_UNPACKED >> 20) + " MB juntos: não é de um controle.");
         if (b.layout == null && b.skins.isEmpty() && b.settings.isEmpty() && b.games.isEmpty())
-            throw new IllegalArgumentException("This file is not an on-screen controller layout.");
+            throw new IllegalArgumentException("Este arquivo não é um layout de controle na tela.");
         return b;
     }
 
@@ -288,7 +288,7 @@ public final class Pnc {
     private static void text(Bundle b, String text, String name, String land, float w, float h) {
         if (b.layout != null || b.whole) throw twoLayouts();
         if (OverlayImport.looksLike(text)) {
-            if (land == null || w <= 0) throw new IllegalArgumentException("The preview is not ready yet. Try again.");
+            if (land == null || w <= 0) throw new IllegalArgumentException("A prévia ainda não está pronta. Tente de novo.");
             OverlayImport.Result r = OverlayImport.read(text, w, h);
             b.layout = new ControlsDoc();
             b.layout.screens.put(land, r.controls);
@@ -300,9 +300,9 @@ public final class Pnc {
             return;
         }
         Object root;
-        try { root = Json.read(text); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("This file is not an on-screen controller layout."); }
+        try { root = Json.read(text); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("Este arquivo não é um layout de controle na tela."); }
         if (Armsx2Import.looksLike(root)) {
-            if (land == null) throw new IllegalArgumentException("The preview is not ready yet. Try again.");
+            if (land == null) throw new IllegalArgumentException("A prévia ainda não está pronta. Tente de novo.");
             Armsx2Import.Result r = Armsx2Import.read(text);
             b.layout = new ControlsDoc();
             b.layout.name = r.name;
@@ -337,9 +337,9 @@ public final class Pnc {
                 layouts.add(n);
             }
         }
-        if (layouts.size() > 1) throw new IllegalArgumentException("This zip holds more than one layout (" + String.join(", ", layouts) + "). Keep one in it.");
+        if (layouts.size() > 1) throw new IllegalArgumentException("Este zip tem mais de um layout (" + String.join(", ", layouts) + "). Deixe só um.");
         if (pictures.isEmpty()) return;
-        if (!layouts.isEmpty() && b.layout != null && b.layout.name != null && !"My layout".equals(b.layout.name)) base = b.layout.name;   // the profile's name
+        if (!layouts.isEmpty() && b.layout != null && b.layout.name != null && !"Meu layout".equals(b.layout.name)) base = b.layout.name;   // the profile's name
         byte[] man = pictures.get(SkinZip.MANIFEST);
         List<String> names = new ArrayList<>(pictures.keySet());
         names.remove(SkinZip.MANIFEST);
@@ -347,10 +347,10 @@ public final class Pnc {
             SkinZip.read(man == null ? null : text(man), names, base);
         } catch (SkinZip.Refused r) {
             if (layouts.isEmpty()) throw new IllegalArgumentException(r.getMessage());
-            b.left.add(names.size() == 1 ? "a picture that fills no control (" + names.get(0) + ")" : names.size() + " pictures that fill no control");
+            b.left.add(names.size() == 1 ? "uma imagem que não serve em nenhum botão (" + names.get(0) + ")" : names.size() + " imagens que não servem em nenhum botão");
             return;
         }
-        if (b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("These files hold more than " + MAX_SKINS + " skins.");
+        if (b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("Estes arquivos têm mais de " + MAX_SKINS + " skins.");
         b.skins.put(base, pictures);
         b.settings.put("skin", base);   // the installed folder takes its place (edits)
     }
@@ -387,7 +387,7 @@ public final class Pnc {
             if (n.toLowerCase(Locale.ROOT).endsWith(".touch.json")) profiles.put(n, text(e.getValue()));
             else if (e.getKey().startsWith("prefs/")) prefs.append(text(e.getValue()));
         }
-        if (profiles.isEmpty()) throw new IllegalArgumentException("This ARMSX2 backup has no touch profile.");
+        if (profiles.isEmpty()) throw new IllegalArgumentException("Este backup do ARMSX2 não tem perfil de toque.");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("<string name=\"touch\\.active\">([^<]*)</string>").matcher(prefs);
         String active = m.find() ? xml(m.group(1)) : null, pick = null;
         Map<String, String> named = new LinkedHashMap<>();
@@ -402,11 +402,11 @@ public final class Pnc {
         text(b, profiles.get(pick), file, land, w, h);
         List<String> others = new ArrayList<>();
         for (Map.Entry<String, String> p : named.entrySet()) if (!p.getKey().equals(pick)) others.add(p.getValue());
-        if (!others.isEmpty()) b.left.add("its other profiles (" + String.join(", ", others) + ")");
+        if (!others.isEmpty()) b.left.add("os outros perfis dele (" + String.join(", ", others) + ")");
         Set<String> games = new java.util.TreeSet<>();
         java.util.regex.Matcher g = java.util.regex.Pattern.compile("name=\"touch\\.layout\\.game\\.([^\".]+)").matcher(prefs);
         while (g.find()) games.add(g.group(1));
-        if (!games.isEmpty()) b.left.add(games.size() == 1 ? "1 game's own layout (by PlayStation 2 serial)" : games.size() + " games' own layouts (by PlayStation 2 serial)");
+        if (!games.isEmpty()) b.left.add(games.size() == 1 ? "o layout próprio de 1 jogo (pelo código do PlayStation 2)" : games.size() + " layouts próprios de jogos (pelo código do PlayStation 2)");
     }
 
     /** XML text unescaped (a prefs file's string) */
@@ -418,12 +418,12 @@ public final class Pnc {
     private static void version2(Bundle b, Map<String, byte[]> entries) {
         if (b.layout != null || b.whole) throw twoLayouts();
         Object root;
-        try { root = Json.read(text(entries.get(ENTRY))); } catch (IllegalArgumentException e) { throw damaged("its controls.json is not readable"); }
-        if (!(root instanceof Map) || !ControlsDoc.FORMAT.equals(((Map<?, ?>) root).get("format"))) throw new IllegalArgumentException("This file is not an on-screen controller layout.");
+        try { root = Json.read(text(entries.get(ENTRY))); } catch (IllegalArgumentException e) { throw damaged("não dá para ler o controls.json dele"); }
+        if (!(root instanceof Map) || !ControlsDoc.FORMAT.equals(((Map<?, ?>) root).get("format"))) throw new IllegalArgumentException("Este arquivo não é um layout de controle na tela.");
         Map<?, ?> m = (Map<?, ?>) root;
         Object v = m.get("version");
-        if (!(v instanceof Integer) || (Integer) v < 2) throw damaged("its version is not one");
-        if ((Integer) v > VERSION) throw new IllegalArgumentException("This layout was made by a newer version of Peanuts. Update the app to use it.");
+        if (!(v instanceof Integer) || (Integer) v < 2) throw damaged("a versão dele é inválida");
+        if ((Integer) v > VERSION) throw new IllegalArgumentException("Este layout foi feito por uma versão mais nova do app. Atualize para usar.");
         b.whole = true;
         b.revision = m.get("revision") instanceof Integer ? (Integer) m.get("revision") : 2;
         for (Map.Entry<?, ?> e : m.entrySet()) if (!ROOT_FIELDS.contains(String.valueOf(e.getKey()))) b.keep.put(String.valueOf(e.getKey()), e.getValue());
@@ -448,13 +448,13 @@ public final class Pnc {
                 games.put(tid, gk);
             }
             if (g.containsKey("presets")) {   // the game's other named layouts, each checked as a layout
-                if (!(g.get("presets") instanceof List)) throw damaged("a game's layouts are not a list");
+                if (!(g.get("presets") instanceof List)) throw damaged("os layouts de um jogo não são uma lista");
                 List<ControlsDoc> ps = new ArrayList<>();
                 for (Object o : (List<?>) g.get("presets")) {
-                    if (!(o instanceof Map)) throw damaged("a game's named layout is not a layout");
+                    if (!(o instanceof Map)) throw damaged("um layout com nome de um jogo não é um layout");
                     ps.add(ControlsDoc.read(Json.write(o)));
                 }
-                if (ps.size() > Presets.MAX) { b.left.add((ps.size() - Presets.MAX) + " more named layouts of a game (" + Presets.MAX + " are kept)"); ps = new ArrayList<>(ps.subList(0, Presets.MAX)); }
+                if (ps.size() > Presets.MAX) { b.left.add((ps.size() - Presets.MAX) + " outros layouts com nome de um jogo (" + Presets.MAX + " são guardados)"); ps = new ArrayList<>(ps.subList(0, Presets.MAX)); }
                 if (!ps.isEmpty()) b.presets.put(tid, ps);
             }
             if (g.get("layout") instanceof Map) {
@@ -469,23 +469,23 @@ public final class Pnc {
         }
         if (m.get("source") instanceof Map) source(b, Json.write(m.get("source")));
         if (m.containsKey("pictures")) {
-            if (!(m.get("pictures") instanceof Map)) throw damaged("its picture places are not a list of screens");
+            if (!(m.get("pictures") instanceof Map)) throw damaged("os lugares da imagem não são uma lista de telas");
             for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("pictures")).entrySet()) {
                 String shape = String.valueOf(e.getKey());
                 Map<?, ?> xy = e.getValue() instanceof Map ? (Map<?, ?>) e.getValue() : Map.of();
                 Object x = xy.get("x"), y = xy.get("y");
-                if (!ControlsDoc.isShape(shape) || !(x instanceof Number) || !(y instanceof Number)) throw damaged("the picture's place on screen " + shape + " is not one");
+                if (!ControlsDoc.isShape(shape) || !(x instanceof Number) || !(y instanceof Number)) throw damaged("o lugar da imagem na tela " + shape + " é inválido");
                 float fx = ((Number) x).floatValue(), fy = ((Number) y).floatValue();
-                if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) throw damaged("the picture's place on screen " + shape + " is outside the screen");
+                if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) throw damaged("o lugar da imagem na tela " + shape + " está fora da tela");
                 b.pictures.put(shape, new float[] {fx, fy});
             }
         }
         if (m.containsKey("designs")) {
-            if (!(m.get("designs") instanceof List)) throw damaged("its saved designs are not a list");
+            if (!(m.get("designs") instanceof List)) throw damaged("os desenhos salvos não são uma lista");
             for (Object o : (List<?>) m.get("designs")) {
                 Map<?, ?> dm = o instanceof Map ? (Map<?, ?>) o : Map.of();
                 String name = dm.get("name") instanceof String ? ((String) dm.get("name")).trim() : "";
-                if (name.isEmpty() || name.length() > 64 || !(dm.get("look") instanceof Map)) throw damaged("a saved design has no name or no colors");
+                if (name.isEmpty() || name.length() > 64 || !(dm.get("look") instanceof Map)) throw damaged("um desenho salvo não tem nome ou cores");
                 b.designs.put(name, ControlsDoc.readLook((Map<?, ?>) dm.get("look")));   // a bad colour: refused in the player's words
             }
         }
@@ -493,15 +493,15 @@ public final class Pnc {
         if (bd != null) {   // checked by its first bytes and size here; the app decodes it again (at most 1280 px) before it keeps it
             boolean pic = bd.length >= 4 && (bd[0] == (byte) 0xFF && bd[1] == (byte) 0xD8 || bd[0] == (byte) 0x89 && bd[1] == 'P' && bd[2] == 'N' && bd[3] == 'G');
             if (pic && bd.length <= SkinZip.MAX_PICTURE) b.backdrop = bd;
-            else b.left.add("its editor background picture (not a picture this version reads)");
+            else b.left.add("a imagem de fundo do editor (de um tipo que esta versão não lê)");
         }
-        if (!b.keep.isEmpty() && Json.write(b.keep).length() > MAX_KEEP) { b.keep.clear(); b.left.add("what this version does not know of the file (too large to keep)"); }
+        if (!b.keep.isEmpty() && Json.write(b.keep).length() > MAX_KEEP) { b.keep.clear(); b.left.add("o que esta versão não conhece do arquivo (grande demais para guardar)"); }
         for (Map.Entry<String, byte[]> e : entries.entrySet()) {
             String n = e.getKey();
             if (!n.startsWith(SKINS)) continue;
             String[] p = n.substring(SKINS.length()).split("/");
             if (p.length != 2 || !SkinZip.plain(p[0]) || !SkinZip.plain(p[1])) continue;
-            if (!b.skins.containsKey(p[0]) && b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("This file holds more than " + MAX_SKINS + " skins.");
+            if (!b.skins.containsKey(p[0]) && b.skins.size() >= MAX_SKINS) throw new IllegalArgumentException("Este arquivo tem mais de " + MAX_SKINS + " skins.");
             b.skins.computeIfAbsent(p[0], x -> new LinkedHashMap<>()).put(p[1], e.getValue());
         }
     }
@@ -611,9 +611,9 @@ public final class Pnc {
         if (!s.isEmpty()) g.gameSettings.put(titleId, s);
         Object skin = s.get("skin");
         if (skin instanceof String && b.skins.containsKey(skin)) g.skins.put((String) skin, b.skins.get(skin));
-        for (String id : b.games.keySet()) if (!id.equals(titleId)) g.left.add("the layout of " + id);
-        if (!b.designs.isEmpty()) g.left.add("its colour designs");
-        if (b.backdrop != null) g.left.add("its editor background");
+        for (String id : b.games.keySet()) if (!id.equals(titleId)) g.left.add("o layout de " + id);
+        if (!b.designs.isEmpty()) g.left.add("os desenhos de cores");
+        if (b.backdrop != null) g.left.add("o fundo do editor");
         g.left.addAll(b.left);
         return g;
     }
@@ -696,7 +696,7 @@ public final class Pnc {
         String lower = n.toLowerCase(Locale.ROOT);
         for (String t : new String[] {".touch.json", ".zip", ".pnc", ".json", ".cfg"}) if (lower.endsWith(t)) { n = n.substring(0, n.length() - t.length()); break; }
         n = n.trim();
-        return n.isEmpty() ? "Skin" : n;
+        return n.isEmpty() ? "Visual" : n;
     }
 
     /** A zip's files by their path, read with limits (MAX_ENTRIES, MAX_UNPACKED, a picture SkinZip.MAX_PICTURE, any other file MAX_TEXT) */
@@ -709,14 +709,14 @@ public final class Pnc {
                 String n = e.getName().replace('\\', '/');
                 while (n.startsWith("/")) n = n.substring(1);
                 if (out.containsKey(n)) continue;
-                if (out.size() >= MAX_ENTRIES) throw new IllegalArgumentException("This zip holds more than " + MAX_ENTRIES + " files: not a controller's.");
+                if (out.size() >= MAX_ENTRIES) throw new IllegalArgumentException("Este zip tem mais de " + MAX_ENTRIES + " arquivos: não é de um controle.");
                 long max = picture(n.toLowerCase(Locale.ROOT)) ? SkinZip.MAX_PICTURE : MAX_TEXT;
                 byte[] b = read(z, max, n);
-                if ((total += b.length) > MAX_UNPACKED) throw new IllegalArgumentException("This zip unpacks to more than " + (MAX_UNPACKED >> 20) + " MB: not a controller's.");
+                if ((total += b.length) > MAX_UNPACKED) throw new IllegalArgumentException("Este zip aberto ocupa mais de " + (MAX_UNPACKED >> 20) + " MB: não é de um controle.");
                 out.put(n, b);
             }
         } catch (IOException e) {
-            throw new IllegalArgumentException("This zip cannot be read.");
+            throw new IllegalArgumentException("Não dá para ler este zip.");
         }
         return out;
     }
@@ -742,14 +742,14 @@ public final class Pnc {
         byte[] buf = new byte[16384];
         for (int k; (k = in.read(buf)) > 0; ) {
             b.write(buf, 0, k);
-            if (b.size() > max) throw new IllegalArgumentException(name + " is larger than " + (max >> 20) + " MB: not a controller's.");
+            if (b.size() > max) throw new IllegalArgumentException(name + " is larger than " + (max >> 20) + " MB: não é de um controle.");
         }
         return b.toByteArray();
     }
 
     private static IllegalArgumentException twoLayouts() {
-        return new IllegalArgumentException("These files hold more than one layout. Pick one layout, and its skin when it has one.");
+        return new IllegalArgumentException("Estes arquivos têm mais de um layout. Escolha um layout, e o visual dele se houver.");
     }
 
-    private static IllegalArgumentException damaged(String what) { return new IllegalArgumentException("This layout cannot be used: " + what + "."); }
+    private static IllegalArgumentException damaged(String what) { return new IllegalArgumentException("Não dá para usar este layout: " + what + "."); }
 }

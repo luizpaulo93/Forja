@@ -71,7 +71,7 @@ public final class GameHold extends Service {
         up = true;
         name = i == null ? null : i.getStringExtra("name");
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm != null) nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Game running", NotificationManager.IMPORTANCE_MIN));
+        if (nm != null) nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Jogo aberto", NotificationManager.IMPORTANCE_MIN));
         hosting = null;
         Notification n = note();
         try {
@@ -92,8 +92,8 @@ public final class GameHold extends Service {
     private Notification note() {
         Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true);   // (the channel's importance is MIN: no sound, no peek)
         boolean named = name != null && !name.isEmpty();
-        if (hosting == null) return b.setContentTitle(named ? name : "Game running").setContentText("Playing").build();
-        return b.setContentTitle(named ? "Hosting " + name : "Hosting a room").setContentText(hosting)
+        if (hosting == null) return b.setContentTitle(named ? name : "Jogo aberto").setContentText("Ao jogar").build();
+        return b.setContentTitle(named ? "Hospedando " + name : "Hospedando uma sala").setContentText(hosting)
                 .setStyle(new Notification.BigTextStyle().bigText(hosting + "\n" + PlayersList.KEEP_ON)).build();
     }
 

@@ -41,7 +41,7 @@ import java.util.zip.ZipOutputStream;
 final class Cheats {
     private Cheats() {}
 
-    static final String SECTION_IMPORTED = "Imported: ";
+    static final String SECTION_IMPORTED = "Importado: ";
     static final String SUFFIX = " (imported)";
     static final int MAX_FILE = 256 * 1024, MAX_ZIP_FILES = 64;
 
@@ -143,16 +143,16 @@ final class Cheats {
 
     /** Why a file cannot be imported for a game whose main builds are these (null: it can): too large, not text, no build named, another build, no cheat in it */
     static String checkImport(byte[] data, String fileName, Set<String> builds) {
-        if (data.length > MAX_FILE) return "It is larger than " + (MAX_FILE / 1024) + " KB: not a cheat file.";
+        if (data.length > MAX_FILE) return "É maior que " + (MAX_FILE / 1024) + " KB: não é um arquivo de trapaças.";
         String text = new String(data, StandardCharsets.UTF_8);
-        if (text.indexOf('\0') >= 0) return "It is not a text file.";
+        if (text.indexOf('\0') >= 0) return "Não é um arquivo de texto.";
         String b = buildOf(text, fileName);
-        if (b == null) return "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\".";
-        if (builds.isEmpty()) return "This game's build ID is not known yet: Prepare the game first.";
-        if (!builds.contains(b)) return "It is for build " + b + "; this game is build " + String.join(", ", builds) + ". Cheats of another build write the wrong places, so it was not imported.";
+        if (b == null) return "Não diz para qual versão do jogo é: dê o nome <build ID>.txt (como nos arquivos do Atmosphère) ou comece com uma linha \"build <build ID>\".";
+        if (builds.isEmpty()) return "O build ID deste jogo ainda não é conhecido: monte o jogo antes.";
+        if (!builds.contains(b)) return "É para a versão " + b + "; este jogo é a versão " + String.join(", ", builds) + ". Trapaças de outra versão escrevem nos lugares errados, então não foi importado.";
         int n = 0;
         for (Entry e : parse(text)) if (e.toggles()) n++;
-        if (n == 0) return "It holds no cheat ([Name] followed by code lines).";
+        if (n == 0) return "Não tem nenhuma trapaça ([Nome] seguido de linhas de código).";
         return null;
     }
 
@@ -292,7 +292,7 @@ final class Cheats {
         for (Entry e : list) if (e.toggles()) any = true;
         if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot create " + folder);
         File[] old = folder.listFiles((d, n) -> n.endsWith(".txt") || n.endsWith(".enabled"));
-        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("cannot remove " + f);
+        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("não foi possível tirar " + f);
         if (!any) return null;
         write(new File(folder, build + ".txt"), merged);
         write(new File(folder, build + ".enabled"), enabledFile(list, on));
@@ -376,27 +376,27 @@ final class Cheats {
         try (ZipInputStream z = new ZipInputStream(in)) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 String n = e.getName();
-                if (e.isDirectory()) { if (n.equals("cheats/")) continue; throw new IOException("Not a cheats export: it holds " + n); }
+                if (e.isDirectory()) { if (n.equals("cheats/")) continue; throw new IOException("Não é uma exportação de trapaças: traz " + n); }
                 byte[] b = readMax(z, MAX_FILE);
                 if (n.equals("toggles.json")) {
                     Object o;
-                    try { o = Json.parse(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("toggles.json cannot be read: " + x.getMessage()); }
-                    if (!(o instanceof Map)) throw new IOException("toggles.json cannot be read");
+                    try { o = Json.parse(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("não dá para ler o toggles.json: " + x.getMessage()); }
+                    if (!(o instanceof Map)) throw new IOException("não dá para ler o toggles.json");
                     Map<?, ?> m = (Map<?, ?>) o;
-                    if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("It is an export of another game (" + Json.str(m, "title_id") + "), not " + titleId + ".");
+                    if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("É uma exportação de outro jogo (" + Json.str(m, "title_id") + "), não de " + titleId + ".");
                     c.master = Json.bool(m, "cheats");
                     c.on = new LinkedHashSet<>();
                     Object l = m.get("on");
                     if (l instanceof List) for (Object k : (List<?>) l) if (k instanceof String && !((String) k).isEmpty()) c.on.add((String) k);
                 } else if (n.startsWith("cheats/") && n.indexOf('/', 7) < 0 && n.length() > 7) {
-                    if (c.files.size() >= MAX_ZIP_FILES) throw new IOException("It holds more than " + MAX_ZIP_FILES + " cheat files.");
+                    if (c.files.size() >= MAX_ZIP_FILES) throw new IOException("Traz mais de " + MAX_ZIP_FILES + " arquivos de trapaça.");
                     String why = checkImport(b, null, builds);
                     if (why != null) throw new IOException(n.substring(7) + ": " + why);
                     c.files.put(n.substring(7), b);
-                } else throw new IOException("Not a cheats export: it holds " + n);
+                } else throw new IOException("Não é uma exportação de trapaças: traz " + n);
             }
         }
-        if (c.files.isEmpty() && c.on == null) throw new IOException("Not a cheats export: no cheat file and no toggles.json.");
+        if (c.files.isEmpty() && c.on == null) throw new IOException("Não é uma exportação de trapaças: nenhum arquivo de trapaça e nenhum toggles.json.");
         return c;
     }
 
@@ -405,7 +405,7 @@ final class Cheats {
         byte[] buf = new byte[8192];
         for (int n; (n = in.read(buf)) > 0; ) {
             o.write(buf, 0, n);
-            if (o.size() > max) throw new IOException("A file in it is larger than " + (max / 1024) + " KB.");
+            if (o.size() > max) throw new IOException("Um arquivo dentro dela é maior que " + (max / 1024) + " KB.");
         }
         return o.toByteArray();
     }

@@ -37,31 +37,31 @@ final class LinkPlay {
     }
 
     static String label(Context c, String id) {
-        if (!"visit".equals(mode(c, id))) return "Off";
-        if (!LinkPlayConfig.valid(get(c, "addr", id), internet(c, id), room(c, id))) return "Join PC host - needs setup";
-        return internet(c, id) ? "Join PC host - Internet / Tailscale" : "Join PC host - same Wi-Fi";
+        if (!"visit".equals(mode(c, id))) return "Desligado";
+        if (!LinkPlayConfig.valid(get(c, "addr", id), internet(c, id), room(c, id))) return "Entrar no PC anfitrião - falta configurar";
+        return internet(c, id) ? "Entrar no PC anfitrião - Internet / Tailscale" : "Entrar no PC anfitrião - mesmo Wi-Fi";
     }
 
     static void dialog(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
         new dev.peanuts.ui.Sheet(a).setTitle("Link Play")
-                .setSingleChoiceItems(new String[] {"Off", "Join PC host"}, "visit".equals(mode(a, id)) ? 1 : 0, (x, w) -> {
+                .setSingleChoiceItems(new String[] {"Desligado", "Entrar no PC anfitrião"}, "visit".equals(mode(a, id)) ? 1 : 0, (x, w) -> {
                     x.dismiss();
                     if (w == 0) {
                         if (p(a).edit().putString(k("mode", id), "off").commit()) done.run();
-                        else dev.peanuts.ui.Toasts.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show();
+                        else dev.peanuts.ui.Toasts.makeText(a, "Não foi possível salvar os ajustes do Link Play.", Toast.LENGTH_LONG).show();
                     } else visit(a, g, done);
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton("Cancelar", null).show();
     }
 
     private static void visit(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        box.text("Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code.");
+        box.text("Entre num mundo aberto no Recompia de um PC. Escreva o endereço IPv4 do anfitrião e, para Internet / Tailscale, o código da sala.");
         EditText addr = new EditText(a);
         addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         addr.setSingleLine(true);
-        addr.setHint("Host IPv4 address (optional :port)");
+        addr.setHint("Endereço IPv4 do anfitrião (:porta opcional)");
         addr.setText(get(a, "addr", id));
         box.group(addr);
 
@@ -69,30 +69,30 @@ final class LinkPlay {
         inet.setText("Internet / Tailscale");
         inet.setChecked(internet(a, id));
         box.group(inet);
-        box.note("Use the same Internet setting as the PC host. A room code is required when this is on.");
+        box.note("Use o mesmo ajuste de internet do PC anfitrião. Ligado, precisa do código da sala.");
         EditText code = new EditText(a);
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         code.setSingleLine(true);
         code.setTypeface(android.graphics.Typeface.MONOSPACE);
-        code.setHint("Host room code: XXXX-XXXX-XXXX-XXXX");
+        code.setHint("Código da sala: XXXX-XXXX-XXXX-XXXX");
         code.setText(room(a, id));
         code.setEnabled(inet.isChecked());
         inet.setOnCheckedChangeListener((v, on) -> { code.setEnabled(on); code.setError(null); addr.setError(null); });
         box.group(code);
-        box.note("Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.");
-        AlertDialog d = Ui.sheet(a, "Join PC host", box).setPositiveButton("Save", null).setNegativeButton("Cancel", null).create();
+        box.note("Guardado para a próxima vez, mesmo com o Link Play desligado. Vale na próxima abertura do jogo. No jogo: PC > Link Play > Local connection > Visit.");
+        AlertDialog d = Ui.sheet(a, "Entrar no PC anfitrião", box).setPositiveButton("Salvar", null).setNegativeButton("Cancelar", null).create();
         d.setOnShowListener(ignored -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String address = addr.getText().toString(), rawCode = code.getText().toString();
             String error = LinkPlayConfig.addressError(address, inet.isChecked());
             if (error != null) { addr.setError(error); addr.requestFocus(); return; }
             String normalizedCode = LinkPlayConfig.room(rawCode);
             if (inet.isChecked() && normalizedCode == null) {
-                code.setError("Enter the host's 16-letter/digit room code."); code.requestFocus(); return;
+                code.setError("Escreva o código de 16 letras ou números da sala."); code.requestFocus(); return;
             }
             boolean saved = p(a).edit().putString(k("addr", id), LinkPlayConfig.address(address))
                     .putString(k("room", id), normalizedCode != null ? normalizedCode : rawCode.trim())
                     .putBoolean(k("internet", id), inet.isChecked()).putString(k("mode", id), "visit").commit();
-            if (!saved) { dev.peanuts.ui.Toasts.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show(); return; }
+            if (!saved) { dev.peanuts.ui.Toasts.makeText(a, "Não foi possível salvar os ajustes do Link Play.", Toast.LENGTH_LONG).show(); return; }
             d.dismiss();
             done.run();
         }));

@@ -52,13 +52,13 @@ final class Prepare {
 
     static final String TAG = "peanuts.build";
     private static final String[] STEPS = {"identify", "rewrite", "split", "shaders", "pack"};
-    private static final String[] STEP_TEXT = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
+    private static final String[] STEP_TEXT = {"Conferindo os arquivos do jogo", "Convertendo o código do jogo", "Procurando os shaders", "Fazendo os shaders para este aparelho", "Terminando"};
     /** What to do after a stop with no known cause (PrepareText.RETRY_SHARE's words) */
-    static final String RETRY_SHARE = "Tap Retry. If it stops again, share the build log with a bug report.";
+    static final String RETRY_SHARE = "Toque em Repetir. Se parar de novo, compartilhe o relatório da montagem.";
     /** Where a build with mods is started again (it has no card of its own) */
-    private static final String MODS_AGAIN = "Try again from the game's Mods section: hold the cover, then open the Game tab.";
+    private static final String MODS_AGAIN = "Tente de novo pela parte de Mods do jogo: segure a capa e abra a aba Jogo.";
     /** A game version none of the app's list for the game names: the card's first line (the checker's own words go to Details) */
-    private static final String UNTESTED = "This game version is untested. To try it anyway, open the game page and tap Build anyway.";
+    private static final String UNTESTED = "Esta versão do jogo não foi testada. Para tentar mesmo assim, abra a página do jogo e toque em Montar assim mesmo.";
     /** The pause reasons the watchdog keeps a job with (BuildWatch): it hung and its processes were ended; its process ended, or it stalled, and nothing runs it */
     static final String HUNG = "hung", ENDED = "ended";
     /** Where the packer's processes are looked up (BuildWatch.pids, cpuTicks), and the clock ticks of their CPU times */
@@ -115,7 +115,7 @@ final class Prepare {
         } catch (ReflectiveOperationException e) {
             Log.w(TAG, "prepare: upstream reflection", e);
             BuildLogShare.line(c, logId, "prepare: upstream reflection: " + e);
-            throw new IOException("The build could not start because of a problem in the app. " + RETRY_SHARE);
+            throw new IOException("A montagem não começou por um problema no app. " + RETRY_SHARE);
         } finally {
             BuildPipeline.heatPaused(null);   // #803
             unbind();
@@ -169,12 +169,12 @@ final class Prepare {
             if (!consent && !had) {
                 String detail = Upstream.str(Upstream.get(r, "detail"));
                 throw new BuildListener.Failure(UNTESTED + "\n" + error + (detail.isEmpty() ? "" : "\n" + detail)
-                        + "\nBuild anyway may make a game that does not start or crashes, and its first build looks at every shader.",
+                        + "\nMontar assim mesmo pode resultar num jogo que não abre ou que fecha sozinho, e a primeira montagem olha todos os shaders.",
                         BuildListener.WRONG_VERSION);
             }
             log("prepare: untested version (" + error + "), building anyway (the player chose Build anyway)");
             Object again = Upstream.dumpCheck(dump, fresh, true);
-            if (Upstream.get(again, "error") == null) { r = again; error = null; anyBuild = true; p.on(percent.percent(), "Untested game version, building it anyway"); }
+            if (Upstream.get(again, "error") == null) { r = again; error = null; anyBuild = true; p.on(percent.percent(), "Versão do jogo não testada, montando assim mesmo"); }
         }
         if (error != null) {
             // not a version mismatch (that already returned above): an incomplete/corrupt dump, no RomFS, the wrong title ID, a bad file name, … — a bad dump,
@@ -184,7 +184,7 @@ final class Prepare {
             String flat = other ? null : VersionFolder.why(dump);   // one version's folder: where its files go, not "pick the folder above it" (GitHub issue #370)
             // the card's first line in the player's words; the checker's own sentence (file names, folders, title IDs) goes to Details. A version's folder
             // (VersionFolder) is the exception: its sentence is the fix, so it is the first line
-            String head = flat != null ? flat : other ? "This game version is untested." : "Checking the game files stopped. The app cannot use these game files as they are.";
+            String head = flat != null ? flat : other ? "Esta versão do jogo não foi testada." : "A conferência dos arquivos do jogo parou. O app não consegue usar estes arquivos como estão.";
             throw new BuildListener.Failure(head + (flat != null ? "" : "\n" + error) + (detail.isEmpty() ? "" : "\n" + detail),
                     other ? BuildListener.WRONG_VERSION : BuildListener.INVALID_DUMP);
         }
@@ -199,21 +199,21 @@ final class Prepare {
             boolean same = Upstream.jobDump(existing).getPath().equals(dumpR.getPath()) && Upstream.jobVersion(existing) == version;
             if (destination != null && !destination.equals(Upstream.jobPack(existing))) {
                 if (same && !s.equals("done") && !s.isEmpty())
-                    throw new BuildListener.Failure("This game has an unfinished build in another folder. To go on with it, pick that folder as the game's "
-                            + "Build destination, then tap Build.\n" + Upstream.jobPack(existing), BuildListener.OTHER);
+                    throw new BuildListener.Failure("Este jogo tem uma montagem inacabada em outra pasta. Para continuar, escolha essa pasta como "
+                            + "Destino da montagem do jogo e toque em Montar.\n" + Upstream.jobPack(existing), BuildListener.OTHER);
                 same = false;
             }
             if (same && (s.equals("running") || s.equals("paused") || s.equals("failed") || s.equals("pending"))) job = existing;   // resumed where it stopped
             else if (same && s.equals("done") && Upstream.jobPack(existing).isDirectory() && Upstream.packRead(Upstream.jobPack(existing)) != null
                     && current(Upstream.jobPack(existing), dumpR, id) && !noOrig(Upstream.jobPack(existing))) {   // (a pack an app update left behind is redone below: step 3; so is one without main.orig.bin)
                 // already prepared by an earlier run: the game only needs listing
-                p.on(percent.prepared(SystemClock.elapsedRealtime()), "Already built");
+                p.on(percent.prepared(SystemClock.elapsedRealtime()), "Já montado");
                 Upstream.addGame(c, existing);
                 if (program == 0) startProgramDue(r, dumpR);   // a collection's game starts no other game's build: each card builds its own (PackService.nextProgram)
                 return Upstream.jobPack(existing);
             }
-            else if (!s.equals("done") && !s.isEmpty()) throw new BuildListener.Failure("These game files already have an unfinished build of another version. Let that build "
-                    + "finish, or delete its working files, then tap Retry.\n" + Upstream.jobPack(existing), BuildListener.OTHER);
+            else if (!s.equals("done") && !s.isEmpty()) throw new BuildListener.Failure("Estes arquivos já têm uma montagem inacabada de outra versão. Deixe essa montagem "
+                    + "terminar, ou apague os arquivos de trabalho dela, e toque em Repetir.\n" + Upstream.jobPack(existing), BuildListener.OTHER);
         }
         // 3. a pack beside the dump that fits (PackCheck): adopted, or only the rest redone
         if (job == null) {
@@ -243,13 +243,13 @@ final class Prepare {
                 Upstream.jobSave(job);
                 Upstream.jobRemember(c, Upstream.jobFile(job));
                 if (!code && !sh) {
-                    p.on(percent.prepared(SystemClock.elapsedRealtime()), "The game's build is up to date, nothing to do");
+                    p.on(percent.prepared(SystemClock.elapsedRealtime()), "A montagem do jogo está em dia, nada a fazer");
                     Upstream.addGame(c, job);
                     if (program == 0) startProgramDue(r, dumpR);   // (a collection's game: none, as above)
                     return packDir;
                 }
                 log("prepare: redoing " + (code ? "code " : "") + (sh ? "shaders " : "") + "of " + packDir + (blocking != null ? " (" + blocking + ")" : "") + (shaders != null ? " (" + shaders + ")" : "")
-                        + (stale ? " (the game file was imported again)" : "") + (kitFix ? " (a newer build kit: " + fix + ")" : ""));
+                        + (stale ? " (o arquivo do jogo foi importado de novo)" : "") + (kitFix ? " (um kit mais novo: " + fix + ")" : ""));
             }
         }
         if (job == null) {
@@ -288,7 +288,7 @@ final class Prepare {
             jobStarted = true;
         } catch (RuntimeException e) {   // ForegroundServiceStartNotAllowedException (Android 12+): the app counts as background now
             log("PackService start refused: " + e);
-            throw new BuildListener.Failure("Android did not let the build start in the background. Nothing is lost. Open " + appName() + " and tap Resume on the game's card.", BuildListener.CANCELLED);
+            throw new BuildListener.Failure("O Android não deixou a montagem começar em segundo plano. Nada se perdeu. Abra o " + appName() + " e toque em Retomar no cartão do jogo.", BuildListener.CANCELLED);
         }
         p.on(percent.hold(SystemClock.elapsedRealtime()), STEP_TEXT[0]);
         // 5. progress from job.json (and the service's messages while bound) until the job ends
@@ -320,7 +320,7 @@ final class Prepare {
             String stage = st == null ? "" : st.optString("stage");
             if (state.equals("done")) {
                 log("prepare: the job is done");
-                p.on(percent.prepared(SystemClock.elapsedRealtime()), "Build finished");
+                p.on(percent.prepared(SystemClock.elapsedRealtime()), "Montagem terminada");
                 Object j = Upstream.jobRead(file);
                 note(Upstream.jobPack(j), o);
                 Upstream.addGame(c, j);
@@ -363,7 +363,7 @@ final class Prepare {
                     lastChange = SystemClock.elapsedRealtime();
                     w.changed(SystemClock.uptimeMillis());
                     p.on(percent.hold(SystemClock.elapsedRealtime()), "Trying anyway: " + STEP_TEXT[si]);
-                    try { c.startForegroundService(Upstream.packStart(c, file)); } catch (RuntimeException e) { throw new BuildListener.Failure("Android did not let the build start again. Nothing is lost. Open " + appName() + " and tap Resume on the game's card.", BuildListener.CANCELLED); }
+                    try { c.startForegroundService(Upstream.packStart(c, file)); } catch (RuntimeException e) { throw new BuildListener.Failure("O Android não deixou a montagem recomeçar. Nada se perdeu. Abra o " + appName() + " e toque em Retomar no cartão do jogo.", BuildListener.CANCELLED); }
                     continue;
                 }
                 String detail = o.optString("error_detail");
@@ -380,7 +380,7 @@ final class Prepare {
                 if (before) { p.on(pct, STEP_TEXT[si]); continue; }
                 if (stops(reason)) {
                     log("prepare: the job paused at " + step + " (" + reason + ")");
-                    throw new BuildListener.Failure(pausedText(reason) + " Tap Resume on the game's card to go on.", BuildListener.CANCELLED);
+                    throw new BuildListener.Failure(pausedText(reason) + " Toque em Retomar no cartão do jogo para continuar.", BuildListener.CANCELLED);
                 }
                 p.on(pct, pausedLine(reason, o) + " " + stepText(si, done, total, stage));   // a heat pause's words by how often it paused (#803)
                 // a heat or battery pause is not a stall while the packer holds the job; one whose packer went, or runs nothing, ends as a packer that ended
@@ -393,7 +393,7 @@ final class Prepare {
             p.on(pct, stepText(si, done, total, stage));
             watch(w, file, step, stage, startedAt, false);
         }
-        throw new BuildListener.Failure("Build cancelled. What it made so far is kept. Tap Resume on the game's card to go on.", BuildListener.CANCELLED);
+        throw new BuildListener.Failure("Montagem cancelada. O que já foi feito fica guardado. Toque em Retomar no cartão do jogo para continuar.", BuildListener.CANCELLED);
     }
 
     /**
@@ -411,7 +411,7 @@ final class Prepare {
         } catch (ReflectiveOperationException e) {
             Log.w(TAG, "modded prepare: upstream reflection", e);
             BuildLogShare.line(c, logId, "modded prepare: upstream reflection: " + e);
-            throw new IOException("The build with mods could not start because of a problem in the app. " + MODS_AGAIN);
+            throw new IOException("A montagem com mods não começou por um problema no app. " + MODS_AGAIN);
         } finally {
             BuildPipeline.heatPaused(null);   // #803
             unbind();
@@ -509,7 +509,7 @@ final class Prepare {
         if (id == null || id.isEmpty()) id = titleId;
         Object r = Upstream.dumpCheck(dump, true, true);   // true/true: the normal build already checked the version; a modded rebuild of the same dump never asks again
         String error = (String) Upstream.get(r, "error");
-        if (error != null) throw new BuildListener.Failure("The app cannot use these game files for a build with mods.\n" + error, BuildListener.INVALID_DUMP);
+        if (error != null) throw new BuildListener.Failure("O app não consegue usar estes arquivos para uma montagem com mods.\n" + error, BuildListener.INVALID_DUMP);
         String rid = Upstream.str(Upstream.get(r, "titleId"));
         if (!rid.isEmpty()) id = rid;
         // The variant's own work folder, not DumpCheck's fixed <dump>/../<id>-work convention (Job.create reads r.work directly)
@@ -560,7 +560,7 @@ final class Prepare {
             jobStarted = true;
         } catch (RuntimeException e) {
             log("PackService start refused (modded): " + e);
-            throw new BuildListener.Failure("Android did not let the build with mods start in the background. Nothing is lost. " + MODS_AGAIN, BuildListener.CANCELLED);
+            throw new BuildListener.Failure("O Android não deixou a montagem com mods começar em segundo plano. Nada se perdeu. " + MODS_AGAIN, BuildListener.CANCELLED);
         }
         p.on(percent.hold(SystemClock.elapsedRealtime()), STEP_TEXT[0]);
         long lastChange = SystemClock.elapsedRealtime(), lastReadable = lastChange;
@@ -590,7 +590,7 @@ final class Prepare {
             long done = st == null ? 0 : st.optLong("done"), total = st == null ? 0 : st.optLong("total");
             String stage = st == null ? "" : st.optString("stage");
             if (state.equals("done")) {
-                p.on(percent.prepared(SystemClock.elapsedRealtime()), "Build with mods finished");
+                p.on(percent.prepared(SystemClock.elapsedRealtime()), "Montagem com mods terminada");
                 return (File) Upstream.call(job.getClass(), job, "pack", new Class<?>[0]);
             }
             if (state.equals("failed")) {
@@ -612,7 +612,7 @@ final class Prepare {
             p.on(pct, stepText(si, done, total, stage));
             watch(w, file, step, stage, startedAt, true);
         }
-        throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
+        throw new BuildListener.Failure("Montagem cancelada.", BuildListener.CANCELLED);
     }
 
     /**
@@ -648,11 +648,11 @@ final class Prepare {
 
     private static String stepText(int si, long done, long total, String stage) {
         if (si == 3) {
-            if (stage.equals("library") || stage.equals("done")) return "Saving the shaders";
-            if (stage.equals("check")) return "Checking the saved shaders";
+            if (stage.equals("library") || stage.equals("done")) return "Salvando os shaders";
+            if (stage.equals("check")) return "Conferindo os shaders salvos";
         }
         if (stage.equals("code") && total > 0) return String.format(Locale.getDefault(), "%s (%d %%)", STEP_TEXT[si], Math.min(100, done * 100 / total));
-        if (total > 0) return String.format(Locale.getDefault(), "%s: %,d of %,d%s", STEP_TEXT[si], done, total, si == 2 ? " files" : "");
+        if (total > 0) return String.format(Locale.getDefault(), "%s: %,d de %,d%s", STEP_TEXT[si], done, total, si == 2 ? " arquivos" : "");
         return STEP_TEXT[si];
     }
 
@@ -675,40 +675,40 @@ final class Prepare {
 
     /** A pause that ends the build, as the card's first sentence: "You paused the build.", "Paused: the app was updated, so the shaders are made again." */
     private static String pausedText(String r) {
-        return r.equals("user") ? "You paused the build." : "Paused: " + reasonText(r) + ".";
+        return r.equals("user") ? "Você pausou a montagem." : "Em pausa: " + reasonText(r) + ".";
     }
 
     /** From this many heat pauses in one run of the job (job.json "heat_pauses", PackService) the card puts Go on anyway first: PackPolicy.HOT_AGAIN_AT (#803) */
     static final int HOT_AGAIN_AT = 2;
     /** The card's words then, as the packer's (PackPolicy.HOT_AGAIN) */
-    static final String HOT_AGAIN = "The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.";
+    static final String HOT_AGAIN = "O aparelho continua esquentando; montar no carregador esquenta mais. Continuar assim mesmo monta sem pausas.";
 
     /** Whether job.json says the packer waits in a heat pause that Go on anyway lifts (PackPolicy.canOverride: not at CRITICAL or worse) */
     static boolean goOn(String state, String reason, JSONObject o) { return state.equals("paused") && reason.equals("thermal") && o.optBoolean("go_on"); }
 
     /** A pause the build waits out, as the card's first sentence(s): a heat pause offers Go on anyway (the card's button), and says why once it keeps coming back */
     static String pausedLine(String reason, JSONObject o) {
-        String s = "Paused: " + reasonText(reason) + ".";
+        String s = "Em pausa: " + reasonText(reason) + ".";
         if (!goOn("paused", reason, o)) return s;
-        return s + (o.optInt("heat_pauses") >= HOT_AGAIN_AT ? " " + HOT_AGAIN : " If the phone does not feel hot, tap Go on anyway.");
+        return s + (o.optInt("heat_pauses") >= HOT_AGAIN_AT ? " " + HOT_AGAIN : " Se o aparelho não parece quente, toque em Continuar assim mesmo.");
     }
 
     private static String reasonText(String r) {
         switch (r) {
-            case HUNG: return "it made no progress, so it was stopped";
-            case ENDED: return "its process ended and was not started again";
-            case "user": return "you paused the build";
-            case "battery": return "the battery is below 20 %. Plug in the charger to go on";
-            case "thermal": return "the phone is too hot. It goes on from where it stopped when it has cooled down";   // the rest by pausedLine (#803)
-            case "timeout": return "Android allows only so much background work a day";
-            case "refused": return "Android did not let it start in the background";
-            case "apk": return "the app was updated, so the shaders are made again";
+            case HUNG: return "ela não avançava, então foi parada";
+            case ENDED: return "o processo dela terminou e não foi iniciado de novo";
+            case "user": return "você pausou a montagem";
+            case "battery": return "a bateria está abaixo de 20 %. Ligue o carregador para continuar";
+            case "thermal": return "o aparelho está quente demais. Continua de onde parou quando esfriar";   // the rest by pausedLine (#803)
+            case "timeout": return "o Android só permite certa quantidade de trabalho em segundo plano por dia";
+            case "refused": return "O Android não deixou começar em segundo plano";
+            case "apk": return "o app foi atualizado, então os shaders são feitos de novo";
             default: return r.isEmpty() ? "stopped" : r;
         }
     }
 
     private String appName() {
-        try { return c.getString(c.getApplicationInfo().labelRes); } catch (RuntimeException e) { return "the app"; }
+        try { return c.getString(c.getApplicationInfo().labelRes); } catch (RuntimeException e) { return "o app"; }
     }
 
     /**
@@ -768,7 +768,7 @@ final class Prepare {
         if (w.cpuDue(now)) w.cpu(now, BuildWatch.cpuTicks(PROC, packName()), TICKS);
         int v = w.verdict(now, l != null && l.alive, l == null ? 0 : l.gone);
         if (v == BuildWatch.NONE) return;
-        String what = mods ? "The build with mods" : "The build", goOn = mods ? MODS_AGAIN : "Tap Resume on the game's card to go on.";
+        String what = mods ? "A montagem com mods" : "A montagem", goOn = mods ? MODS_AGAIN : "Toque em Retomar no cartão do jogo para continuar.";
         String at = step + (stage.isEmpty() ? "" : " (" + stage + ")");
         if (v == BuildWatch.GONE) {
             int endReason = packerEnd(startedAt);
@@ -776,19 +776,19 @@ final class Prepare {
                     + (endReason == 0 ? "Android has no record of why" : BuildLogBundle.reason(endReason)) + "): the job is kept as paused");
             endPacker(file, ENDED, null, false);
             String words = BuildWatch.endWords(endReason);
-            throw new BuildListener.Failure(what + " stopped because its process ended" + (words.isEmpty() ? "" : " (" + words + ")") + " and Android did not start it again. "
-                    + "What it made so far is kept. " + goOn, BuildListener.STALLED);
+            throw new BuildListener.Failure(what + " parou porque o processo dela terminou" + (words.isEmpty() ? "" : " (" + words + ")") + " e o Android não iniciou de novo. "
+                    + "O que já foi feito fica guardado. " + goOn, BuildListener.STALLED);
         }
         if (v == BuildWatch.HANG) {
             String quiet = BuildService.minutes(w.quietMs(now));
             log("prepare: no change of the job for " + quiet + (w.busy(now) ? " while the packer used CPU time" : " and no CPU time used by the packer") + ": it hangs at " + at
                     + "; its processes are ended and the job is kept as paused");
             endPacker(file, HUNG, "no progress for " + quiet, true);
-            throw new BuildListener.Failure(what + " made no progress for " + quiet + ", so it was stopped. What it made so far is kept. " + goOn, BuildListener.STALLED);
+            throw new BuildListener.Failure(what + " não avançou por " + quiet + ", então foi parada. O que já foi feito fica guardado. " + goOn, BuildListener.STALLED);
         }
         log("prepare: no change of the job for " + BuildService.minutes(w.stallMs) + " and the packer does not run it: stalled at " + at + "; the job is kept as paused");
         endPacker(file, ENDED, null, false);
-        throw new BuildListener.Failure(what + " stopped making progress. " + goOn, BuildListener.STALLED);
+        throw new BuildListener.Failure(what + " parou de avançar. " + goOn, BuildListener.STALLED);
     }
 
     /**
@@ -927,7 +927,7 @@ final class Prepare {
         BuildWatch.Watch ow = new BuildWatch.Watch(SystemClock.uptimeMillis(), BuildService.hangMs(c));   // the other job's watch, as this run's own (watch)
         while (otherRuns && !cancelled && link != null) {
             if (!said) { log("prepare: the packer still runs another job (" + otherName + "): this one starts when it has ended"); said = true; }
-            p.on(percent.hold(SystemClock.elapsedRealtime()), otherName.isEmpty() ? "Waiting for another game's build to finish" : "Waiting for " + otherName + " to finish building");
+            p.on(percent.hold(SystemClock.elapsedRealtime()), otherName.isEmpty() ? "Esperando a montagem de outro jogo terminar" : "Esperando " + otherName + " terminar de ser montado");
             long now = SystemClock.uptimeMillis();
             if (!"running".equals(otherState)) ow.changed(now);   // its heat or battery pause is no hang
             else ow.changed(otherChangedAt);   // its last change, as its messages said
@@ -943,7 +943,7 @@ final class Prepare {
             }
             SystemClock.sleep(1000);
         }
-        if (cancelled) throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
+        if (cancelled) throw new BuildListener.Failure("Montagem cancelada.", BuildListener.CANCELLED);
         if (said) log("prepare: the packer is free");
     }
 }

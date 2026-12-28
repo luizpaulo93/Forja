@@ -19,7 +19,7 @@ public final class GameAreas {
 
     public static final String GRAPHICS = "graphics", MODS = "mods", SAVES = "saves", OPTIONS = "options", CONTROLS = "controls", COMPANION = "companion",
             BUILD = "build", FILES = "files", HELP = "help", ADVANCED = "advanced", AMIIBO = "amiibo", ONLINE = "online";
-    public static final String MORE = "More";
+    public static final String MORE = "Mais";
 
     /** One area: its key, its label on its tile and over its page, its Peanuts icon, and the line the bottom screen and a phone's page show under its name */
     public static final class Area {
@@ -29,18 +29,18 @@ public final class GameAreas {
 
     /** The areas in the order of their tiles; Advanced last, as a quieter tile: in the last row's empty places, else across the width */
     public static final List<Area> ALL = Collections.unmodifiableList(Arrays.asList(
-            new Area(GRAPHICS, "Graphics", "picture", "How the game is drawn and how fast it runs. What is not set here follows Settings."),
-            new Area(MODS, "Mods & Cheats", "mods", "Cheats and mods you added from this device. A cheat works at once in the game, a mod from its next start."),
-            new Area(SAVES, "Saves", "saves", "The game's saves: back one up, bring one back, or give it to another user."),
-            new Area(OPTIONS, "Game options", "game", "The game's own switches and its language. Most apply from the next start."),
-            new Area(CONTROLS, "Controls", "controller", "Rumble, buttons and motion for this game. What is not set here follows Settings."),
-            new Area(AMIIBO, "amiibo", "amiibo", "Your amiibo and every one this game uses: what each does here, the game's data on it, and Import."),
-            new Area(COMPANION, "Companion", "companion", "The second screen's page made for this game, and what that screen shows while it runs."),
-            new Area(BUILD, "Build", "build", "Makes the game from your files: the base, its update and DLC, where it goes and how long it takes."),
-            new Area(FILES, "Files", "storage", "The game's files, its pack, its folders and its shortcut."),
-            new Area(HELP, "Help", "info", "Your play time, the newest log for a bug report, and the game's details."),
-            new Area(ONLINE, "Peanuts Online", "peanuts_online", "Everything about playing this game over the internet: online play with Nextendo, who plays, and why it may be off."),   // Peanuts Online, for a game Nextendo knows (dev.peanuts.online.OnlineArea); its tile sits beside Peanuts Local's
-            new Area(ADVANCED, "Advanced", "settings", "For testing and troubleshooting. Each switch starts at Auto.")));
+            new Area(GRAPHICS, "Gráficos", "picture", "Como o jogo é desenhado e a velocidade dele. O que não for definido aqui segue os Ajustes."),
+            new Area(MODS, "Mods e trapaças", "mods", "Trapaças e mods que você adicionou deste aparelho. A trapaça vale na hora no jogo; o mod, a partir da próxima abertura."),
+            new Area(SAVES, "Saves", "saves", "Os saves do jogo: faça uma cópia, traga uma de volta ou passe para outro usuário."),
+            new Area(OPTIONS, "Opções do jogo", "game", "As opções próprias do jogo e o idioma. Quase todas valem a partir da próxima abertura."),
+            new Area(CONTROLS, "Controles", "controller", "Vibração, botões e movimento deste jogo. O que não for definido aqui segue os Ajustes."),
+            new Area(AMIIBO, "amiibo", "amiibo", "Os seus amiibo e todos os que este jogo usa: o que cada um faz aqui, os dados do jogo nele e Importar."),
+            new Area(COMPANION, "Segunda tela", "companion", "A página da segunda tela feita para este jogo, e o que essa tela mostra enquanto ele roda."),
+            new Area(BUILD, "Montar", "build", "Monta o jogo com os seus arquivos: a base, a atualização e a DLC, onde fica e quanto demora."),
+            new Area(FILES, "Arquivos", "storage", "Os arquivos do jogo, o pacote, as pastas e o atalho."),
+            new Area(HELP, "Ajuda", "info", "O seu tempo de jogo, o relatório mais recente e os detalhes do jogo."),
+            new Area(ONLINE, "Jogo online", "peanuts_online", "Tudo sobre jogar este jogo pela internet: quem joga e por que pode estar desligado."),   // Peanuts Online, for a game Nextendo knows (dev.peanuts.online.OnlineArea); its tile sits beside Peanuts Local's
+            new Area(ADVANCED, "Avançado", "settings", "Para testes e solução de problemas. Todas as opções começam em Automático.")));
 
     public static Area area(String key) {
         for (Area a : ALL) if (a.key.equals(key)) return a;
@@ -72,35 +72,35 @@ public final class GameAreas {
     }
 
     static {
-        group(GRAPHICS, "Driver", "GPU driver", "driver");
-        group(GRAPHICS, "Picture", "Resolution", "resolution", "Window", "window", "3D scene", "scene", "Console mode", "docked", "Resolution scale", "scale", "Upscaler", "upscale", "Motion clarity", "clarity", "Sharpness", "contrast",
-                "Temporal sharpness", "contrast", "FSR sharpness", "contrast", "Display", "display", "Aspect ratio", "aspect");
-        group(GRAPHICS, "Speed", "Frame rate cap", "gauge", "Hold 60 fps", "lock", "Full game speed", "fast-forward", "Dynamic resolution", "dynamic", "Frame generation", "frame-gen");
-        group(OPTIONS, "Game options", "Switch 2 Edition", "cartridge", "Full vegetation", "leaf", "Hidden layers off", "layers", "Cheats", "mods",
-                "Cheat files", "folder", "Link Play", "link", "Game language", "language", "amiibo", "amiibo");
-        group(CONTROLS, "Controls", "Rumble", "rumble", "Button mapping", "buttons", "On-screen controller", "touch-controls", "Controller layout", "layers", "Motion sensitivity", "aim");
-        group(COMPANION, "Companion", "Companion", "companion", "Show the companion", "tv-companion");
-        group(SAVES, "Saves", "Back up saves", "save-up", "Restore saves", "history", "Import save", "save-down", "Copy to another user", "users",
-                "Delete save data", "trash");
-        group(BUILD, "Prepare", "Prepare again", "prism", "Preparing", "hourglass");
-        group(FILES, "Pack", "Export pack…", "pack-out", "Import pack…", "pack-in");
-        group(FILES, "On this device", "Folders", "folder", "Add to home screen", "shortcut");
-        group(HELP, "Help", "Played", "clock", "Try again", "update", "Share log…", "share", "Share log", "share", "Share build log", "log-build", "Report how it runs…", "check");
-        group(ADVANCED, "Advanced", "GPU timing", "timing", "Instanced draws", "copies", "Classic render passes", "passes", "Background pipelines", "pipeline",
-                "RAM saver", "memory", "Use fast cores", "cores", "Pause on return", "pause", "Advanced switches", "search", "Extra environment", "terminal");
+        group(GRAPHICS, "Driver", "Driver de vídeo", "driver");
+        group(GRAPHICS, "Imagem", "Resolução", "resolution", "Janela", "window", "Cena 3D", "scene", "Modo do console", "docked", "Escala da resolução", "scale", "Ampliação", "upscale", "Clareza no movimento", "clarity", "Nitidez", "contrast",
+                "Nitidez temporal", "contrast", "Nitidez do FSR", "contrast", "Tela", "display", "Formato da tela", "aspect");
+        group(GRAPHICS, "Velocidade", "Limite de quadros", "gauge", "Segurar 60 fps", "lock", "Velocidade normal do jogo", "fast-forward", "Resolução dinâmica", "dynamic", "Geração de quadros", "frame-gen");
+        group(OPTIONS, "Opções do jogo", "Edição Switch 2", "cartridge", "Vegetação completa", "leaf", "Sem camadas escondidas", "layers", "Trapaças", "mods",
+                "Arquivos de trapaça", "folder", "Link Play", "link", "Idioma do jogo", "language", "amiibo", "amiibo");
+        group(CONTROLS, "Controles", "Vibração", "rumble", "Mapa de botões", "buttons", "Controle na tela", "touch-controls", "Layout do controle", "layers", "Sensibilidade do movimento", "aim");
+        group(COMPANION, "Segunda tela", "Segunda tela", "companion", "Mostrar o app da segunda tela", "tv-companion");
+        group(SAVES, "Saves", "Fazer cópia dos saves", "save-up", "Restaurar saves", "history", "Importar save", "save-down", "Copiar para outro usuário", "users",
+                "Apagar o save", "trash");
+        group(BUILD, "Preparar", "Preparar de novo", "prism", "Preparando", "hourglass");
+        group(FILES, "Pacote", "Exportar pacote…", "pack-out", "Importar pacote…", "pack-in");
+        group(FILES, "Neste aparelho", "Pastas", "folder", "Pôr na tela inicial", "shortcut");
+        group(HELP, "Ajuda", "Jogado", "clock", "Tentar de novo", "update", "Compartilhar relatório…", "share", "Compartilhar relatório", "share", "Compartilhar relatório da montagem", "log-build", "Contar como ele roda…", "check");
+        group(ADVANCED, "Avançado", "Medição da GPU", "timing", "Desenhos agrupados", "copies", "Passes de desenho clássicos", "passes", "Pipelines em segundo plano", "pipeline",
+                "Economia de RAM", "memory", "Usar os núcleos rápidos", "cores", "Pausar ao voltar", "pause", "Opções avançadas", "search", "Ambiente extra", "terminal");
     }
 
     /** The headings upstream builds its rows under (its sections and the Saves and Storage tabs' labels), to the area a row it adds later goes to */
     private static final Map<String, String> HEADINGS = new HashMap<>();
     static {
         for (String h : new String[] {"picture", "speed"}) HEADINGS.put(h, GRAPHICS);
-        for (String h : new String[] {"game options", "mods & cheats", "mods"}) HEADINGS.put(h, OPTIONS);
+        for (String h : new String[] {"opções do jogo", "mods e trapaças", "mods"}) HEADINGS.put(h, OPTIONS);
         HEADINGS.put("controls", CONTROLS);
         HEADINGS.put("companion", COMPANION);
         HEADINGS.put("advanced", ADVANCED);
-        HEADINGS.put("whose save", SAVES);
+        HEADINGS.put("de quem é o save", SAVES);
         HEADINGS.put("saves", SAVES);
-        for (String h : new String[] {"game files", "pack"}) HEADINGS.put(h, FILES);
+        for (String h : new String[] {"arquivos do jogo", "pack"}) HEADINGS.put(h, FILES);
         HEADINGS.put("more", HELP);
     }
 
@@ -120,7 +120,7 @@ public final class GameAreas {
         String area = heading == null ? null : HEADINGS.get(heading.trim().toLowerCase(Locale.ROOT));
         if (area == null) area = OPTIONS;
         String icon = emoji == null ? null : OPTION_EMOJI.get(emoji.trim());
-        if (area.equals(OPTIONS) && icon != null) return new Place(OPTIONS, "Game options", icon, 2);   // a profile's own switch: after Full vegetation and Hidden layers off, as upstream has it
+        if (area.equals(OPTIONS) && icon != null) return new Place(OPTIONS, "Opções do jogo", icon, 2);   // a profile's own switch: after Full vegetation and Hidden layers off, as upstream has it
         return new Place(area, MORE, null, 1000);
     }
 
@@ -137,7 +137,7 @@ public final class GameAreas {
      * with a switch has "on" and "off". The table's icon stays when the value says something else
      */
     static final String[][] BY_VALUE = {
-            {"Console mode", "Docked", "docked", "Handheld", "console"}};
+            {"Modo do console", "Na base", "docked", "Portátil", "console"}};
 
     /** The icon of a row as it is set now: by its value or its switch where the row's icon follows them, else the table's (null: keep the emoji) */
     public static String icon(Place p, String title, CharSequence value, Boolean on) {

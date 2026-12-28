@@ -60,7 +60,7 @@ public final class Request {
         String v = str(key);
         if (v == null) return null;
         v = v.toLowerCase(Locale.ROOT);
-        if (!allowed.contains(v)) throw new Bad("bad_args", key + " is " + String.join(", ", allowed) + ", not " + v);
+        if (!allowed.contains(v)) throw new Bad("bad_args", key + " is " + String.join(", ", allowed) + ", não " + v);
         return v;
     }
 

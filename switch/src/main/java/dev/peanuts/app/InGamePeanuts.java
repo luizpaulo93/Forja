@@ -18,7 +18,7 @@ import dev.peanuts.shaders.ShaderWatch;
 final class InGamePeanuts {
     private InGamePeanuts() {}
 
-    static final String TAB = "Peanuts";
+    static final String TAB = "Forja";
     private static FpsCaps caps;
 
     /** InGamePanel.attach (each time the game's screen is made): measuring starts, the goal and Save guard go on where they were left on */
@@ -102,7 +102,7 @@ final class InGamePeanuts {
     private static String settings(Activity a, String id) {
         StringBuilder s = new StringBuilder();
         int cap = caps == null ? -1 : caps.current();
-        if (cap == 0) s.append("the game's own frame rate"); else if (cap > 0) s.append(cap).append(" fps limit");
+        if (cap == 0) s.append("the game's own frame rate"); else if (cap > 0) s.append(cap).append(" fps de limite");
         int p = Power.profile(a), g = Power.goal();
         if (p >= 0) s.append(s.length() > 0 ? ", " : "").append(Power.NAMES[p]);
         if (g > 0) s.append(s.length() > 0 ? ", " : "").append("play for ").append(dev.peanuts.ui.GameStats.duration(g));

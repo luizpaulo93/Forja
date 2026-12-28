@@ -44,8 +44,8 @@ public final class FileChoice {
         TreeSet<String> other = new TreeSet<>();
         for (String id : updatesOf) if (id.equalsIgnoreCase(titleId)) return null; else other.add(id.toUpperCase(Locale.ROOT));
         if (other.isEmpty()) return null;
-        return file + " is an update for another title (" + String.join(", ", other) + "), not for " + game + " (" + titleId + "), so it was not taken. The same game can have"
-                + " another title ID in another region or edition, and each needs its own update.";
+        return file + " é a atualização de outro título (" + String.join(", ", other) + "), não de " + game + " (" + titleId + "), então não foi usado. O mesmo jogo pode ter"
+                + " outro ID em outra região ou edição, e cada um precisa da própria atualização.";
     }
 
     /**
@@ -60,8 +60,8 @@ public final class FileChoice {
             if (id != null && !id.isEmpty()) other.add(id.toUpperCase(Locale.ROOT));
         }
         if (other.isEmpty()) return null;
-        return file + " is DLC for another title (" + String.join(", ", other) + "), not for " + game + " (" + titleId + "), so it was not added. The same game can have"
-                + " another title ID in another region or edition, and each needs its own DLC.";
+        return file + " é DLC de outro título (" + String.join(", ", other) + "), não de " + game + " (" + titleId + "), então não foi adicionado. O mesmo jogo pode ter"
+                + " outro ID em outra região ou edição, e cada um precisa da própria DLC.";
     }
 
     /**
@@ -70,7 +70,7 @@ public final class FileChoice {
      */
     public static String notDlcFile(String file, String actualKind, String target) {
         if (actualKind == null || actualKind.isEmpty()) return null;
-        return file + " is " + actualKind + ", not DLC for " + target + ", so it was not added.";
+        return file + " is " + actualKind + ", não DLC de " + target + ", então não foi adicionado.";
     }
 
     /** "all", or "<update>:<title ID>,<title ID>": the queue's file */

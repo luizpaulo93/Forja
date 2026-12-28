@@ -90,14 +90,14 @@ public final class LocalStart {
      * would show
      */
     public static String startForCtl(Context c, String titleId, String mode, String room) {
-        if (titleId == null || !titleId.matches("[0-9A-Fa-f]{16}")) return "Pick a game first.";
+        if (titleId == null || !titleId.matches("[0-9A-Fa-f]{16}")) return "Primeiro escolha um jogo.";
         RoomCode.Endpoint to = null;
         if ("join".equals(mode)) {
             String error = RoomCode.joinError(room);
             if (error != null) return error;
             to = RoomCode.join(room);
         } else if (!"host".equals(mode)) {
-            return "Choose Host a room or Join a room.";
+            return "Escolha Abrir uma sala ou Entrar numa sala.";
         } else if (hostAddress(c) == null) {
             return NO_WIFI;
         }
@@ -105,8 +105,8 @@ public final class LocalStart {
     }
 
     /** No LAN address to host on (C8's reach sentence, said for the host) */
-    public static final String NO_WIFI = "Connect to a Wi-Fi network or turn on a phone's hotspot first. Others join you there.";
-    static final String NOT_ARMED = "The game was not started. Peanuts could not write to its own storage. Try again.";
+    public static final String NO_WIFI = "Conecte a uma rede Wi-Fi ou ligue o roteador de um celular antes. Os outros entram por ali.";
+    static final String NOT_ARMED = "O jogo não foi aberto. O app não conseguiu escrever no próprio armazenamento. Tente de novo.";
 
     /** The device's LAN IPv4 others reach it at (LanAddress.of), null when there is none */
     public static RoomCode.Endpoint hostAddress(Context c) { return LanAddress.of(c); }
@@ -209,7 +209,7 @@ public final class LocalStart {
         if (ready) run = ArmedStart.host(titleId, SystemClock.elapsedRealtime());   // the host's lines (DM_COOP=auto): the node hosts and finds rooms
         if (run == null) return false;
         File game = new File(a.getIntent().getStringExtra("game")), pack = new File(a.getIntent().getStringExtra("pack"));
-        if (!ready) note.setText(a.getIntent().getStringExtra("name") + ": checking its mods…");
+        if (!ready) note.setText(a.getIntent().getStringExtra("name") + ": conferindo os mods…");
         Runnable slow = () -> dev.peanuts.ui.Toasts.makeText(a, LocalText.CHECKING_MODS, Toast.LENGTH_LONG).show();   // the start screen covers the note
         android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
         ui.postDelayed(slow, 1500);
@@ -313,7 +313,7 @@ public final class LocalStart {
     /** The user's name, the nickname the game shows (DESIGN 5) */
     private static String nickname(Context c, String userUid) {
         for (UsersPort.User u : UsersPort.list(c)) if (u.uid.equals(userUid)) return u.name;
-        return "Player";
+        return "Jogador";
     }
 
     /** The room beacon (CONTRACT C3, C7) while this device hosts: main's build and the display version from the library (RoomBrowser.local reads files, so

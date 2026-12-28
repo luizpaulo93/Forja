@@ -16,7 +16,7 @@ final class Native {
     /** Loads the host of a game this APK runs (Profile). Throws IllegalStateException with a sentence for the user when it has none, or another game's is loaded */
     static synchronized void load(String titleId) {
         if (titleId.equals(loaded)) return;
-        if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + ", not " + titleId);
+        if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + ", não " + titleId);
         String why = Profile.missing(titleId, null);
         if (why != null) throw new IllegalStateException(why);
         try {
@@ -25,7 +25,7 @@ final class Native {
             if (BuildConfig.NX_GENERIC_HOST) { System.loadLibrary("nxhost"); System.loadLibrary("nxlaunch"); }
             else { System.loadLibrary("nxhost_" + titleId); System.loadLibrary("nxlaunch_" + titleId); }
         } catch (UnsatisfiedLinkError e) {
-            throw new IllegalStateException("The host of " + titleId + " cannot be loaded: " + e.getMessage());
+            throw new IllegalStateException("O motor de " + titleId + " não pôde ser carregado: " + e.getMessage());
         }
         loaded = titleId;
     }

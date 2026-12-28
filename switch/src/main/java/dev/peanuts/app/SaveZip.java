@@ -60,7 +60,7 @@ final class SaveZip {
     /** The backup folder dir (with its manifest beside it, dir.getName() + MANIFEST) as one zip into out; out is not closed */
     static void write(File dir, OutputStream out) throws IOException {
         File mf = new File(dir.getParentFile(), dir.getName() + SaveStore.MANIFEST);
-        if (!mf.isFile()) throw new IOException("the backup " + dir + " has no manifest");
+        if (!mf.isFile()) throw new IOException("a cópia " + dir + " has no manifest");
         ZipOutputStream z = new ZipOutputStream(out);
         byte[] buf = new byte[1 << 16];
         put(z, mf.getName(), mf, buf);
@@ -111,10 +111,10 @@ final class SaveZip {
         if (!manifest) return "the manifest is missing";
         for (Map.Entry<String, String> e : want.entries.entrySet()) {
             String v = got.get(e.getKey());
-            if (v == null) return e.getKey() + " is missing";
+            if (v == null) return e.getKey() + " está faltando";
             if (!v.equals(e.getValue())) return e.getKey() + " differs";
         }
-        for (String k : got.keySet()) if (!want.entries.containsKey(k)) return k + " is extra";
+        for (String k : got.keySet()) if (!want.entries.containsKey(k)) return k + " está sobrando";
         return null;
     }
 
@@ -128,7 +128,7 @@ final class SaveZip {
 
     /** A zip entry's name as a relative path inside the staging folder (no trailing '/'); IOException for one that would land outside it (zip slip) */
     static String safeName(String name) throws IOException {
-        String bad = "the zip has an entry outside its folder (" + name + "), so nothing of it is imported";
+        String bad = "o zip tem algo fora da pasta dele (" + name + "), então nada foi importado";
         if (name.isEmpty() || name.indexOf('\\') >= 0 || name.startsWith("/") || name.indexOf('\0') >= 0 || name.matches("^[A-Za-z]:.*")) throw new IOException(bad);
         String n = name.endsWith("/") ? name.substring(0, name.length() - 1) : name;
         for (String s : n.split("/", -1)) if (s.isEmpty() || s.equals("..") || s.equals(".")) throw new IOException(bad);
@@ -146,24 +146,24 @@ final class SaveZip {
         for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
             String rel = safeName(e.getName());
             File f = new File(stage, rel);
-            if (!f.getCanonicalPath().startsWith(root)) throw new IOException("the zip has an entry outside its folder (" + e.getName() + "), so nothing of it is imported");
+            if (!f.getCanonicalPath().startsWith(root)) throw new IOException("o zip tem algo fora da pasta dele (" + e.getName() + "), então nada foi importado");
             if (e.isDirectory()) {
                 if (!f.isDirectory() && !f.mkdirs()) throw new IOException("cannot make " + f);
                 continue;
             }
-            if (++files > MAX_FILES) throw new IOException("the zip has more than " + MAX_FILES + " files: it is not a save");
+            if (++files > MAX_FILES) throw new IOException("o zip tem mais de " + MAX_FILES + " arquivos: não é um save");
             File p = f.getParentFile();
             if (!p.isDirectory() && !p.mkdirs()) throw new IOException("cannot make " + p);
-            if (f.exists()) throw new IOException("the zip has " + rel + " twice");
+            if (f.exists()) throw new IOException("o zip tem " + rel + " twice");
             try (OutputStream o = new FileOutputStream(f)) {
                 for (int n; (n = z.read(buf)) > 0; ) {
                     bytes += n;
-                    if (bytes > MAX_BYTES) throw new IOException("the zip unpacks to more than " + (MAX_BYTES >> 30) + " GiB: it is not a save");
+                    if (bytes > MAX_BYTES) throw new IOException("o zip aberto ocupa mais de " + (MAX_BYTES >> 30) + " GiB: não é um save");
                     o.write(buf, 0, n);
                 }
             }
         }
-        if (files == 0 && list(stage).isEmpty()) throw new IOException("the zip is empty");
+        if (files == 0 && list(stage).isEmpty()) throw new IOException("o zip está vazio");
         return files;
     }
 

@@ -20,21 +20,21 @@ final class ExitNotice {
     /** No ApplicationExitInfo was found for the run's process */
     static final int NONE = -1;
 
-    static final String TITLE = "The game stopped unexpectedly";
-    static final String MEANING_TITLE = "What it means";
+    static final String TITLE = "O jogo parou de repente";
+    static final String MEANING_TITLE = "O que isso quer dizer";
 
-    static final String JAVA = "The app ran into an error and had to close the game.";
-    static final String NATIVE = "The game ran into an error and crashed.";
-    static final String FATAL = "The game reached something the app cannot handle yet, so it was stopped.";
-    static final String GPU = "The GPU driver stopped responding, so the game had to close.";
-    static final String MEMORY = "Android closed it: the phone ran out of memory. Closing other apps before playing can help.";
-    static final String MEMORY_BG = "Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.";
-    static final String KILLED = "Android closed it without saying why. This is often for memory: closing other apps before playing can help.";
-    static final String ANR_TEXT = "Android closed it because it stopped responding.";
-    static final String RESOURCES = "Android closed it for using too much of the phone's resources.";
-    static final String PERMISSION = "Android closed it because one of the app's permissions changed.";
-    static final String HOST_ERROR = "The game ended with an error.";
-    static final String UNKNOWN_TEXT = "It closed without saying why.";
+    static final String JAVA = "O app teve um erro e precisou fechar o jogo.";
+    static final String NATIVE = "O jogo teve um erro e fechou.";
+    static final String FATAL = "O jogo chegou a algo que o app ainda não sabe fazer, por isso foi parado.";
+    static final String GPU = "O driver de vídeo parou de responder, então o jogo precisou fechar.";
+    static final String MEMORY = "O Android fechou o jogo: o aparelho ficou sem memória. Fechar outros apps antes de jogar pode ajudar.";
+    static final String MEMORY_BG = "O Android fechou o jogo em segundo plano: o aparelho ficou sem memória. O que não foi salvo se perdeu.";
+    static final String KILLED = "O Android fechou o jogo sem dizer por quê. Quase sempre é memória: fechar outros apps antes de jogar pode ajudar.";
+    static final String ANR_TEXT = "O Android fechou o jogo porque ele parou de responder.";
+    static final String RESOURCES = "O Android fechou o jogo por usar demais os recursos do aparelho.";
+    static final String PERMISSION = "O Android fechou o jogo porque uma permissão do app mudou.";
+    static final String HOST_ERROR = "O jogo terminou com um erro.";
+    static final String UNKNOWN_TEXT = "Fechou sem dizer por quê.";
 
     /** The record's keys (last value wins); an empty map for no record */
     static Map<String, String> parse(String text) {
@@ -125,8 +125,8 @@ final class ExitNotice {
 
     /** The same with the log's likely cause (LogDigest.likely: what a line of the log means, from packer/log_rules.tsv), when one was found */
     static String message(String name, String cause, String likely) {
-        String n = name == null || name.isEmpty() || name.equals("null") ? "The game" : name;
-        return n + ": " + cause + (likely == null || likely.isEmpty() ? "" : "\n\nLikely cause: " + likely) + "\n\nShare log sends the log of that run, which says more.";
+        String n = name == null || name.isEmpty() || name.equals("null") ? "O jogo" : name;
+        return n + ": " + cause + (likely == null || likely.isEmpty() ? "" : "\n\nCausa provável: " + likely) + "\n\nCompartilhar relatório mostra o registro dessa partida, que diz mais.";
     }
 
     /**
@@ -134,8 +134,8 @@ final class ExitNotice {
      * error's id, which the log's digest and the issue it is reported in start with
      */
     static String errorMessage(String name, String player, String todo, String id) {
-        String n = name == null || name.isEmpty() || name.equals("null") ? "The game" : name;
-        return n + ": " + player + (todo == null || todo.isEmpty() ? "" : "\n\n" + todo) + "\n\nCode: " + id + ". Share log sends the log of that run, which says more.";
+        String n = name == null || name.isEmpty() || name.equals("null") ? "O jogo" : name;
+        return n + ": " + player + (todo == null || todo.isEmpty() ? "" : "\n\n" + todo) + "\n\nCódigo: " + id + ". Compartilhar relatório mostra o registro dessa partida, que diz mais.";
     }
 
     /** The "What it means" dialog text: the plain-words meaning, with the technical cause below it */
@@ -167,14 +167,14 @@ final class ExitNotice {
         return s.replace('\n', ' ').replace('\r', ' ');
     }
 
-    static final String SHARE_TAIL = "Share log sends the log of that run, which says more.";
+    static final String SHARE_TAIL = "Compartilhar relatório mostra o registro dessa partida, que diz mais.";
 
     /** The notice's words when its button is Share or send (peanuts-native.dev or another app) */
-    static String siteWords(String text) { return text.replace(SHARE_TAIL, "Share or send gives the log of that run, which says more, to peanuts-native.dev or another app."); }
+    static String siteWords(String text) { return text.replace(SHARE_TAIL, "Compartilhar mostra o registro dessa partida, que diz mais."); }
 
     /** A report note from the notice: its first paragraph ("<game>: <what happened>"), at most 300 characters */
     static String noteOf(String text) {
         String first = text == null ? "" : text.split("\n\n", 2)[0].trim();
-        return first.isEmpty() ? null : "Game stopped: " + (first.length() > 300 ? first.substring(0, 300) : first);
+        return first.isEmpty() ? null : "O jogo parou: " + (first.length() > 300 ? first.substring(0, 300) : first);
     }
 }

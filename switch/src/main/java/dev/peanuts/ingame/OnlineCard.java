@@ -143,7 +143,7 @@ public final class OnlineCard {
 
     private static String userName(Context c, String uid) {
         for (dev.peanuts.users.UsersPort.User u : dev.peanuts.users.UsersPort.list(c)) if (u.uid.equals(uid)) return u.name;
-        return "Player";
+        return "Jogador";
     }
 
     private static void line(LinearLayout card, Context c, String s, int color, int topDp) {

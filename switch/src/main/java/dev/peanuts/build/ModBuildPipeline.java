@@ -37,7 +37,7 @@ public final class ModBuildPipeline {
         int id = NEXT.getAndIncrement();
         if (l != null) LISTENERS.put(id, l);
         running = id;
-        title = req.titleId == null ? "" : req.titleId; name = req.name == null ? "" : req.name; detail = "Starting"; percent = 0; startedAt = System.currentTimeMillis();
+        title = req.titleId == null ? "" : req.titleId; name = req.name == null ? "" : req.name; detail = "Iniciando"; percent = 0; startedAt = System.currentTimeMillis();
         BuildPipeline.told();
         try {
             ctx.getApplicationContext().startForegroundService(ModBuildService.intent(ctx, id, req));
@@ -45,7 +45,7 @@ public final class ModBuildPipeline {
             Log.w(TAG, "ModBuildService start: " + e);
             LISTENERS.remove(id);
             running = 0;
-            if (l != null) MAIN.post(() -> l.done(false, "Android did not let the build with mods start. Try again.", BuildListener.OTHER));
+            if (l != null) MAIN.post(() -> l.done(false, "O Android não deixou a montagem com mods começar. Tente de novo.", BuildListener.OTHER));
             return 0;
         }
         return id;
@@ -65,14 +65,14 @@ public final class ModBuildPipeline {
     }
 
     private static String check(ModBuildRequest r) {
-        if (r == null) return "Nothing to build.";
-        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "The app cannot tell which game this is. Rescan your games, then try again.";
-        if (r.dump == null || !r.dump.exists()) return "The game files are missing. Build the game without mods first.";
-        if (r.normalPack == null || !new File(r.normalPack, "pack.tsv").isFile()) return "The game is not built yet. Build it without mods first, then Build with mods.";
-        if (r.variantId == null || r.variantId.isEmpty()) return "No mods are enabled that need a build.";
+        if (r == null) return "Nada para montar.";
+        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "O app não sabe qual jogo é este. Toque em Procurar de novo e tente outra vez.";
+        if (r.dump == null || !r.dump.exists()) return "Faltam os arquivos do jogo. Monte antes sem mods.";
+        if (r.normalPack == null || !new File(r.normalPack, "pack.tsv").isFile()) return "O jogo ainda não foi montado. Monte antes sem mods e depois use Montar com mods.";
+        if (r.variantId == null || r.variantId.isEmpty()) return "Nenhum mod ligado precisa de montagem.";
         // without them the job is a build of the game itself: into the variant's folder, and remembered as the game's own job (PackService keeps a job with
         // mod arguments out of Job.remember, and only such a job)
-        if (r.modArgs == null || r.modArgs.isEmpty()) return "The mods that are on change nothing a build can use.";
+        if (r.modArgs == null || r.modArgs.isEmpty()) return "Os mods ligados não mudam nada que uma montagem possa usar.";
         return null;
     }
 

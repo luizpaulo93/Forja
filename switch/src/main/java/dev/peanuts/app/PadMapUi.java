@@ -35,13 +35,13 @@ final class PadMapUi {
 
     /** The Controllers page's Button mapping for every game: the default of every game, under each controller's own buttons */
     static void forDefault(Activity a, Runnable done) {
-        new Editor(a, "Every game without a mapping of its own", Prefs.padMap(a), Prefs.appPadMap(), spec -> { Prefs.padMapDefault(a, spec); done.run(); }, () -> { Prefs.padMapReset(a); done.run(); }).show();   // padMapReset (was padMapDefault(a, ""))
+        new Editor(a, "Todos os jogos sem mapa próprio", Prefs.padMap(a), Prefs.appPadMap(), spec -> { Prefs.padMapDefault(a, spec); done.run(); }, () -> { Prefs.padMapReset(a); done.run(); }).show();   // padMapReset (was padMapDefault(a, ""))
     }
 
     /** Game settings › Button mapping: this game's own; Reset follows Settings again */
     static void forGame(Activity a, Game g, Runnable done) {
         String id = g.titleId;
-        new Editor(a, "This game only", Prefs.padMap(a, id), Prefs.padMap(a), spec -> { Prefs.padMap(a, id, spec); done.run(); }, () -> { Prefs.padMap(a, id, null); done.run(); }).show();
+        new Editor(a, "Só este jogo", Prefs.padMap(a, id), Prefs.padMap(a), spec -> { Prefs.padMap(a, id, spec); done.run(); }, () -> { Prefs.padMap(a, id, null); done.run(); }).show();
     }
 
     /** The value a settings row shows */
@@ -65,7 +65,7 @@ final class PadMapUi {
         private final PadView view;
         private final TextView says;
         private final Cell[] cells = new Cell[PadMap.SWITCH.length];
-        private final Runnable over = () -> stop("Nothing pressed, so nothing changed");
+        private final Runnable over = () -> stop("Nada foi apertado, então nada mudou");
         private int waiting = -1;   // the Switch button that waits for a press
         private int eat = -1;       // the taken press' key: its release is no confirm
 
@@ -132,8 +132,8 @@ final class PadMapUi {
             say(null, false);
             dev.peanuts.ui.Sheet.Body body = new dev.peanuts.ui.Sheet.Body(a);
             body.group(both);
-            dev.peanuts.ui.Sheet s = Pop.sheet(a, "buttons", "Button mapping").closes().setView(body);
-            s.setPositiveButton("Save", (x, w) -> save.accept(m.edited() ? m.spec() : "")).setNeutralButton("Reset to default", (x, w) -> reset.run()).setNegativeButton("Cancel", null);
+            dev.peanuts.ui.Sheet s = Pop.sheet(a, "buttons", "Mapa de botões").closes().setView(body);
+            s.setPositiveButton("Salvar", (x, w) -> save.accept(m.edited() ? m.spec() : "")).setNeutralButton("Voltar ao padrão", (x, w) -> reset.run()).setNegativeButton("Cancelar", null);
             AlertDialog d = Pop.show(a, s, 860, cells[PadMap.EDIT_ORDER[0]], (x, code, e) -> key(code, e));
             d.setOnDismissListener(x -> view.removeCallbacks(over));
         }
@@ -167,20 +167,20 @@ final class PadMapUi {
             view.removeCallbacks(over);
             view.postDelayed(over, WAIT_MS);
             refresh();
-            say("Press the button for " + name(sw), true);
+            say("Aperte o botão para " + name(sw), true);
         }
 
         private void take(int src) {
             int sw = waiting, other = m.target[src];
             stop(null);
-            if (other == sw) { say(name(sw) + " stays as it is", false); return; }
+            if (other == sw) { say(name(sw) + " fica como está", false); return; }
             m.assign(src, sw);
             refresh();
             MenuFeel.select(cells[sw]);
             cells[sw].pop();
             boolean swapped = other >= 0 && src < PadMap.STANDARD;
             if (swapped) cells[other].pop();
-            say(swapped ? name(sw) + " and " + name(other) + " swapped" : name(sw) + " is set", false);
+            say(swapped ? name(sw) + " e " + name(other) + " trocado(s)" : name(sw) + " definido", false);
         }
 
         private void stop(String why) {
@@ -192,7 +192,7 @@ final class PadMapUi {
 
         private void say(String s, boolean now) {
             int n = m.moved(base);
-            says.setText(s != null ? s : n == 0 ? where + ", from the next start" : n + (n == 1 ? " button changed" : " buttons changed"));
+            says.setText(s != null ? s : n == 0 ? where + ", a partir da próxima abertura" : n + (n == 1 ? " botão mudado" : " botões mudados"));
             says.setTextColor(now ? Look.YELLOW : s != null ? 0xFFEAF0F7 : Look.QUIET);
         }
 
@@ -201,19 +201,19 @@ final class PadMapUi {
         /** The first standard button that presses a Switch button (-1: none) */
         private int source(int sw) { for (int i = 0; i < PadMap.SOURCES.length; i++) if (m.target[i] == sw) return i; return -1; }
 
-        private static String name(int sw) { String n = PadMap.SWITCH_NAMES[sw]; return n.equals("+") ? "Plus" : n.equals("−") ? "Minus" : n; }
+        private static String name(int sw) { String n = PadMap.SWITCH_NAMES[sw]; return n.equals("+") ? "Mais" : n.equals("−") ? "Menos" : n; }
 
         private String printed(int src) {
-            if (src < 0) return "None";
+            if (src < 0) return "Nenhum";
             String part = parts.get(PadMap.SOURCES[src]);
             if (part == null) return PadMap.label(src);
             switch (part) {   // short enough for a cell
                 case "ls": return "L3";
                 case "rs": return "R3";
-                case "dup": return "Up";
-                case "ddown": return "Down";
-                case "dleft": return "Left";
-                case "dright": return "Right";
+                case "dup": return "Cima";
+                case "ddown": return "Baixo";
+                case "dleft": return "Esquerda";
+                case "dright": return "Direita";
                 default: return PadSetup.partName(part, layout, drawing);
             }
         }
@@ -240,7 +240,7 @@ final class PadMapUi {
                 from.setBackground(edge(0xFF4A4B50, stick ? 0xFF8E9196 : 0));
                 addView(from, new LayoutParams(LayoutParams.WRAP_CONTENT, Look.dp(c, 24)));
                 TextView what = new TextView(c);
-                what.setText(stick ? "Stick press" : letter ? "" : "D-pad");
+                what.setText(stick ? "Clique do direcional" : letter ? "" : "D-pad");
                 what.setTextSize(12);
                 what.setSingleLine(true);
                 what.setTextColor(Look.QUIET);
@@ -273,11 +273,11 @@ final class PadMapUi {
             void set() {
                 int s = source(sw);
                 boolean wait = waiting == sw, changed = s < 0 || base.target[s] != sw;
-                to.setText(wait ? "Press" : printed(s));
+                to.setText(wait ? "Aperte" : printed(s));
                 to.setTextColor(wait ? Look.YELLOW : 0xFFEAF0F7);
                 to.setBackground(edge(wait ? 0 : changed ? 0xFF33475F : 0xFF17181A, wait ? Look.YELLOW : changed ? Look.YELLOW : 0xFF55565B));
                 setAlpha(waiting >= 0 && !wait ? 0.4f : 1);
-                setContentDescription("Switch " + PadMap.SWITCH_NAMES[sw] + (wait ? ", waiting for a press" : ", pressed with " + printed(s)));
+                setContentDescription("Switch " + PadMap.SWITCH_NAMES[sw] + (wait ? ", esperando um botão" : ", apertado com " + printed(s)));
                 if (wait) view.pulse(null);
             }
 

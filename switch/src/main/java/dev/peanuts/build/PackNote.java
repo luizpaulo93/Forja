@@ -61,7 +61,7 @@ public final class PackNote {
     public static boolean markStale(File packDir) throws IOException {
         if (packDir == null || !new File(packDir, "pack.tsv").isFile()) return false;
         Map<String, String> rows = read(packDir);
-        rows.put(STALE, "the game file was imported again");
+        rows.put(STALE, "o arquivo do jogo foi importado de novo");
         write(packDir, rows);
         return true;
     }

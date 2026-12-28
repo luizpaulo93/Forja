@@ -73,7 +73,7 @@ final class Pack {
         }
         modules = one(rows, "modules").split(" ");
         for (String m : modules)
-            if (!new File(dir, m + ".patched.bin").isFile()) throw new IOException("the pack has no " + m + ".patched.bin");
+            if (!new File(dir, m + ".patched.bin").isFile()) throw new IOException("o pacote não tem " + m + ".patched.bin");
         builds = rows.getOrDefault("build", List.of());
         List<String> pk = rows.get("packer");
         packer = pk == null || pk.isEmpty() ? "" : pk.get(0);
@@ -189,9 +189,9 @@ final class Pack {
     /** The build's shaders in plain words, null when they are this app version's; libraryProblem says the same with the folders, for Details */
     static String libraryText(File dir, String titleId) {
         if (libraryProblem(dir, titleId) == null) return null;
-        if (playableLibrary(dir, titleId) != null || legacyLibrary(dir, titleId) != null) return "Its shaders are from an earlier app version. The game plays with them until they are updated.";
-        if (libraryOf(dir) != null) return "Its shaders were made from another version of the app's list for this game. Build makes them again.";
-        return "It has no shaders for this app version yet. Build makes them.";
+        if (playableLibrary(dir, titleId) != null || legacyLibrary(dir, titleId) != null) return "Os shaders são de uma versão anterior do app. O jogo roda com eles até serem atualizados.";
+        if (libraryOf(dir) != null) return "Os shaders foram feitos com outra versão da lista deste jogo. Montar refaz.";
+        return "Ainda não tem shaders para esta versão do app. Montar faz.";
     }
 
 
@@ -299,17 +299,17 @@ final class Pack {
                     r.readFully(h);
                     st.put("inputs", new String(h, 56, 16, StandardCharsets.US_ASCII).replace("\0", "").trim());
                 } catch (IOException e2) {
-                    return "The pack's shader library (" + lib + ") cannot be read: " + e2.getMessage();
+                    return "A biblioteca de shaders do pacote (" + lib + ") não pode ser lida: " + e2.getMessage();
                 }
             }
             if (inputs.equals(st.get("inputs"))) return null;
-            return "The pack's shader library was built from other shader tables (inputs " + st.get("inputs") + ") than " + (kit != null ? "its build kit's" : "this app's")
-                    + " (" + inputs + "): its shaders need making again.";
+            return "A biblioteca de shaders do pacote foi feita com outras tabelas ( " + st.get("inputs") + ") diferentes das " + (kit != null ? "do kit de montagem" : "deste app")
+                    + " (" + inputs + "): os shaders precisam ser refeitos.";
         }
         List<String> have = libraryVersions(dir);
         String need = BuildConfig.NX_DMSH_VK_CHAIN;
-        if (have.isEmpty()) return "The pack folder " + dir + " has no shader library: this app needs shaders/v-" + need + "/dmsh_vk.lib in it.";
-        return "The pack folder " + dir + " has the shader library version " + String.join(", ", have) + ", but this app needs version " + need + " (shaders/v-" + need + "/dmsh_vk.lib).";
+        if (have.isEmpty()) return "A pasta do pacote " + dir + " não tem biblioteca de shaders: este app precisa de shaders/v-" + need + "/dmsh_vk.lib in it.";
+        return "A pasta do pacote " + dir + " tem a versão da biblioteca de shaders " + String.join(", ", have) + ", mas este app precisa da versão " + need + " (shaders/v-" + need + "/dmsh_vk.lib).";
     }
 
     /**
@@ -352,7 +352,7 @@ final class Pack {
 
     static Pack read(File dir) throws IOException {
         File f = new File(dir, "pack.tsv");
-        if (!f.isFile()) throw new IOException(dir + " has no pack.tsv");
+        if (!f.isFile()) throw new IOException(dir + " não tem pack.tsv");
         Map<String, List<String>> rows = new LinkedHashMap<>();
         for (String line : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
             int t = line.indexOf('\t');
@@ -405,13 +405,13 @@ final class Pack {
                     throw new Nsp.Refused(Nsp.DLC_ONLY, game.getName() + " has neither a base package nor an update");
                 return n.programId();
             } catch (Nsp.Refused e) {
-                throw new Nsp.Refused(e.plain, game.getName() + " cannot be used: " + e.getMessage(), e);
+                throw new Nsp.Refused(e.plain, game.getName() + " não pode ser usado: " + e.getMessage(), e);
             } catch (IOException e) {
-                throw new IOException(game.getName() + " cannot be used: " + e.getMessage(), e);
+                throw new IOException(game.getName() + " não pode ser usado: " + e.getMessage(), e);
             }
         }
         File npdm = npdmOf(game);
-        if (npdm == null) throw new IOException(game + " has no main.npdm (base/exefs/, updates/<version>/exefs/ or exefs/).");
+        if (npdm == null) throw new IOException(game + " não tem main.npdm (base/exefs/, updates/<versão>/exefs/ ou exefs/).");
         return programId(npdm);
     }
 
@@ -517,7 +517,7 @@ final class Pack {
         // direct NSP/XCI dump folder -> nsp:<base>[|<update>] for host DM_ROMFS
         if (DumpLayout.Direct.is(game)) {
             List<File> missing = DumpLayout.Direct.missing(game);
-            if (!missing.isEmpty()) throw new IOException("missing NSP/XCI file for direct launch: " + missing.get(0));
+            if (!missing.isEmpty()) throw new IOException("falta o arquivo NSP/XCI para abrir direto: " + missing.get(0));
             return DumpLayout.Direct.read(game).romfsSpec();
         }
 
@@ -598,7 +598,7 @@ final class Pack {
     static List<String> makeAocLinks(File dir, Map<String, String> links, java.util.function.UnaryOperator<String> target, Linker linker) {
         List<String> failed = new ArrayList<>();
         File[] old = dir.listFiles();
-        if (old != null) for (File f : old) if (!f.delete()) failed.add("cannot remove " + f + " (left from an earlier run)");
+        if (old != null) for (File f : old) if (!f.delete()) failed.add("não foi possível tirar " + f + " (left from an earlier run)");
         for (Map.Entry<String, String> e : links.entrySet()) {
             String to = target.apply(e.getValue()), at = new File(dir, e.getKey()).getPath();
             try { linker.link(to, at); } catch (IOException ex) { failed.add("cannot link " + at + " -> " + to + ": " + ex.getMessage()); }
@@ -623,10 +623,10 @@ final class Pack {
                 DumpLayout.Direct.Manifest m = DumpLayout.Direct.read(game);
                 for (DumpLayout.Direct.Aoc a : m.aoc.values()) {
                     if (a.file.isFile()) out.put(a.index + Nup.EXT_NSP, a.file.getAbsolutePath());
-                    else if (skipped != null) skipped.add("add-on " + a.index + ": missing file " + a.file + ": the game runs without it");
+                    else if (skipped != null) skipped.add("add-on " + a.index + ": falta o arquivo " + a.file + ": o jogo roda sem ele");
                 }
             } catch (IOException e) {
-                if (skipped != null) skipped.add("direct NSP add-ons unreadable (" + e.getMessage() + "): the game runs without them");
+                if (skipped != null) skipped.add("direct NSP add-ons unreadable (" + e.getMessage() + "): o jogo roda sem eles");
             }
             return out;
         }
@@ -636,7 +636,7 @@ final class Pack {
             if (!nup) {
                 File target = new File(game, e.getValue());
                 if (target.isDirectory()) out.put(String.valueOf(e.getKey()), target.getPath());
-                else if (skipped != null) skipped.add("add-on " + e.getKey() + ": no folder " + e.getValue() + " in " + game.getName() + ": the game runs without it");
+                else if (skipped != null) skipped.add("add-on " + e.getKey() + ": sem pasta " + e.getValue() + " em " + game.getName() + ": o jogo roda sem ele");
                 continue;
             }
             File target = hasAddon(game, e.getKey()) ? game.getAbsoluteFile() : null;

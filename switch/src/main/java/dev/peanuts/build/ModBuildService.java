@@ -59,7 +59,7 @@ public final class ModBuildService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Building games with mods", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Montando jogos com mods", NotificationManager.IMPORTANCE_LOW));
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
@@ -78,17 +78,17 @@ public final class ModBuildService extends Service {
         ModBuildRequest r = request(intent);
         int reqId = intent.getIntExtra(EXTRA_ID, 0);
         if (worker != null && worker.isAlive()) {
-            ModBuildPipeline.finish(reqId, false, name + " is being built with mods now. Wait for it to finish.", BuildListener.OTHER);
+            ModBuildPipeline.finish(reqId, false, name + " está sendo montado com mods agora. Espere terminar.", BuildListener.OTHER);
             return START_NOT_STICKY;
         }
         id = reqId;
         name = r.name == null || r.name.isEmpty() ? r.titleId : r.name;
         cancelled = false;
         try {
-            startForeground(NOTE, note(0, "Starting"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            startForeground(NOTE, note(0, "Iniciando"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         } catch (RuntimeException e) {
             Log.w(TAG, "startForeground refused (modded): " + e);
-            ModBuildPipeline.finish(id, false, "Android did not let the build with mods start in the background. Open the app and try again.", BuildListener.OTHER);
+            ModBuildPipeline.finish(id, false, "O Android não deixou a montagem com mods começar em segundo plano. Abra o app e tente de novo.", BuildListener.OTHER);
             stopSelf(startId);
             return START_NOT_STICKY;
         }
@@ -113,7 +113,7 @@ public final class ModBuildService extends Service {
                 BuildLogShare.line(this, r.titleId, "build kit: " + r.titleId + " is not in the remote manifest; the installed .pnk kit builds the game");
             } else {
                 try {
-                    Kits.fetch(this, r.titleId, name, (done, total) -> progress(0, "Getting the build kit"), line -> BuildLogShare.line(this, r.titleId, line));
+                    Kits.fetch(this, r.titleId, name, (done, total) -> progress(0, "Pegando o kit de montagem"), line -> BuildLogShare.line(this, r.titleId, line));
                 } catch (IOException e) {
                     if (!hasPnk) throw e;
                     BuildLogShare.line(this, r.titleId, "build kit: none downloaded (" + e.getMessage() + "): the installed .pnk kit of " + r.titleId + " builds the game");
@@ -132,7 +132,7 @@ public final class ModBuildService extends Service {
             if (!Kits.remote()) GenericProfile.forget(pack);
             try { Kits.keep(this, r.titleId, pack); } catch (java.io.IOException e) { BuildLogShare.line(this, r.titleId, "build kit: its play files were not kept in the pack (" + e.getMessage() + ")"); }
             ModdedBuild.markVariant(pack, r.variantId);   // known as a variant wherever it lies: never taken for the game's own pack (ModdedBuild.isVariantPack)
-            message = name + " is ready to play with mods.";
+            message = name + " está pronto para jogar com mods.";
             BuildLogShare.line(this, r.titleId, "mods: the build is " + pack);
             progress(100, message);
         } catch (IOException e) {
@@ -140,7 +140,7 @@ public final class ModBuildService extends Service {
             if (e instanceof BuildListener.Failure) code = ((BuildListener.Failure) e).code;
             Log.w(TAG, "modded build " + name + ": " + message);
         } catch (RuntimeException e) {
-            message = "The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n" + e;
+            message = "A montagem com mods parou por um problema no app. Tente de novo na parte de Mods do jogo. Se parar de novo, compartilhe o relatório da montagem.\n" + e;
             Log.e(TAG, "modded build " + name, e);
         }
         long took = (System.currentTimeMillis() - started) / 1000;
@@ -165,9 +165,9 @@ public final class ModBuildService extends Service {
 
     private Notification note(int percent, String detail) {
         Intent cancel = new Intent(this, ModBuildService.class).setAction(ACTION_CANCEL);
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Building " + name + " with mods")
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Montando " + name + " com mods")
                 .setContentText(detail).setOnlyAlertOnce(true).setOngoing(true).setProgress(100, Math.max(0, Math.min(100, percent)), false)
-                .addAction(new Notification.Action.Builder(null, "Cancel", PendingIntent.getService(this, 1, cancel, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+                .addAction(new Notification.Action.Builder(null, "Cancelar", PendingIntent.getService(this, 1, cancel, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open != null) b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return b.build();
@@ -175,7 +175,7 @@ public final class ModBuildService extends Service {
 
     private Notification done(boolean ok, String message) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, !ok && cancelled)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(ok ? name + " is ready to play with mods" : "Building " + name + " with mods stopped").setContentText(message.split("\n")[0])
+                .setContentTitle(ok ? name + " está pronto para jogar com mods" : "Montando " + name + ": a montagem com mods parou").setContentText(message.split("\n")[0])
                 .setStyle(new Notification.BigTextStyle().bigText(message.split("\n")[0])).setAutoCancel(true);
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open != null) b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));

@@ -41,7 +41,7 @@ public final class BuildTime {
 
         /** "About 32 minutes, from 4 builds on this device" / "About 32 minutes, a first guess" */
         public String sentence() {
-            return words() + (from == 0 ? ", a first guess" : from == 1 ? ", from 1 build on this device" : ", from " + from + " builds on this device");
+            return words() + (from == 0 ? ", uma primeira estimativa" : from == 1 ? ", de 1 montagem neste aparelho" : ", de " + from + " montagens neste aparelho");
         }
     }
 
@@ -81,19 +81,19 @@ public final class BuildTime {
     /** "About 12 minutes left", "Less than a minute left" */
     public static String leftWords(long ms) {
         if (ms < 0) return "";
-        if (ms < 60_000) return "Less than a minute left";
+        if (ms < 60_000) return "Falta menos de um minuto";
         return about(ms) + " left";
     }
 
     /** "About a minute", "About 32 minutes", "About an hour", "About 1 hour 20 minutes" */
     public static String about(long ms) {
         long min = Math.max(1, Math.round(ms / 60_000.0));
-        if (min < 2) return "About a minute";
-        if (min < 60) return "About " + min + " minutes";
+        if (min < 2) return "Cerca de um minuto";
+        if (min < 60) return "Cerca de " + min + " minutos";
         long h = min / 60, m = Math.round((min % 60) / 5.0) * 5;
         if (m == 60) { h++; m = 0; }
-        if (m == 0) return h == 1 ? "About an hour" : "About " + h + " hours";
-        return String.format(Locale.ROOT, "About %d %s %d minutes", h, h == 1 ? "hour" : "hours", m);
+        if (m == 0) return h == 1 ? "Cerca de uma hora" : "Cerca de " + h + " horas";
+        return String.format(Locale.ROOT, "Cerca de %d %s %d minutos", h, h == 1 ? "hour" : "hours", m);
     }
 
     /**

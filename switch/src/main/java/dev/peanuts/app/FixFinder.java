@@ -81,14 +81,14 @@ final class FixFinder {
     static String offeredKey(String name, String titleId) { return "advfix:" + name + "@" + titleId; }
 
     /** The button */
-    static String button(AdvancedTable.Row r) { return "Try: " + r.title(); }
+    static String button(AdvancedTable.Row r) { return "Tente: " + r.title(); }
 
     /** The line above the button, before the tap */
-    static String offerText(AdvancedTable.Row r, Fix f) { return "A setting may help: " + r.title() + " " + r.optionLabel(f.value) + ". " + f.sentence; }
+    static String offerText(AdvancedTable.Row r, Fix f) { return "Um ajuste pode ajudar: " + r.title() + " " + r.optionLabel(f.value) + ". " + f.sentence; }
 
     /** The line after the tap */
     static String doneText(AdvancedTable.Row r, Fix f, String game) {
-        String who = f.global() ? "every game" : game == null || game.isEmpty() ? "this game" : game;
-        return r.title() + " is " + r.optionLabel(f.value) + " for " + who + ". Applies at the next start.";
+        String who = f.global() ? "todos os jogos" : game == null || game.isEmpty() ? "este jogo" : game;
+        return r.title() + " is " + r.optionLabel(f.value) + " para " + who + ". Vale na próxima abertura.";
     }
 }

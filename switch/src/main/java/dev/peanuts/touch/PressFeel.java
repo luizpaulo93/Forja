@@ -21,11 +21,11 @@ public final class PressFeel {
     /** A step's kind as kept in the pref, its primitive and its name */
     public static final String[] KINDS = {"tick", "low_tick", "click", "thud", "quick_rise", "slow_rise", "quick_fall", "spin"};
     static final int[] PRIMITIVES = {TICK, LOW_TICK, CLICK, THUD, QUICK_RISE, SLOW_RISE, QUICK_FALL, SPIN};
-    public static final String[] KIND_NAMES = {"Tick", "Soft tick", "Click", "Thud", "Quick rise", "Slow rise", "Quick fall", "Spin"};
+    public static final String[] KIND_NAMES = {"Toque curto", "Toque suave", "Clique", "Batida", "Subida rápida", "Subida lenta", "Descida rápida", "Giro"};
 
     public static final String SYSTEM = "system", CUSTOM = "own";
     public static final String[] PRESETS = {SYSTEM, "tick", "soft", "click", "heavy", "double", "pop", CUSTOM};
-    public static final String[] PRESET_NAMES = {"The phone's key tap (default)", "Light tick", "Soft tick", "Crisp click", "Heavy thud", "Double click", "Pop", "Your own"};
+    public static final String[] PRESET_NAMES = {"O toque de tecla do aparelho (padrão)", "Toque leve", "Toque suave", "Clique definido", "Batida forte", "Clique duplo", "Estalo", "A sua"};
     private static final String[] PRESET_STEPS = {"", "tick:100:0", "low_tick:100:0", "click:100:0", "thud:100:0", "click:100:0,click:80:60", "quick_rise:50:0,click:100:0", ""};
 
     /** Vibration strength (a fraction, 0.1 to 1); the most steps of your own and the longest wait before one (ms) */
@@ -148,7 +148,7 @@ public final class PressFeel {
     public static String describe(List<Step> steps) {
         StringBuilder b = new StringBuilder();
         for (Step s : steps) {
-            if (b.length() > 0) b.append(", then ");
+            if (b.length() > 0) b.append(", depois ");
             b.append(b.length() > 0 ? KIND_NAMES[s.kind].toLowerCase(Locale.ROOT) : KIND_NAMES[s.kind]);
             if (s.strength < 100) b.append(' ').append(s.strength).append(" %");
             if (s.wait > 0) b.append(" after ").append(s.wait).append(" ms");

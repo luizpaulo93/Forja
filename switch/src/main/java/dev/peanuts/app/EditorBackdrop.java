@@ -21,7 +21,7 @@ final class EditorBackdrop {
 
     static final String PREF = "backdrop", GAME = "game", OWN = "own", NONE = "none";
     static final String[] MODES = {GAME, OWN, NONE};
-    static final String[] NAMES = {"The last game played", "A picture of your own", "None"};
+    static final String[] NAMES = {"O último jogo jogado", "Uma imagem sua", "Nenhum"};
     static final int MAX_SIDE = 1280;
 
     static File dir(Context c) { return new File(c.getFilesDir(), "touch-frames"); }
@@ -100,7 +100,7 @@ final class EditorBackdrop {
         File d = to.getParentFile(), tmp = new File(d, to.getName() + ".tmp");
         if (d == null || !d.isDirectory() && !d.mkdirs()) return false;
         try (FileOutputStream out = new FileOutputStream(tmp)) {
-            if (!bmp.compress(Bitmap.CompressFormat.JPEG, 82, out)) throw new IOException("not written");
+            if (!bmp.compress(Bitmap.CompressFormat.JPEG, 82, out)) throw new IOException("não foi escrito");
         } catch (IOException e) {
             if (!tmp.delete()) tmp.deleteOnExit();   // our own half-written .tmp
             return false;
