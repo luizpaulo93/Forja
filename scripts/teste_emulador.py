@@ -151,7 +151,11 @@ def sem_internet():
         toca("Switch", False, 6)
         if not toca(r"Super Mario Bros\. Wonder.*", espera=6): return
         foto(nome + "-pagina"); diz(f"      na tela: {textos()[:60]}")
-        if toca("Build", espera=2):
+        # "Build" é o título da página e o botão de baixo: o toque vai no de baixo
+        b = [list(map(int, re.findall(r"\d+", e.get("bounds")))) for e in telas().iter("node") if "Build" in (e.get("text"), e.get("content-desc"))]
+        if not b: falhas.append(nome + ": sem o botão Build")
+        else:
+            b = max(b, key=lambda r: r[1]); sh(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}"); time.sleep(2)
             for i in range(4): foto(nome + "-montando"); diz(f"      montando: {textos()[:40]}"); time.sleep(4)
             time.sleep(15); confere(nome, *alvos)
         kits = [l for l in adb("logcat", "-d", ok=False).decode(errors="replace").splitlines() if re.search(r"build kits?:|import:|Forja", l)]
