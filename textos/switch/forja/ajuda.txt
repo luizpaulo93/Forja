@@ -65,6 +65,40 @@ melhor: Deixe tudo em Automático. Uma opção errada pode travar um jogo.
 # sec:about
 faz: A versão do app, os jogos que ele monta e as licenças dos programas livres de que ele é feito.
 
+# Saves
+faz: Guarda todos os saves dos dois consoles e leva para outro aparelho. O mais recente é o que vale em cada jogo.
+quando: Para continuar em outro aparelho de onde parou, ou para voltar a um save antigo.
+melhor: Ligue Sincronizar sozinho nos dois aparelhos e feche o jogo antes de trocar.
+arquivos: Um arquivo só, com o nome savesforja e a data. Não precisa descompactar.
+capitulo: saves
+
+# Criar arquivo de saves
+faz: Junta os saves de todos os jogos, de PS2 e de Switch, num arquivo na pasta Forja. BIOS, chaves, firmware e jogos não vão nele.
+quando: Para levar os saves a outro aparelho, ou para guardar uma cópia no computador ou na nuvem.
+capitulo: saves
+
+# Trazer um arquivo de saves
+faz: Lê um arquivo savesforja que está em outro lugar. Cada parte é conferida antes, e um arquivo estragado não muda nada.
+quando: Só se o app não achou sozinho. Ele olha a pasta Forja, Download e Documentos ao abrir.
+capitulo: saves
+
+# Sincronizar sozinho
+faz: O app grava os saves num lugar que os seus aparelhos veem, ao fechar o jogo, e busca os mais novos ao abrir.
+quando: Quando você joga em mais de um aparelho.
+melhor: No primeiro aparelho, crie o arquivo no Google Drive. No segundo, escolha esse mesmo arquivo. O Forja não vê a sua conta nem a sua senha.
+conferir: Esta linha mostra quando foi o último envio.
+capitulo: saves
+
+# Saves guardados
+faz: A lista de todos os saves de um jogo, com a data, o aparelho e o tempo de jogo.
+quando: Para voltar a um save antigo. O de agora continua na lista.
+capitulo: saves
+
+# PS2: Saves guardados
+faz: A lista de todos os saves deste jogo, com a data, o aparelho e o tempo de jogo.
+quando: Para voltar a um save antigo. O de agora continua na lista.
+capitulo: saves
+
 # BIOS
 faz: A BIOS é o programa que liga o PlayStation 2. Sem ela nenhum jogo de PS2 abre.
 quando: Uma vez só. Se houver mais de uma, toque para escolher a da região dos seus jogos.
@@ -237,7 +271,7 @@ capitulo: traducoes
 
 # PS2: Saves
 faz: O cartão de memória deste jogo e os estados salvos. O app leva para o jogo antes de abrir e traz de volta depois.
-quando: Para guardar uma cópia, feche o jogo e copie esta pasta.
+quando: Para levar a outro aparelho, use Saves guardados. Esta pasta é para trocar um cartão à mão.
 arquivos: Cartões em .ps2 e estados salvos em .p2s.
 pasta: ps2_porjogo
 capitulo: saves

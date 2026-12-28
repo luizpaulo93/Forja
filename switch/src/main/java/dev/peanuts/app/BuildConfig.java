@@ -26,7 +26,7 @@ public final class BuildConfig {
     public static final boolean NX_MOD_KITS = true;
     public static final String NX_PACK_ENGINE = "native";
     public static final String NX_PEANUTS_HANDHELD = "010055D009F78000 01009BF0072D4000 010003F003A34000 0100187003A36000 0100D9F01D474000";
-    public static final String NX_PEANUTS_ID = "Forja 0.1.4";
+    public static final String NX_PEANUTS_ID = "Forja 0.1.5";
     public static final boolean NX_RELEASE = true;
     public static final String NX_REWRITER = "patch_nso.py nso.py nso_code.py nso_asm.py nso_match.py sdk_patches.py ue_cvar.py ue_malloc.py fps_target.py ue_region.py loader_census.py";
     public static final boolean NX_SITE_LINK = false;
