@@ -71,6 +71,7 @@ final class ScreenMode {
     }
 
     static void set(Context c, String id, Integer v) {
+        Qualidade.aMao(c, id);
         if (v == null) Prefs.of(c).edit().remove(Prefs.gameKey(KEY, id)).commit();
         else Prefs.of(c).edit().putInt(Prefs.gameKey(KEY, id), v).commit();
     }

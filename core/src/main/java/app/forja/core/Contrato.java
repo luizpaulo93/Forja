@@ -9,5 +9,6 @@ public final class Contrato {
     public static final String RAIZ = "forja.raiz";
     /** The disc: to play, or (with ROTA) the one a page is about */
     public static final String JOGO = "forja.jogo", PASTA = "forja.pasta", SERIAL = "forja.serial", NOME = "forja.nome", BIOS = "forja.bios", ROTA = "forja.rota",
+            /** "nível:quando:resolução" do menu Qualidade */ QUALIDADE = "forja.qualidade",
             /** Texture images were put in this game's folder: its replacements go on */ TEXTURAS = "forja.texturas";
 }

@@ -38,6 +38,7 @@ public final class AjustesPs2 extends Activity {
         Tela.linha(s, "picture", "Baixar capas", "Busca a capa pelo código do disco, no GitHub", null).toggle(this, JogosPs2.baixaCapas(this), (x, on) -> Forja.prefs(this).edit().putBoolean("ps2_capas", on).apply());
 
         LinearLayout i = Tela.cartao(c, "Imagem e desempenho");
+        Tela.linha(i, "gauge", "Qualidade", dev.peanuts.app.Qualidade.NOMES[QualidadePs2.padrao(this)] + ". Para os jogos em que você não escolheu outra", v -> QualidadePs2.menuPadrao(this, this::monta));
         rota(i, "gpu", "Imagem", "Resolução, renderizador, proporção, filtros e correções", "Graphics");
         rota(i, "gauge", "Desempenho", "Velocidade, limite de quadros e geração de quadros", "Performance");
         rota(i, "text", "Informações na tela", "Quadros por segundo e uso do aparelho", "OnScreen");

@@ -91,6 +91,10 @@ public final class PaginaPs2 extends Activity {
         topo.addView(r);
         PUi.add(topo, PUi.action(this, R.drawable.ic_play, "Jogar", PUi.Kind.PRIMARY, v -> Partida.joga(this, j)), 16);
         PUi.add(c, topo, 12);
+        if (j.serial != null) {
+            int q = QualidadePs2.nivel(this, j);
+            Tela.linha(Tela.cartao(c, null), "gauge", "Qualidade", dev.peanuts.app.Qualidade.NOMES[q] + ". " + QualidadePs2.NOTAS[q], x -> QualidadePs2.menu(this, j, this::monta));
+        }
 
         if (pasta != null) {
             List<SyncPs2.Versao> vs = SyncPs2.versoes(pasta);

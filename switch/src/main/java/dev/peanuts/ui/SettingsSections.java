@@ -65,7 +65,7 @@ public final class SettingsSections {
                     new Group("Relógio", r("Hora do dia", "clock"))),
             new Section("graphics", "Gráficos", "driver", DEFAULTS,
                     new Group("Driver", r("Driver de vídeo", "driver")),
-                    new Group("Imagem", r("Modo do console", "docked"), r("Resolução", "resolution"), r("Escala da resolução", "scale"), r("Ampliação", "upscale"),
+                    new Group("Imagem", r("Qualidade", "gauge"), r("Modo do console", "docked"), r("Resolução", "resolution"), r("Escala da resolução", "scale"), r("Ampliação", "upscale"),
                             r("Nitidez do FSR", "sharpness"), r("Filtro CRT", "crt"), r("Filtro CRT na tela de baixo", "crt"), r("Resolução dinâmica", "dynamic")),
                     new Group("Velocidade", r("Limite de quadros", "gauge"), r("Geração de quadros", "frame-gen"), r("Opções da geração de quadros", "frame-gen"), r("Usar os núcleos rápidos", "cores"), r("Aprender shaders jogando", "shader-learn"), r("Painel", "overlay"))),
             new Section("controls", "Controles", "controller", DEFAULTS,

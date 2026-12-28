@@ -389,6 +389,7 @@ public final class MainActivity extends Activity {
         if (!Profile.anyResolution()) resRow.view.setVisibility(View.GONE);   // no game of this APK has a window_fn or graphics_scale lever: the default would do nothing
         capRow = new Ui.Setting(this, "⏱️", "Limite de quadros", v -> fpsCap()).chevron(this);
         perf.addView(capRow.view);
+        perf.addView(Qualidade.linhaPadrao(this).view);
         perf.addView(ScreenMode.defaultRow(this).view);   // Console mode's default for every game
         perf.addView(ResScale.defaultRow(this).view);   // Resolution scale's default for every game
         perf.addView(new Ui.Setting(this, "🚀", "Usar os núcleos rápidos", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))

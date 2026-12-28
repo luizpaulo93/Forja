@@ -778,6 +778,8 @@ public final class GamePage {
         int cols = right >= 700 ? 3 : 2;
         boolean upright = !wide;   // a phone: icon over name over two lines
         List<View> tiles = new ArrayList<>();
+        View q = qualidadeTile(a, f, upright);
+        if (q != null) tiles.add(q);
         for (String key : shown) if (!key.equals(GameAreas.ADVANCED) && !key.equals(GameAreas.ONLINE)) tiles.add(tile(a, GameAreas.area(key), got.line(key), false, upright));
         View local = localTile(a, f, upright);   // Peanuts Local: after the areas, for a game with local wireless
         if (local != null) tiles.add(local);
@@ -857,6 +859,16 @@ public final class GamePage {
     // ---- Peanuts Local: the tile that opens Play together (dev.peanuts.local.PlayTogether) ----
 
     private static final GameAreas.Area LOCAL = new GameAreas.Area("local", dev.peanuts.local.LocalText.TILE, "peanuts_local", dev.peanuts.local.LocalText.TILE_TEXT);
+    /** Qualidade, o primeiro cartão de um jogo que já pode abrir: Automático, os níveis prontos ou cada ajuste à mão */
+    private static View qualidadeTile(Activity a, Facts f, boolean upright) {
+        if (f.play == null || f.titleId == null || !shown.contains(GameAreas.GRAPHICS)) return null;
+        View t = tile(a, QUALIDADE, dev.peanuts.app.Qualidade.agora(a, f.titleId), false, upright);
+        t.setTag(null);   // não abre uma área: escolhe aqui mesmo
+        t.setOnClickListener(Feel.row(v -> dev.peanuts.app.Qualidade.menu(a, f.titleId, f.name, () -> { if (f.again != null) f.again.run(); })));
+        return t;
+    }
+    private static final GameAreas.Area QUALIDADE = new GameAreas.Area("qualidade", "Qualidade", "gauge", "Quanto o jogo capricha na imagem e quantos quadros ele tenta mostrar.");
+
     private static View localTile;   // on the page now, null: none
 
     /**

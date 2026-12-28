@@ -109,6 +109,7 @@ final class Partida {
         if (bios != null) i.putExtra(Contrato.BIOS, bios.arquivo.getPath());
         if (j != null) {
             i.putExtra(Contrato.NOME, j.nome).putExtra(Contrato.SERIAL, j.serial).putExtra(Contrato.TEXTURAS, Forja.prefs(c).getBoolean("ps2_texturas_" + j.chave(), false));
+            if (j.serial != null) i.putExtra(Contrato.QUALIDADE, QualidadePs2.pedido(c, j));
             File d = j.pasta();
             if (d != null) i.putExtra(Contrato.PASTA, d.getPath());
         }

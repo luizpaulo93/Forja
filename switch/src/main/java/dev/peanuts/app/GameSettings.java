@@ -182,6 +182,7 @@ final class GameSettings {
 
         // ---- Picture ----
         List<ResPresets.Preset> rps = ResPresets.presets(prof);
+        picture.add(Qualidade.linha(a, g, again));   // Automático, os níveis prontos ou cada ajuste à mão
         boolean simple = Prefs.simpleRes(a, id);   // a game with Resolution presets and the tester rows off (Settings › Help): Resolution's choices alone, no Advanced, Upscaler or Dynamic resolution
         if (!rps.isEmpty()) {   // a profile with res_preset rows: one Resolution (window and 3D scene together, ResPresets); Advanced shows the two settings apart
             String rc = Prefs.resolutionChoice(a, id);
@@ -324,6 +325,7 @@ final class GameSettings {
         advanced.add(new Ui.Setting(a, "⏲️", "Medição da GPU", v -> gpuTiming(a, g, again)).value(gpuTsLabel(a, id)).note("O que as marcas de tempo da GPU medem: por trecho deixa a resolução dinâmica ver o tempo real da GPU").chevron(a));
         // Speed-ups that pay off most on Qualcomm's driver (fewer draws for the GPU, less CPU a render pass); off by default (with either on, a tester lost the GPU on Adreno 830
         // with Turnip in 1-2 of 5 starts: open), each one can be turned on alone
+        if (Qualidade.temForca(a, id)) advanced.add(Qualidade.linhaForca(a, id));
         advanced.add(new Ui.Setting(a, "🧩", "Desenhos agrupados", null).toggle(a, Prefs.instancedDraws(a, id), (b, on) -> Prefs.instancedDraws(a, id, on))
                 .says("Peças repetidas desenhadas de uma vez", "Um desenho por peça"));
         advanced.add(new Ui.Setting(a, "🧱", "Passes de desenho clássicos", null).toggle(a, Prefs.classicPasses(a, id), (b, on) -> Prefs.classicPasses(a, id, on))

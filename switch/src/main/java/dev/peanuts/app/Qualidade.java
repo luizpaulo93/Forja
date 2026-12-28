@@ -1,0 +1,334 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package dev.peanuts.app;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.PowerManager;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Map;
+
+import dev.peanuts.ui.Toasts;
+
+/**
+ * O menu Qualidade de um jogo de Switch: Automático (o padrão), quatro níveis prontos e Avançado, que é cada ajuste escolhido à mão. Um nível só escreve nos
+ * ajustes que já existem (modo do console, escala da resolução e limite de quadros); mudar qualquer um deles à mão leva o jogo para Avançado, e o Automático não
+ * mexe mais nele até a pessoa pedir. No Automático, o que foi aprendido fica guardado por jogo e por placa de vídeo com o driver dela.
+ */
+public final class Qualidade {
+    private Qualidade() {}
+
+    public static final int AUTOMATICO = 0, ECONOMIA = QualidadeRegra.ECONOMIA, FLUIDO = QualidadeRegra.FLUIDO, BONITO = QualidadeRegra.BONITO, MAXIMO = QualidadeRegra.MAXIMO, AVANCADO = 5;
+    public static final String[] NOMES = {"Automático", "Economia", "Fluido", "Bonito", "Máximo", "Avançado"};
+    static final String[] NOTAS = {
+            "O app mede o jogo e escolhe. Recomendado",
+            "Gasta menos bateria e esquenta menos. Imagem mais simples, a 30 quadros",
+            "Mais quadros. Imagem do modo portátil",
+            "Imagem da TV, mais nítida e mais pesada",
+            "Imagem maior que a do console. Só para aparelho com folga",
+            "Cada ajuste do seu jeito"};
+    static final String KEY = "qualidade", DEGRAU = "qualidade_degrau", TETO = "qualidade_teto", TAXA = "qualidade_taxa", PLACA = "qualidade_placa", FORCA = "gpu_forca", DISSE = "qualidade_disse";
+
+    private static boolean mexendo;   // a própria Qualidade escreve nos ajustes: não é uma mudança à mão
+
+    private static SharedPreferences p(Context c) { return Prefs.of(c); }
+    private static String k(String chave, String id) { return Prefs.gameKey(chave, id); }
+
+    /** O nível para os jogos que não têm um próprio */
+    static int padrao(Context c) { int v = p(c).getInt(KEY, AUTOMATICO); return v < 0 || v > MAXIMO ? AUTOMATICO : v; }
+    static void padrao(Context c, int v) { p(c).edit().putInt(KEY, v).commit(); }
+
+    /** O nível de um jogo. Quem já tinha ajustes próprios nele antes do menu existir está em Avançado: a escolha da pessoa vale */
+    public static int nivel(Context c, String id) {
+        int v = p(c).getInt(k(KEY, id), -1);
+        if (v >= AUTOMATICO && v <= AVANCADO) return v;
+        return ScreenMode.own(c, id) || ResScale.own(c, id) || Prefs.ownFpsCap(c, id) ? AVANCADO : padrao(c);
+    }
+
+    /** Um dos ajustes foi mudado pela pessoa */
+    static void aMao(Context c, String id) {
+        if (mexendo || p(c).getInt(k(KEY, id), -1) == AVANCADO) return;
+        p(c).edit().putInt(k(KEY, id), AVANCADO).commit();
+    }
+
+    /** A escolha da pessoa. De volta ao Automático, a medição começa de novo */
+    public static void escolhe(Context c, String id, int nivel) {
+        SharedPreferences.Editor e = p(c).edit().putInt(k(KEY, id), nivel);
+        if (nivel == AUTOMATICO) for (String x : new String[] {DEGRAU, TETO, TAXA, PLACA, DISSE}) e.remove(k(x, id));
+        e.commit();
+        zera();
+        escreve(c, id);
+    }
+
+    /** Antes de o jogo abrir: os ajustes do nível dele, para o motor já começar certo */
+    static void abre(Context c, String id) {
+        if (nivel(c, id) == AVANCADO) return;
+        escreve(c, id);
+        zera();
+    }
+
+    // ---- Do nível para os ajustes ----
+
+    private static void escreve(Context c, String id) {
+        int n = nivel(c, id);
+        if (n == AVANCADO) return;
+        boolean auto = n == AUTOMATICO;
+        if (auto) n = degrau(c, id);
+        mexendo = true;
+        try {
+            if (ScreenMode.fixed(id) == null) ScreenMode.set(c, id, n <= FLUIDO ? 1 : 0);
+            ResScale.set(c, id, n == ECONOMIA ? 3 : n == MAXIMO ? 6 : ResScale.ONE);
+            Integer taxa = null;
+            if (auto) { int t = p(c).getInt(k(TAXA, id), 0); if (t > 0 && aceita(c, id, t)) taxa = t; }
+            if (n == ECONOMIA && taxa == null && aceita(c, id, 30)) taxa = 30;
+            if (n == FLUIDO && !auto && aceita(c, id, 60)) taxa = Prefs.limited(id) ? 0 : 60;   // num jogo com limite próprio, 60 é guardado como 0
+            Prefs.fpsCap(c, id, taxa);
+        } finally { mexendo = false; }
+    }
+
+    private static int[] taxas(Context c, String id) { return Prefs.limited(id) ? Prefs.paceOffered(c, id) : Prefs.offeredCaps(c, id); }
+    private static boolean aceita(Context c, String id, int fps) {
+        if (Prefs.ownRate(c, id)) return false;   // o jogo escolhe a própria taxa: um limite não faria nada
+        int[] v = taxas(c, id);
+        return FrameRateCaps.contains(v, fps) || fps == 60 && Prefs.limited(id) && FrameRateCaps.contains(v, 0);
+    }
+
+    // ---- O que o Automático sabe deste jogo neste aparelho ----
+
+    private static Map<String, String> placaDe(Context c, String id) {
+        GpuDriver.Info d = GpuDriver.selected(c, id);
+        Map<String, String> f = d == null ? null : Prefs.facts(c, d.dir.getName());
+        return Recommend.known(f) ? f : Prefs.facts(c, Recommend.SYSTEM);
+    }
+    private static long numero(String s) {
+        try { return s == null ? 0 : s.startsWith("0x") || s.startsWith("0X") ? Long.parseLong(s.substring(2), 16) : Long.parseLong(s); } catch (NumberFormatException e) { return 0; }
+    }
+    private static String assinatura(Context c, String id) {
+        Map<String, String> f = placaDe(c, id);
+        return f == null ? "" : f.get("gpu.vendor") + "/" + f.get("gpu.device") + "/" + f.get("driver.id");
+    }
+
+    /** O nível de partida deste aparelho, para o PS2 usar a mesma leitura da placa de vídeo */
+    public static int partida(Context c) {
+        Map<String, String> f = Prefs.facts(c, Recommend.SYSTEM);
+        if (!Recommend.known(f)) return FLUIDO;
+        int v = QualidadeRegra.partida(numero(f.get("gpu.vendor")), numero(f.get("gpu.device")));
+        return v == FLUIDO && (numero(f.get("gpu.vendor")) == 0x144D || numero(f.get("gpu.device")) >>> 24 == 0x43) ? BONITO : v;   // o PS2 pesa bem menos: 3x nas placas fortes
+    }
+
+    static int degrau(Context c, String id) {
+        String agora = assinatura(c, id), antes = p(c).getString(k(PLACA, id), null);
+        int v = p(c).getInt(k(DEGRAU, id), 0);
+        if (v >= ECONOMIA && v <= MAXIMO && (agora.equals(antes) || agora.startsWith("null"))) return v;
+        Map<String, String> f = placaDe(c, id);
+        v = f == null ? FLUIDO : QualidadeRegra.partida(numero(f.get("gpu.vendor")), numero(f.get("gpu.device")));
+        if (Prefs.lowRam(c) && v > FLUIDO) v = FLUIDO;
+        p(c).edit().putInt(k(DEGRAU, id), v).putString(k(PLACA, id), agora).remove(k(TETO, id)).remove(k(TAXA, id)).remove(k(DISSE, id)).commit();
+        return v;
+    }
+
+    /** A linha do menu: o nível, e no Automático o que ele está usando */
+    public static String agora(Context c, String id) {
+        int n = nivel(c, id);
+        return n == AUTOMATICO ? "Automático (" + NOMES[degrau(c, id)] + ")" : NOMES[n];
+    }
+
+    /** O que o Automático viu por último, para a página do jogo e o menu; null sem nada a dizer */
+    static String contou(Context c, String id) {
+        int n = nivel(c, id);
+        if (n == AVANCADO) return "Você escolheu cada ajuste. Para o app voltar a escolher, use Automático.";
+        if (n != AUTOMATICO) return NOTAS[n] + ".";
+        String d = p(c).getString(k(DISSE, id), "");
+        return d.isEmpty() ? "O app mede o primeiro minuto do jogo e ajusta sozinho. O que você mudar à mão vale por cima." : d;
+    }
+    private static void disse(Context c, String id, String s) { if (!s.equals(p(c).getString(k(DISSE, id), ""))) p(c).edit().putString(k(DISSE, id), s).commit(); }
+
+    // ---- Com o jogo aberto ----
+
+    private static final float[] lido = new float[6], fps = new float[QualidadeRegra.AMOSTRAS], gpu = new float[QualidadeRegra.AMOSTRAS];
+    private static int batidas, puladas, n, quente, frio;
+    private static boolean avisou, calor;
+    private static long mudou;
+
+    private static void zera() { puladas = 0; n = 0; }
+
+    /** Duas vezes por segundo, só com o jogo rodando na tela. O próprio jogo manda: nada é lido fora do Automático */
+    static void bate(GameActivity a, String id) {
+        if (++batidas % 4 != 0) return;
+        if (nivel(a, id) != AUTOMATICO) { zera(); return; }
+        if (calor(a, id)) return;
+        if (!Native.fps(lido) || !(lido[0] > 5)) return;   // parado numa tela de espera
+        if (puladas < QualidadeRegra.PULA) { puladas++; return; }
+        fps[n] = lido[0];
+        gpu[n] = lido[5];
+        if (++n < QualidadeRegra.AMOSTRAS) return;
+        QualidadeRegra.Leitura l = QualidadeRegra.leitura(fps, gpu, n);
+        n = 0;
+        try { decide(a, id, l); } catch (RuntimeException | UnsatisfiedLinkError e) { Native.note("Qualidade: " + e); }
+    }
+
+    private static int limite(Context c, String id) {
+        int v = Prefs.limited(id) ? Prefs.paceCap(c, id) : Prefs.fpsCap(c, id);
+        return v > 0 ? v : 60;
+    }
+
+    private static void decide(GameActivity a, String id, QualidadeRegra.Leitura l) {
+        int passo = QualidadeRegra.passo(l, limite(a, id)), d = degrau(a, id), teto = p(a).getInt(k(TETO, id), MAXIMO);
+        Native.note(String.format(java.util.Locale.ROOT, "Qualidade: %s, %.1f fps (pior %.1f), GPU %.0f %%, passo %d", NOMES[d], l.fps, l.pior, l.carga * 100, passo));
+        String media = Math.round(l.fps) + " quadros por segundo";
+        if (passo == QualidadeRegra.NADA) { disse(a, id, "Medido: " + media + ". Está bom assim."); return; }
+        if (passo == QualidadeRegra.SOBE) {
+            if (d >= teto || d == BONITO && l.carga > 0.3f) { disse(a, id, "Medido: " + media + ", com folga. Está bom assim."); return; }
+            // para cima só na próxima abertura: trocar a imagem no meio de um jogo que está bem não ajuda ninguém
+            p(a).edit().putInt(k(DEGRAU, id), d + 1).commit();
+            disse(a, id, "Medido: " + media + ", com folga. Na próxima abertura o jogo usa " + NOMES[d + 1] + ".");
+            return;
+        }
+        String preso = preso(a);
+        if (preso != null && !avisou) {   // o aparelho está se segurando: a pessoa pode resolver isso sem perder imagem
+            avisou = true;
+            disse(a, id, preso);
+            Toasts.makeText(a, preso, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (p(a).getInt(k(TAXA, id), 0) == 0 && !Prefs.ownRate(a, id)) {   // uma taxa mais baixa e firme parece mais lisa que uma que oscila
+            int t = QualidadeRegra.taxaFirme(l, taxas(a, id), Prefs.displayMaxHz(a));
+            if (t > 0 && (passo == QualidadeRegra.PROCESSADOR || d <= FLUIDO)) {
+                p(a).edit().putInt(k(TAXA, id), t).commit();
+                troca(a, id, "A taxa oscilava. Agora fica firme em " + t + " quadros.");
+                return;
+            }
+        }
+        if (passo == QualidadeRegra.PROCESSADOR) { disse(a, id, "Medido: " + media + ". Quem segura o jogo é o processador, então baixar a imagem não ajudaria."); return; }
+        if (d <= ECONOMIA) { disse(a, id, "Medido: " + media + ". Este jogo é pesado para o aparelho, e a imagem já está no mais leve."); return; }
+        p(a).edit().putInt(k(DEGRAU, id), d - 1).putInt(k(TETO, id), d - 1).commit();   // não volta a um nível que já ficou pesado
+        troca(a, id, "A imagem estava pesada. " + (d - 1 == ECONOMIA ? "Na próxima abertura ela fica mais leve." : "Agora em " + NOMES[d - 1] + "."));
+    }
+
+    private static void troca(GameActivity a, String id, String porque) {
+        disse(a, id, porque);
+        escreve(a, id);
+        naHora(a, id);
+        Toasts.makeText(a, "Qualidade automática: " + porque, Toast.LENGTH_LONG).show();
+        zera();
+    }
+
+    /** O que muda sem reabrir: o modo do console e o limite de quadros. A escala da resolução espera a próxima abertura */
+    static void naHora(GameActivity a, String id) {
+        if (ScreenMode.fixed(id) == null) Native.graphicsModeSet(-1, 1 - ScreenMode.mode(a, id));
+        limita(a, id, Prefs.limited(id) ? Prefs.paceCap(a, id) : Prefs.fpsCap(a, id));
+    }
+    private static void limita(GameActivity a, String id, int v) {
+        if (Prefs.limited(id)) { a.holdNow(v); return; }
+        Profile q = Profile.of(id);
+        Native.fpsCapSet(v >= 0 ? v : q != null && q.fpsTarget > 0 ? q.fpsTarget : 0);
+    }
+
+    /**
+     * O aparelho quente: 30 quadros até esfriar, sem guardar nada. Precisa de vinte segundos quente para entrar e de cinco minutos frio para sair, com três minutos
+     * no mínimo entre uma troca e outra, para não ficar indo e voltando
+     */
+    private static boolean calor(GameActivity a, String id) {
+        PowerManager pm = a.getSystemService(PowerManager.class);
+        int t = pm == null ? 0 : pm.getCurrentThermalStatus();
+        if (t >= PowerManager.THERMAL_STATUS_SEVERE) { quente++; frio = 0; } else if (t <= PowerManager.THERMAL_STATUS_LIGHT) { frio++; quente = 0; } else { quente = 0; frio = 0; }
+        long agora = android.os.SystemClock.elapsedRealtime();
+        if (mudou != 0 && agora - mudou < 180_000) return calor;
+        if (!calor && quente >= 10 && limite(a, id) > 30 && aceita(a, id, 30)) {
+            calor = true; mudou = agora;
+            limita(a, id, 30);
+            Toasts.makeText(a, "O aparelho esquentou. O jogo fica em 30 quadros até esfriar.", Toast.LENGTH_LONG).show();
+        } else if (calor && frio >= 150) {
+            calor = false; mudou = agora;
+            naHora(a, id);
+            zera();
+        }
+        return calor;
+    }
+
+    /** O que está segurando o aparelho sem ser o calor; null quando nada */
+    static String preso(Context c) {
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        if (pm != null && pm.isPowerSaveMode()) return "A economia de energia do Android está ligada e segura o jogo. Desligue para ganhar quadros.";
+        if (pm != null && pm.getCurrentThermalStatus() > PowerManager.THERMAL_STATUS_LIGHT) return null;   // é o calor
+        int teto = processador();
+        return teto > 0 && teto < 70 ? "O aparelho está limitando o processador a " + teto + "%. Veja o modo de desempenho nas configurações do Android e no Game Booster." : null;
+    }
+
+    /** O teto do processador agora, em % do máximo dele, no grupo com mais núcleos; -1 sem leitura */
+    private static int processador() {
+        File[] ps = new File("/sys/devices/system/cpu/cpufreq").listFiles((d, x) -> x.startsWith("policy"));
+        if (ps == null) return -1;
+        int mais = 0, pct = -1;
+        for (File f : ps) {
+            try {
+                int nucleos = le(f, "related_cpus").split("\\s+").length;
+                long max = Long.parseLong(le(f, "cpuinfo_max_freq")), cap = Long.parseLong(le(f, "scaling_max_freq"));
+                if (nucleos > mais && max > 0) { mais = nucleos; pct = (int) (cap * 100 / max); }
+            } catch (IOException | RuntimeException e) { /* sem leitura deste grupo */ }
+        }
+        return pct;
+    }
+    private static String le(File d, String x) throws IOException { return new String(Files.readAllBytes(new File(d, x).toPath()), StandardCharsets.US_ASCII).trim(); }
+
+    // ---- A placa de vídeo sempre no máximo (Avançado) ----
+
+    /** Só onde faz diferença: Adreno 7xx com o driver Turnip. Nos outros o motor já pede o relógio mais alto pelo sistema */
+    static boolean temForca(Context c, String id) {
+        Map<String, String> f = placaDe(c, id);
+        return f != null && Recommend.known(f) && Recommend.matches(KnownDrivers.ADRENO_7XX + ",driver.id=18", f);
+    }
+    static boolean forca(Context c, String id) { return p(c).getBoolean(k(FORCA, id), false); }
+    static void forca(Context c, String id, boolean on) { p(c).edit().putBoolean(k(FORCA, id), on).commit(); }
+    static void env(Context c, String id, List<String> env) { if (forca(c, id) && temForca(c, id)) env.add("DM_VK_GPU_FLOOR_AUTO=0"); }
+
+    // ---- As linhas ----
+
+    /** Na página do jogo, em Gráficos: a primeira linha */
+    static Ui.Setting linha(MainActivity a, Game g, Runnable feito) {
+        String id = g.titleId;
+        return new Ui.Setting(a, "🎚️", "Qualidade", v -> menu(a, id, g.name, feito)).value(agora(a, id)).note(contou(a, id)).chevron(a);
+    }
+
+    public static void menu(Activity a, String id, String nome, Runnable feito) {
+        String[] l = new String[NOMES.length];
+        for (int i = 0; i < l.length; i++) l[i] = NOMES[i] + ": " + NOTAS[i];
+        new dev.peanuts.ui.Sheet(a).setTitle("Qualidade \u00b7 " + nome).setSingleChoiceItems(l, nivel(a, id), (x, w) -> {
+            escolhe(a, id, w);
+            x.dismiss();
+            feito.run();
+            if (w == AVANCADO) Toasts.makeText(a, "Abra Gráficos para mudar cada ajuste.", Toast.LENGTH_LONG).show();
+        }).setNegativeButton("Cancelar", null).show();
+    }
+
+    /** Em Ajustes: para os jogos que ainda não têm uma escolha */
+    static Ui.Setting linhaPadrao(MainActivity a) {
+        Ui.Setting[] s = new Ui.Setting[1];
+        s[0] = new Ui.Setting(a, "🎚️", "Qualidade", v -> {
+            String[] l = new String[AVANCADO];
+            for (int i = 0; i < l.length; i++) l[i] = NOMES[i] + ": " + NOTAS[i];
+            new dev.peanuts.ui.Sheet(a).setTitle("Qualidade").setSingleChoiceItems(l, padrao(a), (d, w) -> { padrao(a, w); s[0].value(NOMES[w]); d.dismiss(); }).setNegativeButton("Cancelar", null).show();
+        }).chevron(a);
+        return s[0].value(NOMES[padrao(a)]).note("Para os jogos em que você não escolheu outra. Na página de cada jogo dá para mudar só nele.");
+    }
+
+    static Ui.Setting linhaForca(MainActivity a, String id) {
+        return new Ui.Setting(a, "⚡", "Placa de vídeo no máximo", null).toggle(a, forca(a, id), (b, on) -> forca(a, id, on))
+                .says("Sempre na velocidade mais alta. Gasta mais bateria e esquenta mais", "Sobe e desce conforme o jogo pede");
+    }
+
+    /** No menu do jogo aberto: escolhe, aplica o que dá e diz o que falta */
+    static void noJogo(Activity a, String id, int nivel, Runnable feito) {
+        int antes = ResScale.quarters(a, id);
+        escolhe(a, id, nivel);
+        if (nivel != AVANCADO && a instanceof GameActivity) naHora((GameActivity) a, id);
+        if (nivel != AVANCADO && ResScale.quarters(a, id) != antes) Toasts.makeText(a, "O tamanho da imagem muda na próxima abertura. O resto já mudou.", Toast.LENGTH_LONG).show();
+        feito.run();
+    }
+}

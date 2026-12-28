@@ -19,6 +19,11 @@ final class ResScale {
     private static final String[] VALUE = {"0.5", "0.75", "1", "1.25", "1.5", "2"};   // DM_RES_SCALE's values
     static final String NOTE = "O tamanho em que a imagem do jogo é desenhada. Acima de 1x é mais nítido e pesado, abaixo de 1x é mais leve. Vale na próxima abertura.";
 
+    /** Com o jogo aberto, no menu dele */
+    static String[] curtos() { return SHORT.clone(); }
+    static int posicao(Context c, String id) { return index(quarters(c, id)); }
+    static void posicao(Context c, String id, int i) { set(c, id, QUARTERS[i]); }
+
     private static int index(int quarters) {
         for (int i = 0; i < QUARTERS.length; i++) if (QUARTERS[i] == quarters) return i;
         return 2;   // anything else stored: 1x
@@ -38,6 +43,7 @@ final class ResScale {
     static int quarters(Context c, String id) { return QUARTERS[index(Prefs.of(c).getInt(Prefs.gameKey(KEY, id), global(c)))]; }
 
     static void set(Context c, String id, Integer quarters) {
+        Qualidade.aMao(c, id);
         if (quarters == null) Prefs.of(c).edit().remove(Prefs.gameKey(KEY, id)).commit();
         else Prefs.of(c).edit().putInt(Prefs.gameKey(KEY, id), quarters).commit();
     }

@@ -29,6 +29,7 @@ import app.forja.core.Contrato.BIOS
 import app.forja.core.Contrato.JOGO
 import app.forja.core.Contrato.NOME
 import app.forja.core.Contrato.PASTA
+import app.forja.core.Contrato.QUALIDADE
 import app.forja.core.Contrato.RAIZ
 import app.forja.core.Contrato.ROTA
 import app.forja.core.Contrato.SERIAL
@@ -66,6 +67,8 @@ object Ponte {
     private var texturas = false
     private var jogoDaPagina: String? = null
     private var pasta: File? = null
+    private var qualidade: String? = null
+    private var avisos: File? = null
     private var serial: String? = null
     private var dados: File? = null
 
@@ -82,6 +85,8 @@ object Ponte {
         nome = i.getStringExtra(NOME).orEmpty()
         pasta = i.getStringExtra(PASTA)?.let(::File)
         serial = i.getStringExtra(SERIAL)
+        qualidade = i.getStringExtra(QUALIDADE)
+        avisos = File(a.filesDir, "ps2-qualidade")
         texturas = i.getBooleanExtra(TEXTURAS, false)
         dados = File(raiz, app.forja.core.Pastas.DADOS).apply { mkdirs() }
         val bios = i.getStringExtra(BIOS)?.let(::File)?.let { trazBios(a, it) }
@@ -145,6 +150,7 @@ object Ponte {
      */
     @JvmStatic
     fun antesDoJogo(disco: String, serialDoDisco: String?) {
+        serial?.takeIf { it.equals(serialDoDisco, ignoreCase = true) }?.let { s -> runCatching { nivel(s) }.onFailure { Log.w(TAG, "qualidade de $s: $it") } }
         val p = pasta ?: return
         val d = dados ?: return
         val s = serial?.takeIf { it.equals(serialDoDisco, ignoreCase = true) } ?: return
@@ -161,6 +167,33 @@ object Ponte {
             if (texturas && !o.has("loadTextureReplacements")) ConfigStore.saveOverrides(s, o.put("loadTextureReplacements", true))
             Log.i(TAG, "$s ($crc): ${postos.size} arquivo(s) .pnach da pasta do jogo")
         }.onFailure { Log.w(TAG, "patches de $s: $it") }
+    }
+
+    /**
+     * O nível de Qualidade pedido pela biblioteca, escrito nos ajustes deste jogo uma vez por escolha: a resolução e o ajuste automático de desempenho, que mede e
+     * corrige sozinho. O que a pessoa muda depois, dentro do jogo, vale: a biblioteca passa a mostrar Avançado até ela escolher um nível de novo
+     */
+    private fun nivel(s: String) {
+        val (n, quando, vezes) = qualidade?.split(":")?.takeIf { it.size == 3 }?.map { it.toLong() } ?: return
+        val prefs = MainActivityRuntime.prefs
+        val chave = "forja.qualidade.$s"
+        val antes = prefs.getString(chave, null)
+        val pedido = "$n:$quando"
+        if (n == 5L) { prefs.edit().putString(chave, pedido).commit(); return }
+        val auto = n == 0L
+        val o = ConfigStore.loadOverrides(s) ?: JSONObject()
+        val vale = ConfigStore.resolveForGame(s)
+        val mudado = when {
+            antes == pedido && auto -> !vale.emuCore.autoTune
+            antes == pedido -> vale.output.upscaleFloat != vezes.toFloat() || vale.emuCore.autoTune
+            antes == null && quando == 0L -> o.has("upscaleFloat") || o.has("autoTune")   // já havia escolhas neste jogo antes do menu existir
+            else -> false
+        }
+        if (mudado) { avisos?.let { it.mkdirs(); File(it, s).writeText("5") }; return }
+        if (antes == pedido) return
+        ConfigStore.saveOverrides(s, o.put("upscaleFloat", vezes.toDouble()).put("autoTune", auto))
+        prefs.edit().putString(chave, pedido).commit()
+        Log.i(TAG, "$s: qualidade $pedido, ${vezes}x")
     }
 
     /** A tarefa do Forja na frente, na tela em que ela ficou */

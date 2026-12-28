@@ -63,7 +63,7 @@ final class SidePanel extends FrameLayout {
     interface Rows { TouchControls touch(); }
 
     // The ids of the rows a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5001, ID_LAYOUT = 5002, ID_RATE = 5010, ID_OWN = 5011, ID_CONSOLE = 5012, ID_RES = 5013, ID_RES_PRESET = 5014, ID_UP = 5015, ID_SHARP = 5016,
+    private static final int ID_SIZE = 5000, ID_TEXT = 5001, ID_LAYOUT = 5002, ID_RATE = 5010, ID_OWN = 5011, ID_CONSOLE = 5012, ID_NIVEL = 5040, ID_ESCALA = 5041, ID_RES = 5013, ID_RES_PRESET = 5014, ID_UP = 5015, ID_SHARP = 5016,
             ID_DRS = 5017, ID_FG = 5018, ID_FG_TARGET = 5019, ID_OVERLAY = 5020, ID_LINES = 5021, ID_LOOK = 5022, ID_FIT = 5023, ID_PICTURE = 5024, ID_PLACE = 5025, ID_CRT = 5026,
             ID_MAP = 5030, ID_ONE = 5031, ID_TOUCH = 5032, ID_OPT_GROUP = 6000 /* 16 at most */, ID_OPT = 6300 /* the restart options by place (6300-6399) */;
 
@@ -431,10 +431,21 @@ final class SidePanel extends FrameLayout {
     private void performance() {
         dev.peanuts.ingame.Cards k = cards();
         k.section(null).addView(new dev.peanuts.ingame.LiveCard(act));
+        nivel(k);
         frameRate(k);
         quality(k);
         frameGen(k);
         gameOptions(k);
+    }
+
+    /** O nível de Qualidade deste jogo; mudar uma das linhas de baixo leva para Avançado */
+    private void nivel(dev.peanuts.ingame.Cards k) {
+        String g = game();
+        k.section("Qualidade");
+        k.open(ID_NIVEL, "gauge", "Qualidade", Qualidade.contou(act, g), Qualidade.agora(act, g), () ->
+                dev.peanuts.ingame.Pop.choose(act, "gauge", "Qualidade", Qualidade.NOMES, Qualidade.NOTAS, Qualidade.nivel(act, g), n -> Qualidade.noJogo(act, g, n, () -> restyle(ID_NIVEL))));
+        String preso = Qualidade.preso(act);
+        if (preso != null) k.note(preso);
     }
 
     /** The limit as a slider over every rate, the ones this game or screen does not take in grey, and "Let the game decide", which puts the point on the game's own rate */
@@ -537,8 +548,7 @@ final class SidePanel extends FrameLayout {
         boolean console = ScreenMode.fixed(g) == null, res = p != null && p.hasResolution();
         boolean simple = Prefs.simpleRes(act, g);   // a game with Resolution presets, tester rows off: no Upscaler or Dynamic resolution here (Settings › Help › Tester settings)
         boolean up = !simple && (Prefs.dlssGame(g) || GameUpscaler.shown(act, g)), drs = Prefs.drsGame(g) && !simple;
-        if (!console && !res && !up && !drs) return;
-        k.section("Qualidade da imagem");
+        k.section("Imagem");
         // Console mode (Docked / Handheld) while the game runs, for a game whose Resolution does not set the mode (ScreenMode): the host changes the
         // operation mode and posts the console's change notifications, as when a Switch is taken out of its dock (Native.graphicsModeSet with the scale following the
         // mode, hle_oe.c nxhost_graphics_mode_set); the choice is kept for the game
@@ -547,6 +557,8 @@ final class SidePanel extends FrameLayout {
             if (act instanceof GameActivity && !Native.graphicsModeSet(-1, 1 - m)) Native.note("Console mode: this host cannot change it while the game runs; it applies at the next start");
         });
         if (res) resolution(k, p, simple);
+        k.open(ID_ESCALA, "resolution", "Escala da resolução", ResScale.NOTE, ResScale.curtos()[ResScale.posicao(act, g)], () ->
+                dev.peanuts.ingame.Pop.choose(act, "resolution", "Escala da resolução", ResScale.curtos(), null, ResScale.posicao(act, g), i -> { ResScale.posicao(act, g, i); restyle(ID_ESCALA); }));
         if (up) upscaler(k);
         if (drs) {   // the render size's range (Prefs.DRS), applied at each step: the smallest size at the left, Off (the full size) at the right
             int n = Prefs.DRS.length;
