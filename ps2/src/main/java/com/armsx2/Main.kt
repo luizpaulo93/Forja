@@ -18,4 +18,15 @@ class Main : MainActivityRuntime() {
         super.onNewIntent(intent)
         Ponte.depois(intent)
     }
+
+    // O jogo e as páginas do núcleo ficam numa tarefa própria: ao fechar, a do Forja volta para a frente como estava
+    override fun finish() {
+        Ponte.volta(this)
+        super.finish()
+    }
+
+    override fun finishAndRemoveTask() {
+        Ponte.volta(this)
+        super.finishAndRemoveTask()
+    }
 }

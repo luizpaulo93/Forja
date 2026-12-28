@@ -160,6 +160,17 @@ object Ponte {
         }.onFailure { Log.w(TAG, "patches de $s: $it") }
     }
 
+    /** A tarefa do Forja na frente, na tela em que ela ficou */
+    @JvmStatic
+    fun volta(a: Activity) {
+        if (!ativa) return
+        runCatching {
+            a.getSystemService(android.app.ActivityManager::class.java).appTasks
+                .firstOrNull { t -> t.taskInfo.baseActivity?.className.orEmpty().let { it.isNotEmpty() && !it.startsWith("com.armsx2.") } }
+                ?.moveToFront()
+        }.onFailure { Log.w(TAG, "volta: $it") }
+    }
+
     private val SECAO = Regex("(?m)^\\s*\\[(.+?)]\\s*$")
     private fun rotulos(f: File): List<String> =
         SECAO.findAll(f.readText(Charsets.ISO_8859_1)).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
