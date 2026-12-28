@@ -33,8 +33,12 @@ for v, commit, origem, sha_sem, sha_com in linhas:
     assert CERT in roda(str(bt / 'apksigner'), 'verify', '--print-certs', str(apk)), 'assinatura de outra chave'
     cod = D / f'Forja-{v}-codigo.zip'
     roda('git', '-C', 'codigo', 'archive', '--format=zip', f'--prefix=Forja-{v}/', '-o', str(cod.resolve()), commit)
-    assert roda('git', '-C', 'codigo', 'rev-parse', commit) == roda('git', '-C', 'codigo', 'rev-parse', f'v{v}^{{commit}}'), 'a etiqueta aponta para outro commit'
+    inteiro = roda('git', '-C', 'codigo', 'rev-parse', commit).strip()
     notas = D / f'{v}.md'
-    notas.write_text(open(f'notas/{v}.md').read() + open('notas/rodape.md').read().replace('@V@', v).replace('@SHA@', sha_com))
-    roda('gh', 'release', 'create', 'v' + v, '--verify-tag', '--title', f'Forja {v}', '--notes-file', str(notas), f'--latest={"true" if v == nova else "false"}', str(apk), str(cod))
+    notas.write_text(open(f'notas/{v}.md').read() + open('notas/rodape.md').read().replace('@V@', v).replace('@COMMIT@', inteiro).replace('@SHA@', sha_com))
+    cria = ['gh', 'release', 'create', 'v' + v, '--title', f'Forja {v}', '--notes-file', str(notas), f'--latest={"true" if v == nova else "false"}', str(apk), str(cod)]
+    r = subprocess.run(cria + ['--target', inteiro], text=True, capture_output=True)
+    if r.returncode:   # o GitHub não deixa este robô criar uma etiqueta num commit antigo: ela fica neste ramo, e o código vai no .zip, com o commit nas notas
+        print(v, 'etiqueta no commit recusada:', r.stderr[-600:], flush=True)
+        roda(*cria, '--target', os.environ['GITHUB_SHA'])
     print(v, 'publicada', sha_com)
