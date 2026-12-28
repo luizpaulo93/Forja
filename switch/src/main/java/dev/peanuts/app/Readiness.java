@@ -270,7 +270,8 @@ final class Readiness {
     static boolean customDriversFit(Map<String, String> f) {
         String v = f == null ? null : f.get("gpu.vendor");
         if (v == null || v.isEmpty()) return true;
-        try { return Long.decode(v.trim()) == VENDOR_QUALCOMM; } catch (NumberFormatException e) { return true; }
+        try { return Long.decode(v.trim()) == VENDOR_QUALCOMM || Long.decode(v.trim()) == 0x144d; }   // Forja: 0x144d é a Samsung (Xclipse), que usa o RADV
+        catch (NumberFormatException e) { return true; }
     }
 
     /**
@@ -291,6 +292,8 @@ final class Readiness {
     /** A GPU's name as GLES's renderer string gives it, made short for the chip: "Adreno (TM) 840" reads "Adreno 840"; null or blank: null */
     static String gpuName(String renderer) {
         if (renderer == null) return null;
+        java.util.regex.Matcher x = java.util.regex.Pattern.compile("(?i)xclipse\\s*\\d+").matcher(renderer);   // Forja: "ANGLE (Samsung Xclipse 950) on Vulkan 1.3.279" é a Xclipse 950
+        if (x.find()) return x.group();
         String s = renderer.replace("(TM)", "").replace("(R)", "").replaceAll("\\s+", " ").trim();
         return s.isEmpty() ? null : s;
     }

@@ -75,19 +75,19 @@ public final class Kits {
 
     public static boolean remote() { return "remote".equals(BuildConfig.NX_KITS); }
 
-    static final String ALLOWED = "allowed";
+    static final String ALLOWED = "allowed", REFUSED = "refused";   // Forja: a busca de kits mais novos vem ligada; o arquivo "refused" guarda quem desligou
 
     /**
      * Whether the player allowed downloads of kits (the build card's Allow downloads, Settings › App › Build kits or Mod kits). Until then the app fetches
      * nothing: no manifest, no list, no kit, no check in the background. A kit already on the phone, or a kit file the player picks, needs neither. One answer
      * for build kits and mod kits (ModKits); an APK without the releases' key fetches neither.
      */
-    public static boolean allowed(Context c) { return (remote() || ModKits.fetches()) && new File(dir(c), ALLOWED).isFile(); }
+    public static boolean allowed(Context c) { return (remote() || ModKits.fetches()) && !new File(dir(c), REFUSED).isFile(); }
 
     /** Allows or stops downloads of build kits; whether they are allowed now */
     public static boolean allow(Context c, boolean on) {
-        File f = new File(dir(c), ALLOWED);
-        try { if (on) replace(f, new byte[0]); else Files.deleteIfExists(f.toPath()); }
+        File f = new File(dir(c), REFUSED);
+        try { if (on) Files.deleteIfExists(f.toPath()); else replace(f, new byte[0]); }
         catch (IOException e) { /* the answer below says what holds */ }
         return allowed(c);
     }

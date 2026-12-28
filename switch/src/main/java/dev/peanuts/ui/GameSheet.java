@@ -1527,7 +1527,9 @@ public final class GameSheet {
      * Build, or Build anyway: for an UNSUPPORTED version (P1) this always asks first (Prepare never relaxes the check on its own any more, so without this
      * question the build would just stop and ask again from its stopped card)
      */
-    private void startBuild() {
+    private void startBuild() { if (!dev.peanuts.app.DriverDoForja.antesDeMontar(a, title == null ? name : title.name, this::startBuildNow)) startBuildNow(); }
+
+    private void startBuildNow() {
         if (title == null || probing != null || probingDlc > 0) return;   // probing: the picked update or DLC is still being read
         if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
             PUi.confirmDanger(a, "Build anyway?", "Version " + versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title))

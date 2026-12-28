@@ -12,11 +12,11 @@ jobs:
   radv:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    env: { COMMIT: 457608bbf4bb2887069942ed3f4a56cfc84fb3ae, NDK: 29.0.14206865 }
+    env: { COMMIT: 1fb017bd6fd0509b82f08463b89b53d05409b35f, NDK: 29.0.14206865 }
     steps:
       - name: Código
         run: |
-          mkdir radv && cd radv && git init -q && git remote add origin https://github.com/Josu64/radv-xclipse-950
+          mkdir radv && cd radv && git init -q && git remote add origin https://github.com/JimVulkan/radv-xclipse
           git fetch -q --depth 1 origin $COMMIT && git checkout -q FETCH_HEAD && test "$(git rev-parse HEAD)" = $COMMIT
       - name: Ferramentas
         run: |

@@ -22,7 +22,10 @@ jobs:
       - uses: actions/cache@v4
         with: { path: nucleos, key: nucleos-2 }
       - name: Núcleos oficiais
-        run: python3 scripts/baixar_nucleos.py
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          mkdir -p nucleos && gh release download compilacao -p driver-xclipse.zip -D nucleos --clobber || true
+          python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
       - name: APK

@@ -94,6 +94,21 @@ def kits(pasta):
     print(f'kits: {len(tams)} arquivos, {sum(tams)} bytes, todos conferidos', flush=True)
 
 
+DRIVER_SHA = ''   # o SHA-256 do driver-xclipse.zip que o driver.yml compilou; vazio: o app sai sem ele
+
+
+def driver(pasta):
+    """O driver de vídeo para as GPUs Xclipse (driver.yml), que o apk.yml baixa do rascunho para nucleos/driver-xclipse.zip."""
+    z = os.path.join(pasta, 'driver-xclipse.zip')
+    if not DRIVER_SHA:
+        print('driver Xclipse: ainda não há um escolhido, o app sai sem ele', flush=True)
+        return
+    if not os.path.isfile(z) or sha(z) != DRIVER_SHA:
+        sys.exit('driver-xclipse.zip: falta, ou o SHA-256 não confere')
+    gravar(os.path.join(RAIZ, 'switch', 'src', 'main', 'assets', 'forja', 'driver-xclipse.zip'), open(z, 'rb').read())
+    print('driver Xclipse: conferido e posto no app', flush=True)
+
+
 def tirar(lado, pasta):
     base = os.path.join(RAIZ, lado, 'src', 'main')
     for d in ('jniLibs', 'assets'):
@@ -127,3 +142,4 @@ if __name__ == '__main__':
     for lado in FONTES:
         tirar(lado, pasta)
     kits(pasta)
+    driver(pasta)

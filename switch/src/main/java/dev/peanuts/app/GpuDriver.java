@@ -101,6 +101,7 @@ final class GpuDriver {
         Info i = selected(c, titleId);
         if (i == null) return "GPU driver: system";
         env.add("DM_VK_DRIVER=" + i.dir.getPath());
+        DriverDoForja.ambiente(c, i, env);
         return "GPU driver: " + i.label() + " (" + i.dir + ")";
     }
 

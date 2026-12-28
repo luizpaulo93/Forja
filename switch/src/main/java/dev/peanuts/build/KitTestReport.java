@@ -32,7 +32,7 @@ public final class KitTestReport {
         if (v != null && !v.trim().isEmpty()) b.append(key).append(" = \"").append(line(v.trim()).replace("\\", "\\\\").replace("\"", "\\\"")).append("\"\n");
     }
 
-    private static String line(String v) { return v == null ? "" : v.replaceAll("\\p{Cntrl}+", " "); }
+    private static String line(String v) { return v == null ? "" : v.replaceAll("\\p{Cntrl}+", " ").replaceAll("^([^()]*)\\)$", "$1"); }   // Forja: "Xclipse 950)" sem o parêntese que sobrava
 
     /** The driver's text of a report: it starts with its kind, as the catalog wants it ("Turnip 27.0.0-R2"), also when the driver goes by a name of its own */
     public static String driver(String kind, String text) {

@@ -264,7 +264,7 @@ public final class PnkFeedClient {
     /** Whether remote `.pnk` feed downloads are on: the player's choice, and until there is one off in a release and on in every other build. An answer of "not now" counts as a no. */
     public static boolean feedAllowed(Context c) {
         SharedPreferences p = Prefs.open(c, PREFS);
-        return p.getBoolean(KEY_ALLOWED, !BuildConfig.NX_RELEASE && !p.getBoolean(KEY_PROMPT_SEEN, false));
+        return p.getBoolean(KEY_ALLOWED, true);   // Forja: ligada desde o começo; Settings › App › Build kits desliga
     }
 
     /** Whether the first-start kit feed prompt should be shown (feed is off and the user has not dismissed it). */

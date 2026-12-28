@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 import android.widget.Toast;
 
 import dev.peanuts.app.BuildConfig;
@@ -19,9 +17,6 @@ import dev.peanuts.launch.PlayTime;
 /** "Report how it runs…" in a game's Help: one question, and the app writes the test report for the game's build kit. The player sends it; the app sends nothing itself */
 public final class KitReport {
     private KitReport() {}
-
-    /** peanuts-kits' form for it; the report's text goes into its field "report" */
-    private static final String FORM = "https://github.com/davdxpx/peanuts-kits/issues/new?template=8_test_report.yml";
 
     public static void open(Activity a, String titleId, String name) {
         String[] words = new String[KitTestReport.ANSWERS.length];
@@ -44,17 +39,11 @@ public final class KitReport {
                 new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(new java.util.Date(played == null || played.last <= 0 ? System.currentTimeMillis() : played.last)));
     }
 
+    /** Forja: o relatório é da pessoa. Não vai para o formulário do Peanuts, que não atende um app modificado */
     private static void show(Activity a, String name, String text) {
-        new Sheet(a).icon("share").setTitle("Your test report").setMessage("It is about your last run. If you changed the driver since then, correct it. The form asks for the log too: Share log… saves it."
-                        + (text.contains("status = \"playable\"") ? "" : " Please write under notes what goes wrong.") + "\n\n" + text)
-                .setPositiveButton("Open the form", (d, w) -> {
-                    copy(a, text);
-                    Uri u = Uri.parse(FORM).buildUpon().appendQueryParameter("title", "Test report: " + name).appendQueryParameter("report", text).build();
-                    try { a.startActivity(new Intent(Intent.ACTION_VIEW, u)); }
-                    catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "No browser here. The report is copied.", Toast.LENGTH_LONG).show(); }
-                })
-                .setNeutralButton("Copy", (d, w) -> { copy(a, text); Toasts.makeText(a, "Copied", Toast.LENGTH_SHORT).show(); })
-                .setNegativeButton("Close", null).show();
+        new Sheet(a).icon("share").setTitle("Relatório de " + name).setMessage("Fala da sua última partida. Fica só com você: copie e mande para quem for ajudar.\n\n" + text)
+                .setPositiveButton("Copiar", (d, w) -> { copy(a, text); Toasts.makeText(a, "Copiado", Toast.LENGTH_SHORT).show(); })
+                .setNegativeButton("Fechar", null).show();
     }
 
     private static void copy(Context c, String text) { c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Test report", text)); }

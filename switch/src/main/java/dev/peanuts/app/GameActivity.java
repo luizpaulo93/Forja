@@ -1384,6 +1384,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
     private void end() {
+        DriverDoForja.terminou(this);
         ExitWatch.stopped();
         backToFrontend();
         finish();
