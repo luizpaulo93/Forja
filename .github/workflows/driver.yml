@@ -1,0 +1,34 @@
+# O driver de vídeo de código aberto para as GPUs Xclipse (Samsung Exynos), compilado do código (licença MIT) neste repositório. O driver do aparelho não
+# deixa o motor de Switch desenhar. Sai como driver-xclipse.zip no rascunho; o apk.yml o põe no app, conferido pelo SHA-256 de scripts/baixar_nucleos.py.
+name: Driver Xclipse
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/driver.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  radv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: { COMMIT: 457608bbf4bb2887069942ed3f4a56cfc84fb3ae, NDK: 29.0.14206865 }
+    steps:
+      - name: Código
+        run: |
+          mkdir radv && cd radv && git init -q && git remote add origin https://github.com/Josu64/radv-xclipse-950
+          git fetch -q --depth 1 origin $COMMIT && git checkout -q FETCH_HEAD && test "$(git rev-parse HEAD)" = $COMMIT
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q glslang-tools ninja-build bison flex
+          python3 -m venv ~/v && ~/v/bin/pip install -q 'meson>=1.4' mako packaging pyyaml && echo "$HOME/v/bin" >> $GITHUB_PATH
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;$NDK" > /dev/null
+      - name: Compila
+        run: cd radv && ./build.sh $ANDROID_HOME/ndk/$NDK 2>&1 | tee ../driver.log | tail -40
+      - name: Guarda no rascunho
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gzip -kf driver.log || true
+          for z in radv/dist/*.zip; do cp "$z" driver-xclipse.zip; unzip -l driver-xclipse.zip; unzip -p driver-xclipse.zip meta.json; sha256sum driver-xclipse.zip; done
+          gh release upload compilacao driver.log.gz $(ls driver-xclipse.zip) --clobber
