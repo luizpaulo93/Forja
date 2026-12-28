@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.forja.core;
+
+/** What the Forja's screens and the PS2 core's activity (app.forja.ps2.Ponte) say to each other: the intent's extras */
+public final class Contrato {
+    private Contrato() {}
+    public static final String ATIVIDADE_PS2 = "com.armsx2.Main", PROCESSO_PS2 = ":ps2", LEITOR = ".ps2lib";
+    /** Forja/PS2 */
+    public static final String RAIZ = "forja.raiz";
+    /** The disc: to play, or (with ROTA) the one a page is about */
+    public static final String JOGO = "forja.jogo", PASTA = "forja.pasta", SERIAL = "forja.serial", NOME = "forja.nome", BIOS = "forja.bios", ROTA = "forja.rota";
+}

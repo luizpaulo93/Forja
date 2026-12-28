@@ -72,10 +72,9 @@ internal fun Ps2ReportFlow(controller: Ps2Controller, inGame: Boolean) {
         controller.dialog = Ps2Controller.Dialog(
             I18n.get("bugreport.boot.title") + "\n" + failure.message,
             listOf(
-                Ps2Option(I18n.get("bugreport.menu.title")) { if (BugReportFlow.openForBootFailure(context, failure)) close() },
                 Ps2Option(I18n.get("bugreport.action.close")) { close() },
             ),
-            focus = 1, onDismiss = close,
+            focus = 0, onDismiss = close,
         )
     }
 

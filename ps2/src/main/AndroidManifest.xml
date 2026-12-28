@@ -35,6 +35,7 @@
             android:theme="@style/Theme.ARMSX2"
             android:process=":ps2"
             android:launchMode="singleTop"
+            android:taskAffinity="app.forja.ps2"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density"
             android:hardwareAccelerated="true"
             android:exported="false"
@@ -64,5 +65,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/ps2_files" />
         </provider>
+        <!-- Forja: o codigo dos discos CHD, lido pelo nucleo num processo a parte -->
+        <provider
+            android:name="app.forja.ps2.Leitor"
+            android:process=":ps2lib"
+            android:authorities="${applicationId}.ps2lib"
+            android:exported="false" />
     </application>
 </manifest>

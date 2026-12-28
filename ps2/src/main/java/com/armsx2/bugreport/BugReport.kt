@@ -245,43 +245,11 @@ object BugReport {
      * is not a crash anyone is asked about) as the emulog backup, see [LogBackup].
      */
     fun onDataRootReady(dataRoot: String) {
-        // Once per process: a second call would find the marker the first is still working on.
+        // Forja: nada é preparado para envio, porque os relatórios do ARMSX2 não valem para este app. Fica só a cópia do registro da última partida.
         if (!startupRan.compareAndSet(false, true)) return
-        val root = File(dataRoot)
-        val marker = CrashMarker.read(app)
-        var preserved: CrashEvidence.Preserved? = null
-        // A marker from this very process is a game that is running now (the activity was recreated).
-        val stale = marker?.takeIf { it.pid != Process.myPid() }
-        if (stale != null) {
-            val (verdict, record) = assess(stale)
-            if (verdict is CrashDecision.Verdict.Prompt) {
-                preserved = runCatching { CrashEvidence.preserve(app, root, stale, record, verdict.closedBySystem) }.getOrNull()
-            }
-        }
-        // After the evidence was taken (a crash's emulog is the one renamed away above) and before the
-        // core starts, which opens the emulog for writing and truncates it.
+        val stale = CrashMarker.read(app)?.takeIf { it.pid != Process.myPid() }
         backUpEmulog(dataRoot)
-        thread(isDaemon = true, name = "bugreport-startup") {
-            if (preserved != null) {
-                runCatching { CrashEvidence.complete(app, root, preserved) }
-                val driver = preserved.marker.driverName.ifBlank { preserved.marker.driverId }
-                history.upsert(
-                    HistoryEntry(
-                        localId = preserved.dir.name, code = "", kind = ReportKind.CRASH.wire,
-                        createdAt = preserved.marker.armedAt, title = preserved.marker.title,
-                        serial = preserved.marker.serial, status = HistoryStatus.NOT_SENT,
-                        bytes = dirBytes(preserved.dir),
-                    ),
-                )
-                pendingCrash = PendingCrash(
-                    preserved.dir, preserved.marker.title, preserved.marker.serial, driver,
-                    preserved.marker.armedAt, preserved.marker, preserved.closedBySystem,
-                )
-            }
-            if (stale != null) CrashMarker.clearIfUnchanged(app, stale)
-            runCatching { Housekeeping.run(history, ReportCollector.bundleRoot(app)) }
-            resumePending()
-        }
+        if (stale != null) CrashMarker.clearIfUnchanged(app, stale)
     }
 
     /**

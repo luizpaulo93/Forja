@@ -8,7 +8,7 @@ concurrency:
   group: apk
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -32,9 +32,6 @@ jobs:
         if: failure()
         run: |
           grep -E '^e: |error:|What went wrong|^> |warning: \[|Caused by' build.log | head -300 > erros.txt || true
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with: { name: erros, path: "erros.txt\nbuild.log", retention-days: 3 }
       - name: Junta o APK sem assinatura e a ferramenta de assinar
         run: |
           mkdir -p saida
@@ -43,5 +40,14 @@ jobs:
           cp $B/lib/apksigner.jar saida/
           $B/aapt2 dump badging saida/forja-sem-assinatura.apk | head -40 > saida/badging.txt
           ls -l saida
-      - uses: actions/upload-artifact@v4
-        with: { name: forja, path: saida, retention-days: 7, compression-level: 0 }
+      # Um rascunho de lançamento só aparece para quem pode escrever no repositório: é por ele que o APK sem assinatura sai daqui para ser assinado
+      - name: Guarda no rascunho
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          mkdir -p saida
+          [ -f build.log ] && gzip -kc build.log > saida/build.log.gz
+          [ -f erros.txt ] && cp erros.txt saida/ || echo ok > saida/erros.txt
+          echo "${{ github.sha }} ${{ github.run_number }} ${{ job.status }}" > saida/estado.txt
+          gh release view compilacao >/dev/null 2>&1 || gh release create compilacao --draft --title "Compilação automática (rascunho)" --notes "Não é um lançamento."
+          gh release upload compilacao saida/* --clobber

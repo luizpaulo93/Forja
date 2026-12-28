@@ -124,7 +124,8 @@ object BugReportFlow {
 
     /** From a game's menu in the library. Reads the disc for its CRC, so it suspends. */
     suspend fun openForGame(context: Context, game: GameInfo) {
-        if (session != null || opening) return
+        semEnvio()
+        if (Forja.SEM_RELATORIOS || session != null || opening) return
         val token = beginOpening()
         val origin = withContext(Dispatchers.IO) { runCatching { ReportOrigins.libraryGame(context, game) }.getOrNull() }
         finishOpening(token, origin, ReportKind.OTHER, false)
@@ -156,7 +157,8 @@ object BugReportFlow {
 
     /** Works out the origin off the main thread (it reads disk and the core), then starts the flow. */
     private fun openAsync(kind: ReportKind, keepDump: Boolean = false, makeOrigin: () -> ReportOrigin): Boolean {
-        if (session != null || opening) return false
+        semEnvio()
+        if (Forja.SEM_RELATORIOS || session != null || opening) return false
         val token = beginOpening()
         BugReport.scope.launch {
             val origin = runCatching { makeOrigin() }.getOrNull()
@@ -165,8 +167,15 @@ object BugReportFlow {
         return true
     }
 
+    /** Forja: os relatórios iam para os servidores do ARMSX2, que não cuidam deste app */
+    private object Forja { val SEM_RELATORIOS = true }
+    private fun semEnvio() {
+        val a = MainActivityRuntime.instance ?: return
+        a.runOnUiThread { android.widget.Toast.makeText(a, "O Forja não envia relatórios. O registro fica em Forja/PS2/Dados/logs.", android.widget.Toast.LENGTH_LONG).show() }
+    }
+
     private fun start(origin: ReportOrigin, kind: ReportKind, keepDump: Boolean = false): Boolean {
-        if (session != null) return false
+        if (Forja.SEM_RELATORIOS || session != null) return false
         session = ReportSession(origin, kind).also { it.keepDumpCopy = keepDump }
         stage = FlowStage.KIND
         workingId = null
@@ -678,10 +687,7 @@ private fun BootFailureModal(failure: BootFailure) {
         Text(failure.message, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(14.dp))
         Buttons(
-            FlowButtonSpec(str("bugreport.action.close"), "$layer.close", onClick = close),
-            FlowButtonSpec(str("bugreport.menu.title"), "$layer.report", primary = true) {
-                if (BugReportFlow.openForBootFailure(context, failure)) close()
-            },
+            FlowButtonSpec(str("bugreport.action.close"), "$layer.close", primary = true, onClick = close),
         )
     }
 }

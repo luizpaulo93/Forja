@@ -97,7 +97,7 @@ public class CoreTest {
 
     @Test public void saves() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); p.criarBase();
-        File g = p.criarJogo(Pastas.Console.PS2, "GoW", "SCUS-97481"), s = p.sistemaPs2(), c = new File(s, "memcards/SCUS-97481.ps2");
+        File g = p.criarJogo(Pastas.Console.PS2, "GoW", "SCUS-97481"), s = p.dadosPs2(), c = new File(s, "memcards/SCUS-97481.ps2");
         c.getParentFile().mkdirs(); Files.write(c.toPath(), new byte[] {1}); c.setLastModified(1_000_000_000_000L);
         File st = new File(s, "sstates/SCUS-97481 (2F123FD8).00.p2s"), outro = new File(s, "sstates/SLUS-20973 (2F123FD8).00.p2s");
         st.getParentFile().mkdirs(); Files.write(st.toPath(), new byte[] {5}); Files.write(outro.toPath(), new byte[] {6});
@@ -116,7 +116,7 @@ public class CoreTest {
 
     @Test public void modsETexturas() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); p.criarBase();
-        File g = p.criarJogo(Pastas.Console.PS2, "GoW", "SCUS-97481"), s = p.sistemaPs2();
+        File g = p.criarJogo(Pastas.Console.PS2, "GoW", "SCUS-97481"), s = p.dadosPs2();
         File m = new File(g, "Mods/2F123FD8 60 fps.pnach"); Files.write(m.toPath(), "[60 FPS]\npatch=1,EE,0,word,0\n".getBytes());
         Files.write(new File(g, "Traducoes/wide.pnach").toPath(), "[Widescreen 16:9]\n".getBytes());
         File meuOutro = new File(s, "cheats/SCUS-97481_2F123FD8 meu.pnach"); meuOutro.getParentFile().mkdirs(); Files.write(meuOutro.toPath(), new byte[] {1});
@@ -139,6 +139,32 @@ public class CoreTest {
         assertEquals(Map.of("ALCH-1", "Kata: \"A\"", "SLUS-20973", "It's"), TitulosPs2.ler(new StringReader(y), Set.of("ALCH-1", "SLUS-20973")));
         File db = new File(System.getProperty("gameindex", "/nao"));
         if (db.isFile()) assertEquals("God of War II", TitulosPs2.ler(new FileReader(db), Set.of("SCUS-97481")).get("SCUS-97481"));
+    }
+
+    @Test public void sistema() throws Exception {
+        File d = tmp.newFolder("sis"), fw = new File(d, "x/Firmware 19"), bios = new File(d, "scph.bin"), ruim = new File(d, "nada.bin");
+        assertTrue(fw.mkdirs());
+        for (int i = 0; i < 120; i++) Files.write(new File(fw, i + ".nca").toPath(), new byte[1]);
+        byte[] b = new byte[4 << 20];
+        int o = 0x2700; String[] n = {"RESET", "ROMDIR", "EXTINFO", "ROMVER"}; int[] t = {o, 0x50, 0x25, 14};
+        for (int i = 0; i < 4; i++) {
+            System.arraycopy(n[i].getBytes("US-ASCII"), 0, b, o + i * 16, n[i].length());
+            for (int k = 0; k < 4; k++) b[o + i * 16 + 12 + k] = (byte) (t[i] >> 8 * k);
+        }
+        System.arraycopy("0230EC20080220".getBytes("US-ASCII"), 0, b, o + 0x50 + 0x30, 14);
+        Files.write(bios.toPath(), b); Files.write(ruim.toPath(), new byte[4 << 20]);
+        StringBuilder k = new StringBuilder("header_key = ").append("ab".repeat(32)).append("\nmaster_key_12 = ").append("cd".repeat(16)).append("\n");
+        Files.write(new File(d, "prod.keys").toPath(), k.toString().getBytes("US-ASCII"));
+        Files.write(new File(d, "title.keys").toPath(), "0100=11\n".getBytes("US-ASCII"));
+        Files.write(new File(d, "Lossless.dll").toPath(), "MZ..".getBytes("US-ASCII"));
+        Sistema s = Sistema.examinar(d);
+        assertEquals("v2.30 Europa", s.bios.get(0).texto()); assertEquals("20/02/2008", s.bios.get(0).data); assertEquals(1, s.bios.size());
+        assertEquals(List.of(ruim), s.biosRuins);
+        assertEquals(fw, s.firmware); assertEquals(120, s.firmwareArquivos); assertEquals(0x12, s.chavesAte); assertNull(s.chavesProblema);
+        assertNotNull(s.dll); assertTrue(s.ps2Pronto() && s.switchPronto());
+        Files.write(new File(d, "prod.keys").toPath(), "oi\n".getBytes("US-ASCII"));
+        s = Sistema.examinar(d); assertNotNull(s.chavesProblema); assertFalse(s.switchPronto());
+        assertFalse(Sistema.examinar(new File(d, "nao-existe")).ps2Pronto());
     }
 
     // ---- patches ----

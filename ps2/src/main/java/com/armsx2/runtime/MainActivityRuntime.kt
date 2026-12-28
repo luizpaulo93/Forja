@@ -1038,6 +1038,8 @@ open class MainActivityRuntime : ComponentActivity() {
         }
 
         private fun applyRendererPrefs() {
+            // Forja: os patches da pasta do jogo entram antes de os ajustes dele serem lidos
+            currentGame.value?.let { app.forja.ps2.Ponte.antesDoJogo(m_szGamefile, it.serial) }
             // Resolve per-game (∘ global) settings up front so the renderer backend
             // and internal resolution come from THIS title's tier, not a stale
             // global value. Sync the session state the Renderer UI reads, too.
@@ -3515,6 +3517,8 @@ open class MainActivityRuntime : ComponentActivity() {
                     }
                 }
             }
+
+            app.forja.ps2.Ponte.Camada(this@MainActivityRuntime)
 
             // THE modal host and THE on-screen keyboard host — exactly one of each, at the
             // Compose root, above every surface in either arm of the branch above.

@@ -20,7 +20,7 @@ import java.net.URL
  * Every call blocks: use them off the main thread.
  */
 internal object RemotePlayLobby {
-    private const val BASE = "https://remote-play.armsx2mail.workers.dev/v1/armsx2/lobbies"
+    private const val BASE = "https://salas.invalid"   // Forja: o servidor de salas é do ARMSX2; o jogo remoto na mesma rede Wi-Fi não passa por ele
 
     // As the service draws them: no 0/O, 1/I/L, since a code is read aloud and typed on a pad.
     private const val ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"

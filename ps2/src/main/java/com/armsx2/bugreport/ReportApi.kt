@@ -10,7 +10,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** The report server's address. One constant, so moving to another host is a one-line change. */
-internal const val REPORT_SERVER = "https://reports.ps2ktxpak.net"
+internal const val REPORT_SERVER = "https://relatorios.invalid"   // Forja: nenhum relatório vai para os servidores do ARMSX2
 
 /**
  * A call the server refused or that never got an answer.

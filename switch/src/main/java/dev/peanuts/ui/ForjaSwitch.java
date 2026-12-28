@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package dev.peanuts.ui;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import app.forja.core.Pastas;
+import app.forja.core.Sistema;
+import dev.peanuts.PeanutsPrefs;
+import dev.peanuts.app.ForjaSaves;
+import dev.peanuts.mods.ModImporter;
+import dev.peanuts.mods.ModRuntime;
+
+/** Forja's folders on the Switch side: the library reads them, the keys and the firmware come from Forja/Sistema, and each game gets its own folder */
+public final class ForjaSwitch {
+    private ForjaSwitch() {}
+    private static final String TAG = "Forja";
+
+    /** The library's folders are Forja's from the start, so Peanuts' own first-run setup has nothing left to ask */
+    public static void prepara(Context c, Pastas p) {
+        List<String> g = new ArrayList<>(PeanutsPrefs.gameDirs(c)), e = new ArrayList<>(PeanutsPrefs.addonDirs(c));
+        String jogos = p.jogos(Pastas.Console.SWITCH).getPath(), extras = p.porJogo(Pastas.Console.SWITCH).getPath();
+        if (!g.contains(jogos)) { g.add(0, jogos); PeanutsPrefs.gameDirs(c, g); }
+        if (!e.contains(extras)) { e.add(0, extras); PeanutsPrefs.addonDirs(c, e); }
+        if (!PeanutsPrefs.setupDone(c)) PeanutsPrefs.setupDone(c, true);
+    }
+
+    public static boolean temChaves(Context c) { return PeanutsPrefs.hasKeys(c); }
+    public static boolean temFirmware(Context c) { return PeanutsPrefs.hasFonts(c); }
+
+    /**
+     * The keys and the firmware found in Forja/Sistema, taken into the app (slow: off the main thread). Peanuts' importer has the last word on both: what it
+     * refuses changes nothing. Returns {keys' problem, firmware's problem}, null where there is none. A file that was tried is tried again only when it changed
+     */
+    public static String[] sistema(Context c, Sistema s) {
+        SharedPreferences prefs = c.getSharedPreferences("forja", Context.MODE_PRIVATE);
+        ImporterPort imp = ImporterPort.get();
+        String[] erro = new String[2];
+        boolean novas = false;
+        if (s.chaves != null && s.chavesProblema == null) {
+            String marca = marca(s.chaves);
+            if (!marca.equals(prefs.getString("chaves", null)) || !temChaves(c) && prefs.getString("chaves_erro", null) == null) {
+                File fim = PeanutsPrefs.keysFile(c), tmp = new File(fim.getPath() + ".forja.tmp");
+                fim.getParentFile().mkdirs();
+                String e = null;
+                try {
+                    Files.copy(s.chaves.toPath(), tmp.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    if (imp.available() && imp.keys(tmp.getPath()) != 0) {
+                        e = imp.lastError();
+                        ImporterPort.Holder.KEYS_OK = false;
+                        ImporterPort.ensureKeys(c);   // the app's own again
+                    } else {
+                        Files.move(tmp.toPath(), fim.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                        ImporterPort.Holder.KEYS_OK = imp.available();
+                        novas = true;
+                    }
+                } catch (IOException | SecurityException x) { e = String.valueOf(x.getMessage()); }
+                tmp.delete();
+                guarda(prefs, "chaves", marca, e);
+            }
+            erro[0] = prefs.getString("chaves_erro", null);
+        }
+        if (s.firmware != null && temChaves(c)) {
+            String marca = marca(s.firmware) + "|" + s.firmwareArquivos;
+            boolean outro = !marca.equals(prefs.getString("firmware", null));
+            if (outro || novas && prefs.getString("firmware_erro", null) != null || !temFirmware(c) && prefs.getString("firmware_erro", null) == null) {
+                String e = null;
+                if (!imp.available()) e = "o leitor de firmware não está neste app";
+                else if (!ImporterPort.ensureKeys(c)) e = "as chaves não abriram";
+                else {
+                    File fontes = PeanutsPrefs.fontsDir(c);
+                    fontes.mkdirs();
+                    PeanutsPrefs.firmwareDir(c, s.firmware.getPath());
+                    if (imp.firmwareFonts(s.firmware.getPath(), fontes.getPath()) == 0) PeanutsPrefs.firmwareRead(c, LibrarySettings.FIRMWARE_READ);
+                    else e = imp.lastError();
+                }
+                guarda(prefs, "firmware", marca, e);
+            }
+            erro[1] = prefs.getString("firmware_erro", null);
+        }
+        return erro;
+    }
+
+    private static void guarda(SharedPreferences p, String nome, String marca, String erro) {
+        if (erro != null) Log.w(TAG, nome + ": " + erro);
+        SharedPreferences.Editor e = p.edit().putString(nome, marca);
+        if (erro == null) e.remove(nome + "_erro"); else e.putString(nome + "_erro", erro);
+        e.commit();
+    }
+
+    private static String marca(File f) { return f.getPath() + "|" + f.length() + "|" + f.lastModified(); }
+
+    /** Try again even what was refused before (the page's Check again) */
+    public static void esquece(Context c) {
+        SharedPreferences p = c.getSharedPreferences("forja", Context.MODE_PRIVATE);
+        SharedPreferences.Editor e = p.edit();
+        if (p.contains("chaves_erro")) e.remove("chaves").remove("chaves_erro");
+        if (p.contains("firmware_erro")) e.remove("firmware").remove("firmware_erro");
+        e.commit();
+    }
+
+    /** The library read its folders (Library.scan, on its thread): a folder for each game, its saves kept there, and what the player put in Mods, Traducoes and Dublagem installed */
+    static void titulos(Context c, List<LibraryScanner.Title> lista) {
+        if (!android.os.Environment.isExternalStorageManager()) return;
+        Pastas p = app.forja.tela.Forja.PASTAS;
+        for (LibraryScanner.Title t : lista) {
+            if (t.titleId == null || !t.titleId.matches("[0-9A-Fa-f]{16}")) continue;
+            try {
+                File d = p.criarJogo(Pastas.Console.SWITCH, t.name, t.titleId.toUpperCase(Locale.ROOT));
+                ForjaSaves.liga(c, t.titleId, new File(d, Pastas.SAVES));
+                if (t.base != null) mods(c, t, d);
+            } catch (IOException | RuntimeException e) { Log.w(TAG, t.titleId + ": " + e); }
+        }
+    }
+
+    /** What an entry of the game's folder came to, for its page: null not tried yet, "" installed, else why not */
+    public static String resultado(Context c, File f) { return c.getSharedPreferences("forja_mods", Context.MODE_PRIVATE).getString(marcaMod(f), null); }
+    private static String marcaMod(File f) { return f.getPath() + "|" + f.length() + "|" + f.lastModified(); }
+
+    private static void mods(Context c, LibraryScanner.Title t, File pasta) {
+        SharedPreferences feitos = c.getSharedPreferences("forja_mods", Context.MODE_PRIVATE);
+        File raiz = null;
+        for (String parte : new String[] {Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) {
+            File[] l = new File(pasta, parte).listFiles();
+            if (l != null) for (File f : l) {
+                String n = f.getName();
+                if (n.startsWith(".") || feitos.contains(marcaMod(f)) || System.currentTimeMillis() - f.lastModified() < 15_000) continue;   // still being copied, maybe
+                boolean zip = n.toLowerCase(Locale.ROOT).endsWith(".zip");
+                if (!f.isDirectory() && !zip) { feitos.edit().putString(marcaMod(f), "só entra pasta de mod ou .zip").apply(); continue; }
+                if (raiz == null) raiz = ModRuntime.modsRoot(ModRuntime.home(c, t.titleId, t.launch, t.home));
+                File area = null;
+                String erro;
+                try {
+                    File de = f;
+                    if (zip) {
+                        area = new File(c.getExternalFilesDir(null), "forja-mod");
+                        apaga(area);
+                        area.mkdirs();
+                        try (java.io.InputStream in = new java.io.BufferedInputStream(new java.io.FileInputStream(f), 1 << 16)) { ModImporter.extractZip(in, area, f.length(), null); }
+                        de = area;
+                    }
+                    erro = ModImporter.freeSpaceProblem(de, raiz);
+                    if (erro == null) {
+                        String nome = (parte.equals(Pastas.MODS) ? "" : parte.equals(Pastas.DUBLAGEM) ? "Dublagem - " : "Tradução - ") + (zip ? n.substring(0, n.length() - 4) : n);
+                        ModImporter.Result r = ModImporter.importFrom(de, raiz, t.titleId, nome, null);
+                        erro = r.ok ? "" : r.error;
+                    }
+                } catch (IOException | RuntimeException e) { erro = String.valueOf(e.getMessage()); }
+                if (area != null) apaga(area);
+                Log.i(TAG, t.titleId + " " + parte + "/" + n + ": " + (erro.isEmpty() ? "instalado" : erro));
+                feitos.edit().putString(marcaMod(f), erro).apply();
+            }
+        }
+    }
+
+    private static void apaga(File d) {
+        File[] l = d.listFiles();
+        if (l != null) for (File f : l) apaga(f);
+        d.delete();
+    }
+
+    /** The folders changed: read the library again */
+    public static void rele(android.app.Activity a) { Library.rescan(a); }
+}

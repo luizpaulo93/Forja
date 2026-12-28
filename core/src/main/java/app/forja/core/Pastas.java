@@ -18,17 +18,17 @@ import java.util.regex.Pattern;
  * <pre>
  * Forja/
  *   LEIA-ME.txt
+ *   Sistema/                      one place for the player's own PS2 BIOS, prod.keys, firmware (and Lossless.dll): the app finds and checks them (Sistema)
  *   DLL/                          the player's own Lossless.dll (frame generation, both consoles)
- *   PS2/BIOS  PS2/Jogos  PS2/Sistema
+ *   PS2/Jogos  PS2/Dados          Dados is the core's own folder (cards, states, textures)
  *   PS2/Por jogo/&lt;name [SLUS-12345]&gt;/{Saves,Mods,Texturas,Traducoes,Dublagem}
- *   Switch/Chaves  Switch/Firmware  Switch/Jogos
+ *   Switch/Jogos
  *   Switch/Por jogo/&lt;name [0100...]&gt;/{Updates,DLC,Saves,Mods,Traducoes,Dublagem}
  * </pre>
  * The key in brackets is what ties a folder to its game: the player may rename the rest. Nothing here ever deletes or renames a folder.
  */
 public final class Pastas {
-    public static final String RAIZ = "Forja", POR_JOGO = "Por jogo", JOGOS = "Jogos", BIOS = "BIOS", SISTEMA = "Sistema", CHAVES = "Chaves",
-            FIRMWARE = "Firmware", DLL = "DLL", SAVES = "Saves", MODS = "Mods", TEXTURAS = "Texturas", TRADUCOES = "Traducoes", DUBLAGEM = "Dublagem",
+    public static final String RAIZ = "Forja", POR_JOGO = "Por jogo", JOGOS = "Jogos", SISTEMA = "Sistema", DADOS = "Dados", DLL = "DLL", SAVES = "Saves", MODS = "Mods", TEXTURAS = "Texturas", TRADUCOES = "Traducoes", DUBLAGEM = "Dublagem",
             UPDATES = "Updates", DLC = "DLC";
 
     public enum Console {
@@ -51,21 +51,20 @@ public final class Pastas {
     public File console(Console c) { return new File(raiz, c.pasta); }
     public File porJogo(Console c) { return new File(console(c), POR_JOGO); }
     public File jogos(Console c) { return new File(console(c), JOGOS); }
-    public File bios() { return new File(console(Console.PS2), BIOS); }
-    public File sistemaPs2() { return new File(console(Console.PS2), SISTEMA); }
-    public File chaves() { return new File(console(Console.SWITCH), CHAVES); }
-    public File firmware() { return new File(console(Console.SWITCH), FIRMWARE); }
+    /** BIOS, keys and firmware of both consoles, dropped here once */
+    public File sistema() { return new File(raiz, SISTEMA); }
+    public File dadosPs2() { return new File(console(Console.PS2), DADOS); }
     public File dll() { return new File(raiz, DLL); }
 
     /** The fixed part of the tree. Returns what could not be made (empty: everything is there) */
     public List<File> criarBase() {
         List<File> faltou = new ArrayList<>();
-        for (File d : new File[] {raiz, dll(), bios(), jogos(Console.PS2), sistemaPs2(), porJogo(Console.PS2), chaves(), firmware(), jogos(Console.SWITCH),
+        for (File d : new File[] {raiz, sistema(), dll(), jogos(Console.PS2), dadosPs2(), porJogo(Console.PS2), jogos(Console.SWITCH),
                 porJogo(Console.SWITCH)}) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
         if (faltou.isEmpty()) {
             escrever(new File(raiz, "LEIA-ME.txt"), LEIAME);
             // the emulator's own files (textures, covers, screenshots of its interface) stay out of the phone's gallery
-            escrever(new File(sistemaPs2(), ".nomedia"), "");
+            escrever(new File(dadosPs2(), ".nomedia"), "");
             escrever(new File(porJogo(Console.PS2), ".nomedia"), "");
             escrever(new File(porJogo(Console.SWITCH), ".nomedia"), "");
         }
@@ -116,12 +115,11 @@ public final class Pastas {
         return (n.isEmpty() ? "Jogo" : n) + " [" + chave.toUpperCase(Locale.ROOT) + "]";
     }
 
-    static final String LEIAME = "DUPLEX: onde colocar cada coisa\n\n"
-            + "PS2/BIOS ............ a BIOS do seu PlayStation 2 (arquivo .bin)\n"
+    static final String LEIAME = "FORJA: onde colocar cada coisa\n\n"
+            + "Sistema ............. a BIOS do seu PS2 (.bin), o prod.keys e o firmware do seu Switch (pasta ou .zip).\n"
+            + "                      Pode soltar tudo junto: o app acha cada um, confere e mostra o que falta\n"
             + "PS2/Jogos ........... ISO, BIN/CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U\n"
-            + "PS2/Sistema ......... pasta do emulador (cartoes de memoria, estados, texturas). Nao mexa sem copia\n"
-            + "Switch/Chaves ....... prod.keys do seu Switch\n"
-            + "Switch/Firmware ..... firmware do seu Switch (pasta ou .zip)\n"
+            + "PS2/Dados ........... pasta do emulador (cartoes de memoria, estados, texturas). Nao mexa sem copia\n"
             + "Switch/Jogos ........ NSP, NSZ, XCI, XCZ, NUP ou pasta do jogo\n"
             + "DLL ................. seu Lossless.dll, se quiser usar geracao de quadros LSFG\n\n"
             + "Cada jogo ganha a pasta dele em \"Por jogo\" quando aparece na lista:\n"

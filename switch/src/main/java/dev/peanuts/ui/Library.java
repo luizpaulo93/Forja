@@ -651,6 +651,7 @@ public final class Library {
                 if (b == null) continue;
                 UI.post(() -> { icons.put(x.titleId, b); BottomScreen.icon(x.titleId, b); TextView tile = tiles.get(x.titleId); if (tile != null) Motion.cover(tile, b); });
             }
+            ForjaSwitch.titulos(a, t);   // Forja: a pasta de cada jogo, com o que foi posto nela
             GamePictures.sync(a, t, list);   // the frontend's covers and banners (Settings › Library › Frontend pictures), after the game's own are kept
             if (!catalogFetched) {
                 List<CompanionPort.Item> c = CompanionPort.fetch();
