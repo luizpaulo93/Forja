@@ -54,17 +54,6 @@ public final class Snes {
     private static Opcoes o;
     public static synchronized Opcoes opcoes(Context c) { return o == null ? o = new Opcoes(new File(c.getFilesDir(), "mais/snes.json")) : o; }
 
-    public static final Mais MAIS = new Mais() {
-        @Override public List<Opcoes.Opcao> lista() { return LISTA; }
-        @Override public Opcoes opcoes(Context c) { return Snes.opcoes(c); }
-        @Override public String[] notas() { return NOTAS; }
-        @Override public int nivel(Context c, String jogo) { return Snes.nivel(c, jogo); }
-        @Override public void nivel(Context c, String jogo, int n) { Snes.nivel(c, jogo, n); }
-        @Override public String valor(Context c, String jogo, Opcoes.Opcao q) { return Snes.valor(c, jogo, q); }
-        @Override public void muda(Context c, String jogo, Opcoes.Opcao q, String v) { Snes.muda(c, jogo, q, v); }
-        @Override public String nucleo() { return "bsnes, e bsnes-hd na tela larga de verdade. Licença GPL-3.0"; }
-    };
-
     // ---- Qualidade ----
 
     public static final String[] NOTAS = {
@@ -75,42 +64,20 @@ public final class Snes {
             "Cenário 3D em 8 vezes. Só para aparelho com folga",
             "Cada ajuste do seu jeito, em Ajustes"};
 
-    public static int nivel(Context c, String jogo) {
-        Opcoes p = opcoes(c);
-        if (jogo != null && p.proprio(jogo, "nivel") == null) for (Opcoes.Opcao q : LISTA) if (q.nivel && p.proprio(jogo, q.chave) != null) return Qualidade.AVANCADO;
-        try { int n = Integer.parseInt(p.le(jogo, "nivel", "0")); return n < 0 || n > Qualidade.AVANCADO ? 0 : n; } catch (NumberFormatException e) { return 0; }
-    }
-
-    public static void nivel(Context c, String jogo, int n) {
-        Opcoes p = opcoes(c);
-        p.escreve(jogo, "nivel", String.valueOf(n));
-        if (n == Qualidade.AUTOMATICO) { p.escreve(jogo, "medido", null); p.escreve(jogo, "teto", null); }
-    }
-
-    /** O valor de um ajuste, com o nível de Qualidade por cima dos que ele escolhe */
-    public static String valor(Context c, String jogo, Opcoes.Opcao q) {
-        Opcoes p = opcoes(c);
-        int n = q.nivel ? nivel(c, jogo) : Qualidade.AVANCADO;
-        if (n == Qualidade.AVANCADO) return p.le(jogo, q);
-        if (q != MODO7) return q.padrao;
-        switch (n) {
-            case Qualidade.ECONOMIA: return "1";
-            case Qualidade.FLUIDO: return "2";
-            case Qualidade.BONITO: return "4";
-            case Qualidade.MAXIMO: return "8";
-            default: return p.le(jogo, "medido", "5");   // 1280 x 1120: já preenche a altura do Tab S9 deitado sem ampliar muito
+    public static final Mais MAIS = new PorNivel(LISTA, NOTAS, "bsnes, e bsnes-hd na tela larga de verdade. Licença GPL-3.0") {
+        @Override public Opcoes opcoes(Context c) { return Snes.opcoes(c); }
+        @Override String doNivel(Context c, String jogo, int n, Opcoes.Opcao q) {
+            if (q != MODO7) return q.padrao;
+            switch (n) {
+                case Qualidade.ECONOMIA: return "1";
+                case Qualidade.FLUIDO: return "2";
+                case Qualidade.BONITO: return "4";
+                case Qualidade.MAXIMO: return "8";
+                default: return opcoes(c).le(jogo, "medido", "5");   // 1280 x 1120: já preenche a altura do Tab S9 deitado sem ampliar muito
+            }
         }
-    }
-
-    /** Mudou à mão: os que o nível escolhia ficam como estavam, e daí em diante cada um é da pessoa */
-    public static void muda(Context c, String jogo, Opcoes.Opcao q, String v) {
-        Opcoes p = opcoes(c);
-        if (q.nivel && nivel(c, jogo) != Qualidade.AVANCADO) {
-            for (Opcoes.Opcao x : LISTA) if (x.nivel) p.escreve(jogo, x.chave, valor(c, jogo, x));
-            p.escreve(jogo, "nivel", String.valueOf(Qualidade.AVANCADO));
-        }
-        p.escreve(jogo, q.chave, v);
-    }
+    };
+    public static String valor(Context c, String jogo, Opcoes.Opcao q) { return MAIS.valor(c, jogo, q); }
 
     public static boolean larga(String proporcao) { return proporcao.startsWith("larga"); }
 

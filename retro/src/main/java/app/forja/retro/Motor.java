@@ -8,6 +8,11 @@ final class Motor {
     private Motor() {}
     static { System.loadLibrary("forjaretro"); }
 
+    interface Vibra { void vibra(int jogador, int forca); }
+    static volatile Vibra aoVibrar;
+    /** Chamado pela linha do jogo: a força vai de 0 a 65535 */
+    static void vibra(int jogador, int forca) { Vibra v = aoVibrar; if (v != null) v.vibra(jogador, forca); }
+
     /** "" quando abriu, ou o motivo */
     static native String abre(String nucleo, String jogo, String sistema, String saves, String[] opcoes);
     static native String janela(Surface s, float hz);
@@ -15,6 +20,8 @@ final class Motor {
     static native void pausa(boolean p);
     static native void fecha();
     static native void botoes(int jogador, int bits);
+    /** Analógicos, de -32768 a 32767 */
+    static native void eixos(int jogador, int x, int y, int cx, int cy);
     static native void mouse(int dx, int dy, int botoes);
     static native void porta(int p, int tipo);
     static native void opcao(String k, String v);

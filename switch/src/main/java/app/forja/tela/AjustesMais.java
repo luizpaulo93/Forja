@@ -70,7 +70,7 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         }
     }
     /** Os nomes das primeiras opções do grupo */
-    static String resumo(Mais m, String grupo) {
+    public static String resumo(Mais m, String grupo) {
         List<String> l = new ArrayList<>();
         for (Opcoes.Opcao q : m.lista()) if (q.grupo.equals(grupo) && l.size() < 4) l.add(l.isEmpty() ? q.titulo : q.titulo.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + q.titulo.substring(1));
         return String.join(", ", l);

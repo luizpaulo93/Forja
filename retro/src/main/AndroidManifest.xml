@@ -13,5 +13,16 @@
             android:theme="@style/Theme.Peanuts"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode" />
         <provider android:name="app.forja.retro.Tema" android:authorities="${applicationId}.theme.snes" android:exported="false" android:initOrder="100" android:process=":snes" />
+        <!-- O jogo de Nintendo 64, também só dele -->
+        <activity
+            android:name="app.forja.retro.JogoN64"
+            android:exported="false"
+            android:process=":n64"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.n64"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.Peanuts"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode" />
+        <provider android:name="app.forja.retro.Tema64" android:authorities="${applicationId}.theme.n64" android:exported="false" android:initOrder="100" android:process=":n64" />
     </application>
 </manifest>

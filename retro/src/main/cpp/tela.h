@@ -5,6 +5,7 @@
 #include <GLES3/gl3.h>
 #include <android/native_window.h>
 #include <string>
+#include <vector>
 #include "nucleo.h"
 
 struct Imagem {
@@ -20,10 +21,19 @@ public:
     void fecha();
     bool pronta() const { return sup != EGL_NO_SURFACE; }
     void desenha(const Quadro& q, float propDoNucleo, const Imagem& im);
+    // O lado do núcleo que desenha na placa: um contexto só dele, que divide as texturas com o da tela
+    bool aceita(retro_hw_render_callback* c);
+    std::string abreNucleo(unsigned larg, unsigned alt, bool profundidade, bool estencil, bool debaixo);
+    void entraNoNucleo(unsigned larg, unsigned alt);       // o contexto dele, com lugar para um quadro deste tamanho
+    std::vector<uint32_t> foto(const Quadro& q, unsigned& larg, unsigned& alt);
     int largura = 0, altura = 0;
     float ret[4] = {0, 0, 1, 1};     // onde o jogo ficou, em fração da tela: x, y, larg, alt (o toque do mouse usa)
 private:
     void refaz(const Quadro& q);
+    std::string inicia();
+    void lugar(unsigned larg, unsigned alt);
+    static uintptr_t fboDoNucleo();
+    EGLContext ctxN = EGL_NO_CONTEXT; EGLSurface supN = EGL_NO_SURFACE; GLuint fboN = 0, texN = 0, prof = 0; unsigned nw = 0, nh = 0; bool querProf = false, querEst = false, debaixo = false; GLsync cerca = nullptr;
     GLuint programa(const char* fs);
     void passe(GLuint prog, GLuint tex, float tw, float th);
     EGLDisplay dpy = EGL_NO_DISPLAY; EGLContext ctx = EGL_NO_CONTEXT; EGLSurface sup = EGL_NO_SURFACE; EGLConfig cfg = nullptr;

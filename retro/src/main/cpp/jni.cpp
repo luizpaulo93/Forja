@@ -20,6 +20,7 @@
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "ForjaRetro", __VA_ARGS__)
 
 namespace {
+extern JavaVM* vm;
 struct Motor {
     Nucleo nucleo; TelaGL tela; Ressoa som;
     std::thread linha;
@@ -130,17 +131,23 @@ struct Motor {
         nucleo.fecha();
         tela.fecha();
         laco = nullptr;
+        if (vm) vm->DetachCurrentThread();
     }
 };
 Motor* m = nullptr;
+JavaVM* vm = nullptr;
+jclass motor = nullptr; jmethodID vibraId = nullptr;
 std::string str(JNIEnv* e, jstring s) { if (!s) return ""; const char* c = e->GetStringUTFChars(s, nullptr); std::string r = c; e->ReleaseStringUTFChars(s, c); return r; }
 }
 
 #define F(tipo, nome) extern "C" JNIEXPORT tipo JNICALL Java_app_forja_retro_Motor_##nome
 
-F(jstring, abre)(JNIEnv* e, jclass, jstring lib, jstring jogo, jstring sis, jstring saves, jobjectArray ops) {
+F(jstring, abre)(JNIEnv* e, jclass classe, jstring lib, jstring jogo, jstring sis, jstring saves, jobjectArray ops) {
     if (m) return e->NewStringUTF("já há um jogo aberto");
     m = new Motor;
+    if (!motor) { e->GetJavaVM(&vm); motor = (jclass) e->NewGlobalRef(classe); vibraId = e->GetStaticMethodID(motor, "vibra", "(II)V"); }
+    m->nucleo.vibra = [](int p, int f) { JNIEnv* j = nullptr; if (vm->GetEnv((void**) &j, JNI_VERSION_1_6) != JNI_OK && vm->AttachCurrentThread(&j, nullptr) != JNI_OK) return; j->CallStaticVoidMethod(motor, vibraId, p, f); };
+    m->nucleo.aceita = [](retro_hw_render_callback* c) { return m->tela.aceita(c); };
     m->nucleo.diario = [](int n, const char* s) { __android_log_print(n >= RETRO_LOG_ERROR ? ANDROID_LOG_ERROR : ANDROID_LOG_INFO, "ForjaRetro", "%s", s); };
     for (int i = 0, n = ops ? e->GetArrayLength(ops) : 0; i + 1 < n; i += 2) {
         auto a = (jstring) e->GetObjectArrayElement(ops, i), b = (jstring) e->GetObjectArrayElement(ops, i + 1);
@@ -148,7 +155,15 @@ F(jstring, abre)(JNIEnv* e, jclass, jstring lib, jstring jogo, jstring sis, jstr
     }
     m->linha = std::thread([] { m->corre(); });
     std::string erro, l = str(e, lib), j = str(e, jogo), s = str(e, sis), v = str(e, saves);
-    m->faz([&] { erro = m->nucleo.abre(l, j, s, v); if (erro.empty()) m->abreSom(); });
+    m->faz([&] {
+        erro = m->nucleo.abre(l, j, s, v);
+        if (erro.empty() && m->nucleo.pediuPlaca) {
+            Nucleo& n = m->nucleo;
+            erro = m->tela.abreNucleo(n.larguraMax, n.alturaMax, n.hw.depth, n.hw.stencil, n.hw.bottom_left_origin);
+            if (erro.empty()) { n.contexto = [] { m->tela.entraNoNucleo(m->nucleo.larguraMax, m->nucleo.alturaMax); }; n.prepara(); }
+        }
+        if (erro.empty()) m->abreSom();
+    });
     return e->NewStringUTF(erro.c_str());
 }
 F(jstring, janela)(JNIEnv* e, jclass, jobject sup, jfloat hz) {
@@ -177,6 +192,7 @@ F(void, fecha)(JNIEnv*, jclass) {
     delete m; m = nullptr;
 }
 F(void, botoes)(JNIEnv*, jclass, jint p, jint b) { if (m && p >= 0 && p < 5) m->nucleo.botoes[p] = (uint32_t) b; }
+F(void, eixos)(JNIEnv*, jclass, jint p, jint x, jint y, jint cx, jint cy) { if (m && p >= 0 && p < 5) { auto& a = m->nucleo.eixos[p]; a[0] = (int16_t) x; a[1] = (int16_t) y; a[2] = (int16_t) cx; a[3] = (int16_t) cy; } }
 F(void, mouse)(JNIEnv*, jclass, jint dx, jint dy, jint b) { if (m) { m->nucleo.mouseX += dx; m->nucleo.mouseY += dy; m->nucleo.mouseB = b; } }
 F(void, porta)(JNIEnv*, jclass, jint p, jint t) { if (m) m->poe([=] { m->nucleo.porta(p, t); }); }
 F(void, opcao)(JNIEnv* e, jclass, jstring k, jstring v) { if (m) m->nucleo.opcao(str(e, k), str(e, v)); }
@@ -213,7 +229,14 @@ F(jboolean, volta)(JNIEnv* e, jclass, jbyteArray a) {
 F(jintArray, foto)(JNIEnv* e, jclass) {
     if (!m) return nullptr;
     std::vector<jint> v;
-    m->faz([&] { const Quadro& q = m->nucleo.quadro; v.reserve(q.px.size() + 2); v.push_back((jint) q.larg); v.push_back((jint) q.alt); for (uint32_t p : q.px) v.push_back((jint) ((p & 0xff00ff00u) | (p & 0xff) << 16 | (p >> 16 & 0xff))); });
+    m->faz([&] {
+        unsigned w = 0, h = 0;
+        std::vector<uint32_t> px = m->tela.foto(m->nucleo.quadro, w, h);
+        if (px.empty()) { v = {0, 0}; return; }
+        unsigned k = std::max(1u, h / 480);          // a foto é pequena: de k em k pixels
+        v.reserve((size_t) (w / k) * (h / k) + 2); v.push_back((jint) (w / k)); v.push_back((jint) (h / k));
+        for (unsigned y = 0; y + k <= h / k * k; y += k) for (unsigned x = 0; x + k <= w / k * k; x += k) { uint32_t p = px[(size_t) y * w + x]; v.push_back((jint) (0xff000000u | (p & 0xff00u) | (p & 0xff) << 16 | (p >> 16 & 0xff))); }
+    });
     jintArray a = e->NewIntArray((jsize) v.size());
     if (a) e->SetIntArrayRegion(a, 0, (jsize) v.size(), v.data());
     return a;

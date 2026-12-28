@@ -23,26 +23,28 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
+import app.forja.tela.AjustesMais;
 import app.forja.tela.ListaOpcoes;
+import app.forja.tela.Mais;
 import app.forja.tela.Opcoes;
-import app.forja.tela.Snes;
 import app.forja.tela.Tela;
 import dev.peanuts.app.Qualidade;
 import dev.peanuts.app.R;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 
-/** O painel do jogo de Super Nintendo, com o jogo parado e à vista ao lado: cada ajuste de imagem aparece na hora */
-final class MenuSnes {
-    private final JogoSnes a;
+/** O painel do jogo, com o jogo parado e à vista ao lado: cada ajuste de imagem aparece na hora */
+final class MenuRetro {
+    private final JogoRetro a;
     private final FrameLayout camada;
     private final LinearLayout corpo;
     private final ScrollView rola;
     private String aba = "";
     private boolean reabrir;
+    private final Mais m;
 
-    MenuSnes(JogoSnes a) {
-        this.a = a;
+    MenuRetro(JogoRetro a) {
+        this.a = a; m = a.m();
         camada = new FrameLayout(a);
         camada.setBackgroundColor(0x66050A18);
         camada.setOnClickListener(v -> fecha());
@@ -86,6 +88,7 @@ final class MenuSnes {
         a.fechouMenu();
     }
 
+    private String nome(String k) { Opcoes.Opcao q = a.op(k); return q == null ? "" : q.nome(a.valor(q)); }
     private void vai(String x) { aba = x; monta(); rola.scrollTo(0, 0); }
 
     private void monta() {
@@ -103,24 +106,24 @@ final class MenuSnes {
     }
 
     private void inicio() {
-        TextView t = PUi.title(a, a.nome == null ? "Super Nintendo" : a.nome);
+        TextView t = PUi.title(a, a.nome == null ? "Jogo" : a.nome);
         t.setMaxLines(2);
         corpo.addView(t);
         PUi.add(corpo, PUi.action(a, R.drawable.ic_play, "Voltar ao jogo", PUi.Kind.PRIMARY, v -> fecha()), 14);
         LinearLayout c = Tela.cartao(corpo, null);
         Tela.linha(c, "save_down", "Salvar o ponto", "Guarda este exato momento em um dos lugares", v -> vai("Salvar o ponto"));
         Tela.linha(c, "save_up", "Carregar um ponto", "Volta a um momento guardado", v -> vai("Carregar um ponto"));
-        Tela.linha(c, "fast_forward", "Avanço rápido", Snes.VELOCIDADE.nome(a.valor(Snes.VELOCIDADE)), null).toggle(a, a.estaAcelerando(), (x, on) -> a.acelera(on));
-        int n = Snes.nivel(a, a.chave);
+        Tela.linha(c, "fast_forward", "Avanço rápido", nome("velocidade"), null).toggle(a, a.estaAcelerando(), (x, on) -> a.acelera(on));
+        int n = m.nivel(a, a.chave);
         c = Tela.cartao(corpo, "Ajustes deste jogo");
-        Tela.linha(c, "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + Snes.NOTAS[n], v -> qualidade());
-        Tela.linha(c, "display", "Proporção da tela", Snes.PROPORCAO.nome(a.valor(Snes.PROPORCAO)), v -> proporcao());
-        Tela.linha(c, "picture", "Imagem", "Filtro, tamanho, laterais, brilho e cor", v -> vai("Imagem"));
-        Tela.linha(c, "cpu", "Desempenho", "Lentidões do console, Super FX e resposta", v -> vai("Desempenho"));
-        Tela.linha(c, "audio", "Som", "Volume " + Snes.VOLUME.nome(a.valor(Snes.VOLUME)), v -> vai("Som"));
-        Tela.linha(c, "controller", "Controle", "Botões na tela, controle e segunda entrada", v -> vai("Controle"));
+        Tela.linha(c, "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], v -> qualidade());
+        Tela.linha(c, "display", "Proporção da tela", nome("proporcao"), v -> proporcao());
+        Tela.linha(c, "picture", "Imagem", AjustesMais.resumo(m, "Imagem"), v -> vai("Imagem"));
+        Tela.linha(c, "cpu", "Desempenho", AjustesMais.resumo(m, "Desempenho"), v -> vai("Desempenho"));
+        Tela.linha(c, "audio", "Som", "Volume " + nome("volume"), v -> vai("Som"));
+        Tela.linha(c, "controller", "Controle", AjustesMais.resumo(m, "Controle"), v -> vai("Controle"));
         Tela.linha(c, "settings", "Geral", "Voltar de onde parou e quadros por segundo", v -> vai("Geral"));
-        Tela.linha(c, "star", "Trapaças", "Códigos Game Genie e Pro Action Replay", v -> vai("Trapaças"));
+        if (a.ajudaTrapacas() != null) Tela.linha(c, "star", "Trapaças", "Códigos para este jogo", v -> vai("Trapaças"));
         c = Tela.cartao(corpo, null);
         Tela.linha(c, "undo", "Reiniciar o console", "Como apertar o Reset. O que não foi salvo no jogo se perde", v ->
                 PUi.confirmDanger(a, "Reiniciar o console?", "O jogo volta ao começo, com o save do cartucho.", "Reiniciar", () -> { a.salva("antes"); Motor.reinicia(); fecha(); }));
@@ -134,46 +137,49 @@ final class MenuSnes {
 
     private void muda(Opcoes.Opcao q, String v) {
         String antes = a.valor(q);
-        Snes.muda(a, a.chave, q, v);
-        if (q == Snes.PROPORCAO ? Snes.larga(antes) != Snes.larga(v) || Snes.larga(v) && !antes.equals(v) : q.reabre && !antes.equals(v)) reabrir = true;   // vale ao voltar: o jogo reabre sozinho
+        m.muda(a, a.chave, q, v);
+        if (q.chave.equals("proporcao") ? (antes.startsWith("larga") || v.startsWith("larga")) && !antes.equals(v) : q.reabre && !antes.equals(v)) reabrir = true;   // vale ao voltar: o jogo reabre sozinho
         a.aplica();
     }
 
     private void ajustes(String grupo) {
         if (grupo.equals("Qualidade")) PUi.add(corpo, PUi.small(a, "Mudar qualquer um destes leva o jogo para o nível Avançado."), 8);
         LinearLayout c = Tela.cartao(corpo, null);
-        for (Opcoes.Opcao q : Snes.LISTA) if (q.grupo.equals(grupo)) {
-            if (q == Snes.PROPORCAO) Tela.linha(c, "display", q.titulo, q.nome(a.valor(q)), v -> proporcao());
-            else if (q == Snes.LINHAS && !a.valor(Snes.FILTRO).equals("4")) continue;
+        for (Opcoes.Opcao q : m.lista()) if (q.grupo.equals(grupo)) {
+            if (q.chave.equals("proporcao")) Tela.linha(c, "display", q.titulo, q.nome(a.valor(q)), v -> proporcao());
+            else if (q.chave.equals("linhas") && !a.v("filtro", "0").equals("4")) continue;
             else ListaOpcoes.linha(a, c, q, false, fonte, this::monta);
         }
         if (reabrir) PUi.add(corpo, PUi.small(a, "Ao voltar, o jogo reabre sozinho para esta mudança valer."), 10);
     }
 
     private void proporcao() {
-        Opcoes.Opcao q = Snes.PROPORCAO;
+        Opcoes.Opcao q = a.op("proporcao");
         new Sheet(a).setTitle(q.titulo).setSingleChoiceItems(q.nomes, q.indice(a.valor(q)), (d, w) -> {
             String v = q.valores[w];
             d.dismiss();
-            if (Snes.larga(v) != Snes.larga(a.valor(q))) {
-                new Sheet(a).setTitle(Snes.larga(v) ? "Ligar a tela larga de verdade?" : "Desligar a tela larga de verdade?")
+            if (a.trocaNucleo(q, a.valor(q), v)) {
+                new Sheet(a).setTitle(v.startsWith("larga") ? "Ligar a tela larga de verdade?" : "Desligar a tela larga de verdade?")
                         .setMessage("O jogo reabre com outro núcleo, que não entende o ponto de onde você parou. Ele começa pelo save do cartucho, então salve dentro do jogo antes.")
                         .setPositiveButton("Trocar", (x, y) -> { muda(q, v); monta(); }).setNegativeButton("Agora não", null).show();
                 return;
             }
             muda(q, v);
-            if (v.equals("livre")) ListaOpcoes.livre(a, Snes.opcoes(a).le(a.chave, "livre", "133"), x -> { Snes.opcoes(a).escreve(a.chave, "livre", x); a.aplica(); });
+            if (v.equals("livre")) ListaOpcoes.livre(a, m.opcoes(a).le(a.chave, "livre", "133"), x -> { m.opcoes(a).escreve(a.chave, "livre", x); a.aplica(); });
             monta();
         }).setNegativeButton("Cancelar", null).show();
     }
 
     private void qualidade() {
         String[] l = new String[Qualidade.NOMES.length];
-        for (int i = 0; i < l.length; i++) l[i] = Qualidade.NOMES[i] + ": " + Snes.NOTAS[i];
-        new Sheet(a).setTitle("Qualidade").setSingleChoiceItems(l, Snes.nivel(a, a.chave), (d, w) -> {
+        for (int i = 0; i < l.length; i++) l[i] = Qualidade.NOMES[i] + ": " + m.notas()[i];
+        new Sheet(a).setTitle("Qualidade").setSingleChoiceItems(l, m.nivel(a, a.chave), (d, w) -> {
             d.dismiss();
             if (w == Qualidade.AVANCADO) { vai("Qualidade"); return; }
-            Snes.nivel(a, a.chave, w);
+            java.util.Map<Opcoes.Opcao, String> antes = new java.util.HashMap<>();
+            for (Opcoes.Opcao q : m.lista()) if (q.nivel) antes.put(q, a.valor(q));
+            m.nivel(a, a.chave, w);
+            for (Opcoes.Opcao q : antes.keySet()) if (q.reabre && !antes.get(q).equals(a.valor(q))) reabrir = true;
             a.aplica();
             monta();
         }).setNegativeButton("Cancelar", null).show();
@@ -219,12 +225,12 @@ final class MenuSnes {
 
     // ---- Trapaças: "1|nome|CODIGO+CODIGO" por linha ----
 
-    private List<String> lidas() { List<String> l = new ArrayList<>(Arrays.asList(Snes.opcoes(a).le(a.chave, "trapacas", "").split("\n"))); l.removeIf(String::isEmpty); return l; }
-    private void guarda(List<String> l) { Snes.opcoes(a).escreve(a.chave, "trapacas", String.join("\n", l)); a.trapacas(); monta(); }
+    private List<String> lidas() { List<String> l = new ArrayList<>(Arrays.asList(m.opcoes(a).le(a.chave, "trapacas", "").split("\n"))); l.removeIf(String::isEmpty); return l; }
+    private void guarda(List<String> l) { m.opcoes(a).escreve(a.chave, "trapacas", String.join("\n", l)); a.trapacas(); monta(); }
 
     private void trapacas() {
         List<String> l = lidas();
-        if (l.isEmpty()) PUi.add(corpo, PUi.body(a, "Nenhum código ainda. Vale Game Genie (DD62-64D4) e Pro Action Replay (7E0DBE99)."), 14);
+        if (l.isEmpty()) PUi.add(corpo, PUi.body(a, "Nenhum código ainda. " + a.ajudaTrapacas()), 14);
         else {
             LinearLayout c = Tela.cartao(corpo, null);
             for (int i = 0; i < l.size(); i++) {

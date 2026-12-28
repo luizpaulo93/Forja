@@ -20,7 +20,7 @@ class ForjaApp : Application(), ImageLoaderFactory {
         super.onCreate()
         when (getProcessName().substringAfter(':', "")) {
             "ps2" -> ps2.onCreate()
-            "snes" -> NxApp.leve(this)   // só as peças de tela
+            "snes", "n64" -> NxApp.leve(this)   // só as peças de tela
             else -> NxApp.iniciar(this)
         }
     }
