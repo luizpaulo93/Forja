@@ -9,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: write
+  actions: read
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -48,7 +49,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
           mkdir -p ant && gh release download compilacao -p forja-0.1.1-sem-assinatura.apk -D ant && exit 0
-          gh release download compilacao -p forja-sem-assinatura.apk -D ant && cd ant && mv forja-sem-assinatura.apk forja-0.1.1-sem-assinatura.apk
+          gh run download 52313244916 -n forja -D ant && cd ant && mv forja-sem-assinatura.apk forja-0.1.1-sem-assinatura.apk
           echo "b0d05e1cf44bde4a263ea8aa83df13b1d7ff6cf901e6aaa18336cdf921246e34  forja-0.1.1-sem-assinatura.apk" | sha256sum -c && gh release upload compilacao forja-0.1.1-sem-assinatura.apk
       # Um rascunho de lançamento só aparece para quem pode escrever no repositório: é por ele que o APK sem assinatura sai daqui para ser assinado
       - name: Guarda no rascunho
