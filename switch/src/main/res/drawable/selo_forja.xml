@@ -2,7 +2,7 @@
 <!-- Uma chama sobre a bigorna: a forja -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="44dp" android:height="44dp" android:viewportWidth="84" android:viewportHeight="84">
-    <path android:fillColor="#2A1712" android:pathData="M42,0a42,42 0 1,0 0.01,0z" />
+    <path android:fillColor="#1B2838" android:pathData="M42,0a42,42 0 1,0 0.01,0z" />
     <group android:translateX="-11.5" android:translateY="-12">
     <path android:pathData="M55,24C57,33 67,37 67,48C67,55.5 61.2,60 54,60C46.8,60 41,55.5 41,48.5C41,43.5 43.8,40.5 46,37.5C46.6,41 48,43 50.2,44C49.6,37 51,29 55,24Z">
         <aapt:attr name="android:fillColor">

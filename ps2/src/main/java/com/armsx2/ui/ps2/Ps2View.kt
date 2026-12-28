@@ -1102,7 +1102,7 @@ internal class Ps2Scene(
             else -> 0f
         }
         if (a <= 0f) return
-        val text = "ARMSX2"
+        val text = "FORJA"
         val spacing = 2f
         val w = f.width(text) + spacing * (text.length - 1)
         // The BIOS's maker stands with its capitals on rows 216-236; the font's capitals sit on rows 10-31 of its cells.
