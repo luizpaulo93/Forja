@@ -417,13 +417,22 @@ final class SavesForja {
             try (InputStream in = new FileInputStream(z); OutputStream o = r.openOutputStream(alvo, "wt")) { if (o == null) throw new IOException("o lugar não aceitou o arquivo"); copia(in, o); }
             volta = File.createTempFile("volta", ".zip", c.getCacheDir());
             baixa(c, alvo, volta);
-            if (Files.mismatch(z.toPath(), volta.toPath()) >= 0) throw new IOException("o arquivo não ficou igual ao daqui");
+            if (!iguais(z, volta)) throw new IOException("o arquivo não ficou igual ao daqui");
             if (emPasta(c)) { for (Doc d : antes) if (!d.uri.equals(alvo) && !d.nome.equals(z.getName())) try { DocumentsContract.deleteDocument(r, d.uri); } catch (IOException | RuntimeException e) { Log.w(Forja.TAG, d.nome + ": " + e); } }
             else try { DocumentsContract.renameDocument(r, alvo, z.getName()); } catch (IOException | RuntimeException e) { /* o lugar não deixa trocar o nome: o conteúdo é o que vale */ }
             for (Doc d : docs(c)) juntados.add(d.uri + "|" + d.tamanho + "|" + d.hora);
             p(c).edit().putBoolean("mudou", false).putLong("sync_quando", System.currentTimeMillis()).commit();
         } catch (IOException | RuntimeException e) { falhou("Sincronização: " + (e.getMessage() == null ? "sem resposta" : e.getMessage()) + ". Os saves daqui estão guardados; o app tenta de novo depois.", e); }
         finally { if (z != null) z.delete(); if (volta != null) volta.delete(); }
+    }
+
+    /** Files.mismatch não existe no Android */
+    private static boolean iguais(File a, File b) throws IOException {
+        if (a.length() != b.length()) return false;
+        try (InputStream x = new java.io.BufferedInputStream(new FileInputStream(a), 1 << 16); InputStream y = new java.io.BufferedInputStream(new FileInputStream(b), 1 << 16)) {
+            for (int v; (v = x.read()) >= 0; ) if (y.read() != v) return false;
+            return y.read() < 0;
+        }
     }
 
     private static void baixa(Context c, Uri u, File para) throws IOException {
