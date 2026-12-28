@@ -76,6 +76,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 65
+    strategy: { fail-fast: false, matrix: { parte: [base, telas] } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -121,11 +122,11 @@ jobs:
           }
           prepara saida/forja-sem-assinatura.apk forja-teste.apk
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
-          timeout 2700 python3 scripts/teste_emulador.py forja-teste.apk telas anterior.apk || true
+          PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_emulador.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
           cp emulador.log telas/ || true
-          tar czf telas.tgz telas
-          gh release upload $RASCUNHO telas.tgz --clobber
+          tar czf telas-${{ matrix.parte }}.tgz telas
+          gh release upload $RASCUNHO telas-${{ matrix.parte }}.tgz --clobber

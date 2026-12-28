@@ -96,7 +96,7 @@ final class AboutPage {
         names.setOrientation(LinearLayout.VERTICAL);
         names.setPadding(PUi.dp(a, 14), 0, 0, 0);
         names.addView(PUi.text(a, "Forja", 24, R.color.pn_text, 800));
-        String id = dev.peanuts.update.Shown.version(dev.peanuts.app.BuildConfig.NX_PEANUTS_ID);
+        String id = "Forja " + app.forja.tela.Inicio.versao(a).replace("versão ", "");
         if (!id.isEmpty()) PUi.add(names, PUi.text(a, id, 15, R.color.pn_text_2, 600), 2);
         top.addView(names, PUi.weight());
         info.addView(top);
