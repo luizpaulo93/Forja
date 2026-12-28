@@ -449,7 +449,7 @@ final class SidePanel extends FrameLayout {
         String[] names = new String[rates.length];
         for (int i = 0; i < rates.length; i++) { rates[i] = up.get(i); names[i] = String.valueOf(fps(rates[i])); }
         k.section("Taxa de quadros");
-        rateRow = k.notches(ID_RATE, "gauge", "Limite", "", names, 0, i -> (cap() == gameOwned ? "Game, " : "") + names[i] + " fps", i -> pickCap(rates[i]));
+        rateRow = k.notches(ID_RATE, "gauge", "Limite", "", names, 0, i -> (cap() == gameOwned ? "Do jogo, " : "") + names[i] + " fps", i -> pickCap(rates[i]));
         ownRow = k.toggle(ID_OWN, "game", "Deixar o jogo decidir", "O ponto vai para a taxa que o próprio jogo escolhe.", cap() == gameOwned, on -> {
             int i = on || canRate == null ? rateRow.at() : dev.peanuts.ingame.Notches.nearest(canRate, rateRow.at() / (rates.length - 1f));   // off: the nearest rate this game takes
             if (on || i >= 0) pickCap(on ? gameOwned : rates[i]); else refresh();
