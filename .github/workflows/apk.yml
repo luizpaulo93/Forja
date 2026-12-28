@@ -124,8 +124,7 @@ jobs:
         run: |
           cp emulador.log telas/ || true
           tar czf telas.tgz telas
-<<<<<<< HEAD
-          gh release upload compilacao telas.tgz --clobber
+          gh release upload $RASCUNHO telas.tgz --clobber
 
   saves:
     needs: apk
@@ -185,6 +184,3 @@ jobs:
           cp emulador*.log telas/ || true
           tar czf saves.tgz telas
           gh release upload $RASCUNHO saves.tgz --clobber
-=======
-          gh release upload $RASCUNHO telas.tgz --clobber
->>>>>>> qualidade
