@@ -1,0 +1,44 @@
+# Os núcleos dos consoles novos, compilados do código livre deles em commits fixos, e guardados num rascunho de lançamento (só quem escreve no repositório vê).
+# Demora, então só roda quando este arquivo ou nativo/ muda. O APK pega o que está no rascunho (scripts/baixar_nucleos.py confere o SHA-256).
+name: Núcleos SNES
+on:
+  push:
+    branches: [novos-consoles]
+    paths: ['.github/workflows/nucleo-snes.yml', 'nativo/bsnes/**', 'nativo/bsneshd/**']
+  workflow_dispatch:
+concurrency: { group: nucleo-snes, cancel-in-progress: false }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-novos
+  NDK: '27.3.13750724'
+jobs:
+  rascunho:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: gh release view $RASCUNHO >/dev/null 2>&1 || gh release create $RASCUNHO --draft --title "Núcleos (rascunho)" --notes "Não é um lançamento."
+
+  snes:
+    needs: rascunho
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: bsnes, repo: bsnes-emu/bsnes, commit: 11fa5e7 }
+          - { nome: bsneshd, repo: DerKoun/bsnes-hd, commit: fc26b25 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - name: Compila
+        run: |
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;$NDK" > /dev/null || true
+          git clone -q https://github.com/${{ matrix.repo }} n && cd n && git checkout -q ${{ matrix.commit }}
+          for p in $(ls ../forja/nativo/${{ matrix.nome }}/*.patch 2>/dev/null); do git apply -v $p; done
+          $ANDROID_HOME/ndk/$NDK/ndk-build -C bsnes/target-libretro/jni APP_ABI=arm64-v8a APP_PLATFORM=android-29 APP_OPTIM=release APP_SUPPORT_FLEXIBLE_PAGE_SIZES=true -j$(nproc)
+          cd .. && cp n/bsnes/target-libretro/libs/arm64-v8a/libretro.so lib${{ matrix.nome }}.so
+          sha256sum lib*.so | tee ${{ matrix.nome }}.sha256
+          gh release upload $RASCUNHO lib${{ matrix.nome }}.so ${{ matrix.nome }}.sha256 --clobber
+
