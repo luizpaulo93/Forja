@@ -12,6 +12,7 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 | Dentro do kit de Animal Crossing: New Horizons, `speedfix60/` | [ACNH 60 FPS + SpeedFix](https://github.com/tmouh/acnh-60fps) 1.4.5, de tmouh, convertido pelo Peanuts Native | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): esta parte não pode ter uso comercial (o `NOTICE.md` dela está no kit) |
 | Dentro do kit de Super Mario Bros. Wonder, a parte de 60 fps | MacNativeGames | MIT (`FPS-LICENSE.txt` no kit) |
 | Dentro do kit de Luigi's Mansion 3, a parte de resolução dinâmica | theboy181, do arquivo de mods do yuzu | Domínio público (`DYNRES-LICENSE.txt` no kit) |
+| Kits novos baixados pelo app, do lançamento `kits` deste repositório | [peanuts-kits](https://github.com/davdxpx/peanuts-kits), de davdxpx e contribuidores, copiados sem mudanças por `scripts/espelha_kits.py` depois de conferir a assinatura e o SHA-256 | GPL-3.0-only |
 | Leitura de patches xdelta com LZMA | [XZ for Java](https://tukaani.org/xz/java.html) 1.10 | 0BSD |
 
 O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mudanças. A única diferença nos arquivos é o nome de duas bibliotecas do Peanuts (`libhook_impl.so` e `libmain_hook.so` viram `libnxhk_impl.so` e `libnxmn_hook.so`), feita por `scripts/baixar_nucleos.py`, para não se chocarem com as do ARMSX2.
