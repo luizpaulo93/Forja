@@ -36,7 +36,10 @@ public final class Continuar {
         public Jogo(boolean ps2, String chave, String nome, long quando, long tempo, Bitmap capa, Runnable joga, Runnable abre) {
             this.ps2 = ps2; this.chave = chave; this.nome = nome; this.quando = quando; this.tempo = tempo; this.capa = capa; this.joga = joga; this.abre = abre;
         }
-        String marca() { return chave + "|" + nome + "|" + quando / 60_000 + "|" + tempo / 60_000 + "|" + (capa != null); }
+        /** Continuar volta ao ponto exato */
+        boolean ponto;
+        Jogo ponto(boolean v) { ponto = v; return this; }
+        String marca() { return ponto + "|" + chave + "|" + nome + "|" + quando / 60_000 + "|" + tempo / 60_000 + "|" + (capa != null); }
     }
 
     /** As cores não seguem o tema: o cartão é sempre escuro, por cima de qualquer arte, e o texto se lê igual de dia e de noite */
@@ -147,6 +150,7 @@ public final class Continuar {
     /** "3 h 20 min de jogo · hoje, 14:05" */
     private static String linha(Jogo j) {
         String q = quando(j.quando);
+        if (j.ponto) return (j.tempo >= 60_000 ? PlayLedger.text(j.tempo) + " de jogo · " : "") + (j.ps2 ? "volta ao ponto exato" : "pausado, volta ao mesmo ponto");
         return j.tempo >= 60_000 ? PlayLedger.text(j.tempo) + " de jogo" + (q.isEmpty() ? "" : " · " + q) : q.isEmpty() ? "" : Character.toUpperCase(q.charAt(0)) + q.substring(1);
     }
 

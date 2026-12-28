@@ -123,6 +123,11 @@ try:
     a.abre(20); a.saves(); a.confere("saves-2", "2 saves guardados")
     if a.toca("God of War.*", True, 5): a.confere("historia", "no jogo agora", "Cartão de memória")
     a.sh("input keyevent 4"); time.sleep(2)
+    # o ponto exato: um mais novo que o cartão aparece na página do jogo e no cartão Continuar; um mais velho não
+    PONTO = f"{RAIZ}/PS2/Dados/sstates/SCUS-97481 (2F123FD8).autosave.p2s"; a.sh(f"mkdir -p {RAIZ}/PS2/Dados/sstates")
+    a.poe(PONTO, b"ponto de mentira" * 500, agora - 60); a.abre(14); a.toca("God of War II, PlayStation 2", True, 4); a.confere("ponto-exato", "Continuar de onde parou", "Abrir pelo save do jogo", "Ponto guardado")
+    a.poe(PONTO, b"ponto de mentira" * 500, agora - 90000); a.abre(14); a.toca("God of War II, PlayStation 2", True, 4); certo("celular: um ponto mais velho que o save não é oferecido", not any("Continuar de onde parou" in t for t in a.textos())); a.foto("ponto-velho")
+    a.poe(PONTO, b"ponto de mentira" * 500, agora - 60); a.abre(20); a.saves()
     if a.toca("Criar arquivo de saves", True, 12): a.confere("arquivo", "Arquivo de saves pronto", r"savesforja-\d{4}-\d\d-\d\d_\d\d-\d\d\.zip", "Compartilhar"); a.toca("Fechar", False)
     z = a.zips(); certo(f"um arquivo só na pasta Forja: {z}", len(z) == 1)
     a.adb("pull", f"{RAIZ}/{z[0].strip()}", "levar.zip"); diz("no arquivo: " + str([x for x in subprocess.run(["unzip", "-l", "levar.zip"], capture_output=True, text=True).stdout.split("\n") if x.strip()][:40]))

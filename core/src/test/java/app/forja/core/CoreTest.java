@@ -238,4 +238,20 @@ public class CoreTest {
     }
     private static int crc32(byte[] b) { CRC32 c = new CRC32(); c.update(b); return (int) c.getValue(); }
     private static void num(OutputStream o, long v) throws IOException { while (true) { long x = v & 0x7f; v >>= 7; if (v == 0) { o.write((int) (0x80 | x)); return; } o.write((int) x); v--; } }
+
+    @Test public void pontoExato() throws Exception {
+        File s = new File(System.getProperty("java.io.tmpdir"), "ponto" + System.nanoTime()), e = new File(s, "sstates"), m = new File(s, "memcards");
+        e.mkdirs(); m.mkdirs();
+        assertNull(SyncPs2.ponto(s, "SCUS-97481", 0, 0));
+        long t = 1_700_000_000_000L;
+        File p = new File(e, "SCUS-97481 (2F123FD8).autosave.p2s"), velho = new File(e, "SCUS-97481 (2F123FD8).autosave.02.p2s"), outro = new File(e, "SLUS-20973 (2F123FD8).autosave.p2s"), c = new File(m, "SCUS-97481.ps2");
+        for (File f : new File[] {p, velho, outro, c}) Files.write(f.toPath(), new byte[] {1});
+        p.setLastModified(t); velho.setLastModified(t + 500_000); outro.setLastModified(t + 900_000); c.setLastModified(t + 20_000);
+        assertEquals(p, SyncPs2.ponto(s, "scus-97481", 0, 0));          // o cartão fecha um pouco depois do ponto
+        c.setLastModified(t + 3_600_000);
+        assertNull(SyncPs2.ponto(s, "SCUS-97481", 0, 0));               // um save do jogo, feito depois, é o mais recente
+        assertEquals(p, SyncPs2.ponto(s, "SCUS-97481", 0, t));          // a pessoa escolheu este ponto na lista
+        c.setLastModified(t - 5_000);
+        assertNull(SyncPs2.ponto(s, "SCUS-97481", t + 1, 0));           // a pessoa voltou a um cartão antigo
+    }
 }

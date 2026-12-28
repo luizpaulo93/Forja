@@ -83,6 +83,12 @@ public final class GameReturn {
         }
     }
 
+    /** O jogo está aberto e pausado atrás do app: abrir de novo volta ao mesmo ponto */
+    public static boolean aberto(Context c, String titleId) {
+        int pid = titleId == null ? -1 : runningPid(record(c), titleId);
+        return pid > 0 && processAlive(c, GAME_PROCESS, pid);
+    }
+
     /** The game's own record of its run (dev.peanuts.ctl.ExitRecord); empty when there is none */
     private static Map<String, String> record(Context c) {
         File f = new File(c.getFilesDir(), "last-exit.txt");

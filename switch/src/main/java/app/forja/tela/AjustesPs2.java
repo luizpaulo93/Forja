@@ -50,6 +50,8 @@ public final class AjustesPs2 extends Activity {
         rota(k, "shortcut", "Atalhos", "Salvar, carregar e acelerar por botão", "Hotkeys");
         LinearLayout m = Tela.cartao(c, "Saves e extras");
         Tela.linha(m, "history", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> startActivity(new Intent(this, PaginaSaves.class)));
+        Tela.linha(m, "clock", "Continuar de onde parou", "Guarda o ponto exato ao sair, ao trocar de app e a cada 10 minutos, e volta nele. O save do jogo continua valendo", null)
+                .toggle(this, Partida.retomar(this), (x, on) -> Partida.retomar(this, on));
         rota(m, "memory", "Cartões de memória", "Criar, importar e escolher. Cada jogo já tem o seu", "cartoes");
         rota(m, "saves", "Estados salvos", "De todos os jogos", "saves");
         rota(m, "star", "RetroAchievements", "Conquistas, com a sua conta de lá", "conquistas");

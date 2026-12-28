@@ -1,5 +1,6 @@
 ## Forja 0.1.5
 
+- No PS2, o jogo volta no ponto exato em que você parou. O app guarda esse ponto ao sair, ao trocar de app e a cada 10 minutos.
 - Saves de todos os jogos em um arquivo só, para continuar em outro aparelho de onde você parou.
 - O save mais recente entra sozinho, e nenhum save antigo se perde: a página Saves guarda todos.
 - O arquivo é reconhecido sem descompactar, na pasta Forja, em Download ou na pasta que você escolher.

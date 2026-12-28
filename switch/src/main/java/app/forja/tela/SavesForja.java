@@ -103,7 +103,7 @@ final class SavesForja {
                 if (aberto()) throw new IOException("o jogo está aberto");
                 poe(f, alvo);
                 File d = serial == null ? null : Forja.PASTAS.achar(Pastas.Console.PS2, serial);   // a cópia que fica na pasta do jogo
-                if (d != null) { File s = new File(d, Pastas.SAVES); poe(f, item.endsWith("/cartao") ? new File(s, SyncPs2.CARTAO) : new File(s, SyncPs2.ESTADOS + "/" + alvo.getName())); }
+                if (d != null && !item.endsWith(SyncPs2.PONTO)) { File s = new File(d, Pastas.SAVES); poe(f, item.endsWith("/cartao") ? new File(s, SyncPs2.CARTAO) : new File(s, SyncPs2.ESTADOS + "/" + alvo.getName())); }
             }
         }
         private static void poe(File de, File para) throws IOException {
@@ -286,6 +286,7 @@ final class SavesForja {
         mudou(c);
         erro = null;
         recebe(c);
+        if (erro == null) Partida.voltouA(c, r.item);
         return erro;
     }
 

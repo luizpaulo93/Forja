@@ -1605,7 +1605,7 @@ open class MainActivityRuntime : ComponentActivity() {
             // autosave state when the user has the toggle on, so the next boot can
             // auto-load it. An explicit Save-and-Exit still forces it via saveAutosave.
             // A stop tried again never saves: its first try did, from the game as it was.
-            val doAutosave = !repeat && (saveAutosave ||
+            val doAutosave = !repeat && (saveAutosave || app.forja.ps2.Ponte.podeGuardar() &&
                 (!restartAfterStop &&
                     runCatching { prefs.getBoolean("autoSaveOnExit", false) }.getOrDefault(false)))
             vmStopControl.execute {
@@ -1648,6 +1648,14 @@ open class MainActivityRuntime : ComponentActivity() {
                     onReturnedToLibrary()
                     finishToLauncherIfRequested()
                 }
+            }
+        }
+
+        /** Forja: o ponto exato, quando o app sai da frente com o jogo parado no menu. Na fila do fechamento, para nunca cruzar com ele */
+        fun guardaPonto(feito: (Boolean) -> Unit) {
+            vmStopControl.execute {
+                val ok = !vmStopInProgress && runCatching { NativeApp.hasActiveVM() && NativeApp.saveAutosaveState(autosaveKeep()) }.getOrDefault(false)
+                feito(ok)
             }
         }
 
@@ -1939,6 +1947,7 @@ open class MainActivityRuntime : ComponentActivity() {
                         continue
                     }
                     if (now - lastSaveAt < minutes * 60_000L) continue
+                    if (!app.forja.ps2.Ponte.podeGuardar()) continue
                     runCatching { NativeApp.saveAutosaveState(autosaveKeep()) }
                     // Stamped AFTER the write: a savestate takes real time, and starting
                     // the next interval from before it would make saves creep earlier.
@@ -1991,6 +2000,7 @@ open class MainActivityRuntime : ComponentActivity() {
             // The GS device is open by the time the VM runs: record which driver it really got.
             runCatching { com.armsx2.bugreport.BugReport.noteRendererOpened() }
             adoptExternalGameIdentity()
+            app.forja.ps2.Ponte.rodando()
             val requestedSlot = pendingSlotLoadOnBoot
             val requestedFile = pendingFileLoadOnBoot
             val loadAutosave = pendingAutoLoadOnBoot && requestedSlot == null && requestedFile == null
@@ -1998,6 +2008,7 @@ open class MainActivityRuntime : ComponentActivity() {
             pendingSlotLoadOnBoot = null
             pendingFileLoadOnBoot = null
             pendingAutoLoadOnBoot = false
+            if (loadAutosave) app.forja.ps2.Ponte.retomando()
             val handler = android.os.Handler(android.os.Looper.getMainLooper())
             val tryLoad = object : Runnable {
                 var attempts = 0
@@ -2022,7 +2033,7 @@ open class MainActivityRuntime : ComponentActivity() {
                     lastFrame = frame
                     if (advancingPolls < 3) {
                         if (++attempts < 60) handler.postDelayed(this, 250)
-                        else requestedFile?.onResult?.invoke(false)
+                        else { requestedFile?.onResult?.invoke(false); if (loadAutosave) app.forja.ps2.Ponte.retomou(false) }
                         return
                     }
                     if (requestedFile != null) {
@@ -2046,8 +2057,11 @@ open class MainActivityRuntime : ComponentActivity() {
                         if (requestedSlot != null) NativeApp.loadStateFromSlot(requestedSlot)
                         else NativeApp.loadAutosaveState()
                     }.getOrDefault(false)
-                    if (!loaded && ++attempts < 60)
+                    // O núcleo recusou de vez (outra versão, arquivo estragado): não adianta insistir
+                    val recusou = loadAutosave && !loaded && runCatching { NativeApp.getLastStateLoadError() }.getOrNull().orEmpty().isNotEmpty()
+                    if (!loaded && !recusou && ++attempts < 60)
                         handler.postDelayed(this, 250)
+                    else if (loadAutosave) app.forja.ps2.Ponte.retomou(loaded)
                 }
             }
             handler.postDelayed(tryLoad, 250)
@@ -6483,6 +6497,7 @@ open class MainActivityRuntime : ComponentActivity() {
         // First, and on disk before anything else here can stall: from now on a death of this
         // process is not one the user was there to see.
         runCatching { com.armsx2.bugreport.BugReport.onActivityStopped() }
+        runCatching { app.forja.ps2.Ponte.saiuDaFrente() }
         runCatching { NativeApp.setAppBackgrounded(true) }
         com.armsx2.DiscordPresence.setForeground(false)
         super.onStop()

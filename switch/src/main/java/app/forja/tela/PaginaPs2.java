@@ -89,7 +89,12 @@ public final class PaginaPs2 extends Activity {
         PUi.add(f, PUi.small(this, quando == 0 ? "Ainda não jogado aqui" : "Jogado em " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(quando))), 2);
         r.addView(f, PUi.weight());
         topo.addView(r);
-        PUi.add(topo, PUi.action(this, R.drawable.ic_play, "Jogar", PUi.Kind.PRIMARY, v -> Partida.joga(this, j)), 16);
+        File ponto = Partida.ponto(this, j);
+        PUi.add(topo, PUi.action(this, R.drawable.ic_play, ponto == null ? "Jogar" : "Continuar de onde parou", PUi.Kind.PRIMARY, v -> Partida.joga(this, j)), 16);
+        if (ponto != null) {
+            PUi.add(topo, PUi.button(this, "Abrir pelo save do jogo", PUi.Kind.TONAL, v -> Partida.joga(this, j, false)), 8);
+            PUi.add(topo, PUi.small(this, "Ponto guardado " + Continuar.quando(ponto.lastModified())), 8);
+        }
         PUi.add(c, topo, 12);
         if (j.serial != null) {
             int q = QualidadePs2.nivel(this, j);

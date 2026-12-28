@@ -72,6 +72,13 @@ melhor: Ligue Sincronizar sozinho nos dois aparelhos e feche o jogo antes de tro
 arquivos: Um arquivo só, com o nome savesforja e a data. Não precisa descompactar.
 capitulo: saves
 
+# Continuar de onde parou
+faz: O app guarda sozinho o ponto exato do jogo de PS2, e Continuar volta nele: a mesma tela, o mesmo segundo.
+quando: Deixe ligado. O ponto é guardado ao sair do jogo, ao trocar de app e a cada 10 minutos.
+melhor: Continue salvando também dentro do jogo. O ponto exato depende da versão do núcleo e pode não abrir em outro aparelho. O save do jogo abre sempre.
+conferir: Na página do jogo aparece Continuar de onde parou, com a hora do ponto. Para começar pelo save normal, toque em Abrir pelo save do jogo.
+capitulo: saves
+
 # Criar arquivo de saves
 faz: Junta os saves de todos os jogos, de PS2 e de Switch, num arquivo na pasta Forja. BIOS, chaves, firmware e jogos não vão nele.
 quando: Para levar os saves a outro aparelho, ou para guardar uma cópia no computador ou na nuvem.

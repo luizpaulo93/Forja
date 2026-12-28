@@ -148,7 +148,7 @@ public final class Inicio {
     public static void ultimoSwitch(Activity a, Continuar.Jogo j) {
         Inicio x = atual;
         if (x == null || x.a != a) return;
-        x.doSwitch = j;
+        x.doSwitch = j == null ? null : j.ponto(dev.peanuts.GameReturn.aberto(a, j.chave));
         x.continua();
     }
 
@@ -160,7 +160,7 @@ public final class Inicio {
         JogosPs2.Jogo ps = p;
         Continuar.Jogo j = k == PS2 ? null : doSwitch;
         if (ps != null && (j == null || JogosPs2.jogado(a, ps) > j.quando))
-            j = new Continuar.Jogo(true, ps.chave(), ps.nome, JogosPs2.jogado(a, ps), JogosPs2.tempo(a, ps), null, () -> Partida.joga(a, ps), () -> abre(ps));
+            j = new Continuar.Jogo(true, ps.chave(), ps.nome, JogosPs2.jogado(a, ps), JogosPs2.tempo(a, ps), null, () -> Partida.joga(a, ps), () -> abre(ps)).ponto(Partida.ponto(a, ps) != null);
         String m = j == null ? "" : j.marca() + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (m.equals(noAlto)) return;
         noAlto = m;

@@ -28,7 +28,7 @@ import java.util.zip.ZipFile;
 public final class SyncPs2 {
     private SyncPs2() {}
 
-    public static final String CARTAO = "Cartao de memoria.ps2", ESTADOS = "Estados", ANTES = ".antes", MARCA = " forja ";
+    public static final String CARTAO = "Cartao de memoria.ps2", ESTADOS = "Estados", ANTES = ".antes", PONTO = ".autosave", MARCA = " forja ";
     private static final long FOLGA_MS = 2000;   // shared storage keeps times to two seconds on some cards
     private static final Set<String> IMAGENS = new HashSet<>(Arrays.asList("png", "dds", "ktx2", "jpg", "jpeg", "webp"));
     private static final Set<String> DISCOS = new HashSet<>(Arrays.asList("iso", "chd", "cso", "zso", "gz", "bin", "img", "mdf", "nrg"));
@@ -50,7 +50,7 @@ public final class SyncPs2 {
         File[] l = (entra ? estados : sst).listFiles(File::isFile);
         if (l != null) for (File f : l) {
             String n = f.getName();
-            if (!n.toUpperCase(Locale.ROOT).startsWith(serial.toUpperCase(Locale.ROOT) + " ") || n.endsWith(ANTES) || n.endsWith(".tmp")) continue;
+            if (!n.toUpperCase(Locale.ROOT).startsWith(serial.toUpperCase(Locale.ROOT) + " ") || n.endsWith(ANTES) || n.endsWith(".tmp") || n.contains(PONTO)) continue;   // o ponto exato é grande e muda a cada partida: quem o guarda é o Historico
             if (passa(f, new File(entra ? sst : estados, n))) feito.add(n);
         }
         return feito;
@@ -66,6 +66,22 @@ public final class SyncPs2 {
         }
         copia(de, para);
         return true;
+    }
+
+    /**
+     * O ponto exato em que o jogo parou, guardado pelo núcleo ao sair; null quando não há, ou quando o cartão de memória é mais novo que ele: aí o save do próprio
+     * jogo é o mais recente. nao: pontos até esta hora não valem (a pessoa voltou a um save antigo); sim: o ponto desta hora vale mesmo com um cartão mais novo
+     */
+    public static File ponto(File sistema, String serial, long nao, long sim) {
+        if (serial == null) return null;
+        String s = serial.toUpperCase(Locale.ROOT);
+        File[] l = new File(sistema, "sstates").listFiles((d, n) -> n.toUpperCase(Locale.ROOT).startsWith(s + " (") && n.endsWith(")" + PONTO + ".p2s"));
+        File p = null;
+        if (l != null) for (File f : l) if (f.length() > 0 && (p == null || f.lastModified() > p.lastModified())) p = f;
+        if (p == null || p.lastModified() <= nao) return null;
+        if (sim != 0 && Math.abs(p.lastModified() - sim) <= FOLGA_MS) return p;
+        File c = new File(new File(sistema, "memcards"), cartao(serial));
+        return c.lastModified() - p.lastModified() > 60_000 ? null : p;   // o núcleo ainda mexe no cartão enquanto fecha
     }
 
     /** Same content. Files.mismatch and InputStream.skipNBytes are the JDK's: Android does not have them, or only from 14 on */
