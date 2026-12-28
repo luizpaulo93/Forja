@@ -110,6 +110,8 @@ public final class MainActivity extends Activity {
     }
 
     /** Home shows (not Settings, not a game's settings page) */
+    private boolean homeAcesso;   // Forja: se a tela inicial foi montada com o acesso aos arquivos
+
     private boolean onHome() { return !settingsPage && settingsGame == null; }
 
     /** Home ↔ Settings */
@@ -304,20 +306,22 @@ public final class MainActivity extends Activity {
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
                 "Questions and answers", null, v -> openLink(WIKI_URL)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",
-                "Settings (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> page(true)));
+                "Settings (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> { if (!app.forja.tela.Inicio.ajustes(this)) page(true); }));   // Forja: na aba PS2, os ajustes do PS2
         bar.addView(dev.peanuts.users.ProfileButton.make(this, () -> page(true)));   // the user playing now, with two users or more: Profile and switching (dev.peanuts.users)
     }
 
 
     private void buildHome(LinearLayout content) {
+        homeAcesso = app.forja.tela.Forja.acesso();
         overlayRow = null;
         // one bar at the top right (dev.peanuts.ui.HomeBar): the library's Find, Sort, View and Build all and the app's update
         // (dev.peanuts.ui.Library.headerTools; on a phone held upright the library's are the dock's), then FAQ and Settings. Screens off is on the Builds page, where builds are
         LinearLayout trailing = dev.peanuts.ui.Library.headerTools(this);
         headerButtons(trailing);
 
-        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "Peanuts Native", dev.peanuts.update.Shown.version(Prefs.buildId()), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // rebrand; homeHeader: the build line is no focus stop
+        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "Forja", app.forja.tela.Inicio.versao(this), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // rebrand; homeHeader: the build line is no focus stop
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // bottom screen (dev.peanuts.ui.BottomScreen)
+        if (!app.forja.tela.Inicio.monta(this, content, this::build)) { gameBox = null; return; }   // Forja: a barra dos consoles e o PS2; sem mais nada abaixo na aba PS2 ou sem acesso aos arquivos
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
         fixGap(content, Ui.GAP);
         gameBox = new LinearLayout(this);
@@ -345,7 +349,7 @@ public final class MainActivity extends Activity {
         // Updates first, so the version and the check are easy to find (Updater: the release app also checks at every fresh start)
         Ui.add(content, Ui.section(this, "Updates"), 16);
         LinearLayout upd = settingsCard(content);
-        updateRow = new Ui.Setting(this, "🔄", "Check for updates", v -> Updater.checkNow(this)).chevron(this);
+        updateRow = new Ui.Setting(this, "🔄", "Updates", v -> dev.peanuts.ui.Toasts.makeText(this, "O Forja não se atualiza sozinho: instale o APK novo por cima.", Toast.LENGTH_LONG).show()).chevron(this);
         upd.addView(updateRow.view);
         upd.addView(new Ui.Setting(this, "📖", "Questions and answers", v -> openLink(WIKI_URL)).chevron(this)   // was "Player wiki" (WIKI_URL)
                 .value("Building, playing, updating and what to try when something fails (opens the browser)").view);
@@ -525,7 +529,7 @@ public final class MainActivity extends Activity {
     /** The settings rows' current values (after a dialog, on resume) */
     private void refreshSettings() {
         if (overlayRow == null) return;
-        updateRow.value("Peanuts Native " + Updater.version(this) + (Updater.available(this) ? "" : " · release app only"));   // PEANUTS: rebrand
+        updateRow.value("Forja, " + app.forja.tela.Inicio.versao(this) + " · Switch: Peanuts Native " + BuildConfig.VERSION_NAME);   // PEANUTS: rebrand
         boolean ov = Prefs.overlay(this);
         if (overlayRow.toggle.isChecked() != ov) overlayRow.toggle.setChecked(ov);
         int level = dev.peanuts.overlay.HudSettings.level(this);
@@ -612,6 +616,8 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        if (onHome() && !advancedOpen && (homeAcesso != app.forja.tela.Forja.acesso())) build();   // Forja: de volta da permissão de arquivos
+        app.forja.tela.Inicio.voltou(this);
         if (gameBox != null && Game.load(this).size() != games.size()) refresh();   // a card FrontendLaunch added while Home was in the background
         onResumeViews();
         Ondevice.resume(this);

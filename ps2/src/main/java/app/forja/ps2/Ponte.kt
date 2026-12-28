@@ -32,6 +32,7 @@ import app.forja.core.Contrato.PASTA
 import app.forja.core.Contrato.RAIZ
 import app.forja.core.Contrato.ROTA
 import app.forja.core.Contrato.SERIAL
+import app.forja.core.Contrato.TEXTURAS
 import app.forja.core.SyncPs2
 import com.armsx2.EmuState
 import com.armsx2.GameInfo
@@ -59,6 +60,7 @@ object Ponte {
     private var nome by mutableStateOf("")
     private var rota by mutableStateOf<AppRoute?>(null)
     private var rodou = false
+    private var texturas = false
     private var jogoDaPagina: String? = null
     private var pasta: File? = null
     private var serial: String? = null
@@ -77,6 +79,7 @@ object Ponte {
         nome = i.getStringExtra(NOME).orEmpty()
         pasta = i.getStringExtra(PASTA)?.let(::File)
         serial = i.getStringExtra(SERIAL)
+        texturas = i.getBooleanExtra(TEXTURAS, false)
         dados = File(raiz, app.forja.core.Pastas.DADOS).apply { mkdirs() }
         val bios = i.getStringExtra(BIOS)?.let(::File)?.let { trazBios(a, it) }
         val prefs = a.getSharedPreferences("ARMSX2", Context.MODE_PRIVATE)
@@ -149,10 +152,10 @@ object Ponte {
                 val nomes = postos.filter { it.trapaca == trapaca }.flatMap { rotulos(it.destino) }.distinct()
                 if (nomes.isNotEmpty()) NativeApp.setEnabledPatches(trapaca, nomes.toTypedArray(), nomes.toTypedArray(), s)
             }
-            if (postos.any { it.trapaca }) {
-                val o = ConfigStore.loadOverrides(s) ?: JSONObject()
-                if (!o.optBoolean("enableCheats", false)) ConfigStore.saveOverrides(s, o.put("enableCheats", true))
-            }
+            val o = ConfigStore.loadOverrides(s) ?: JSONObject()
+            if (postos.any { it.trapaca } && !o.optBoolean("enableCheats", false)) ConfigStore.saveOverrides(s, o.put("enableCheats", true))
+            // As texturas que o Forja instalou: ligadas na primeira vez, e depois vale o que estiver nos ajustes do jogo
+            if (texturas && !o.has("loadTextureReplacements")) ConfigStore.saveOverrides(s, o.put("loadTextureReplacements", true))
             Log.i(TAG, "$s ($crc): ${postos.size} arquivo(s) .pnach da pasta do jogo")
         }.onFailure { Log.w(TAG, "patches de $s: $it") }
     }
