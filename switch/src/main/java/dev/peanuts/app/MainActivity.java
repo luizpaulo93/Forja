@@ -304,7 +304,7 @@ public final class MainActivity extends Activity {
     // FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
-                "Questions and answers", null, v -> openLink(WIKI_URL)));
+                "Perguntas e respostas do Peanuts", null, v -> openLink(WIKI_URL)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",
                 "Settings (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> { if (!app.forja.tela.Inicio.ajustes(this)) page(true); }));   // Forja: na aba PS2, os ajustes do PS2
         bar.addView(dev.peanuts.users.ProfileButton.make(this, () -> page(true)));   // the user playing now, with two users or more: Profile and switching (dev.peanuts.users)
@@ -319,7 +319,7 @@ public final class MainActivity extends Activity {
         LinearLayout trailing = dev.peanuts.ui.Library.headerTools(this);
         headerButtons(trailing);
 
-        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "Forja", app.forja.tela.Inicio.versao(this), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // rebrand; homeHeader: the build line is no focus stop
+        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, app.forja.tela.Tela.selo(this, 44), "Forja", app.forja.tela.Inicio.versao(this), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // rebrand; homeHeader: the build line is no focus stop
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // bottom screen (dev.peanuts.ui.BottomScreen)
         if (!app.forja.tela.Inicio.monta(this, content, this::build)) { gameBox = null; return; }   // Forja: a barra dos consoles e o PS2; sem mais nada abaixo na aba PS2 ou sem acesso aos arquivos
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)

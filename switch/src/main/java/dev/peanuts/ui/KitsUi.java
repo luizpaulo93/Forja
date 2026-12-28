@@ -73,14 +73,14 @@ final class KitsUi {
         promptShownThisProcess = true;
         promptActive = true;
         new Sheet(a)
-                .setTitle("Keep your games up to date?")
-                .setMessage("New games and fixes come as small build kits, without an app update: once a day on Wi-Fi, from peanuts-kits on GitHub. Every kit is signed, and the app asks before it changes a game.")
-                .setPositiveButton("Look for new kits", (d, w) -> {
+                .setTitle("Manter os jogos de Switch atualizados?")
+                .setMessage("Jogos novos e correções chegam em kits pequenos, sem atualizar o app: uma vez por dia, no Wi-Fi, do GitHub do Peanuts. Todo kit é assinado, e o app pergunta antes de mexer num jogo.")
+                .setPositiveButton("Procurar kits novos", (d, w) -> {
                     KitsAhead.allow(a, true);
                     updateSyncButtons();
                     syncPnkFeed(a, null);
                 })
-                .setNegativeButton("Not now", (d, w) -> {
+                .setNegativeButton("Agora não", (d, w) -> {
                     PnkFeedClient.markFeedPromptSeen(a);
                     updateSyncButtons();
                 })
@@ -128,7 +128,7 @@ final class KitsUi {
 
     /** Home bar button (visible only while automatic feed sync is off): runs an explicit HTTPS kit catalog sync. */
     static View syncButton(Activity a) {
-        HomeBar.Item b = HomeBar.item(a, R.drawable.ic_build, "Sync build kits", "Sync build kits", null, null);
+        HomeBar.Item b = HomeBar.item(a, R.drawable.ic_build, "Buscar kits de jogos", "Buscar kits de jogos", null, null);
         Drawable d = Icons.get(a, "sync", Icons.Ink.NORMAL);
         ImageView icon = (ImageView) b.getChildAt(0);
         if (d != null) icon.setImageDrawable(d);

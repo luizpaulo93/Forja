@@ -21,10 +21,19 @@ import dev.peanuts.ui.Icons;
 import dev.peanuts.ui.PUi;
 
 /** The pieces Forja's pages are made of, on top of Peanuts' own kit (PUi), so both consoles look like one app and follow the same theme */
-final class Tela {
+public final class Tela {
     private Tela() {}
 
     /** A page of its own: the background, a scrolling column and the header with Back */
+    /** The app's own mark, in place of Peanuts' */
+    public static View selo(Context c, int dp) {
+        ImageView v = new ImageView(c);
+        v.setImageResource(dev.peanuts.app.R.drawable.selo_forja);
+        v.setLayoutParams(new LinearLayout.LayoutParams(PUi.dp(c, dp), PUi.dp(c, dp)));
+        v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return v;
+    }
+
     static LinearLayout pagina(Activity a, String titulo, String linha) {
         a.getWindow().setDecorFitsSystemWindows(false);
         FrameLayout frame = new FrameLayout(a);

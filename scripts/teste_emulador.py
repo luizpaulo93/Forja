@@ -32,11 +32,17 @@ def foto(nome):
 
 
 def telas():
-    for _ in range(4):
+    for _ in range(6):
         sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1", ok=False)
         x = sh("cat /sdcard/ui.xml 2>/dev/null", ok=False)
         if x.strip().startswith("<?xml"):
-            return ET.fromstring(x[x.index("<?xml"):].strip())
+            r = ET.fromstring(x[x.index("<?xml"):].strip())
+            for e in r.iter("node"):   # as perguntas do primeiro uso ficam para depois
+                if e.get("text") in ("Depois", "Agora não"):
+                    a = list(map(int, re.findall(r"\d+", e.get("bounds")))); foto("pergunta")
+                    sh(f"input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}"); time.sleep(3); r = None
+                    break
+            if r is not None: return r
         time.sleep(2)
     return ET.Element("vazio")
 
@@ -136,7 +142,7 @@ try:
         if f"{RAIZ}/{p}" not in arv: falhas.append("pasta " + p)
     toca("PS2", False); confere("ps2-vazio", "Coloque seus jogos")
     poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
-    poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_209.73"))
+    poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05"))
     toca("Procurar", False, 10); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
     arv = sh(f"find '{RAIZ}/PS2/Por jogo' | sort"); diz(arv)
     for p in ("Saves", "Mods", "Texturas", "Traducoes", "Dublagem"):
@@ -145,17 +151,17 @@ try:
     poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
     toca("Conferir", False, 6); confere("sistema-bios", "Pronto para jogar", "v2.30 Europa")
     volta(); confere("ps2-com-bios", "God of War")
-    toca("(?i)God of War.*", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
+    toca("God of War II, PlayStation 2", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
     p = acha("Updates e DLC"); foto("pagina-ps2-pastas")
     toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
     if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
     foto("nucleo-ps2-imagem-2")
     volta(); time.sleep(3); confere("depois-do-nucleo", ".")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
-    toca("(?i)God of War.*", False)
+    toca("God of War II, PlayStation 2", False)
     if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
-    toca("Settings.*", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
+    toca("PS2", False); toca("Settings.*", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
     for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
     toca("Settings.*", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")

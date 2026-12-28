@@ -81,7 +81,7 @@ public final class Inicio {
         avisos.setOrientation(LinearLayout.VERTICAL);
         PUi.add(content, avisos, 12);
         ps2 = k == SWITCH ? null : new LinearLayout(a);
-        if (ps2 != null) { ps2.setOrientation(LinearLayout.VERTICAL); PUi.add(content, ps2, 4); }
+        if (ps2 != null) { ps2.setOrientation(LinearLayout.VERTICAL); PUi.add(content, ps2, 18); }
     }
 
     private static void acesso(Activity a, LinearLayout content) {

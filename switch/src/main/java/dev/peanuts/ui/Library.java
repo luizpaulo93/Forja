@@ -1576,11 +1576,11 @@ public final class Library {
         TextView note = null;   // the scan's line, or the empty library's: it fades in when the last rebuild did not have it
         if (scanning) {
             int n = PeanutsPrefs.roots(a).size();
-            note = PUi.add(box, PUi.small(a, "Looking in " + n + (n == 1 ? " folder…" : " folders…")), 8);
+            note = PUi.add(box, PUi.small(a, "Procurando em " + n + (n == 1 ? " pasta…" : " pastas…")), 8);
         } else if (rows.isEmpty() && pc == null) {
             List<String> dirs = PeanutsPrefs.gameDirs(a);
-            note = PUi.add(box, PUi.small(a, (dirs.size() == 1 ? "No games found in " + dirs.get(0) + ". Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there"
-                    : "No games found in your " + dirs.size() + " game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them") + ", then Rescan (Settings › Library)."), 8);
+            note = PUi.add(box, PUi.small(a, (dirs.size() == 1 ? "Nenhum jogo em " + dirs.get(0).replace("/storage/emulated/0/", "") + ". Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo lá"
+                    : "Nenhum jogo nas suas " + dirs.size() + " pastas. Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo numa delas") + " e volte para cá. Se não aparecer, use Rescan em Settings › Library."), 8);
         }
         if (note != null && !hadNote) Motion.fadeIn(note);
         hadNote = note != null;
