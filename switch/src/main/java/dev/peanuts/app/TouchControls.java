@@ -1551,6 +1551,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
                 fill.setShader(null);
             }
         }
+        if (sample == null) app.forja.tela.Painel.ocupado = lugares();
         if (!available || !visible() && !editing) return;
         float dp = getResources().getDisplayMetrics().density;
         line.setStrokeWidth(Math.max(1.5f, 1.6f * dp));
@@ -1560,6 +1561,16 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
         if (button) painter.toggle(c, tx, ty, tr, on);
         if (!on) return;
         drawControls(c);
+    }
+
+    /** Forja: onde estão os botões na tela do jogo agora, para o painel de desempenho desviar (app.forja.tela.Painel) */
+    private float[] lugares() {
+        if (!available || !visible() && !editing) return new float[0];
+        boolean on = active() || editing;
+        float[] a = new float[3 + (on ? 3 * n : 0)];
+        if (button) { a[0] = tx; a[1] = ty; a[2] = tr; }
+        for (int i = 0; on && i < n; i++) { a[3 + 3 * i] = cx[i]; a[4 + 3 * i] = cy[i]; a[5 + 3 * i] = r[i]; }
+        return a;
     }
 
     /** Each control in the look of ControlsPainter, with its colour from the layout's look (Colors; the app theme's colour for App theme) */

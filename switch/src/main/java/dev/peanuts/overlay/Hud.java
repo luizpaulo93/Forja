@@ -91,7 +91,7 @@ public final class Hud {
     public static void generator(String name) { generator = name; }
 
     /** The place: the player's, else the top centre for the pill and the top right for the taller table and classic blocks */
-    static String corner(SharedPreferences p) { return p.getString(CORNER, "tc"); }   // Forja: the corners belong to the touch buttons (ZR, R, X, Y), whatever the style
+    static String corner(SharedPreferences p) { return p.getString(CORNER, "tr"); }   // Forja: no canto, mas ao lado dos botões da tela (margins)
 
     /** The preset the sheet names: the player's, else Normal for the pill and Full (every item on, Prefs.overlayItem's default) for the others */
     static String preset(SharedPreferences p) { return p.getString(PRESET, "pill".equals(style(p)) ? "normal" : HudSettings.DEFAULT_PRESET); }
@@ -387,9 +387,16 @@ public final class Hud {
         }
         int gap = pill || table ? Math.round(FLOAT_DP * dp) : 0, side = Math.max(l, r);
         String place = corner(p);
-        if (place.endsWith("c")) return new int[] {side + gap, t + gap, side + gap};
-        if (place.endsWith("l")) return new int[] {side + gap, t + gap, 0};
-        return new int[] {0, t + gap, side + gap};
+        // Forja: o painel nunca fica em cima dos botões da tela (ZR, R, R3, X, Y): anda para o lado até achar espaço (Painel.livre)
+        int m = side + gap, w = view.getMeasuredWidth(), sw = screenWidth(view.getContext(), view.getResources().getDisplayMetrics());
+        int sh = view.getContext() instanceof android.app.Activity ? ((android.app.Activity) view.getContext()).getWindowManager().getCurrentWindowMetrics().getBounds().height() : 0;
+        float folga = FLOAT_DP * dp, y = place.startsWith("b") && sh > 0 ? sh - t - gap - h : t + gap;
+        if (place.endsWith("c")) {
+            float x0 = (sw - w) / 2f, x = app.forja.tela.Painel.livre(x0, y, w, h, 1, folga, sw);
+            return new int[] {m + Math.round(2 * (x - x0)), t + gap, m};
+        }
+        if (place.endsWith("l")) return new int[] {Math.round(app.forja.tela.Painel.livre(m, y, w, h, 1, folga, sw)), t + gap, 0};
+        return new int[] {0, t + gap, Math.round(sw - w - app.forja.tela.Painel.livre(sw - m - w, y, w, h, -1, folga, sw))};
     }
 
     /** The pill's histogram: 6 chars wide, the newest 20 frames (HistogramSpan tells the host, Bridge.graphBars; the table: its width, BARS) */
