@@ -1,0 +1,537 @@
+# BIOS, chaves e firmware
+faz: Mostra se o app já achou os arquivos que cada console precisa para ligar os jogos. O PS2 precisa da BIOS. O Switch precisa das chaves e do firmware.
+quando: Antes do primeiro jogo, e de novo se você atualizar o seu Switch.
+arquivos: PS2: a BIOS, um arquivo .bin de 4 MB. Switch: o prod.keys e o firmware, em pasta ou em .zip.
+pasta: sistema
+conferir: Abra esta linha e toque em Conferir. Cada arquivo fica verde quando deu certo, ou diz o que falta.
+capitulo: pastas
+
+# Ajustes do PS2
+faz: Os ajustes que valem para todos os jogos de PS2: imagem, som, controles, cartões de memória e pastas.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
+melhor: Deixe como vem. O padrão já serve para a maioria dos jogos.
+
+# sec:library
+faz: As pastas onde o app procura jogos, atualizações e DLC de Switch, o espaço que os jogos ocupam e o tempo que você jogou.
+quando: Quando os seus jogos ficam em outra pasta, ou quando falta espaço.
+melhor: Use a pasta Forja, que já vem pronta. Os jogos de Switch vão em Forja/Switch/Jogos.
+arquivos: Jogos de Switch em NSP, NSZ, XCI, XCZ ou NUP. Atualizações e DLC em NSP ou NSZ.
+pasta: switch_jogos
+conferir: O jogo aparece sozinho na tela inicial, na aba Switch.
+tirar: O programa caseiro nxdumptool copia o cartucho ou o jogo baixado do seu console para o cartão SD.
+capitulo: switch_jogos
+link: Página do nxdumptool | https://github.com/DarkMatterCore/nxdumptool
+
+# sec:console
+faz: O que os jogos de Switch encontram num console de verdade: as chaves, o firmware, o idioma e o relógio.
+quando: Na primeira vez, para pôr as chaves e o firmware, ou para trocar o idioma dos jogos.
+melhor: Idioma em português do Brasil. Os jogos que têm português abrem nele.
+arquivos: O prod.keys e o firmware do seu Switch.
+pasta: sistema
+capitulo: chaves
+
+# sec:graphics
+faz: Como os jogos de Switch são desenhados: o driver de vídeo, a resolução, os filtros e o limite de quadros.
+quando: Quando a imagem falha, quando o jogo está lento, ou quando sobra força e você quer mais nitidez.
+melhor: Mude uma coisa por vez e teste. Para ganhar velocidade, comece por Modo do console em Portátil.
+
+# sec:controls
+faz: Os controles dos jogos de Switch: o controle físico, os botões na tela e o botão que abre o menu do jogo.
+quando: Quando você liga um controle novo, ou quer mudar o lugar e o tamanho dos botões na tela.
+melhor: Ligue o controle no Android antes de abrir o jogo. Ele funciona sozinho.
+
+# sec:screens
+faz: Se a tela gira, o lugar da imagem do jogo, o uso numa TV e o app de segunda tela que alguns jogos têm.
+quando: Ao jogar numa TV ou num monitor, ou num aparelho com duas telas.
+melhor: Num celular ou tablet comum, deixe como vem.
+
+# sec:users
+faz: Quem joga. Cada usuário tem os próprios saves. Aqui ficam também os seus Miis e amiibo.
+quando: Quando mais de uma pessoa joga no mesmo aparelho.
+
+# sec:app
+faz: A aparência do app, os sons, os avisos, os kits que montam os jogos de Switch e as atualizações.
+quando: Para mudar as cores e o visual da tela inicial, ou para ver se há um kit novo.
+
+# sec:help
+faz: Os testes deste aparelho, o tutorial e o relatório para contar um problema.
+quando: Quando um jogo não abre ou a imagem falha. O Teste do aparelho diz o que está faltando.
+
+# sec:developer
+faz: Opções do motor de Switch para quem testa o app.
+quando: Só se alguém pedir para mudar algo aqui.
+melhor: Deixe tudo em Automático. Uma opção errada pode travar um jogo.
+
+# sec:about
+faz: A versão do app, os jogos que ele monta e as licenças dos programas livres de que ele é feito.
+
+# BIOS
+faz: A BIOS é o programa que liga o PlayStation 2. Sem ela nenhum jogo de PS2 abre.
+quando: Uma vez só. Se houver mais de uma, toque para escolher a da região dos seus jogos.
+arquivos: Um arquivo que termina em .bin, com 4 MB. O nome pode ser qualquer um. Arquivos com o mesmo nome e final .nvm ou .mec vão junto.
+pasta: sistema
+conferir: A linha mostra a região e a data da BIOS.
+tirar: O programa livre biosdrain copia a BIOS do seu próprio PS2 para um pendrive.
+capitulo: bios
+link: Página do biosdrain | https://github.com/F0bes/biosdrain
+
+# Chaves (prod.keys)
+faz: As chaves abrem os arquivos dos jogos de Switch. Sem elas o app não lê nem monta nenhum jogo.
+quando: Na primeira vez, e de novo quando você atualizar o firmware.
+melhor: Tire as chaves e o firmware do console no mesmo dia. As chaves precisam ser da mesma versão ou mais novas.
+arquivos: Um arquivo de texto chamado prod.keys. O nome precisa ser esse.
+pasta: sistema
+conferir: A linha diz até que versão de firmware as suas chaves servem.
+tirar: Elas saem do seu próprio Switch. O tutorial mostra o passo a passo.
+capitulo: chaves
+
+# Chaves
+faz: O prod.keys do seu console. O app precisa dele para ler os jogos de Switch e montar. As chaves ficam dentro do app.
+quando: Na primeira vez, e de novo quando você atualizar o firmware.
+arquivos: Um arquivo de texto chamado prod.keys. O nome precisa ser esse.
+pasta: sistema
+conferir: Em BIOS, chaves e firmware, a linha diz até que versão as suas chaves servem.
+tirar: Elas saem do seu próprio Switch. O tutorial mostra o passo a passo.
+capitulo: chaves
+
+# Firmware
+faz: O sistema do seu Switch. O app usa dele as letras, as peças dos Miis e outras partes que os jogos pedem.
+quando: Na primeira vez, ou quando um jogo novo pedir um firmware mais novo.
+melhor: Use um firmware da mesma época das suas chaves. Um firmware mais novo que as chaves não abre.
+arquivos: Muitos arquivos que terminam em .nca. Pode ser a pasta deles, um .zip da pasta ou os arquivos soltos.
+pasta: sistema
+conferir: A linha mostra a versão. Se for recusado, a tela diz o motivo.
+tirar: O programa livre TegraExplorer copia o firmware do seu próprio Switch para o cartão SD.
+capitulo: chaves
+link: Página do TegraExplorer | https://github.com/suchmememanyskill/TegraExplorer
+link: Página do Hekate | https://github.com/CTCaer/hekate
+
+# Lossless.dll
+faz: Uma peça do programa Lossless Scaling, para Windows. Com ela o app cria quadros extras com o LSFG, e o movimento parece mais suave.
+quando: Só se você comprou o Lossless Scaling. Sem ela, o app tem o ZeroFG, que faz algo parecido e já vem dentro.
+arquivos: Um arquivo chamado Lossless.dll, da pasta onde o programa foi instalado no computador.
+pasta: dll
+conferir: A linha passa a dizer onde ele foi encontrado.
+link: Lossless Scaling na Steam | https://store.steampowered.com/app/993090/Lossless_Scaling/
+
+# PS2: BIOS
+faz: A BIOS é o programa que liga o PlayStation 2. Sem ela nenhum jogo de PS2 abre.
+arquivos: Um arquivo que termina em .bin, com 4 MB.
+pasta: sistema
+tirar: O programa livre biosdrain copia a BIOS do seu próprio PS2 para um pendrive.
+capitulo: bios
+link: Página do biosdrain | https://github.com/F0bes/biosdrain
+
+# PS2: Pasta de jogos
+faz: A pasta onde o app procura os seus discos de PS2.
+arquivos: ISO, BIN com CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U.
+pasta: ps2_jogos
+conferir: O jogo aparece na aba PS2 da tela inicial, com a capa.
+tirar: Um leitor de DVD no computador cria a ISO do seu disco. O chdman, que vem com o MAME, diminui o arquivo.
+capitulo: ps2_jogos
+link: Página do MAME | https://www.mamedev.org/release.html
+
+# PS2: Mais uma pasta de jogos
+faz: Outra pasta sua onde o app também procura discos de PS2. Toque para tirar da lista. Os arquivos ficam onde estão.
+
+# PS2: Adicionar pasta de jogos
+faz: Faz o app procurar discos de PS2 em outra pasta, por exemplo no cartão SD.
+quando: Quando os seus jogos já estão em outro lugar e você não quer copiar.
+
+# PS2: Baixar capas
+faz: Busca na internet a capa de cada jogo de PS2, pelo código do disco. Desligado, aparece só o nome.
+melhor: Ligado. Cada capa é baixada uma vez só.
+
+# PS2: Imagem
+faz: A resolução, o renderizador, a proporção da tela e os filtros dos jogos de PS2.
+quando: Para deixar o jogo mais nítido, ou quando a imagem aparece com defeito.
+melhor: Comece em 2x ou 3x a resolução do PS2. Se o jogo ficar lento, abaixe. Se a imagem falhar, troque o renderizador.
+
+# PS2: Desempenho
+faz: A velocidade do jogo, o limite de quadros, os pulos de ciclo e a geração de quadros.
+quando: Quando um jogo está lento.
+melhor: Antes, abaixe a resolução em Imagem. Só depois mexa aqui, uma opção por vez, porque algumas podem travar jogos.
+
+# PS2: Informações na tela
+faz: Mostra sobre o jogo os quadros por segundo e o uso do processador e da GPU.
+quando: Para descobrir o que está pesando: se a GPU está perto de 100%, abaixe a resolução.
+
+# PS2: Texturas
+faz: Pacotes que trocam as imagens do jogo por outras, em geral mais nítidas.
+quando: Quando você tem um pacote feito para o seu jogo, na mesma região do disco.
+arquivos: Um .zip ou uma pasta com imagens PNG ou DDS.
+pasta: ps2_porjogo
+conferir: Na página do jogo, a linha Texturas diz que estão instaladas.
+capitulo: mods
+
+# PS2: Som
+faz: O volume, a sincronia e o atraso do som.
+quando: Quando o som chia, corta ou chega atrasado.
+melhor: Se chiar, aumente um pouco a latência. Se o jogo todo está lento, o som melhora quando ele volta à velocidade normal.
+
+# PS2: Controles
+faz: O que cada botão faz, o toque na tela, a vibração, os analógicos e os jogadores.
+quando: Quando você liga um controle novo ou quer trocar um botão.
+capitulo: controles
+
+# PS2: Controle
+faz: O que cada botão faz neste jogo, o toque na tela, a vibração e os analógicos.
+quando: Quando este jogo pede botões diferentes dos outros.
+capitulo: controles
+
+# PS2: Botões na tela
+faz: A aparência dos botões de toque.
+quando: Para trocar o desenho e a cor. O lugar e o tamanho mudam no menu dentro do jogo.
+
+# PS2: Atalhos
+faz: Botões que salvam, carregam, aceleram ou abrem o menu durante o jogo.
+quando: Ao jogar com controle, para não precisar tocar na tela.
+
+# PS2: Cartões de memória
+faz: Onde os jogos de PS2 gravam o progresso, como o cartão que ia no console.
+quando: Para trazer um save de outro lugar ou trocar de cartão.
+melhor: Deixe como vem: cada jogo já tem o seu cartão, na pasta Saves dele.
+arquivos: Cartões de memória em .ps2.
+pasta: ps2_porjogo
+capitulo: saves
+
+# PS2: Estados salvos
+faz: Fotos do jogo num ponto exato, para voltar a ele quando quiser. Aqui ficam as de todos os jogos.
+melhor: Salve também pelo próprio jogo. Um estado salvo pode não abrir depois de uma versão nova do app.
+capitulo: saves
+
+# PS2: RetroAchievements
+faz: Conquistas para jogos antigos, dadas pelo site RetroAchievements.
+quando: Só se você quiser. É preciso criar uma conta gratuita no site deles.
+link: Site do RetroAchievements | https://retroachievements.org
+
+# PS2: Rede
+faz: Imita o adaptador de rede do PS2, para os jogos que tinham modo online ou em rede local.
+melhor: Deixe desligado se o jogo não usa rede.
+
+# PS2: Aplicativo do PS2
+faz: O tema, os sons e os menus das telas da parte de PS2.
+
+# PS2: Idioma do núcleo
+faz: O idioma das telas de ajustes do PS2. O idioma de cada jogo muda dentro do próprio jogo.
+
+# PS2: Avançado
+faz: Como o app imita os processadores do PS2, com ajustes finos.
+quando: Só quando um jogo trava ou não abre, e alguém indica a opção para ele.
+melhor: Deixe como vem. Se mudar aqui e um jogo parar de abrir, volte ao padrão.
+
+# PS2: Sobre o núcleo
+faz: O nome, a versão e as licenças do programa livre que roda os jogos de PS2.
+
+# PS2: Patches e trapaças
+faz: Códigos prontos para este jogo: tela larga, 60 quadros, correções e trapaças.
+quando: Para jogar em tela cheia sem barras, ou quando o jogo tem um defeito conhecido.
+melhor: Ligue um por vez e teste. Um código de outra região pode travar o jogo.
+arquivos: Arquivos .pnach feitos para o seu disco, na mesma região.
+pasta: ps2_porjogo
+capitulo: mods
+
+# PS2: O que abre no Jogar
+faz: Escolhe se o botão Jogar abre o disco original ou uma versão traduzida ou dublada que você colocou na pasta do jogo.
+capitulo: traducoes
+
+# PS2: Saves
+faz: O cartão de memória deste jogo e os estados salvos. O app leva para o jogo antes de abrir e traz de volta depois.
+quando: Para guardar uma cópia, feche o jogo e copie esta pasta.
+arquivos: Cartões em .ps2 e estados salvos em .p2s.
+pasta: ps2_porjogo
+capitulo: saves
+
+# PS2: Mods
+faz: Mudanças feitas por fãs. Entram e são ligadas sozinhas quando o jogo abre.
+arquivos: Arquivos .pnach feitos para o seu disco, na mesma região.
+pasta: ps2_porjogo
+capitulo: mods
+
+# PS2: Traduções
+faz: Deixa o jogo em outro idioma, com um disco já traduzido ou com um patch sobre o seu disco.
+arquivos: ISO traduzida, ou um patch em xdelta, IPS, BPS ou PPF. Também vale .pnach e texturas traduzidas.
+pasta: ps2_porjogo
+conferir: Na página do jogo aparece a linha O que abre no Jogar, com a versão nova.
+capitulo: traducoes
+
+# PS2: Dublagem
+faz: Troca as vozes do jogo, com um disco já dublado ou com um patch sobre o seu disco.
+arquivos: ISO dublada, ou um patch em xdelta, IPS, BPS ou PPF, da mesma região do seu disco.
+pasta: ps2_porjogo
+conferir: Na página do jogo aparece a linha O que abre no Jogar, com a versão nova.
+capitulo: traducoes
+
+# PS2: Updates e DLC
+faz: O PlayStation 2 não tinha atualizações nem DLC. Correções e extras dele vêm como patch, textura ou disco alterado.
+
+# jogo:graphics
+faz: A resolução, o driver de vídeo, os filtros e a velocidade só deste jogo.
+quando: Quando este jogo está lento ou com defeito na imagem, e os outros não.
+melhor: Para ganhar velocidade, abaixe a Resolução. Para voltar atrás, escolha o padrão.
+
+# jogo:mods
+faz: Os mods e as trapaças deste jogo: o que está instalado, ligar, desligar e adicionar.
+arquivos: Uma pasta ou um .zip com romfs ou exefs dentro, ou com o caminho atmosphere/contents e o código do jogo.
+pasta: switch_porjogo
+conferir: O mod aparece nesta página e vale na próxima vez que o jogo abrir.
+melhor: O mod precisa ser da mesma versão do seu jogo. Se travar, desligue e teste de novo.
+capitulo: mods
+
+# jogo:saves
+faz: O progresso deste jogo: fazer uma cópia, trazer uma de volta ou passar para outro usuário.
+quando: Faça uma cópia antes de testar um mod ou de trocar de aparelho.
+arquivos: Um .zip ou uma pasta de save, da mesma região do jogo.
+pasta: switch_porjogo
+capitulo: saves
+
+# jogo:options
+faz: O idioma e as opções que só este jogo tem.
+quando: Para pôr o jogo em português, quando ele tem, ou para ligar um extra dele.
+
+# jogo:controls
+faz: Os botões, a vibração e o movimento só deste jogo.
+quando: Quando este jogo pede botões diferentes dos outros.
+capitulo: controles
+
+# jogo:amiibo
+faz: Os seus amiibo e o que cada um faz neste jogo.
+arquivos: Arquivos .bin dos seus próprios amiibo, ou um .zip com eles.
+
+# jogo:companion
+faz: Uma página feita para este jogo, com mapa, itens ou números, numa segunda tela ou pelo menu do jogo.
+
+# jogo:build
+faz: Transforma o jogo de Switch num programa para o seu aparelho. É feito uma vez por jogo, e depois é só jogar.
+quando: Na primeira vez, e de novo quando você troca a versão ou a DLC do jogo.
+melhor: Deixe o carregador ligado. Pode levar de alguns minutos a mais de uma hora.
+arquivos: O jogo, a atualização na versão que a tela pede e, se quiser, a DLC. Precisa também das chaves e do firmware.
+pasta: switch_porjogo
+conferir: Se o botão Montar está apagado, a linha embaixo dele diz o que falta.
+capitulo: montar
+
+# jogo:files
+faz: Os arquivos deste jogo no aparelho, quanto ocupam, a pasta deles e o atalho para a tela inicial do Android.
+quando: Para liberar espaço ou achar a pasta do jogo.
+
+# jogo:help
+faz: O tempo que você jogou e o relatório da última partida, para contar um problema.
+
+# jogo:online
+faz: O que é preciso para jogar este jogo pela internet, e por que pode estar desligado.
+
+# jogo:local
+faz: Jogar com outros aparelhos que estão na mesma rede Wi-Fi, como no modo local do Switch.
+
+# jogo:advanced
+faz: Opções do motor só para este jogo.
+quando: Só se alguém indicar uma opção para resolver um problema dele.
+melhor: Deixe em Automático.
+
+# Pasta de atualizações e DLC
+arquivos: Atualizações e DLC em NSP ou NSZ, copiadas do seu console.
+quando: Quando o app diz que o seu jogo está numa versão antiga, ou para adicionar uma DLC antes de montar.
+tirar: O nxdumptool copia as duas do seu console.
+capitulo: versoes
+link: Página do nxdumptool | https://github.com/DarkMatterCore/nxdumptool
+
+# Pasta de jogos
+arquivos: NSP, NSZ, XCI, XCZ, .nup ou a pasta do jogo.
+pasta: switch_jogos
+capitulo: switch_jogos
+
+# Driver de vídeo
+quando: Quando o jogo tem som e tela preta, defeitos na imagem ou fecha sozinho.
+melhor: Em GPU Adreno, como a do Galaxy Tab S9, use o do sistema e, se a imagem falhar, o Turnip. Em GPU Xclipse, como a do Galaxy S26 FE, use o RADV que vem no Forja. Ele é experimental: salve o que estiver aberto antes.
+capitulo: problemas
+
+# Modo do console
+quando: Quando um jogo está lento.
+melhor: Portátil é o jeito mais simples de ganhar velocidade. Na base é mais nítido.
+
+# Resolução
+quando: Quando o jogo está lento, abaixe. Quando sobra força, aumente.
+melhor: Se o Painel mostra a GPU perto de 100%, abaixe um degrau e teste.
+
+# Escala da resolução
+quando: Para ganhar velocidade, use menos de 1x. Para mais nitidez, mais de 1x.
+melhor: 1x. Acima disso, só se o jogo já roda com folga.
+
+# Ampliação
+quando: Quando você joga numa resolução menor e quer a imagem mais nítida na tela.
+melhor: SGSR ou FSR. Custam pouco e melhoram a nitidez.
+
+# Nitidez do FSR
+quando: Quando a imagem parece borrada, ou com bordas duras demais.
+
+# Resolução dinâmica
+quando: Quando o jogo só fica lento em algumas cenas.
+melhor: Ligada. A imagem fica menos nítida só nos momentos pesados.
+
+# Limite de quadros
+quando: Quando o aparelho esquenta muito ou a bateria acaba rápido.
+melhor: O padrão do jogo. Muitos jogos de Switch foram feitos para 30 quadros.
+
+# Geração de quadros
+quando: Quando o jogo já roda estável e você quer o movimento mais suave.
+melhor: Não use para salvar um jogo muito lento: ela não faz o jogo responder mais rápido, só parecer mais suave.
+
+# Usar os núcleos rápidos
+quando: Quando o jogo engasga e o processador é o limite.
+
+# Aprender shaders jogando
+quando: Deixe sempre ligado. As primeiras partidas de cada jogo podem engasgar, e as seguintes ficam mais lisas.
+
+# Painel
+quando: Para descobrir se o que pesa é a GPU, o processador ou o calor.
+melhor: Ligue para testar e desligue para jogar.
+
+# Teste do aparelho
+quando: Antes do primeiro jogo e sempre que algo não abrir.
+
+# Kits de montagem
+melhor: Com internet, deixe ligado: o app busca sozinho os kits mais novos.
+capitulo: versoes
+
+# Versão do kit
+faz: O que o app precisa saber deste jogo para montar: os ajustes, a lista de shaders e as correções. Não traz nada do jogo em si.
+capitulo: versoes
+
+# Liberar espaço
+melhor: Só apague a cópia se você ainda tiver o jogo guardado em outro lugar.
+
+# Idioma do console
+melhor: Português do Brasil.
+
+# Atualizações
+faz: O Forja não se atualiza sozinho. Para ter a versão nova, baixe o APK e instale por cima: jogos, chaves e saves ficam.
+link: Versões do Forja | https://github.com/luizpaulo93/Forja/releases
+
+# Edição Switch 2
+faz: Este jogo tem uma versão melhorada para o Switch 2. Escolhe qual das duas o botão Jogar abre. O save é o mesmo.
+quando: Se a versão melhorada ficar lenta, volte para a comum.
+
+# Janela
+faz: O tamanho total da imagem que o jogo entrega, com os menus.
+quando: Abaixe se o jogo está lento.
+
+# Cena 3D
+faz: O tamanho em que o mundo do jogo é desenhado, sem mexer nos menus.
+quando: É o que mais pesa na GPU. Abaixe para ganhar velocidade sem borrar os textos.
+
+# Clareza no movimento
+faz: O equilíbrio entre uma imagem limpa e rastros quando a câmera se mexe.
+
+# Tela
+faz: Se a imagem mantém o formato do Switch, com barras, ou preenche a tela toda.
+melhor: O formato original. Preencher estica ou corta a imagem.
+
+# Formato da tela
+faz: O formato da imagem que o jogo desenha, quando há um mod de formato para ele.
+
+# Segurar 60 fps
+faz: Impede o jogo de cair para 30 quadros quando não chega a 60. Ele pode ficar um pouco lento em vez de pular para 30.
+
+# Velocidade normal do jogo
+faz: Mantém a velocidade certa mesmo quando os quadros caem. Desligado, o jogo fica em câmera lenta quando pesa.
+melhor: Ligado, se o jogo oferece.
+
+# Vegetação completa
+faz: Desenha toda a grama e as folhas. Desligado, desenha menos.
+quando: Desligue para ganhar velocidade em campos abertos.
+
+# Sem camadas escondidas
+faz: Não desenha partes da imagem que outra cobre logo depois. A imagem final é a mesma, com menos trabalho.
+
+# Link Play
+faz: Liga o jogo local entre aparelhos para este jogo.
+
+# Idioma do jogo
+faz: O idioma em que este jogo abre. Só funciona nos idiomas que o jogo tem.
+quando: Quando o jogo abre em outro idioma e você sabe que ele tem português.
+
+# Vibração
+faz: A vibração do jogo, no controle ou no próprio aparelho.
+
+# Mapa de botões
+faz: Troca o que cada botão do controle faz neste jogo.
+
+# Layout do controle
+faz: Que tipo de controle o jogo acha que você usa.
+
+# Sensibilidade do movimento
+faz: Quanto a mira anda quando você vira o aparelho.
+
+# Medição da GPU
+faz: Como o app mede o trabalho da GPU, para a Resolução dinâmica decidir melhor.
+melhor: Deixe como vem.
+
+# Desenhos agrupados
+faz: Desenha peças repetidas de uma vez só, com menos trabalho para a GPU.
+quando: Só para testar. Em alguns aparelhos com o Turnip, ligado, o jogo pode fechar ao abrir.
+
+# Passes de desenho clássicos
+faz: Outro jeito de mandar o desenho para a GPU, que poupa o processador no driver da Qualcomm.
+quando: Só para testar. Em alguns aparelhos com o Turnip, ligado, o jogo pode fechar ao abrir.
+
+# Pipelines em segundo plano
+faz: Prepara os efeitos novos sem parar o jogo. Um objeto pode aparecer um instante depois, mas não há engasgo.
+melhor: Ligado.
+
+# Economia de RAM
+faz: Guarda texturas num arquivo em vez da memória. Precisa de vários GB livres.
+quando: Quando o jogo fecha sozinho por falta de memória.
+
+# Pausar ao voltar
+faz: Quando você volta de outro app, o jogo espera um toque para continuar.
+
+# Opções avançadas
+faz: Todas as opções do motor para este jogo, por área.
+melhor: Deixe em Automático.
+
+# Ambiente extra
+faz: Variáveis escritas à mão para o motor.
+quando: Só se alguém passar o texto exato para colocar aqui.
+
+# Fazer cópia dos saves
+faz: Guarda uma cópia do seu progresso neste jogo.
+quando: Antes de testar mods, de trocar de aparelho ou de reinstalar.
+
+# Restaurar saves
+faz: Volta o seu progresso para uma cópia antiga. O save de agora é copiado antes.
+
+# Importar save
+faz: Traz um save de outro lugar para este jogo.
+arquivos: Um .zip ou uma pasta de save, da mesma região do jogo.
+
+# Apagar o save
+faz: O jogo começa do início. O app faz uma cópia do save antes.
+
+# Preparar de novo
+faz: Refaz só as partes do jogo montado que não servem mais.
+quando: Quando o jogo parou de abrir depois de uma mudança.
+
+# Exportar pacote…
+faz: Salva o jogo já montado num .zip, para guardar ou levar para outro aparelho seu.
+
+# Importar pacote…
+faz: Usa um jogo que você já montou em outro aparelho, sem montar de novo.
+arquivos: Um .zip ou uma pasta exportada pelo Forja.
+
+# Pôr na tela inicial
+faz: Cria um ícone no Android que abre este jogo direto.
+
+# Compartilhar relatório…
+faz: Mostra o registro da última partida ou montagem deste jogo. Nada é enviado sozinho.
+
+# Destino
+faz: Em que pasta o jogo montado fica, no aparelho ou no cartão SD.
+melhor: O armazenamento do aparelho, que é mais rápido que um cartão SD.
+
+# Usar um arquivo de kit…
+faz: Instala um kit de montagem que você já baixou, sem internet.
+arquivos: Um arquivo .pnk.
+link: Kits do Forja | https://github.com/luizpaulo93/Forja/releases/tag/kits
+
+# Procurar agora
+faz: Procura kits novos na hora, em vez de esperar a procura automática.

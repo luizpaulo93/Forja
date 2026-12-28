@@ -143,3 +143,6 @@ if __name__ == '__main__':
         tirar(lado, pasta)
     kits(pasta)
     driver(pasta)
+    # Os textos do Forja, por cima dos que vieram nos núcleos: a ajuda dos cartões e o português da parte de PS2
+    for lado in FONTES:
+        shutil.copytree(os.path.join(RAIZ, 'textos', lado), os.path.join(RAIZ, lado, 'src', 'main', 'assets'), dirs_exist_ok=True)
