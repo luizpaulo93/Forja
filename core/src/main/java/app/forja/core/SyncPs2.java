@@ -2,6 +2,8 @@
 package app.forja.core;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -59,11 +61,32 @@ public final class SyncPs2 {
         if (!de.isFile() || de.length() == 0) return false;
         if (para.isFile()) {
             if (de.lastModified() - para.lastModified() <= FOLGA_MS) return false;
-            if (de.length() == para.length() && Files.mismatch(de.toPath(), para.toPath()) < 0) { para.setLastModified(de.lastModified()); return false; }
+            if (iguais(de, para)) { para.setLastModified(de.lastModified()); return false; }
             Files.copy(para.toPath(), new File(para.getPath() + ANTES).toPath(), StandardCopyOption.REPLACE_EXISTING);
         }
         copia(de, para);
         return true;
+    }
+
+    /** Same content. Files.mismatch and InputStream.skipNBytes are the JDK's: Android does not have them, or only from 14 on */
+    public static boolean iguais(File a, File b) throws IOException {
+        if (a.length() != b.length()) return false;
+        try (InputStream x = new FileInputStream(a); InputStream y = new FileInputStream(b)) {
+            byte[] p = new byte[1 << 16], q = new byte[1 << 16];
+            for (;;) {
+                int n = x.readNBytes(p, 0, p.length);
+                if (n != y.readNBytes(q, 0, q.length) || !Arrays.equals(p, q)) return false;
+                if (n < p.length) return true;
+            }
+        }
+    }
+
+    static void pula(InputStream in, long n) throws IOException {
+        while (n > 0) {
+            long k = in.skip(n);
+            if (k <= 0) { if (in.read() < 0) throw new EOFException(); k = 1; }
+            n -= k;
+        }
     }
 
     private static void copia(File de, File para) throws IOException {
@@ -101,7 +124,7 @@ public final class SyncPs2 {
             String nome = f.getName().substring(0, f.getName().length() - 6).replaceAll("(?i)^([A-Z]{4}-\\d{5}_)?[0-9A-F]{8}[ _-]*", "").replaceAll("[^\\p{L}\\p{N} ._()-]", " ").trim();
             File d = new File(new File(sistema, trapaca ? "cheats" : "patches"), ini + p.toLowerCase(Locale.ROOT) + (nome.isEmpty() ? "" : " " + nome) + ".pnach");
             for (int i = 2; ficam.contains(d); i++) d = new File(d.getParentFile(), ini + p.toLowerCase(Locale.ROOT) + " " + nome + " " + i + ".pnach");
-            if (!d.isFile() || Files.mismatch(f.toPath(), d.toPath()) >= 0) copia(f, d);
+            if (!d.isFile() || !iguais(f, d)) copia(f, d);
             ficam.add(d);
             out.add(new Pnach(f, d, trapaca));
         }

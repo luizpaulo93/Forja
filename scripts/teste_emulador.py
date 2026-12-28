@@ -255,6 +255,16 @@ try:
     toca("God of War II, PlayStation 2", False)
     if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("qualidade no núcleo: " + sh(f"grep -rho 'forja.qualidade[^<]*' /data/data/{PAC}/shared_prefs/ARMSX2.xml; logcat -d | grep 'qualidade ' | tail -3", ok=False)); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
+    # a segunda vez que um jogo de PS2 fecha: o cartão da pasta é velho, o do núcleo é novo, e os dois têm o mesmo tamanho
+    velho = "/sdcard/forja-velho.ps2"; sh(f"am force-stop {PAC}"); time.sleep(2)
+    da_pasta = sh(f"ls -d '{RAIZ}/PS2/Por jogo/'*SCUS-97481*").strip() + "/Saves/Cartao de memoria.ps2"; do_nucleo = f"{RAIZ}/PS2/Dados/memcards/SCUS-97481.ps2"
+    sh(f"mkdir -p {RAIZ}/PS2/Dados/memcards"); poe(velho, b"velho" + bytes(8 << 20)); sh(f"cp {velho} '{da_pasta}'; touch -d 2026-01-02T03:04:05 '{da_pasta}'; rm {velho}"); poe(do_nucleo, b"novo." + bytes(8 << 20))
+    adb("root", ok=False); time.sleep(6); adb("wait-for-device")
+    P = f"/data/data/{PAC}/shared_prefs/forja.xml"; sh(f"grep -q ps2_aberto {P} || sed -i 's#</map>#<string name=\"ps2_aberto\">SCUS-97481</string></map>#' {P}", ok=False)
+    adb("unroot", ok=False); time.sleep(6); adb("wait-for-device")
+    sh(abre, ok=False); time.sleep(12)
+    diz("cartão de volta à pasta: " + sh(f"head -c5 '{da_pasta}'; echo; head -c5 '{da_pasta}.antes'", ok=False).replace("\n", " ") + "; processo " + (vivo(PAC) or "morto"))
+    if "novo." not in sh(f"head -c5 '{da_pasta}'", ok=False) or not vivo(PAC): falhas.append("o save do PS2 não voltou para a pasta na segunda vez")
     # o cartão Continuar e as cores: no celular e no tamanho do Tab S9, de noite e de dia, em pé e deitado
     for r in range(3): sh("input swipe 540 700 540 1900 150")
     confere("continuar", "Continuar", "hoje, ")
