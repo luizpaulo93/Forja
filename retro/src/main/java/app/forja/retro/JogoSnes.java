@@ -16,7 +16,7 @@ public final class JogoSnes extends JogoRetro {
     @Override Mais m() { return Snes.MAIS; }
     @Override String processo() { return "snes"; }
     @Override Toque.Desenho desenho() { return Toque.SNES; }
-    @Override String[] nucleo() { return Snes.larga(v("proporcao", "tv")) ? new String[] {"bsneshd", "bsnes-hd fc26b25"} : new String[] {"bsnes", "bsnes 11fa5e7"}; }
+    @Override String[] nucleo() { return Snes.larga(v("proporcao", "tv")) ? new String[] {"bsneshd", Snes.NUCLEOS[1]} : new String[] {"bsnes", Snes.NUCLEOS[0]}; }
     @Override List<String> opcoes(File jogo, File pasta) { return Snes.nucleo(this, chave); }
     @Override boolean aoVivo(String o) { return !o.startsWith("bsnes_mode7_w") && !o.equals("bsnes_ppu_fast"); }   // trocar de modo de tela com o jogo aberto não é seguro
     @Override void abriu() { Motor.porta(1, num("porta2")); }

@@ -88,11 +88,18 @@ public final class GameHold extends Service {
         return START_NOT_STICKY;
     }
 
+    /** Como abrir o app pelo ícone: GameReturn põe o jogo de volta na tela */
+    private android.app.PendingIntent volta() {
+        Intent i = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        return i == null ? null : android.app.PendingIntent.getActivity(this, 0, i, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
     /** The normal text (the game's name, Playing), or while this device hosts an open room: Hosting, the players and the room code, and Keep this screen on */
     private Notification note() {
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true);   // (the channel's importance is MIN: no sound, no peek)
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true)
+                .setContentIntent(volta());   // (the channel's importance is MIN: no sound, no peek)
         boolean named = name != null && !name.isEmpty();
-        if (hosting == null) return b.setContentTitle(named ? name : "Jogo aberto").setContentText("Ao jogar").build();
+        if (hosting == null) return b.setContentTitle(named ? name : "Jogo aberto").setContentText("O jogo fica no ponto em que você parou. Toque para voltar").build();
         return b.setContentTitle(named ? "Hospedando " + name : "Hospedando uma sala").setContentText(hosting)
                 .setStyle(new Notification.BigTextStyle().bigText(hosting + "\n" + PlayersList.KEEP_ON)).build();
     }

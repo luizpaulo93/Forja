@@ -35,6 +35,17 @@ final class AbreMais {
         return false;
     }
 
+    /** Uma tela do Forja voltou à frente: quando o processo do jogo acabar, os saves dele entram no histórico e no arquivo de sincronização */
+    static void voltou(Context c) { olha(c.getApplicationContext(), 0); }
+    private static void olha(Context c, int vez) {
+        String p = Forja.prefs(c).getString("mais_aberto", null);
+        if (p == null || vez > 30) return;
+        if (aberto(c, p)) { Forja.TELA.postDelayed(() -> olha(c, vez + 1), 1000); return; }
+        Forja.prefs(c).edit().remove("mais_aberto").commit();
+        SavesForja.passa(c, true);
+        Forja.mudou();
+    }
+
     // ---- A versão: o original, ou uma tradução, um mod ou uma dublagem da pasta do jogo (IPS, BPS, xdelta, ou o jogo já pronto) ----
 
     static List<File> versoes(JogosMais.Jogo j) {
@@ -78,6 +89,7 @@ final class AbreMais {
                     e.fecha();
                     if (a.isFinishing()) return;
                     JogosMais.jogou(a, j);
+                    Forja.prefs(a).edit().putString("mais_aberto", processo(j.console)).commit();
                     if (!aberto(a, processo(j.console)) || !doInicio && j.chave.equals(AbertoMais.qual(a, processo(j.console).substring(1)))) { a.startActivity(i); return; }   // fechado, ou aberto neste mesmo jogo: volta para ele
                     a.startActivity(i.setClassName(c.getPackageName(), Contrato.REABRE).putExtra(Contrato.ATIVIDADE, atividade(j.console)).putExtra(Contrato.PROCESSO, processo(j.console)));
                 });
@@ -93,8 +105,8 @@ final class AbreMais {
     private static File prepara(Context c, JogosMais.Jogo j, File versao, Partida.Espera e) throws IOException {
         boolean patch = versao != null && Patch.suporta(versao.getName());
         File fonte = versao != null && !patch ? versao : j.arquivo;
-        if (!patch && j.console == Console.SNES && Cartucho.solto(fonte)) return fonte;
-        if (!patch && j.console == Console.N64 && Cartucho.solto(fonte) && fonte.getName().toLowerCase(Locale.ROOT).endsWith(".z64")) return fonte;
+        if (versao == null && j.console == Console.SNES && Cartucho.solto(fonte)) return fonte;
+        if (versao == null && j.console == Console.N64 && Cartucho.solto(fonte) && fonte.getName().toLowerCase(Locale.ROOT).endsWith(".z64")) return fonte;
         String n = j.arquivo.getName();
         n = n.indexOf('.') > 0 ? n.substring(0, n.lastIndexOf('.')) : n;
         long m = fonte.lastModified() ^ fonte.length() * 31 ^ (versao == null ? 0 : versao.lastModified() * 7 ^ versao.getPath().hashCode());

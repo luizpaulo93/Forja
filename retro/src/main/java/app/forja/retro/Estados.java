@@ -72,5 +72,13 @@ final class Estados {
         } catch (IOException | RuntimeException e) { motivo[0] = "o arquivo está estragado"; Log.w("Forja", "estado " + nome + ": " + e); return null; }
     }
 
+    /** Ao abrir o jogo, os dois pontos anteriores ficam guardados ao lado */
+    synchronized void gira() {
+        File a = arquivo(AUTO), b = arquivo("auto.1"), c = arquivo("auto.2");
+        if (!a.isFile() || b.isFile() && b.lastModified() == a.lastModified()) return;
+        if (b.isFile()) b.renameTo(c);
+        try { Files.copy(a.toPath(), b.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES); } catch (IOException e) { Log.w("Forja", "ponto anterior: " + e); }
+    }
+
     void apaga(String nome) { arquivo(nome).delete(); new File(d, nome + ".png").delete(); }
 }

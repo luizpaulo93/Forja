@@ -52,6 +52,7 @@ public final class Inicio {
         Forja.ouve(x.ouvinte);
         x.desenha();
         Partida.voltou(a);
+        SavesForja.passa(a, false);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
         return k == TODOS || k == SWITCH;
     }
@@ -81,7 +82,7 @@ public final class Inicio {
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Forja.acesso()) Partida.voltou(a); }
+    public static void voltou(Activity a) { if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
@@ -103,6 +104,9 @@ public final class Inicio {
         for (Pastas.Console k : JogosMais.CONSOLES) if (Mais.de(k) != null)
             Tela.linha(d, "controller", "Ajustes do " + JogosMais.nome(k), "Qualidade, imagem, som, controles e pastas", v -> a.startActivity(AjustesMais.intencao(a, k)));
         PUi.add(content, d, 8);
+        LinearLayout e = PUi.listCard(a);
+        Tela.linha(e, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
+        PUi.add(content, e, 8);
     }
 
     private Inicio(Activity a, LinearLayout content, int k) {
@@ -174,7 +178,7 @@ public final class Inicio {
     public static void ultimoSwitch(Activity a, Continuar.Jogo j) {
         Inicio x = atual;
         if (x == null || x.a != a) return;
-        x.doSwitch = j;
+        x.doSwitch = j == null ? null : j.ponto(dev.peanuts.GameReturn.aberto(a, j.chave));
         x.continua();
     }
 
@@ -186,12 +190,12 @@ public final class Inicio {
         JogosPs2.Jogo ps = p;
         Continuar.Jogo j = k > SWITCH ? null : doSwitch;
         if (ps != null && (j == null || JogosPs2.jogado(a, ps) > j.quando))
-            j = new Continuar.Jogo(true, ps.chave(), ps.nome, JogosPs2.jogado(a, ps), JogosPs2.tempo(a, ps), null, () -> Partida.joga(a, ps), () -> abre(ps));
+            j = new Continuar.Jogo(true, ps.chave(), ps.nome, JogosPs2.jogado(a, ps), JogosPs2.tempo(a, ps), null, () -> Partida.joga(a, ps), () -> abre(ps)).ponto(Partida.ponto(a, ps) != null);
         JogosMais.Jogo u = null;
         if (k == TODOS || k >= SNES) for (JogosMais.Jogo x : JogosMais.lista) if ((k == TODOS || x.console == de(k)) && JogosMais.jogado(a, x) > 0 && (u == null || JogosMais.jogado(a, x) > JogosMais.jogado(a, u))) u = x;
         JogosMais.Jogo ma = u;
         boolean deMais = ma != null && (j == null || JogosMais.jogado(a, ma) > j.quando);
-        if (deMais) j = new Continuar.Jogo(JogosMais.curto(ma.console), ma.id(), ma.nome, JogosMais.jogado(a, ma), JogosMais.tempo(a, ma), null, () -> AbreMais.joga(a, ma, false), () -> abre(ma));
+        if (deMais) j = new Continuar.Jogo(JogosMais.curto(ma.console), ma.id(), ma.nome, JogosMais.jogado(a, ma), JogosMais.tempo(a, ma), null, () -> AbreMais.joga(a, ma, false), () -> abre(ma)).ponto(AbreMais.temPonto(ma));
         String m = j == null ? "" : j.marca() + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (m.equals(noAlto)) return;
         noAlto = m;

@@ -63,7 +63,7 @@ public final class JogosMais {
     static String curto(Console c) { return c == Console.SNES ? "SNES" : c == Console.N64 ? "N64" : c == Console.WIIU ? "Wii U" : c.pasta; }
 
     static volatile List<Jogo> lista = Collections.emptyList();
-    static volatile boolean varrendo;
+    static volatile boolean varrendo, varreu;
 
     static List<Jogo> de(Console c) { List<Jogo> l = new ArrayList<>(); for (Jogo j : lista) if (j.console == c) l.add(j); return l; }
 
@@ -86,7 +86,7 @@ public final class JogosMais {
         varrendo = true;
         Context app = c.getApplicationContext();
         LEITURA.execute(() -> {
-            try { lista = le(app); } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos: ", e); }
+            try { lista = le(app); varreu = true; } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos: ", e); }
             varrendo = false;
             Forja.mudou();
         });
@@ -242,6 +242,10 @@ public final class JogosMais {
     static void jogou(Context c, Jogo j) { Forja.prefs(c).edit().putLong("jogado_" + j.id(), System.currentTimeMillis()).apply(); }
     static long tempo(Context c, Jogo j) {
         try { return Long.parseLong(new String(Files.readAllBytes(new File(c.getFilesDir(), "mais-tempo/" + j.id()).toPath()), StandardCharsets.UTF_8).trim()); } catch (IOException | NumberFormatException e) { return 0; }
+    }
+
+    static void tempo(Context c, Jogo j, long ms) {
+        try { File f = new File(c.getFilesDir(), "mais-tempo/" + j.id()); f.getParentFile().mkdirs(); Files.write(f.toPath(), Long.toString(ms).getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* fica o de antes */ }
     }
 
     // ---- Capas ----

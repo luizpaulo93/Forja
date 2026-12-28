@@ -53,7 +53,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("parte", parte); }
     @Override protected void onStart() { super.onStart(); Forja.ouve(ouvinte); }
     @Override protected void onStop() { Forja.deixa(ouvinte); super.onStop(); }
-    @Override protected void onResume() { super.onResume(); if (j != null) monta(); }
+    @Override protected void onResume() { super.onResume(); if (j != null) { AbreMais.voltou(this); monta(); } }
 
     private static ScrollView rola(View v) {
         if (v instanceof ScrollView) return (ScrollView) v;
@@ -112,6 +112,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
                 parte(p, pasta, "update", Pastas.UPDATES, "Updates", "A atualização do jogo, em pasta com code, content e meta, ou em WUA. O app junta com o jogo ao abrir.");
                 parte(p, pasta, "dlc", Pastas.DLC, "DLC", "O conteúdo extra do jogo, em pasta com code, content e meta.");
             }
+            Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", j.console.name().toLowerCase(Locale.ROOT) + "/" + j.chave + "/").putExtra("nome", j.nome)));
             parte(p, pasta, "saves", Pastas.SAVES, "Saves", "O save do próprio jogo e os pontos guardados, com o de onde você parou. O jogo lê e escreve direto aqui.");
             parte(p, pasta, "mods", Pastas.MODS, "Mods", wiiu ? "Pacotes gráficos e mods, em pasta com rules.txt ou em .zip." : "Uma versão modificada do jogo, ou um patch em IPS, BPS ou xdelta.");
             if (j.console == Console.N64) parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", "Pacotes de textura em alta resolução.");

@@ -32,7 +32,7 @@ public final class JogoN64 extends JogoRetro {
     @Override Mais m() { return N64.MAIS; }
     @Override String processo() { return "n64"; }
     @Override Toque.Desenho desenho() { return Toque.N64; }
-    @Override String[] nucleo() { return new String[] {"joey64", "joey64 e64f91e4"}; }
+    @Override String[] nucleo() { return new String[] {"joey64", N64.NUCLEO}; }
     @Override boolean aoVivo(String o) { return o.contains("-pak"); }
     @Override String ajudaTrapacas() { return "Vale GameShark (8133B176 0008), com os pedaços separados por +."; }
     @Override String separaTrapacas() { return "$^"; }   // o núcleo recebe o código inteiro

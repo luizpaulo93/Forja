@@ -50,6 +50,8 @@ public final class N64 {
     public static final List<Opcoes.Opcao> LISTA = Arrays.asList(PROPORCAO, FILTRO, LINHAS, LADOS, CORTE, BRILHO, COR, RESOLUCAO, SERRILHADO, FXAA, TEXTURA, PACOTE, TRESPONTOS, LUZ, CPU, EXPANSAO, VELOCIDADE,
             VOLUME, TOQUE, TAMANHO, FORCA, VIBRA, PAK, FOLGA, CURSO, RETOMA, MEDIDOR);
 
+    public static final String NUCLEO = "joey64 e64f91e4";
+
     private static Opcoes o;
     public static synchronized Opcoes opcoes(Context c) { return o == null ? o = new Opcoes(new File(c.getFilesDir(), "mais/n64.json")) : o; }
 

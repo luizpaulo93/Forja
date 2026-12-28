@@ -149,6 +149,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         abriu();
         aplica();
         trapacas();
+        estados.gira();
         if (retoma && v("retoma", "1").equals("1")) retoma(jogo);
         desde = System.currentTimeMillis();
         mao.postDelayed(relogio, 1000);
@@ -161,7 +162,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         if (s > t + 60_000) { avisa("O save do cartucho é mais novo que o ponto em que você parou, então o jogo abriu por ele"); return; }
         String[] m = {null};
         byte[] b = estados.le(Estados.AUTO, m);
-        if (b == null || !Motor.volta(b)) avisa("Não deu para voltar ao ponto exato: " + (m[0] != null ? m[0] : "o núcleo não aceitou") + ". O jogo abriu pelo save dele");
+        if (b == null || !Motor.volta(b)) { retomou = false; avisa("Não deu para voltar ao ponto exato: " + (m[0] != null ? m[0] : "o núcleo não aceitou") + ". O jogo abriu pelo save dele"); } else retomou = true;
     }
 
     private File srm(String jogo) { String n = new File(jogo).getName(); int i = n.lastIndexOf('.'); return new File(saves, (i > 0 ? n.substring(0, i) : n) + ".srm"); }
@@ -253,9 +254,13 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         });
     }
 
+    private boolean retomou;
+    /** Uma abertura do zero só troca o ponto que já existe depois de um minuto: uma olhada rápida não apaga onde a pessoa parou */
+    private boolean podeGuardar() { return retomou || segundos >= 60 || estados.quando(Estados.AUTO) == 0; }
+
     /** Guarda o ponto de onde parou. espera: só volta com ele no disco */
     private void ponto(boolean espera) {
-        if (!aberto) return;
+        if (!aberto || !podeGuardar()) return;
         byte[] e = Motor.estado();
         int[] f = Motor.foto();
         float p = Motor.medidas()[3];

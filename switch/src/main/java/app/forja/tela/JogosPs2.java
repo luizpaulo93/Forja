@@ -207,10 +207,16 @@ final class JogosPs2 {
     static void jogou(Context c, Jogo j) { Forja.prefs(c).edit().putLong("ps2_jogado_" + j.chave(), System.currentTimeMillis()).apply(); }
 
     /** Quanto tempo o jogo já rodou, que o processo do PS2 anota (Ponte.kt) */
-    static long tempo(Context c, Jogo j) {
-        if (j.serial == null) return 0;
-        try { return Long.parseLong(new String(java.nio.file.Files.readAllBytes(new File(c.getFilesDir(), "ps2-tempo/" + j.serial).toPath()), java.nio.charset.StandardCharsets.UTF_8).trim()); }
-        catch (java.io.IOException | NumberFormatException e) { return 0; }
+    static long tempo(Context c, Jogo j) { return j.serial == null ? 0 : tempo(c, j.serial); }
+    static long tempo(Context c, String serial) {
+        try { return Long.parseLong(new String(Files.readAllBytes(new File(c.getFilesDir(), "ps2-tempo/" + serial).toPath()), StandardCharsets.UTF_8).trim()); }
+        catch (IOException | NumberFormatException e) { return 0; }
+    }
+    /** O tempo que veio com um save de outro aparelho */
+    static void tempo(Context c, String serial, long ms) throws IOException {
+        File f = new File(c.getFilesDir(), "ps2-tempo/" + serial);
+        File d = f.getParentFile();
+        if (d.isDirectory() || d.mkdirs()) Files.write(f.toPath(), String.valueOf(ms).getBytes(StandardCharsets.UTF_8));
     }
 
     // ---- Covers ----

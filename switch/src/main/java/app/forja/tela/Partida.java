@@ -41,7 +41,12 @@ final class Partida {
         return null;
     }
 
-    static void joga(Activity a, JogosPs2.Jogo j) {
+    static volatile boolean abrindo;
+
+    static void joga(Activity a, JogosPs2.Jogo j) { joga(a, j, true); }
+
+    /** retoma: no ponto exato em que parou, quando há um; senão, o jogo abre do começo, com os saves dele */
+    static void joga(Activity a, JogosPs2.Jogo j, boolean retoma) {
         if (Forja.sistema == null) { Toasts.makeText(a, "Conferindo a pasta Sistema, tente de novo em um instante", Toast.LENGTH_SHORT).show(); return; }
         Sistema.Bios bios = Forja.bios(a);
         if (bios == null) {
@@ -49,6 +54,8 @@ final class Partida {
                     .setPositiveButton("Ver o que falta", (d, w) -> a.startActivity(new Intent(a, PaginaSistema.class))).setNegativeButton("Agora não", null).show();
             return;
         }
+        abrindo = true;   // até o processo do PS2 existir, nenhum save entra por fora
+        Forja.TELA.postDelayed(() -> abrindo = false, 20_000);
         Espera e = new Espera(a, j.nome);
         Context c = a.getApplicationContext();
         SyncPs2.Versao v = escolhida(a, j);
@@ -58,7 +65,7 @@ final class Partida {
             try {
                 if (pasta != null && !Forja.ps2Aberto(c)) {
                     e.diz("Levando os saves da pasta do jogo…");
-                    SyncPs2.entrar(pasta, Forja.PASTAS.dadosPs2(), j.serial);
+                    synchronized (SavesForja.PS2) { SyncPs2.entrar(pasta, Forja.PASTAS.dadosPs2(), j.serial); }
                 }
                 if (pasta != null) {
                     int n = SyncPs2.texturas(pasta, Forja.PASTAS.dadosPs2(), j.serial, (i, nome) -> { if (i % 25 == 0) e.diz("Instalando texturas: " + i); });
@@ -84,9 +91,34 @@ final class Partida {
                 if (m != null) Toasts.makeText(a, "Parte da pasta do jogo não entrou: " + m, Toast.LENGTH_LONG).show();
                 JogosPs2.jogou(a, j);
                 if (j.serial != null) Forja.prefs(a).edit().putString("ps2_aberto", j.serial).commit();
-                a.startActivity(intencao(a, j, bios).putExtra(Contrato.JOGO, d.getPath()));
+                a.startActivity(intencao(a, j, bios).putExtra(Contrato.JOGO, d.getPath()).putExtra(Contrato.RETOMAR, retoma && ponto(a, j) != null));
             });
         });
+    }
+
+    // ---- De onde parou ----
+
+    static boolean retomar(Context c) { return Forja.prefs(c).getBoolean("ps2_retomar", true); }
+    static void retomar(Context c, boolean v) { Forja.prefs(c).edit().putBoolean("ps2_retomar", v).apply(); }
+
+    /** O ponto exato em que este jogo parou, ou null */
+    static File ponto(Context c, JogosPs2.Jogo j) {
+        if (j.serial == null || !retomar(c)) return null;
+        String s = j.serial.toUpperCase(java.util.Locale.ROOT);
+        return SyncPs2.ponto(Forja.PASTAS.dadosPs2(), s, Forja.prefs(c).getLong("ps2_ponto_nao_" + s, 0), Forja.prefs(c).getLong("ps2_ponto_sim_" + s, 0));
+    }
+
+    /** A pessoa voltou a um save da lista: um cartão antigo deixa o ponto de agora de fora, e um ponto antigo passa a valer */
+    static void voltouA(Context c, String item) {
+        String[] q = item.split("/");
+        if (q.length != 3 || !q[0].equals("ps2")) return;
+        android.content.SharedPreferences.Editor e = Forja.prefs(c).edit();
+        if (q[2].equals("cartao")) e.putLong("ps2_ponto_nao_" + q[1], System.currentTimeMillis()).remove("ps2_ponto_sim_" + q[1]);
+        else if (q[2].endsWith(SyncPs2.PONTO)) {
+            File f = new File(Forja.PASTAS.dadosPs2(), "sstates/" + q[1] + " " + q[2].substring(7) + ".p2s");
+            e.putLong("ps2_ponto_sim_" + q[1], f.lastModified()).remove("ps2_ponto_nao_" + q[1]);
+        } else return;
+        e.commit();
     }
 
     /** New textures: the core only loads replacements with the option on, which Ponte turns on for this game */
@@ -105,7 +137,7 @@ final class Partida {
 
     private static Intent intencao(Context c, JogosPs2.Jogo j, Sistema.Bios bios) {
         Intent i = new Intent().setClassName(c.getPackageName(), Contrato.ATIVIDADE_PS2).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(Contrato.RAIZ, Forja.PASTAS.console(Pastas.Console.PS2).getPath());
+                .putExtra(Contrato.RAIZ, Forja.PASTAS.console(Pastas.Console.PS2).getPath()).putExtra(Contrato.GUARDAR, retomar(c));
         if (bios != null) i.putExtra(Contrato.BIOS, bios.arquivo.getPath());
         if (j != null) {
             i.putExtra(Contrato.NOME, j.nome).putExtra(Contrato.SERIAL, j.serial).putExtra(Contrato.TEXTURAS, Forja.prefs(c).getBoolean("ps2_texturas_" + j.chave(), false));
@@ -151,7 +183,8 @@ final class Partida {
                     List<String> l = SyncPs2.sair(d, Forja.PASTAS.dadosPs2(), serial);
                     Log.i(Forja.TAG, serial + ": " + l.size() + " save(s) para a pasta do jogo");
                 }
-                if (serial.equals(Forja.prefs(c).getString("ps2_aberto", null))) Forja.prefs(c).edit().remove("ps2_aberto").apply();
+                if (serial.equals(Forja.prefs(c).getString("ps2_aberto", null))) Forja.prefs(c).edit().remove("ps2_aberto").commit();
+                SavesForja.passa(c, true);
             } catch (IOException | RuntimeException e) {
                 Log.w(Forja.TAG, serial + ": " + e);
                 Forja.TELA.post(() -> Toasts.makeText(c, "Os saves ficaram no cartão do emulador, mas não foram copiados para a pasta do jogo: " + e.getMessage(), Toast.LENGTH_LONG).show());

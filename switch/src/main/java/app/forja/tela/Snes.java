@@ -51,6 +51,9 @@ public final class Snes {
     public static final List<Opcoes.Opcao> LISTA = Arrays.asList(PROPORCAO, INTEIRA, FILTRO, LINHAS, LADOS, CORTE, BRILHO, COR, MODO7, PERSPECTIVA, SUPER, SPRITES, PRECISO, CPU, FX, RAPIDO, VELOCIDADE,
             VOLUME, LIMPO, TOQUE, TAMANHO, FORCA, VIBRA, TROCA, PORTA2, RETOMA, MEDIDOR);
 
+    /** A marca do bsnes e a do bsnes-hd nos pontos salvos: um ponto só vale no núcleo que o fez */
+    public static final String[] NUCLEOS = {"bsnes 11fa5e7", "bsnes-hd fc26b25"};
+
     private static Opcoes o;
     public static synchronized Opcoes opcoes(Context c) { return o == null ? o = new Opcoes(new File(c.getFilesDir(), "mais/snes.json")) : o; }
 

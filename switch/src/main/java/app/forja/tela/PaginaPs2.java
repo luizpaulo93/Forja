@@ -89,7 +89,12 @@ public final class PaginaPs2 extends Activity {
         PUi.add(f, PUi.small(this, quando == 0 ? "Ainda não jogado aqui" : "Jogado em " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(quando))), 2);
         r.addView(f, PUi.weight());
         topo.addView(r);
-        PUi.add(topo, PUi.action(this, R.drawable.ic_play, "Jogar", PUi.Kind.PRIMARY, v -> Partida.joga(this, j)), 16);
+        File ponto = Partida.ponto(this, j);
+        PUi.add(topo, PUi.action(this, R.drawable.ic_play, ponto == null ? "Jogar" : "Continuar de onde parou", PUi.Kind.PRIMARY, v -> Partida.joga(this, j)), 16);
+        if (ponto != null) {
+            PUi.add(topo, PUi.button(this, "Abrir pelo save do jogo", PUi.Kind.TONAL, v -> Partida.joga(this, j, false)), 8);
+            PUi.add(topo, PUi.small(this, "Ponto guardado " + Continuar.quando(ponto.lastModified())), 8);
+        }
         PUi.add(c, topo, 12);
         if (j.serial != null) {
             int q = QualidadePs2.nivel(this, j);
@@ -104,6 +109,7 @@ public final class PaginaPs2 extends Activity {
                 Tela.linha(v, "language", "O que abre no Jogar", e == null ? "Original" : e.nome + (e.patch ? ". O patch é aplicado na primeira vez" : ""), x -> versoes(vs, e));
             }
             LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
+            Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", "ps2/" + j.serial.toUpperCase(Locale.ROOT) + "/").putExtra("nome", j.nome)));
             parte(p, pasta, "saves", Pastas.SAVES, "Saves", "O cartão de memória deste jogo e os estados salvos. O app leva para o jogo antes de abrir e traz de volta depois.");
             parte(p, pasta, "mods", Pastas.MODS, "Mods", "Arquivos .pnach: entram e são ligados sozinhos quando o jogo abre.");
             parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", "Pacotes de textura, em .zip ou em pasta com PNG ou DDS. O app instala e tira daqui, para não ocupar o dobro.");

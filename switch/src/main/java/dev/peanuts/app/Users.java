@@ -56,6 +56,16 @@ final class Users {
 
     private static void store(Context c, List<User> l) { Prefs.of(c).edit().putString(KEY, format(l)).apply(); }
 
+    /** Um usuário que veio com um save de outro aparelho: entra com o mesmo código, para o save ser dele; sem lugar (8 no máximo), o save fica como de usuário removido */
+    static void recebe(Context c, String uid, String name) {
+        List<User> l = list(c);
+        for (User u : l) if (u.uid.equals(uid)) return;
+        if (l.size() >= MAX || !uid.matches("[0-9a-f]{32}")) return;
+        String n = name == null ? "" : clean(name);
+        l.add(new User(uid, n.isEmpty() ? "Jogador " + (l.size() + 1) : n));
+        store(c, l);
+    }
+
     /** The user games start with (the console's preselected user): its uid, the first user's when none is set or it is gone */
     static String defaultUid(Context c) {
         String d = Prefs.of(c).getString(KEY_DEFAULT, FIRST);

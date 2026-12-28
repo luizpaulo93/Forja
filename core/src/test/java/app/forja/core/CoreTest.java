@@ -293,4 +293,20 @@ public class CoreTest {
         for (String x : new String[] {"Super Nintendo/Jogos", "Nintendo 64/Por jogo", "Wii U/Jogos"}) assertTrue(x, new File(p.raiz, x).isDirectory());
         File d = p.criarJogo(Pastas.Console.SNES, "Jogo: um", "0011AABB"); assertEquals(d, p.achar(Pastas.Console.SNES, "0011aabb")); assertTrue(new File(d, "Saves").isDirectory());
     }
+
+    @Test public void pontoExato() throws Exception {
+        File s = new File(System.getProperty("java.io.tmpdir"), "ponto" + System.nanoTime()), e = new File(s, "sstates"), m = new File(s, "memcards");
+        e.mkdirs(); m.mkdirs();
+        assertNull(SyncPs2.ponto(s, "SCUS-97481", 0, 0));
+        long t = 1_700_000_000_000L;
+        File p = new File(e, "SCUS-97481 (2F123FD8).autosave.p2s"), velho = new File(e, "SCUS-97481 (2F123FD8).autosave.02.p2s"), outro = new File(e, "SLUS-20973 (2F123FD8).autosave.p2s"), c = new File(m, "SCUS-97481.ps2");
+        for (File f : new File[] {p, velho, outro, c}) Files.write(f.toPath(), new byte[] {1});
+        p.setLastModified(t); velho.setLastModified(t + 500_000); outro.setLastModified(t + 900_000); c.setLastModified(t + 20_000);
+        assertEquals(p, SyncPs2.ponto(s, "scus-97481", 0, 0));          // o cartão fecha um pouco depois do ponto
+        c.setLastModified(t + 3_600_000);
+        assertNull(SyncPs2.ponto(s, "SCUS-97481", 0, 0));               // um save do jogo, feito depois, é o mais recente
+        assertEquals(p, SyncPs2.ponto(s, "SCUS-97481", 0, t));          // a pessoa escolheu este ponto na lista
+        c.setLastModified(t - 5_000);
+        assertNull(SyncPs2.ponto(s, "SCUS-97481", t + 1, 0));           // a pessoa voltou a um cartão antigo
+    }
 }

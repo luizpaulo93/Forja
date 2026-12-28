@@ -122,11 +122,16 @@ public final class Tutorial extends Activity {
         c.p("Switch", "Traduções e dublagens de Switch são feitas como mods. Coloque a pasta ou o .zip em Traducoes ou Dublagem do jogo.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.SWITCH)));
         c.p("Idioma do próprio jogo", "Muitos jogos de Switch já têm português. Veja em Opções do jogo, Idioma do jogo.");
 
-        c = novo("saves", OS_DOIS, "saves", "Saves", "Onde ficam e como guardar uma cópia", false);
+        c = novo("saves", OS_DOIS, "saves", "Saves", "Onde ficam e como passar para outro aparelho", false);
         c.p("Onde ficam", "Na pasta Saves de cada jogo, em Forja/PS2/Por jogo ou Forja/Switch/Por jogo. No PS2 é o cartão de memória daquele jogo e os estados salvos.");
-        c.p("Fazer uma cópia", "Feche o jogo e copie a pasta Saves dele para o computador ou para a nuvem. No Switch há também Fazer cópia dos saves, na página do jogo, em Saves.");
-        c.p("Trazer um save de outro lugar", "No PS2, use Cartões de memória para importar. No Switch, abra a página do jogo, Saves, Importar save. O save precisa ser da mesma região do jogo.");
-        c.p("Passar para outro aparelho", "Copie a pasta Forja inteira. Instale o app no outro aparelho e ligue a permissão de arquivos: ele relê tudo. Os jogos de Switch precisam ser montados de novo lá.");
+        c.p("O app guarda todos", "Cada vez que você salva num jogo e fecha o jogo, o save entra numa lista, na página Saves dos Ajustes. Nenhum é apagado sozinho, e dá para voltar a qualquer um.");
+        c.p("Passar para outro aparelho", "Em Ajustes, Saves, toque em Criar arquivo de saves e mande o arquivo savesforja para o outro aparelho. Lá, é só abrir o Forja: ele acha o arquivo em Download, sem descompactar, e coloca em cada jogo o save mais recente.");
+        c.p("Sincronizar sozinho", "Em Saves, Sincronizar sozinho. No primeiro aparelho, crie o arquivo no Google Drive. No segundo, escolha esse mesmo arquivo. Depois disso, o app envia ao fechar o jogo e busca ao abrir o app. Feche o jogo e espere a página dizer que enviou antes de trocar de aparelho.");
+        c.p("PS2: volta no ponto exato", "O app guarda o ponto do jogo ao sair, ao trocar de app e a cada 10 minutos, e Continuar volta nele. Salve também dentro do jogo: esse save abre em qualquer aparelho.");
+        c.p("Switch: pausado no aparelho", "Ao sair com o botão Início, o jogo de Switch fica pausado e Continuar volta ao mesmo ponto. Se você fechar o jogo ou reiniciar o aparelho, ele abre pelo save do jogo.");
+        c.p("O que vai no arquivo", "Só os saves. BIOS, chaves, firmware e jogos não vão. Saves de um jogo que não está no aparelho ficam guardados e entram quando você colocar o jogo.");
+        c.p("Trazer um save de outro emulador", "No PS2, use Cartões de memória para importar. No Switch, abra a página do jogo, Saves, Importar save. O save precisa ser da mesma região do jogo.");
+        c.p("Levar tudo, com os jogos", "Copie a pasta Forja inteira. Instale o app no outro aparelho e ligue a permissão de arquivos: ele relê tudo. Os jogos de Switch precisam ser montados de novo lá.");
 
         c = novo("controles", OS_DOIS, "controller", "Controles", "Na tela, por Bluetooth ou por cabo", false);
         c.p("Controle físico", "Ligue o controle no Android, por Bluetooth ou USB, antes de abrir o jogo. Ele funciona sozinho nos dois consoles.");

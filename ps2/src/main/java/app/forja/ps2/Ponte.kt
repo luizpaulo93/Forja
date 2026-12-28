@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.forja.core.Contrato
 import app.forja.core.Contrato.BIOS
 import app.forja.core.Contrato.JOGO
 import app.forja.core.Contrato.NOME
@@ -78,6 +79,9 @@ object Ponte {
         val raiz = i?.getStringExtra(RAIZ)?.let(::File) ?: return
         ativa = true
         rodou = false
+        desde = 0L
+        sujo = false
+        retomada = 0
         val disco = i.getStringExtra(JOGO)
         // Com uma página pedida o jogo não começa, mas ela precisa do disco dele: o banco de jogos e os patches olham o arquivo
         jogo = disco.takeIf { i.getStringExtra(ROTA) == null }
@@ -100,8 +104,47 @@ object Ponte {
             if (!prefs.contains("memcard.perGame")) putBoolean("memcard.perGame", true)
             if (!prefs.contains("ui.libraryMusic")) putBoolean("ui.libraryMusic", false)
             if (jogo != null) putBoolean("ui.exitToLauncherExternal", true)
+            // De onde parou: a escolha é a do Forja, e só é escrita quando muda, para valer o que a pessoa acertar depois nos menus do núcleo
+            val guarda = i.getBooleanExtra(Contrato.GUARDAR, true).toString()
+            if (prefs.getString("forja.guardar", null) != guarda) {
+                putString("forja.guardar", guarda).putBoolean("autoSaveOnExit", guarda == "true").putInt("autoSaveIntervalMin", if (guarda == "true") 10 else 0)
+            }
+            putBoolean("autoLoadOnBoot", i.getBooleanExtra(Contrato.RETOMAR, false))
         }.commit()
         i.data = jogo?.let { Uri.fromFile(File(it)) }
+    }
+
+    // ---- O ponto exato em que o jogo parou ----
+
+    private var desde = 0L                       // quando o jogo começou a rodar nesta abertura
+    private var sujo = false                     // rodou depois do último ponto guardado
+    private var retomada by mutableStateOf(0)    // 1: voltando ao ponto; 2: voltou; 3: não deu
+
+    /** O jogo está rodando (começo, ou volta de uma pausa) */
+    @JvmStatic
+    fun rodando() { if (desde == 0L) desde = android.os.SystemClock.elapsedRealtime(); sujo = true }
+    @JvmStatic
+    fun retomando() { retomada = 1 }
+    @JvmStatic
+    fun retomou(ok: Boolean) {
+        retomada = if (ok) 2 else 3
+        desde = android.os.SystemClock.elapsedRealtime()
+        if (!ok) MainActivityRuntime.instance?.let {
+            com.armsx2.ui.ps2.ps2Toast(it, "Não deu para voltar ao ponto exato. O jogo abriu pelo save dele, e o ponto continua guardado.", long = true)
+        }
+        Log.i(TAG, "ponto exato: " + if (ok) "voltou" else "não abriu, " + runCatching { NativeApp.getLastStateLoadError() }.getOrNull())
+    }
+
+    /** Um ponto novo só entra no lugar do anterior quando já há jogo nele: não durante a volta, nem no primeiro minuto de uma abertura do zero */
+    @JvmStatic
+    fun podeGuardar(): Boolean = !ativa || !pagina && desde != 0L && retomada != 1 && (retomada == 2 || android.os.SystemClock.elapsedRealtime() - desde > 60_000)
+
+    /** Outro app na frente, ou a tela apagada: o Android pode encerrar o jogo sem avisar */
+    @JvmStatic
+    fun saiuDaFrente() {
+        if (!ativa || pagina || !sujo || !podeGuardar() || !MainActivityRuntime.prefs.getBoolean("autoSaveOnExit", false)) return
+        sujo = false
+        MainActivityRuntime.guardaPonto { ok -> if (!ok) sujo = true; Log.i(TAG, "ponto exato: " + if (ok) "guardado" else "não foi guardado agora") }
     }
 
     /** Depois do onCreate: a página pedida abre no lugar da biblioteca do ARMSX2 */
@@ -238,13 +281,13 @@ object Ponte {
                 a.finish()
             }
         }
-        if (estado == EmuState.STOPPED && !rodou && falha == null && !cartao) Box(
+        if ((estado == EmuState.STOPPED && !rodou || retomada == 1 && estado == EmuState.RUNNING) && falha == null && !cartao) Box(
             Modifier.fillMaxSize().background(Color(0xFF070B16)),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(32.dp)) {
                 Forja(Modifier.size(112.dp))
-                Text("Abrindo $nome", color = Color(0xFFEEF4FF), fontSize = 18.sp, textAlign = TextAlign.Center)
+                Text(if (retomada == 1) "Voltando para onde você parou" else "Abrindo $nome", color = Color(0xFFEEF4FF), fontSize = 18.sp, textAlign = TextAlign.Center)
             }
         }
     }
