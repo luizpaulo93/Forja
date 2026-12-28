@@ -9,7 +9,7 @@ Um kit só é copiado quando o repositório de origem declara uma licença que p
 
 uso: espelha_kits.py [--so-conferir]      (precisa de gh autenticado e do pacote cryptography)
 """
-import base64, datetime, hashlib, json, pathlib, re, subprocess, sys, tempfile, time, urllib.request
+import base64, datetime, hashlib, io, json, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -57,6 +57,17 @@ def confere_feed(feed, sig, delega):
     return boa
 
 
+def dentro(b):
+    """Só tabelas, perfis, licenças e assinaturas, sob a GPL-3.0; None quando está tudo certo, senão o que apareceu"""
+    z = zipfile.ZipFile(io.BytesIO(b))
+    for i in z.infolist():
+        n = i.filename
+        if i.is_dir() or re.search(r'\.(tsv|toml|txt|md|sig|cert)$', n) or re.search(r'(^|/)(NOTICE|LICENSE)[\w.-]*$', n): continue
+        if n == 'seeds/vk_prewarm.bin' and z.open(i).read(6) == b'NXVKPW': continue   # a lista de estados de desenho a preparar
+        return n
+    return None if re.search(r'^license = "GPL-3\.0', z.read('kit.toml').decode(), re.M) else 'licença diferente'
+
+
 def gh(*a): return subprocess.run(['gh', *a], check=True, capture_output=True, text=True).stdout
 
 
@@ -76,7 +87,9 @@ def main():
     except subprocess.CalledProcessError:
         gh('release', 'create', TAG, '--title', 'Kits de montagem', '--prerelease', '--notes',
            'Kits que o Forja baixa sozinho. Cópias sem mudanças dos kits de https://github.com/davdxpx/peanuts-kits (GPL-3.0-only), '
-           'feitos por davdxpx e contribuidores, com o feed e a assinatura originais. São tabelas e perfis: nenhum jogo, chave ou firmware.')
+           'feitos por davdxpx e contribuidores, com o feed e a assinatura originais. O arquivo LICENSE traz a licença, e cada kit diz a dele em kit.toml. '
+           'Uma parte tem outra licença: o speedfix60 do kit de Animal Crossing: New Horizons, de tmouh, é CC BY-NC 4.0 (sem uso comercial). '
+           'São tabelas, perfis e correções para montar o jogo que a pessoa já tem: nenhum jogo, chave ou firmware.')
     novos = [k for k in kits if tem.get(k['sha256'] + '.pnk') != k['size']]
     print(len(novos), 'a copiar')
     lote = []
@@ -84,10 +97,13 @@ def main():
         assert re.fullmatch(r'[0-9a-f]{64}', k['sha256']) and k['size'] <= MAX_KIT
         b = baixa(k['download_url'], MAX_KIT)
         assert b and len(b) == k['size'] and hashlib.sha256(b).hexdigest() == k['sha256'], 'kit não confere: ' + k['title_id']
-        f = d / (k['sha256'] + '.pnk')
-        f.write_bytes(b)
-        lote.append(str(f))
-        if len(lote) == 20 or n == len(novos):
+        estranho = dentro(b)
+        if estranho: print('fora da cópia:', k['title_id'], estranho)
+        else:
+            f = d / (k['sha256'] + '.pnk')
+            f.write_bytes(b)
+            lote.append(str(f))
+        if lote and (len(lote) == 20 or n == len(novos)):
             gh('release', 'upload', TAG, '--clobber', *lote)
             for x in lote: pathlib.Path(x).unlink()
             lote = []

@@ -1,5 +1,4 @@
 # Copia os kits de montagem novos para o release "kits" deste repositório, de onde o app baixa.
-# Só roda depois que o dono do repositório liga: Settings > Secrets and variables > Actions > Variables > ESPELHAR_KITS = sim
 name: Kits novos
 on:
   schedule:
@@ -10,7 +9,6 @@ permissions:
 concurrency: kits
 jobs:
   kits:
-    if: vars.ESPELHAR_KITS == 'sim'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
