@@ -148,8 +148,14 @@ public final class ForjaSwitch {
         e.commit();
     }
 
+    /** Os códigos dos jogos na última leitura da biblioteca; null antes da primeira */
+    public static volatile java.util.Set<String> naBiblioteca;
+
     /** The library read its folders (Library.scan, on its thread): a folder for each game, its saves kept there, and what the player put in Mods, Traducoes and Dublagem installed */
     static void titulos(Context c, List<LibraryScanner.Title> lista) {
+        java.util.Set<String> n = new java.util.HashSet<>();
+        for (LibraryScanner.Title t : lista) if (t.titleId != null) n.add(t.titleId.toUpperCase(Locale.ROOT));
+        naBiblioteca = n;
         if (!android.os.Environment.isExternalStorageManager()) return;
         Pastas p = app.forja.tela.Forja.PASTAS;
         for (LibraryScanner.Title t : lista) {

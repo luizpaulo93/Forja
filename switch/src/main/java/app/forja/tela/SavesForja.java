@@ -122,7 +122,7 @@ final class SavesForja {
 
     private static final class DeSwitch extends Local {
         final Context c; final SavesSwitch.Save s; final File marca;
-        DeSwitch(Context c, SavesSwitch.Save s, File marca) { super("switch/" + s.titulo + "/" + s.parte(), s.nome, s.quem, true); this.c = c; this.s = s; this.marca = marca; }
+        DeSwitch(Context c, SavesSwitch.Save s, File marca) { super("switch/" + s.titulo + "/" + s.parte(), s.nome, s.quem, s.aqui); this.c = c; this.s = s; this.marca = marca; }
         @Override Map<String, File> arquivos() throws IOException { return SavesSwitch.arquivos(s, marca); }
         @Override boolean aberto() { return SavesSwitch.emUso(s); }
         @Override void entra(File de, File trabalho) throws IOException { SavesSwitch.entra(c, s, de, trabalho); }

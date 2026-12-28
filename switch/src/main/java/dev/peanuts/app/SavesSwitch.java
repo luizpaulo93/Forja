@@ -17,8 +17,9 @@ public final class SavesSwitch {
 
     /** O save de um usuário num jogo que está na biblioteca */
     public static final class Save {
-        public final String titulo, nome, usuario, quem; final File pasta;
-        Save(String titulo, String nome, String usuario, String quem, File pasta) { this.titulo = titulo; this.nome = nome; this.usuario = usuario; this.quem = quem; this.pasta = pasta; }
+        public final String titulo, nome, usuario, quem; public final boolean aqui; final File pasta;
+        Save(String titulo, String nome, String usuario, String quem, File pasta) { this(titulo, nome, usuario, quem, pasta, true); }
+        Save(String titulo, String nome, String usuario, String quem, File pasta, boolean aqui) { this.aqui = aqui; this.titulo = titulo; this.nome = nome; this.usuario = usuario; this.quem = quem; this.pasta = pasta; }
         /** A parte do item: o usuário fixo do console, ou o código de outro */
         public String parte() { return usuario.equals(Users.FIRST) ? "principal" : usuario; }
     }
@@ -31,14 +32,27 @@ public final class SavesSwitch {
             File base = Folders.save(c, g);
             if (base == null || pastas.contains(base.getPath())) continue;   // dois cartões do mesmo jogo
             pastas.add(base.getPath());
-            String t = Folders.saveId(g).toUpperCase(Locale.ROOT);
-            out.add(new Save(t, g.name, Users.FIRST, null, base));
-            Map<String, String> nomes = new LinkedHashMap<>();
-            for (Users.User u : Users.list(c)) if (!u.uid.equals(Users.FIRST)) nomes.put(u.uid, u.name);
-            for (String u : UserSaveDirs.others(base).keySet()) nomes.putIfAbsent(u, "");
-            for (Map.Entry<String, String> u : nomes.entrySet()) out.add(new Save(t, g.name, u.getKey(), u.getValue(), Users.saveDir(base, u.getKey())));
+            jogo(c, out, Folders.saveId(g).toUpperCase(Locale.ROOT), g.name, base, true);
+        }
+        // Os jogos da biblioteca que ainda não foram montados: o save já espera por eles na pasta do jogo
+        File[] l = app.forja.tela.Forja.PASTAS.porJogo(app.forja.core.Pastas.Console.SWITCH).listFiles(File::isDirectory);
+        java.util.Set<String> agora = dev.peanuts.ui.ForjaSwitch.naBiblioteca;
+        if (l != null) for (File d : l) {
+            String t = app.forja.core.Pastas.chaveDe(d.getName());
+            if (t == null || !t.matches("[0-9A-Fa-f]{16}")) continue;
+            String s = SavePick.picked(k -> Prefs.folder(c, k), t.toUpperCase(Locale.ROOT), t.toUpperCase(Locale.ROOT));
+            if (s == null || pastas.contains(s) || !new File(s).equals(new File(d, app.forja.core.Pastas.SAVES))) continue;
+            pastas.add(s);
+            jogo(c, out, t.toUpperCase(Locale.ROOT), d.getName().substring(0, d.getName().lastIndexOf('[')).trim(), new File(s), agora == null || agora.contains(t.toUpperCase(Locale.ROOT)));
         }
         return out;
+    }
+    private static void jogo(Context c, List<Save> out, String t, String nome, File base, boolean aqui) {
+        out.add(new Save(t, nome, Users.FIRST, null, base, aqui));
+        Map<String, String> nomes = new LinkedHashMap<>();
+        for (Users.User u : Users.list(c)) if (!u.uid.equals(Users.FIRST)) nomes.put(u.uid, u.name);
+        for (String u : UserSaveDirs.others(base).keySet()) nomes.putIfAbsent(u, "");
+        for (Map.Entry<String, String> u : nomes.entrySet()) out.add(new Save(t, nome, u.getKey(), u.getValue(), Users.saveDir(base, u.getKey()), aqui));
     }
 
     /** O jogo está aberto, ou uma cópia ou restauração dele está em andamento */
@@ -82,7 +96,7 @@ public final class SavesSwitch {
     private static void tiraMarcas(File d) { File[] l = d.listFiles(); if (l != null) for (File f : l) if (f.isDirectory()) tiraMarcas(f); else if (f.getName().equals(VAZIA)) f.delete(); }
 
     /** O save de um usuário que só existe no outro aparelho, para um jogo que está neste */
-    public static Save outro(Save doJogo, String usuario, String quem) { return new Save(doJogo.titulo, doJogo.nome, usuario, quem, Users.saveDir(doJogo.pasta, usuario)); }
+    public static Save outro(Save doJogo, String usuario, String quem) { return new Save(doJogo.titulo, doJogo.nome, usuario, quem, Users.saveDir(doJogo.pasta, usuario), doJogo.aqui); }
 
     public static long jogado(Context c, String titulo) { dev.peanuts.launch.PlayLedger.Entry e = dev.peanuts.launch.PlayTime.of(c, titulo); return e == null ? 0 : e.ms; }
     public static void apaga(File d) { SaveStore.deleteTree(d); }

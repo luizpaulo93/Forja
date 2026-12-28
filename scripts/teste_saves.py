@@ -61,7 +61,7 @@ class Celular:
     def instala(s):
         s.w, s.h = map(int, re.findall(r"(\d+)x(\d+)", s.sh("wm size"))[-1])
         diz(f"{s.nome}: {s.w}x{s.h} " + s.adb("install", "-r", APK, t=600).decode().strip())
-        s.sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; cmd uimode night yes", ok=False)
+        s.sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; cmd uimode night yes; settings put secure immersive_mode_confirmations confirmed", ok=False)
         s.sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
         s.sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     def saves(s): return s.toca(r"Ajustes \(X\)", False, 4) and s.toca("Saves", True, 6)
