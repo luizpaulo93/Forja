@@ -817,7 +817,8 @@ public final class GamePage {
         t.setPadding(pad, PUi.dp(a, upright ? 12 : 8), pad, PUi.dp(a, upright ? 12 : 8));
         t.setBackground(ThemeParts.pressable(a, ThemeParts.Part.CARD, quiet ? Color.TRANSPARENT : PUi.col(a, R.color.pn_card), PUi.dp(a, 16), PUi.col(a, R.color.pn_card_stroke), PUi.dp(a, 1)));
         TextView ic = rowTile(a, ar.icon);
-        t.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 36), PUi.dp(a, 36)));
+        if (upright) t.addView(app.forja.tela.Ajuda.alto(a, ic, 36, "jogo:" + ar.key, ar.label), PUi.fill());   // Forja: o "i" no canto do cartão
+        else t.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 36), PUi.dp(a, 36)));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(upright ? 0 : PUi.dp(a, 12), upright ? PUi.dp(a, 8) : 0, PUi.dp(a, 4), 0);
@@ -832,6 +833,8 @@ public final class GamePage {
         col.addView(l);
         tileLines.put(ar.key, l);
         t.addView(col, upright ? PUi.fill() : PUi.weight());
+        View i = upright ? null : app.forja.tela.Ajuda.botao(a, "jogo:" + ar.key, ar.label);
+        if (i != null) t.addView(i);
         t.setFocusable(true);
         t.setClickable(true);
         t.setContentDescription(ar.label + (line == null || line.length() == 0 ? "" : ". " + line));

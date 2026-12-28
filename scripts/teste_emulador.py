@@ -84,6 +84,11 @@ def toca(alvo, rola=True, espera=3):
     return True
 
 
+def explica(titulo, *alvos):
+    """O "i" de um cartão ou de uma linha: abre, confere e fecha"""
+    if toca("O que é: " + titulo): confere("i-" + titulo.split()[0].lower(), *alvos); toca("Entendi", False)
+
+
 def confere(nome, *alvos):
     foto(nome)
     t = "\n".join(textos())
@@ -232,9 +237,12 @@ try:
     toca("Falta: BIOS do PS2", False); confere("sistema-vazio", "Falta a BIOS", "Faltam as chaves e o firmware")
     poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
     toca("Conferir", False, 6); confere("sistema-bios", "Pronto para jogar", "v2.30 Europa")
+    explica("BIOS", "Que arquivos são", "Forja/Sistema", "biosdrain", "Ver o passo a passo")
+    for i in range(3): sh("input swipe 540 700 540 1900 150")
     volta(); confere("ps2-com-bios", "God of War")
     toca("God of War II, PlayStation 2", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
     p = acha("Updates e DLC"); foto("pagina-ps2-pastas")
+    explica("Mods", "pnach", "Forja/PS2/Por jogo, na pasta do jogo")
     toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
     if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
     foto("nucleo-ps2-imagem-2")
@@ -249,8 +257,11 @@ try:
     for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
     toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
+    explica("Gráficos", "Quando mexer", "Recomendado")
     for sec in ("Biblioteca", "Console", "Gráficos", "Controles", "Telas", "Usuários", "App", "Ajuda", "Desenvolvedor"):
         if not toca(sec, espera=4): continue
+        if sec == "Console": explica("Firmware", "TegraExplorer", "Forja/Sistema")
+        if sec == "Gráficos": explica("Driver de vídeo", "Turnip")
         for i in range(4): textos(); foto("ajustes-" + sec.lower()); sh("input swipe 540 1800 540 500 300"); time.sleep(1)
         volta()
         for i in range(3): sh("input swipe 540 700 540 1900 150")

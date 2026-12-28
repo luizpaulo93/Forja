@@ -606,6 +606,7 @@ final class Ui {
             note.setVisibility(View.GONE);   // shown by note(…)
             col.addView(note);
             view.addView(col, weight());
+            app.forja.tela.Ajuda.linha(view, title);   // Forja: o "i" que explica a linha
         }
 
         private void line() {

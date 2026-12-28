@@ -271,7 +271,7 @@ public final class SettingsPage {
         ImageView ic = new ImageView(a);
         ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         ic.setImageDrawable(Icons.get(a, icon(s), Icons.Ink.NORMAL));
-        t.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 30), PUi.dp(a, 30)));
+        t.addView(app.forja.tela.Ajuda.alto(a, ic, 30, "sec:" + s.key, s.label), PUi.fill());   // Forja: o "i" no canto do cartão
         TextView name = PUi.text(a, s.label, 17, R.color.pn_text, 700);
         PUi.add(t, name, 12);
         TextView line = PUi.text(a, SettingsSections.summary(s, kind), 14, R.color.pn_text_2, 400);
@@ -365,6 +365,13 @@ public final class SettingsPage {
         LinearLayout.LayoutParams np = PUi.weight();
         np.setMarginStart(PUi.dp(a, 10));
         head.addView(name, np);
+        View i = app.forja.tela.Ajuda.botao(a, "sec:" + s.key, s.label);   // Forja: o "i" no canto do cartão
+        if (i != null) {
+            LinearLayout.LayoutParams ip = (LinearLayout.LayoutParams) i.getLayoutParams();
+            ip.setMarginEnd(-PUi.dp(a, 9));
+            ip.topMargin = ip.bottomMargin = -PUi.dp(a, 3);
+            head.addView(i, ip);
+        }
         t.addView(head);
         TextView line = PUi.text(a, "", 13, R.color.pn_text_2, 400);
         line.setMaxLines(3);

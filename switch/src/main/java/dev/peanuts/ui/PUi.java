@@ -580,6 +580,7 @@ public final class PUi {
             value.setVisibility(View.GONE);   // shown by value(…) when there is one
             col.addView(value);
             view.addView(col, weight());
+            app.forja.tela.Ajuda.linha(view, title);   // Forja: o "i" que explica a linha
         }
 
         public Setting chevron(Context c) {
