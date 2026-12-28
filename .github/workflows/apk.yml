@@ -87,6 +87,9 @@ jobs:
       - name: Anda pelas telas
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
+          git clone -q --depth 1 -b v0.2.3-1 https://github.com/igawa6/peanuts-native ../peanuts
+          I=../peanuts/engine/peanuts/import
+          gcc -O1 -w -D_GNU_SOURCE -I$I -I$I/tests scripts/firmware_de_mentira.c $I/nx_crypto.c -o fwmentira && ./fwmentira mentira
           python3 scripts/apk_de_teste.py saida/forja-sem-assinatura.apk t1.apk
           $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/zipalign -P 16 -f 4 t1.apk t2.apk
           keytool -genkeypair -keystore teste.jks -storepass so-teste -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=teste

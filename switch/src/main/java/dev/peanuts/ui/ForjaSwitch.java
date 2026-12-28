@@ -70,7 +70,9 @@ public final class ForjaSwitch {
             erro[0] = prefs.getString("chaves_erro", null);
         }
         if (s.firmware != null && temChaves(c)) {
-            String marca = marca(s.firmware) + "|" + s.firmwareArquivos;
+            StringBuilder m = new StringBuilder("2");   // the way of reading it: an app that reads them better tries again
+            for (Sistema.Firmware f : s.firmwares) m.append('\n').append(marca(f.arquivo)).append('|').append(f.ncas);
+            String marca = m.toString();
             boolean outro = !marca.equals(prefs.getString("firmware", null));
             if (outro || novas && prefs.getString("firmware_erro", null) != null || !temFirmware(c) && prefs.getString("firmware_erro", null) == null) {
                 String e = null;
@@ -79,9 +81,20 @@ public final class ForjaSwitch {
                 else {
                     File fontes = PeanutsPrefs.fontsDir(c);
                     fontes.mkdirs();
-                    PeanutsPrefs.firmwareDir(c, s.firmware.getPath());
-                    if (imp.firmwareFonts(s.firmware.getPath(), fontes.getPath()) == 0) PeanutsPrefs.firmwareRead(c, LibrarySettings.FIRMWARE_READ);
-                    else e = imp.lastError();
+                    // Every one found, the fullest first, until one opens. When none does, what is said is why the closest did not: one whose keys are
+                    // missing over a broken copy
+                    for (Sistema.Firmware f : s.firmwares) {
+                        String x = imp.firmwareFonts(f.arquivo.getPath(), fontes.getPath()) == 0 ? null : imp.lastError();
+                        if (x == null) {
+                            PeanutsPrefs.firmwareDir(c, f.arquivo.getPath());
+                            PeanutsPrefs.firmwareRead(c, LibrarySettings.FIRMWARE_READ);
+                            prefs.edit().putString("firmware_de", f.arquivo.equals(app.forja.tela.Forja.PASTAS.sistema()) ? "Firmware" : f.arquivo.getName()).apply();
+                            e = null;
+                            break;
+                        }
+                        Log.w(TAG, f.arquivo.getName() + ": " + x);
+                        if (e == null || Sistema.revisaoQueFalta(e) < 0 && Sistema.revisaoQueFalta(x) >= 0) e = x;
+                    }
                 }
                 guarda(prefs, "firmware", marca, e);
             }
@@ -96,6 +109,9 @@ public final class ForjaSwitch {
         if (erro == null) e.remove(nome + "_erro"); else e.putString(nome + "_erro", erro);
         e.commit();
     }
+
+    /** The name of the firmware that was read, null when not known */
+    public static String firmwareDe(Context c) { return c.getSharedPreferences("forja", Context.MODE_PRIVATE).getString("firmware_de", null); }
 
     private static String marca(File f) { return f.getPath() + "|" + f.length() + "|" + f.lastModified(); }
 

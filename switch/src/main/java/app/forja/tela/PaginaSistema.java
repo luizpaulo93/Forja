@@ -46,21 +46,32 @@ public final class PaginaSistema extends Activity {
         List<String> falta = new ArrayList<>();
         if (!chaves) falta.add("as chaves");
         if (!fw) falta.add("o firmware");
-        console(c, "Nintendo Switch", falta.isEmpty(), falta.isEmpty() ? "Pronto para jogar" : falta.size() == 1 && !fw ? "Falta o firmware" : "Faltam " + String.join(" e ", falta));
+        String e = chaves && s.firmware != null ? Forja.erroFirmware : null;
+        boolean recusado = !fw && e != null;
+        int pede = Sistema.revisaoQueFalta(e);
+        console(c, "Nintendo Switch", falta.isEmpty(), falta.isEmpty() ? "Pronto para jogar" : recusado ? pede >= 0 ? "Chaves antigas para o firmware" : "O firmware não abriu"
+                : falta.size() == 1 && !fw ? "Falta o firmware" : "Faltam " + String.join(" e ", falta));
         p = Tela.cartao(c, null);
         String k = s.chavesProblema != null ? s.chaves.getName() + ": " + s.chavesProblema + "." : Forja.erroChaves != null ? s.chaves.getName() + " foi recusado: " + Forja.erroChaves : null;
-        Tela.linha(p, "key", "Chaves (prod.keys)", chaves ? "Guardadas no app" + (s.chaves != null && k == null && s.chavesAte >= 0 ? ", até a revisão " + s.chavesAte : "") + (k != null ? "\n" + k : "")
-                : k != null ? k : "Nenhum prod.keys encontrado.", null);
-        String e = Forja.erroFirmware;
-        Tela.linha(p, "firmware", "Firmware", fw ? "Lido e guardado no app" + (e != null ? "\nO novo foi recusado: " + e : "")
-                : s.firmware != null ? (chaves ? Forja.conferindo ? "Lendo " + s.firmware.getName() + "…" : s.firmware.getName() + " não abriu: " + (e != null ? e : "toque em Conferir") : s.firmware.getName() + " encontrado. Ele é lido depois das chaves.")
-                : "Nenhum encontrado. Vale a pasta com os arquivos .nca ou o .zip dela.", null);
+        inteira(Tela.linha(p, "key", "Chaves (prod.keys)", chaves ? "Guardadas no app" + (s.chaves != null && k == null && s.chavesAte >= 0 ? ", até as " + Sistema.daRevisao(s.chavesAte) : "") + (k != null ? "\n" + k : "")
+                : k != null ? k : "Nenhum prod.keys encontrado.", null));
+        String varios = s.firmwares.size() > 1 ? "\nHá " + s.firmwares.size() + " cópias na pasta e o app tentou todas. Basta deixar uma." : "";
+        inteira(Tela.linha(p, recusado ? "warning" : "firmware", "Firmware", Forja.conferindo && !fw && s.firmware != null && chaves ? "Lendo " + nome(s.firmware) + "…"
+                : fw ? (ForjaSwitch.firmwareDe(this) != null ? ForjaSwitch.firmwareDe(this) + " lido e guardado no app" : "Lido e guardado no app") + (e != null ? "\nO que está na pasta agora não abriu: " + Sistema.porQueNao(e, s.chavesAte) : "")
+                : e != null ? nome(s.firmware) + " foi encontrado, mas não abriu: " + Sistema.porQueNao(e, s.chavesAte) + varios
+                : s.firmware != null ? nome(s.firmware) + " encontrado. " + (chaves ? "Toque em Conferir para ler." : "Ele é lido depois das chaves.")
+                : "Nenhum encontrado. Vale a pasta com os arquivos .nca, o .zip dela ou os arquivos soltos.", null));
         for (File f : s.zips) Tela.linha(p, "warning", f.getName(), "Tem BIOS ou chaves dentro. Descompacte o arquivo nesta pasta.", null);
 
         LinearLayout d = Tela.cartao(c, "Opcional");
         Tela.linha(d, "frame_gen", "Lossless.dll", s.dll != null ? "Encontrado em " + s.dll.getParentFile().getName() : "Só para a geração de quadros LSFG. Coloque o seu em Forja/DLL.", null);
         PUi.add(c, PUi.small(this, "Desinstalar o app não apaga a pasta Forja. Depois de reinstalar, ligue a permissão de arquivos de novo e o app relê tudo sozinho."), 16);
     }
+
+    private static String nome(File f) { return f.equals(Forja.PASTAS.sistema()) ? "O firmware solto na pasta Sistema" : f.getName(); }
+
+    /** A reason is never cut short */
+    private static void inteira(PUi.Setting s) { s.value.setMaxLines(Integer.MAX_VALUE); s.value.setEllipsize(null); }
 
     private void console(LinearLayout c, String nome, boolean bom, String texto) {
         LinearLayout r = PUi.row(this);

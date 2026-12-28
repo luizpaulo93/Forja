@@ -33,6 +33,13 @@ public final class Sistema {
     public File chaves; public String chavesProblema;
     /** The newest master key revision in the keys, -1 without one: a firmware newer than it cannot be read */
     public int chavesAte = -1;
+    public static final class Firmware {
+        public final File arquivo; public final int ncas;
+        Firmware(File a, int n) { arquivo = a; ncas = n; }
+    }
+    /** Every firmware found, a folder or a zip, the fullest first: one the keys do not open does not hide another */
+    public final List<Firmware> firmwares = new ArrayList<>();
+    /** The first of firmwares, null without one */
     public File firmware; public int firmwareArquivos;
     public File dll;
     /** A zip that holds a BIOS or keys: it has to be unpacked first */
@@ -48,6 +55,8 @@ public final class Sistema {
         for (File p : pastas) if (p != null) s.anda(p, 0);
         s.bios.sort((a, b) -> b.versao.compareTo(a.versao));
         Collections.sort(s.biosRuins);
+        s.firmwares.sort((a, b) -> b.ncas - a.ncas);
+        if (!s.firmwares.isEmpty()) { s.firmware = s.firmwares.get(0).arquivo; s.firmwareArquivos = s.firmwares.get(0).ncas; }
         return s;
     }
 
@@ -66,7 +75,7 @@ public final class Sistema {
             else if (n.endsWith(".keys") || n.equals("prod.txt") || n.equals("keys.txt")) chaves(f, n);
             else bios(f, n);
         }
-        if (ncas >= NCAS_MIN && ncas > firmwareArquivos) { firmware = d; firmwareArquivos = ncas; }
+        if (ncas >= NCAS_MIN) firmwares.add(new Firmware(d, ncas));
     }
 
     private void zip(File f) {
@@ -79,7 +88,7 @@ public final class Sistema {
                 else if (n.endsWith("prod.keys") || (n.endsWith(".bin") || n.endsWith(".rom0")) && x.getSize() >= 1 << 20 && x.getSize() <= 16 << 20) outro = true;
             }
         } catch (IOException | IllegalArgumentException e) { return; }
-        if (ncas >= NCAS_MIN) { if (ncas > firmwareArquivos) { firmware = f; firmwareArquivos = ncas; } }
+        if (ncas >= NCAS_MIN) firmwares.add(new Firmware(f, ncas));
         else if (outro) zips.add(f);
     }
 
@@ -159,12 +168,39 @@ public final class Sistema {
                 linhas++;
                 if (k.equals("header_key") && v.length() == 64) cabecalho = true;
                 if (k.startsWith("key_area_key_application_") && v.length() == 32) area = true;
+                if (k.matches("key_area_key_application_[0-9a-f]{2}")) ate = Math.max(ate, Integer.parseInt(k.substring(25), 16));
                 if (k.matches("master_key_[0-9a-f]{2}")) { ate = Math.max(ate, Integer.parseInt(k.substring(11), 16)); area = true; }
             }
         } catch (IOException e) { linhas = 0; }
         String problema = linhas == 0 ? "não tem nenhuma chave que dê para ler" : !cabecalho ? "falta a header_key" : !area ? "faltam as chaves de jogos (key_area_key_application)" : null;
         if (chaves != null && (chavesProblema == null && (problema != null || ate <= chavesAte))) return;   // the best file wins
         chaves = f; chavesProblema = problema; chavesAte = ate;
+    }
+
+    /** "do firmware 22" for a key revision: from the 17 on, each firmware's first number brought one. Older or unknown ones by their number */
+    public static String daRevisao(int r) { return r >= 0x10 && r <= 0x16 ? "do firmware " + (r + 1) : "da revisão " + r; }
+
+    private static final java.util.regex.Pattern FALTA = java.util.regex.Pattern.compile("(?:key_area_key_[a-z]+|titlekek)_([0-9a-fA-F]{2})\\b");
+
+    /** The key revision that Peanuts' importer says is missing, -1 when its message is about something else */
+    public static int revisaoQueFalta(String erro) {
+        java.util.regex.Matcher m = erro == null ? null : FALTA.matcher(erro);
+        return m != null && m.find() ? Integer.parseInt(m.group(1), 16) : -1;
+    }
+
+    /** Why a firmware was refused, in the player's words. ate: the newest revision of the keys, -1 when not known */
+    public static String porQueNao(String erro, int ate) {
+        if (erro == null || erro.isEmpty()) return "o leitor não disse o motivo.";
+        int r = revisaoQueFalta(erro);
+        if (r >= 0) return "ele precisa das chaves " + daRevisao(r) + ", e o seu prod.keys " + (ate >= 0 && ate < r ? "só vai até as " + daRevisao(ate) : "não tem essas") + ".\n"
+                + "Atualize o prod.keys com o do seu console nessa versão, ou use um firmware da mesma versão das chaves.";
+        if (erro.contains("no NCA files")) return "não há nenhum arquivo .nca que dê para ler.";
+        if (erro.contains("not found among")) return "as chaves servem, mas faltam nele os arquivos das fontes. A cópia parece incompleta: copie de novo.";
+        if (erro.contains("zip:") || erro.contains("truncated") || erro.contains("central directory") || erro.contains("past the end")) return "o .zip está cortado ou estragado. Copie de novo.";
+        if (erro.contains("No space left")) return "falta espaço no aparelho.";
+        if (erro.contains("wrong header key")) return "o prod.keys não serve para este firmware.";
+        int i = erro.lastIndexOf(".nca: ");
+        return "o leitor parou com: " + (i >= 0 ? erro.substring(i + 6) : erro.replaceAll("/storage/\\S+/", ""));
     }
 
     private static boolean comeca(File f, int a, int b) {

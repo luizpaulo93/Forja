@@ -167,6 +167,26 @@ public class CoreTest {
         assertFalse(Sistema.examinar(new File(d, "nao-existe")).ps2Pronto());
     }
 
+    @Test public void firmwareDeTodoJeito() throws Exception {
+        File d = tmp.newFolder("sis2"), fw = new File(d, "Firmware.23.6.0");
+        assertTrue(fw.mkdirs());
+        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(new File(d, "Firmware.23.6.0.zip")))) {
+            for (int i = 0; i < 238; i++) {
+                String n = String.format("%032x", i) + (i % 2 == 0 ? ".cnmt.nca" : ".nca");
+                Files.write(new File(fw, n).toPath(), new byte[1]); Files.write(new File(d, n).toPath(), new byte[1]);
+                z.putNextEntry(new ZipEntry(n)); z.write(0); z.closeEntry();
+            }
+        }
+        Files.write(new File(d, "prod.keys").toPath(), ("header_key = " + "ab".repeat(32) + "\nkey_area_key_application_15 = " + "cd".repeat(16) + "\n").getBytes("US-ASCII"));
+        Sistema s = Sistema.examinar(d);
+        assertEquals(3, s.firmwares.size()); assertEquals(238, s.firmwareArquivos); assertEquals(0x15, s.chavesAte);
+        String e = "/storage/emulated/0/Forja/Sistema/Firmware.23.6.0: cannot read FontStandard 0100000000000811 from the firmware: prod.keys has no key_area_key_application_16. Check that your keys match this firmware.";
+        assertEquals(0x16, Sistema.revisaoQueFalta(e)); assertEquals(-1, Sistema.revisaoQueFalta("zip: x")); assertEquals(-1, Sistema.revisaoQueFalta(null));
+        assertTrue(Sistema.porQueNao(e, 0x15).startsWith("ele precisa das chaves do firmware 23, e o seu prod.keys só vai até as do firmware 22."));
+        assertTrue(Sistema.porQueNao("/a/b.zip: the shared font archives were not found among 120 NCAs (x)", 1).contains("incompleta"));
+        assertTrue(Sistema.porQueNao("zip: no end-of-central-directory record found (not a zip, or truncated)", 1).contains("cortado"));
+    }
+
     // ---- patches ----
     private byte[] base, novo;
     private void par(int n) {

@@ -169,6 +169,26 @@ try:
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
     toca("Settings.*", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
     volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
+    # firmware e chaves de mentira, do jeito que chegam: pasta, zip e soltos ao mesmo tempo, com chaves de uma versão antes
+    if os.path.isdir("mentira/fw"):
+        import zipfile
+        with zipfile.ZipFile("fw.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(os.listdir("mentira/fw")): z.write("mentira/fw/" + f, f)
+        S = RAIZ + "/Sistema"
+        abre_sistema = lambda: (sh(f"am force-stop {PAC}"), sh(abre, ok=False), time.sleep(8), toca("Settings.*", False, 4), toca("BIOS, chaves e firmware", False, 4), toca("Conferir", False, 15))
+        adb("push", "mentira/fw", S + "/Firmware.23.6.0"); adb("push", "fw.zip", S + "/Firmware.23.6.0.zip"); adb("push", "mentira/fw/.", S + "/")
+        adb("push", "mentira/velhas.keys", S + "/prod.keys")
+        sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(20); confere("firmware-aviso", "O firmware do Switch não abriu", "mais antigas")
+        abre_sistema(); confere("firmware-recusado", "até as do firmware 22", "precisa das chaves do firmware 23", "só vai até as do firmware 22", "Há 3 cópias")
+        adb("push", "mentira/novas.keys", S + "/prod.keys")
+        abre_sistema(); confere("firmware-aceito", "até as do firmware 23", "Firmware.23.6.0 lido e guardado", "Pronto para jogar")
+        # cada jeito sozinho, e as chaves do 22 com um firmware 22 ao lado do 23
+        limpa = lambda: (sh(f"pm clear {PAC}"), sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow"), sh(f"pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False))
+        sh(f"mkdir -p /sdcard/guarda; mv {S}/Firmware.23.6.0 /sdcard/guarda/; rm -f {S}/*.nca"); limpa(); abre_sistema(); confere("so-zip", "Firmware.23.6.0.zip lido e guardado")
+        sh(f"rm -f {S}/Firmware.23.6.0.zip; cp /sdcard/guarda/Firmware.23.6.0/*.nca {S}/"); limpa(); abre_sistema(); confere("so-soltos", "Firmware lido e guardado")
+        adb("push", "mentira/fw22", S + "/Firmware.22"); adb("push", "mentira/velhas.keys", S + "/prod.keys"); limpa(); abre_sistema(); confere("dois-firmwares", "Firmware.22 lido e guardado")
+        sh(f"rm -rf {RAIZ}/Sistema/Firmware.22; rm -f {S}/*.nca {S}/prod.keys"); limpa(); sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
+        sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(12)
     sh("cmd uimode night yes; settings put system accelerometer_rotation 0; settings put system user_rotation 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(6); foto("deitado-escuro")
     toca("PS2", False, 5); foto("deitado-ps2")
     sh("cmd uimode night no; settings put system user_rotation 0", ok=False); time.sleep(4)

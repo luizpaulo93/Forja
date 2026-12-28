@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.forja.core.Pastas;
+import app.forja.core.Sistema;
 import dev.peanuts.app.R;
 import dev.peanuts.ui.ForjaSwitch;
 import dev.peanuts.ui.PUi;
@@ -103,7 +104,7 @@ public final class Inicio {
     private void desenha() {
         if (a.isFinishing() || a.isDestroyed()) return;
         int k = console(a);
-        String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|"
+        String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
                 + JogosPs2.varrendo + "|" + System.identityHashCode(JogosPs2.lista) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
@@ -114,7 +115,13 @@ public final class Inicio {
             if (k != PS2 && !ForjaSwitch.temChaves(a)) falta.add("chaves do Switch");
             if (k != PS2 && !ForjaSwitch.temFirmware(a)) falta.add("firmware do Switch");
         }
-        if (!falta.isEmpty()) {
+        String erro = k != PS2 && Forja.sistema != null && !Forja.conferindo && ForjaSwitch.temChaves(a) && !ForjaSwitch.temFirmware(a) && Forja.sistema.firmware != null ? Forja.erroFirmware : null;
+        if (erro != null && falta.size() == 1) {   // found and refused: not the same as missing
+            LinearLayout c = PUi.listCard(a);
+            Tela.linha(c, "warning", "O firmware do Switch não abriu", (Sistema.revisaoQueFalta(erro) >= 0 ? "As suas chaves são mais antigas do que ele." : "Ele foi encontrado, mas algo impediu a leitura.") + " Toque para ver o que fazer.",
+                    v -> a.startActivity(new Intent(a, PaginaSistema.class)));
+            avisos.addView(c);
+        } else if (!falta.isEmpty()) {
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", falta.size() == 1 ? "Falta: " + falta.get(0) : "Faltam " + falta.size() + " arquivos seus",
                     (falta.size() == 1 ? "" : String.join(", ", falta) + ". ") + "Coloque em Forja/Sistema e toque aqui para conferir.", v -> a.startActivity(new Intent(a, PaginaSistema.class)));
