@@ -106,7 +106,7 @@ final class KitsUi {
                     it.remove();
                     continue;
                 }
-                b.setVisibility(PnkFeedClient.feedAllowed(b.getContext()) ? View.GONE : View.VISIBLE);
+                b.setVisibility(View.GONE);   // Forja: os kits vêm no app; os mais novos ficam em Settings › App › Build kits
             }
         }
     }
@@ -135,14 +135,14 @@ final class KitsUi {
         android.content.res.Configuration cf = a.getResources().getConfiguration();
         b.word.setVisibility(HomeViews.dock(cf.screenWidthDp, cf.screenHeightDp, cf.smallestScreenWidthDp) ? View.GONE : View.VISIBLE);
         b.word.setText("Sync");
-        b.setVisibility(PnkFeedClient.feedAllowed(a) ? View.GONE : View.VISIBLE);
+        b.setVisibility(View.GONE);
         b.setEnabled(!manualSyncing.get());
         synchronized (syncButtons) {
             syncButtons.add(new WeakReference<>(b));
         }
         b.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) {
-                v.setVisibility(PnkFeedClient.feedAllowed(v.getContext()) ? View.GONE : View.VISIBLE);
+                v.setVisibility(View.GONE);
                 v.setEnabled(!manualSyncing.get());
             }
             @Override public void onViewDetachedFromWindow(View v) {

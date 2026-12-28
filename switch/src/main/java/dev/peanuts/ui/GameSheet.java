@@ -474,7 +474,7 @@ public final class GameSheet {
         // what happens now
         if (building) live();
         else if (queued != null) queuedCard(queued);
-        else { BuildHistory.Record stop = lastStop(); if (stop != null) stopCard(stop); }
+        else { BuildHistory.Record stop = lastStop(); if (stop != null && !kitCame(stop)) stopCard(stop); }
         // what is needed first
         boolean needKeys = !PeanutsPrefs.hasKeys(a), needFonts = !PeanutsPrefs.hasFonts(a);
         if (!building && (needKeys || needFonts)) setup(needKeys, needFonts);
@@ -610,6 +610,9 @@ public final class GameSheet {
         for (BuildQueue.Item w : q.waiting()) { if (w.id == it.id) return prev; prev = w.name(); }
         return prev;
     }
+
+    /** Forja: a build of an earlier version of the app stopped for its kit, which this one brings */
+    private boolean kitCame(BuildHistory.Record r) { return dev.peanuts.build.BuildListener.NO_KIT.equals(r.code) && dev.peanuts.build.Kits.kit(a, titleId) != null; }
 
     /** The game's last build stopped: why, in words, and what helps (the same buttons as Builds › History) */
     private void stopCard(BuildHistory.Record r) {

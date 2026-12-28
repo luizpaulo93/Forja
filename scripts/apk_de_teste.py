@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """O tradutor de ARM do celular virtual não tem as instruções ARMv8.1 do núcleo de PS2 que vai no app. Só para o teste das telas, troca as bibliotecas
 do ARMSX2 pelas da versão dele para ARMv8.0 (mesmo código, mesma versão). Uso: apk_de_teste.py entrada.apk saida.apk"""
-import hashlib, sys, urllib.request, zipfile
+import hashlib, os, sys, urllib.request, zipfile
 
 URL = 'https://github.com/ARMSX2/ARMSX2/releases/download/3.0.3/ARMSX2-3.0.3-legacy-armv8.0-sdk26.apk'
 CERTO = '056d84f7baebfa8e24f2683550ce7a7800fc6798384e836d5a69e37105cfd3d6'
-d = urllib.request.urlopen(URL).read()
+d = open('legado.apk', 'rb').read() if os.path.exists('legado.apk') else urllib.request.urlopen(URL).read()
 if hashlib.sha256(d).hexdigest() != CERTO:
     sys.exit('o SHA-256 não confere')
 open('legado.apk', 'wb').write(d)

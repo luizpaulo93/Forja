@@ -46,6 +46,8 @@ int main(int c, char **v) {
     snprintf(p, sizeof p, "%s/base.keys", v[1]); FxKeys k; fx_keys_make(&k, p); remove(p);
     snprintf(p, sizeof p, "%s/velhas.keys", v[1]); chaves(&k, p, 0x15);
     snprintf(p, sizeof p, "%s/novas.keys", v[1]); chaves(&k, p, 0x16);
+    // um "jogo" de mentira com o número do Super Mario Bros. Wonder: base em XCI e o update 1.2.1 em NSP, com arquivos sorteados por dentro
+    snprintf(p, sizeof p, "%s/jogo", v[1]); mkdir(p, 0755); static FxGame g; fx_game(&k, p, "wonder", 0x010015100B514000ull, 0, 1, &g);
     snprintf(p, sizeof p, "%s/fw", v[1]); firmware(&k, p, 0x16);
     snprintf(p, sizeof p, "%s/fw22", v[1]); firmware(&k, p, 0x15);
     return 0;

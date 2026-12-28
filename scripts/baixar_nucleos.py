@@ -6,7 +6,7 @@ O código Java/Kotlin deste repositório é o das mesmas versões, então as dua
 
 Uso: python3 scripts/baixar_nucleos.py [pasta com os APKs já baixados]
 """
-import hashlib, os, shutil, sys, urllib.request, zipfile
+import concurrent.futures, hashlib, os, re, shutil, sys, time, urllib.request, zipfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTES = {
@@ -51,6 +51,49 @@ def gravar(caminho, dados):
         f.write(dados)
 
 
+KITS = 'https://github.com/igawa6/peanuts-native/releases/download/kits-0.2/'
+
+
+def kits(pasta):
+    """Os kits de montagem dos jogos de Switch vão dentro do app (assets/kits/app), para montar um jogo sem baixar nada. São os do manifesto
+    da mesma versão, e cada um só entra com o tamanho e o SHA-256 que o manifesto diz. O app confere de novo antes de usar (Kits.here)."""
+    base = os.path.join(RAIZ, 'switch', 'src', 'main', 'assets', 'kits')
+    lista = []
+    for l in open(os.path.join(base, 'manifest.tsv'), encoding='utf8'):
+        c = l.rstrip('\n').split('\t')
+        if re.fullmatch('[0-9A-F]{16}', c[0]):
+            lista.append((c[2], int(c[3]), c[4]))
+    cache = os.path.join(pasta, 'kits')
+    os.makedirs(cache, exist_ok=True)
+
+    def um(k):
+        nome, tam, sha = k
+        if not re.fullmatch(r'[0-9A-Za-z][0-9A-Za-z._-]*\.zip', nome):
+            raise SystemExit('nome estranho no manifesto: ' + nome)
+        f = os.path.join(cache, nome)
+        for vez in range(4):
+            if not os.path.exists(f):
+                try:
+                    with urllib.request.urlopen(KITS + nome, timeout=120) as r:
+                        gravar(f, r.read(tam + 1))
+                except OSError as e:
+                    if vez == 3:
+                        raise
+                    print(nome, e, flush=True)
+                    time.sleep(2 ** vez)
+                    continue
+            b = open(f, 'rb').read()
+            if len(b) == tam and hashlib.sha256(b).hexdigest() == sha:
+                gravar(os.path.join(base, 'app', nome), b)
+                return tam
+            os.remove(f)
+        raise SystemExit(nome + ': o SHA-256 não é o do manifesto')
+
+    with concurrent.futures.ThreadPoolExecutor(6) as ex:
+        tams = list(ex.map(um, lista))
+    print(f'kits: {len(tams)} arquivos, {sum(tams)} bytes, todos conferidos', flush=True)
+
+
 def tirar(lado, pasta):
     base = os.path.join(RAIZ, lado, 'src', 'main')
     for d in ('jniLibs', 'assets'):
@@ -83,3 +126,4 @@ if __name__ == '__main__':
     os.makedirs(pasta, exist_ok=True)
     for lado in FONTES:
         tirar(lado, pasta)
+    kits(pasta)

@@ -467,10 +467,47 @@ public final class Kits {
         File own = unchecked(c, titleId);
         if (own.isFile()) return own;
         Kit p = pinned(c, titleId);
-        if (p != null && cached(c, p).isFile()) return cached(c, p);
+        if (p != null && here(c, p).isFile()) return cached(c, p);
         Kit k = manifest(c).get(titleId);
-        File f = k == null ? null : cached(c, k);
+        File f = k == null ? null : here(c, k);
         return f != null && f.isFile() ? f : null;
+    }
+
+    // ---- Forja: every kit of this version comes in the APK (assets/kits/app, scripts/baixar_nucleos.py), so a build asks for no download ----
+
+    static final String IN_APP = "kits/app";
+    private static volatile java.util.Set<String> inApp;
+
+    private static boolean inApp(Context c, Kit k) {
+        java.util.Set<String> s = inApp;
+        if (s == null) {
+            s = new java.util.HashSet<>();
+            try { String[] l = c.getAssets().list(IN_APP); if (l != null) s.addAll(Arrays.asList(l)); } catch (IOException e) { /* none */ }
+            inApp = s;
+        }
+        return s.contains(k.file);
+    }
+
+    /** How many kits the APK brings */
+    public static int inApp(Context c) { int n = 0; for (Kit k : baked(c).values()) if (inApp(c, k)) n++; return n; }
+
+    /** The kit's place in the cache, with the APK's own copy put there when the cache lacks it, checked as a download is. Not there: the APK does not bring it */
+    static synchronized File here(Context c, Kit k) {
+        File f = cached(c, k);
+        if (f.isFile() || !inApp(c, k)) return f;
+        File part = null;
+        try {
+            dir(c).mkdirs();
+            part = partOf(dir(c), k.sha256);
+            String sha;
+            try (InputStream in = c.getAssets().open(IN_APP + "/" + k.file); OutputStream out = new FileOutputStream(part)) { sha = copy(in, out, k.size, null); }
+            if (!sha.equals(k.sha256)) throw new Mismatch(k.file + " of the APK has SHA-256 " + sha + ", the manifest says " + k.sha256);
+            Files.move(part.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            if (part != null) part.delete();
+            android.util.Log.w("Forja", "kit do app: " + e);
+        }
+        return f;
     }
 
     static File cached(Context c, Kit k) { return new File(dir(c), k.sha256 + ".zip"); }
@@ -532,10 +569,12 @@ public final class Kits {
         if (k == null) throw new BuildListener.Failure("This app version has no build kit for " + name + ". Update the app, then build it again.", BuildListener.OTHER);
         File f = cached(c, k);
         if (f.isFile() && matches(f, k.sha256)) { log.line("build kit: " + k.file + " (" + k.version + ") in the cache, checked"); pin(c, k); return f; }
-        if (f.isFile()) { log.line("build kit: " + k.file + " in the cache does not match its SHA-256: downloading it again"); f.delete(); }
+        if (f.isFile()) { log.line("build kit: " + k.file + " in the cache does not match its SHA-256: getting it again"); f.delete(); }
+        if (inApp(c, k) && here(c, k).isFile()) { log.line("build kit: " + k.file + " (" + k.version + ") from the APK, checked"); pin(c, k); return f; }
         FELL_BACK.remove(titleId);
         Kit before = pinned(c, titleId);   // the kit the game's last build took: when a newer one (a fix) cannot be downloaded now, the build takes that one
-        boolean beforeHere = before != null && !before.sha256.equals(k.sha256) && cached(c, before).isFile() && matches(cached(c, before), before.sha256);
+        if (before == null || !here(c, before).isFile()) before = baked(c).get(titleId);   // Forja: else the one the APK brings
+        boolean beforeHere = before != null && !before.sha256.equals(k.sha256) && here(c, before).isFile() && matches(cached(c, before), before.sha256);
         if (!reached) {   // say so now, not after a download's own timeout
             if (beforeHere) return olderKit(c, before, log, allowed(c) ? "there is no internet" : "downloads are not allowed");
             if (!allowed(c))
@@ -617,6 +656,7 @@ public final class Kits {
     static boolean bring(Context c, String titleId, Log log) throws IOException {
         Kit k = manifest(c).get(titleId);
         if (k == null || cached(c, k).isFile()) return false;
+        if (here(c, k).isFile()) return true;
         download(c, k, null);
         log.line("build kits: " + k.file + " downloaded");
         return true;
@@ -637,7 +677,7 @@ public final class Kits {
         Tally.End end = null;
         for (String id : titleIds) {
             Kit k = m.get(id);
-            if (k == null || cached(c, k).isFile()) continue;
+            if (k == null || cached(c, k).isFile() || inApp(c, k)) continue;
             end = t.stop || Thread.currentThread().isInterrupted() ? Tally.End.STOPPED : !allowed(c) ? Tally.End.OFF : !t.network() ? Tally.End.METERED : null;
             if (end != null) break;
             t.now = id;
@@ -663,7 +703,7 @@ public final class Kits {
             Kit k = m.get(id);
             if (k == null) continue;
             s[1]++; s[3] += k.size;
-            if (cached(c, k).isFile()) { s[0]++; s[2] += k.size; }
+            if (cached(c, k).isFile() || inApp(c, k)) { s[0]++; s[2] += k.size; }
         }
         return s;
     }

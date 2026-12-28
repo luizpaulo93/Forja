@@ -269,7 +269,7 @@ public final class PnkFeedClient {
 
     /** Whether the first-start kit feed prompt should be shown (feed is off and the user has not dismissed it). */
     public static boolean feedPromptNeeded(Context c) {
-        return !feedAllowed(c) && !Prefs.open(c, PREFS).getBoolean(KEY_PROMPT_SEEN, false);
+        return false;   // Forja: the APK brings every kit (Kits.here), so nothing is asked at the start; Settings still has the newer ones
     }
 
     /** Whether the player said yes or no to it, in the setup or in Settings */

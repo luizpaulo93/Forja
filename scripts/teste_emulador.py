@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Abre o Forja num emulador de Android, com arquivos de mentira (nenhum jogo, BIOS ou chave de verdade), anda pelas telas e guarda uma foto de cada.
-Uso: teste_emulador.py forja.apk saida/"""
+Uso: teste_emulador.py forja.apk saida/ [versão anterior.apk]"""
 import os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 
@@ -126,10 +126,69 @@ def vivo(proc): return sh(f"pidof {proc}", ok=False).strip()
 def volta(): sh("input keyevent 4"); time.sleep(2)
 
 
+def dados():
+    """O que o app guardou no celular (menos os caches), com o SHA-256 de cada arquivo"""
+    adb("root", ok=False); time.sleep(6); adb("wait-for-device")
+    t = sh(f"cd /data/user/0/{PAC} && find . -type f -not -path './cache/*' -not -path './code_cache/*' | sort | xargs -d '\\n' sha256sum; "
+           f"cd /data/media/0 && find Forja Android/data/{PAC} -type f | sort | xargs -d '\\n' sha256sum", ok=False)
+    adb("unroot", ok=False); time.sleep(6); adb("wait-for-device")
+    return dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in t.splitlines() if "  " in l)
+
+
+def sem_internet():
+    """Instala a versão anterior, chega até o Build de um jogo de Switch sem internet, instala a nova por cima e monta de novo"""
+    antiga = sys.argv[3] if len(sys.argv) > 3 and os.path.isfile(sys.argv[3]) else None
+    abre = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"
+    S, J = RAIZ + "/Sistema", RAIZ + "/Switch/Jogos"
+    sh(f"cmd connectivity airplane-mode enable; svc wifi disable; svc data disable; mkdir -p {S} {J}"); time.sleep(4)
+    diz("modo avião: " + sh("settings get global airplane_mode_on").strip() + "; ping: " + sh("ping -c1 -W3 8.8.8.8 2>&1 | tail -1", ok=False).strip())
+    adb("push", "mentira/fw", S + "/Firmware.23.6.0"); adb("push", "mentira/novas.keys", S + "/prod.keys"); poe(f"{S}/scph-teste.bin", bios())
+    for f in sorted(os.listdir("mentira/jogo")): adb("push", "mentira/jogo/" + f, J + "/")
+
+    def monta(nome, *alvos):
+        adb("logcat", "-c", ok=False)
+        sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(20); foto(nome + "-inicio"); diz(f"      na tela: {textos()[:40]}")
+        toca("Switch", False, 6)
+        if not toca(r"Super Mario Bros\. Wonder.*", espera=6): return
+        foto(nome + "-pagina"); diz(f"      na tela: {textos()[:60]}")
+        if toca("Build", espera=2):
+            for i in range(4): foto(nome + "-montando"); diz(f"      montando: {textos()[:40]}"); time.sleep(4)
+            time.sleep(15); confere(nome, *alvos)
+        kits = [l for l in adb("logcat", "-d", ok=False).decode(errors="replace").splitlines() if re.search(r"build kits?:|import:|Forja", l)]
+        diz("\n".join(kits[-25:])); return "\n".join(kits)
+
+    if antiga:
+        diz("instalar a anterior: " + adb("install", "-r", antiga, t=600).decode().strip())
+        sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
+        sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
+        monta("antes-build", "Allow build kit downloads")
+        sh(f"am force-stop {PAC}"); time.sleep(2); a = dados()
+        diz("instalar por cima: " + adb("install", "-r", APK, t=600).decode().strip()); time.sleep(3); b = dados()
+        mudou = [k for k in a if b.get(k) != a[k]]
+        diz(f"dados do app: {len(a)} arquivos antes, {len(b)} depois, mudaram ou sumiram: {mudou}")
+        if not a or mudou: falhas.append(f"instalar por cima mexeu em {mudou or 'nada lido'}")
+        diz("chaves, fontes e BIOS guardadas: " + str([k for k in b if re.search(r"keys|bfttf|\.ttf|bios", k, re.I)][:12]))
+    else:
+        diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
+        sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
+    k = monta("kit-do-app") or ""
+    if "from the APK, checked" not in k: falhas.append("o Build não usou o kit do app")
+    if re.search("Allow build kit downloads", "\n".join(textos())): falhas.append("ainda pede download")
+    adb("push", "prova.dex", "/data/local/tmp/prova.dex")
+    t = sh("rm -rf /data/local/tmp/kits; mkdir -p /data/local/tmp/kits; CLASSPATH=/data/local/tmp/prova.dex app_process /system/bin ProvaKits /data/local/tmp/kits 2>&1; echo saiu $?; rm -rf /data/local/tmp/kits", ok=False, t=900)
+    diz(t[-3000:])
+    if "kits certos: 198 de 198" not in t: falhas.append("nem todos os kits saíram do app")
+    adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}; cmd connectivity airplane-mode disable; svc wifi enable; svc data enable", ok=False)
+
+
 try:
     diz("abis " + sh("getprop ro.product.cpu.abilist").strip() + ", Android " + sh("getprop ro.build.version.release").strip())
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
     sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
+    if os.path.isdir("mentira/jogo"):
+        try: sem_internet()
+        except Exception as e: falhas.append(f"sem internet parou: {e!r}"); foto("parou-sem-internet"); adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}", ok=False)
+        diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
     adb("logcat", "-c", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
     abre = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"

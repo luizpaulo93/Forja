@@ -3372,6 +3372,7 @@ public final class Library {
      * allowed downloads the yes itself, and Use a kit file…. Both go on with the build (resume). Retry alone stopped again while downloads were off (#1377)
      */
     static View[] kitButtons(Activity a, Runnable resume, String titleId) {
+        if (dev.peanuts.build.Kits.kit(a, titleId) != null) return new View[] {PUi.button(a, "Try again", PUi.Kind.TONAL, v -> resume.run())};   // Forja: the kit is here now
         View left = dev.peanuts.build.Kits.allowed(a) || dev.peanuts.build.PnkFeedClient.feedAllowed(a) ? PUi.button(a, "Try again", PUi.Kind.TONAL, v -> resume.run())
                 : PUi.button(a, "Allow build kit downloads", PUi.Kind.TONAL, v -> {   // the player's yes to downloads of build kits (Kits.allowed): then the build goes on
                     dev.peanuts.build.KitsAhead.allow(a, true);
@@ -3840,7 +3841,7 @@ public final class Library {
                 case BuildListener.NO_KIT: {   // the build kit was not there and not downloaded: nothing was started
                     View[] k = kitButtons(a, () -> resumeBuild(t), b.titleId);
                     left = k[0];
-                    right = k[1];
+                    right = k.length > 1 ? k[1] : null;
                     break;
                 }
                 case BuildListener.STALLED:

@@ -94,7 +94,7 @@ final class SetupPage {
         st.keys = PeanutsPrefs.hasKeys(a) && !keysRejected;
         st.firmware = PeanutsPrefs.hasFonts(a);
         st.gameFolders = PeanutsPrefs.gameDirs(a).size();
-        st.kits = dev.peanuts.build.PnkFeedClient.feedAnswered(a);
+        st.kits = true;   // Forja: os kits vêm no app
         st.addonFolders = PeanutsPrefs.addonDirs(a).size();
         st.keysLater = PeanutsPrefs.setupMark(a, "keys_later");
         st.firmwareLater = PeanutsPrefs.setupMark(a, "firmware_later");
