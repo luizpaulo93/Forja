@@ -45,9 +45,9 @@ final class SessionCard {
         Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        c.drawColor(0xFF17130C);
+        c.drawColor(0xFF0E1520);
         if (game != null) c.drawBitmap(game, crop(game, W, H), new RectF(0, 0, W, H), p);
-        p.setShader(new LinearGradient(0, H, 0, 0, new int[] {0xFF17130C, 0xFF17130C, 0xD117130C, 0x5217130C, 0x8C17130C}, new float[] {0, .3f, .54f, .78f, 1}, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, H, 0, 0, new int[] {0xFF0E1520, 0xFF0E1520, 0xD10E1520, 0x520E1520, 0x8C0E1520}, new float[] {0, .3f, .54f, .78f, 1}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, W, H, p);
         p.setShader(null);
         int x = 52;
@@ -77,7 +77,7 @@ final class SessionCard {
         c.drawText(TextUtils.ellipsize(f.game, t, room, TextUtils.TruncateAt.END).toString(), x, 100, t);
         c.drawText(TextUtils.ellipsize(f.played + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)), s, room, TextUtils.TruncateAt.END).toString(), x, 146, s);
         FpsLine.draw(c, f.line, 52, 268, right - 50, 436, 2, 1.1f, 0x33FFFFFF, 0xFFF4EBD8);
-        TextPaint n = words(40, 0xFFFFFFFF, true), l = words(24, 0xFFD8CBAE, false);
+        TextPaint n = words(40, 0xFFFFFFFF, true), l = words(24, 0xFFB7C5D6, false);
         float each = (right - 52) / (float) Math.max(1, f.numbers.length);
         for (int i = 0; i < f.numbers.length; i++) {
             c.drawText(f.numbers[i][0], 52 + each * i, 526, n);
@@ -87,8 +87,8 @@ final class SessionCard {
         c.drawRect(52, 592, right, 594, p);
         Drawable nut = Look.icon(a, "peanut", Look.Ink.SELECTED);
         if (nut != null) { nut.setBounds(50, 616, 90, 656); nut.draw(c); }
-        c.drawText("Peanuts Native", 100, 646, words(28, 0xFFFFF1D2, true));
-        TextPaint d = words(26, 0xFFD8CBAE, false);
+        c.drawText("Peanuts Native", 100, 646, words(28, 0xFFEAF0F7, true));
+        TextPaint d = words(26, 0xFFB7C5D6, false);
         String who = device ? f.device + (f.how.isEmpty() ? "" : ", " + f.how) : f.how;
         who = TextUtils.ellipsize(who, d, right - 340, TextUtils.TruncateAt.END).toString();
         d.setTextAlign(Paint.Align.RIGHT);
@@ -105,7 +105,7 @@ final class SessionCard {
         t.setTextSize(px);
         t.setColor(color);
         t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        if (color != 0xFFD8CBAE) t.setShadowLayer(px / 5, 0, 2, 0x99000000);
+        if (color != 0xFFB7C5D6) t.setShadowLayer(px / 5, 0, 2, 0x99000000);
         return t;
     }
 

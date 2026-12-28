@@ -90,7 +90,7 @@ public final class Themes {
             case GAMEART: return "Game art";
             case CUSTOM: return "Custom";
             case WINTER: return "Winter";
-            default: return "Classic";
+            default: return "Forja";
         }
     }
 
@@ -167,7 +167,7 @@ public final class Themes {
 
     private static int markOf(Context c) {
         String k = current(c);
-        return CLASSIC.equals(k) ? 0 : id(c, "pn_icon_" + k, "drawable");
+        return 0;   // Forja: a marca é uma só em todos os temas
     }
 
     // ---- Putting it on a theme ----

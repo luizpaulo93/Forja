@@ -166,7 +166,7 @@ public final class AmiiboTab {
         else if (o != null) { title = db.get(o.id).title() + " is ready"; line = "The game gets it the next time it looks"; }
         else if (!st.lib) { title = "The game has not asked for an amiibo yet"; line = "Pick one to have it ready"; }
         else { title = "Pick one to have it ready"; line = "The game gets it the next time it looks"; }
-        s.setBackground(Look.round(lit ? 0xFF2E2717 : Look.ROW, Look.dp(a, 14)));
+        s.setBackground(Look.round(lit ? 0xFF1B2737 : Look.ROW, Look.dp(a, 14)));
         View pic;
         if (o != null && !lit) pic = tile(a, o.id, 40, false);
         else {

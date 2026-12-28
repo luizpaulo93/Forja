@@ -119,7 +119,7 @@ public final class Cards {
     static android.widget.ImageView picture(Context c, int radiusDp) {
         android.widget.ImageView v = new android.widget.ImageView(c);
         v.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-        v.setBackgroundColor(0xFF151618);
+        v.setBackgroundColor(0xFF0F1721);
         v.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View x, android.graphics.Outline o) { o.setRoundRect(0, 0, x.getWidth(), x.getHeight(), Look.dp(c, radiusDp)); } });
         v.setClipToOutline(true);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

@@ -45,12 +45,12 @@
         <item name="pnCard">#FF141210</item>
         <item name="pnCardStroke">#FF2A2622</item>
         <item name="pnTint">#FF221F1B</item>
-        <item name="pnPrimary">#FFFFD43B</item>
-        <item name="pnPrimaryDeep">#FFF2B705</item>
-        <item name="pnOnPrimary">#FF3B2611</item>
+        <item name="pnPrimary">#FFFF7A33</item>
+        <item name="pnPrimaryDeep">#FFE85C12</item>
+        <item name="pnOnPrimary">#FF2B0F02</item>
         <item name="pnText">#FFF7F2EA</item>
         <item name="pnText2">#FFADA497</item>
-        <item name="pnAccent">#FFFFD43B</item>
+        <item name="pnAccent">#FFFF7A33</item>
         <item name="pnLeaf">#FF7FC79A</item>
         <item name="pnOnLeaf">#FF0E2117</item>
         <item name="pnDanger">#FFFF8A65</item>
@@ -215,12 +215,12 @@
         <item name="pnCard">#FF191714</item>
         <item name="pnCardStroke">#FF2C2925</item>
         <item name="pnTint">#FF242120</item>
-        <item name="pnPrimary">#FFFFD43B</item>
-        <item name="pnPrimaryDeep">#FFF2B705</item>
-        <item name="pnOnPrimary">#FF3B2611</item>
+        <item name="pnPrimary">#FFFF7A33</item>
+        <item name="pnPrimaryDeep">#FFE85C12</item>
+        <item name="pnOnPrimary">#FF2B0F02</item>
         <item name="pnText">#FFF7F2EA</item>
         <item name="pnText2">#FFB8AFA3</item>
-        <item name="pnAccent">#FFFFD43B</item>
+        <item name="pnAccent">#FFFF7A33</item>
         <item name="pnLeaf">#FF7FC79A</item>
         <item name="pnOnLeaf">#FF0E2117</item>
         <item name="pnDanger">#FFFF8A65</item>
@@ -303,7 +303,7 @@
         <item name="pnWarnTint">#FFF4E6C2</item>
     </style>
 
-    <style name="PeanutsAccent.YellowDark" parent=""><item name="pnPrimary">#FFFFD43B</item><item name="pnPrimaryDeep">#FFF2B705</item><item name="pnOnPrimary">#FF3B2611</item><item name="pnAccent">#FFFFD43B</item></style>
+    <style name="PeanutsAccent.YellowDark" parent=""><item name="pnPrimary">#FFFF7A33</item><item name="pnPrimaryDeep">#FFE85C12</item><item name="pnOnPrimary">#FF2B0F02</item><item name="pnAccent">#FFFF7A33</item></style>
     <style name="PeanutsAccent.OrangeDark" parent=""><item name="pnPrimary">#FFFF9F5A</item><item name="pnPrimaryDeep">#FFF07F33</item><item name="pnOnPrimary">#FF2E1404</item><item name="pnAccent">#FFFF9F5A</item></style>
     <style name="PeanutsAccent.CoralDark" parent=""><item name="pnPrimary">#FFFF8A7A</item><item name="pnPrimaryDeep">#FFF0675A</item><item name="pnOnPrimary">#FF3A0F0A</item><item name="pnAccent">#FFFF8A7A</item></style>
     <style name="PeanutsAccent.PinkDark" parent=""><item name="pnPrimary">#FFFF8FC8</item><item name="pnPrimaryDeep">#FFF06AAE</item><item name="pnOnPrimary">#FF3A0A24</item><item name="pnAccent">#FFFF8FC8</item></style>

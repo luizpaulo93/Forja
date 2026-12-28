@@ -434,7 +434,7 @@ public final class Backdrop {
             int px = Math.max(1, Math.round(22 * d));
             Bitmap tile = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            p.setColor(0xFFCFC5B3);
+            p.setColor(0xFFB7C5D6);
             new Canvas(tile).drawCircle(px / 2f, px / 2f, 1.1f * d, p);
             BitmapShader dots = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
             Matrix m = new Matrix();

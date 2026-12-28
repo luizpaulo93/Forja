@@ -116,7 +116,7 @@ public final class ThemeParts {
         float radius(Part p, float builtPx) { return capsule(p) ? 9999f : builtPx * corners; }
 
         /** The press ripple the builders used before parts (peel brown) */
-        static final int BUILT_PRESS = 0x336B4423;
+        static final int BUILT_PRESS = 0x3333475F;
 
         static final Look BUILT = new Look(new EnumMap<>(Part.class), new EnumMap<>(Part.class), 1f, Focus.FRAME, Feel.EASED, BUILT_PRESS, true);
 

@@ -31,7 +31,7 @@ public final class PadFocus {
         outer.setStroke(Ui.dp(c, 3), 0xFFFFFFFF);
         outer.setCornerRadius(Ui.dp(c, 14));
         GradientDrawable inner = new GradientDrawable();
-        inner.setStroke(Ui.dp(c, 2), 0xFF1B1208);
+        inner.setStroke(Ui.dp(c, 2), 0xFF0E1520);
         inner.setCornerRadius(Ui.dp(c, 12));
         android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new Drawable[] {outer, inner});
         d.setLayerInset(1, Ui.dp(c, 3), Ui.dp(c, 3), Ui.dp(c, 3), Ui.dp(c, 3));

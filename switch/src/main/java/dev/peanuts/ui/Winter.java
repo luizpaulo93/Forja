@@ -107,9 +107,9 @@ final class Winter {
         c.drawPath(roof, FILL);
         FILL.setColor(0xFFDCE7F5);
         c.drawPath(s.roofSnow, FILL);
-        FILL.setColor(0xFFFFC76B);
+        FILL.setColor(0xFFFF9A5C);
         c.drawRect(x + 2 * u, y - h * 0.72f, x + 9 * u, y - h * 0.25f, FILL);
-        FILL.setColor(0xFFFFE2A6);
+        FILL.setColor(0xFFFFD2B0);
         c.drawRect(x - 9 * u, y - h * 0.72f, x - 3 * u, y - h * 0.25f, FILL);
         FILL.setColor(0xFF1A2236);   // the window's cross
         c.drawRect(x + 5.2f * u, y - h * 0.72f, x + 5.8f * u, y - h * 0.25f, FILL);
@@ -125,7 +125,7 @@ final class Winter {
         BITMAP.setAlpha(255);
     }
 
-    private static final int[] LIGHTS = {0xFFFFD46B, 0xFFFF5A64, 0xFF7CE39E, 0xFF8FCBFF};
+    private static final int[] LIGHTS = {0xFFFFA35C, 0xFFFF5A64, 0xFF7CE39E, 0xFF8FCBFF};
 
     /** The near ridge's dressed fir: a garland of small lights, each twinkling on its own, and a star on top */
     private static void dressedFir(Canvas c, Scene s, double t) {
@@ -141,9 +141,9 @@ final class Winter {
             c.drawCircle(l[0], l[1], 1.3f * u, FILL);
         }
         FILL.setAlpha(255);
-        FILL.setColor(0x55FFD46B);
+        FILL.setColor(0x55FFA35C);
         c.drawCircle(s.starX, s.starY, 7 * u, FILL);
-        FILL.setColor(0xFFFFD46B);
+        FILL.setColor(0xFFFFA35C);
         c.drawPath(s.star, FILL);
     }
 
@@ -363,7 +363,7 @@ final class Winter {
             roofSnow.quadTo(cabinX + w / 4, cabinY - h - 5 * u, cabinX, cabinY - h - 8 * u);
             roofSnow.quadTo(cabinX - w / 4, cabinY - h - 4 * u, cabinX - w / 2 - 5 * u, cabinY - h + 0.5f * u);
             roofSnow.close();
-            windowGlow = new RadialGradient(cabinX + 6 * u, cabinY - h * 0.45f, 34 * u, new int[] {0x55FFC76B, 0x00FFC76B}, null, Shader.TileMode.CLAMP);
+            windowGlow = new RadialGradient(cabinX + 6 * u, cabinY - h * 0.45f, 34 * u, new int[] {0x55FF9A5C, 0x00FF9A5C}, null, Shader.TileMode.CLAMP);
             // the dressed fir, its garland of lights and its star
             float base = yOn(2, dressedX) + 3 * u, fh2 = 58 * u;
             fir(trees[2], snowOnTrees[2], dressedX, base, fh2);
@@ -459,7 +459,7 @@ final class Winter {
                 p.setAlpha(alpha);
                 c.drawCircle(x - 0.6f * d, y - 0.6f * d, 0.6f * d, p);
             } else {
-                p.setColor(0xFFFFD46B);
+                p.setColor(0xFFFFA35C);
                 p.setAlpha(alpha / 3);
                 c.drawCircle(x, y, 3.6f * d, p);
                 p.setAlpha(alpha);
