@@ -69,7 +69,7 @@ public final class Patch {
     private static void ips(File original, File patch, File saida, Progresso p) throws IOException {
         copia(original, saida, p);
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(patch))); RandomAccessFile out = new RandomAccessFile(saida, "rw")) {
-            in.skipNBytes(5);
+            SyncPs2.pula(in, 5);
             while (true) {
                 int off = in.readUnsignedByte() << 16 | in.readUnsignedShort();
                 if (off == 0x454f46) {   // "EOF", then maybe the size to cut to
@@ -258,7 +258,7 @@ public final class Patch {
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(patch), 1 << 16));
              RandomAccessFile src = new RandomAccessFile(original, "r"); RandomAccessFile out = new RandomAccessFile(saida, "rw")) {
             out.setLength(0);
-            in.skipNBytes(4);
+            SyncPs2.pula(in, 4);
             int hi = in.readUnsignedByte();
             boolean lzma = false;
             if ((hi & 1) != 0) { int id = in.readUnsignedByte(); if (id != 2) throw new IOException("compressao de xdelta nao suportada (" + id + ")"); lzma = true; }

@@ -12,3 +12,4 @@ local.properties
 *.p12
 *.apk
 __pycache__/
+javac.*.args

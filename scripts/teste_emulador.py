@@ -6,6 +6,7 @@ import os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 
 APK, SAIDA = sys.argv[1], sys.argv[2]
+PARTE = os.environ.get("PARTE", "")   # "base": instalar por cima, kits, firmware e reinstalar; "telas": o resto; vazio: tudo
 PAC = "app.forja.emu"
 RAIZ = "/storage/emulated/0/Forja"
 os.makedirs(SAIDA, exist_ok=True)
@@ -62,13 +63,15 @@ def textos(r=None):
 
 def acha(alvo, rola=True):
     for passo in range(12 if rola else 1):
+        alto = False
         for e in telas().iter("node"):
             if any(re.fullmatch(alvo, t or "", re.S) for t in (e.get("text"), e.get("content-desc"))):
                 a = list(map(int, re.findall(r"\d+", e.get("bounds"))))
+                if rola and a[3] > a[1] and (a[1] + a[3]) // 2 < 190: alto = True; continue   # embaixo da barra do alto: o toque não chega
                 if a[3] > a[1] and a[2] > a[0] and (not rola or a[3] < 2150):   # não na beira de baixo, que é do gesto de voltar
                     return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
         if rola:
-            sh("input swipe 540 1700 540 900 300")
+            sh("input swipe 540 900 540 1300 300" if alto else "input swipe 540 1700 540 900 300")
             time.sleep(1)
 
 
@@ -93,7 +96,7 @@ def confere(nome, *alvos):
     foto(nome)
     t = "\n".join(textos())
     for a in alvos:
-        bom = re.search(a, t, re.I) is not None
+        bom = re.search(a, t, re.I | re.M) is not None
         diz(f"{'ok   ' if bom else 'FALHA'} {nome}: {a}")
         if not bom:
             falhas.append(f"{nome}: {a}")
@@ -203,8 +206,8 @@ def sem_internet():
 try:
     diz("abis " + sh("getprop ro.product.cpu.abilist").strip() + ", Android " + sh("getprop ro.build.version.release").strip())
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
-    sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
-    if os.path.isdir("mentira/jogo"):
+    sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put secure immersive_mode_confirmations confirmed", ok=False)
+    if PARTE != "telas" and os.path.isdir("mentira/jogo"):
         adb("uninstall", PAC)   # a versão anterior entra primeiro, e a nova por cima
         try: sem_internet()
         except Exception as e: falhas.append(f"sem internet parou: {e!r}"); foto("parou-sem-internet"); adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}", ok=False)
@@ -227,66 +230,81 @@ try:
         if toca(c, espera=4): confere("tutorial-" + c.split()[0].lower(), "."); sh("input swipe 540 1700 540 500 300"); time.sleep(1); foto("tutorial-mais"); volta()
         for _ in range(4): sh("input swipe 540 700 540 1900 200")
     volta(); NO_TUTORIAL = False
-    toca("PS2", False); confere("ps2-vazio", "Coloque seus jogos")
-    poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
-    poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05"))
-    toca("Procurar", False, 10); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
-    arv = sh(f"find '{RAIZ}/PS2/Por jogo' | sort"); diz(arv)
-    for p in ("Saves", "Mods", "Texturas", "Traducoes", "Dublagem"):
-        if arv.count("/" + p) < 2: falhas.append("pasta por jogo " + p)
-    toca("Falta: BIOS do PS2", False); confere("sistema-vazio", "Falta a BIOS", "Faltam as chaves e o firmware")
-    poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
-    toca("Conferir", False, 6); confere("sistema-bios", "Pronto para jogar", "v2.30 Europa")
-    explica("BIOS", "Que arquivos são", "Forja/Sistema", "biosdrain", "Ver o passo a passo")
-    for i in range(3): sh("input swipe 540 700 540 1900 150")
-    volta(); confere("ps2-com-bios", "God of War")
-    toca("God of War II, PlayStation 2", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
-    p = acha("Updates e DLC"); foto("pagina-ps2-pastas")
-    explica("Mods", "pnach", "Forja/PS2/Por jogo, na pasta do jogo")
-    explica("Qualidade", "Automático", "passa para Avançado")
-    if toca("Qualidade", espera=4): confere("qualidade-ps2", "Economia: .*", "Máximo: .*", "Avançado: .*"); toca("Fluido: .*", False, 4); confere("qualidade-ps2-fluido", r"Fluido\. 2 vezes.*")
-    toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
-    if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
-    foto("nucleo-ps2-imagem-2")
-    volta(); time.sleep(4); confere("depois-do-nucleo", "Pastas deste jogo|Ajustes só deste jogo")
-    for r, espera in (("Cartões de memória", 15), ("Patches e trapaças", 15), ("Informações na tela", 15)):
-        if toca(r, espera=espera): confere("nucleo-ps2-" + r.split()[0].lower(), "."); volta(); time.sleep(4); confere("volta", "Pastas deste jogo|Ajustes só deste jogo")
-    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
-    toca("God of War II, PlayStation 2", False)
-    if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("qualidade no núcleo: " + sh(f"grep -rho 'forja.qualidade[^<]*' /data/data/{PAC}/shared_prefs/ARMSX2.xml; logcat -d | grep 'qualidade ' | tail -3", ok=False)); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
-    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
-    # o cartão Continuar e as cores: no celular e no tamanho do Tab S9, de noite e de dia, em pé e deitado
-    for r in range(3): sh("input swipe 540 700 540 1900 150")
-    confere("continuar", "Continuar", "hoje, ")
-    for tema in ("yes", "no"):
-        sh(f"cmd uimode night {tema}", ok=False); time.sleep(5); foto("celular-" + ("noite" if tema == "yes" else "dia"))
-    sh("cmd uimode night yes; wm size 1600x2560; wm density 320", ok=False); time.sleep(3)
-    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(10); textos(); foto("tablet-noite")
-    toca(r"Ajustes \(X\)", False, 5); foto("tablet-ajustes"); volta()
-    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1", ok=False); time.sleep(6); foto("tablet-deitado")
-    sh("cmd uimode night no; settings put system user_rotation 0; wm size reset; wm density reset", ok=False); time.sleep(4)
-    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
-    toca("PS2", False); toca(r"Ajustes \(X\)", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
-    for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
-    volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
-    toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
-    explica("Gráficos", "Quando mexer", "Recomendado")
-    for sec in ("Biblioteca", "Console", "Gráficos", "Controles", "Telas", "Usuários", "App", "Ajuda", "Desenvolvedor"):
-        if not toca(sec, espera=4): continue
-        if sec == "Console": explica("Firmware", "TegraExplorer", "Forja/Sistema")
-        if sec == "Gráficos":
-            explica("Driver de vídeo", "Turnip")
-            if toca("Qualidade", espera=4): confere("qualidade-switch", "Automático: .*", "Fluido: .*"); volta()
-        for i in range(4): textos(); foto("ajustes-" + sec.lower()); sh("input swipe 540 1800 540 500 300"); time.sleep(1)
-        volta()
+    if PARTE == "base":
+        poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81")); poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05")); poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
+    else:
+        toca("PS2", False); confere("ps2-vazio", "Coloque seus jogos")
+        poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
+        poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05"))
+        toca("Procurar", False, 10); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
+        arv = sh(f"find '{RAIZ}/PS2/Por jogo' | sort"); diz(arv)
+        for p in ("Saves", "Mods", "Texturas", "Traducoes", "Dublagem"):
+            if arv.count("/" + p) < 2: falhas.append("pasta por jogo " + p)
+        toca("Falta: BIOS do PS2", False); confere("sistema-vazio", "Falta a BIOS", "Faltam as chaves e o firmware")
+        poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
+        toca("Conferir", False, 6); confere("sistema-bios", "Pronto para jogar", "v2.30 Europa")
+        explica("BIOS", "Que arquivos são", "Forja/Sistema", "biosdrain", "Ver o passo a passo")
         for i in range(3): sh("input swipe 540 700 540 1900 150")
-        time.sleep(1)
-    toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações")
-    if toca("Jogos", False, 4): confere("sobre-jogos", "Wonder")
-    if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
-    volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
+        volta(); confere("ps2-com-bios", "God of War")
+        toca("God of War II, PlayStation 2", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
+        p = acha("Updates e DLC"); foto("pagina-ps2-pastas")
+        explica("Mods", "pnach", "Forja/PS2/Por jogo, na pasta do jogo")
+        explica("Qualidade", "Automático", "passa para Avançado")
+        if toca("Qualidade", espera=4): confere("qualidade-ps2", "Economia: .*", "Máximo: .*", "Avançado: .*"); toca("Fluido: .*", False, 4); confere("qualidade-ps2-fluido", r"Fluido\. 2 vezes.*")
+        toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
+        if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
+        foto("nucleo-ps2-imagem-2")
+        volta(); time.sleep(4); confere("depois-do-nucleo", "Pastas deste jogo|Ajustes só deste jogo")
+        for r, espera in (("Cartões de memória", 15), ("Patches e trapaças", 15), ("Informações na tela", 15)):
+            if toca(r, espera=espera): confere("nucleo-ps2-" + r.split()[0].lower(), "."); volta(); time.sleep(4); confere("volta", "Pastas deste jogo|Ajustes só deste jogo")
+        sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
+        toca("God of War II, PlayStation 2", False)
+        if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("qualidade no núcleo: " + sh(f"grep -rho 'forja.qualidade[^<]*' /data/data/{PAC}/shared_prefs/ARMSX2.xml; logcat -d | grep 'qualidade ' | tail -3", ok=False)); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
+        sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
+        # a segunda vez que um jogo de PS2 fecha: o cartão da pasta é velho, o do núcleo é novo, e os dois têm o mesmo tamanho
+        velho = "/sdcard/forja-velho.ps2"; sh(f"am force-stop {PAC}"); time.sleep(2)
+        da_pasta = sh(f"ls -d '{RAIZ}/PS2/Por jogo/'*SCUS-97481*").strip() + "/Saves/Cartao de memoria.ps2"; do_nucleo = f"{RAIZ}/PS2/Dados/memcards/SCUS-97481.ps2"
+        sh(f"mkdir -p {RAIZ}/PS2/Dados/memcards"); poe(velho, b"velho" + bytes(8 << 20)); sh(f"cp {velho} '{da_pasta}'; touch -d 2026-01-02T03:04:05 '{da_pasta}'; rm {velho}"); poe(do_nucleo, b"novo." + bytes(8 << 20))
+        adb("root", ok=False); time.sleep(6); adb("wait-for-device")
+        P = f"/data/data/{PAC}/shared_prefs/forja.xml"; sh(f"grep -q ps2_aberto {P} || sed -i 's#</map>#<string name=\"ps2_aberto\">SCUS-97481</string></map>#' {P}", ok=False)
+        adb("unroot", ok=False); time.sleep(6); adb("wait-for-device")
+        sh(abre, ok=False); time.sleep(12)
+        diz("cartão de volta à pasta: " + sh(f"head -c5 '{da_pasta}'; echo; head -c5 '{da_pasta}.antes'", ok=False).replace("\n", " ") + "; processo " + (vivo(PAC) or "morto"))
+        if "novo." not in sh(f"head -c5 '{da_pasta}'", ok=False) or not vivo(PAC): falhas.append("o save do PS2 não voltou para a pasta na segunda vez")
+        # o cartão Continuar e as cores: no celular e no tamanho do Tab S9, de noite e de dia, em pé e deitado
+        for r in range(3): sh("input swipe 540 700 540 1900 150")
+        confere("continuar", "Continuar", "hoje, ")
+        for tema in ("yes", "no"):
+            sh(f"cmd uimode night {tema}", ok=False); time.sleep(5); foto("celular-" + ("noite" if tema == "yes" else "dia"))
+        sh("cmd uimode night yes; wm size 1600x2560; wm density 320", ok=False); time.sleep(3)
+        sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(10); textos(); foto("tablet-noite")
+        toca(r"Ajustes \(X\)", False, 5); foto("tablet-ajustes"); volta()
+        sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1", ok=False); time.sleep(6); foto("tablet-deitado")
+        sh("cmd uimode night no; settings put system user_rotation 0; wm size reset; wm density reset", ok=False); time.sleep(4)
+        sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
+        toca("PS2", False); toca(r"Ajustes \(X\)", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
+        for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
+        volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
+        toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
+        explica("Gráficos", "Quando mexer", "Recomendado")
+        for sec in ("Biblioteca", "Console", "Gráficos", "Controles", "Telas", "Usuários", "App", "Ajuda"):
+            if not toca(sec, espera=4): continue
+            if sec == "Console": explica("Firmware", "TegraExplorer", "Forja/Sistema")
+            if sec == "Gráficos":
+                explica("Driver de vídeo", "Turnip")
+                if toca("Qualidade", espera=4): confere("qualidade-switch", "Automático: .*", "Fluido: .*"); volta()
+            for i in range(4): textos(); foto("ajustes-" + sec.lower()); sh("input swipe 540 1800 540 500 300"); time.sleep(1)
+            volta()
+            for i in range(3): sh("input swipe 540 700 540 1900 150")
+            time.sleep(1)
+        toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações", "Forja " + re.escape(re.search(r"versionName=(\S+)", sh(f"dumpsys package {PAC}"))[1]) + "$")
+        if toca("Procurar atualizações", False, 8): confere("atualizacoes", "Você tem a versão mais nova|Saiu o Forja"); toca("OK|Depois", False, 2)
+        if toca("Tutorial", False, 5): confere("sobre-tutorial", "Do APK até o jogo aberto"); volta()
+        if toca("Jogos", False, 4): confere("sobre-jogos", "13 Sentinels")
+        if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
+        volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
     # firmware e chaves de mentira, do jeito que chegam: pasta, zip e soltos ao mesmo tempo, com chaves de uma versão antes
-    if os.path.isdir("mentira/fw"):
+    if PARTE != "telas" and os.path.isdir("mentira/fw"):
         import zipfile
         with zipfile.ZipFile("fw.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(os.listdir("mentira/fw")): z.write("mentira/fw/" + f, f)

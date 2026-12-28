@@ -31,6 +31,10 @@ jobs:
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
+      - name: Métodos que o Android não tem
+        run: |
+          mkdir -p saida; J=$(ls -d $ANDROID_HOME/platforms/android-3[4-9]*/android.jar | sort -V | head -1)
+          python3 scripts/confere_api.py core/build/classes/java/main $J | tee saida/api.txt; exit ${PIPESTATUS[0]}
       - name: APK
         run: |
           set -o pipefail
@@ -73,6 +77,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 65
+    strategy: { fail-fast: false, matrix: { parte: [base, telas] } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -87,7 +92,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           sudo chmod 666 /dev/kvm; ls -l /dev/kvm; df -h / $HOME | cat
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-34;google_apis;x86_64"
-          (yes || true) | $S/sdkmanager --install "$I" emulator platform-tools > sdk.log 2>&1 || true
+          for v in 1 2 3; do (yes || true) | $S/sdkmanager --install "$I" emulator platform-tools > sdk.log 2>&1 && [ -x $ANDROID_HOME/emulator/emulator ] && break; sleep 10; done   # um download às vezes chega cortado
           tail -c 600 sdk.log
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 --force
           printf 'hw.ramSize=6144\ndisk.dataPartition.size=8G\nhw.keyboard=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
@@ -120,11 +125,11 @@ jobs:
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           export TESTE=$( [ "${{ github.ref_name }}" = novos-consoles ] && echo consoles || echo emulador )   # neste ramo, só os consoles novos
-          timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
+          PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
           cp emulador.log telas/ || true
-          tar czf telas.tgz telas
-          gh release upload $RASCUNHO telas.tgz --clobber
+          tar czf telas-${{ matrix.parte }}.tgz telas
+          gh release upload $RASCUNHO telas-${{ matrix.parte }}.tgz --clobber

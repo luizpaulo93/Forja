@@ -347,7 +347,7 @@ public final class MainActivity extends Activity {
         // Updates first, so the version and the check are easy to find (Updater: the release app also checks at every fresh start)
         Ui.add(content, Ui.section(this, "Atualizações"), 16);
         LinearLayout upd = settingsCard(content);
-        updateRow = new Ui.Setting(this, "🔄", "Atualizações", v -> dev.peanuts.ui.Toasts.makeText(this, "O Forja não se atualiza sozinho: instale o APK novo por cima.", Toast.LENGTH_LONG).show()).chevron(this);
+        updateRow = new Ui.Setting(this, "🔄", "Procurar atualizações", v -> app.forja.tela.Atualiza.procura(this)).chevron(this);
         upd.addView(updateRow.view);
         upd.addView(new Ui.Setting(this, "📖", "Tutorial", v -> app.forja.tela.Tutorial.abre(this, null)).chevron(this)
                 .value("Passo a passo de cada console, e o que tentar quando algo falha").view);
