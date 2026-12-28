@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+/nucleos/
+/switch/src/main/jniLibs/
+/switch/src/main/assets/
+/ps2/src/main/jniLibs/
+/ps2/src/main/assets/
+*.jks
+*.keystore
+*.p12
+*.apk
+__pycache__/
