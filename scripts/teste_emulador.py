@@ -190,6 +190,7 @@ try:
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
     sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
     if os.path.isdir("mentira/jogo"):
+        adb("uninstall", PAC)   # a versão anterior entra primeiro, e a nova por cima
         try: sem_internet()
         except Exception as e: falhas.append(f"sem internet parou: {e!r}"); foto("parou-sem-internet"); adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}", ok=False)
         diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
