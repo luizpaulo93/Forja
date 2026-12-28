@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Publica em Releases cada versão de versoes.tsv que ainda não está lá: refaz o APK assinado, confere e envia, com o código do commit."""
+import hashlib, os, pathlib, shutil, subprocess, sys
+
+D = pathlib.Path('trabalho'); D.mkdir(exist_ok=True)
+CERT = '246ca951740c872fd98b5fbd924d55f3b8e16f657625e0c04dbf0645fb5bb210'
+def roda(*a, **k): return subprocess.run(a, check=True, text=True, capture_output=True, **k).stdout
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        while b := f.read(1 << 20): h.update(b)
+    return h.hexdigest()
+
+linhas = [l.split('\t') for l in open('versoes.tsv').read().splitlines() if l and l[0] != '#']
+nova = linhas[-1][0]
+bt = sorted(pathlib.Path(os.environ['ANDROID_HOME'], 'build-tools').iterdir())[-1]
+for v, commit, origem, sha_sem, sha_com in linhas:
+    if subprocess.run(['gh', 'release', 'view', 'v' + v], capture_output=True).returncode == 0: print(v, 'já está publicada'); continue
+    tipo, qual = origem.split(':')
+    base = D / (sha_sem + '.apk')
+    if not base.exists():
+        t = D / 'baixa'; shutil.rmtree(t, ignore_errors=True)
+        if tipo == 'execucao': roda('gh', 'run', 'download', qual, '-n', 'forja', '-D', str(t)); qual = 'forja-sem-assinatura.apk'
+        else: roda('gh', 'release', 'download', 'compilacao', '-p', qual, '-D', str(t))
+        shutil.move(t / qual, base)
+    assert sha(base) == sha_sem, 'o APK sem assinatura não confere'
+    apk = D / f'Forja-{v}.apk'
+    roda('xdelta3', '-d', '-f', '-B', '400000000', '-s', str(base), f'assinado/Forja-{v}.apk.xdelta', str(apk))
+    assert sha(apk) == sha_com, 'o APK assinado não confere'
+    assert CERT in roda(str(bt / 'apksigner'), 'verify', '--print-certs', str(apk)), 'assinatura de outra chave'
+    cod = D / f'Forja-{v}-codigo.zip'
+    roda('git', '-C', 'codigo', 'archive', '--format=zip', f'--prefix=Forja-{v}/', '-o', str(cod.resolve()), commit)
+    inteiro = roda('git', '-C', 'codigo', 'rev-parse', commit).strip()
+    notas = D / f'{v}.md'
+    notas.write_text(open(f'notas/{v}.md').read() + open('notas/rodape.md').read().replace('@V@', v).replace('@SHA@', sha_com))
+    roda('gh', 'release', 'create', 'v' + v, '--target', inteiro, '--title', f'Forja {v}', '--notes-file', str(notas), f'--latest={"true" if v == nova else "false"}', str(apk), str(cod))
+    print(v, 'publicada', sha_com)

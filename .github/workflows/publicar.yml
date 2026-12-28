@@ -1,0 +1,19 @@
+name: Publicar APKs
+on:
+  push:
+    branches: [lancamentos]
+permissions:
+  contents: write
+  actions: read
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: codigo, fetch-depth: 0 }
+      - run: sudo apt-get install -y -q xdelta3
+      - run: python3 publicar.py
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
