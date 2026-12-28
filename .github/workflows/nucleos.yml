@@ -54,7 +54,7 @@ jobs:
           for a in apk/*.apk; do sha256sum "$a"; unzip -l "$a" | grep -vE ' res/|META-INF'; done | tee -a joey64.txt
           gh release upload $RASCUNHO joey64.txt --clobber
 
-  cemu:
+  wiiu:
     needs: rascunho
     runs-on: ubuntu-24.04
     timeout-minutes: 330
@@ -64,27 +64,23 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/cache@v4
-        with: { path: ~/vcpkg-bin, key: cemu-vcpkg-443dc69 }
-      - name: O que o lançamento oficial tem
-        run: |
-          gh release view 2.6.097020d-0.0.1 -R SapphireRhodonite/Cemu --json tagName,assets,body --jq '.tagName, (.assets[] | "\(.name) \(.size) \(.digest)"), .body' > cemu.txt || true
-          gh release upload $RASCUNHO cemu.txt --clobber
+        with: { path: ~/vcpkg-bin, key: fractal-vcpkg-921aafb }
       - name: Compila
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           sudo apt-get update -qq && sudo apt-get install -y -qq gettext nasm ninja-build autoconf automake libtool > /dev/null
           (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;29.0.14206865" "cmake;3.31.6" > /dev/null || true
           mkdir -p ~/vcpkg-bin && export VCPKG_DEFAULT_BINARY_CACHE=$HOME/vcpkg-bin
-          git clone -q https://github.com/SapphireRhodonite/Cemu cemu && cd cemu && git checkout -q 443dc69 && git submodule update -q --init --recursive
-          for p in $(ls ../forja/nativo/cemu/*.patch 2>/dev/null); do git apply -v $p; done
+          git clone -q https://github.com/dfdx047/Fractal fractal && cd fractal && git checkout -q 921aafb && git submodule update -q --init --recursive
+          for p in $(ls ../forja/nativo/fractal/*.patch 2>/dev/null); do git apply -v $p; done
           cd src/android && set -o pipefail
-          ./gradlew :app:assembleRelease --console=plain 2>&1 | tee ../../../cemu.log | tail -400
+          ./gradlew :app:assembleRelease --console=plain 2>&1 | tee ../../../wiiu.log | tail -400
       - name: Guarda
         if: always()
         run: |
-          gzip -kf cemu.log; gh release upload $RASCUNHO cemu.log.gz --clobber
-          A=$(ls cemu/src/android/app/build/outputs/apk/release/*.apk | head -1)
-          mkdir s && cd s && unzip -q ../$A 'lib/*' && unzip -l ../$A > ../cemu-conteudo.txt
-          (cd lib/arm64-v8a && zip -9 -q ../../../cemu-libs.zip *.so)
-          cd .. && sha256sum cemu-libs.zip | tee cemu.sha256
-          gh release upload $RASCUNHO cemu-libs.zip cemu.sha256 cemu-conteudo.txt --clobber
+          gzip -kf wiiu.log; gh release upload $RASCUNHO wiiu.log.gz --clobber
+          A=$PWD/$(ls fractal/src/android/app/build/outputs/apk/release/*.apk | head -1)
+          mkdir s && cd s && unzip -q $A 'lib/*' && unzip -l $A > ../wiiu-conteudo.txt
+          (cd lib/arm64-v8a && zip -9 -q ../../../wiiu-libs.zip *.so)
+          cd .. && sha256sum wiiu-libs.zip | tee wiiu.sha256
+          gh release upload $RASCUNHO wiiu-libs.zip wiiu.sha256 wiiu-conteudo.txt --clobber
