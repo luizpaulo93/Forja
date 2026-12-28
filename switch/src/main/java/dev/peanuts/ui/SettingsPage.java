@@ -238,6 +238,7 @@ public final class SettingsPage {
         h.addView(title, PUi.weight());
         h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
         col.addView(h);
+        app.forja.tela.Inicio.linhaSistema(a, col);   // Forja: a pasta Sistema dos dois consoles e os ajustes do PS2
         if (!tablet) { overview(a, col); return col; }
         int avail = Math.min(a.getResources().getConfiguration().screenWidthDp, PAGE_DP) - 40;
         int cols = Math.max(3, Math.min(5, avail / 160));

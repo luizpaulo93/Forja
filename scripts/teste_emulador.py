@@ -79,7 +79,7 @@ def confere(nome, *alvos):
     foto(nome)
     t = "\n".join(textos())
     for a in alvos:
-        bom = re.search(a, t) is not None
+        bom = re.search(a, t, re.I) is not None
         diz(f"{'ok   ' if bom else 'FALHA'} {nome}: {a}")
         if not bom:
             falhas.append(f"{nome}: {a}")
@@ -156,7 +156,9 @@ try:
     toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
     if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
     foto("nucleo-ps2-imagem-2")
-    volta(); time.sleep(3); confere("depois-do-nucleo", ".")
+    volta(); time.sleep(4); confere("depois-do-nucleo", "Jogar")
+    for r, espera in (("Cartões de memória", 15), ("Patches e trapaças", 15), ("Botões na tela", 15)):
+        if toca(r, espera=espera): confere("nucleo-ps2-" + r.split()[0].lower(), "."); volta(); time.sleep(4); confere("volta", "Jogar")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
     toca("God of War II, PlayStation 2", False)
     if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")

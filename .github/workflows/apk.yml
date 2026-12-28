@@ -87,8 +87,10 @@ jobs:
       - name: Anda pelas telas
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
+          python3 scripts/apk_de_teste.py saida/forja-sem-assinatura.apk t1.apk
+          $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/zipalign -P 16 -f 4 t1.apk t2.apk
           keytool -genkeypair -keystore teste.jks -storepass so-teste -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=teste
-          java -jar saida/apksigner.jar sign --ks teste.jks --ks-pass pass:so-teste --out forja-teste.apk saida/forja-sem-assinatura.apk
+          java -jar saida/apksigner.jar sign --ks teste.jks --ks-pass pass:so-teste --out forja-teste.apk t2.apk
           timeout 1500 python3 scripts/teste_emulador.py forja-teste.apk telas || true
       - name: Guarda as fotos no rascunho
         if: always()
