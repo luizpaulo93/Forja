@@ -182,7 +182,11 @@ public final class Qualidade {
         int passo = QualidadeRegra.passo(l, limite(a, id)), d = degrau(a, id), teto = p(a).getInt(k(TETO, id), MAXIMO);
         Native.note(String.format(java.util.Locale.ROOT, "Qualidade: %s, %.1f fps (pior %.1f), GPU %.0f %%, passo %d", NOMES[d], l.fps, l.pior, l.carga * 100, passo));
         String media = Math.round(l.fps) + " quadros por segundo";
-        if (passo == QualidadeRegra.NADA) { disse(a, id, "Medido: " + media + ". Está bom assim."); return; }
+        if (passo == QualidadeRegra.NADA) {
+            boolean dobra = l.fps < 46 && l.firme(limite(a, id)) && l.carga < 0.65f && BuildConfig.NX_LSFG && BuildConfig.NX_ZEROFG && !Lsfg.on(a, id);   // só com a base firme: num jogo que engasga ela piora
+            disse(a, id, "Medido: " + media + ". Está bom assim." + (dobra ? " Para um movimento mais suave, experimente a Geração de quadros." : ""));
+            return;
+        }
         if (passo == QualidadeRegra.SOBE) {
             if (d >= teto || d == BONITO && l.carga > 0.3f) { disse(a, id, "Medido: " + media + ", com folga. Está bom assim."); return; }
             // para cima só na próxima abertura: trocar a imagem no meio de um jogo que está bem não ajuda ninguém

@@ -243,6 +243,8 @@ try:
     toca("God of War II, PlayStation 2", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
     p = acha("Updates e DLC"); foto("pagina-ps2-pastas")
     explica("Mods", "pnach", "Forja/PS2/Por jogo, na pasta do jogo")
+    explica("Qualidade", "Automático", "passa para Avançado")
+    if toca("Qualidade", espera=4): confere("qualidade-ps2", "Economia: .*", "Máximo: .*", "Avançado: .*"); toca("Fluido: .*", False, 4); confere("qualidade-ps2-fluido", r"Fluido\. 2 vezes.*")
     toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
     if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
     foto("nucleo-ps2-imagem-2")
@@ -251,7 +253,7 @@ try:
         if toca(r, espera=espera): confere("nucleo-ps2-" + r.split()[0].lower(), "."); volta(); time.sleep(4); confere("volta", "Pastas deste jogo|Ajustes só deste jogo")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
     toca("God of War II, PlayStation 2", False)
-    if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
+    if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("qualidade no núcleo: " + sh(f"grep -rho 'forja.qualidade[^<]*' /data/data/{PAC}/shared_prefs/ARMSX2.xml; logcat -d | grep 'qualidade ' | tail -3", ok=False)); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
     # o cartão Continuar e as cores: no celular e no tamanho do Tab S9, de noite e de dia, em pé e deitado
     for r in range(3): sh("input swipe 540 700 540 1900 150")
@@ -272,7 +274,9 @@ try:
     for sec in ("Biblioteca", "Console", "Gráficos", "Controles", "Telas", "Usuários", "App", "Ajuda", "Desenvolvedor"):
         if not toca(sec, espera=4): continue
         if sec == "Console": explica("Firmware", "TegraExplorer", "Forja/Sistema")
-        if sec == "Gráficos": explica("Driver de vídeo", "Turnip")
+        if sec == "Gráficos":
+            explica("Driver de vídeo", "Turnip")
+            if toca("Qualidade", espera=4): confere("qualidade-switch", "Automático: .*", "Fluido: .*"); volta()
         for i in range(4): textos(); foto("ajustes-" + sec.lower()); sh("input swipe 540 1800 540 500 300"); time.sleep(1)
         volta()
         for i in range(3): sh("input swipe 540 700 540 1900 150")
