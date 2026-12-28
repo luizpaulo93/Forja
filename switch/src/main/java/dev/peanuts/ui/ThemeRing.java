@@ -61,7 +61,7 @@ final class ThemeRing {
                     stroke(c, cx, cy, r, 3.5f);
                     break;
                 case Themes.HORIZON:
-                    p.setShader(new LinearGradient(0, cy - r, 0, cy + r, new int[] {0xFFFFE0AE, 0xFFFFB36B, 0xFF6A2E5C}, new float[] {0, 0.5f, 1}, Shader.TileMode.CLAMP));
+                    p.setShader(new LinearGradient(0, cy - r, 0, cy + r, new int[] {0xFFDDF1FF, 0xFF8FCBFF, 0xFF1B3F8F}, new float[] {0, 0.5f, 1}, Shader.TileMode.CLAMP));
                     stroke(c, cx, cy, r, 3.5f);
                     break;
                 case Themes.CONTOURS:
@@ -119,7 +119,7 @@ final class ThemeRing {
                     stroke(c, cx, cy, r, 3);
                     break;
                 default:   // Black and Game art
-                    p.setColor(0xFFFF7A33);
+                    p.setColor(0xFF4C9DFF);
                     p.setAlpha(alpha);
                     stroke(c, cx, cy, r, 2);
                     break;

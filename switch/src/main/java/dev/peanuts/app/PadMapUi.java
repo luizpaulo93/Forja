@@ -193,7 +193,7 @@ final class PadMapUi {
         private void say(String s, boolean now) {
             int n = m.moved(base);
             says.setText(s != null ? s : n == 0 ? where + ", a partir da próxima abertura" : n + (n == 1 ? " botão mudado" : " botões mudados"));
-            says.setTextColor(now ? Look.YELLOW : s != null ? 0xFFEAF0F7 : Look.QUIET);
+            says.setTextColor(now ? Look.YELLOW : s != null ? 0xFFEEF4FF : Look.QUIET);
         }
 
         private void refresh() { for (Cell c : cells) c.set(); }
@@ -255,7 +255,7 @@ final class PadMapUi {
                 t.setText(s);
                 t.setTextSize(12);
                 t.setTypeface(Typeface.DEFAULT_BOLD);
-                t.setTextColor(0xFFEAF0F7);
+                t.setTextColor(0xFFEEF4FF);
                 t.setGravity(Gravity.CENTER);
                 t.setIncludeFontPadding(false);
                 t.setSingleLine(true);
@@ -274,7 +274,7 @@ final class PadMapUi {
                 int s = source(sw);
                 boolean wait = waiting == sw, changed = s < 0 || base.target[s] != sw;
                 to.setText(wait ? "Aperte" : printed(s));
-                to.setTextColor(wait ? Look.YELLOW : 0xFFEAF0F7);
+                to.setTextColor(wait ? Look.YELLOW : 0xFFEEF4FF);
                 to.setBackground(edge(wait ? 0 : changed ? 0xFF33475F : 0xFF17181A, wait ? Look.YELLOW : changed ? Look.YELLOW : 0xFF55565B));
                 setAlpha(waiting >= 0 && !wait ? 0.4f : 1);
                 setContentDescription("Switch " + PadMap.SWITCH_NAMES[sw] + (wait ? ", esperando um botão" : ", apertado com " + printed(s)));

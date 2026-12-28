@@ -206,6 +206,13 @@ final class JogosPs2 {
     static long jogado(Context c, Jogo j) { return Forja.prefs(c).getLong("ps2_jogado_" + j.chave(), 0); }
     static void jogou(Context c, Jogo j) { Forja.prefs(c).edit().putLong("ps2_jogado_" + j.chave(), System.currentTimeMillis()).apply(); }
 
+    /** Quanto tempo o jogo já rodou, que o processo do PS2 anota (Ponte.kt) */
+    static long tempo(Context c, Jogo j) {
+        if (j.serial == null) return 0;
+        try { return Long.parseLong(new String(java.nio.file.Files.readAllBytes(new File(c.getFilesDir(), "ps2-tempo/" + j.serial).toPath()), java.nio.charset.StandardCharsets.UTF_8).trim()); }
+        catch (java.io.IOException | NumberFormatException e) { return 0; }
+    }
+
     // ---- Covers ----
 
     private static final LruCache<String, Bitmap> CAPAS = new LruCache<String, Bitmap>(24 << 20) {

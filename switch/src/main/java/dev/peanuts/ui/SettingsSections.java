@@ -76,7 +76,7 @@ public final class SettingsSections {
             new Section("screens", "Telas", "companion", "O que cada tela mostra, onde fica o app da segunda tela e quando a tela fica ligada.",
                     new Group("Segunda tela", r("Tela de baixo", "companion"), r("Jogos sem app de segunda tela", "screens-cover"), r("Trocar as telas", "swap-off"),
                             r("Igualar o brilho da tela principal", "sun")),
-                    new Group("Segunda tela", r("Segunda tela ao lado do jogo", "beside"), r("Segunda tela numa TV", "tv-companion")),
+                    new Group("App da segunda tela", r("Segunda tela ao lado do jogo", "beside"), r("Segunda tela numa TV", "tv-companion")),
                     new Group("TV", r("TV e monitores", "tv")),
                     new Group("Tela", r("Giro da tela", "screen-landscape"), r("Organizar telas", "picture"), r("Manter a tela ligada durante a preparação", "awake"))),
             new Section("users", "Usuários", "user", "Quem joga, e os Miis e amiibo que os jogos podem usar.",

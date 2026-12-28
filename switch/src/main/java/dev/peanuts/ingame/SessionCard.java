@@ -45,9 +45,9 @@ final class SessionCard {
         Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        c.drawColor(0xFF0E1520);
+        c.drawColor(0xFF070B16);
         if (game != null) c.drawBitmap(game, crop(game, W, H), new RectF(0, 0, W, H), p);
-        p.setShader(new LinearGradient(0, H, 0, 0, new int[] {0xFF0E1520, 0xFF0E1520, 0xD10E1520, 0x520E1520, 0x8C0E1520}, new float[] {0, .3f, .54f, .78f, 1}, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, H, 0, 0, new int[] {0xFF070B16, 0xFF070B16, 0xD1070B16, 0x52070B16, 0x8C070B16}, new float[] {0, .3f, .54f, .78f, 1}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, W, H, p);
         p.setShader(null);
         int x = 52;
@@ -87,7 +87,7 @@ final class SessionCard {
         c.drawRect(52, 592, right, 594, p);
         Drawable nut = Look.icon(a, "peanut", Look.Ink.SELECTED);
         if (nut != null) { nut.setBounds(50, 616, 90, 656); nut.draw(c); }
-        c.drawText("Forja", 100, 646, words(28, 0xFFEAF0F7, true));
+        c.drawText("Forja", 100, 646, words(28, 0xFFEEF4FF, true));
         TextPaint d = words(26, 0xFFB7C5D6, false);
         String who = device ? f.device + (f.how.isEmpty() ? "" : ", " + f.how) : f.how;
         who = TextUtils.ellipsize(who, d, right - 340, TextUtils.TruncateAt.END).toString();

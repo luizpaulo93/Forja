@@ -85,27 +85,33 @@ public final class Tela {
     static View jogo(Context c, JogosPs2.Jogo j, int larguraPx, View.OnClickListener l) {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        FrameLayout f = new FrameLayout(c);
-        ImageView capa = capaVazia(c, 14);
-        f.addView(capa, new FrameLayout.LayoutParams(larguraPx, larguraPx * 10 / 7));
+        FrameLayout f = new FrameLayout(c);   // quadrada, como as de Switch: a capa inteira sobre ela mesma desfocada
+        ImageView fundo = capaVazia(c, 16);
+        fundo.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(PUi.dp(c, 12), PUi.dp(c, 12), android.graphics.Shader.TileMode.CLAMP));
+        FrameLayout moldura = new FrameLayout(c);
+        moldura.setClipToOutline(true);
+        moldura.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View x, Outline o) { o.setRoundRect(0, 0, x.getWidth(), x.getHeight(), PUi.dp(c, 16)); }
+        });
+        moldura.addView(fundo, new FrameLayout.LayoutParams(larguraPx, larguraPx));
+        View sombra = new View(c);
+        sombra.setBackgroundColor(0x40050A18);
+        moldura.addView(sombra, new FrameLayout.LayoutParams(larguraPx, larguraPx));
+        ImageView capa = new ImageView(c);
+        capa.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        moldura.addView(capa, new FrameLayout.LayoutParams(larguraPx, larguraPx));
+        f.addView(moldura, new FrameLayout.LayoutParams(larguraPx, larguraPx));
         TextView semCapa = PUi.text(c, j.nome, 14, R.color.pn_text, 700);
         semCapa.setGravity(Gravity.CENTER);
         semCapa.setPadding(PUi.dp(c, 8), 0, PUi.dp(c, 8), 0);
         f.addView(semCapa, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        JogosPs2.capa(c, j, b -> { capa.setImageBitmap(b); semCapa.setVisibility(View.GONE); });
-        TextView selo = PUi.text(c, j.ps1 ? "PS1" : "PS2", 10, R.color.pn_on_primary, 700);
-        selo.setBackground(PUi.round(PUi.col(c, R.color.pn_primary), PUi.dp(c, 6), 0, 0));
-        selo.setPadding(PUi.dp(c, 6), PUi.dp(c, 2), PUi.dp(c, 6), PUi.dp(c, 2));
-        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        sp.topMargin = sp.leftMargin = PUi.dp(c, 6);
-        f.addView(selo, sp);
-        col.addView(f, new LinearLayout.LayoutParams(larguraPx, larguraPx * 10 / 7));
-        TextView n = PUi.text(c, j.nome, 13, R.color.pn_text, 600);
+        JogosPs2.capa(c, j, b -> { capa.setImageBitmap(b); fundo.setImageBitmap(b); semCapa.setVisibility(View.GONE); });
+        col.addView(f, new LinearLayout.LayoutParams(larguraPx, larguraPx));
+        TextView n = PUi.text(c, j.nome + (j.ps1 ? " (PS1)" : ""), 14, R.color.pn_text, 600);
         n.setMaxLines(2);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        n.setGravity(Gravity.CENTER_HORIZONTAL);
         PUi.add(col, n, 6);
-        col.setPadding(PUi.dp(c, 3), PUi.dp(c, 3), PUi.dp(c, 3), PUi.dp(c, 6));
+        col.setPadding(PUi.dp(c, 4), PUi.dp(c, 4), PUi.dp(c, 4), PUi.dp(c, 6));
         col.setBackground(PUi.ripple(c, PUi.round(Color.TRANSPARENT, PUi.dp(c, 16), 0, 0)));
         col.setClickable(true);
         col.setFocusable(true);

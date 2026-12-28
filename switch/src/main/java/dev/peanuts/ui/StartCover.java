@@ -372,7 +372,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         outer.setStroke(PUi.dp(c, 3), 0xFFFFFFFF);
         outer.setCornerRadius(PUi.dp(c, 14));
         android.graphics.drawable.GradientDrawable inner = new android.graphics.drawable.GradientDrawable();
-        inner.setStroke(PUi.dp(c, 2), 0xFF0E1520);
+        inner.setStroke(PUi.dp(c, 2), 0xFF070B16);
         inner.setCornerRadius(PUi.dp(c, 12));
         android.graphics.drawable.LayerDrawable frame = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {outer, inner});
         frame.setLayerInset(1, PUi.dp(c, 3), PUi.dp(c, 3), PUi.dp(c, 3), PUi.dp(c, 3));

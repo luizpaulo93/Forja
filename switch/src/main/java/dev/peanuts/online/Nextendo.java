@@ -424,7 +424,7 @@ public final class Nextendo {
                 + "<title>Peanuts</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;"
                 + "background:#14110d;color:#f4eedf;font:16px/1.5 system-ui,sans-serif}div{max-width:26em;padding:2em;text-align:center}"
                 + "h1{font-size:1.5em;margin:0 0 .4em}p{color:#c9bfa6;margin:0 0 1.6em}a{display:inline-block;padding:.8em 1.8em;border-radius:2em;"
-                + "background:#FF7A33;color:#2B0F02;font-weight:700;text-decoration:none}</style></head><body><div>"
+                + "background:#4C9DFF;color:#04102B;font-weight:700;text-decoration:none}</style></head><body><div>"
                 + (ok ? "<h1>Signed in to Nextendo</h1><p>Peanuts finishes the sign-in now. You can go back.</p>"
                       : "<h1>The sign-in didn't finish</h1><p>Nothing changed. Go back to Peanuts to try again.</p>")
                 + "<a href=\"" + back + "\">Back to Peanuts</a></div></body></html>";

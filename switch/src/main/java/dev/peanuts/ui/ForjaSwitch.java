@@ -51,6 +51,13 @@ public final class ForjaSwitch {
         return l;
     }
 
+    /** O lado de uma capa na grade da tela inicial, em dp: as capas de PS2 saem do mesmo tamanho */
+    public static int capaDp(Context c) {
+        int w = c.getResources().getConfiguration().screenWidthDp, v = "covers".equals(PeanutsPrefs.homeView(c)) ? HomeViews.COVERS : HomeViews.GRID;
+        int cols = HomeViews.columns(v, w, PeanutsPrefs.homeZoom(c, HomeViews.KEYS[v]));
+        return (Math.min(w, 900) - 40 - PUi.GAP * (cols - 1)) / cols;
+    }
+
     public static boolean temChaves(Context c) { return PeanutsPrefs.hasKeys(c); }
     public static boolean temFirmware(Context c) { return PeanutsPrefs.hasFonts(c); }
 

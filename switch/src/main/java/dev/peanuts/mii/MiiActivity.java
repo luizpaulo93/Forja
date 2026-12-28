@@ -131,7 +131,7 @@ public final class MiiActivity extends Activity {
         if (MiiGl.available(c)) MiiGl.get(c).picture(m, PUi.dp(c, heightDp), 0, b -> { if (b != null) { img.setImageBitmap(b); Feel.appeared(img); } });
         else {
             TextView l = PUi.text(c, m.name.isEmpty() ? "?" : m.name.substring(0, m.name.offsetByCodePoints(0, 1)), heightDp * 0.4f, R.color.pn_text, 800);
-            l.setTextColor(0xE6EAF0F7);
+            l.setTextColor(0xE6EEF4FF);
             l.setGravity(Gravity.CENTER);
             f.addView(l, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }

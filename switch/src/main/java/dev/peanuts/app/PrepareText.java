@@ -119,7 +119,7 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     static Failure toolStopped(String step, int code, String lastRed, String log) {
         String red = lastRed == null ? "" : lastRed.replaceFirst("^\\[RED\\]\\s*", "").trim();
         String detail = step + " terminou com o código " + code + "." + (red.isEmpty() ? "" : "\nÚltimo erro: " + red) + (log == null ? "" : "\nRegistro: " + log);   // build text in the player's words (0.1.8)
-        String what = step + " stopped.";
+        String what = step + ": parou.";
         if (red.startsWith(XLATE_MISMATCH))
             return coded(ID_XLATE, step, code, red, new Failure(what + " " + XLATE_MISMATCH_TEXT, detail, FIX_UPDATE));
         // a damaged game file stops the step the same way at every try: no Retry (FIX_NONE), and the build offers the game's sheet (CAUSE_DAMAGED)
@@ -285,7 +285,7 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     // an exit code, a file name) stays in Details and the build log, where a bug report takes it from: on the card it read as the app's words (2026-11-24)
     public static String failureSummary(String step, String error, String detail) {
         String summary = error.split("\n", 2)[0].trim();
-        return summary.isEmpty() ? step + " stopped. " + RETRY_SHARE : summary;
+        return summary.isEmpty() ? step + ": parou. " + RETRY_SHARE : summary;
     }
 
 

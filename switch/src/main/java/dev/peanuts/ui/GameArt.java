@@ -25,7 +25,7 @@ final class GameArt {
 
     static final int FADE_MS = 320;
     /** Game art's ground and quiet text (PeanutsColors.GameArt) */
-    private static final int GROUND = 0xFF0E0D0C, QUIET = 0xFFB8AFA3;
+    private static final int GROUND = 0xFF0A0D14, QUIET = 0xFFAEBBD0;
 
     private static final class Art {
         final String id;

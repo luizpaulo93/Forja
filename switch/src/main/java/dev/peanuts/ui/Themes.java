@@ -109,7 +109,7 @@ public final class Themes {
             case GAMEART: return "O jogo em que você está enche as duas telas, desfocado.";
             case CUSTOM: return "A sua própria imagem ou cor, com o seu destaque.";
             case WINTER: return "Neve caindo devagar nas duas telas.";
-            default: return "Azul-grafite e laranja de brasa, com fagulhas subindo devagar. Segue o modo escuro do Android.";
+            default: return "Azul-noite com fogo azul e fagulhas discretas ao fundo. Segue o modo escuro do Android.";
         }
     }
 

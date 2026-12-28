@@ -104,6 +104,7 @@ public final class GameSheet {
     private String shownState;         // what happens now, as the area was drawn (a change draws the page again)
     private TextView liveStep, livePct, liveLeft, liveOf;
     private ProgressBar liveBar;
+    private Fogo liveFogo;
     private View liveGoOn;
 
     private GameSheet(Activity a, String titleId, String name) {
@@ -527,6 +528,10 @@ public final class GameSheet {
         livePct = PUi.text(a, "", 16, R.color.pn_accent, 700);
         top.addView(livePct, PUi.wrap());
         c.addView(top);
+        liveFogo = new Fogo(a);   // Forja: o fogo cresce com a montagem
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(PUi.dp(a, 112), PUi.dp(a, 112));
+        fp.gravity = Gravity.CENTER_HORIZONTAL;
+        PUi.add(c, liveFogo, 8, fp);
         liveBar = Strip.card(a);
         liveBar.setMax(100);
         PUi.add(c, liveBar, 10);
@@ -564,6 +569,7 @@ public final class GameSheet {
         liveStep.setText(wait != null ? wait : step);
         livePct.setText(n.percent + " %");
         Motion.progress(liveBar, Math.max(0, Math.min(100, n.percent)), false);
+        liveFogo.andamento(n.percent, false);
         int total = 0, at = 0;
         for (int s = 0; s < BuildHistory.STEPS; s++) if (BuildSteps.runs(n, s)) { total++; if (s <= n.stage) at = total; }
         liveOf.setText(n.stage < 0 ? "" : "Etapa " + Math.max(1, at) + " de " + total);

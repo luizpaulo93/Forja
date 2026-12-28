@@ -192,6 +192,7 @@ public final class Library {
     private TextView buildStatus, buildBody, buildPct;
     private Button buildGoOn;   // the build card's Go on anyway, shown while the packer waits in a heat pause it lifts (BuildPipeline.goOnOffered, GitHub #803)
     private ProgressBar buildBar;
+    private Fogo buildFogo;
     // the building game's cover parts (null when they do not show: the Building filter shows the card instead)
     private CoverMarks.BuildPill coverPill;   // the running build's pill: its percent is written in place
     private View coverMark;                   // the building cover's mark, whatever it is (it shakes when the build stops)
@@ -1483,6 +1484,12 @@ public final class Library {
         gridCols = Math.max(1, cols);
         if (!rows.isEmpty() && filter != BUILDING) BottomScreen.only(gridPos.keySet());
 
+        Row ult = lastPlayed(rows);
+        dev.peanuts.launch.PlayLedger.Entry tempo = ult == null ? null : play(ult.id());
+        Bitmap capa = ult == null ? null : icons.get(ult.id());
+        app.forja.tela.Inicio.ultimoSwitch(a, ult == null ? null : new app.forja.tela.Continuar.Jogo(false, ult.id(), ult.name(), ult.used(), tempo == null ? 0 : tempo.ms,
+                capa, () -> play(ult), () -> openSheet(a, ult.id())));
+
         // nothing visible changed: the views stay, with their focus, their scroll position and whatever is animating
         String sig = signature(show, pc, b, buildCard, building, all, ready, toBuild, noProfile, hidden, cols) + queueSignature();
         boolean user = animateNext;
@@ -1541,8 +1548,7 @@ public final class Library {
             chipRow.addView(hideB, hlp);
         }
         if (chipRow.getChildCount() == 0) { HomeDock dk = HomeDock.of(frame()); if (dk != null) dk.pinTabs(null, null); }
-        Row last = filter == ALL && find.isEmpty() ? lastPlayed(rows) : null;   // Continue: the game played last
-        View goOn = last != null && !docked() ? continuePill(last) : null;
+        View goOn = null;   // Forja: Continuar é o cartão no alto da tela, para os dois consoles (app.forja.tela.Continuar)
         if (goOn != null && chipRow.getChildCount() == 0) {   // no tabs: Continue alone, at the end of their line
             LinearLayout line = PUi.row(a);
             line.addView(PUi.spacer(a));
@@ -1584,7 +1590,6 @@ public final class Library {
         }
         if (note != null && !hadNote) Motion.fadeIn(note);
         hadNote = note != null;
-        if (last != null && docked() && !HomeViews.shelf(view) && filter != BUILDING) PUi.add(box, continueCard(last), 6);   // a phone upright: a card over the games
         PUi.add(box, PcBar.bar(a), 0);   // what the PC does for this device, while it is connected (a card on the second screen instead)
         int firstRow = box.getChildCount();   // the grid's first row in the box (Motion.enterRows)
 
@@ -1785,38 +1790,6 @@ public final class Library {
         return best;
     }
 
-    /** Continue on a wide screen: a slim pill at the end of the tabs' line with the game's small cover and name; A or a tap plays it */
-    private View continuePill(Row r) {
-        LinearLayout p = PUi.row(a);
-        p.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = PUi.dp(a, 6);
-        p.setPadding(pad, pad, PUi.dp(a, 14), pad);
-        TextView tile = PUi.tile(a, r.name(), 30);
-        Bitmap bm = icons.get(r.id());
-        if (bm != null) PUi.tileIcon(tile, bm);
-        p.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 30), PUi.dp(a, 30)));
-        LinearLayout words = new LinearLayout(a);
-        words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(PUi.text(a, "Continuar", 11, R.color.pn_accent, 800));
-        TextView n = PUi.text(a, r.name(), 14, R.color.pn_text, 700);
-        n.setSingleLine(true);
-        n.setEllipsize(TextUtils.TruncateAt.END);
-        n.setMaxWidth(PUi.dp(a, Math.max(220, widthDp() * 2 / 5)));   // a game's whole name where the tabs leave room (220 dp cut the Thor's short)
-        words.addView(n);
-        LinearLayout.LayoutParams wl = PUi.wrap();
-        wl.leftMargin = PUi.dp(a, 10);
-        p.addView(words, wl);
-        p.setBackground(ThemeParts.pressable(a, ThemeParts.Part.PILL, PUi.col(a, R.color.pn_tint), PUi.dp(a, 21), 0, 0));   // the theme's pill, as Home's bar
-        focusRing(p, PUi.col(a, R.color.pn_tint));
-        p.setFocusable(true);
-        p.setClickable(true);
-        p.setContentDescription("Continuar " + r.name());
-        p.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); play(r); });
-        p.setOnKeyListener(shoulders);
-        track(p, "continue", null);
-        return p;
-    }
-
     /** Home's "Allow file access" (accessNeeded): one line no taller than the tabs it covers, the whole row Allow; the lock, the words (on a wide screen
      *  what the access is for too) and a small Allow at the end */
     private View accessRow() {
@@ -1867,38 +1840,6 @@ public final class Library {
         rl.leftMargin = inset;
         f.addView(accessRow(), rl);
         return f;
-    }
-
-    /** Continue on a phone held upright: a card over the games with the cover, the name, the play time, and Play */
-    private View continueCard(Row r) {
-        LinearLayout c = PUi.row(a);
-        c.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = PUi.dp(a, 12);
-        c.setPadding(pad, pad, pad, pad);
-        c.setBackground(PUi.round(PUi.col(a, R.color.pn_tint), PUi.dp(a, 20), 0, 0));
-        TextView tile = PUi.tile(a, r.name(), 64);
-        Bitmap bm = icons.get(r.id());
-        if (bm != null) PUi.tileIcon(tile, bm);
-        c.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 64), PUi.dp(a, 64)));
-        LinearLayout words = new LinearLayout(a);
-        words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(PUi.text(a, "Continuar", 12, R.color.pn_accent, 800));
-        TextView n = PUi.text(a, r.name(), 17, R.color.pn_text, 800);
-        n.setMaxLines(2);
-        n.setEllipsize(TextUtils.TruncateAt.END);
-        words.addView(n);
-        dev.peanuts.launch.PlayLedger.Entry e = play(r.id());
-        if (e != null) words.addView(PUi.text(a, HomeViews.playLine(e.ms, e.lastRun)[0] + " played", 13, R.color.pn_text_2, 500));
-        LinearLayout.LayoutParams wl = PUi.weight();
-        wl.leftMargin = PUi.dp(a, 12);
-        wl.rightMargin = PUi.dp(a, 8);
-        c.addView(words, wl);
-        Button go = PUi.button(a, "Jogar", PUi.Kind.PRIMARY, v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); play(r); });
-        go.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.pn_on_primary), null, null, null);
-        go.setCompoundDrawablePadding(PUi.dp(a, 6));
-        c.addView(go, PUi.wrap());
-        track(go, "continue", null);
-        return c;
     }
 
     /** A cover's words for TalkBack with its place in the list, as the strip says it: "…, Grid, 3 of 12" */
@@ -3785,6 +3726,10 @@ public final class Library {
         c.addView(top);
         buildBody = PUi.body(a, "");
         PUi.add(c, buildBody, 12);
+        buildFogo = new Fogo(a);   // Forja: o fogo cresce com a montagem
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(PUi.dp(a, 112), PUi.dp(a, 112));
+        fp.gravity = Gravity.CENTER_HORIZONTAL;
+        PUi.add(c, buildFogo, 8, fp);
         buildBar = Strip.card(a);
         buildBar.setMax(100);
         PUi.add(c, buildBar, 10);
@@ -3916,12 +3861,14 @@ public final class Library {
                     : BuildListener.TOOL_STOPPED.equals(b.code) || first.contains("Toque em ") || first.contains(" toque ") ? "" : " Toque em Repetir para montar de novo.";   // a first line that says what to tap gets no second instruction
             buildBody.setText((first.isEmpty() ? "A montagem parou." : first) + action);
             buildBar.setVisibility(View.GONE);
+            buildFogo.andamento(0, true);
             buildPct.setVisibility(View.GONE);
         } else {
             String d = b.detail.trim();
             buildBody.setText((d.isEmpty() ? "Trabalhando" : d.endsWith(".") ? d.substring(0, d.length() - 1) : d) + "." + GOES_ON);
             buildBar.setVisibility(View.VISIBLE);
             Motion.progress(buildBar, b.percent, fresh);
+            buildFogo.andamento(b.percent, false);
             buildPct.setVisibility(View.VISIBLE);
             buildPct.setText(b.percent + " %");
         }

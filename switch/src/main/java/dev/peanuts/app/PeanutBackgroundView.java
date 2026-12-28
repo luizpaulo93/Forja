@@ -39,7 +39,7 @@ public final class PeanutBackgroundView extends View implements Choreographer.Fr
         super(c);
         density = getResources().getDisplayMetrics().density;
         boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        baseAlpha = night ? 40 : 72;   // low contrast: text and buttons stay readable
+        baseAlpha = night ? 46 : 60;   // low contrast: text and buttons stay readable
         paint.setAlpha(baseAlpha);
         shard.setColor(getContext().getColor(R.color.pn_primary_deep));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);

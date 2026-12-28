@@ -385,7 +385,7 @@ public final class Backdrop {
         float s = fw / 731f;
         FILL.setShader(made("sky", fw, hz, 0, () -> new LinearGradient(0, 0, 0, hz, new int[] {0xFF140C26, 0xFF2C1740, 0xFF4B2247, 0xFF62304B}, new float[] {0, 0.55f, 0.85f, 1}, Shader.TileMode.CLAMP)));
         c.drawRect(0, 0, fw, hz + 19 * s + 1, FILL);   // down to the ground: the first ridge dips below the horizon
-        FILL.setShader(made("glow", fw, hz, 0, () -> new RadialGradient(fw * 0.74f, hz, 210 * s, 0x4DFF9A5C, 0x00FF9A5C, Shader.TileMode.CLAMP)));
+        FILL.setShader(made("glow", fw, hz, 0, () -> new RadialGradient(fw * 0.74f, hz, 210 * s, 0x4D6FB6FF, 0x006FB6FF, Shader.TileMode.CLAMP)));
         c.drawRect(0, hz - 210 * s, fw, hz + 210 * s, FILL);
         FILL.setShader(null);
         FILL.setColor(0xFFF4E4F0);
@@ -396,7 +396,7 @@ public final class Backdrop {
             c.drawCircle(x, y, st[2] * 0.8f, FILL);
         }
         FILL.setAlpha(255);
-        FILL.setColor(0xEBFFB36B);
+        FILL.setColor(0xEB8FCBFF);
         c.drawCircle(fw * 0.74f, hz + 1, 30 * s, FILL);
         Path[] hills = made("hills", fw, fh, hz, () -> hills(fw, fh, hz));
         FILL.setColor(0xFF150B1B);

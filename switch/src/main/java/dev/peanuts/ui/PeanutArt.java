@@ -35,26 +35,26 @@ final class PeanutArt {
             float alto = (8 + 42 * fogo) * vivo, largo = 9 + 14 * fogo, vento = (float) Math.sin(t * 2.6) * 3 * fogo;
             if (fogo > 0.35f) {   // as chamas dos lados chegam depois
                 float l = (fogo - 0.35f) / 0.65f;
-                chama(c, 54 - 13 * l, 64, largo * 0.55f, alto * 0.62f * (float) (0.92 + 0.08 * Math.sin(t * 9 + 1)), -vento, 0xFFE24A17);
-                chama(c, 54 + 13 * l, 64, largo * 0.55f, alto * 0.68f * (float) (0.92 + 0.08 * Math.sin(t * 8 + 2)), vento, 0xFFE24A17);
+                chama(c, 54 - 13 * l, 64, largo * 0.55f, alto * 0.62f * (float) (0.92 + 0.08 * Math.sin(t * 9 + 1)), -vento, 0xFF1E46D8);
+                chama(c, 54 + 13 * l, 64, largo * 0.55f, alto * 0.68f * (float) (0.92 + 0.08 * Math.sin(t * 8 + 2)), vento, 0xFF1E46D8);
             }
-            chama(c, 54, 65, largo, alto, vento, 0xFFF2611F);
-            chama(c, 54, 65, largo * 0.68f, alto * 0.72f, vento * 0.8f, 0xFFFF9433);
-            chama(c, 54, 65, largo * 0.38f, alto * 0.42f, vento * 0.5f, 0xFFFFE0A0);
+            chama(c, 54, 65, largo, alto, vento, 0xFF2563FF);
+            chama(c, 54, 65, largo * 0.68f, alto * 0.72f, vento * 0.8f, 0xFF3FB4FF);
+            chama(c, 54, 65, largo * 0.38f, alto * 0.42f, vento * 0.5f, 0xFFE6F9FF);
             if (fogo > 0.5f) for (float[] f : FAISCAS) {   // faíscas que sobem e somem
                 float v = (float) ((t * 0.55 + f[1]) % 1.0);
-                tinta.setColor(0xFFFFB85C); tinta.setAlpha((int) (255 * (1 - v) * (fogo - 0.5f) * 2));
+                tinta.setColor(0xFF8FE3FF); tinta.setAlpha((int) (255 * (1 - v) * (fogo - 0.5f) * 2));
                 c.drawCircle(f[0] + (float) Math.sin(t * 3 + f[1] * 9) * 3, 52 - 40 * v, 1.5f * (1 - v * 0.5f), tinta);
             }
         }
         for (int i = 0; i < 6; i++) {   // as brasas: cinza de início, acesas com o fogo
             float brilho = Math.min(1f, fogo * 1.6f + (fogo > 0 ? 0.12f : 0)) * (float) (0.85 + 0.15 * Math.sin(t * 3 + i * 1.7));
-            tinta.setColor(mistura(0xFF4A5566, i % 2 == 0 ? 0xFFFF7A2F : 0xFFFFA04D, brilho));
+            tinta.setColor(mistura(0xFF4A5566, i % 2 == 0 ? 0xFF2F7BFF : 0xFF5CD0FF, brilho));
             c.drawOval(27 + i * 9.2f, 57.5f - (i % 3), 38 + i * 9.2f, 66, tinta);
         }
         tinta.setColor(0xFF56667C); c.drawPath(bacia, tinta);
         tinta.setColor(0xFF7C8EA6); c.drawRoundRect(19, 60, 89, 66, 3, 3, tinta);
-        tinta.setColor(mistura(0xFF3A4658, 0xFFFF7A2F, fogo * 0.55f)); c.drawRoundRect(40, 71, 68, 74, 1.5f, 1.5f, tinta);   // a fenda, com o calor de dentro
+        tinta.setColor(mistura(0xFF3A4658, 0xFF2F7BFF, fogo * 0.55f)); c.drawRoundRect(40, 71, 68, 74, 1.5f, 1.5f, tinta);   // a fenda, com o calor de dentro
         if (camada >= 0) c.restoreToCount(camada);
     }
 

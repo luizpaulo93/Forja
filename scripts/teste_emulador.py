@@ -253,6 +253,17 @@ try:
     toca("God of War II, PlayStation 2", False)
     if toca("Jogar", espera=30): foto("nucleo-ps2-jogo"); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto")); diz(f"na tela: {textos()[:40]}")
     sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
+    # o cartão Continuar e as cores: no celular e no tamanho do Tab S9, de noite e de dia, em pé e deitado
+    for r in range(3): sh("input swipe 540 700 540 1900 150")
+    confere("continuar", "Continuar", "hoje, ")
+    for tema in ("yes", "no"):
+        sh(f"cmd uimode night {tema}", ok=False); time.sleep(5); foto("celular-" + ("noite" if tema == "yes" else "dia"))
+    sh("cmd uimode night yes; wm size 1600x2560; wm density 320", ok=False); time.sleep(3)
+    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(10); textos(); foto("tablet-noite")
+    toca(r"Ajustes \(X\)", False, 5); foto("tablet-ajustes"); volta()
+    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1", ok=False); time.sleep(6); foto("tablet-deitado")
+    sh("cmd uimode night no; settings put system user_rotation 0; wm size reset; wm density reset", ok=False); time.sleep(4)
+    sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
     toca("PS2", False); toca(r"Ajustes \(X\)", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
     for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")

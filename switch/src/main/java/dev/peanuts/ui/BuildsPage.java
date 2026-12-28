@@ -66,6 +66,7 @@ public final class BuildsPage {
     // the build that runs: the views that follow it
     private static TextView nowPct, nowLeft, nowWait;
     private static ProgressBar nowBar;
+    private static Fogo nowFogo;
     private static View nowGoOn;
     private static final TextView[] stepRight = new TextView[BuildHistory.STEPS];
 
@@ -331,6 +332,10 @@ public final class BuildsPage {
         nowWait = PUi.text(a, "", 14, R.color.pn_text, 600);
         nowWait.setVisibility(View.GONE);
         PUi.add(card, nowWait, 10);
+        nowFogo = new Fogo(a);   // Forja: o fogo cresce com a montagem
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(PUi.dp(a, 112), PUi.dp(a, 112));
+        fp.gravity = Gravity.CENTER_HORIZONTAL;
+        PUi.add(card, nowFogo, 8, fp);
         nowBar = Strip.card(a);
         nowBar.setMax(100);
         PUi.add(card, nowBar, 12);
@@ -419,6 +424,7 @@ public final class BuildsPage {
         if (n == null) return;
         nowPct.setText(n.percent + " %");
         Motion.progress(nowBar, Math.max(0, Math.min(100, n.percent)), false);
+        if (nowFogo != null) nowFogo.andamento(n.percent, false);
         nowLeft.setText(n.mods ? "" : BuildTime.leftWords(n.left));
         for (int s = 0; s < BuildHistory.STEPS; s++) {
             TextView t = stepRight[s];

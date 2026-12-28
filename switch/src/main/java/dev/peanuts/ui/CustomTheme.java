@@ -44,16 +44,16 @@ final class CustomTheme {
     static final String PICTURE = "picture", COLOUR = "colour";
     static final String[] GROUNDS = {"charcoal", "midnight", "forest", "light"};
     /** Each ground's page colour and its quiet text (PeanutsGround.*), in GROUNDS' order */
-    static final int[] GROUND_BG = {0xFF0E0D0C, 0xFF0B1020, 0xFF0C1511, 0xFFF4F1EC}, GROUND_QUIET = {0xFFB8AFA3, 0xFFA9B4C8, 0xFFA6B8AD, 0xFF59606A};
+    static final int[] GROUND_BG = {0xFF0A0D14, 0xFF0B1020, 0xFF0C1511, 0xFFF4F1EC}, GROUND_QUIET = {0xFFAEBBD0, 0xFFA9B4C8, 0xFFA6B8AD, 0xFF59606A};
     static final String[] ACCENTS = {"yellow", "orange", "coral", "pink", "violet", "blue", "cyan", "green", "lime", "silver"};
     /** Each accent's colour on the dark grounds (PeanutsAccent.*Dark), in ACCENTS' order: the swatches, and what a picture's colours are matched to */
-    static final int[] ACCENT_COLOURS = {0xFFFF7A33, 0xFFFF9F5A, 0xFFFF8A7A, 0xFFFF8FC8, 0xFFB9A4FF, 0xFF8DB8FF, 0xFF6FD8E8, 0xFF8EDDB0, 0xFFCBE36A, 0xFFE4E0D8};
+    static final int[] ACCENT_COLOURS = {0xFF4C9DFF, 0xFFFF9F5A, 0xFFFF8A7A, 0xFFFF8FC8, 0xFFB9A4FF, 0xFF8DB8FF, 0xFF6FD8E8, 0xFF8EDDB0, 0xFFCBE36A, 0xFFE4E0D8};
     /** The panels' materials (ThemeParts.Material SOLID, FROST, GLASS), the corners (their scale in CORNER_SCALES) and the focus styles, in the order shown */
     static final String[] PANELS = {"solid", "frost", "glass"}, CORNERS = {"standard", "round", "square"}, FOCUSES = {"frame", "glide"};
     static final float[] CORNER_SCALES = {1f, 1.45f, 0.4f};
     /** The background colours offered when the background is a colour */
-    static final int[] COLOURS = {0xFF2B3A55, 0xFF1F4E5F, 0xFF2F5D3A, 0xFF2C3D54, 0xFF6B2E2E, 0xFF5A2D5E, 0xFF3B3355, 0xFF3A3A3A,
-            0xFFC9D6E8, 0xFFD3DDE9, 0xFFD5E8D4, 0xFFF0D3DC};
+    static final int[] COLOURS = {0xFF2B3A55, 0xFF1F4E5F, 0xFF2F5D3A, 0xFF1D3157, 0xFF6B2E2E, 0xFF5A2D5E, 0xFF3B3355, 0xFF3A3A3A,
+            0xFFC9D6E8, 0xFFCBD9EF, 0xFFD5E8D4, 0xFFF0D3DC};
     /** Their names, for TalkBack */
     static final String[] COLOUR_NAMES = {"Ardósia", "Verde-azulado", "Pinheiro", "Bronze", "Tijolo", "Ameixa", "Íris", "Grafite", "Névoa", "Areia", "Sálvia", "Rosa"};
     /** The picture's long side in the app: the field over both of a Thor's screens fits, and a phone's screen */

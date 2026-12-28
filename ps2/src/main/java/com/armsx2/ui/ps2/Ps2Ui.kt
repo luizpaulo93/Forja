@@ -58,7 +58,7 @@ import kotlin.math.sin
 internal object Ps2Colors {
     val Selected = Color(0xFF3CDCFF)
     val Unselected = Color(0xFF585858)
-    val Title = Color(0xFFF0E000)
+    val Title = Color(0xFF5CC8FF)
     val Text = Color(0xFFE0E0E0)
     val Dim = Color(0xFFA0A0A0)
     val Choice = Color(0xFF4898FF)

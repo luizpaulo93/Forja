@@ -49,7 +49,7 @@ final class SidePanel extends FrameLayout {
     static String[] TAB_NAMES = {"Desempenho", "Tela", "Controles", "Geral"};   // not final, ModsPanel.opening puts Mods between Controls and General
     static int TAB_PERF = 0, TAB_DISPLAY = 1, TAB_CONTROLS = 2, TAB_GENERAL = 3;   // not final: ModsPanel puts Peanuts first, Cheats and Mods before Controls, General last
     private int tab = TAB_PERF;
-    private static final int FOCUS = 0xFFFF8A3D;   // the tab bar's selected tab and the focus frame: a banana yellow, dark text on it
+    private static final int FOCUS = 0xFF4C9DFF;   // the tab bar's selected tab and the focus frame: a banana yellow, dark text on it
 
     // A controller: its confirm and back keys (padButtons), the held direction and its repeat
     private int confirm = KeyEvent.KEYCODE_BUTTON_B, back = KeyEvent.KEYCODE_BUTTON_A;
@@ -85,10 +85,10 @@ final class SidePanel extends FrameLayout {
         scroll.addView(box);
         LinearLayout sh = new LinearLayout(a);   // the tab bar fixed at the top, the tab's rows scrolling under it
         sh.setOrientation(LinearLayout.VERTICAL);
-        sh.setBackgroundColor(0xF0141D29);
+        sh.setBackgroundColor(0xF00C1322);
         tabs = new LinearLayout(a);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
-        tabs.setBackgroundColor(0xFF1D2836);
+        tabs.setBackgroundColor(0xFF141E33);
         sh.addView(tabs, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         sh.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         addView(sh, new LayoutParams(PanelLook.widthPx(Prefs.panelSize(a), dp, a.getResources().getDisplayMetrics().widthPixels), LayoutParams.MATCH_PARENT, Gravity.END));
@@ -253,7 +253,7 @@ final class SidePanel extends FrameLayout {
         if (row && now == firstRow()) scroll.smoothScrollTo(0, 0);   // the first row brings what stands over it back into sight
         float dp = getResources().getDisplayMetrics().density;
         android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
-        d.setColor(0x26FF8A3D);
+        d.setColor(0x264C9DFF);
         now.setDefaultFocusHighlightEnabled(false);   // the frame alone, no grey veil under it
         android.graphics.drawable.GradientDrawable own = now.getBackground() instanceof android.graphics.drawable.GradientDrawable ? (android.graphics.drawable.GradientDrawable) now.getBackground() : null;
         boolean yellow = own != null && own.getColor() != null && own.getColor().getDefaultColor() == FOCUS;
@@ -280,7 +280,7 @@ final class SidePanel extends FrameLayout {
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);   // one size for every tab, set once the bar is laid out (tabTextSize)
             t.setPadding(pad, 0, pad, 0);
             t.setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            t.setTextColor(on ? 0xFF000000 : 0xFFEAF0F7);
+            t.setTextColor(on ? 0xFF000000 : 0xFFEEF4FF);
             t.setBackgroundColor(on ? FOCUS : 0);
             t.setSelected(on);
             t.setFocusable(true);
@@ -292,7 +292,7 @@ final class SidePanel extends FrameLayout {
         x.setText("×");
         x.setGravity(Gravity.CENTER);
         x.setTextSize(18);
-        x.setTextColor(0xFFEAF0F7);
+        x.setTextColor(0xFFEEF4FF);
         x.setFocusable(true);
         x.setOnClickListener(v -> close());
         x.setContentDescription("Fechar o painel e voltar ao jogo");

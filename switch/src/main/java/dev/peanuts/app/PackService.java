@@ -788,7 +788,7 @@ public final class PackService extends Service {
                         j.memLevelUp();
                         stepLog(j, "memory/kill stop (" + failure.id + "): next retry will use fewer workers (level " + j.memLevel() + ")");
                     }
-                    j.fail(failure != null ? failure : new PrepareText.Failure(Job.STEP_TEXT[i] + " stopped. " + PrepareText.RETRY_SHARE, PrepareText.capital(fail) + ".", PrepareText.FIX_RETRY));   // the step's own words for Details (build text in the player's words (0.1.8))
+                    j.fail(failure != null ? failure : new PrepareText.Failure(Job.STEP_TEXT[i] + ": parou. " + PrepareText.RETRY_SHARE, PrepareText.capital(fail) + ".", PrepareText.FIX_RETRY));   // the step's own words for Details (build text in the player's words (0.1.8))
                     if (PrepareText.FIX_UPDATE.equals(j.fix())) j.failApk(Job.installed(this));   // this install cannot do it; another one may
                     save(j, true);
                     break;
@@ -2029,10 +2029,11 @@ public final class PackService extends Service {
         String state = j.state();
         int pct = (int) Math.round(j.overall() * 100);
         int i = j.current();
+        b.setLargeIcon(dev.peanuts.ui.Fogo.desenho(this, state.equals("done") ? 100 : pct, state.equals("failed")));   // Forja: o fogo cresce com a montagem
         if (state.equals("done")) return b.setContentTitle(name + " está pronto para jogar" + sim).setContentText("Abra o " + getString(R.string.app_name) + " e toque em Jogar.")   /* the app's own name */.setAutoCancel(true).build();
         boolean running = state.equals("running") && worker != null;
         boolean waiting = state.equals("paused") && worker != null;   // the policy's pause: it goes on by itself
-        b.setContentTitle((running ? "Montando " + name : waiting ? "Esperando para montar " + name : state.equals("failed") ? "Montando " + name + " stopped" : "Em pausa: " + name) + sim);
+        b.setContentTitle((running ? "Montando " + name : waiting ? "Esperando para montar " + name : state.equals("failed") ? "A montagem de " + name + " parou" : "Em pausa: " + name) + sim);
         Intent pause = new Intent(this, PackService.class).setAction(ACTION_PAUSE).putExtra(EXTRA_FROM, "notification");
         Notification.Action pauseAction = new Notification.Action.Builder(null, "Pausar",
                 PendingIntent.getService(this, 1, pause, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();

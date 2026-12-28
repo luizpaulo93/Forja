@@ -190,6 +190,14 @@ object Ponte {
             return
         }
         if (jogo == null) return
+        // O tempo de jogo, que a biblioteca mostra em Continuar: só enquanto o jogo roda, de meio em meio minuto
+        LaunchedEffect(estado) {
+            val f = serial?.let { File(a.filesDir, "ps2-tempo/$it") } ?: return@LaunchedEffect
+            while (estado == EmuState.RUNNING) {
+                delay(30_000)
+                runCatching { f.parentFile?.mkdirs(); f.writeText(((f.takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() ?: 0L) + 30_000L).toString()) }
+            }
+        }
         LaunchedEffect(estado, falha) {
             if (estado == EmuState.RUNNING || estado == EmuState.PAUSED) rodou = true
             else if (estado == EmuState.STOPPED && rodou && falha == null) {

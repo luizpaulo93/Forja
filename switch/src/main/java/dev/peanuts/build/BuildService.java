@@ -1370,7 +1370,7 @@ public final class BuildService extends Service {
     /** The game that builds: its name, the step, its place in the queue ("2 of 5"); Cancel stops it, Cancel all the queue (while others wait) */
     private Notification note(BuildQueue.Item it, int percent, String detail) {
         BuildQueue q = BuildPipeline.queue(this);
-        Notification.Builder b = builder("Montando " + it.name(), detail, q.placeText(it)).setProgress(100, Math.max(0, Math.min(100, percent)), false)
+        Notification.Builder b = builder("Montando " + it.name(), detail, q.placeText(it)).setProgress(100, Math.max(0, Math.min(100, percent)), false).setLargeIcon(dev.peanuts.ui.Fogo.desenho(this, percent, false))
                 .addAction(action("Cancelar", ACTION_CANCEL, 1));
         if (!q.waiting().isEmpty()) b.addAction(action("Cancelar tudo", ACTION_CANCEL_ALL, 2));
         return b.build();
@@ -1386,7 +1386,7 @@ public final class BuildService extends Service {
     }
 
     private Notification.Builder builder(String title, String text, String sub) {
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(title)
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(dev.peanuts.app.R.drawable.ic_peanut_mono).setContentTitle(title)
                 .setContentText(text).setOnlyAlertOnce(true).setOngoing(true);
         if (!sub.isEmpty()) b.setSubText(sub);
         b.setContentIntent(openBuilds("now"));
@@ -1403,7 +1403,7 @@ public final class BuildService extends Service {
         BuildQueue.Item next = q.next();
         int n = q.waiting().size();
         String text = (next == null ? "" : next.name() + (n > 1 ? " e " + (n - 1) + " mais " + (n == 2 ? "jogo espera." : "jogos esperam.") : " espera.")) + " Abra o app e toque em Retomar para continuar.";
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("A fila de montagem está em pausa")
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(dev.peanuts.app.R.drawable.ic_peanut_mono).setContentTitle("A fila de montagem está em pausa")
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true);
         b.setContentIntent(openBuilds("now"));
         return b.build();
@@ -1411,8 +1411,8 @@ public final class BuildService extends Service {
 
     /** One game's end (a queue of one, as before the queue) */
     private Notification done(boolean ok, String message, boolean stoppedByUser, String titleId) {
-        Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(ok ? name + " está pronto para jogar" : "Montando " + name + " stopped").setContentText(firstLine(message)).setStyle(new Notification.BigTextStyle().bigText(firstLine(message))).setAutoCancel(true);
+        Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser)).setSmallIcon(dev.peanuts.app.R.drawable.ic_peanut_mono)
+                .setContentTitle(ok ? name + " está pronto para jogar" : "A montagem de " + name + " parou").setLargeIcon(dev.peanuts.ui.Fogo.desenho(this, ok ? 100 : 0, !ok)).setContentText(firstLine(message)).setStyle(new Notification.BigTextStyle().bigText(firstLine(message))).setAutoCancel(true);
         b.setContentIntent(openBuilds("history"));
         // peanuts-native.dev (BuildConfig.NX_SITE_LINK): a failed build of a linked user offers Send report, which opens the Send sheet in the app
         if (!ok && !stoppedByUser && dev.peanuts.app.SiteSend.can(this, dev.peanuts.app.SiteSend.uidFor(this, titleId))) {
@@ -1443,7 +1443,7 @@ public final class BuildService extends Service {
     /** The queue's end, once for all its games: what is ready, which stopped and why. Silent after Cancel all (the player asked for it) */
     private Notification queueDone(boolean allReady, String summary, boolean stoppedByUser) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser))
-                .setSmallIcon(allReady ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
+                .setSmallIcon(dev.peanuts.app.R.drawable.ic_peanut_mono)
                 .setContentTitle(allReady ? "Os seus jogos estão prontos" : stoppedByUser ? "A fila de montagem foi parada" : "A fila de montagem terminou")
                 .setContentText(summary).setStyle(new Notification.BigTextStyle().bigText(summary)).setAutoCancel(true);
         b.setContentIntent(openBuilds("history"));

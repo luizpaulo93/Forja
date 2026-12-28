@@ -42,20 +42,20 @@
     <!-- True black, the cards only just above it -->
     <style name="PeanutsColors.Black" parent="">
         <item name="pnBg">#FF000000</item>
-        <item name="pnCard">#FF141210</item>
-        <item name="pnCardStroke">#FF2A2622</item>
-        <item name="pnTint">#FF221F1B</item>
-        <item name="pnPrimary">#FFFF7A33</item>
-        <item name="pnPrimaryDeep">#FFE85C12</item>
-        <item name="pnOnPrimary">#FF2B0F02</item>
-        <item name="pnText">#FFF7F2EA</item>
-        <item name="pnText2">#FFADA497</item>
-        <item name="pnAccent">#FFFF7A33</item>
+        <item name="pnCard">#FF0D1118</item>
+        <item name="pnCardStroke">#FF1E2836</item>
+        <item name="pnTint">#FF171F2B</item>
+        <item name="pnPrimary">#FF4C9DFF</item>
+        <item name="pnPrimaryDeep">#FF2563EB</item>
+        <item name="pnOnPrimary">#FF04102B</item>
+        <item name="pnText">#FFEEF4FF</item>
+        <item name="pnText2">#FFA3B4D0</item>
+        <item name="pnAccent">#FF4C9DFF</item>
         <item name="pnLeaf">#FF7FC79A</item>
         <item name="pnOnLeaf">#FF0E2117</item>
-        <item name="pnDanger">#FFFF8A65</item>
-        <item name="pnDangerTint">#FF2B1510</item>
-        <item name="pnWarnTint">#FF2B2311</item>
+        <item name="pnDanger">#FFFF8F8F</item>
+        <item name="pnDangerTint">#FF331520</item>
+        <item name="pnWarnTint">#FF16243D</item>
     </style>
 
     <!-- Night teal, violet buttons so Ready's green never reads as the accent -->
@@ -102,12 +102,12 @@
         <item name="pnCard">#FF22172F</item>
         <item name="pnCardStroke">#FF3A2A4A</item>
         <item name="pnTint">#FF31233F</item>
-        <item name="pnPrimary">#FFFFB36B</item>
+        <item name="pnPrimary">#FF8FCBFF</item>
         <item name="pnPrimaryDeep">#FFF5934A</item>
         <item name="pnOnPrimary">#FF3A1A05</item>
         <item name="pnText">#FFFBF0F2</item>
         <item name="pnText2">#FFCDB0C2</item>
-        <item name="pnAccent">#FFFFB36B</item>
+        <item name="pnAccent">#FF8FCBFF</item>
         <item name="pnLeaf">#FF8EDDB0</item>
         <item name="pnOnLeaf">#FF0E2619</item>
         <item name="pnDanger">#FFFF8A8A</item>
@@ -211,21 +211,21 @@
     </style>
     <!-- Game art: neutral greys under any cover, and the app's yellow (an accent taken from a cover would not be readable on every game) -->
     <style name="PeanutsColors.GameArt" parent="">
-        <item name="pnBg">#FF0E0D0C</item>
-        <item name="pnCard">#FF191714</item>
-        <item name="pnCardStroke">#FF2C2925</item>
-        <item name="pnTint">#FF242120</item>
-        <item name="pnPrimary">#FFFF7A33</item>
-        <item name="pnPrimaryDeep">#FFE85C12</item>
-        <item name="pnOnPrimary">#FF2B0F02</item>
-        <item name="pnText">#FFF7F2EA</item>
-        <item name="pnText2">#FFB8AFA3</item>
-        <item name="pnAccent">#FFFF7A33</item>
+        <item name="pnBg">#FF0A0D14</item>
+        <item name="pnCard">#FF121826</item>
+        <item name="pnCardStroke">#FF222C3D</item>
+        <item name="pnTint">#FF1A2333</item>
+        <item name="pnPrimary">#FF4C9DFF</item>
+        <item name="pnPrimaryDeep">#FF2563EB</item>
+        <item name="pnOnPrimary">#FF04102B</item>
+        <item name="pnText">#FFEEF4FF</item>
+        <item name="pnText2">#FFAEBBD0</item>
+        <item name="pnAccent">#FF4C9DFF</item>
         <item name="pnLeaf">#FF7FC79A</item>
         <item name="pnOnLeaf">#FF0E2117</item>
-        <item name="pnDanger">#FFFF8A65</item>
-        <item name="pnDangerTint">#FF2B1510</item>
-        <item name="pnWarnTint">#FF2B2311</item>
+        <item name="pnDanger">#FFFF8F8F</item>
+        <item name="pnDangerTint">#FF331520</item>
+        <item name="pnWarnTint">#FF16243D</item>
     </style>
 
     <!-- Winter, the limited one (unlocked by a file, ThemeUnlock): a snowy night's navy, candlelight gold buttons, an icy focus, fir-green Ready -->
@@ -251,17 +251,17 @@
          an accent (the buttons and the focus), each accent in a version for the dark grounds and one for Light. Every pair keeps the app's contrast
          (tests/test_themes.py checks all of them) -->
     <style name="PeanutsGround.Charcoal" parent="">
-        <item name="pnBg">#FF0E0D0C</item>
-        <item name="pnCard">#FF191714</item>
-        <item name="pnCardStroke">#FF2C2925</item>
-        <item name="pnTint">#FF242120</item>
-        <item name="pnText">#FFF7F2EA</item>
-        <item name="pnText2">#FFB8AFA3</item>
+        <item name="pnBg">#FF0A0D14</item>
+        <item name="pnCard">#FF121826</item>
+        <item name="pnCardStroke">#FF222C3D</item>
+        <item name="pnTint">#FF1A2333</item>
+        <item name="pnText">#FFEEF4FF</item>
+        <item name="pnText2">#FFAEBBD0</item>
         <item name="pnLeaf">#FF7FC79A</item>
         <item name="pnOnLeaf">#FF0E2117</item>
-        <item name="pnDanger">#FFFF8A65</item>
-        <item name="pnDangerTint">#FF2B1510</item>
-        <item name="pnWarnTint">#FF2B2311</item>
+        <item name="pnDanger">#FFFF8F8F</item>
+        <item name="pnDangerTint">#FF331520</item>
+        <item name="pnWarnTint">#FF16243D</item>
     </style>
     <style name="PeanutsGround.Midnight" parent="">
         <item name="pnBg">#FF0B1020</item>
@@ -303,7 +303,7 @@
         <item name="pnWarnTint">#FFF4E6C2</item>
     </style>
 
-    <style name="PeanutsAccent.YellowDark" parent=""><item name="pnPrimary">#FFFF7A33</item><item name="pnPrimaryDeep">#FFE85C12</item><item name="pnOnPrimary">#FF2B0F02</item><item name="pnAccent">#FFFF7A33</item></style>
+    <style name="PeanutsAccent.YellowDark" parent=""><item name="pnPrimary">#FF4C9DFF</item><item name="pnPrimaryDeep">#FF2563EB</item><item name="pnOnPrimary">#FF04102B</item><item name="pnAccent">#FF4C9DFF</item></style>
     <style name="PeanutsAccent.OrangeDark" parent=""><item name="pnPrimary">#FFFF9F5A</item><item name="pnPrimaryDeep">#FFF07F33</item><item name="pnOnPrimary">#FF2E1404</item><item name="pnAccent">#FFFF9F5A</item></style>
     <style name="PeanutsAccent.CoralDark" parent=""><item name="pnPrimary">#FFFF8A7A</item><item name="pnPrimaryDeep">#FFF0675A</item><item name="pnOnPrimary">#FF3A0F0A</item><item name="pnAccent">#FFFF8A7A</item></style>
     <style name="PeanutsAccent.PinkDark" parent=""><item name="pnPrimary">#FFFF8FC8</item><item name="pnPrimaryDeep">#FFF06AAE</item><item name="pnOnPrimary">#FF3A0A24</item><item name="pnAccent">#FFFF8FC8</item></style>
@@ -313,7 +313,7 @@
     <style name="PeanutsAccent.GreenDark" parent=""><item name="pnPrimary">#FF8EDDB0</item><item name="pnPrimaryDeep">#FF6ACB94</item><item name="pnOnPrimary">#FF0E2619</item><item name="pnAccent">#FF8EDDB0</item></style>
     <style name="PeanutsAccent.LimeDark" parent=""><item name="pnPrimary">#FFCBE36A</item><item name="pnPrimaryDeep">#FFB3CF45</item><item name="pnOnPrimary">#FF1F2A05</item><item name="pnAccent">#FFCBE36A</item></style>
     <style name="PeanutsAccent.SilverDark" parent=""><item name="pnPrimary">#FFE4E0D8</item><item name="pnPrimaryDeep">#FFC9C4BA</item><item name="pnOnPrimary">#FF24211D</item><item name="pnAccent">#FFE4E0D8</item></style>
-    <style name="PeanutsAccent.YellowLight" parent=""><item name="pnPrimary">#FF8A6400</item><item name="pnPrimaryDeep">#FF6E5000</item><item name="pnOnPrimary">#FFFFFFFF</item><item name="pnAccent">#FF8A6400</item></style>
+    <style name="PeanutsAccent.YellowLight" parent=""><item name="pnPrimary">#FF1F5FE0</item><item name="pnPrimaryDeep">#FF174BB8</item><item name="pnOnPrimary">#FFFFFFFF</item><item name="pnAccent">#FF1D56C9</item></style>
     <style name="PeanutsAccent.OrangeLight" parent=""><item name="pnPrimary">#FFB04E18</item><item name="pnPrimaryDeep">#FF933F0F</item><item name="pnOnPrimary">#FFFFFFFF</item><item name="pnAccent">#FFB04E18</item></style>
     <style name="PeanutsAccent.CoralLight" parent=""><item name="pnPrimary">#FFB83A2E</item><item name="pnPrimaryDeep">#FF962D22</item><item name="pnOnPrimary">#FFFFFFFF</item><item name="pnAccent">#FFB83A2E</item></style>
     <style name="PeanutsAccent.PinkLight" parent=""><item name="pnPrimary">#FFA83370</item><item name="pnPrimaryDeep">#FF8A275B</item><item name="pnOnPrimary">#FFFFFFFF</item><item name="pnAccent">#FFA83370</item></style>

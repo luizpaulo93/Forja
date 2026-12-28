@@ -201,7 +201,7 @@ public final class Row extends LinearLayout {
 
     private Drawable glow() {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] {0x00FF9E3D, 0x14FF8A3D, 0x3CFF9E3D});
+                new int[] {0x005CC8FF, 0x144C9DFF, 0x3C5CC8FF});
         g.setCornerRadius(Look.dp(c, 14));
         return g;
     }

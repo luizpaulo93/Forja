@@ -528,7 +528,7 @@ public final class StatsView extends FrameLayout {
         dim.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         addView(dim, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ember = new View(c);   // black after 30 min: a small dot that moves, so the page is seen to be there
-        ember.setBackground(PUi.round(0xFF2C3D54, PUi.dp(c, 3), 0, 0));
+        ember.setBackground(PUi.round(0xFF1D3157, PUi.dp(c, 3), 0, 0));
         ember.setVisibility(stage == 2 ? View.VISIBLE : View.GONE);
         addView(ember, new FrameLayout.LayoutParams(PUi.dp(c, 6), PUi.dp(c, 6)));
 
@@ -959,7 +959,7 @@ public final class StatsView extends FrameLayout {
         box.setPadding(p, p, p, p);
         // a hairline in the tiles' colour sets it off the page. Frame generation's rows are the top screen panel's (Lsfg.rows, light words in the game's
         // dark context): their box stays the panel's dark grey
-        box.setBackground(PUi.round(kind == FG ? 0xFF141D29 : tileBg, PUi.dp(c, 16), track, PUi.dp(c, 1)));
+        box.setBackground(PUi.round(kind == FG ? 0xFF0C1322 : tileBg, PUi.dp(c, 16), track, PUi.dp(c, 1)));
         box.setClickable(true);   // a tap on the box is not a tap outside
         if (kind == FG) fgRefresh = h.frameGenRows(box);   // the in-game panel's rows, with their own heading
         else if (kind == MODE) {

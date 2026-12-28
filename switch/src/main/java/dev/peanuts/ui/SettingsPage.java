@@ -663,6 +663,7 @@ public final class SettingsPage {
             PUi.add(into, PUi.section(a, label), first ? 14 : 18);
             LinearLayout card = PUi.add(into, PUi.listCard(a), 6);
             for (Item it : items) {
+                if (it.view.getParent() != null) continue;   // dois grupos com o mesmo nome: a linha já está no primeiro
                 card.addView(it.view);
                 for (View v : it.after) card.addView(v);
             }

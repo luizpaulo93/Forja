@@ -541,7 +541,7 @@ final class KitsUi {
         String now = Kits.version(a, titleId);
         String mark = Kits.mark(a, titleId, pack);
         if (mark != null) {   // an unsigned kit: no release names it, so no version and no What's new
-            PUi.Setting r = new PUi.Setting(a, "", "Kit de montagem", null).value(mark.equals(Kits.MARK)
+            PUi.Setting r = new PUi.Setting(a, "", "Versão do kit", null).value(mark.equals(Kits.MARK)
                     ? "Kit sem assinatura, não conferido" : "Montado com um kit sem assinatura. Monte de novo com o assinado");
             Icons.tile((TextView) r.view.getChildAt(0), "kit");
             return r.view;
@@ -552,7 +552,7 @@ final class KitsUi {
         String date = h.isEmpty() || !h.get(0).version.equals(now) ? null : day(h.get(0).date);
         String value = !built.isEmpty() && KitNotes.compare(built, now) < 0 ? "Montado com " + built + ". Versão " + now + " está pronto, monte de novo para usar."
                 : Kits.isUnchecked(a, titleId) ? "Não conferido, um arquivo seu" : now + (date == null ? "" : ", " + date) + (h.isEmpty() ? "" : ". O que há de novo");
-        PUi.Setting r = new PUi.Setting(a, "", "Kit de montagem", null).value(value);
+        PUi.Setting r = new PUi.Setting(a, "", "Versão do kit", null).value(value);
         if (!h.isEmpty()) { r.chevron(a); r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> history(a, titleId, name, built))); }
         Icons.tile((TextView) r.view.getChildAt(0), "kit");
         return r.view;

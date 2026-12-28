@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Classic: copies of upstream's pn_* day set (main/res/values/colors.xml), which the theme colour lists replace. tests/test_themes.py checks that they stay equal -->
-    <color name="pn_classic_bg">#FFEEF2F7</color>
+    <color name="pn_classic_bg">#FFF1F5FD</color>
     <color name="pn_classic_card">#FFFFFFFF</color>
-    <color name="pn_classic_card_stroke">#FFD3DDE9</color>
-    <color name="pn_classic_tint">#FFE0E8F2</color>
-    <color name="pn_classic_primary">#FFFF7A33</color>
-    <color name="pn_classic_primary_deep">#FFE85C12</color>
-    <color name="pn_classic_on_primary">#FF2B0F02</color>
-    <color name="pn_classic_text">#FF16202D</color>
-    <color name="pn_classic_text_2">#FF55677D</color>
-    <color name="pn_classic_accent">#FFB8430A</color>
+    <color name="pn_classic_card_stroke">#FFCBD9EF</color>
+    <color name="pn_classic_tint">#FFE2EBFA</color>
+    <color name="pn_classic_primary">#FF1F5FE0</color>
+    <color name="pn_classic_primary_deep">#FF174BB8</color>
+    <color name="pn_classic_on_primary">#FFFFFFFF</color>
+    <color name="pn_classic_text">#FF0B1730</color>
+    <color name="pn_classic_text_2">#FF4A5D7C</color>
+    <color name="pn_classic_accent">#FF1D56C9</color>
     <color name="pn_classic_leaf">#FF14684F</color>
     <color name="pn_classic_on_leaf">#FFF1FBF7</color>
     <color name="pn_classic_danger">#FFB3261E</color>
     <color name="pn_classic_danger_tint">#FFFBE1DF</color>
-    <color name="pn_classic_warn_tint">#FFFFE9D9</color>
+    <color name="pn_classic_warn_tint">#FFE1EBFF</color>
 </resources>

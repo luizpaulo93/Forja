@@ -948,7 +948,7 @@ public final class ControllersActivity extends Activity implements InputManager.
                 row.addView(card, lp);
             } else PUi.add(content, card, 12);
         }
-        PUi.add(content, PUi.small(this, "O ponto é o seu direcional agora. Solte: o círculo laranja deve só conter o ponto. Um círculo maior evita que ande sozinho, um menor responde "
+        PUi.add(content, PUi.small(this, "O ponto é o seu direcional agora. Solte: o círculo azul deve só conter o ponto. Um círculo maior evita que ande sozinho, um menor responde "
                 + "mais cedo. Alcance: com menos, um direcional que nunca chega à borda alcança o máximo antes."), 12);
         second(c -> testHalf(c, d, "Aperte qualquer coisa para testar. O que você aperta acende."));
     }

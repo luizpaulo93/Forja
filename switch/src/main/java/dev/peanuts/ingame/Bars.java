@@ -27,7 +27,7 @@ public final class Bars {
     /** Whether the menus move: the system's animations are on and Reduced motion (Menu settings, Settings › App › Feel) is off. Fades stay */
     public static boolean moves(Context c) { return android.animation.ValueAnimator.areAnimatorsEnabled() && !dev.peanuts.PeanutsPrefs.motionReduced(c); }
 
-    static final int TRACK = 0xFF5F6368, DARK = 0xFF1B1C1F, OFF = 0xFF3F4145, DOT = 0xFF8E9196, HOT = 0xFFFF9E3D;
+    static final int TRACK = 0xFF5F6368, DARK = 0xFF1B1C1F, OFF = 0xFF3F4145, DOT = 0xFF8E9196, HOT = 0xFF5CC8FF;
 
     /** A value that moves to its goal; the view draws at each step */
     static final class Glide {
@@ -67,7 +67,7 @@ public final class Bars {
         @Override protected void onMeasure(int w, int h) { setMeasuredDimension(Math.round(40 * dp), Math.round(22 * dp)); }
 
         @Override protected void onDraw(Canvas c) {
-            p.setColor(mix(TRACK, 0xFF8A4A22, knob.at));
+            p.setColor(mix(TRACK, 0xFF2A5AA8, knob.at));
             c.drawRoundRect(0, 0, 40 * dp, 22 * dp, 11 * dp, 11 * dp, p);
             p.setColor(mix(0xFFD0D3D8, Look.YELLOW, knob.at));
             c.drawCircle((11 + 18 * knob.at) * dp, 11 * dp, 9 * dp, p);
@@ -121,7 +121,7 @@ public final class Bars {
             if (at >= 0) c.drawRoundRect(x, 3 * dp, x + part, 3 * dp + high, 9 * dp, 9 * dp, p);
             float base = getHeight() / 2f - (p.ascent() + p.descent()) / 2;
             for (int i = 0; i < names.length; i++) {
-                p.setColor(at < 0 ? Look.QUIET : mix(0xFFEAF0F7, Look.QUIET, Math.abs(block.at - i)));
+                p.setColor(at < 0 ? Look.QUIET : mix(0xFFEEF4FF, Look.QUIET, Math.abs(block.at - i)));
                 c.drawText(names[i], 3 * dp + (i + 0.5f) * part, base, p);
             }
         }
@@ -141,7 +141,7 @@ public final class Bars {
      * game's own, breathing, at the rate the game picks), and hot, the strongest setting: the track flows, the thumb glows and throws sparks when it gets there.
      */
     static final class Notch extends View {
-        private static final int[] FLOW = {Look.YELLOW, HOT, 0xFFEAF0F7, Look.YELLOW};
+        private static final int[] FLOW = {Look.YELLOW, HOT, 0xFFEEF4FF, Look.YELLOW};
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), glow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Glide thumb = new Glide(this);
         private final Matrix m = new Matrix();
@@ -188,8 +188,8 @@ public final class Bars {
 
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
             flow = new LinearGradient(0, 0, 120 * dp, 0, FLOW, null, Shader.TileMode.REPEAT);
-            sweep = new SweepGradient(0, 0, new int[] {0x00FF9E3D, HOT, 0xFFEAF0F7, 0x00FF9E3D}, new float[] {0, 0.45f, 0.62f, 1});
-            halo = new RadialGradient(0, 0, 20 * dp, new int[] {0xB0FFAA3C, 0x30FFAA3C, 0x00FFAA3C}, new float[] {0.35f, 0.7f, 1}, Shader.TileMode.CLAMP);
+            sweep = new SweepGradient(0, 0, new int[] {0x005CC8FF, HOT, 0xFFEEF4FF, 0x005CC8FF}, new float[] {0, 0.45f, 0.62f, 1});
+            halo = new RadialGradient(0, 0, 20 * dp, new int[] {0xB05CC8FF, 0x305CC8FF, 0x005CC8FF}, new float[] {0.35f, 0.7f, 1}, Shader.TileMode.CLAMP);
         }
 
         @Override protected void onDraw(Canvas c) {
@@ -205,11 +205,11 @@ public final class Bars {
                 flow.setLocalMatrix(m);
                 p.setColor(0xFFFFFFFF);
                 p.setShader(flow);
-            } else p.setColor(own ? 0xFF8A4A22 : Look.YELLOW);
+            } else p.setColor(own ? 0xFF2A5AA8 : Look.YELLOW);
             c.drawRoundRect(x(0) - 2 * dp, y - 2 * dp, tx, y + 2 * dp, 2 * dp, 2 * dp, p);
             p.setShader(null);
             if (names != null) for (int i = 0; i <= steps; i++) {
-                p.setColor(!can[i] ? OFF : i <= thumb.at + 0.01f ? (own ? 0xFFC2662E : Look.YELLOW) : DOT);
+                p.setColor(!can[i] ? OFF : i <= thumb.at + 0.01f ? (own ? 0xFF3F7FD6 : Look.YELLOW) : DOT);
                 c.drawCircle(x(i), y, 4 * dp, p);
             }
             c.save();
@@ -228,7 +228,7 @@ public final class Bars {
                     float e = 1 - (1 - t) * (1 - t), r = (8 + 18 * e) * dp;
                     for (int i = 0; i < 10; i++) {
                         double w = Math.toRadians(i * 36 + 12);
-                        p.setColor(((int) (255 * (1 - t)) << 24) | (i % 2 == 0 ? HOT : 0xFFEAF0F7) & 0xFFFFFF);
+                        p.setColor(((int) (255 * (1 - t)) << 24) | (i % 2 == 0 ? HOT : 0xFFEEF4FF) & 0xFFFFFF);
                         c.drawCircle((float) Math.cos(w) * r, (float) Math.sin(w) * r, 2 * dp * (1 - 0.8f * t), p);
                     }
                 }
@@ -244,7 +244,7 @@ public final class Bars {
             float r = (own ? 12 : hot ? 11 : names == null ? 9 : 10) * dp * (dragging ? 1.12f : 1);
             p.setColor(0x50000000);
             c.drawCircle(0, 1.5f * dp, r + 0.5f * dp, p);
-            p.setColor(own ? 0xFF2B0F02 : mix(TRACK, Look.YELLOW, a));
+            p.setColor(own ? 0xFF04102B : mix(TRACK, Look.YELLOW, a));
             c.drawCircle(0, 0, r, p);
             if (own) {
                 p.setStyle(Paint.Style.STROKE);

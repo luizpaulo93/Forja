@@ -18,9 +18,9 @@ public final class Look {
     private Look() {}
 
     // The panel (SidePanel, ModsTab): the sheet, a row, a chip, text, quiet text, the yellow and the text on it
-    public static final int SHEET = 0xF5141D29, ROW = 0xFF1D2836, CHIP = 0xFF2A3950, TEXT = 0xFFEAF0F7, QUIET = 0xFF9DAFC4, YELLOW = 0xFFFF8A3D, ON_YELLOW = 0xFF2B0F02;
+    public static final int SHEET = 0xF50C1322, ROW = 0xFF141E33, CHIP = 0xFF1E2C48, TEXT = 0xFFEEF4FF, QUIET = 0xFFA3B4D0, YELLOW = 0xFF4C9DFF, ON_YELLOW = 0xFF04102B;
     // The rail: its ground, its edge, the selected block (peanut brown); a section head (peanut tan); a line that went wrong; the scrim over the game
-    public static final int RAIL = 0xFF0F1721, RAIL_EDGE = 0xFF223044, PEANUT = 0xFF2C3D54, TAN = 0xFF9DAFC4, BAD = 0xFFFF9670, SCRIM = 0x66000000, HAIRLINE = 0xFF2A3950;
+    public static final int RAIL = 0xFF0A101D, RAIL_EDGE = 0xFF17233A, PEANUT = 0xFF1D3157, TAN = 0xFFA3B4D0, BAD = 0xFFFF8F8F, SCRIM = 0x66000000, HAIRLINE = 0xFF1E2C48;
 
     /** The solid icons' colours: REST (the rail, not selected), SELECTED (the selected tab), MENU (the game menu's rows, the back button) */
     public enum Ink {
@@ -90,7 +90,7 @@ public final class Look {
     /** The controller's focus: the panel's own frame (SidePanel.focusMoved), a yellow ring with a light yellow tint, here with the row's corners */
     public static GradientDrawable focus(Context c, float radiusDp) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(0x26FF8A3D);
+        d.setColor(0x264C9DFF);
         d.setStroke(Math.round(2.5f * c.getResources().getDisplayMetrics().density), YELLOW);
         d.setCornerRadius(radiusDp * c.getResources().getDisplayMetrics().density);
         return d;

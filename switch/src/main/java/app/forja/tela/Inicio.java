@@ -28,8 +28,9 @@ public final class Inicio {
     private static Inicio atual;
 
     private final Activity a;
-    private final LinearLayout avisos, ps2;
-    private String desenhado = "";
+    private final LinearLayout continuar, avisos, ps2;
+    private String desenhado = "", noAlto = "";
+    private Continuar.Jogo doSwitch;
     private final Runnable ouvinte = this::desenha;
 
     public static int console(Activity a) { return Forja.prefs(a).getInt("console", TODOS); }
@@ -79,6 +80,10 @@ public final class Inicio {
 
     private Inicio(Activity a, LinearLayout content, int k) {
         this.a = a;
+        continuar = new LinearLayout(a);
+        continuar.setOrientation(LinearLayout.VERTICAL);
+        continuar.setVisibility(View.GONE);
+        PUi.add(content, continuar, 14);
         avisos = new LinearLayout(a);
         avisos.setOrientation(LinearLayout.VERTICAL);
         PUi.add(content, avisos, 12);
@@ -106,6 +111,7 @@ public final class Inicio {
     private void desenha() {
         if (a.isFinishing() || a.isDestroyed()) return;
         int k = console(a);
+        continua();
         String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
                 + JogosPs2.varrendo + "|" + System.identityHashCode(JogosPs2.lista) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
@@ -134,6 +140,31 @@ public final class Inicio {
         if (ps2 != null) { if (k == PS2) grade(); else fileira(); }
     }
 
+    /** A biblioteca do Switch diz qual foi o último jogo dela (Library.render) */
+    public static void ultimoSwitch(Activity a, Continuar.Jogo j) {
+        Inicio x = atual;
+        if (x == null || x.a != a) return;
+        x.doSwitch = j;
+        x.continua();
+    }
+
+    /** O cartão Continuar: o último jogo aberto, do console da aba; some quando nenhum foi aberto */
+    private void continua() {
+        int k = console(a);
+        JogosPs2.Jogo p = null;
+        if (k != SWITCH) for (JogosPs2.Jogo j : JogosPs2.lista) if (JogosPs2.jogado(a, j) > 0 && (p == null || JogosPs2.jogado(a, j) > JogosPs2.jogado(a, p))) p = j;
+        JogosPs2.Jogo ps = p;
+        Continuar.Jogo j = k == PS2 ? null : doSwitch;
+        if (ps != null && (j == null || JogosPs2.jogado(a, ps) > j.quando))
+            j = new Continuar.Jogo(true, ps.chave(), ps.nome, JogosPs2.jogado(a, ps), JogosPs2.tempo(a, ps), null, () -> Partida.joga(a, ps), () -> abre(ps));
+        String m = j == null ? "" : j.marca() + "|" + a.getResources().getConfiguration().screenWidthDp;
+        if (m.equals(noAlto)) return;
+        noAlto = m;
+        continuar.removeAllViews();
+        continuar.setVisibility(j == null ? View.GONE : View.VISIBLE);
+        if (j != null) continuar.addView(Continuar.cartao(a, j, j.ps2 ? quando -> JogosPs2.capa(a, ps, quando) : null));
+    }
+
     private void abre(JogosPs2.Jogo j) { a.startActivity(new Intent(a, PaginaPs2.class).putExtra("jogo", j.arquivo.getPath())); }
 
     /** Todos: one row that slides */
@@ -148,10 +179,10 @@ public final class Inicio {
         h.setClipToPadding(false);
         LinearLayout r = PUi.row(a);
         r.setGravity(Gravity.TOP);
-        int w = PUi.dp(a, 112);
+        int cel = PUi.dp(a, ForjaSwitch.capaDp(a)), w = cel - PUi.dp(a, 8);   // o tamanho das capas de Switch logo abaixo
         for (JogosPs2.Jogo j : l) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w + PUi.dp(a, 6), LinearLayout.LayoutParams.WRAP_CONTENT);
-            p.rightMargin = PUi.dp(a, 8);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(cel, LinearLayout.LayoutParams.WRAP_CONTENT);
+            p.rightMargin = PUi.dp(a, PUi.GAP);
             r.addView(Tela.jogo(a, j, w, v -> abre(j)), p);
         }
         h.addView(r);
@@ -183,14 +214,13 @@ public final class Inicio {
             PUi.add(ps2, c, 10);
             return;
         }
-        int largura = Math.min(a.getResources().getConfiguration().screenWidthDp - 40, 900), cols = Math.max(3, largura / 150), vao = 8;
-        int w = PUi.dp(a, (largura - vao * (cols - 1)) / (float) cols) - PUi.dp(a, 6);
+        int cel = ForjaSwitch.capaDp(a), cols = Math.max(1, (Math.min(a.getResources().getConfiguration().screenWidthDp, 900) - 40 + PUi.GAP) / (cel + PUi.GAP)), w = PUi.dp(a, cel - 8);
         LinearLayout r = null;
         for (int i = 0; i < l.size(); i++) {
             if (i % cols == 0) { r = PUi.row(a); r.setGravity(Gravity.TOP); PUi.add(ps2, r, i == 0 ? 8 : 12); }
             JogosPs2.Jogo j = l.get(i);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w + PUi.dp(a, 6), LinearLayout.LayoutParams.WRAP_CONTENT);
-            if (i % cols > 0) p.leftMargin = PUi.dp(a, vao);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(PUi.dp(a, cel), LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i % cols > 0) p.leftMargin = PUi.dp(a, PUi.GAP);
             r.addView(Tela.jogo(a, j, w, v -> abre(j)), p);
         }
     }

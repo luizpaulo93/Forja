@@ -91,12 +91,12 @@ public final class OverlayLook {
     }
 
     private static void chosen(View o, boolean on) {
-        o.setBackground(Look.round(on ? Look.PEANUT : 0xFF141D29, Look.dp(o.getContext(), 12)));
+        o.setBackground(Look.round(on ? Look.PEANUT : 0xFF0C1322, Look.dp(o.getContext(), 12)));
         o.setSelected(on);
         Art art = (Art) ((ViewGroup) o).getChildAt(0);
-        art.ink = on ? Look.YELLOW : 0xFF9DAFC4;
+        art.ink = on ? Look.YELLOW : 0xFFA3B4D0;
         art.invalidate();
-        ((TextView) ((ViewGroup) o).getChildAt(1)).setTextColor(on ? 0xFFEAF0F7 : Look.QUIET);
+        ((TextView) ((ViewGroup) o).getChildAt(1)).setTextColor(on ? 0xFFEEF4FF : Look.QUIET);
     }
 
     /** A style small: the pill's one line, the table's rows, Classic's bare text (56 x 28) */

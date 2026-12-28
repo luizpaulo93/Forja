@@ -56,7 +56,7 @@ final class FpsLine extends View {
         float half = p.measureText(s) / 2, x = Math.max(44 * d + half, Math.min(w - 36 * d - half, w * dip / (v.length - 1)));
         if (x - half < 40 * d) return;   // a narrow menu: the mark alone
         p.setTextAlign(Paint.Align.CENTER);
-        p.setColor(0xFFFFB870);
+        p.setColor(0xFF9AD0FF);
         c.drawText(s, x, base, p);
     }
 
@@ -102,7 +102,7 @@ final class FpsLine extends View {
         area.lineTo(right, bottom);
         area.lineTo(left, bottom);
         area.close();
-        p.setShader(new LinearGradient(0, top, 0, bottom, strong > 1 ? 0x6BFF8A3D : 0x57FF8A3D, 0x00FF8A3D, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, top, 0, bottom, strong > 1 ? 0x6B4C9DFF : 0x574C9DFF, 0x004C9DFF, Shader.TileMode.CLAMP));
         p.setStyle(Paint.Style.FILL);
         c.drawPath(area, p);
         p.setShader(null);
@@ -116,10 +116,10 @@ final class FpsLine extends View {
         if (dip < 0) return;
         float x = left + (right - left) * dip / (v.length - 1), y = bottom - (bottom - top) * Math.min(1.05f, v[dip] / max);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(0xFF0E1520);
+        p.setColor(0xFF070B16);
         c.drawCircle(x, y, 4 * d * strong, p);
         p.setStyle(Paint.Style.STROKE);
-        p.setColor(0xFFFF9E3D);
+        p.setColor(0xFF5CC8FF);
         c.drawCircle(x, y, 4 * d * strong, p);
     }
 }

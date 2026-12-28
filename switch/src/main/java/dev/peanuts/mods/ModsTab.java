@@ -63,7 +63,7 @@ public final class ModsTab {
         default void action(String key, String label, Runnable run) {}
     }
 
-    private static final int YELLOW = 0xFFFF8A3D, ROW = 0xFF1D2836, CHIP = 0xFF2A3950, TEXT = 0xFFEAF0F7, QUIET = 0xFF9DAFC4, BAD_TEXT = 0xFFFF9670, BAD = 0xFF3A1C24;
+    private static final int YELLOW = 0xFF4C9DFF, ROW = 0xFF141E33, CHIP = 0xFF1E2C48, TEXT = 0xFFEEF4FF, QUIET = 0xFFA3B4D0, BAD_TEXT = 0xFFFF8F8F, BAD = 0xFF3A1C24;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     static final int SEARCH_FROM = 15;
 
@@ -336,7 +336,7 @@ public final class ModsTab {
         b.sw.setChecked(on);
         b.sw.setContentDescription(b.cheat.name);
         b.sw.setThumbTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {YELLOW, 0xFFBDC1C6}));
-        b.sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAAFF8A3D, 0xFF5F6368}));
+        b.sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAA4C9DFF, 0xFF5F6368}));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sl.leftMargin = Math.round(8 * dp);
         r.addView(b.sw, sl);
@@ -425,7 +425,7 @@ public final class ModsTab {
         int fg, bg;
         switch (look) {
             case NOT_POSSIBLE: fg = BAD_TEXT; bg = BAD; break;
-            case HOLD: fg = 0xFF2B0F02; bg = YELLOW; break;
+            case HOLD: fg = 0xFF04102B; bg = YELLOW; break;
             case RUNNING: fg = YELLOW; bg = CHIP; break;
             default: fg = QUIET; bg = CHIP;
         }
@@ -433,7 +433,7 @@ public final class ModsTab {
         b.chip.setTextColor(fg);
         GradientDrawable d = (GradientDrawable) b.chip.getBackground();
         d.setColor(bg);
-        d.setStroke(look == CheatStatus.Look.RUNNING ? Math.max(1, Math.round(b.chip.getResources().getDisplayMetrics().density)) : 0, 0x66FF8A3D);
+        d.setStroke(look == CheatStatus.Look.RUNNING ? Math.max(1, Math.round(b.chip.getResources().getDisplayMetrics().density)) : 0, 0x664C9DFF);
         b.sw.setEnabled(!bad);
         if (b.field != null) { b.field.setEnabled(!bad); b.field.setFocusable(!bad); }
         b.row.setAlpha(bad ? 0.75f : 1f);
@@ -501,7 +501,7 @@ public final class ModsTab {
         b.field.setMinHeight(Math.round(36 * dp));
         b.field.setPadding(Math.round(14 * dp), 0, Math.round(14 * dp), 0);
         GradientDrawable fb = new GradientDrawable();
-        fb.setColor(0xFF141D29);
+        fb.setColor(0xFF0C1322);
         fb.setStroke(Math.max(1, Math.round(dp)), 0xFF5F6368);
         fb.setCornerRadius(999);
         b.field.setBackground(fb);
@@ -757,13 +757,13 @@ public final class ModsTab {
         name.setEllipsize(TextUtils.TruncateAt.END);
         r.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView chip = chip(c, m.misplaced() ? "Não foi lido" : m.hasCode() ? "Precisa ser montado" : "Próxima abertura");   // as the Mods section's (ModsSection.modRow)
-        if (m.hasCode()) { chip.setTextColor(0xFF2B0F02); ((GradientDrawable) chip.getBackground()).setColor(YELLOW); }
+        if (m.hasCode()) { chip.setTextColor(0xFF04102B); ((GradientDrawable) chip.getBackground()).setColor(YELLOW); }
         r.addView(chip);
         Switch sw = new Switch(c);
         sw.setFocusable(false);
         sw.setChecked(m.enabled);
         sw.setThumbTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {YELLOW, 0xFFBDC1C6}));
-        sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAAFF8A3D, 0xFF5F6368}));
+        sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAA4C9DFF, 0xFF5F6368}));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sl.leftMargin = Math.round(8 * dp);
         r.addView(sw, sl);
@@ -804,12 +804,12 @@ public final class ModsTab {
         t.setText("Reinicie o jogo para aplicar");
         t.setTextSize(13);
         t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setTextColor(0xFF2B0F02);
+        t.setTextColor(0xFF04102B);
         col.addView(t);
         TextView n = new TextView(c);
         n.setText("Salve no jogo antes");
         n.setTextSize(12);
-        n.setTextColor(0xFF2B0F02);
+        n.setTextColor(0xFF04102B);
         col.addView(n);
         bar.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button go = new Button(c);
@@ -817,7 +817,7 @@ public final class ModsTab {
         go.setAllCaps(false);
         go.setTextColor(YELLOW);
         GradientDrawable gb = new GradientDrawable();
-        gb.setColor(0xFF2B0F02);
+        gb.setColor(0xFF04102B);
         gb.setCornerRadius(999);
         go.setBackground(gb);
         go.setOnClickListener(v -> {
