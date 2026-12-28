@@ -116,7 +116,7 @@ public abstract class Setores implements Closeable {
         @Override public void ler(long lba, byte[] out, int off) throws IOException {
             long p = lba * TAM;
             if (p < pos) abre();
-            in.skipNBytes(p - pos);
+            SyncPs2.pula(in, p - pos);
             if (in.readNBytes(out, off, TAM) < TAM) throw new EOFException();
             pos = p + TAM;
         }
