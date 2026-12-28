@@ -56,7 +56,7 @@ def acha(alvo, rola=True):
         for e in telas().iter("node"):
             if any(re.fullmatch(alvo, t or "", re.S) for t in (e.get("text"), e.get("content-desc"))):
                 a = list(map(int, re.findall(r"\d+", e.get("bounds"))))
-                if a[3] > a[1] and a[2] > a[0]:
+                if a[3] > a[1] and a[2] > a[0] and (not rola or a[3] < 2150):   # não na beira de baixo, que é do gesto de voltar
                     return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
         if rola:
             sh("input swipe 540 1700 540 900 300")
@@ -169,7 +169,7 @@ try:
     volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
     toca("Settings.*", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
     volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
-    sh("cmd uimode night yes; settings put system user_rotation 1", ok=False); time.sleep(6); foto("deitado-escuro")
+    sh("cmd uimode night yes; settings put system accelerometer_rotation 0; settings put system user_rotation 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(6); foto("deitado-escuro")
     toca("PS2", False, 5); foto("deitado-ps2")
     sh("cmd uimode night no; settings put system user_rotation 0", ok=False); time.sleep(4)
     # desinstalar e instalar de novo: a pasta Forja fica, e o app relê a BIOS dela
