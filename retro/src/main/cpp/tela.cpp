@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "tela.h"
+#include <algorithm>
+#include <cmath>
+
+static const char* VS = R"(#version 300 es
+uniform vec4 onde; uniform vec4 parte; out vec2 uv;
+void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); uv=parte.xy+p*parte.zw; gl_Position=vec4(onde.xy+p*onde.zw,0,1); })";
+
+// O filtro final. "Nítido" amplia por um múltiplo inteiro e só mistura a borda de cada pixel: sem borrão e sem pixels de tamanhos diferentes
+static const char* FINAL = R"(#version 300 es
+precision highp float;
+uniform sampler2D t; uniform vec2 tam, escala; uniform int modo; uniform vec3 aj; in vec2 uv; out vec4 o;
+vec3 le(vec2 p){ return texture(t,p).rgb; }
+vec3 nitido(vec2 u){ vec2 p=u*tam, m=floor(p-.5)+.5, f=p-m, e=max(escala,vec2(1.)); f=clamp((f-.5)*e+.5,0.,1.); return le((m+f)/tam); }
+void main(){
+  vec3 c;
+  if(modo==2) c=texelFetch(t,ivec2(clamp(uv*tam,vec2(0.),tam-1.)),0).rgb;
+  else if(modo==1) c=le(uv);
+  else if(modo==4){
+    vec2 p=uv*tam; float fx=1./tam.x;
+    vec3 a=nitido(vec2(uv.x,(floor(p.y)+.5)/tam.y));
+    a=a*.7+(le(vec2(uv.x-fx*.6,(floor(p.y)+.5)/tam.y))+le(vec2(uv.x+fx*.6,(floor(p.y)+.5)/tam.y)))*.15;   // o feixe espalha para os lados
+    float d=abs(fract(p.y)-.5)*2., l=dot(a,vec3(.299,.587,.114));
+    float forca=aj.z*smoothstep(1.5,3.,escala.y);                                                          // sem pixels para a linha, sem linha
+    a*=1.-forca*pow(d,mix(1.6,3.2,l));
+    int k=int(mod(gl_FragCoord.x,3.)); vec3 m=k==0?vec3(1.,.86,.86):k==1?vec3(.86,1.,.86):vec3(.86,.86,1.);
+    c=a*mix(vec3(1.),m,min(1.,forca*1.6))*(1.+forca*.55);
+  } else c=nitido(uv);
+  float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,aj.y)*aj.x;
+  o=vec4(clamp(c,0.,1.),1.);
+})";
+
+// Desenho liso: dobra a imagem ligando as diagonais (a regra do Scale2x, de Andrea Mazzoleni)
+static const char* LISO = R"(#version 300 es
+precision highp float;
+uniform sampler2D t; uniform vec2 tam; in vec2 uv; out vec4 o;
+vec3 q(ivec2 p){ return texelFetch(t,clamp(p,ivec2(0),ivec2(tam)-1),0).rgb; }
+bool ig(vec3 a,vec3 b){ vec3 d=abs(a-b); return d.r+d.g+d.b<.06; }
+void main(){
+  vec2 p=uv*tam; ivec2 i=ivec2(floor(p)); vec2 f=fract(p);
+  vec3 e=q(i), b=q(i+ivec2(0,-1)), d=q(i+ivec2(-1,0)), g=q(i+ivec2(1,0)), h=q(i+ivec2(0,1));
+  vec3 c=e;
+  if(!ig(b,h)&&!ig(d,g)){
+    if(f.x<.5&&f.y<.5) c=ig(d,b)?mix(d,b,.5):e; else if(f.x>=.5&&f.y<.5) c=ig(b,g)?mix(b,g,.5):e;
+    else if(f.x<.5) c=ig(d,h)?mix(d,h,.5):e; else c=ig(h,g)?mix(h,g,.5):e;
+  }
+  o=vec4(c,1.);
+})";
+
+static const char* FUNDO = R"(#version 300 es
+precision mediump float;
+uniform sampler2D t; uniform vec2 tam; in vec2 uv; out vec4 o;
+void main(){ vec3 s=vec3(0.); for(int y=-3;y<=3;y++) for(int x=-3;x<=3;x++) s+=texture(t,uv+vec2(x,y)*vec2(.018,.022)).rgb; o=vec4(s/49.*.42,1.); })";
+
+GLuint TelaGL::programa(const char* fs) {
+    auto comp = [](GLenum t, const char* s) { GLuint h = glCreateShader(t); glShaderSource(h, 1, &s, nullptr); glCompileShader(h); GLint ok; glGetShaderiv(h, GL_COMPILE_STATUS, &ok);
+        if (!ok) { char b[512]; glGetShaderInfoLog(h, 512, nullptr, b); Nucleo::registro(RETRO_LOG_ERROR, "shader: %s", b); } return h; };
+    GLuint p = glCreateProgram(), v = comp(GL_VERTEX_SHADER, VS), f = comp(GL_FRAGMENT_SHADER, fs);
+    glAttachShader(p, v); glAttachShader(p, f); glLinkProgram(p); glDeleteShader(v); glDeleteShader(f);
+    return p;
+}
+
+std::string TelaGL::abre(ANativeWindow* w) {
+    if (dpy == EGL_NO_DISPLAY) {
+        dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+        if (!eglInitialize(dpy, nullptr, nullptr)) return "o vídeo (EGL) não iniciou";
+        const EGLint a[] = {EGL_RENDERABLE_TYPE, 0x40, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
+        EGLint n = 0;
+        if (!eglChooseConfig(dpy, a, &cfg, 1, &n) || !n) return "sem modo de vídeo OpenGL ES 3";
+        const EGLint c[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
+        ctx = eglCreateContext(dpy, cfg, EGL_NO_CONTEXT, c);
+        if (ctx == EGL_NO_CONTEXT) return "o OpenGL ES 3 não iniciou";
+    }
+    fechaJanela();
+    sup = eglCreateWindowSurface(dpy, cfg, w, nullptr);
+    if (sup == EGL_NO_SURFACE || !eglMakeCurrent(dpy, sup, sup, ctx)) { sup = EGL_NO_SURFACE; return "a janela do jogo não abriu"; }
+    eglSwapInterval(dpy, 1);
+    if (!pFinal) {
+        pFinal = programa(FINAL); pLiso = programa(LISO); pFundo = programa(FUNDO);
+        glGenTextures(1, &tex); glGenTextures(2, texLiso); glGenFramebuffers(1, &fbo); glGenVertexArrays(1, &vao);
+        glBindVertexArray(vao);
+    }
+    visto = ~0ull;
+    return "";
+}
+
+void TelaGL::fechaJanela() {
+    if (sup == EGL_NO_SURFACE) return;
+    eglMakeCurrent(dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    eglDestroySurface(dpy, sup);
+    sup = EGL_NO_SURFACE;
+}
+
+void TelaGL::fecha() {
+    fechaJanela();
+    if (dpy == EGL_NO_DISPLAY) return;
+    if (ctx != EGL_NO_CONTEXT) eglDestroyContext(dpy, ctx);
+    eglTerminate(dpy);
+    dpy = EGL_NO_DISPLAY; ctx = EGL_NO_CONTEXT; pFinal = 0;
+}
+
+static void textura(GLuint t, GLint f) {
+    glBindTexture(GL_TEXTURE_2D, t);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
+
+void TelaGL::refaz(const Quadro& q) {
+    if (visto == q.n) return;
+    visto = q.n; lisoFeito = 0;
+    textura(tex, GL_LINEAR);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    if (q.larg != tw || q.alt != th) { glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, q.larg, q.alt, 0, GL_RGBA, GL_UNSIGNED_BYTE, q.px.data()); tw = q.larg; th = q.alt; }
+    else glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, q.larg, q.alt, GL_RGBA, GL_UNSIGNED_BYTE, q.px.data());
+}
+
+static void onde(GLuint p, float x, float y, float w, float h, float u, float v, float uw, float vh) {
+    glUseProgram(p);
+    glUniform4f(glGetUniformLocation(p, "onde"), x, y, w, h);
+    glUniform4f(glGetUniformLocation(p, "parte"), u, v, uw, vh);
+}
+
+void TelaGL::desenha(const Quadro& q, float propNucleo, const Imagem& im) {
+    if (!pronta()) return;
+    EGLint W = 0, H = 0;
+    eglQuerySurface(dpy, sup, EGL_WIDTH, &W); eglQuerySurface(dpy, sup, EGL_HEIGHT, &H);
+    largura = W; altura = H;
+    if (!q.larg || W < 1 || H < 1) { glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT); eglSwapBuffers(dpy, sup); return; }
+    refaz(q);
+    GLuint fonte = tex; float fw = tw, fh = th;
+    if (im.filtro == 3 && tw <= 512) {   // duas dobras: 4 vezes
+        for (; lisoFeito < 2; lisoFeito++) {
+            int i = lisoFeito, w = (int) fw * 2 << i, h = (int) fh * 2 << i;
+            glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+            textura(texLiso[i], GL_LINEAR);
+            if (lw[i] != w || lh[i] != h) { glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); lw[i] = w; lh[i] = h; }
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texLiso[i], 0);
+            glViewport(0, 0, w, h);
+            onde(pLiso, -1, -1, 2, 2, 0, 0, 1, 1);
+            glUniform2f(glGetUniformLocation(pLiso, "tam"), w / 2.f, h / 2.f);
+            glBindTexture(GL_TEXTURE_2D, i ? texLiso[0] : tex);
+            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        }
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        fonte = texLiso[1]; fw *= 4; fh *= 4;
+    }
+    // o retângulo do jogo
+    float c = im.corte, prop = im.proporcao > 0 ? im.proporcao : im.proporcao < 0 ? (float) W / H : propNucleo;
+    float w = W, h = W / prop;
+    if (h > H) { h = H; w = H * prop; }
+    if (im.inteira && im.proporcao >= 0) {
+        float base = th > 300 ? th / std::round(th / 224.f) : th;    // com o Mode 7 em alta, a conta é pelas linhas do console
+        base *= 1 - 2 * c;
+        float k = std::floor(h / base);
+        if (k >= 1) { h = base * k; w = std::round(h * prop); }
+    }
+    w = std::min(std::round(w), (float) W); h = std::min(std::round(h), (float) H);
+    float x = std::floor((W - w) / 2), y = im.alto && H > W ? std::floor(H * 0.06f) : std::floor((H - h) / 2);
+    if (y + h > H) y = H - h;
+    ret[0] = x / W; ret[1] = y / H; ret[2] = w / W; ret[3] = h / H;
+    glViewport(0, 0, W, H);
+    glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT);
+    if (im.lados == 1 && (w < W - 2 || h < H - 2)) {
+        onde(pFundo, -1, 1, 2, -2, .06f, .06f, .88f, .88f);
+        glUniform2f(glGetUniformLocation(pFundo, "tam"), tw, th);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    }
+    onde(pFinal, x / W * 2 - 1, 1 - y / H * 2, w / W * 2, -h / H * 2, c, c, 1 - 2 * c, 1 - 2 * c);
+    glUniform2f(glGetUniformLocation(pFinal, "tam"), fw, fh);
+    glUniform2f(glGetUniformLocation(pFinal, "escala"), w / (fw * (1 - 2 * c)), h / (fh * (1 - 2 * c)));
+    glUniform1i(glGetUniformLocation(pFinal, "modo"), im.filtro == 3 ? 0 : im.filtro);
+    glUniform3f(glGetUniformLocation(pFinal, "aj"), im.brilho, im.cor, im.linhas);
+    glBindTexture(GL_TEXTURE_2D, fonte);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    eglSwapBuffers(dpy, sup);
+}
