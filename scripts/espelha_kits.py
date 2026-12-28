@@ -16,8 +16,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 ORIGEM = 'https://github.com/davdxpx/peanuts-kits/releases/latest/download/'
 LICENCA = 'https://raw.githubusercontent.com/davdxpx/peanuts-kits/main/LICENSE'
 TAG = 'kits'
-AQUI = pathlib.Path(__file__).resolve().parent.parent
-RAIZ = AQUI / 'switch/src/main/assets/pnk-trust/root_keys.toml'
+RAIZES = {'4a264e92aec74b19': 'm1SfvQaoOdRbCh+xG7WIG0TtqNrXZ9RhaQgYAOpOvlk='}   # as mesmas de assets/pnk-trust/root_keys.toml, dentro do app
 MAX_KIT, MAX_ARQUIVOS = 64 << 20, 950   # o GitHub aceita até 1000 arquivos por release
 
 
@@ -42,11 +41,10 @@ def chave(b64): return Ed25519PublicKey.from_public_bytes(base64.b64decode(b64))
 
 def confere_feed(feed, sig, delega):
     """A raiz (dentro do app) assina a lista de chaves; uma chave válida dessa lista assina o feed. Qualquer falha levanta exceção"""
-    raizes = dict(re.findall(r'^([0-9a-f]{16})\s*=\s*"([^"]+)"', RAIZ.read_text(), re.M))
     i = delega.index(b'# mncf-signature:')
     _, _, tipo, quem, ass = delega[i:].split()[:5]
-    assert tipo == b'ed25519' and quem.decode() in raizes, 'lista de chaves sem assinatura da raiz'
-    chave(raizes[quem.decode()]).verify(base64.b64decode(ass), hashlib.sha256(delega[:i]).digest())
+    assert tipo == b'ed25519' and quem.decode() in RAIZES, 'lista de chaves sem assinatura da raiz'
+    chave(RAIZES[quem.decode()]).verify(base64.b64decode(ass), hashlib.sha256(delega[:i]).digest())
     hoje, boa = datetime.date.today().isoformat(), None
     for bloco in delega[:i].decode().split('[[delegations]]')[1:]:
         v = dict(re.findall(r'^(\w+)\s*=\s*"([^"]*)"', bloco, re.M))
