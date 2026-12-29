@@ -7,7 +7,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulad
 from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 ID = "01000000000F0A01"
-JOGO = f"am start -n {PAC}/dev.peanuts.app.GameActivity --es title_id {ID} --es name 'Jogo de teste' --es game /x --es pack /x --es forja.ver "
+JOGO = f"am start -n {PAC}/dev.peanuts.app.GameActivity --es title_id {ID} --es name 'Jogo de teste' --es forja.ver "
 def ultima(nome): return f"{SAIDA}/" + sorted(f for f in os.listdir(SAIDA) if f.endswith(f"-{nome}.png"))[-1]
 def fecha(): sh(f"am force-stop {PAC}"); time.sleep(1)
 

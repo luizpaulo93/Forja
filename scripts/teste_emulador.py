@@ -284,7 +284,7 @@ try:
         toca(r"Ajustes \(X\)", False, 5); foto("tablet-ajustes"); volta()
         sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1", ok=False); time.sleep(6); foto("tablet-deitado")
         sh("wm size reset; wm density reset", ok=False); time.sleep(5); sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(9); textos()
-        toca("Switch", False, 5); toca(r"Ajustes \(X\)", False, 5); confere("celular-deitado-ajustes", "BIOS, chaves e firmware", "Ajustes do PS2", "Saves")   # em pé eles ficam no alto; deitado, na Biblioteca
+        toca("Switch", False, 5); toca(r"Ajustes \(X\)", False, 5); confere("celular-deitado-ajustes", "BIOS, chaves e firmware", "Ajustes do PS2", "Ajustes do Wii U")   # em pé eles ficam no alto; deitado, na Biblioteca
         sh("cmd uimode night no; settings put system user_rotation 0; wm size reset; wm density reset", ok=False); time.sleep(4)
         for _ in range(8):   # às vezes o Android fica deitado
             if "ROTATION_0" in sh("dumpsys window displays | grep -m1 -o 'mCurrentRotation=[A-Z0-9_]*'", ok=False): break

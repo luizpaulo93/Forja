@@ -113,6 +113,17 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String id = String.valueOf(getIntent().getStringExtra("title_id"));
         // The run's exit record and the uncaught-exception handler (ExitWatch): first, so even a failure below reaches the launcher's notice. A new record only for a new run
         ExitWatch.game(this, id, getIntent().getStringExtra("name"), saved == null && !hostRunning);
+        String ver = getIntent().getStringExtra("forja.ver");   // só as telas de abrir, sem jogo nenhum: o teste delas (scripts/teste_abertura.py). Esta atividade não é aberta a outros apps
+        if (ver != null) {
+            FrameLayout f = new FrameLayout(this);
+            TextView log = new TextView(this);
+            setContentView(f);
+            immersive();
+            if (ver.equals("prepara")) { dev.peanuts.ui.PrepareCover p = new dev.peanuts.ui.PrepareCover(this, id, getIntent().getStringExtra("name"), null, this::end, this::end); f.addView(p, new FrameLayout.LayoutParams(-1, -1)); p.set(640, 1000); }
+            else dev.peanuts.ui.StartCover.add(this, f, 0, log, this::end);
+            if (ver.equals("falha")) dev.peanuts.ui.StartCover.tail(this, log, false, true, false);
+            return;
+        }
         try {
             Native.load(id);
         } catch (IllegalStateException e) {
@@ -1044,12 +1055,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void start() {
         String id = getIntent().getStringExtra("title_id"), name = getIntent().getStringExtra("name");
         dev.peanuts.ui.StartCover.add(this, rootView, rootView.indexOfChild(pausedView), overlay, this::end);   // Smooth Experience's start screen in place of the log's lines (dev.peanuts.ui.StartCover)
-        String ver = getIntent().getStringExtra("forja.ver");   // só as telas de abrir, sem jogo nenhum: o teste delas (scripts/teste_abertura.py). A atividade não é aberta a outros apps
-        if (ver != null) {
-            if (ver.equals("prepara")) { dev.peanuts.ui.PrepareCover p = new dev.peanuts.ui.PrepareCover(this, id, name, null, this::end, this::end); rootView.addView(p, new FrameLayout.LayoutParams(-1, -1)); p.set(640, 1000); }
-            if (ver.equals("falha")) dev.peanuts.ui.StartCover.tail(this, overlay, false, true, false);
-            return;
-        }
         File game = new File(getIntent().getStringExtra("game")), packDir = new File(getIntent().getStringExtra("pack"));
         File files = getExternalFilesDir(null);
         try {
