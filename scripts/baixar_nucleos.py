@@ -133,8 +133,8 @@ def retro(pasta):
 
 # O do Wii U sai de nucleo-wiiu.yml: o Fractal 921aafb com os patches de nativo/fractal, e os arquivos que ele lê (perfis, fontes e pacotes gráficos).
 # Os dois SHA-256 são os de wiiu.sha256, que aquele fluxo escreve no fim
-WIIU = {'wiiu-libs.zip': '',
-        'wiiu-dados.zip': ''}
+WIIU = {'wiiu-libs.zip': 'd12df45090e6ac8f0e3730b4e74e7e6140ebd76c48eff6f3349ff806ac691cbd',
+        'wiiu-dados.zip': 'c35f26a44cb1f15e9652df21963cee3d9f9ff445ae69a0cb9e2fafdc3b900b76'}
 # A libadrenotools dele também tem os nomes da do ARMSX2
 TROCAS_WIIU = {b'libhook_impl.so': b'libwuhk_impl.so', b'libmain_hook.so': b'libwumn_hook.so', b'libfile_redirect_hook.so': b'libwufr_redirect_hook.so',
                b'libgsl_alloc_hook.so': b'libwug_alloc_hook.so'}
