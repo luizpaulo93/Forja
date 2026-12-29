@@ -19,11 +19,11 @@ def jogo_na_tela(proc):
 
 
 def igual(a, b, corte=(0, 0, 1, 1)):
-    """Quanto duas fotos diferem, em média por canal (0 a 255), no miolo da tela, onde não há botões"""
-    from PIL import Image, ImageChops, ImageStat
+    """Quanto duas fotos diferem, em média por canal (0 a 255), no miolo da tela, onde não há botões. Borrada, porque a definição do cenário muda sozinha com a folga do aparelho"""
+    from PIL import Image, ImageChops, ImageFilter, ImageStat
     x, y = Image.open(a).convert("RGB"), Image.open(b).convert("RGB")
     w, h = x.size; r = (int(w * corte[0]), int(h * corte[1]), int(w * corte[2]), int(h * corte[3]))
-    return sum(ImageStat.Stat(ImageChops.difference(x.crop(r), y.crop(r))).mean) / 3
+    return sum(ImageStat.Stat(ImageChops.difference(*(i.crop(r).filter(ImageFilter.GaussianBlur(6)) for i in (x, y)))).mean) / 3
 
 
 def ultima(nome): return sorted(f for f in os.listdir(SAIDA) if f.endswith(f"-{nome}.png"))[-1]
@@ -36,8 +36,13 @@ def anda(nome, arquivo, proc, teclas, corte):
     confere(nome + "-pagina", "Jogar|Continuar de onde parou", "Qualidade", "Ajustes só deste jogo")
     toca("Jogar", False, 14)
     if not jogo_na_tela(proc): return
+    if proc == "snes":   # definição parada, para as fotos só mudarem se o jogo mudar
+        volta(); toca("Qualidade", espera=2); toca("Economia: .*", espera=2)
+        toca("Voltar ao jogo", espera=4)
     a = tira(nome + "-comeco")
-    for _ in range(3): sh("input keyevent " + " ".join(teclas * 12)); time.sleep(.5)
+    if proc == "snes": sh("input swipe 424 1776 424 1776 4000", ok=False); time.sleep(.5)   # segura a direita no controle da tela
+    else:
+        for _ in range(3): sh("input keyevent " + " ".join(teclas * 12)); time.sleep(.5)
     b = tira(nome + "-mexido")
     time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Qualidade", "Sair do jogo")
     toca("Sair do jogo", espera=5)
@@ -46,7 +51,8 @@ def anda(nome, arquivo, proc, teclas, corte):
     c = tira(nome + "-voltou")
     ac, bc, ab = igual(a, c, corte), igual(b, c, corte), igual(a, b, corte)
     diz(f"{nome}: começo x mexido {ab:.1f}, mexido x voltou {bc:.1f}, começo x voltou {ac:.1f}")
-    if ab > .05 and not (bc < ac * .5): falhas.append(f"{nome}: não voltou ao mesmo ponto")
+    if ab < .05: falhas.append(f"{nome}: o jogo não andou, a prova não vale")
+    if not (bc < ac * .5): falhas.append(f"{nome}: não voltou ao mesmo ponto")
     # o app encerrado de repente, sem aviso: volta ao último ponto guardado
     sh("input keyevent 3"); time.sleep(3)
     sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:{proc})", ok=False); recomeca()
@@ -136,16 +142,17 @@ try:
         # cada proporção e cada filtro
         def ajusta(linha, valor):
             volta()
+            if linha == "Filtro": toca("Imagem", espera=2)
             if toca(linha, espera=2) and toca(valor, espera=2):
                 for _ in range(2):
                     if acha("Voltar ao jogo", False): break
                     volta()
                 toca("Voltar ao jogo", espera=3)
         for v, nome in ((r"Pixels quadrados \(8:7\)", "8x7"), ("Esticada em 16:9", "16x9"), ("Preencher a tela", "cheia"), (r"Como na TV \(4:3\)", "4x3")): ajusta("Proporção da tela", v); foto("snes-proporcao-" + nome)
-        sh("settings put system user_rotation 1", ok=False); time.sleep(5); foto("snes-deitado"); volta(); foto("snes-menu-deitado"); toca("Voltar ao jogo", espera=2)
-        sh("settings put system user_rotation 0", ok=False); time.sleep(4)
+        sh("settings put system user_rotation 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); foto("snes-deitado"); volta(); foto("snes-menu-deitado"); toca("Voltar ao jogo", espera=2)
+        sh("settings put system user_rotation 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(4)
         volta(); toca("Proporção da tela", espera=2); toca("Tela larga de verdade, 16:9", espera=2); confere("snes-larga-pergunta", "O jogo reabre com outro núcleo"); toca("Trocar", False, 2); toca("Voltar ao jogo", espera=16); jogo_na_tela("snes"); foto("snes-larga")
-        sh("settings put system user_rotation 1", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("settings put system user_rotation 0", ok=False); time.sleep(3)
+        sh("settings put system user_rotation 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("settings put system user_rotation 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(3)
         volta(); toca("Sair do jogo", espera=5)
         recomeca(); toca("SNES", False, 3); toca("Super Mario World, Super Nintendo", espera=3); toca("Jogar", False, 12); jogo_na_tela("snes"); foto("snes-zip"); volta(); toca("Sair do jogo", espera=5)
         # o filtro que tira o pixelado, antes e depois
