@@ -48,7 +48,7 @@ def tira(nome): foto(nome); return f"{SAIDA}/{ultima(nome)}"
 def anda(nome, arquivo, proc, teclas, corte):
     """Abre, mexe, sai, volta: a tela de depois é a de antes de sair, e não a do começo"""
     if not toca(arquivo, espera=4): return
-    confere(nome + "-pagina", "Jogar|Continuar de onde parou", "Qualidade", "Ajustes só deste jogo")
+    confere(nome + "-pagina", "Jogar|Continuar de onde parou", "Qualidade", "Pastas deste jogo", "Tudo numa pasta só")
     toca("Jogar", False, 14)
     if not jogo_na_tela(proc): return
     if proc == "snes":   # definição parada, para as fotos só mudarem se o jogo mudar
@@ -57,9 +57,12 @@ def anda(nome, arquivo, proc, teclas, corte):
     a = tira(nome + "-comeco")
     if proc == "snes": time.sleep(25); sh("input swipe 424 1776 424 1776 4000", ok=False); time.sleep(4)   # segura a direita no controle da tela, já com um ponto automático guardado: vale o da saída
     else:
-        for _ in range(3): sh("input keyevent " + " ".join(teclas * 12)); time.sleep(.5)
+        sh("input swipe 336 1522 336 1522 3000", ok=False); sh("input swipe 235 1425 235 1425 2000", ok=False); time.sleep(1)   # segura a direita e a cima no controle da tela: um toque de tecla do adb dura menos que um quadro
+        for _ in range(3): sh("input keyevent --longpress " + " ".join(teclas * 4)); time.sleep(.5)
     b = tira(nome + "-mexido")
-    time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Qualidade", "Sair do jogo")
+    time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Velocidade do jogo", "Sair do jogo")
+    if not acha("Qualidade"): falhas.append(nome + "-menu: sem Qualidade, nem rolando")
+    fecha_menu(); time.sleep(1); volta(); time.sleep(1)   # abre de novo, no alto: puxar o menu para baixo o fecha
     toca("Sair do jogo", espera=5)
     confere(nome + "-saiu", "Continuar de onde parou")
     toca("Continuar de onde parou", False, 12); jogo_na_tela(proc)
@@ -82,6 +85,30 @@ def conta(f):
     for n, c in sorted(im.getcolors(40000), reverse=True)[:6]:
         if n > 1500 and all(5 <= x % 16 <= 11 for x in c): return (c[0] >> 4 << 8) + (c[1] >> 4 << 4) + (c[2] >> 4)
     return -1
+
+
+def efeitos_wiiu():
+    """O Mario Kart 8 espera cada efeito ficar pronto, para nada sumir da tela; os outros jogos ficam como estavam. A mesma prova, com o número dele, e o que o motor recebeu, lido do registro"""
+    import shutil
+    d = "corrida/Prova de corrida"; shutil.rmtree("corrida", ignore_errors=True); shutil.copytree(PROVA, d); n = 0
+    for f in ("code/app.xml", "meta/meta.xml"):
+        t = open(f"{d}/{f}", encoding="utf-8").read(); u = re.sub(r"(<title_id[^>]*>)[^<]*", r"\g<1>000500001010EC00", t); n += t != u
+        open(f"{d}/{f}", "w", encoding="utf-8").write(re.sub(r"(<longname_\w+[^>]*>)[^<]+", r"\g<1>Prova de corrida", u))
+    if n != 2: falhas.append(f"wiiu-efeitos: o número do jogo entrou em {n} arquivos, o teste não vale")
+    adb("push", d, RAIZ + "/Wii U/Jogos/", t=300)
+    def motor(nome, quer):
+        le = lambda: re.findall(r"wiiu: abrindo .*efeitos em segundo plano (\w+)", open(f"{SAIDA}/logcat.txt", errors="replace").read())
+        antes = len(le()); toca("Jogar|Continuar de onde parou", True, 30); jogo_na_tela("wiiu"); foto("wiiu-efeitos-" + nome); recomeca(); l = le()[antes:]
+        diz(f"wiiu-efeitos, {nome}: o motor recebeu {l[-1:]}, esperado {quer}")
+        if l[-1:] != [quer]: falhas.append(f"wiiu-efeitos, {nome}: o motor recebeu {l[-1:]}")
+    def pagina(jogo): recomeca(); toca("Wii U", False, 3); procura(12); return toca(jogo + ", Wii U", espera=4)
+    if pagina("Prova de corrida"): motor("corrida", "false")
+    if pagina("Prova do Forja"): motor("outro-jogo", "true")
+    # a escolha da pessoa vale mais, só naquele jogo
+    if pagina("Prova de corrida"):
+        toca("Desempenho", espera=3); foto("wiiu-efeitos-ajuste"); diz(f"      ajustes: {textos()[:40]}"); toca("Preparar os efeitos em segundo plano", espera=2); foto("wiiu-efeitos-ligado"); volta(); time.sleep(2)
+        motor("corrida-ligada", "true")
+    if pagina("Prova do Forja"): motor("outro-jogo-depois", "true")
 
 
 def queda_wiiu():
@@ -191,7 +218,7 @@ try:
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
-    if P == "wiiu": wiiu(); queda_wiiu()
+    if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
     if P == "camera": camera()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"

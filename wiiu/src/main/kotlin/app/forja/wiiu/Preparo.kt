@@ -132,7 +132,7 @@ object Preparo {
             pacote(c, id, "fps", WiiU.valor(c, a.chave, WiiU.QUADROS)) { it.fpsSetting() }
         }
         NativeSettings.saveSettings()
-        Log.i(TAG, "wiiu: abrindo $caminho, resolução ${WiiU.valor(c, a.chave, WiiU.RESOLUCAO)}")
+        Log.i(TAG, "wiiu: abrindo $caminho, resolução ${WiiU.valor(c, a.chave, WiiU.RESOLUCAO)}, efeitos em segundo plano ${NativeSettings.getAsyncShaderCompile()}")
     }
 
     /** As atualizações e o DLC da pasta do jogo entram na lista do motor, que escolhe a versão mais nova */

@@ -28,6 +28,7 @@ import app.forja.tela.ListaOpcoes;
 import app.forja.tela.Mais;
 import app.forja.tela.Opcoes;
 import app.forja.tela.Tela;
+import app.forja.tela.Velocidade;
 import dev.peanuts.app.Qualidade;
 import dev.peanuts.app.R;
 import dev.peanuts.ui.PUi;
@@ -115,6 +116,7 @@ final class MenuRetro {
         LinearLayout c = Tela.cartao(corpo, null);
         Tela.linha(c, "save_down", "Salvar o ponto", "Guarda este exato momento em um dos lugares", v -> vai("Salvar o ponto"));
         Tela.linha(c, "save_up", "Carregar um ponto", "Volta a um momento guardado", v -> vai("Carregar um ponto"));
+        Tela.linha(c, "gauge", Velocidade.TITULO, Velocidade.nome(a.rapidez()), v -> Velocidade.abre(a, a.rapidez(), a::rapidez, this::monta));
         Tela.linha(c, "fast_forward", "Avanço rápido", nome("velocidade"), null).toggle(a, a.estaAcelerando(), (x, on) -> a.acelera(on));
         int n = m.nivel(a, a.chave);
         c = Tela.cartao(corpo, "Ajustes deste jogo");

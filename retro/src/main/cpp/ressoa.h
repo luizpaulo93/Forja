@@ -21,6 +21,12 @@ public:
     std::atomic<uint32_t> faltas{0};
     uint32_t tem() const { return esc.load(std::memory_order_acquire) - lei.load(std::memory_order_acquire); }
     void limpa() { lei.store(esc.load()); }
+    /** n quadros calados: a fila começa cheia o bastante quando o som chega em pedaços (Estica) */
+    void cala(int n) {
+        uint32_t e = esc.load(std::memory_order_relaxed);
+        for (int i = 0; i < n && i < (int) TAM / 2; i++, e++) fila[(e & MASC) * 2] = fila[(e & MASC) * 2 + 1] = 0;
+        esc.store(e, std::memory_order_release);
+    }
 
     void poe(const int16_t* d, size_t n) {
         uint32_t e = esc.load(std::memory_order_relaxed);

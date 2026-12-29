@@ -42,7 +42,7 @@ public final class WiiU {
         RITMO = new Opcoes.Opcao("ritmo", "Qualidade", "gauge", "Ritmo dos quadros", "Distribui os quadros por igual quando o jogo não chega aos 60, sem mudar a velocidade dele", "0",
             "0", "O do jogo", "1", "30 fixos", "3", "40 fixos, em tela de 120 Hz", "2", "30 ou 60, o que der").nivel(),
         SINCRONIA = new Opcoes.Opcao("sincronia", "Qualidade", "gauge", "Sincronia com a tela", "", "1", "1", "Normal", "2", "Sem esperar a tela"),
-        SOMBREADORES = new Opcoes.Opcao("sombreadores", "Desempenho", "cpu", "Preparar os efeitos em segundo plano", "Evita travadas na primeira vez que cada coisa aparece. Um objeto pode demorar um instante para surgir", "1", "0", "Não", "1", "Sim"),
+        SOMBREADORES = new Opcoes.Opcao("sombreadores", "Desempenho", "cpu", "Preparar os efeitos em segundo plano", "Evita travadas na primeira vez que cada coisa aparece. Um objeto pode demorar um instante para surgir. No Mario Kart 8 já vem desligado, para nada sumir na corrida", "1", "0", "Não", "1", "Sim"),
         BATERIA = new Opcoes.Opcao("bateria", "Desempenho", "cpu", "Poupar bateria", "Deixa o processador descansar quando o jogo tem folga", "0", "0", "Não", "1", "Sim").nivel(),
         CPU = new Opcoes.Opcao("cpu", "Desempenho", "cpu", "Processador do console", "O automático serve para quase todos. Um núcleo é mais lento e resolve travamentos de alguns jogos", "4",
             "4", "Automático", "3", "Três núcleos", "1", "Um núcleo", "0", "Um núcleo, modo de teste (muito lento)").reabre(),
@@ -87,7 +87,14 @@ public final class WiiU {
             if (q == BATERIA) return n == Qualidade.ECONOMIA ? "1" : "0";
             return q.padrao;
         }
+        @Override public String valor(Context c, String jogo, Opcoes.Opcao q) {
+            return q == SOMBREADORES && semEspera(jogo) && opcoes(c).le(jogo, q.chave, null) == null ? "0" : super.valor(c, jogo, q);
+        }
     };
+
+    /** Mario Kart 8 (Japão, EUA, Europa). Com os efeitos em segundo plano, o motor pula cada desenho até o efeito dele ficar pronto, e numa corrida isso some com itens, corredores e
+     *  pedaços da pista. Aqui cada efeito novo é esperado, e fica guardado para as próximas vezes. A escolha da pessoa, no jogo ou no geral, vale mais */
+    private static boolean semEspera(String jogo) { return "000500001010EB00".equalsIgnoreCase(jogo) || "000500001010EC00".equalsIgnoreCase(jogo) || "000500001010ED00".equalsIgnoreCase(jogo); }
 
     public static String valor(Context c, String jogo, Opcoes.Opcao q) { return MAIS.valor(c, jogo, q); }
 
