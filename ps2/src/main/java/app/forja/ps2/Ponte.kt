@@ -277,7 +277,7 @@ object Ponte {
         // A tela de abertura fica até a imagem do jogo tomar o lugar da biblioteca do núcleo, que não é para aparecer; parado depois de rodar, só o azul, até fechar
         var cobre by androidx.compose.runtime.remember { mutableStateOf(true) }
         LaunchedEffect(estado) { if (estado == EmuState.RUNNING && cobre) { delay(700); cobre = false } }
-        if ((estado == EmuState.STOPPED || estado == EmuState.RUNNING && (cobre || retomada == 1)) && falha == null && !cartao) Box(
+        if ((estado == EmuState.STOPPED || estado == EmuState.RENDER_UNSUPPORTED || estado == EmuState.RUNNING && (cobre || retomada == 1)) && falha == null && !cartao) Box(
             Modifier.fillMaxSize().background(Color(0xFF103A86)),
         ) {
             if (estado != EmuState.STOPPED || !rodou) Abertura(Modifier.fillMaxSize(), if (retomada == 1) "Voltando para onde você parou" else "Abrindo o jogo")
