@@ -69,6 +69,7 @@ final class AbreMais {
 
     /** Há um ponto de onde parou, na pasta do jogo */
     static boolean temPonto(JogosMais.Jogo j) {
+        if (j.console == Console.WIIU) return WiiU.ponto(j.chave).length() > 0;
         File d = j.pasta();
         File[] l = d == null ? null : new File(d, Pastas.SAVES + "/Estados").listFiles((x, n) -> n.startsWith("auto."));
         return l != null && l.length > 0;

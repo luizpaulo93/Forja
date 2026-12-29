@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p nucleos && gh release download compilacao -p driver-xclipse.zip -D nucleos --clobber || true
           gh release download nucleos-novos -p 'libbsnes*.so' -D nucleos --clobber
+          gh release download nucleos-novos -p 'wiiu-*.zip' -D nucleos --clobber || true
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain

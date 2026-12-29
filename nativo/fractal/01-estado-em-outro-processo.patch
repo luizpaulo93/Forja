@@ -613,7 +613,7 @@ index 0000000..12cbdaf
 +void RPLLoader_ForjaGuardaAtalhos(ForjaSaida& s);
 +bool RPLLoader_ForjaDevolveAtalhos(ForjaEntrada& e);
 diff --git a/src/Cafe/SaveState/SaveState.cpp b/src/Cafe/SaveState/SaveState.cpp
-index 6a6c0a7..d6f62b4 100644
+index 6a6c0a7..02ef582 100644
 --- a/src/Cafe/SaveState/SaveState.cpp
 +++ b/src/Cafe/SaveState/SaveState.cpp
 @@ -5,6 +5,7 @@
@@ -701,6 +701,15 @@ index 6a6c0a7..d6f62b4 100644
  
  		if (wasPaused)
  			coreinit::SaveState_AdjustMenuPauseSuspend(+1);
+@@ -656,7 +704,7 @@ namespace
+ 		s_lastDurationMs.store(elapsedMs, std::memory_order_relaxed);
+ 		cemuLog_log(LogType::Force, "SaveState: saved slot {} ({:.1f} MB raw -> {:.1f} MB zstd, 4MB stream) in {} ms",
+ 			slot, hdr.memUncompressedSize / (1024.0 * 1024.0), hdr.memCompressedSize / (1024.0 * 1024.0), elapsedMs);
+-		if (notifyUser && slot >= 0)
++		if (notifyUser && slot >= 0 && slot != kNumSlots - 1)   // the last slot is Forja's automatic one
+ 			LatteOverlay_pushNotification(fmt::format("State saved to Slot {}", slot + 1), 2500);
+ 		return Result::Ok;
+ 	}
 @@ -698,6 +746,11 @@ namespace
  
  		// Stream-verify compressed payload CRC32 in 4 MB chunks (no huge allocation!)
@@ -741,6 +750,15 @@ index 6a6c0a7..d6f62b4 100644
  		const bool stateOk = memOk && DeserializeStateBlob(stateBlob);
  		if (stateOk)
  			snd_core::SaveState_OnPostLoad();
+@@ -775,7 +840,7 @@ namespace
+ 			slot, hdr.memCompressedSize / (1024.0 * 1024.0), elapsedMs);
+ 		if (slot == kUndoSlot)
+ 			LatteOverlay_pushNotification("Undo Load complete", 2500);
+-		else
++		else if (slot != kNumSlots - 1)
+ 			LatteOverlay_pushNotification(fmt::format("State loaded from Slot {}", slot + 1), 2500);
+ 		return Result::Ok;
+ 	}
 diff --git a/src/Cafe/SaveState/SaveState.h b/src/Cafe/SaveState/SaveState.h
 index bdb0703..aeaf143 100644
 --- a/src/Cafe/SaveState/SaveState.h

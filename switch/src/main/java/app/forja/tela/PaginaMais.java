@@ -121,6 +121,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         }
         LinearLayout s = Tela.cartao(c, "Ajustes só deste jogo");
         for (String g : Opcoes.grupos(m.lista())) if (!g.equals("Qualidade")) Tela.linha(s, AjustesMais.icone(g), g, AjustesMais.resumo(m, g), x -> startActivity(AjustesMais.intencao(this, j, g)));
+        if (j.console == Console.WIIU) AjustesMais.tudo(this, Tela.cartao(c, null));
         if (y > 0) { ScrollView sv = rola(findViewById(android.R.id.content)); if (sv != null) sv.post(() -> sv.scrollTo(0, y)); }
     }
 

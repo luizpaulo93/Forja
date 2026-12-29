@@ -205,7 +205,7 @@ public final class PaginaSaves extends Activity {
     private static String titulo(String item, Registro r) {
         String p = item.substring(item.lastIndexOf('/') + 1);
         if (p.equals("cartao")) return "Cartão de memória";
-        if (p.equals("cartucho")) return "Save do jogo";
+        if (p.equals("cartucho") || p.equals("save")) return "Save do jogo";
         if (p.startsWith("estado ")) { String n = p.substring(p.lastIndexOf('.') + 1); return n.matches("\\d+") ? "Estado salvo, posição " + Integer.parseInt(n) : n.equals("autosave") ? "Ponto exato em que o jogo parou" : "Estado salvo automático"; }
         if (item.startsWith("ps2/")) return p;
         return p.equals("principal") ? "Save do jogo" : r.quem.isEmpty() ? "Outro usuário" : "Save de " + r.quem;

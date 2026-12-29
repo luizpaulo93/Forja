@@ -27,7 +27,13 @@ final class SavesMais {
     static void soma(Context c, List<SavesForja.Local> out) {
         for (JogosMais.Jogo j : JogosMais.lista) {
             File d = j.pasta();
-            if (d == null || j.console == Console.WIIU || Mais.de(j.console) == null) continue;
+            if (d == null || Mais.de(j.console) == null) continue;
+            if (j.console == Console.WIIU) {
+                if (j.chave.length() != 16) continue;
+                out.add(new DeWiiU(c, j, false));
+                if (WiiU.valor(c, j.chave, WiiU.LEVA).equals("1")) out.add(new DeWiiU(c, j, true));
+                continue;
+            }
             out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), false));
             out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), true));
         }
@@ -62,6 +68,50 @@ final class SavesMais {
         @Override void jogado(long ms) { JogosMais.tempo(c, j, ms); }
         /** O núcleo que fez o ponto que está no arquivo; sem um, o que este aparelho usaria */
         @Override String versao() { String v = ponto ? marca(alvo()) : ""; return v != null ? v : nucleo(c, j); }
+    }
+
+    /** O save do Wii U é uma pasta na memória do console, e o ponto exato, um arquivo do motor */
+    private static final class DeWiiU extends SavesForja.Local {
+        final Context c; final JogosMais.Jogo j; final boolean ponto;
+        DeWiiU(Context c, JogosMais.Jogo j, boolean ponto) { super("wiiu/" + j.chave + "/" + (ponto ? "estado " + PONTO : "save"), j.nome, null, true); this.c = c; this.j = j; this.ponto = ponto; }
+        @Override Map<String, File> arquivos() {
+            if (ponto) { File f = WiiU.ponto(j.chave); return f.length() > 0 ? Collections.singletonMap("ponto.fsst", f) : Collections.emptyMap(); }
+            Map<String, File> m = new java.util.LinkedHashMap<>();
+            junta(new File(WiiU.save(j.chave), "user"), "user", m);
+            return m;
+        }
+        private static void junta(File d, String rel, Map<String, File> m) {
+            File[] l = d.listFiles();
+            if (l == null) return;
+            java.util.Arrays.sort(l);
+            for (File f : l) if (f.isDirectory()) junta(f, rel + "/" + f.getName(), m); else if (!f.getName().startsWith(".")) m.put(rel + "/" + f.getName(), f);
+        }
+        @Override boolean aberto() { return AbreMais.aberto(c, ":wiiu"); }
+        @Override void entra(File de, File trabalho) throws IOException {
+            if (aberto()) throw new IOException("o jogo está aberto");
+            if (ponto) { copia(new File(de, "ponto.fsst"), WiiU.ponto(j.chave)); return; }
+            File novo = new File(de, "user"), d = WiiU.save(j.chave), n = new File(d, ".user.parte"), v = new File(d, ".user.antes"), u = new File(d, "user");
+            if (!novo.isDirectory()) throw new IOException("o save guardado não é de Wii U");
+            AbreMais.apaga(n); n.delete(); AbreMais.apaga(v); v.delete();
+            copiaPasta(novo, n);
+            if (u.exists() && !u.renameTo(v)) throw new IOException("não consegui trocar o save");
+            if (!n.renameTo(u)) { v.renameTo(u); throw new IOException("não consegui trocar o save"); }
+            AbreMais.apaga(v); v.delete();
+        }
+        private static void copiaPasta(File de, File para) throws IOException {
+            if (!para.isDirectory() && !para.mkdirs() && !para.isDirectory()) throw new IOException("não consegui criar " + para);
+            File[] l = de.listFiles();
+            if (l != null) for (File f : l) if (f.isDirectory()) copiaPasta(f, new File(para, f.getName())); else copia(f, new File(para, f.getName()));
+        }
+        private static void copia(File de, File para) throws IOException {
+            File d = para.getParentFile();
+            if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException("não consegui criar " + d);
+            File t = new File(d, "." + para.getName() + ".parte");
+            try { Files.copy(de.toPath(), t.toPath(), StandardCopyOption.REPLACE_EXISTING); t.setLastModified(System.currentTimeMillis()); Files.move(t.toPath(), para.toPath(), StandardCopyOption.REPLACE_EXISTING); } finally { t.delete(); }
+        }
+        @Override long jogado() { return JogosMais.tempo(c, j); }
+        @Override void jogado(long ms) { JogosMais.tempo(c, j, ms); }
+        @Override String versao() { return ponto ? WiiU.NUCLEO : "wiiu"; }
     }
 
     static String nucleo(Context c, JogosMais.Jogo j) { return j.console == Console.N64 ? N64.NUCLEO : Snes.NUCLEOS[Snes.larga(Snes.valor(c, j.chave, Snes.PROPORCAO)) ? 1 : 0]; }

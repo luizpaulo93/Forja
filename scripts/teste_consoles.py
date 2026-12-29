@@ -66,7 +66,7 @@ try:
     z = io.BytesIO(); zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED).writestr("dentro/Super Mario World (USA).smc", b"\0" * 512 + baixa("snes", "PPU/Rings/Rings.sfc")); poe(S + "/Super Mario World.zip", z.getvalue())   # só o nome é de jogo: prova a capa pelo nome
     poe(S + "/monstro.fig", baixa("snes", "Games/MonsterFarmJump/MonsterFarmJump.sfc"))
     poe(S + "/leia.zip", b"nada")
-    n = baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"); poe(N + "/coordenadas.n64", n)
+    coord = baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"); poe(N + "/coordenadas.n64", coord)
     poe(N + "/controle.z64.gz", gzip.compress(baixa("n64", "Input/CPU/InputCPU.N64")))
     b = bytearray(baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
     toca("Procurar", False, 15); confere("snes-lista", "3 jogos", "Super Mario World")

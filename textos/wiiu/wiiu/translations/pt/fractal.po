@@ -1,0 +1,4281 @@
+# Textos do Fractal v0.4-beta (MPL-2.0) em português do Brasil. Onde a frase fala do app, aqui ele se chama Forja.
+# The msgid is the English text passed to tr()/trNoop() in the Kotlin sources.
+# Cemu core strings live in cemu.po (generated from upstream Cemu); entries here win over it.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fractal\n"
+"PO-Revision-Date: 2026-11-10 00:00+0000\n"
+"Last-Translator: Fractal\n"
+"Language-Team: Fractal\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "30 FPS"
+msgstr "30 FPS"
+
+msgid "30 FPS gives steadier frame pacing when the device can't hold 60. Picking a limit enables FPS++."
+msgstr "30 FPS deixa o ritmo dos quadros mais estável quando o aparelho não segura 60. Escolher um limite ativa o FPS++."
+
+msgid "60 FPS"
+msgstr "60 FPS"
+
+msgid "About Fractal"
+msgstr "Sobre o Forja"
+
+msgid "About title"
+msgstr "Sobre o jogo"
+
+msgid "Above"
+msgstr "Acima"
+
+msgid "Account information"
+msgstr "Informações da conta"
+
+msgid "Account name may not be empty!"
+msgstr "O nome da conta não pode estar vazio!"
+
+msgid "Account settings"
+msgstr "Configurações da conta"
+
+msgid "AccountId missing (The account is not connected to a NNID/PNID)"
+msgstr "AccountId ausente (a conta não está vinculada a um NNID/PNID)"
+
+msgid "AccountPasswordCache is empty (The remember password option on your Wii U must be enabled for this account before dumping it)"
+msgstr "AccountPasswordCache está vazio (a opção de \"lembrar senha\" no seu Wii U precisa estar ativada nesta conta antes de extraí-la)"
+
+msgid "Accurate barriers"
+msgstr "Barreiras precisas"
+
+msgid "Active account"
+msgstr "Conta ativa"
+
+msgid "Active preset"
+msgstr "Predefinição ativa"
+
+msgid "Activity"
+msgstr "Atividade"
+
+msgid "Add folder"
+msgstr "Adicionar pasta"
+
+msgid "Add game folder"
+msgstr "Adicionar pasta de jogos"
+
+msgid "Add macro"
+msgstr "Adicionar macro"
+
+msgid "Add step"
+msgstr "Adicionar etapa"
+
+msgid "Add the folder where your Wii U games are. Fractal looks for games in every folder inside it."
+msgstr "Adicione a pasta onde estão seus jogos de Wii U. O Forja procura jogos em todas as pastas dentro dela."
+
+msgid "Add to favorites"
+msgstr "Adicionar aos favoritos"
+
+msgid "Advanced"
+msgstr "Avançado"
+
+msgid "All graphic packs"
+msgstr "Todos os graphic packs"
+
+msgid "All set. You can reopen this setup any time from the library options or the settings."
+msgstr "Tudo pronto. Você pode abrir esta configuração de novo quando quiser pelas opções da biblioteca ou pelas configurações."
+
+msgid "AMD FSR 1"
+msgstr "AMD FSR 1"
+
+msgid "Android always syncs to the display. Triple buffering (mailbox) lets the game run without waiting for the screen; if the driver does not offer it, double buffering is used"
+msgstr "O Android sempre sincroniza com a tela. O buffer triplo (mailbox) deixa o jogo rodar sem esperar pela tela; se o driver não oferecer, é usado o buffer duplo"
+
+msgid "Animated"
+msgstr "Animado"
+
+msgid "App and console language, GamePad screen position, battery saving"
+msgstr "Idioma do aplicativo e do console, posição da tela do GamePad, economia de bateria"
+
+msgid "App language"
+msgstr "Idioma do aplicativo"
+
+msgid "Appearance"
+msgstr "Aparência"
+
+msgid "Are you really sure you want to delete the following entry?"
+msgstr "Tem certeza de que deseja excluir o item a seguir?"
+
+msgid "Are you sure you want to delete the account {0} with id {1}?"
+msgstr "Tem certeza de que deseja excluir a conta {0} com ID {1}?"
+
+msgid "Are you sure you want to exit?"
+msgstr "Tem certeza de que deseja sair?"
+
+msgid "Async shader compile"
+msgstr "Compilação assíncrona de shaders"
+
+msgid "Audio"
+msgstr "Áudio"
+
+msgid "Audio output"
+msgstr "Saída de áudio"
+
+msgid "Audio settings"
+msgstr "Configurações de áudio"
+
+msgid "Australia"
+msgstr "Austrália"
+
+msgid "Auto"
+msgstr "Automático"
+
+msgid "Auto (recommended)"
+msgstr "Automático (recomendado)"
+
+msgid "Available"
+msgstr "Disponíveis"
+
+msgid "Axis"
+msgstr "Eixo"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Base"
+msgstr "Base"
+
+msgid "Base game"
+msgstr "Jogo base"
+
+msgid "Below"
+msgstr "Abaixo"
+
+msgid "Bicubic"
+msgstr "Bicúbico"
+
+msgid "Bilinear"
+msgstr "Bilinear"
+
+msgid "Birthday"
+msgstr "Data de nascimento"
+
+msgid "Blow mic"
+msgstr "Soprar mic"
+
+msgid "blow mic"
+msgstr "Soprar mic"
+
+msgid "Blur"
+msgstr "Desfoque"
+
+msgid "Boot sound"
+msgstr "Som de inicialização"
+
+msgid "Bottom center"
+msgstr "Inferior central"
+
+msgid "Bottom left"
+msgstr "Inferior esquerda"
+
+msgid "Bottom right"
+msgstr "Inferior direita"
+
+msgid "Breathing facets"
+msgstr "Facetas pulsantes"
+
+msgid "Button combinations for emulator actions"
+msgstr "Combinações de botões para ações do emulador"
+
+msgid "Buttons"
+msgstr "Botões"
+
+msgid "Buttons pressed together while the macro is held"
+msgstr "Botões pressionados juntos enquanto a macro estiver pressionada"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cancel compressing title"
+msgstr "Cancelar compressão do título"
+
+msgid "Cancel installing title"
+msgstr "Cancelar instalação do título"
+
+msgid "Carousel"
+msgstr "Carrossel"
+
+msgid "Cemu original authors: {0}"
+msgstr "Autores originais do Cemu: {0}"
+
+msgid "Changes apply right away, so this screen is the preview."
+msgstr "As mudanças valem na hora, então esta tela já é a prévia."
+
+msgid "Changes discarded"
+msgstr "Alterações descartadas"
+
+msgid "Checking the zip…"
+msgstr "Verificando o zip…"
+
+msgid "Checking version..."
+msgstr "Verificando versão…"
+
+msgid "China"
+msgstr "China"
+
+msgid "Chinese"
+msgstr "Chinês"
+
+msgid "Choose the language of the app. You can change it later in the settings."
+msgstr "Escolha o idioma do aplicativo. Você pode mudar depois nas configurações."
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "click"
+msgstr "clique"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Collecting list of files..."
+msgstr "Coletando lista de arquivos..."
+
+msgid "Combo"
+msgstr "Combinação"
+
+msgid "coming after device tests"
+msgstr "virá depois dos testes nos aparelhos"
+
+msgid "Compensates for a screen that uses the piecewise sRGB curve instead of a pure gamma curve. More accurate dark scenes, but may cause banding"
+msgstr "Compensa telas que usam a curva sRGB por partes em vez de uma curva de gama pura. Cenas escuras mais fiéis, mas pode causar faixas de cor"
+
+msgid "Compressing title"
+msgstr "Comprimindo título"
+
+msgid "Configuration"
+msgstr "Configuração"
+
+msgid "Configure game"
+msgstr "Configurar jogo"
+
+msgid "Confirmation"
+msgstr "Confirmação"
+
+msgid "Console language"
+msgstr "Idioma do console"
+
+msgid "Controller"
+msgstr "Controle"
+
+msgid "Controller has no motion sensors"
+msgstr "O controle não tem sensores de movimento"
+
+msgid "Controller profiles"
+msgstr "Perfis de controle"
+
+msgid "Controller settings"
+msgstr "Configurações de controles"
+
+msgid "Controller {0}"
+msgstr "Controle {0}"
+
+msgid "Controllers"
+msgstr "Configurar controles"
+
+msgid "Controls"
+msgstr "Controles"
+
+msgid "Controls the accuracy of floating point multiplication in shaders"
+msgstr "Controla a precisão da multiplicação de ponto flutuante nos shaders"
+
+msgid "Convert to WUA"
+msgstr "Converter para WUA"
+
+msgid "Converting files..."
+msgstr "Convertendo arquivos..."
+
+msgid "Copied to clipboard"
+msgstr "Copiado para a área de transferência"
+
+msgid "Could not decrypt title because title.tik is missing."
+msgstr "Não foi possível descriptografar o título porque falta o title.tik."
+
+msgid "Could not decrypt title. Make sure that keys.txt contains the correct disc key for this title."
+msgstr "Não foi possível descriptografar o título. Verifique se o keys.txt tem a chave de disco correta deste título."
+
+msgid "Could not load releases: {0}"
+msgstr "Não foi possível carregar as versões: {0}"
+
+msgid "Could not open the chosen file"
+msgstr "Não foi possível abrir o arquivo escolhido"
+
+msgid "Couldn't create shortcut for game"
+msgstr "Não foi possível criar o atalho do jogo"
+
+msgid "Country"
+msgstr "País"
+
+msgid "CPU"
+msgstr "CPU"
+
+msgid "CPU mode"
+msgstr "Modo da CPU"
+
+msgid "CPU usage"
+msgstr "Uso de CPU"
+
+msgid "CPU usage of Fractal in percent"
+msgstr "Uso de CPU do Forja em porcentagem"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Create new account"
+msgstr "Criar nova conta"
+
+msgid "Create shortcut"
+msgstr "Criar atalho"
+
+msgid "Current"
+msgstr "Atual"
+
+msgid "Current choice"
+msgstr "Escolha atual"
+
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "Custom driver"
+msgstr "Driver personalizado"
+
+msgid "Custom driver failed"
+msgstr "O driver personalizado falhou"
+
+msgid "Custom drivers"
+msgstr "Drivers personalizados"
+
+msgid "Custom drivers are not supported on this GPU; the system driver is used"
+msgstr "Drivers personalizados não são compatíveis com esta GPU; é usado o driver do sistema"
+
+msgid "D-pad"
+msgstr "Direcional"
+
+msgid "Deadzone"
+msgstr "Zona morta"
+
+msgid "Debug"
+msgstr "Depuração"
+
+msgid "Default"
+msgstr "Padrão"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Delete macro"
+msgstr "Excluir macro"
+
+msgid "Delete profile"
+msgstr "Excluir perfil"
+
+msgid "Delete step"
+msgstr "Excluir etapa"
+
+msgid "Delete the macro \"{0}\"?"
+msgstr "Excluir a macro \"{0}\"?"
+
+msgid "Delete the profile \"{0}\" with its layout and macros?"
+msgstr "Excluir o perfil \"{0}\" com seu layout e suas macros?"
+
+msgid "Deleted title entry"
+msgstr "Item do título excluído"
+
+msgid "Deletes the shader and pipeline caches of this game; they are rebuilt while playing"
+msgstr "Apaga os caches de shaders e pipelines deste jogo; eles são refeitos enquanto você joga"
+
+msgid "Deleting"
+msgstr "Excluindo"
+
+msgid "Deleting: {0}"
+msgstr "Excluindo: {0}"
+
+msgid "Detecting GPU…"
+msgstr "Detectando GPU…"
+
+msgid "Device controller"
+msgstr "Controle do aparelho"
+
+msgid "Device settings"
+msgstr "Configurações do aparelho"
+
+msgid "Dimensions figure"
+msgstr "Figura do Dimensions"
+
+msgid "Dimensions figure creator"
+msgstr "Criador de figuras do Dimensions"
+
+msgid "Dimensions Figure Mover"
+msgstr "Mover figura do Dimensions"
+
+msgid "Dimensions figures"
+msgstr "Figuras do Dimensions"
+
+msgid "Dimensions Toypad"
+msgstr "Toypad Dimensions"
+
+msgid "Disabled"
+msgstr "Desativado"
+
+msgid "Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on"
+msgstr "Desativar as barreiras precisas causa gráficos piscando, mas pode melhorar o desempenho. É altamente recomendado deixar ativado"
+
+msgid "Display gamma"
+msgstr "Gama da tela"
+
+msgid "Displays internal debug information (Vulkan only)"
+msgstr "Mostra informações internas de depuração (apenas Vulkan)"
+
+msgid "Displays the active controller profile when starting a game"
+msgstr "Mostra o perfil de controle ativo ao iniciar um jogo"
+
+msgid "DLC"
+msgstr "DLC"
+
+msgid "Do you really want to cancel compressing the title?"
+msgstr "Deseja mesmo cancelar a compressão do título?"
+
+msgid ""
+"Do you really want to cancel the installation process?\n"
+"\n"
+"Canceling the process will delete the applied files."
+msgstr ""
+"Deseja mesmo cancelar o processo de instalação?\n"
+"\n"
+"Cancelar o processo excluirá os arquivos instalados."
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "down"
+msgstr "baixo"
+
+msgid "Download failed: {0}"
+msgstr "Falha no download: {0}"
+
+msgid "Download graphic packs"
+msgstr "Baixar graphic packs"
+
+msgid "Downloaded latest graphic packs"
+msgstr "Graphic packs mais recentes baixados"
+
+msgid "Downloading graphic packs..."
+msgstr "Baixando graphic packs..."
+
+msgid "Downloading…"
+msgstr "Baixando…"
+
+msgid "Downscale filter"
+msgstr "Filtro de redução"
+
+msgid "Drag an input to move it, pinch to resize it. Long press it for its options."
+msgstr "Arraste um controle para movê-lo, faça pinça para redimensioná-lo. Toque e segure para ver as opções."
+
+msgid "Drag an input to resize it. Long press it for its options."
+msgstr "Arraste um controle para redimensioná-lo. Toque e segure para ver as opções."
+
+msgid "Draw calls per frame"
+msgstr "Draw calls por quadro"
+
+msgid "Drifting triangles"
+msgstr "Triângulos flutuantes"
+
+msgid "Driver"
+msgstr "Driver"
+
+msgid "Drivers"
+msgstr "Drivers"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Duplicate profile"
+msgstr "Duplicar perfil"
+
+msgid "Dutch"
+msgstr "Holandês"
+
+msgid "Each controller type has its own profiles. Positions, sizes and button options (toggle, turbo) are edited on the overlay: open the menu while playing and choose Edit inputs, then long press an input."
+msgstr "Cada tipo de controle tem seus próprios perfis. Posições, tamanhos e opções dos botões (travar, turbo) são editados na própria tela: abra o menu durante o jogo, entre na edição dos controles e toque e segure um controle."
+
+msgid "Each profile has its own positions, sizes, button options and macros."
+msgstr "Cada perfil tem suas próprias posições, tamanhos, opções de botões e macros."
+
+msgid "Economy mode"
+msgstr "Modo econômico"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit game profile"
+msgstr "Editar perfil do jogo"
+
+msgid "Edit input positions"
+msgstr "Editar posição dos controles"
+
+msgid "Edit macro"
+msgstr "Editar macro"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Emulate Dimensions Toypad"
+msgstr "Emular Toypad Dimensions"
+
+msgid "Emulate Infinity Base"
+msgstr "Emular base Infinity"
+
+msgid "Emulate Skylander Portal"
+msgstr "Emular portal Skylanders"
+
+msgid "Emulated controller"
+msgstr "Controle emulado"
+
+msgid "Emulated controller: {0}"
+msgstr "Controle emulado: {0}"
+
+msgid "Emulated controllers"
+msgstr "Controles emulados"
+
+msgid "Emulated controllers, mappings and device motion"
+msgstr "Controles emulados, mapeamentos e movimento do aparelho"
+
+msgid "Emulated CPU cycles a thread runs before the next one gets a turn"
+msgstr "Ciclos de CPU emulada que uma thread roda antes de a próxima ter a vez"
+
+msgid "Emulated USB Devices"
+msgstr "Dispositivos USB emulados"
+
+msgid "Emulated USB devices"
+msgstr "Dispositivos USB emulados"
+
+msgid "Emulated USB Devices settings"
+msgstr "Configurações de dispositivos USB emulados"
+
+msgid "Enable audio output for the Wii U Gamepad"
+msgstr "Ativa a saída de áudio do GamePad do Wii U"
+
+msgid "Enable audio output for the Wii U TV"
+msgstr "Ativa a saída de áudio da TV do Wii U"
+
+msgid "Enable input overlay"
+msgstr "Ativar controles na tela"
+
+msgid "Enable motion"
+msgstr "Ativar movimento"
+
+msgid "Enable vibrate on touch"
+msgstr "Vibrar ao tocar"
+
+msgid "Enabled"
+msgstr "Ativado"
+
+msgid ""
+"Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\n"
+"Vulkan only"
+msgstr ""
+"Ativa a compilação assíncrona de shaders e pipelines. Reduz os engasgos, mas alguns objetos podem demorar um instante para aparecer.\n"
+"Apenas Vulkan"
+
+msgid "Encrypted games (.wud, .wux)"
+msgstr "Jogos criptografados (.wud, .wux)"
+
+msgid "English"
+msgstr "Inglês"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "Error installing"
+msgstr "Erro na instalação"
+
+msgid "Error while converting"
+msgstr "Erro ao converter"
+
+msgid "Europe"
+msgstr "Europa"
+
+msgid "Exit"
+msgstr "Sair"
+
+msgid "Exit confirmation"
+msgstr "Confirmar saída"
+
+msgid "Experimental"
+msgstr "Experimental"
+
+msgid "Experimental: automatic builds, not tested before release"
+msgstr "Experimental: builds automáticas, não testadas antes do lançamento"
+
+msgid "Experimental: PanVK and malisx2 drivers for this GPU are listed below. If a driver fails, Fractal goes back to the system driver."
+msgstr "Experimental: os drivers PanVK e malisx2 para esta GPU estão listados abaixo. Se um driver falhar, o Forja volta para o driver do sistema."
+
+msgid "Export save"
+msgstr "Exportar save"
+
+msgid "Export shader cache"
+msgstr "Exportar cache de shaders"
+
+msgid "Exporting save…"
+msgstr "Exportando save…"
+
+msgid "Exporting shader cache…"
+msgstr "Exportando cache de shaders…"
+
+msgid "Extra"
+msgstr "Extra"
+
+msgid "Extracting..."
+msgstr "Extraindo…"
+
+msgid "Facets: cyan"
+msgstr "Facetas: ciano"
+
+msgid "Facets: ink"
+msgstr "Facetas: nanquim"
+
+msgid "Facets: magenta"
+msgstr "Facetas: magenta"
+
+msgid "Facets: purple"
+msgstr "Facetas: roxo"
+
+msgid "Facets: synthwave"
+msgstr "Facetas: synthwave"
+
+msgid "Failed creating renderer: {0}"
+msgstr "Falha ao criar o renderizador: {0}"
+
+msgid "Failed creating surface: {0}"
+msgstr "Falha ao criar a superfície: {0}"
+
+msgid "Failed to create figure"
+msgstr "Falha ao criar a figura"
+
+msgid "Failed to delete title entry"
+msgstr "Falha ao excluir o item do título"
+
+msgid "Failed to download graphic packs"
+msgstr "Falha ao baixar os graphic packs"
+
+msgid "Failed to initialize"
+msgstr "Falha ao inicializar"
+
+msgid "Failed to launch title"
+msgstr "Falha ao iniciar o título"
+
+msgid "Failed to load figure"
+msgstr "Falha ao carregar a figura"
+
+msgid "Failed to open Fractal folder"
+msgstr "Falha ao abrir a pasta do Forja"
+
+msgid "Failed to create the debug report"
+msgstr "Falha ao criar o relatório de depuração"
+
+msgid "Failed: {0}"
+msgstr "Falhou: {0}"
+
+msgid "Favorite"
+msgstr "Favorito"
+
+msgid "Favorites always stay at the top."
+msgstr "Os favoritos ficam sempre no topo."
+
+msgid "Female"
+msgstr "Feminino"
+
+msgid "Figure number"
+msgstr "Número da figura"
+
+msgid "Finalizing..."
+msgstr "Finalizando..."
+
+msgid "Finished converting"
+msgstr "Conversão concluída"
+
+msgid "Finished installing"
+msgstr "Instalação concluída"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "Folders scanned for games"
+msgstr "Pastas onde os jogos são procurados"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Formats"
+msgstr "Formatos"
+
+msgid "FPS"
+msgstr "FPS"
+
+msgid "FPS limit"
+msgstr "Limite de FPS"
+
+msgid "FPS++ (recommended)"
+msgstr "FPS++ (recomendado)"
+
+msgid "Fractal does not download keys, firmware or games. Decrypted games (.wua, or folders with code/content/meta) work without keys."
+msgstr "O Forja não baixa chaves, firmware nem jogos. Jogos descriptografados (.wua, ou pastas com code/content/meta) funcionam sem chaves."
+
+msgid "Fractal folder"
+msgstr "Pasta do Forja"
+
+msgid ""
+"Fractal is a Wii U emulator.\n"
+"\n"
+"Wii and Wii U are trademarks of Nintendo.\n"
+"Fractal is not affiliated with Nintendo."
+msgstr ""
+"O Forja é um emulador de Wii U.\n"
+"\n"
+"Wii e Wii U são marcas registradas da Nintendo.\n"
+"O Forja não tem vínculo com a Nintendo."
+
+msgid "Fractal is back on the system driver."
+msgstr "O Forja voltou para o driver do sistema."
+
+msgid "Fractal is based on Cemu and on the Cemu Android port by SSimco."
+msgstr "O Fractal é baseado no Cemu e na versão Android do Cemu feita por SSimco."
+
+msgid "Fractal looks for games (.wua, .wux, .wud, .iso, .rpx) in these folders and in every folder inside them."
+msgstr "O Forja procura jogos (.wua, .wux, .wud, .iso, .rpx) nestas pastas e em todas as pastas dentro delas."
+
+msgid "Fractal RAM usage in MB"
+msgstr "Uso de RAM do Forja em MB"
+
+msgid "Freezes animated wallpapers to save battery"
+msgstr "Congela papéis de parede animados para economizar bateria"
+
+msgid "French"
+msgstr "Francês"
+
+msgid "Friend list"
+msgstr "Lista de amigos"
+
+msgid "FSR/GSR sharpness"
+msgstr "Nitidez do FSR/GSR"
+
+msgid "Full sync at GX2DrawDone()"
+msgstr "Sincronização total com o GX2DrawDone()"
+
+msgid "Fullscreen scaling"
+msgstr "Escala em tela cheia"
+
+msgid "Game folder"
+msgstr "Pasta de jogos"
+
+msgid "Game folders"
+msgstr "Pastas de jogos"
+
+msgid "Game paths"
+msgstr "Pastas de jogos"
+
+msgid "Game settings"
+msgstr "Configurações do jogo"
+
+msgid "Gamepad"
+msgstr "GamePad"
+
+msgid "Gamepad channels"
+msgstr "Canais do GamePad"
+
+msgid "GamePad position"
+msgstr "Posição do GamePad"
+
+msgid "Gamepad volume"
+msgstr "Volume do GamePad"
+
+msgid "Gamepad: A plays, Y opens the game's settings, X opens the settings, Start opens the options, L1/R1 change the library view."
+msgstr "Controle: A joga, Y abre as configurações do jogo, X abre as configurações, Start abre as opções, L1/R1 mudam a visualização da biblioteca."
+
+msgid "Games path already added"
+msgstr "Pasta de jogos já adicionada"
+
+msgid "Gamma"
+msgstr "Gama"
+
+msgid "Gender"
+msgstr "Gênero"
+
+msgid "General settings"
+msgstr "Configurações gerais"
+
+msgid "German"
+msgstr "Alemão"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Global driver"
+msgstr "Driver global"
+
+msgid "Go to library"
+msgstr "Ir para a biblioteca"
+
+msgid "GPU driver"
+msgstr "Driver de GPU"
+
+msgid "Graphic packs"
+msgstr "Graphic packs"
+
+msgid "Graphic packs are not downloaded yet. The community packs add resolution, frame rate and other options for most games."
+msgstr "Os graphic packs ainda não foram baixados. Os packs da comunidade adicionam resolução, taxa de quadros e outras opções para a maioria dos jogos."
+
+msgid "Graphic packs change resolution, fix issues and add enhancements per game. They are optional; you can download the community collection from the graphic packs screen."
+msgstr "Graphic packs mudam a resolução, corrigem problemas e adicionam melhorias em cada jogo. São opcionais; você pode baixar a coleção da comunidade na tela de graphic packs."
+
+msgid "Graphic packs download"
+msgstr "Download de graphic packs"
+
+msgid "Graphics"
+msgstr "Gráficos"
+
+msgid "Graphics settings"
+msgstr "Configurações de gráficos"
+
+msgid "Grid"
+msgstr "Grade"
+
+msgid "Hermite"
+msgstr "Hermite"
+
+msgid "Hidden inputs can be shown again in the input overlay settings."
+msgstr "Controles ocultos podem ser exibidos de novo nas configurações dos controles na tela."
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Hold to confirm"
+msgstr "Segure para confirmar"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "home"
+msgstr "home"
+
+msgid "Hotkey settings"
+msgstr "Configurações de teclas de atalho"
+
+msgid "Hotkeys"
+msgstr "Teclas de atalho"
+
+msgid "ID"
+msgstr "ID"
+
+msgid ""
+"If synchronization is requested by the game, the emulated CPU will wait for the GPU to finish all operations.\n"
+"This is more accurate behavior, but may cause lower performance"
+msgstr ""
+"Se o jogo pedir sincronização, a CPU emulada espera a GPU terminar todas as operações.\n"
+"É mais preciso, mas pode reduzir o desempenho"
+
+msgid "Ignores the gamma the game asks for and uses the target gamma alone"
+msgstr "Ignora o gama pedido pelo jogo e usa só o gama alvo"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Import anyway"
+msgstr "Importar mesmo assim"
+
+msgid "Import from file"
+msgstr "Importar de arquivo"
+
+msgid "Import save"
+msgstr "Importar save"
+
+msgid "Import shader cache"
+msgstr "Importar cache de shaders"
+
+msgid "Imported from file"
+msgstr "Importado de arquivo"
+
+msgid "Importing save…"
+msgstr "Importando save…"
+
+msgid "Importing shader cache…"
+msgstr "Importando cache de shaders…"
+
+msgid "In use"
+msgstr "Em uso"
+
+msgid "Infinity Base"
+msgstr "Base Infinity"
+
+msgid "Infinity figure"
+msgstr "Figura do Infinity"
+
+msgid "Infinity figure creator"
+msgstr "Criador de figuras do Infinity"
+
+msgid "Infinity figures"
+msgstr "Figuras do Infinity"
+
+msgid "Initializing emulation"
+msgstr "Inicializando a emulação"
+
+msgid "Input binding"
+msgstr "Mapeamento de entrada"
+
+msgid "Input overlay"
+msgstr "Controles na tela"
+
+msgid "Input overlay profiles"
+msgstr "Perfis dos controles na tela"
+
+msgid "Input overlay settings"
+msgstr "Configurações dos controles na tela"
+
+msgid "Input settings"
+msgstr "Configurações de controles"
+
+msgid "Input text"
+msgstr "Digite o texto"
+
+msgid "Inputs moved or resized in edit mode line up on a grid"
+msgstr "Controles movidos ou redimensionados no modo de edição se alinham a uma grade"
+
+msgid "Inputs opacity"
+msgstr "Opacidade dos controles"
+
+msgid "Inputs size"
+msgstr "Tamanho dos controles"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Install GPU drivers and switch between them"
+msgstr "Instalar drivers de GPU e alternar entre eles"
+
+msgid "Installed"
+msgstr "Instalados"
+
+msgid "Installed only"
+msgstr "Só instalados"
+
+msgid "Installed {0}"
+msgstr "{0} instalado"
+
+msgid "Installing title"
+msgstr "Instalando título"
+
+msgid "Interface"
+msgstr "Interface"
+
+msgid "Internal storage"
+msgstr "Armazenamento interno"
+
+msgid "Intro"
+msgstr "Abertura"
+
+msgid "Invalid title"
+msgstr "Título inválido"
+
+msgid "IsPasswordCacheEnabled is set to false (The remember password option on your Wii U must be enabled for this account before dumping it)"
+msgstr "IsPasswordCacheEnabled está definido como false (a opção de \"lembrar senha\" no seu Wii U precisa estar ativada nesta conta antes de extraí-la)"
+
+msgid "It seems that a newer version is already installed, do you still want to install the older version?"
+msgstr "Parece que já há uma atualização mais recente instalada. Você ainda deseja instalar esta versão mais antiga?"
+
+msgid "It seems that the selected title is already installed, do you want to reinstall it?"
+msgstr "Parece que o título selecionado já está instalado. Deseja reinstalá-lo?"
+
+msgid ""
+"It seems that there is already a title installed at the target location but it has a different type.\n"
+"Currently installed: \"{0}\" Installing: \"{1}\"\n"
+"Do you still want to continue with the installation? It will replace the currently installed title."
+msgstr ""
+"Parece que já existe um título instalado no local de destino, mas de outro tipo.\n"
+"Instalado: \"{0}\" Instalando: \"{1}\"\n"
+"Deseja continuar com a instalação mesmo assim? Ela vai substituir o título instalado."
+
+msgid "Italian"
+msgstr "Italiano"
+
+msgid "Japan"
+msgstr "Japão"
+
+msgid "Japanese"
+msgstr "Japonês"
+
+msgid "Keep aspect ratio"
+msgstr "Manter proporção"
+
+msgid "Keys and files"
+msgstr "Chaves e arquivos"
+
+msgid "Korea"
+msgstr "Coreia"
+
+msgid "Korean"
+msgstr "Coreano"
+
+msgid "Kotlin libraries:"
+msgstr "Bibliotecas Kotlin:"
+
+msgid "Label on the button"
+msgstr "Texto no botão"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Language the games use, if they support it"
+msgstr "Idioma usado pelos jogos, se eles tiverem suporte"
+
+msgid "Last played"
+msgstr "Última vez jogado"
+
+msgid "Last played: {0}"
+msgstr "Última vez: {0}"
+
+msgid "Latency"
+msgstr "Latência"
+
+msgid "Latency, volume and channels of the TV and GamePad"
+msgstr "Latência, volume e canais da TV e do GamePad"
+
+msgid "Layout profiles"
+msgstr "Perfis de layout"
+
+msgid "Layout profiles: {0}"
+msgstr "Perfis de layout: {0}"
+
+msgid "Layout saved"
+msgstr "Layout salvo"
+
+msgid "Left"
+msgstr "Esquerda"
+
+msgid "left"
+msgstr "esquerda"
+
+msgid "Left Axis"
+msgstr "Eixo esquerdo"
+
+msgid "Left joystick"
+msgstr "Analógico esquerdo"
+
+msgid "Left stick click"
+msgstr "Clique do analógico esquerdo"
+
+msgid "Library view"
+msgstr "Visualização da biblioteca"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Load libraries from the cafeLibs directory"
+msgstr "Carregar bibliotecas da pasta cafeLibs"
+
+msgid "Load shared libraries"
+msgstr "Carregar bibliotecas compartilhadas"
+
+msgid "Loading graphic packs…"
+msgstr "Carregando graphic packs…"
+
+msgid "Loading releases…"
+msgstr "Carregando versões…"
+
+msgid "Loading…"
+msgstr "Carregando…"
+
+msgid "Location"
+msgstr "Local"
+
+msgid "Locations"
+msgstr "Locais"
+
+msgid "No log or game session to report yet"
+msgstr "Ainda não há log nem sessão de jogo para enviar"
+
+msgid "Low-poly wave"
+msgstr "Onda low-poly"
+
+msgid "Macro {0}"
+msgstr "Macro {0}"
+
+msgid "Macros"
+msgstr "Macros"
+
+msgid "Macros of the profile \"{0}\". A macro is an extra overlay button that presses several buttons together or plays a timed sequence."
+msgstr "Macros do perfil \"{0}\". Uma macro é um botão extra na tela que pressiona vários botões juntos ou executa uma sequência temporizada."
+
+msgid "Magenta, purple and cyan gradients"
+msgstr "Degradês de magenta, roxo e ciano"
+
+msgid "Mainline Turnip for Adreno 8xx"
+msgstr "Turnip mainline para Adreno 8xx"
+
+msgid "Makes the \"show screen\" button toggle between the TV and gamepad screens"
+msgstr "Faz o botão \"mostrar tela\" alternar entre as telas da TV e do GamePad"
+
+msgid "Male"
+msgstr "Masculino"
+
+msgid "malisx2: Vulkan driver for Mali-G52/G76, G57/G68/G77/G78 and G615/G715"
+msgstr "malisx2: driver Vulkan para Mali-G52/G76, G57/G68/G77/G78 e G615/G715"
+
+msgid "Manage list"
+msgstr "Gerenciar lista"
+
+msgid "Many"
+msgstr "Várias"
+
+msgid "Material You"
+msgstr "Material You"
+
+msgid "Mii name"
+msgstr "Nome do Mii"
+
+msgid "Minus"
+msgstr "Menos"
+
+msgid "Missing certificate and key files:"
+msgstr "Arquivos de certificado e chave ausentes:"
+
+msgid "MLC"
+msgstr "MLC"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "More"
+msgstr "Mais"
+
+msgid "Motion sensors and rumble of this device"
+msgstr "Sensores de movimento e vibração deste aparelho"
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Move bar"
+msgstr "Mover barra"
+
+msgid "Move down"
+msgstr "Mover para baixo"
+
+msgid "Move here"
+msgstr "Mover para cá"
+
+msgid "Move up"
+msgstr "Mover para cima"
+
+msgid "Moving a finger from one button onto another releases the first and presses the second"
+msgstr "Deslizar o dedo de um botão para outro solta o primeiro e pressiona o segundo"
+
+msgid "Multi-core recompiler"
+msgstr "Recompilador multi-core"
+
+msgid "Multi-core recompiler is the fastest for most games"
+msgstr "O recompilador multi-core é o mais rápido na maioria dos jogos"
+
+msgid "Multi-region"
+msgstr "Multirregião"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Nearest neighbor"
+msgstr "Vizinho mais próximo"
+
+msgid "Network service"
+msgstr "Serviço de rede"
+
+msgid "Never played"
+msgstr "Nunca jogado"
+
+msgid "New macro"
+msgstr "Nova macro"
+
+msgid "New macros appear in the middle of the screen; move them in edit mode."
+msgstr "Novas macros aparecem no meio da tela; mova-as no modo de edição."
+
+msgid "New profile"
+msgstr "Novo perfil"
+
+msgid "Next"
+msgstr "Próximo"
+
+msgid "Nintendo"
+msgstr "Nintendo"
+
+msgid "No"
+msgstr "Não"
+
+msgid "No available figures"
+msgstr "Nenhuma figura disponível"
+
+msgid "No compatible releases"
+msgstr "Nenhuma versão compatível"
+
+msgid "No controllers available"
+msgstr "Nenhum controle disponível"
+
+msgid "No emulated USB device is enabled"
+msgstr "Nenhum dispositivo USB emulado está ativado"
+
+msgid "No folders yet."
+msgstr "Nenhuma pasta ainda."
+
+msgid "No games match \"{0}\""
+msgstr "Nenhum jogo corresponde a \"{0}\""
+
+msgid "No graphic pack is enabled for this game."
+msgstr "Nenhum graphic pack está ativado para este jogo."
+
+msgid "No MSAA support: some games may not start"
+msgstr "Sem suporte a MSAA: alguns jogos podem não iniciar"
+
+msgid "No persistent id entered!"
+msgstr "Nenhum ID persistente inserido!"
+
+msgid "No save found in the zip: it needs a user folder"
+msgstr "Nenhum save encontrado no zip: falta a pasta user"
+
+msgid "No shader cache files in the zip"
+msgstr "Nenhum arquivo de cache de shaders no zip"
+
+msgid "No updates available."
+msgstr "Nenhuma atualização disponível."
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Not enough space"
+msgstr "Espaço insuficiente"
+
+msgid "Not installed"
+msgstr "Não instalado"
+
+msgid "Not mapped"
+msgstr "Não mapeado"
+
+msgid "Not set"
+msgstr "Não definido"
+
+msgid "Notifications"
+msgstr "Notificações"
+
+msgid "Now using {0}"
+msgstr "Usando {0} agora"
+
+msgid "Nunchuck"
+msgstr "Nunchuk"
+
+msgid "NUS"
+msgstr "NUS"
+
+msgid "Off (game default)"
+msgstr "Desligado (padrão do jogo)"
+
+msgid "Off (same as double buffering on Android)"
+msgstr "Desligado (igual ao buffer duplo no Android)"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Offline, showing the saved list ({0})"
+msgstr "Offline, mostrando a lista salva ({0})"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Older versions ({0})"
+msgstr "Versões anteriores ({0})"
+
+msgid "On, double buffering"
+msgstr "Ligado, buffer duplo"
+
+msgid "On, triple buffering (mailbox)"
+msgstr "Ligado, buffer triplo (mailbox)"
+
+msgid "On-screen controls"
+msgstr "Controles na tela"
+
+msgid "One tap keeps it pressed, the next tap releases it"
+msgstr "Um toque mantém pressionado, o próximo toque solta"
+
+msgid "Online features"
+msgstr "Recursos online"
+
+msgid "Online play is not set up. Follow the guide below to get started"
+msgstr "O jogo online não está configurado. Siga o guia abaixo para começar"
+
+msgid "Online play requirements"
+msgstr "Requisitos para jogar online"
+
+msgid "Online play tutorial"
+msgstr "Como jogar online"
+
+msgid "Online status"
+msgstr "Status online"
+
+msgid "Open Fractal folder"
+msgstr "Abrir pasta do Forja"
+
+msgid "Open graphic packs"
+msgstr "Abrir graphic packs"
+
+msgid "Open repository"
+msgstr "Abrir repositório"
+
+msgid "Operation failed"
+msgstr "A operação falhou"
+
+msgid "Options"
+msgstr "Opções"
+
+msgid "OTP and SEEPROM present but no certificate files were found"
+msgstr "OTP e SEEPROM presentes, mas nenhum arquivo de certificado foi encontrado"
+
+msgid "otp.bin is invalid"
+msgstr "O otp.bin é inválido"
+
+msgid "otp.bin missing in the Fractal folder"
+msgstr "Falta o otp.bin na pasta do Forja"
+
+msgid "OTP.bin or SEEPROM.bin is missing"
+msgstr "Falta o OTP.bin ou o SEEPROM.bin"
+
+msgid "Output"
+msgstr "Saída"
+
+msgid "Overlay controller"
+msgstr "Controle na tela"
+
+msgid "Overlay options"
+msgstr "Opções dos controles na tela"
+
+msgid "Overlay settings"
+msgstr "Configurações de sobreposição"
+
+msgid "Override game gamma"
+msgstr "Ignorar o gama do jogo"
+
+msgid "Own configuration"
+msgstr "Configuração própria"
+
+msgid "PanVK (Mesa) for Bifrost, Valhall and 5th gen Mali"
+msgstr "PanVK (Mesa) para Mali Bifrost, Valhall e 5ª geração"
+
+msgid "PanVK (Mesa) for Mali with the command stream frontend (G610 and newer)"
+msgstr "PanVK (Mesa) para Mali com command stream frontend (G610 e mais novas)"
+
+msgid "PanVK (Mesa) tuned for Bifrost and Valhall (G57, G68, G77, G78)"
+msgstr "PanVK (Mesa) ajustado para Bifrost e Valhall (G57, G68, G77, G78)"
+
+msgid "Parsing title content..."
+msgstr "Analisando o conteúdo do título..."
+
+msgid "Path"
+msgstr "Caminho"
+
+msgid "Performance log"
+msgstr "Registro de desempenho"
+
+msgid "Performance overlay"
+msgstr "Sobreposição de desempenho"
+
+msgid "Performance statistics, notifications and log"
+msgstr "Estatísticas de desempenho, notificações e registro"
+
+msgid "PersistentId"
+msgstr "PersistentId"
+
+msgid "Pick a date"
+msgstr "Escolha uma data"
+
+msgid "Pick the folder where your Wii U games are (.wua, .wux, .wud, .iso, .rpx). Fractal also looks in the folders inside it."
+msgstr "Escolha a pasta onde estão seus jogos de Wii U (.wua, .wux, .wud, .iso, .rpx). O Forja também procura nas pastas dentro dela."
+
+msgid "Pick up and place"
+msgstr "Pegar e colocar"
+
+msgid "Play"
+msgstr "Jogar"
+
+msgid "Play intro on launch"
+msgstr "Mostrar abertura ao iniciar"
+
+msgid "Play Set/Power Disc"
+msgstr "Play Set/Power Disc"
+
+msgid "Play time"
+msgstr "Tempo de jogo"
+
+msgid "Player One"
+msgstr "Jogador 1"
+
+msgid "Player One Ability One"
+msgstr "Jogador 1, habilidade 1"
+
+msgid "Player One Ability Two"
+msgstr "Jogador 1, habilidade 2"
+
+msgid "Player Two"
+msgstr "Jogador 2"
+
+msgid "Player Two Ability One"
+msgstr "Jogador 2, habilidade 1"
+
+msgid "Player Two Ability Two"
+msgstr "Jogador 2, habilidade 2"
+
+msgid "Plays the game's boot sound while shaders and pipelines are being loaded"
+msgstr "Toca o som de inicialização do jogo enquanto os shaders e pipelines são carregados"
+
+msgid "Plays the sequence again and again while held or toggled on"
+msgstr "Repete a sequência enquanto estiver pressionado ou travado"
+
+msgid "Plus"
+msgstr "Mais"
+
+msgid "Portuguese"
+msgstr "Português"
+
+msgid "Position"
+msgstr "Posição"
+
+msgid "Power Disc Three"
+msgstr "Power Disc 3"
+
+msgid "Power Disc Two"
+msgstr "Power Disc 2"
+
+msgid "pre-release"
+msgstr "pré-lançamento"
+
+msgid "Presentation"
+msgstr "Exibição"
+
+msgid "Preset"
+msgstr "Predefinição"
+
+msgid "Press a button"
+msgstr "Pressione um botão"
+
+msgid "Press a key combination"
+msgstr "Pressione uma combinação de botões"
+
+msgid "Presses together: {0}"
+msgstr "Pressiona juntos: {0}"
+
+msgid "Pretendo"
+msgstr "Pretendo"
+
+msgid "PrincipalId missing"
+msgstr "Falta o PrincipalId"
+
+msgid "Processing..."
+msgstr "Processando..."
+
+msgid "Profile options"
+msgstr "Opções do perfil"
+
+msgid "Profile {0}"
+msgstr "Perfil {0}"
+
+msgid "Put every input of the profile \"{0}\" back in its default position and size?"
+msgstr "Voltar todos os controles do perfil \"{0}\" para a posição e o tamanho padrão?"
+
+msgid "put keys.txt in the Fractal folder"
+msgstr "coloque o keys.txt na pasta do Forja"
+
+msgid "put otp.bin and seeprom.bin from your console in the Fractal folder"
+msgstr "coloque o otp.bin e o seeprom.bin do seu console na pasta do Forja"
+
+msgid "Quit"
+msgstr "Sair"
+
+msgid "RAM usage"
+msgstr "Uso de RAM"
+
+msgid "Range"
+msgstr "Alcance"
+
+msgid "Ready"
+msgstr "Pronto"
+
+msgid "Recommendation"
+msgstr "Recomendação"
+
+msgid "Recommended"
+msgstr "Recomendado"
+
+msgid "Recommended for this game"
+msgstr "Recomendado para este jogo"
+
+msgid "Record full performance log"
+msgstr "Gravar registro de desempenho completo"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Refresh library"
+msgstr "Atualizar biblioteca"
+
+msgid "Refreshing titles"
+msgstr "Atualizando títulos"
+
+msgid "Region"
+msgstr "Região"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Remove from favorites"
+msgstr "Remover dos favoritos"
+
+msgid "Remove shader caches"
+msgstr "Remover caches de shaders"
+
+msgid "Remove the shader caches for {0}?"
+msgstr "Remover os caches de shaders de {0}?"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Rename profile"
+msgstr "Renomear perfil"
+
+msgid "Rendering"
+msgstr "Renderização"
+
+msgid "Repeat"
+msgstr "Repetir"
+
+msgid "Replaces the save with one from a zip; the current save is backed up first"
+msgstr "Substitui o save por um de um zip; antes é feita uma cópia do save atual"
+
+msgid "Requires Wii U GamePad"
+msgstr "Requer o GamePad do Wii U"
+
+msgid "Reset"
+msgstr "Redefinir"
+
+msgid "Reset input overlay"
+msgstr "Redefinir controles na tela"
+
+msgid "Resize"
+msgstr "Redimensionar"
+
+msgid "Resolution"
+msgstr "Resolução"
+
+msgid "Right"
+msgstr "Direita"
+
+msgid "right"
+msgstr "direita"
+
+msgid "Right Axis"
+msgstr "Eixo direito"
+
+msgid "Right joystick"
+msgstr "Analógico direito"
+
+msgid "Right stick click"
+msgstr "Clique do analógico direito"
+
+msgid "Rotation"
+msgstr "Rotação"
+
+msgid "Rumble"
+msgstr "Vibração"
+
+msgid "Run the first-use setup again"
+msgstr "Refazer a configuração do primeiro uso"
+
+msgid "Russian"
+msgstr "Russo"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Save exported ({0} files)"
+msgstr "Save exportado ({0} arquivos)"
+
+msgid "Save folder"
+msgstr "Pasta de jogos salvos"
+
+msgid "Save imported"
+msgstr "Save importado"
+
+msgid "Saves & cache"
+msgstr "Saves e cache"
+
+msgid "Every game session already keeps a light log (FPS, frametimes, problems found) for the debug report. This adds GPU timings and recompiler data, which cost a little performance. Folders in Android/data/{0}/files/perf"
+msgstr "Toda sessão de jogo já guarda um registro leve (FPS, tempos de quadro, problemas encontrados) para o relatório de depuração. Esta opção adiciona tempos da GPU e dados do recompilador, que custam um pouco de desempenho. Pastas em Android/data/{0}/files/perf"
+
+msgid "Scale"
+msgstr "Tamanho"
+
+msgid "Scaling filters"
+msgstr "Filtros de escala"
+
+msgid "Screens"
+msgstr "Telas"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Search games"
+msgstr "Buscar jogos"
+
+msgid "Search graphic packs"
+msgstr "Buscar graphic packs"
+
+msgid "Search titles"
+msgstr "Buscar títulos"
+
+msgid "seeprom.bin is invalid"
+msgstr "O seeprom.bin é inválido"
+
+msgid "seeprom.bin missing in the Fractal folder"
+msgstr "Falta o seeprom.bin na pasta do Forja"
+
+msgid "Select"
+msgstr "Selecionar"
+
+msgid "Select a controller"
+msgstr "Selecione um controle"
+
+msgid "Select a figure"
+msgstr "Selecione uma figura"
+
+msgid "Selected account is a valid online account"
+msgstr "A conta selecionada é uma conta online válida"
+
+msgid "Selected account is not linked to a NNID or PNID"
+msgstr "A conta selecionada não está vinculada a um NNID ou PNID"
+
+msgid "Sequence"
+msgstr "Sequência"
+
+msgid "Sequence of {0} steps"
+msgstr "Sequência de {0} etapas"
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Setup all inputs"
+msgstr "Configurar todas as entradas"
+
+msgid "Shader cache exported ({0} files)"
+msgstr "Cache de shaders exportado ({0} arquivos)"
+
+msgid "Shader cache imported"
+msgstr "Cache de shaders importado"
+
+msgid "Shader caches removed"
+msgstr "Caches de shaders removidos"
+
+msgid "Shader compiler"
+msgstr "Compilação de shaders"
+
+msgid "Shader multiplication accuracy"
+msgstr "Precisão da multiplicação nos shaders"
+
+msgid "Shaders, VSync, scaling filters and gamma"
+msgstr "Shaders, VSync, filtros de escala e gama"
+
+msgid "Share debug report"
+msgstr "Compartilhar relatório de depuração"
+
+msgid "Short logo animation in the current theme; any button or touch skips it"
+msgstr "Animação curta do logo no tema atual; qualquer botão ou toque pula"
+
+msgid "Short messages shown while playing"
+msgstr "Mensagens curtas mostradas durante o jogo"
+
+msgid "Show all {0} packs"
+msgstr "Mostrar todos os {0} packs"
+
+msgid "Show Emulated USB Devices dialog"
+msgstr "Mostrar janela de dispositivos USB emulados"
+
+msgid "Show fewer versions"
+msgstr "Mostrar menos versões"
+
+msgid "Show online status"
+msgstr "Mostrar status online"
+
+msgid "Show only enabled packs"
+msgstr "Mostrar só os packs ativados"
+
+msgid "show screen"
+msgstr "Mostrar tela"
+
+msgid "Shown notifications"
+msgstr "Notificações exibidas"
+
+msgid "Shown statistics"
+msgstr "Estatísticas exibidas"
+
+msgid "Shows a notification after shaders have been compiled"
+msgstr "Mostra uma notificação depois que os shaders são compilados"
+
+msgid "Shows friend list related data if online"
+msgstr "Mostra dados da lista de amigos quando online"
+
+msgid "Sierpinski zoom"
+msgstr "Zoom de Sierpinski"
+
+msgid "Single-core interpreter"
+msgstr "Interpretador single-core"
+
+msgid "Single-core recompiler"
+msgstr "Recompilador single-core"
+
+msgid "Skip"
+msgstr "Pular"
+
+msgid "Skip setup"
+msgstr "Pular configuração"
+
+msgid "Skylander figure"
+msgstr "Figura Skylander"
+
+msgid "Skylander figure creator"
+msgstr "Criador de figuras Skylander"
+
+msgid "Skylander {0}"
+msgstr "Skylander {0}"
+
+msgid "Skylanders figures"
+msgstr "Figuras Skylanders"
+
+msgid "Skylanders Portal"
+msgstr "Portal Skylanders"
+
+msgid "Skylanders portal, Infinity base and Dimensions toypad"
+msgstr "Portal Skylanders, base Infinity e Toypad Dimensions"
+
+msgid "Slide between buttons"
+msgstr "Deslizar entre botões"
+
+msgid "Snap to grid"
+msgstr "Alinhar à grade"
+
+msgid "Snapdragon GSR"
+msgstr "Snapdragon GSR"
+
+msgid "Snapdragon GSR EdgeDir"
+msgstr "Snapdragon GSR EdgeDir"
+
+msgid "Solid"
+msgstr "Sólido"
+
+msgid "Solid colors, chamfered corners"
+msgstr "Cores sólidas, cantos chanfrados"
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "Sort by: {0}"
+msgstr "Ordenar por: {0}"
+
+msgid "Source"
+msgstr "Origem"
+
+msgid "Spanish"
+msgstr "Espanhol"
+
+msgid "sRGB display"
+msgstr "Tela sRGB"
+
+msgid "Starting..."
+msgstr "Iniciando..."
+
+msgid "Static"
+msgstr "Estático"
+
+msgid "Statistics drawn over the game"
+msgstr "Estatísticas desenhadas sobre o jogo"
+
+msgid "Step {0}"
+msgstr "Etapa {0}"
+
+msgid "Steps play one after the other on each press. A step without buttons is a pause."
+msgstr "As etapas são executadas uma após a outra a cada toque. Uma etapa sem botões é uma pausa."
+
+msgid "Stereo"
+msgstr "Estéreo"
+
+msgid "Sticks and the D-pad have no button options. Drag to move, pinch or use Resize to change the size."
+msgstr "Analógicos e o direcional não têm opções de botão. Arraste para mover; faça pinça ou use o modo de redimensionar para mudar o tamanho."
+
+msgid "Storage"
+msgstr "Armazenamento"
+
+msgid "Stretch"
+msgstr "Esticar"
+
+msgid "Surround"
+msgstr "Surround"
+
+msgid "Synthwave"
+msgstr "Synthwave"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "System driver"
+msgstr "Driver do sistema"
+
+msgid "Taiwan"
+msgstr "Taiwan"
+
+msgid "Taiwanese"
+msgstr "Taiwanês"
+
+msgid "Target gamma"
+msgstr "Gama alvo"
+
+msgid "That game's profile is back on the system driver."
+msgstr "O perfil desse jogo voltou para o driver do sistema."
+
+msgid "The current save is replaced. A backup of it is kept in the Fractal folder (saveBackups)."
+msgstr "O save atual será substituído. Uma cópia dele fica guardada na pasta do Forja (saveBackups)."
+
+msgid "The current shader cache is replaced. A backup of it is kept in the Fractal folder (shaderCacheBackups)."
+msgstr "O cache de shaders atual será substituído. Uma cópia dele fica guardada na pasta do Forja (shaderCacheBackups)."
+
+msgid "The custom driver could not be loaded. Using the system driver."
+msgstr "Não foi possível carregar o driver personalizado. Usando o driver do sistema."
+
+msgid "The driver that came with the device"
+msgstr "O driver que veio com o aparelho"
+
+msgid "The driver {0} could not be loaded, so the game used the system driver."
+msgstr "Não foi possível carregar o driver {0}, então o jogo usou o driver do sistema."
+
+msgid "The file is not a valid zip"
+msgstr "O arquivo não é um zip válido"
+
+msgid "The focused game's art as the background"
+msgstr "A arte do jogo selecionado como fundo"
+
+msgid "The following content will be converted to a compressed Wii U archive file (.wua)"
+msgstr "O conteúdo a seguir será convertido em um arquivo compactado de Wii U (.wua)"
+
+msgid "The game closed or showed no image while starting with the driver {0}."
+msgstr "O jogo fechou ou não mostrou imagem ao iniciar com o driver {0}."
+
+msgid "The number of draw calls per frame. Average over last 5 seconds"
+msgstr "Número de draw calls por quadro. Média dos últimos 5 segundos"
+
+msgid "The number of frames per second. Average over last 5 seconds"
+msgstr "Número de quadros por segundo. Média dos últimos 5 segundos"
+
+msgid "The persistent id must be greater than {0}!"
+msgstr "O ID persistente precisa ser maior que {0}!"
+
+msgid "The persistent id {0} is already in use by account {1}!"
+msgstr "O ID persistente {0} já está em uso pela conta {1}!"
+
+msgid "The recommended packs (FPS++ and Graphics) are not in your graphic packs yet. Download the community graphic packs to get them."
+msgstr "Os packs recomendados (FPS++ e Graphics) ainda não estão nos seus graphic packs. Baixe os graphic packs da comunidade para tê-los."
+
+msgid "The system driver works on every device. A recommended driver per GPU will be suggested here once testing is done."
+msgstr "O driver do sistema funciona em qualquer aparelho. Um driver recomendado para cada GPU será sugerido aqui quando os testes terminarem."
+
+msgid "The zip holds more than one save"
+msgstr "O zip contém mais de um save"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Theme and wallpaper"
+msgstr "Tema e papel de parede"
+
+msgid "Theme, wallpaper, library view and sounds"
+msgstr "Tema, papel de parede, visualização da biblioteca e sons"
+
+msgid "There are no graphic packs for this game."
+msgstr "Não há graphic packs para este jogo."
+
+msgid "This device"
+msgstr "Este aparelho"
+
+msgid "This file is not a valid driver package"
+msgstr "Este arquivo não é um pacote de driver válido"
+
+msgid "This game has no save data yet"
+msgstr "Este jogo ainda não tem save"
+
+msgid "This game has no shader cache yet"
+msgstr "Este jogo ainda não tem cache de shaders"
+
+msgid "This save was exported from another title ({0}). Saves usually only work in the same game and region."
+msgstr "Este save foi exportado de outro título ({0}). Saves normalmente só funcionam no mesmo jogo e região."
+
+msgid "This shader cache is for another game ({0})"
+msgstr "Este cache de shaders é de outro jogo ({0})"
+
+msgid "Thread quantum"
+msgstr "Quantum da thread"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Title ID"
+msgstr "ID do título"
+
+msgid "Title manager"
+msgstr "Gerenciador de títulos"
+
+msgid "Title name"
+msgstr "Nome do título"
+
+msgid "To use motion input, the controller type must be set to Wii U GamePad"
+msgstr "Para usar movimento, o tipo de controle precisa ser o GamePad do Wii U"
+
+msgid "Today"
+msgstr "Hoje"
+
+msgid "Toggle"
+msgstr "Travar"
+
+msgid "Toggle menu"
+msgstr "Abrir/fechar menu"
+
+msgid "Toggle screen"
+msgstr "Alternar tela"
+
+msgid "Top center"
+msgstr "Superior central"
+
+msgid "Top left"
+msgstr "Superior esquerda"
+
+msgid "Top right"
+msgstr "Superior direita"
+
+msgid "Touch buttons shown over the game"
+msgstr "Botões de toque mostrados sobre o jogo"
+
+msgid "Transferable cache ({0}): shaders compiled while playing"
+msgstr "Cache transferível ({0}): shaders compilados enquanto você joga"
+
+msgid "Translucent glass over the wallpaper"
+msgstr "Vidro translúcido sobre o papel de parede"
+
+msgid "Triangle particles"
+msgstr "Partículas triangulares"
+
+msgid "Trigger"
+msgstr "Gatilho"
+
+msgid "Trigger an input to bind it to {0}"
+msgstr "Acione uma entrada para mapeá-la em {0}"
+
+msgid "Turbo"
+msgstr "Turbo"
+
+msgid "Turbo rate"
+msgstr "Velocidade do turbo"
+
+msgid "Turnip (Mesa) builds for adrenotools apps"
+msgstr "Builds do Turnip (Mesa) para apps com adrenotools"
+
+msgid "Turnip (Mesa) drivers for this GPU are listed below"
+msgstr "Os drivers Turnip (Mesa) para esta GPU estão listados abaixo"
+
+msgid "Turnip built from Mesa main"
+msgstr "Turnip compilado do Mesa main"
+
+msgid "Turnip from Mesa main, built every day"
+msgstr "Turnip do Mesa main, compilado todo dia"
+
+msgid "Turnip only: render in system memory instead of tiles. Faster on Adreno 6xx and avoids GPU hangs in some games. Other drivers ignore it."
+msgstr "Só para o Turnip: renderiza na memória do sistema em vez de em tiles. Mais rápido em Adreno 6xx e evita travamentos da GPU em alguns jogos. Outros drivers ignoram esta opção."
+
+msgid "Turnip with speed and stability fixes for Adreno 6xx, 7xx and 8xx"
+msgstr "Turnip com melhorias de velocidade e estabilidade para Adreno 6xx, 7xx e 8xx"
+
+msgid "Turnip: render in system memory"
+msgstr "Turnip: renderizar na memória do sistema"
+
+msgid "TV"
+msgstr "TV"
+
+msgid "TV channels"
+msgstr "Canais da TV"
+
+msgid "TV volume"
+msgstr "Volume da TV"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Types"
+msgstr "Tipos"
+
+msgid ""
+"Unable to launch game\n"
+"Path: {0}"
+msgstr ""
+"Não foi possível iniciar o jogo\n"
+"Caminho: {0}"
+
+msgid "Unable to launch game because the base files were not found."
+msgstr "Não foi possível iniciar o jogo porque os arquivos base não foram encontrados."
+
+msgid "Unexpected file in the zip: {0}. A save zip holds the user and meta folders of one game."
+msgstr "Arquivo inesperado no zip: {0}. Um zip de save contém as pastas user e meta de um jogo."
+
+msgid "Unknown GPU"
+msgstr "GPU desconhecida"
+
+msgid "Unlocks the game's vsync lock. Without it the game waits for a full extra frame whenever a frame takes too long and gets stuck at 20 fps."
+msgstr "Remove a trava de vsync do jogo. Sem ele, o jogo espera um quadro inteiro a mais sempre que um quadro demora e fica preso em 20 fps."
+
+msgid "up"
+msgstr "cima"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Update graphic packs"
+msgstr "Atualizar graphic packs"
+
+msgid "Updated just now"
+msgstr "Atualizado agora"
+
+msgid "Updated {0}"
+msgstr "Atualizado {0}"
+
+msgid "Upscale filter"
+msgstr "Filtro de ampliação"
+
+msgid "USA"
+msgstr "EUA"
+
+msgid "Use"
+msgstr "Usar"
+
+msgid "Use a cache made for this same game to skip shader compile stutters"
+msgstr "Use um cache feito para este mesmo jogo para evitar travadas de compilação de shaders"
+
+msgid "Use motion"
+msgstr "Usar controles de movimento"
+
+msgid "Used libraries:"
+msgstr "Bibliotecas usadas:"
+
+msgid "Used when the game image is bigger than the screen"
+msgstr "Usado quando a imagem do jogo é maior que a tela"
+
+msgid "Used when the game image is smaller than the screen"
+msgstr "Usado quando a imagem do jogo é menor que a tela"
+
+msgid "Variant"
+msgstr "Variante"
+
+msgid "Version"
+msgstr "Versão"
+
+msgid "Version: {0}"
+msgstr "Versão: {0}"
+
+msgid "Vibrate"
+msgstr "Vibrar"
+
+msgid "Visible Inputs"
+msgstr "Controles visíveis"
+
+msgid "VSync"
+msgstr "VSync"
+
+msgid "Vulkan driver used for this game"
+msgstr "Driver Vulkan usado neste jogo"
+
+msgid "Wallpaper"
+msgstr "Papel de parede"
+
+msgid "Warning"
+msgstr "Atenção"
+
+msgid "Welcome setup"
+msgstr "Configuração inicial"
+
+msgid "Where the GamePad screen goes when both screens are shown"
+msgstr "Onde fica a tela do GamePad quando as duas telas são mostradas"
+
+msgid "While held or toggled on, presses and releases repeatedly"
+msgstr "Enquanto pressionado ou travado, pressiona e solta repetidamente"
+
+msgid "Wii U accounts and online service"
+msgstr "Contas do Wii U e serviço online"
+
+msgid "Wii U Classic Controller"
+msgstr "Classic Controller do Wii U"
+
+msgid "Wii U GamePad"
+msgstr "GamePad do Wii U"
+
+msgid "Wii U Pro Controller"
+msgstr "Pro Controller do Wii U"
+
+msgid "Wiimote"
+msgstr "Wiimote"
+
+msgid "WUA"
+msgstr "WUA"
+
+msgid "WUD"
+msgstr "WUD"
+
+msgid "WUHB"
+msgstr "WUHB"
+
+msgid "Yes"
+msgstr "Sim"
+
+msgid "Yesterday"
+msgstr "Ontem"
+
+msgid "You can open the Fractal folder from the library options (Start)."
+msgstr "Você pode abrir a pasta do Forja pelas opções da biblioteca (Start)."
+
+msgid "You've played"
+msgstr "Tempo de jogo"
+
+msgid "Your image"
+msgstr "Sua imagem"
+
+msgid "Your library is empty"
+msgstr "Sua biblioteca está vazia"
+
+msgid "Your system colors"
+msgstr "As cores do seu sistema"
+
+msgid "Zip of this game's save, to keep or move to another device"
+msgstr "Zip do save deste jogo, para guardar ou levar para outro aparelho"
+
+msgid "{0} (copy)"
+msgstr "{0} (cópia)"
+
+msgid "{0} active"
+msgstr "{0} ativos"
+
+msgid "{0} days ago"
+msgstr "Há {0} dias"
+
+msgid "{0} files, {1}, for {2}."
+msgstr "{0} arquivos, {1}, para {2}."
+
+msgid "{0} graphic packs"
+msgstr "{0} graphic packs"
+
+msgid "{0} h"
+msgstr "{0} h"
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "{0} is already installed"
+msgstr "{0} já está instalado"
+
+msgid "{0} is not a valid driver package for this device"
+msgstr "{0} não é um pacote de driver válido para este aparelho"
+
+msgid "{0} macros"
+msgstr "{0} macros"
+
+msgid "{0} min"
+msgstr "{0} min"
+
+msgid "{0} of {1} files"
+msgstr "{0} de {1} arquivos"
+
+msgid "{0} per second"
+msgstr "{0} por segundo"
+
+msgid "{0} played"
+msgstr "{0} jogados"
+
+msgid "{0}. The previous one was backed up to {1} in the Fractal folder"
+msgstr "{0}. O anterior foi guardado em {1} na pasta do Forja"
+
+msgid "Automatic controller mapping"
+msgstr "Mapeamento automático de controle"
+
+msgid "Controller mapped automatically: {0}"
+msgstr "Controle mapeado automaticamente: {0}"
+
+msgid "From the {0} pack, which changes the timing of the game itself so it keeps its normal speed. Pick a rate the device can hold: with some packs the game slows down below it."
+msgstr "Do pack {0}, que muda o tempo do próprio jogo para ele manter a velocidade normal. Escolha uma taxa que o aparelho consiga manter: com alguns packs o jogo fica lento abaixo dela."
+
+msgid "From the {0} pack. Lower resolutions are faster"
+msgstr "Do pack {0}. Resoluções menores são mais rápidas"
+
+msgid "Map a connected gamepad to the first controller that has none, without changing your own mappings"
+msgstr "Mapeia um controle conectado no primeiro controle que não tem nenhum, sem mudar os mapeamentos que você fez"
+
+msgid "Reset to automatic mapping"
+msgstr "Voltar ao mapeamento automático"
+
+msgid "Connect a controller and use \"Map all, one by one\""
+msgstr "Conecte um controle e use \"Mapear tudo, um por um\""
+
+msgid "Extension"
+msgstr "Extensão"
+
+msgid "The game sees this extension plugged into the Wii Remote. The pointer needs a real Wii Remote, which Android can't use."
+msgstr "O jogo vê esta extensão encaixada no Wii Remote. O ponteiro precisa de um Wii Remote de verdade, que o Android não consegue usar."
+
+msgid "Tap a part of the drawing or a row below, then press the button or move the stick on your controller. Long press a row to clear it."
+msgstr "Toque numa parte do desenho ou numa linha abaixo e aperte o botão ou mexa o analógico no seu controle. Toque e segure uma linha para limpar."
+
+msgid "Physical controller"
+msgstr "Controle físico"
+
+msgid "No controller connected"
+msgstr "Nenhum controle conectado"
+
+msgid "Connect a controller by USB or Bluetooth; it is detected right away"
+msgstr "Conecte um controle por USB ou Bluetooth; ele é detectado na hora"
+
+msgid "Detected automatically. Tap to map every input from one of them"
+msgstr "Detectado automaticamente. Toque para mapear todas as entradas a partir de um deles"
+
+msgid "Map all, one by one"
+msgstr "Mapear tudo, um por um"
+
+msgid "Asks for each input in turn; skip the ones you don't need"
+msgstr "Pede cada entrada em sequência; pule as que não precisar"
+
+msgid "GameCube layout on the connected controller"
+msgstr "Layout de GameCube no controle conectado"
+
+msgid "Same buttons as the connected controller"
+msgstr "Mesmos botões do controle conectado"
+
+msgid "Dead zones, analog range, rumble and motion"
+msgstr "Zonas mortas, alcance dos analógicos, vibração e movimento"
+
+msgid "Macros and turbo"
+msgstr "Macros e turbo"
+
+msgid "Buttons of the physical controller that play a combo, a sequence or turbo"
+msgstr "Botões do controle físico que fazem um combo, uma sequência ou turbo"
+
+msgid "Profiles"
+msgstr "Perfis"
+
+msgid "Save as profile"
+msgstr "Salvar como perfil"
+
+msgid "Current profile: {0}"
+msgstr "Perfil atual: {0}"
+
+msgid "Keep this setup to load it later or to use it in a game's settings"
+msgstr "Guarde esta configuração para carregar depois ou usar nas configurações de um jogo"
+
+msgid "Load profile"
+msgstr "Carregar perfil"
+
+msgid "No saved profiles yet"
+msgstr "Nenhum perfil salvo ainda"
+
+msgid "{0} saved profiles"
+msgstr "{0} perfis salvos"
+
+msgid "Profile saved: {0}"
+msgstr "Perfil salvo: {0}"
+
+msgid "Could not save the profile"
+msgstr "Não foi possível salvar o perfil"
+
+msgid "Profile loaded: {0}"
+msgstr "Perfil carregado: {0}"
+
+msgid "Could not load the profile"
+msgstr "Não foi possível carregar o perfil"
+
+msgid "Delete the profile {0}? Games set to use it go back to the normal setup."
+msgstr "Apagar o perfil {0}? Os jogos configurados para usá-lo voltam à configuração normal."
+
+msgid "Nunchuk"
+msgstr "Nunchuk"
+
+msgid "MotionPlus"
+msgstr "MotionPlus"
+
+msgid "MotionPlus and Nunchuk"
+msgstr "MotionPlus e Nunchuk"
+
+msgid "Classic Controller"
+msgstr "Classic Controller"
+
+msgid "GameCube layout"
+msgstr "Layout de GameCube"
+
+msgid "Wii Remote"
+msgstr "Wii Remote"
+
+msgid "Not connected"
+msgstr "Desconectado"
+
+msgid "Screen, touch, motion"
+msgstr "Tela, toque, movimento"
+
+msgid "Default for gamepads"
+msgstr "Padrão dos controles"
+
+msgid "Wii Remote + Classic"
+msgstr "Wii Remote + Classic"
+
+msgid "On a Classic Controller"
+msgstr "Sobre um Classic Controller"
+
+msgid "Nunchuk, MotionPlus"
+msgstr "Nunchuk, MotionPlus"
+
+msgid "This player has no controller."
+msgstr "Este jogador fica sem controle."
+
+msgid "The Wii U GamePad: every game supports it, and some only work with it. The on-screen controls and the touch screen drive it."
+msgstr "O Wii U GamePad: todo jogo aceita, e alguns só funcionam com ele. Os controles na tela e o toque controlam ele."
+
+msgid "The Wii U Pro Controller, the default for physical gamepads. Many games support it, but some only accept the Wii U GamePad or the Wii Remote: switch to those here or with a profile in the game's settings."
+msgstr "O Wii U Pro Controller, o padrão para controles físicos. Muitos jogos aceitam, mas alguns só aceitam o Wii U GamePad ou o Wii Remote: troque aqui ou com um perfil nas configurações do jogo."
+
+msgid "Classic Controller Pro, connected to a Wii Remote. Used by Wii U games that support it and by Virtual Console games."
+msgstr "Classic Controller Pro, encaixado num Wii Remote. Usado pelos jogos de Wii U que aceitam e pelos jogos de Virtual Console."
+
+msgid "The Wii U only takes GameCube controllers through the USB adapter, which Cemu does not emulate. This option uses a Classic Controller (supported by Smash Bros. and others) laid out like a GameCube pad: A at the bottom, B left, X right, Y top, Z on the right bumper, L and R on the triggers."
+msgstr "O Wii U só aceita controles de GameCube pelo adaptador USB, que o Cemu não emula. Esta opção usa um Classic Controller (aceito pelo Smash Bros. e outros) com os botões dispostos como no GameCube: A embaixo, B à esquerda, X à direita, Y em cima, Z no bumper direito, L e R nos gatilhos."
+
+msgid "Wii Remote with optional Nunchuk or MotionPlus, for games that need it. Hold the controller sideways or use the Nunchuk as you would on the Wii U."
+msgstr "Wii Remote com Nunchuk ou MotionPlus opcionais, para os jogos que pedem. Segure o controle de lado ou use o Nunchuk como faria no Wii U."
+
+msgid "Requires Wii U GamePad or Wii Remote"
+msgstr "Precisa do Wii U GamePad ou do Wii Remote"
+
+msgid "Left stick"
+msgstr "Analógico esquerdo"
+
+msgid "Right stick"
+msgstr "Analógico direito"
+
+msgid "Analog triggers"
+msgstr "Gatilhos analógicos"
+
+msgid "Nothing here yet"
+msgstr "Nada aqui ainda"
+
+msgid "Profile name"
+msgstr "Nome do perfil"
+
+msgid "Use letters, numbers and spaces; \"controller1\" style names are reserved."
+msgstr "Use letras, números e espaços; nomes no estilo \"controller1\" são reservados."
+
+msgid "A profile with this name exists and will be replaced."
+msgstr "Já existe um perfil com esse nome e ele será substituído."
+
+msgid "{0} more after this one"
+msgstr "mais {0} depois deste"
+
+msgid "Control stick"
+msgstr "Analógico principal"
+
+msgid "C stick"
+msgstr "Analógico C"
+
+msgid "Classic Controller only"
+msgstr "Só do Classic Controller"
+
+msgid "Pick a button or a combination of your physical controller and what it does in the game. A single button only runs the macro; the buttons of a combination still do their normal job too."
+msgstr "Escolha um botão ou uma combinação do seu controle físico e o que ela faz no jogo. Um botão sozinho só executa a macro; os botões de uma combinação continuam fazendo também a função normal."
+
+msgid "Add turbo"
+msgstr "Adicionar turbo"
+
+msgid "Holding the trigger presses a button many times a second"
+msgstr "Segurar o gatilho da macro aperta um botão várias vezes por segundo"
+
+msgid "Add combo"
+msgstr "Adicionar combo"
+
+msgid "The trigger presses several buttons together"
+msgstr "O gatilho da macro aperta vários botões juntos"
+
+msgid "Add sequence"
+msgstr "Adicionar sequência"
+
+msgid "The trigger plays steps one after the other"
+msgstr "O gatilho da macro executa passos um depois do outro"
+
+msgid "Your macros"
+msgstr "Suas macros"
+
+msgid "No macros yet"
+msgstr "Nenhuma macro ainda"
+
+msgid "No trigger"
+msgstr "Sem gatilho"
+
+msgid "Turbo {0}"
+msgstr "Turbo {0}"
+
+msgid "Controller {0} ({1})"
+msgstr "Controle {0} ({1})"
+
+msgid "{0} presses a second"
+msgstr "{0} toques por segundo"
+
+msgid "{0} steps"
+msgstr "{0} passos"
+
+msgid "repeats"
+msgstr "repete"
+
+msgid "toggle"
+msgstr "travar"
+
+msgid "Name (optional)"
+msgstr "Nome (opcional)"
+
+msgid "Tap, then press the button or buttons on your controller and let go"
+msgstr "Toque e depois aperte o botão ou os botões no seu controle e solte"
+
+msgid "Only on {0}"
+msgstr "Só no {0}"
+
+msgid "Off: the trigger works on any connected controller"
+msgstr "Desligado: o gatilho funciona em qualquer controle conectado"
+
+msgid "Does"
+msgstr "Faz"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Combo: buttons together"
+msgstr "Combo: botões juntos"
+
+msgid "Sequence: steps in order"
+msgstr "Sequência: passos em ordem"
+
+msgid "Buttons pressed together"
+msgstr "Botões apertados juntos"
+
+msgid "Duration"
+msgstr "Duração"
+
+msgid "A step with no buttons is a pause that releases everything"
+msgstr "Um passo sem botões é uma pausa que solta tudo"
+
+msgid "Behavior"
+msgstr "Comportamento"
+
+msgid "Plays the sequence again and again while the trigger is held"
+msgstr "Repete a sequência enquanto o gatilho estiver apertado"
+
+msgid "Presses and releases the buttons quickly while the trigger is held"
+msgstr "Aperta e solta os botões rapidamente enquanto o gatilho estiver apertado"
+
+msgid "Turbo speed"
+msgstr "Velocidade do turbo"
+
+msgid "{0}/s"
+msgstr "{0}/s"
+
+msgid "One press turns the macro on, the next one off"
+msgstr "Um toque liga a macro, o próximo desliga"
+
+msgid "Press the trigger"
+msgstr "Aperte o gatilho"
+
+msgid "Press one button, or hold several together, on your controller, then let go."
+msgstr "Aperte um botão, ou segure vários juntos, no seu controle e depois solte."
+
+msgid "New gamepads become"
+msgstr "Controles novos viram"
+
+msgid "Pro Controller: each gamepad is its own player and the on-screen controls stay on the GamePad. Wii U GamePad: the first gamepad drives the GamePad, for games that only accept it. Mappings you already have don't change."
+msgstr "Pro Controller: cada controle é um jogador e os controles na tela ficam no GamePad. Wii U GamePad: o primeiro controle comanda o GamePad, para jogos que só aceitam ele. Os mapeamentos que você já tem não mudam."
+
+msgid "Profile: {0}"
+msgstr "Perfil: {0}"
+
+msgid "Save a controller profile in Settings > Controllers to use it here, e.g. a Wii U GamePad setup for a game that needs one."
+msgstr "Salve um perfil de controle em Configurações > Configurar controles para usar aqui, por exemplo um GamePad para um jogo que precisa dele."
+
+msgid "The game loads these controller profiles when it starts; the input settings stay as they are."
+msgstr "O jogo carrega esses perfis de controle ao iniciar; as configurações de entrada continuam como estão."
+
+msgid "Same as the input settings"
+msgstr "Igual às configurações de entrada"
+
+msgid "Resolution & FPS"
+msgstr "Resolução e FPS"
+
+msgid "The community graphic packs add resolution and FPS options for most games"
+msgstr "Os graphic packs da comunidade adicionam opções de resolução e FPS para a maioria dos jogos"
+
+msgid "A shortcut is an on-screen button that runs an emulator action, the same ones controller hotkeys can run."
+msgstr "Um atalho é um botão na tela que executa uma ação do emulador, as mesmas que as hotkeys do controle executam."
+
+msgid "Add shortcut"
+msgstr "Adicionar atalho"
+
+msgid "Aspect"
+msgstr "Proporção"
+
+msgid "Changes apply to the running game right away."
+msgstr "As mudanças valem na hora para o jogo em execução."
+
+msgid "Classic"
+msgstr "Clássico"
+
+msgid "Colors of the on-screen controls. Follow app theme uses the accent of the theme you picked in Appearance."
+msgstr "Cores dos controles na tela. Seguir o tema do app usa a cor de destaque do tema escolhido em Aparência."
+
+msgid "Controller button combos for emulator actions"
+msgstr "Combinações de botões do controle para ações do emulador"
+
+msgid "Controller mapping"
+msgstr "Mapeamento do controle"
+
+msgid "Could not take a screenshot"
+msgstr "Não foi possível capturar a tela"
+
+msgid "Custom color"
+msgstr "Cor personalizada"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Delete shortcut"
+msgstr "Excluir atalho"
+
+msgid "Delete the shortcut \"{0}\"?"
+msgstr "Excluir o atalho \"{0}\"?"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "Display"
+msgstr "Tela"
+
+msgid "Double buffering"
+msgstr "Buffer duplo"
+
+msgid "Edit on-screen controls"
+msgstr "Editar controles na tela"
+
+msgid "Edit shortcut"
+msgstr "Editar atalho"
+
+msgid "Emulated controller type and button mapping"
+msgstr "Tipo de controle emulado e mapeamento dos botões"
+
+msgid "Enable / disable motion"
+msgstr "Ligar / desligar movimento"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "Filters and VSync apply right away and are kept for every game. Resolution and other graphic packs are set in the game's settings in the library and apply the next time the game starts."
+msgstr "Filtros e VSync valem na hora e ficam salvos para todos os jogos. A resolução e outros graphic packs são definidos nas configurações do jogo na biblioteca e valem na próxima vez que o jogo abrir."
+
+msgid "Follow app theme"
+msgstr "Seguir o tema do app"
+
+msgid "Frame rate in the corner of the screen. More counters are in the overlay settings"
+msgstr "Taxa de quadros no canto da tela. Mais contadores ficam nas configurações de sobreposição"
+
+msgid "Game menu"
+msgstr "Menu do jogo"
+
+msgid "Keep aspect ratio / stretch"
+msgstr "Manter proporção / esticar"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Look"
+msgstr "Visual"
+
+msgid "Look of the on-screen controls"
+msgstr "Visual dos controles na tela"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Motion"
+msgstr "Movimento"
+
+msgid "Motion disabled"
+msgstr "Movimento desligado"
+
+msgid "Motion enabled"
+msgstr "Movimento ligado"
+
+msgid "Move, resize, add macros and shortcuts, per button opacity and shape"
+msgstr "Mover, redimensionar, adicionar macros e atalhos, opacidade e formato por botão"
+
+msgid "New shortcut"
+msgstr "Novo atalho"
+
+msgid "New shortcuts appear at the top of the screen; move them in edit mode."
+msgstr "Os atalhos novos aparecem no topo da tela; mova-os no modo de edição."
+
+msgid "Next upscale filter"
+msgstr "Próximo filtro de ampliação"
+
+msgid "Off follows the opacity of the whole overlay"
+msgstr "Desligado segue a opacidade do overlay inteiro"
+
+msgid "Opacity"
+msgstr "Opacidade"
+
+msgid "Own opacity"
+msgstr "Opacidade própria"
+
+msgid "Pad"
+msgstr "Pad"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Pause / resume"
+msgstr "Pausar / continuar"
+
+msgid "Paused"
+msgstr "Pausado"
+
+msgid "Resume"
+msgstr "Continuar"
+
+msgid "Resumed"
+msgstr "Continuando"
+
+msgid "Round"
+msgstr "Redondo"
+
+msgid "Runs: {0}"
+msgstr "Executa: {0}"
+
+msgid "Screenshot"
+msgstr "Captura"
+
+msgid "Screenshot saved to Pictures/Fractal"
+msgstr "Captura salva em Pictures/Forja"
+
+msgid "Shape"
+msgstr "Formato"
+
+msgid "Shortcut {0}"
+msgstr "Atalho {0}"
+
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+msgid "Shortcuts of the profile \"{0}\". A shortcut is an extra overlay button that runs an emulator action, like opening the menu, pausing or taking a screenshot."
+msgstr "Atalhos do perfil \"{0}\". Um atalho é um botão extra do overlay que executa uma ação do emulador, como abrir o menu, pausar ou capturar a tela."
+
+msgid "Shot"
+msgstr "Foto"
+
+msgid "Show / hide FPS"
+msgstr "Mostrar / ocultar FPS"
+
+msgid "Show / hide GamePad screen"
+msgstr "Mostrar / ocultar tela do GamePad"
+
+msgid "Show / hide on-screen controls"
+msgstr "Mostrar / ocultar controles na tela"
+
+msgid "Show FPS"
+msgstr "Mostrar FPS"
+
+msgid "Show GamePad screen"
+msgstr "Mostrar tela do GamePad"
+
+msgid "Show on-screen controls"
+msgstr "Mostrar controles na tela"
+
+msgid "Shows the GamePad image on the main screen"
+msgstr "Mostra a imagem do GamePad na tela principal"
+
+msgid "Shows the GamePad screen next to the TV"
+msgstr "Mostra a tela do GamePad ao lado da TV"
+
+msgid "Size"
+msgstr "Tamanho"
+
+msgid "Square"
+msgstr "Quadrado"
+
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Style, colors, opacity and size"
+msgstr "Estilo, cores, opacidade e tamanho"
+
+msgid "Swap TV and GamePad"
+msgstr "Trocar TV e GamePad"
+
+msgid "TV/Pad"
+msgstr "TV/Pad"
+
+msgid "Take screenshot"
+msgstr "Capturar a tela"
+
+msgid "Tap an action and hold the controller buttons of its combo together. Long press an action to clear it. To get the same actions as buttons on the touch screen, add a shortcut while editing the on-screen controls."
+msgstr "Toque numa ação e segure juntos os botões do controle da combinação. Toque e segure uma ação para limpá-la. Para ter as mesmas ações como botões na tela de toque, adicione um atalho ao editar os controles na tela."
+
+msgid "Triple buffering"
+msgstr "Buffer triplo"
+
+msgid "USB"
+msgstr "USB"
+
+msgid "Unpause"
+msgstr "Despausar"
+
+msgid "Upscale filter: {0}"
+msgstr "Filtro de ampliação: {0}"
+
+msgid "Uses the device's motion sensors for the GamePad gyro"
+msgstr "Usa os sensores de movimento do aparelho para o giroscópio do GamePad"
+
+msgid "Close search"
+msgstr "Fechar busca"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Download"
+msgstr "Baixar"
+
+msgid "Section"
+msgstr "Seção"
+
+msgid "Show all"
+msgstr "Mostrar tudo"
+
+msgid "Step"
+msgstr "Etapa"
+
+msgid "Configure"
+msgstr "Configurar"
+
+msgid "View"
+msgstr "Visualização"
+
+msgid "Graphic packs are strongly recommended. Many Wii U games need a community fix from them to look or run right, and Fractal turns on the fixes it has tested by itself when you start the game. They also change the resolution and frame rate per game."
+msgstr "Os graphic packs são muito recomendados. Muitos jogos de Wii U precisam de uma correção da comunidade que vem neles para aparecer ou rodar direito, e o Forja ativa sozinho as correções que já testou quando você inicia o jogo. Eles também mudam a resolução e a taxa de quadros de cada jogo."
+
+msgid "not downloaded"
+msgstr "não baixados"
+
+msgid "Download graphic packs (recommended)"
+msgstr "Baixar graphic packs (recomendado)"
+
+msgid "Check for updates"
+msgstr "Procurar atualizações"
+
+msgid "checking the latest version..."
+msgstr "verificando a versão mais recente..."
+
+msgid "downloading..."
+msgstr "baixando..."
+
+msgid "installing..."
+msgstr "instalando..."
+
+msgid "done"
+msgstr "pronto"
+
+msgid "already up to date"
+msgstr "já está atualizado"
+
+msgid "failed, check the internet connection and try again"
+msgstr "falhou, confira a conexão com a internet e tente de novo"
+
+msgid "Turnip tuned for emulation on Adreno 6xx and 7xx (T-series)"
+msgstr "Turnip ajustado para emulação nas Adreno 6xx e 7xx (série T)"
+
+msgid "Show all versions ({0})"
+msgstr "Mostrar todas as versões ({0})"
+
+msgid "The system driver works on every device. On Adreno, a Turnip driver often runs games faster or fixes graphics: pick a developer and download one below. You can change it later in Settings > Drivers."
+msgstr "O driver do sistema funciona em qualquer aparelho. Nas Adreno, um driver Turnip costuma rodar os jogos mais rápido ou corrigir gráficos: escolha um desenvolvedor e baixe um abaixo. Dá para trocar depois em Configurações > Drivers."
+
+msgid "GamePad"
+msgstr "GamePad"
+
+msgid "GamePad channels"
+msgstr "Canais do GamePad"
+
+msgid "GamePad volume"
+msgstr "Volume do GamePad"
+
+msgid "Enable audio output for the Wii U GamePad"
+msgstr "Ativa a saída de áudio do GamePad do Wii U"
+
+msgid "This folder is already in the list"
+msgstr "Esta pasta já está na lista"
+
+msgid "No graphic packs match \"{0}\""
+msgstr "Nenhum graphic pack corresponde a \"{0}\""
+
+msgid "No graphic packs yet. Download the community graphic packs with the download button (X)."
+msgstr "Nenhum graphic pack ainda. Baixe os graphic packs da comunidade com o botão de download (X)."
+
+msgid "None of these graphic packs is for an installed game. Turn off \"Installed only\" (Select) to see them all."
+msgstr "Nenhum destes graphic packs é de um jogo instalado. Desligue \"Só instalados\" (Select) para ver todos."
+
+msgid "No titles to show. Titles show up here as they are found in the game folders and in the MLC; install one with +, or check the filter."
+msgstr "Nenhum título para mostrar. Os títulos aparecem aqui conforme são encontrados nas pastas de jogos e na MLC; instale um com + ou confira o filtro."
+
+msgid "New buttons appear in a free spot; drag them where you want."
+msgstr "Os botões novos aparecem num espaço livre; arraste para onde quiser."
+
+msgid "Snap to guides"
+msgstr "Alinhar às guias"
+
+msgid "Inputs moved in edit mode line up with the others, the middle of the screen and the mirrored spot on the other side"
+msgstr "Controles movidos no modo de edição se alinham aos outros, ao meio da tela e à posição espelhada do outro lado"
+
+msgid "Pause while editing"
+msgstr "Pausar durante a edição"
+
+msgid "The game pauses while the on-screen controls are edited from the in-game menu"
+msgstr "O jogo pausa enquanto os controles na tela são editados pelo menu do jogo"
+
+msgid "The emulated controller is disabled. Pick a controller type in Controller mapping to edit its on-screen controls."
+msgstr "O controle emulado está desativado. Escolha um tipo de controle em Mapeamento do controle para editar os controles na tela."
+
+msgid "Back to the automatic layout"
+msgstr "Voltar ao layout automático"
+
+msgid "Put every input of the profile \"{0}\" back on the layout made for this screen? Button options, macros and shortcuts are kept."
+msgstr "Colocar todos os controles do perfil \"{0}\" de volta no layout feito para esta tela? Opções dos botões, macros e atalhos são mantidos."
+
+msgid "Discard changes"
+msgstr "Descartar alterações"
+
+msgid "Leave the editor without saving the changes?"
+msgstr "Sair do editor sem salvar as alterações?"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "This profile keeps the layout of an older version. The new layout adapts to the screen and has bigger controls."
+msgstr "Este perfil mantém o layout de uma versão antiga. O layout novo se adapta à tela e tem controles maiores."
+
+msgid "Use the new layout"
+msgstr "Usar o layout novo"
+
+msgid "Try the controls. Tap Test again to go back to editing."
+msgstr "Experimente os controles. Toque em Testar de novo para voltar à edição."
+
+msgid "Tap a control to edit it. Drag to move it; pinch or drag a corner to resize it."
+msgstr "Toque num controle para editá-lo. Arraste para mover; faça pinça ou arraste um canto para mudar o tamanho."
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "Redo"
+msgstr "Refazer"
+
+msgid "Add"
+msgstr "Adicionar"
+
+msgid "Combo macro: buttons pressed together"
+msgstr "Macro de combinação: botões apertados juntos"
+
+msgid "Sequence macro: buttons pressed one after another"
+msgstr "Macro de sequência: botões apertados um após o outro"
+
+msgid "Turbo button"
+msgstr "Botão turbo"
+
+msgid "Toggle button"
+msgstr "Botão de alternar"
+
+msgid "Shortcut: an emulator action"
+msgstr "Atalho: uma ação do emulador"
+
+msgid "Show hidden inputs ({0})"
+msgstr "Mostrar controles ocultos ({0})"
+
+msgid "Guides"
+msgstr "Guias"
+
+msgid "Test"
+msgstr "Testar"
+
+msgid "Shortcut"
+msgstr "Atalho"
+
+msgid "Hidden while playing"
+msgstr "Oculto durante o jogo"
+
+msgid "Controller input"
+msgstr "Entrada do controle"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Default spot"
+msgstr "Posição padrão"
+
+msgid "Delete button"
+msgstr "Apagar botão"
+
+msgid "Delete \"{0}\"?"
+msgstr "Apagar \"{0}\"?"
+
+msgid "New turbo button"
+msgstr "Novo botão turbo"
+
+msgid "New toggle button"
+msgstr "Novo botão de alternar"
+
+msgid "An extra button that presses and releases the button you pick over and over while you hold it."
+msgstr "Um botão extra que aperta e solta o botão escolhido repetidamente enquanto você o segura."
+
+msgid "An extra button that keeps the button you pick pressed until you tap it again."
+msgstr "Um botão extra que mantém o botão escolhido apertado até você tocar nele de novo."
+
+msgid "Each controller type has its own profiles. The layout adapts to the screen; to move, resize or add buttons, open the editor here or choose Edit on-screen controls in the in-game menu."
+msgstr "Cada tipo de controle tem seus próprios perfis. O layout se adapta à tela; para mover, redimensionar ou adicionar botões, abra o editor aqui ou escolha Editar controles na tela no menu do jogo."
+
+msgid "Edit layout"
+msgstr "Editar layout"
+
+msgid "GamePad on the second screen"
+msgstr "GamePad na segunda tela"
+
+msgid "Shows the GamePad screen on the other display (dual screen handhelds, external monitor)"
+msgstr "Mostra a tela do GamePad no outro display (portáteis de duas telas, monitor externo)"
+
+msgid "GamePad screen scaling"
+msgstr "Escala da tela do GamePad"
+
+msgid "GamePad screen size"
+msgstr "Tamanho da tela do GamePad"
+
+# Frame generation (Lossless Scaling)
+msgid "Fixed multiplier"
+msgstr "Multiplicador fixo"
+
+msgid "{0} FPS"
+msgstr "{0} FPS"
+
+msgid "The file could not be read"
+msgstr "Não foi possível ler o arquivo"
+
+msgid "The file is not a Windows DLL"
+msgstr "O arquivo não é uma DLL do Windows"
+
+msgid "The DLL does not contain the frame generation shaders"
+msgstr "A DLL não contém os shaders de geração de quadros"
+
+msgid "The frame generation shaders could not be loaded"
+msgstr "Não foi possível carregar os shaders de geração de quadros"
+
+msgid "Unknown error"
+msgstr "Erro desconhecido"
+
+msgid "Active"
+msgstr "Ativa"
+
+msgid "Not supported by this GPU driver (needs the Vulkan memory model, float16 and null descriptors)"
+msgstr "Sem suporte neste driver de GPU (precisa do modelo de memória Vulkan, float16 e descritores nulos)"
+
+msgid "Lossless.dll is missing or invalid"
+msgstr "Lossless.dll ausente ou inválida"
+
+msgid "Failed to start"
+msgstr "Falha ao iniciar"
+
+msgid "Restart the game to turn it on"
+msgstr "Reinicie o jogo para ativar"
+
+msgid "Waiting for the game"
+msgstr "Aguardando o jogo"
+
+msgid "Lossless.dll installed"
+msgstr "Lossless.dll instalada"
+
+msgid "Could not install Lossless.dll: {0}"
+msgstr "Não foi possível instalar a Lossless.dll: {0}"
+
+msgid "Frame generation"
+msgstr "Geração de quadros"
+
+msgid "Lossless Scaling"
+msgstr "Lossless Scaling"
+
+msgid "Frame generation uses the shaders of Lossless Scaling, which Fractal does not include. Select Lossless.dll from your own copy of Lossless Scaling (in its installation folder on Windows). The DLL is only read, never run."
+msgstr "A geração de quadros usa os shaders do Lossless Scaling, que o Forja não inclui. Selecione a Lossless.dll da sua própria cópia do Lossless Scaling (na pasta de instalação dele no Windows). A DLL só é lida, nunca executada."
+
+msgid "Replace Lossless.dll"
+msgstr "Substituir Lossless.dll"
+
+msgid "Select Lossless.dll"
+msgstr "Selecionar Lossless.dll"
+
+msgid "Status: {0}"
+msgstr "Estado: {0}"
+
+msgid "Remove Lossless.dll"
+msgstr "Remover Lossless.dll"
+
+msgid "Lossless.dll removed"
+msgstr "Lossless.dll removida"
+
+msgid "Enable frame generation"
+msgstr "Ativar geração de quadros"
+
+msgid "Inserts generated frames between the frames the game renders. TV screen only, forces VSync while it runs. Takes effect the next time a game starts; the other options apply right away and are also in the in-game menu."
+msgstr "Insere quadros gerados entre os quadros que o jogo renderiza. Só na tela da TV, força o VSync enquanto funciona. Vale a partir da próxima vez que um jogo iniciar; as outras opções valem na hora e também ficam no menu do jogo."
+
+msgid "Target frame rate"
+msgstr "Taxa de quadros alvo"
+
+msgid "Frame multiplier"
+msgstr "Multiplicador de quadros"
+
+msgid "Motion estimation resolution"
+msgstr "Resolução da estimativa de movimento"
+
+msgid "The target frame rate picks the multiplier by itself and backs off when frame generation slows the game down. Pick the refresh rate of your screen, or use a fixed multiplier. A lower motion estimation resolution is the cheapest way to save GPU time."
+msgstr "A taxa de quadros alvo escolhe o multiplicador sozinha e recua quando a geração de quadros deixa o jogo mais lento. Escolha a taxa de atualização da sua tela ou use um multiplicador fixo. Uma resolução menor na estimativa de movimento é o jeito mais barato de poupar a GPU."
+
+msgid "Installing"
+msgstr "Instalando"
+
+msgid "Lossless Scaling frame generation with your own Lossless.dll"
+msgstr "Geração de quadros do Lossless Scaling com a sua própria Lossless.dll"
+
+msgid "Add your Lossless.dll in Settings, Frame generation to use it."
+msgstr "Adicione a sua Lossless.dll em Configurações, Geração de quadros para usar."
+
+msgid "TV screen only, forces VSync while it runs"
+msgstr "Só na tela da TV, força o VSync enquanto funciona"
+
+msgid "Lower is cheaper on the GPU"
+msgstr "Menor pesa menos na GPU"
+
+msgid "Adaptive {0} FPS"
+msgstr "Adaptativo {0} FPS"
+
+msgid "Import Lossless.dll"
+msgstr "Importar Lossless.dll"
+
+msgid "From your own copy of Lossless Scaling. Used by every game"
+msgstr "Da sua cópia do Lossless Scaling. Vale para todos os jogos"
+
+msgid "Fixed multiplies every frame; adaptive generates what is missing to reach the target"
+msgstr "Fixo multiplica cada quadro; adaptativo gera o que falta para chegar ao alvo"
+
+msgid "Installing…"
+msgstr "Instalando…"
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "PanVK (Mesa) by faux123 for Mali-G57, G77, G610 and G710 class GPUs"
+msgstr "PanVK (Mesa) do faux123 para GPUs da classe Mali-G57, G77, G610 e G710"
+
+msgid "This game's profile: CPU, driver, graphic packs and controllers. The game pauses while it is open"
+msgstr "Perfil deste jogo: CPU, driver, pacotes gráficos e controles. O jogo fica pausado enquanto está aberto"
+
+msgid "Changes are saved to this game's profile right away and apply the next time the game starts."
+msgstr "As mudanças vão para o perfil deste jogo na hora e valem na próxima vez que o jogo abrir."
+
+msgid "Restart game"
+msgstr "Reiniciar o jogo"
+
+msgid "Sounds"
+msgstr "Sons"
+
+msgid "Background music"
+msgstr "Música de fundo"
+
+msgid "A track for each theme, in the library and settings only"
+msgstr "Uma música para cada tema, só na biblioteca e nas configurações"
+
+msgid "Music volume"
+msgstr "Volume da música"
+
+msgid "Sound effects"
+msgstr "Efeitos sonoros"
+
+msgid "Moving through menus and covers, switching themes, opening games and settings"
+msgstr "Ao navegar pelos menus e capas, trocar de tema e abrir jogos e configurações"
+
+msgid "Effects volume"
+msgstr "Volume dos efeitos"
+
+msgid "Added {0} shaders and {1} pipelines"
+msgstr "{0} shaders e {1} pipelines adicionados"
+
+
+msgid "Community shaders"
+msgstr "Shaders da comunidade"
+
+msgid "Could not reach the shader repository"
+msgstr "Não foi possível acessar o repositório de shaders"
+
+msgid "Download community shaders"
+msgstr "Baixar shaders da comunidade"
+
+msgid "Downloading shaders"
+msgstr "Baixando shaders"
+
+
+
+
+msgid "Nobody has shared shaders for this game yet"
+msgstr "Ninguém compartilhou shaders deste jogo ainda"
+
+
+
+msgid "Play the game first: this device has no shaders for it yet"
+msgstr "Jogue primeiro: este aparelho ainda não tem shaders deste jogo"
+
+
+msgid "Shaders sent"
+msgstr "Shaders enviados"
+
+msgid "Share my shaders"
+msgstr "Compartilhar meus shaders"
+
+msgid "Sharing failed: {0}"
+msgstr "Falha ao compartilhar: {0}"
+
+msgid "Sharing shaders"
+msgstr "Compartilhando shaders"
+
+
+
+
+msgid "Thank you! Your shaders were sent for review and will be available to everyone once approved."
+msgstr "Obrigado! Seus shaders foram enviados para revisão e ficam disponíveis para todos depois de aprovados."
+
+msgid "The shared cache was made by an incompatible emulator version"
+msgstr "O cache compartilhado foi feito por uma versão incompatível do emulador"
+
+msgid "They show up for everyone after review."
+msgstr "Eles aparecem para todos depois da revisão."
+
+
+msgid "View on GitHub"
+msgstr "Ver no GitHub"
+
+msgid "You already had all of these shaders"
+msgstr "Você já tinha todos estes shaders"
+
+msgid "{0} shaders and {1} pipelines from {2,choice,1#1 player|1<{2} players} ({3}); added to yours, nothing is replaced"
+msgstr "{0} shaders e {1} pipelines de {2,choice,1#1 jogador|1<{2} jogadores} ({3}); somados aos seus, nada é substituído"
+
+msgid "{0} shaders on this device."
+msgstr "{0} shaders neste aparelho."
+
+msgid "Pick a folder in internal storage or on an SD card."
+msgstr "Escolha uma pasta da memória interna ou do cartão SD."
+
+msgid "Fractal already uses this folder."
+msgstr "O Forja já usa esta pasta."
+
+msgid "The new folder can't be inside the current data folder."
+msgstr "A nova pasta não pode ficar dentro da pasta de dados atual."
+
+msgid "Fractal can't write to this folder. Pick another one."
+msgstr "O Forja não consegue gravar nesta pasta. Escolha outra."
+
+msgid "Without \"All files access\" Fractal can only use its default folder."
+msgstr "Sem o \"Acesso a todos os arquivos\" o Forja só pode usar a pasta padrão."
+
+msgid "Emulator data folder"
+msgstr "Pasta de dados do emulador"
+
+msgid "Saves, game updates and DLC installed in the emulator, shader caches, graphic packs, drivers and settings are kept in this folder. The default folder is inside Android/data, which newer Android versions hide from file managers and which is deleted with the app. A folder of your own, in internal storage or on an SD card, is easy to open, back up and keep across reinstalls."
+msgstr "Saves, atualizações e DLCs instalados no emulador, caches de shaders, graphic packs, drivers e configurações ficam nesta pasta. A pasta padrão fica dentro de Android/data, que os Androids mais novos escondem dos gerenciadores de arquivos e que é apagada junto com o app. Uma pasta sua, na memória interna ou no cartão SD, é fácil de abrir, de fazer backup e continua lá se você reinstalar o app."
+
+msgid "Current folder"
+msgstr "Pasta atual"
+
+msgid "Free space"
+msgstr "Espaço livre"
+
+msgid "The chosen folder {0} can't be used now (SD card removed or \"All files access\" turned off), so the default folder is in use."
+msgstr "A pasta escolhida {0} não pode ser usada agora (cartão SD removido ou \"Acesso a todos os arquivos\" desligado), então a pasta padrão está em uso."
+
+msgid "Choose another folder"
+msgstr "Escolher outra pasta"
+
+msgid "Use the default folder"
+msgstr "Usar a pasta padrão"
+
+msgid "All files access"
+msgstr "Acesso a todos os arquivos"
+
+msgid "The emulator reads and writes its data folder directly, so a folder outside Android/data needs \"All files access\". Turn it on for Fractal on the next screen and come back."
+msgstr "O emulador lê e grava a pasta de dados diretamente, então uma pasta fora de Android/data precisa do \"Acesso a todos os arquivos\". Ative para o Forja na próxima tela e volte."
+
+msgid "Open settings"
+msgstr "Abrir configurações"
+
+msgid "Move the data?"
+msgstr "Mover os dados?"
+
+msgid "{0} of data doesn't fit in {1} ({2} free)."
+msgstr "{0} de dados não cabem em {1} ({2} livres)."
+
+msgid "Move {0} of data to {1}? Fractal restarts when it is done."
+msgstr "Mover {0} de dados para {1}? O Forja reinicia quando terminar."
+
+msgid "This folder already has Fractal data"
+msgstr "Esta pasta já tem dados do Forja"
+
+msgid "{0} already holds a data folder. Use it as it is (the current data stays where it is), or move the current data ({1}) there, replacing files with the same name?"
+msgstr "{0} já tem uma pasta de dados. Usar como está (os dados atuais ficam onde estão) ou mover os dados atuais ({1}) para lá, substituindo arquivos com o mesmo nome?"
+
+msgid "Use it as it is"
+msgstr "Usar como está"
+
+msgid "Move the current data"
+msgstr "Mover os dados atuais"
+
+msgid "Move the data ({0}) back to {1}? Without moving, the default folder is used as it is and the data stays in the chosen folder."
+msgstr "Mover os dados ({0}) de volta para {1}? Sem mover, a pasta padrão é usada como está e os dados ficam na pasta escolhida."
+
+msgid "Don't move"
+msgstr "Não mover"
+
+msgid "Moving the data"
+msgstr "Movendo os dados"
+
+msgid "{0} of {1}"
+msgstr "{0} de {1}"
+
+msgid "Preparing…"
+msgstr "Preparando…"
+
+msgid "Couldn't move the data"
+msgstr "Não foi possível mover os dados"
+
+msgid "Nothing was changed: Fractal keeps using the current folder. Error: {0}"
+msgstr "Nada foi alterado: o Forja continua usando a pasta atual. Erro: {0}"
+
+msgid "Where saves, shader caches and graphic packs are kept: internal storage or SD card"
+msgstr "Onde ficam saves, caches de shaders e graphic packs: memória interna ou cartão SD"
+
+msgid "Installing the mod"
+msgstr "Instalando o mod"
+
+msgid "Copying the files…"
+msgstr "Copiando os arquivos…"
+
+msgid "Mods"
+msgstr "Mods"
+
+msgid "Mods are installed as graphic packs. Install one from a .zip or a folder, then turn it on here or in the game's graphic packs, and start the game."
+msgstr "Mods são instalados como graphic packs. Instale a partir de um .zip ou de uma pasta, ative aqui ou nos graphic packs do jogo e inicie o jogo."
+
+msgid "Install mod (.zip)"
+msgstr "Instalar mod (.zip)"
+
+msgid "Install from a folder"
+msgstr "Instalar de uma pasta"
+
+msgid "How mods work"
+msgstr "Como funcionam os mods"
+
+msgid "Fractal runs Cemu mods, which are graphic packs: a folder with a rules.txt file and, for mods that replace game files, a content folder (aoc for DLC files, code for executables).\n\n1. Download a mod made for Cemu (GameBanana, GitHub, the mod's page). A .zip is fine, there's no need to extract it.\n2. Tap \"Install mod (.zip)\" or \"Install from a folder\". The mod is copied to graphicPacks/mods in the emulator data folder.\n3. Mods made for the console (SDCafiine) have only the content folder: Fractal asks which game they are for and writes the rules.txt.\n4. Open the mod in this list (it appears under the game's name), turn it on and pick its options, if any. It is also listed in the game's graphic packs.\n5. Start the game. Mods are read when the game starts: to turn one off, restart the game.\n\nMods for other consoles (Switch versions of the same game) don't work. If a game stops starting, turn its mods off one by one."
+msgstr "O Forja roda mods do Cemu, que são graphic packs: uma pasta com um arquivo rules.txt e, nos mods que trocam arquivos do jogo, uma pasta content (aoc para arquivos de DLC, code para executáveis).\n\n1. Baixe um mod feito para o Cemu (GameBanana, GitHub, a página do mod). Pode ser o .zip, não precisa extrair.\n2. Toque em \"Instalar mod (.zip)\" ou \"Instalar de uma pasta\". O mod é copiado para graphicPacks/mods na pasta de dados do emulador.\n3. Mods feitos para o console (SDCafiine) têm só a pasta content: o Forja pergunta de qual jogo são e cria o rules.txt.\n4. Abra o mod nesta lista (ele aparece com o nome do jogo), ative e escolha as opções, se tiver. Ele também aparece nos graphic packs do jogo.\n5. Inicie o jogo. Os mods são lidos quando o jogo começa: para desligar um, reinicie o jogo.\n\nMods de outros consoles (versões de Switch do mesmo jogo) não funcionam. Se um jogo parar de abrir, desligue os mods dele um por um."
+
+msgid "Which game is this mod for?"
+msgstr "Para qual jogo é este mod?"
+
+msgid "This mod has the game files but no rules.txt. Pick its game and Fractal creates one."
+msgstr "Este mod tem os arquivos do jogo, mas não tem rules.txt. Escolha o jogo e o Forja cria um."
+
+msgid "Mod name"
+msgstr "Nome do mod"
+
+msgid "No games in the library yet: add your game folder first."
+msgstr "Ainda não há jogos na biblioteca: adicione sua pasta de jogos primeiro."
+
+msgid "not a zip file"
+msgstr "não é um arquivo zip"
+
+msgid "No mod found: a mod has a rules.txt, or a content folder with the game files it replaces."
+msgstr "Nenhum mod encontrado: um mod tem um rules.txt ou uma pasta content com os arquivos do jogo que ele substitui."
+
+msgid "Mod installed: {0}. Open it in the list under its game to turn it on."
+msgstr "Mod instalado: {0}. Abra ele na lista, com o nome do jogo, para ativar."
+
+msgid "Couldn't install the mod: {0}"
+msgstr "Não foi possível instalar o mod: {0}"
+
+msgid "RADV (Mesa) port for Samsung Xclipse GPUs, the base of most Xclipse drivers"
+msgstr "Port do RADV (Mesa) para GPUs Samsung Xclipse, a base da maioria dos drivers Xclipse"
+
+msgid "RADV (Mesa) for Samsung Xclipse GPUs"
+msgstr "RADV (Mesa) para GPUs Samsung Xclipse"
+
+msgid "RADV for Samsung Xclipse GPUs following Mesa main"
+msgstr "RADV para GPUs Samsung Xclipse acompanhando o Mesa main"
+
+msgid "RADV (Mesa) tuned for the Xclipse 940 (Galaxy S24 FE)"
+msgstr "RADV (Mesa) ajustado para a Xclipse 940 (Galaxy S24 FE)"
+
+msgid "RADV with profile-guided optimization for the Xclipse 550"
+msgstr "RADV com otimização guiada por perfil para a Xclipse 550"
+
+msgid "Experimental build for one GPU"
+msgstr "Build experimental para uma GPU"
+
+msgid "Experimental: RADV (Mesa) drivers for Samsung Xclipse are listed below. If a driver fails, Fractal goes back to the system driver."
+msgstr "Experimental: drivers RADV (Mesa) para Samsung Xclipse estão listados abaixo. Se um driver falhar, o Forja volta para o driver do sistema."
+
+msgid "Moving through menus"
+msgstr "Navegar pelos menus"
+
+msgid "Moving through game covers"
+msgstr "Passar pelas capas dos jogos"
+
+msgid "Switching theme, wallpaper or view"
+msgstr "Trocar tema, papel de parede ou visualização"
+
+msgid "Opening a game, a screen or a button"
+msgstr "Abrir um jogo, uma tela ou um botão"
+
+msgid "Your sounds"
+msgstr "Seus sons"
+
+msgid "Use your own music and sound effects instead of the Fractal ones. MP3, OGG, M4A, WAV or FLAC; effects up to 5 seconds. The files are copied into the app."
+msgstr "Use sua própria música e seus efeitos sonoros no lugar dos do Forja. MP3, OGG, M4A, WAV ou FLAC; efeitos de até 5 segundos. Os arquivos são copiados para o app."
+
+msgid "Use my music"
+msgstr "Usar minha música"
+
+msgid "Plays in the library instead of the theme's track: {0}"
+msgstr "Toca na biblioteca no lugar da música do tema: {0}"
+
+msgid "No music chosen yet"
+msgstr "Nenhuma música escolhida ainda"
+
+msgid "Choose music"
+msgstr "Escolher música"
+
+msgid "Use my sound effects"
+msgstr "Usar meus efeitos sonoros"
+
+msgid "Pick a sound for any of the effects below; the others keep the Fractal sound"
+msgstr "Escolha um som para qualquer um dos efeitos abaixo; os outros continuam com o som do Forja"
+
+msgid "Effects without a sound of yours keep the Fractal one"
+msgstr "Efeitos sem um som seu continuam com o do Forja"
+
+msgid "Fractal sound"
+msgstr "Som do Forja"
+
+msgid "Choose"
+msgstr "Escolher"
+
+msgid "Couldn't open the file."
+msgstr "Não foi possível abrir o arquivo."
+
+msgid "{0} is not an audio file Android can play."
+msgstr "{0} não é um arquivo de áudio que o Android consegue tocar."
+
+msgid "{0} is {1} seconds long: sound effects can be up to 5 seconds."
+msgstr "{0} tem {1} segundos: efeitos sonoros podem ter até 5 segundos."
+
+msgid "Listen"
+msgstr "Ouvir"
+
+msgid "Fractal closed unexpectedly"
+msgstr "O Forja fechou inesperadamente"
+
+msgid "The last session ended with an error. A debug report (logs, device and settings, game session data; no saves or game files) helps find the cause: share it in an issue at github.com/dfdx047/Fractal/issues. It is also in Options › Share debug report."
+msgstr "A última sessão terminou com um erro. Um relatório de depuração (logs, aparelho e configurações, dados da sessão do jogo; sem saves nem arquivos dos jogos) ajuda a achar a causa de problemas."
+
+msgid "Share report"
+msgstr "Compartilhar relatório"
+
+msgid "Not now"
+msgstr "Agora não"
+msgid "This game reads the Wii U GamePad, and {0} is set up as a Pro Controller. If the game doesn't respond to it, use it as the GamePad."
+msgstr "Este jogo lê o Wii U GamePad, e {0} está configurado como Pro Controller. Se o jogo não responder a ele, use-o como GamePad."
+
+msgid "This game reads the Wii U GamePad, and the touch controls drive a Pro Controller. If the game doesn't respond to them, use them as the GamePad."
+msgstr "Este jogo lê o Wii U GamePad, e os controles na tela comandam um Pro Controller. Se o jogo não responder a eles, use-os como GamePad."
+
+msgid "Use as GamePad"
+msgstr "Usar como GamePad"
+
+msgid "This game doesn't read the Wii U GamePad: it takes a Pro Controller or Wii Remote."
+msgstr "Este jogo não lê o Wii U GamePad: ele usa Pro Controller ou Wii Remote."
+
+msgid "Use Pro Controller"
+msgstr "Usar Pro Controller"
+
+msgid "Controller 1 is now {0} in this game. You can change it in the game's settings."
+msgstr "O controle 1 agora é {0} neste jogo. Dá para mudar nas configurações do jogo."
+
+msgid "Couldn't change the controller"
+msgstr "Não foi possível trocar o controle"
+
+msgid "Player 1 controller"
+msgstr "Controle do jogador 1"
+
+msgid "Some games only read the Wii U GamePad, others only a Pro Controller or Wii Remote. Your gamepad and the touch controls become this controller in this game only."
+msgstr "Alguns jogos só leem o Wii U GamePad, outros só Pro Controller ou Wii Remote. Seu controle e os controles na tela viram este controle só neste jogo."
+
+msgid "Nintendo button layout"
+msgstr "Botões no padrão Nintendo"
+
+msgid "Map the face buttons by position, as on a Nintendo controller: A on the right, B at the bottom. Off: by label, so on an Xbox-style gamepad A is at the bottom. Used when a gamepad is mapped automatically or reset."
+msgstr "Mapeia os botões A/B/X/Y pela posição, como num controle Nintendo: A à direita, B embaixo. Desligado: pelo nome, então num controle estilo Xbox o A fica embaixo. Vale quando um controle é mapeado automaticamente ou redefinido."
+
+msgid "Some games only read the Wii U GamePad, others only a Pro Controller or Wii Remote. To change it for one game, open the game's settings > Player 1 controller."
+msgstr "Alguns jogos só leem o Wii U GamePad, outros só Pro Controller ou Wii Remote. Para mudar em um jogo, abra as configurações do jogo > Controle do jogador 1."
+
+msgid "Touch controls"
+msgstr "Controles na tela"
+
+msgid "Player {0} · {1}"
+msgstr "Jogador {0} · {1}"
+
+msgid "They drive player {0}: {1}"
+msgstr "Comandam o jogador {0}: {1}"
+
+msgid "This game runs at {0} fps here. At {1} it usually runs close to twice as fast on lighter GPUs, with a softer picture."
+msgstr "Este jogo está rodando a {0} fps aqui. Em {1} ele costuma ficar perto do dobro da velocidade em GPUs mais fracas, com a imagem menos nítida."
+
+msgid "Use {0}"
+msgstr "Usar {0}"
+
+msgid "Couldn't change the resolution"
+msgstr "Não foi possível mudar a resolução"
+
+msgid "{0} is set for this game: it takes effect when the game starts again. You can change it in the game's settings."
+msgstr "{0} ficou definida para este jogo: vale quando o jogo abrir de novo. Dá para mudar nas configurações do jogo."
+
+msgid "Restart now"
+msgstr "Reiniciar agora"
+
+msgid "Performance HUD"
+msgstr "HUD de desempenho"
+
+msgid "Show performance HUD"
+msgstr "Mostrar HUD de desempenho"
+
+msgid "CPU, GPU, RAM, temperatures, power and FPS over the game. Drag it with a finger to move it"
+msgstr "CPU, GPU, RAM, temperaturas, consumo e FPS sobre o jogo. Arraste com o dedo para mudar de lugar"
+
+msgid "CPU, GPU, RAM, temperatures, power and FPS over the game, in the look of the app theme. Drag it with a finger to move it; the game menu has these settings too"
+msgstr "CPU, GPU, RAM, temperaturas, consumo e FPS sobre o jogo, no visual do tema do app. Arraste com o dedo para mudar de lugar; o menu do jogo também tem estas opções"
+
+msgid "Shown items"
+msgstr "Itens mostrados"
+
+msgid "Layout"
+msgstr "Disposição"
+
+msgid "Row"
+msgstr "Linha"
+
+msgid "Column"
+msgstr "Coluna"
+
+msgid "Background opacity"
+msgstr "Opacidade do fundo"
+
+msgid "Or drag the HUD over the game"
+msgstr "Ou arraste o HUD sobre o jogo"
+
+msgid "Reset position"
+msgstr "Restaurar posição"
+
+msgid "Where it was dragged"
+msgstr "Onde foi arrastado"
+
+msgid "One item per line"
+msgstr "Um item por linha"
+
+msgid "A column instead of a single row"
+msgstr "Uma coluna em vez de uma linha só"
+
+msgid "Shown on the HUD"
+msgstr "Mostrado no HUD"
+
+msgid "GPU model"
+msgstr "Modelo da GPU"
+
+msgid "GPU usage"
+msgstr "Uso da GPU"
+
+msgid "CPU temperature"
+msgstr "Temperatura da CPU"
+
+msgid "Power draw"
+msgstr "Consumo de energia"
+
+msgid "Battery level"
+msgstr "Nível da bateria"
+
+msgid "Battery temperature"
+msgstr "Temperatura da bateria"
+
+msgid "Charging"
+msgstr "Carregando"
+
+msgid "Frames the game shows per second"
+msgstr "Quadros que o jogo mostra por segundo"
+
+msgid "The device's graphics chip"
+msgstr "O chip gráfico do aparelho"
+
+msgid "How busy the GPU is with the game, measured by Fractal itself, so it works on any phone and driver"
+msgstr "Quanto a GPU está ocupada com o jogo, medido pelo próprio Forja: funciona em qualquer celular e driver"
+
+msgid "Of the whole device. Where Android hides the load, it is estimated from the clock speeds"
+msgstr "Do aparelho todo. Onde o Android esconde a carga, ela é estimada pelas frequências"
+
+msgid "From a CPU sensor the system lets apps read"
+msgstr "De um sensor da CPU que o sistema deixa os apps lerem"
+
+msgid "Memory in use on the device, in percent"
+msgstr "Memória em uso no aparelho, em porcentagem"
+
+msgid "Watts going in or out of the battery"
+msgstr "Watts entrando ou saindo da bateria"
+
+msgid "Charge left, in percent"
+msgstr "Carga restante, em porcentagem"
+
+msgid "Read from the system, works on every device"
+msgstr "Lida do sistema, funciona em todo aparelho"
+
+msgid "CHG while the device is charging"
+msgstr "CHG enquanto o aparelho carrega"
+
+msgid "Changes are saved to this game's profile right away. Graphic packs and cheats apply to the running game when they can; resolution packs and the other settings apply the next time the game starts."
+msgstr "As mudanças vão para o perfil deste jogo na hora. Graphic packs e cheats valem no jogo aberto quando podem; packs de resolução e as outras opções valem na próxima vez que o jogo abrir."
+
+msgid "Applied to the running game"
+msgstr "Aplicado no jogo aberto"
+
+msgid "This pack changes textures: restart the game to apply it"
+msgstr "Este pack muda texturas: reinicie o jogo para aplicar"
+
+msgid "Graphic packs and cheats"
+msgstr "Graphic packs e cheats"
+
+msgid "Turn this game's packs, mods and cheats on or off. Most apply right away; resolution packs need a restart"
+msgstr "Ligue ou desligue os packs, mods e cheats deste jogo. A maioria vale na hora; packs de resolução pedem reiniciar"
+
+msgid "Frame time"
+msgstr "Tempo de quadro"
+
+msgid "Fractal CPU usage"
+msgstr "Uso de CPU do Forja"
+
+msgid "Fractal RAM usage"
+msgstr "Uso de RAM do Forja"
+
+msgid "Average time of a game frame, in milliseconds"
+msgstr "Tempo médio de um quadro do jogo, em milissegundos"
+
+msgid "FG and the frames shown per second, while frame generation adds frames"
+msgstr "FG e os quadros exibidos por segundo, enquanto a geração de quadros adiciona quadros"
+
+msgid "Share of the whole CPU used by Fractal itself (EMU)"
+msgstr "Parte da CPU inteira usada pelo próprio Forja (EMU)"
+
+msgid "Memory used by Fractal itself, in MB (EMU)"
+msgstr "Memória usada pelo próprio Forja, em MB (EMU)"
+
+msgid "Draw calls the game makes per frame; in brackets the ones that took the fast path"
+msgstr "Draw calls que o jogo faz por quadro; entre parênteses as que foram pelo caminho rápido"
+
+msgid "FPS, frame time, CPU, GPU, RAM, temperatures, power and Fractal's own statistics over the game, in the look of the app theme. Drag it with a finger to move it; the game menu has these settings too"
+msgstr "FPS, tempo de quadro, CPU, GPU, RAM, temperaturas, consumo e as estatísticas do próprio Forja sobre o jogo, no visual do tema do app. Arraste com o dedo para mudar de lugar; o menu do jogo também tem estas opções"
+
+msgid "FPS, frame time, CPU, GPU, RAM, temperatures, power and Fractal's own statistics over the game. Drag it with a finger to move it"
+msgstr "FPS, tempo de quadro, CPU, GPU, RAM, temperaturas, consumo e as estatísticas do próprio Forja sobre o jogo. Arraste com o dedo para mudar de lugar"
+
+msgid "Classic overlay"
+msgstr "Sobreposição clássica"
+
+msgid "Cemu's statistics box, without the app theme. The performance HUD above shows the same statistics"
+msgstr "Caixa de estatísticas do Cemu, sem o tema do app. O HUD de desempenho acima mostra as mesmas estatísticas"
+
+msgid "Calibrate gyro"
+msgstr "Calibrar giroscópio"
+
+msgid "Gyro"
+msgstr "Giro"
+
+msgid "Hold the device the way you play and tap: in that position, games that aim by tilting the GamePad (Splatoon) aim straight ahead"
+msgstr "Segure o aparelho do jeito que você joga e toque: nessa posição, os jogos que miram inclinando o GamePad (Splatoon) miram reto"
+
+msgid "Reset gyro calibration"
+msgstr "Desfazer calibragem do giroscópio"
+
+msgid "The device held upright is the GamePad held upright again"
+msgstr "O aparelho em pé volta a ser o GamePad em pé"
+
+msgid "Gyro calibrated"
+msgstr "Giroscópio calibrado"
+
+msgid "Hold the device still and try again"
+msgstr "Segure o aparelho parado e tente de novo"
+
+msgid "Gyro calibration reset"
+msgstr "Calibragem do giroscópio desfeita"
+
+msgid "Battery"
+msgstr "Bateria"
+
+msgid "Save battery"
+msgstr "Economizar bateria"
+
+msgid "The emulated CPU rests when a game has time to spare: less CPU use, heat and battery drain in light games, but slightly less smooth (the slowest frames a few fps lower). Heavy games are not affected"
+msgstr "A CPU emulada descansa quando o jogo tem folga: menos uso de CPU, calor e gasto de bateria em jogos leves, mas um pouco menos fluido (os quadros mais lentos ficam alguns fps abaixo). Jogos pesados não mudam"
+
+msgid "A lower motion estimation resolution is the cheapest way to save GPU time."
+msgstr "Uma resolução menor de estimativa de movimento é a forma mais barata de economizar GPU."
+
+msgid "Adaptive target or fixed multiplier"
+msgstr "Meta adaptativa ou multiplicador fixo"
+
+msgid "Adds detailed GPU and recompiler timings"
+msgstr "Adiciona tempos detalhados da GPU e do recompilador"
+
+msgid "Adjusts dark tones for sRGB screens"
+msgstr "Ajusta tons escuros para telas sRGB"
+
+msgid "App and console language, GamePad position, battery"
+msgstr "Idioma do app e do console, posição do GamePad e bateria"
+
+msgid "App updates"
+msgstr "Atualizações do app"
+
+msgid "Browse saves, shader caches and configuration files"
+msgstr "Acessar saves, caches de shaders e arquivos de configuração"
+
+msgid "Checking for updates"
+msgstr "Verificando atualizações"
+
+msgid "Community resolution, FPS, mods and fixes"
+msgstr "Resolução, FPS, mods e correções da comunidade"
+
+msgid "Controls & Audio"
+msgstr "Controles e Áudio"
+
+msgid "Controls frame synchronization with the display"
+msgstr "Controla a sincronização dos quadros com a tela"
+
+msgid "Could not check for updates"
+msgstr "Não foi possível verificar atualizações"
+
+msgid "Current version: {0}"
+msgstr "Versão atual: {0}"
+
+msgid "Download and install"
+msgstr "Baixar e instalar"
+
+msgid "Download and install new Fractal releases inside the app"
+msgstr "Baixar e instalar novas versões do Forja dentro do app"
+
+msgid "Download failed"
+msgstr "Falha no download"
+
+msgid "Download size: {0}"
+msgstr "Tamanho do download: {0}"
+
+msgid "Downloaded file is empty"
+msgstr "O arquivo baixado está vazio"
+
+msgid "Downloading {0}"
+msgstr "Baixando {0}"
+
+msgid "Emulated controllers, mappings and motion"
+msgstr "Controles emulados, mapeamentos e movimento"
+
+msgid "Export logs and session info for bug reports"
+msgstr "Exportar logs e dados da sessão para relatos de bugs"
+
+msgid "Folders, titles, language and accounts"
+msgstr "Pastas, títulos, idioma e contas"
+
+msgid "Fractal {0}"
+msgstr "Forja {0}"
+
+msgid "Gamepads, touch overlay, hotkeys and sound"
+msgstr "Controles, toque na tela, atalhos e som"
+
+msgid "Generates intermediate frames on the TV screen"
+msgstr "Gera quadros intermediários na tela da TV"
+
+msgid "Installed games, updates, DLCs and .wua conversion"
+msgstr "Jogos instalados, atualizações, DLCs e conversão .wua"
+
+msgid "Interface & Advanced"
+msgstr "Interface e Avançado"
+
+msgid "Latency, volume and channels of TV and GamePad"
+msgstr "Latência, volume e canais da TV e do GamePad"
+
+msgid "Later"
+msgstr "Depois"
+
+msgid "Looking for a newer version of Fractal…"
+msgstr "Procurando uma versão mais nova do Forja…"
+
+msgid "Lossless Scaling frame generation"
+msgstr "Geração de quadros com Lossless Scaling"
+
+msgid "Lower values save GPU time"
+msgstr "Valores menores economizam GPU"
+
+msgid "More info"
+msgstr "Mais informações"
+
+msgid "Notifies when a new version of Fractal is available"
+msgstr "Notifica quando houver uma nova versão do Forja disponível"
+
+msgid "Performance HUD, notifications and log"
+msgstr "HUD de desempenho, notificações e log"
+
+msgid "Ready to install"
+msgstr "Pronto para instalar"
+
+msgid "Recommended to prevent flickering graphics"
+msgstr "Recomendado para evitar gráficos piscando"
+
+msgid "Reduces CPU use and heat in light games"
+msgstr "Reduz uso de CPU e aquecimento em jogos leves"
+
+msgid "Reduces stutter when compiling shaders"
+msgstr "Reduz travadinhas ao compilar shaders"
+
+msgid "Renderer, GPU drivers, graphic packs and frame generation"
+msgstr "Renderizador, drivers de GPU, graphic packs e geração de quadros"
+
+msgid "Restart the game so frame generation changes take effect"
+msgstr "Reinicie o jogo para aplicar a mudança na geração de quadros"
+
+msgid "Saves, shader caches and packs: internal or SD card"
+msgstr "Saves, caches e packs: memória interna ou cartão SD"
+
+msgid "System & Library"
+msgstr "Sistema e Biblioteca"
+
+msgid "Tap to download and install inside Fractal"
+msgstr "Toque para baixar e instalar dentro do Forja"
+
+msgid "The target frame rate picks the multiplier by itself and backs off when frame generation slows the game down. Pick the refresh rate of your screen, or use a fixed multiplier."
+msgstr "A taxa alvo escolhe o multiplicador sozinha e reduz quando a geração de quadros pesa no jogo. Escolha a taxa da sua tela ou use um multiplicador fixo."
+
+msgid "Themed on-screen performance statistics"
+msgstr "Estatísticas de desempenho na tela com o tema do app"
+
+msgid "Themes, performance HUD and emulated USB"
+msgstr "Temas, HUD de desempenho e USB emulado"
+
+msgid "Try again"
+msgstr "Tentar novamente"
+
+msgid "Up to date"
+msgstr "Atualizado"
+
+msgid "Update available: {0}"
+msgstr "Atualização disponível: {0}"
+
+msgid "Update failed"
+msgstr "Falha na atualização"
+
+msgid "Updates & Support"
+msgstr "Atualizações e Suporte"
+
+msgid "Version, licenses and credits"
+msgstr "Versão, licenças e créditos"
+
+msgid "You already have the latest version of Fractal ({0})."
+msgstr "Você já está na versão mais recente do Forja ({0})."
+
+msgid "{0} has been downloaded. Tap Install to update Fractal directly."
+msgstr "{0} foi baixado. Toque em Instalar para atualizar o Forja diretamente."
+
+msgid "Blur intensity"
+msgstr "Intensidade do desfoque"
+
+msgid "Glass and blur"
+msgstr "Vidro e desfoque"
+
+msgid "Transparency"
+msgstr "Transparência"
+
+msgid "Accent color"
+msgstr "Cor predominante"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Red"
+msgstr "Vermelho"
+
+msgid "Theme default"
+msgstr "Padrão do tema"
+
+msgid "Wii U emulator for Android"
+msgstr "Emulador de Wii U para Android"
+
+msgid "Based on Cemu and on the Cemu Android port by SSimco. Not affiliated with Nintendo."
+msgstr "Baseado no Cemu e no port do Cemu para Android de SSimco. Sem vínculo com a Nintendo."
+
+msgid "Community & links"
+msgstr "Comunidade e links"
+
+msgid "Official server"
+msgstr "Servidor oficial"
+
+msgid "Support the project"
+msgstr "Apoiar o projeto"
+
+msgid "Credits & licenses"
+msgstr "Créditos e licenças"
+
+msgid "Libraries & legal notices"
+msgstr "Bibliotecas e avisos legais"
+
+msgid "Original authors, disclaimer and open-source licenses"
+msgstr "Autores originais, aviso legal e licenças de código aberto"
+
+msgid "Carousel cover style"
+msgstr "Estilo das capas no carrossel"
+
+msgid "Game art backdrop"
+msgstr "Arte do jogo ao fundo"
+
+msgid "Show the focused game's blurred art behind the carousel covers"
+msgstr "Mostra a arte desfocada do jogo em foco atrás das capas do carrossel"
+
+msgid "Frosted 3D stack"
+msgstr "Pilha 3D fosca"
+
+msgid "Heavy frosted glass"
+msgstr "Vidro jateado intenso"
+
+msgid "Frosted flat"
+msgstr "Plano fosco"
+
+msgid "Sharp 3D stack"
+msgstr "Pilha 3D nítida"
+
+msgid "Classic flat"
+msgstr "Clássico plano"
+
+msgid "Minimal spotlight"
+msgstr "Destaque limpo"
+
+msgid "Xbox 360 stacked covers with frosted glass blur"
+msgstr "Capas empilhadas estilo Xbox 360 com vidro fosco"
+
+msgid "Strong milky frosted glass over side covers"
+msgstr "Vidro jateado intenso sobre as capas laterais"
+
+msgid "Flat covers side by side with frosted glass blur"
+msgstr "Capas lado a lado com efeito de vidro fosco"
+
+msgid "3D stacked covers without blur, crisp side art"
+msgstr "Capas empilhadas em 3D sem desfoque, arte nítida"
+
+msgid "Original carousel: larger center cover, dimmed sides"
+msgstr "Carrossel original: capa central maior e laterais escurecidas"
+
+msgid "Clean flat strip with subtle highlight and glow"
+msgstr "Faixa plana limpa com realce e brilho suaves"
+
+msgid "Performance & Frame pacing"
+msgstr "Desempenho e ritmo de quadros"
+
+msgid "SmartFramePacer"
+msgstr "SmartFramePacer"
+
+msgid "Smooth 30/40 FPS pacing without slowing down the game"
+msgstr "Ritmo suave de 30/40 FPS sem deixar o jogo em câmera lenta"
+
+msgid "Uses nearest-deadline pacing to prevent double-buffering stutter when a 60 FPS game fluctuates between 33 and 53 FPS, keeping game speed and audio at 100% while reducing GPU heat."
+msgstr "Usa ritmo por prazo mais próximo para evitar engasgos de double-buffering quando um jogo de 60 FPS oscila entre 33 e 53 FPS, mantendo velocidade e áudio em 100% e reduzindo calor na GPU."
+
+msgid "Smart 30 FPS"
+msgstr "Smart 30 FPS"
+
+msgid "Adaptive (30/60 FPS)"
+msgstr "Adaptativo (30/60 FPS)"
+
+msgid "Smart 40 FPS (120 Hz)"
+msgstr "Smart 40 FPS (120 Hz)"
+
+msgid "Dynamic resolution (DRS)"
+msgstr "Resolução dinâmica (DRS)"
+
+msgid "Automatically scales 3D resolution based on real GPU load"
+msgstr "Ajusta a resolução 3D automaticamente conforme a carga real da GPU"
+
+msgid "Lowers internal 3D render target resolution in smooth steps when GPU load exceeds the frame budget, keeping 2D menus and HUD crisp."
+msgstr "Reduz a resolução interna 3D em degraus suaves quando o tempo real de GPU passa do orçamento, mantendo menus 2D e HUD nítidos."
+
+msgid "Balanced (65%–100%)"
+msgstr "Equilibrado (65%–100%)"
+
+msgid "Aggressive (50%–100%)"
+msgstr "Agressivo (50%–100%)"
+
+msgid "Active 3D scale: {0}%"
+msgstr "Escala 3D ativa: {0}%"
+
+msgid "Engine"
+msgstr "Motor"
+
+msgid "Frame generation engine"
+msgstr "Motor de geração de quadros"
+
+msgid "ZeroFG v1.3 (Built-in)"
+msgstr "ZeroFG v1.3 (Integrado)"
+
+msgid "Lossless Scaling (DLL)"
+msgstr "Lossless Scaling (DLL)"
+
+msgid "Built-in GPU optical flow, no external DLL needed"
+msgstr "Fluxo óptico integrado na GPU, sem precisar de DLL externa"
+
+msgid "Uses shaders from your own Lossless.dll"
+msgstr "Usa shaders da sua própria Lossless.dll"
+
+msgid "ZeroFG v1.3 generates smooth intermediate frames in real time on the TV screen (e.g. 30 to 60 FPS, or 60 to 120 FPS on 120 Hz screens). Applies immediately in game."
+msgstr "O ZeroFG v1.3 gera quadros intermediários suaves em tempo real na tela da TV (ex.: 30 para 60 FPS, ou 60 para 120 FPS em telas de 120 Hz). Aplica na hora dentro do jogo."
+
+msgid "ZeroFG preset"
+msgstr "Perfil do ZeroFG"
+
+msgid "ReallyZero is fastest on Mali and mid-range Adreno; Zero gives highest quality"
+msgstr "ReallyZero é o mais rápido em Mali e Adreno intermediária; Zero entrega qualidade máxima"
+
+msgid "ReallyZero (Fast)"
+msgstr "ReallyZero (Rápido)"
+
+msgid "Zero (Quality)"
+msgstr "Zero (Qualidade)"
+
+msgid "Zero Light (Balanced)"
+msgstr "Zero Light (Equilibrado)"
+
+msgid "ZeroFG working resolution"
+msgstr "Resolução interna do ZeroFG"
+
+msgid "720p saves GPU time with sharp visuals"
+msgstr "720p economiza GPU mantendo imagem nítida"
+
+msgid "Native"
+msgstr "Nativa"
+
+msgid "Updates & DLC"
+msgstr "Atualizações e DLC"
+
+msgid "Install Update or DLC (.zip)"
+msgstr "Instalar Update ou DLC (.zip)"
+
+msgid "Install Update or DLC (folder)"
+msgstr "Instalar Update ou DLC (pasta)"
+
+msgid "Install external Update or DLC packages from a .zip file directly into mlc01"
+msgstr "Instala pacotes externos de Update ou DLC a partir de um .zip direto na mlc01"
+
+msgid "Install from a Loadiine folder (meta/content) or encrypted NUS/WUP folder"
+msgstr "Instala de uma pasta Loadiine (meta/content) ou pasta NUS/WUP encriptada"
+
+msgid "Install (.zip)"
+msgstr "Instalar (.zip)"
+
+msgid "Installing Update / DLC"
+msgstr "Instalando Update / DLC"
+
+msgid "Inspecting archive…"
+msgstr "Analisando arquivo…"
+
+msgid "Scanning folder…"
+msgstr "Verificando pasta…"
+
+msgid "Installed: {0}"
+msgstr "Instalado: {0}"
+
+msgid "Update / DLC"
+msgstr "Update / DLC"
+
+msgid "This package belongs to another game ({0})"
+msgstr "Este pacote pertence a outro jogo ({0})"
+
+msgid "No valid Update or DLC found in the selected file or folder"
+msgstr "Nenhum Update ou DLC válido encontrado no arquivo ou pasta"
+
+msgid "Install failed: {0}"
+msgstr "Falha na instalação: {0}"
+
+msgid "Installation canceled"
+msgstr "Instalação cancelada"
+
+msgid "Save states"
+msgstr "Save states"
+
+msgid "Save or load instant snapshots (5 slots with thumbnail and Undo Load)"
+msgstr "Salve ou carregue estados instantâneos (5 slots com miniatura e Desfazer)"
+
+msgid "5 instant slots per game with thumbnail and Undo Load"
+msgstr "5 slots instantâneos por jogo com miniatura e Desfazer"
+
+msgid "Undo last load"
+msgstr "Desfazer último carregamento"
+
+msgid "Return to the moment right before your last Load State"
+msgstr "Voltar ao instante logo antes do último Load State"
+
+msgid "Undo Load"
+msgstr "Desfazer"
+
+msgid "Slot {0}"
+msgstr "Slot {0}"
+
+msgid "Empty slot"
+msgstr "Slot vazio"
+
+msgid "Empty"
+msgstr "Vazio"
+
+msgid "Load"
+msgstr "Carregar"
+
+msgid "Quick save state"
+msgstr "Save state rápido"
+
+msgid "Quick load state"
+msgstr "Load state rápido"
+
+msgid "Save states menu"
+msgstr "Menu de save states"
+
+msgid "Q.Save"
+msgstr "Salvar"
+
+msgid "Q.Load"
+msgstr "Carregar"
+
+msgid "States"
+msgstr "States"
+
+msgid "Saving state to Slot {0}…"
+msgstr "Salvando estado no Slot {0}…"
+
+msgid "Loading state from Slot {0}…"
+msgstr "Carregando estado do Slot {0}…"
+
+msgid "Undoing last load…"
+msgstr "Desfazendo último carregamento…"
+
+msgid "Saved Slot {0} ({1} ms)"
+msgstr "Slot {0} salvo ({1} ms)"
+
+msgid "Loaded Slot {0} ({1} ms)"
+msgstr "Slot {0} carregado ({1} ms)"
+
+msgid "Undo Load complete ({0} ms)"
+msgstr "Carregamento desfeito ({0} ms)"
+
+msgid "Deleted Slot {0}"
+msgstr "Slot {0} apagado"
+
+msgid "Slot is empty"
+msgstr "O slot está vazio"
+
+msgid "Save state file is corrupted"
+msgstr "Arquivo de save state corrompido"
+
+msgid "Save state belongs to another game"
+msgstr "Este save state pertence a outro jogo"
+
+msgid "Game version mismatch for this save state"
+msgstr "Versão do jogo incompatível com este save state"
+
+msgid "Save state failed (code {0})"
+msgstr "Falha no save state (código {0})"
+
+msgid "Mix GamePad audio into TV"
+msgstr "Mixar áudio do GamePad na TV"
+
+msgid "Routes GamePad speaker audio (e.g. Star Fox Zero radio voices) into the TV output when separate GamePad audio is off"
+msgstr "Envia o áudio do alto-falante do GamePad (ex.: vozes de rádio em Star Fox Zero) para a TV quando o áudio separado do GamePad estiver desligado"
+
+msgid "Hear GamePad speaker voices and SFX (e.g. Star Fox Zero) through TV audio"
+msgstr "Ouça vozes e efeitos do alto-falante do GamePad (ex.: Star Fox Zero) no áudio da TV"
+
+msgid "Floating GamePad (PiP)"
+msgstr "GamePad flutuante (PiP)"
+
+msgid "Overlays a draggable GamePad window on top of fullscreen TV"
+msgstr "Sobrepõe uma janela arrastável do GamePad sobre a TV em tela cheia"
+
+msgid "GamePad PiP · drag"
+msgstr "GamePad PiP · arraste"
+
+msgid "Quick controller switch (Player 1)"
+msgstr "Troca rápida de controle (Jogador 1)"
+
+msgid "Switches Player 1 live for this game and updates touch controls right away"
+msgstr "Troca o controle do Jogador 1 ao vivo neste jogo e atualiza os controles na tela na hora"
+
+msgid "Controller 1 is now {0} in this game."
+msgstr "O controle 1 agora é {0} neste jogo."
+
+msgid "{0} requires {1} to play properly."
+msgstr "{0} requer {1} para jogar corretamente."
+
+msgid "Switch to {0}"
+msgstr "Trocar para {0}"
+
+msgid "Simulated gyro pad (touch)"
+msgstr "Giroscópio simulado (toque)"
+
+msgid "Tilt the GamePad by dragging an on-screen gyro pad (Fatal Frame, BotW shrines)"
+msgstr "Inclina o GamePad arrastando um pad de giroscópio na tela (Fatal Frame, santuários de BotW)"
+
+msgid "Simulated gyro enabled"
+msgstr "Giroscópio simulado ativado"
+
+msgid "Simulated gyro disabled"
+msgstr "Giroscópio simulado desativado"
+
+msgid "Toggle floating GamePad PiP"
+msgstr "Alternar GamePad flutuante (PiP)"
+
+msgid "Toggle simulated gyro"
+msgstr "Alternar giroscópio simulado"
+
+msgid "Gyro Pad"
+msgstr "Pad Gyro"
+
+msgid "Center"
+msgstr "Centralizar"
+
+msgid "Drag to tilt · Drag title to move"
+msgstr "Arraste p/ inclinar · Título p/ mover"
+
+msgid "PiP"
+msgstr "PiP"
+
+msgid "SimGyro"
+msgstr "SimGyro"
+
+msgid "Disc keys"
+msgstr "Chaves de disco"
+
+msgid "Import keys.txt"
+msgstr "Importar keys.txt"
+
+msgid "Get keys.txt (GitHub)"
+msgstr "Obter keys.txt (GitHub)"
+
+msgid "{0} keys installed (WUD/WUX decryption ready)"
+msgstr "{0} chaves instaladas (WUD/WUX pronto)"
+
+msgid "Not installed (required for WUD/WUX disc images)"
+msgstr "Não instalado (necessário para imagens WUD/WUX)"
+
+msgid "Opens the Wii U disc keys guide in your browser"
+msgstr "Abre o guia de chaves do Wii U no navegador"
+
+msgid "Imported {0} Wii U disc keys"
+msgstr "{0} chaves de disco Wii U importadas"
+
+msgid "Missing disc keys (keys.txt)"
+msgstr "Chaves de disco ausentes (keys.txt)"
+
+msgid "Could not decrypt title. WUD/WUX disc images require a valid keys.txt file. Import your keys.txt below or open the GitHub guide to obtain it."
+msgstr "Não foi possível descriptografar o título. Imagens WUD/WUX exigem um arquivo keys.txt válido. Importe seu keys.txt abaixo ou abra o guia no GitHub para obtê-lo."
+
+msgid "Imported {0} keys! Tap Retry to launch the game."
+msgstr "{0} chaves importadas! Toque em Tentar novamente para abrir o jogo."
+
+msgid "Retry"
+msgstr "Tentar novamente"
+
+msgid "Selected file is too large to be a valid keys.txt"
+msgstr "O arquivo selecionado é grande demais para ser um keys.txt válido"
+
+msgid "Could not read selected file"
+msgstr "Não foi possível ler o arquivo selecionado"
+
+msgid "No valid Wii U disc keys found in this file"
+msgstr "Nenhuma chave de disco Wii U válida encontrada neste arquivo"
+
+msgid "Failed to import keys.txt"
+msgstr "Falha ao importar keys.txt"
+
+msgid "Auto (Smart)"
+msgstr "Automático (Inteligente)"
+
+msgid "Force"
+msgstr "Forçar"
+
+msgid "Auto mixes only exclusive GamePad audio (e.g. Star Fox Zero radio) without distorting mirrored games like Super Mario 3D World"
+msgstr "Automático mistura apenas áudio exclusivo do GamePad (ex.: rádio de Star Fox Zero) sem distorcer jogos espelhados como Super Mario 3D World"
+
+msgid "Auto adds exclusive GamePad audio (e.g. Star Fox Zero) without distorting mirrored TV audio"
+msgstr "Automático adiciona áudio exclusivo do GamePad (ex.: Star Fox Zero) sem distorcer o áudio espelhado da TV"
+
+msgid "ZeroFG backend"
+msgstr "Backend ZeroFG"
+
+msgid "Auto picks the best engine for your GPU; Lite works on all Vulkan 1.1+ devices"
+msgstr "Automático escolhe o melhor motor para sua GPU; Lite funciona em todos os dispositivos Vulkan 1.1+"
+
+msgid "Auto (Recommended)"
+msgstr "Automático (Recomendado)"
+
+msgid "Compat (Vulkan 1.3)"
+msgstr "Compat (Vulkan 1.3)"
+
+msgid "Lite (Vulkan 1.1)"
+msgstr "Lite (Vulkan 1.1)"

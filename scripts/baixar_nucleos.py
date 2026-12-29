@@ -131,6 +131,46 @@ def retro(pasta):
     print('Super Nintendo e Nintendo 64: conferidos e postos no app', flush=True)
 
 
+# O do Wii U sai de nucleo-wiiu.yml: o Fractal 921aafb com os patches de nativo/fractal, e os arquivos que ele lê (perfis, fontes e pacotes gráficos).
+# Os dois SHA-256 são os de wiiu.sha256, que aquele fluxo escreve no fim
+WIIU = {'wiiu-libs.zip': '',
+        'wiiu-dados.zip': ''}
+# A libadrenotools dele também tem os nomes da do ARMSX2
+TROCAS_WIIU = {b'libhook_impl.so': b'libwuhk_impl.so', b'libmain_hook.so': b'libwumn_hook.so', b'libfile_redirect_hook.so': b'libwufr_redirect_hook.so',
+               b'libgsl_alloc_hook.so': b'libwug_alloc_hook.so'}
+
+
+def wiiu(pasta):
+    base = os.path.join(RAIZ, 'wiiu', 'src', 'main')
+    libs = os.path.join(base, 'jniLibs', 'arm64-v8a')
+    for d in ('jniLibs', 'assets'):
+        shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+    shutil.copytree(os.path.join(RAIZ, 'textos', 'wiiu'), os.path.join(base, 'assets'))
+    if not all(WIIU.values()):
+        print('Wii U: ainda não há um motor escolhido, o app sai sem ele', flush=True)
+        return
+    for nome, certo in WIIU.items():
+        p = os.path.join(pasta, nome)
+        if not os.path.isfile(p) or sha(p) != certo:
+            sys.exit(nome + ': falta, ou o SHA-256 não confere')
+    with zipfile.ZipFile(os.path.join(pasta, 'wiiu-libs.zip')) as z:
+        for nome in z.namelist():
+            if nome in ('libandroidx.graphics.path.so', 'libdatastore_shared_counter.so'):   # o Gradle já traz
+                continue
+            dados = z.read(nome)
+            for a, b in TROCAS_WIIU.items():
+                assert len(a) == len(b)
+                dados = dados.replace(a, b)
+            gravar(os.path.join(libs, TROCAS_WIIU.get(nome.encode(), nome.encode()).decode()), dados)
+    for lado in ('switch', 'ps2'):   # a biblioteca do C++ é uma só no app, e a dele é a mais nova
+        velha = os.path.join(RAIZ, lado, 'src', 'main', 'jniLibs', 'arm64-v8a', 'libc++_shared.so')
+        if os.path.exists(velha):
+            os.remove(velha)
+    gravar(os.path.join(base, 'assets', 'wiiu', 'dados.zip'), open(os.path.join(pasta, 'wiiu-dados.zip'), 'rb').read())
+    gravar(os.path.join(base, 'assets', 'wiiu', 'versao.txt'), WIIU['wiiu-dados.zip'][:16].encode())
+    print('Wii U: conferido e posto no app', flush=True)
+
+
 def tirar(lado, pasta):
     base = os.path.join(RAIZ, lado, 'src', 'main')
     for d in ('jniLibs', 'assets'):
@@ -165,6 +205,7 @@ if __name__ == '__main__':
     for lado in lados:
         tirar(lado, pasta)
     retro(pasta)
+    wiiu(pasta)
     kits(pasta)
     driver(pasta)
     # Os textos do Forja, por cima dos que vieram nos núcleos: a ajuda dos cartões e o português da parte de PS2

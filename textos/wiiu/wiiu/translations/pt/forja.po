@@ -1,0 +1,74 @@
+# As frases que o Forja mudou ou que o Fractal não traduziu
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt\n"
+
+msgid "Online play is not set up"
+msgstr "O jogo online não está configurado"
+
+msgid "Off"
+msgstr "Desligado"
+
+msgid "Could not decrypt title. WUD/WUX disc images require a valid keys.txt file. Import your keys.txt below."
+msgstr "Não deu para abrir este disco: jogos em WUD ou WUX precisam da chave deles no keys.txt. Coloque o seu keys.txt em Forja/Sistema, ou importe aqui embaixo."
+
+msgid "Screenshot saved to Pictures/Forja"
+msgstr "Captura salva em Pictures/Forja"
+
+msgid "100% (Default)"
+msgstr "100% (padrão)"
+
+msgid "Analog stick deadzone"
+msgstr "Zona morta dos analógicos"
+
+msgid "Default (10%)"
+msgstr "Padrão (10%)"
+
+msgid "Default GamePad screen"
+msgstr "Tela do GamePad ao abrir"
+
+msgid "GamePad only"
+msgstr "Só o GamePad"
+
+msgid "Global (follow app settings)"
+msgstr "Geral (segue os ajustes do app)"
+
+msgid "Gyro sensitivity"
+msgstr "Sensibilidade do giroscópio"
+
+msgid "How the GamePad screen opens automatically for this game"
+msgstr "Como a tela do GamePad abre sozinha neste jogo"
+
+msgid "Lightweight PiP"
+msgstr "Janelinha leve"
+
+msgid "Motion & simulated gyro aiming sensitivity for this game"
+msgstr "Sensibilidade da mira por movimento neste jogo"
+
+msgid "Physical 2nd screen"
+msgstr "Segunda tela de verdade"
+
+msgid "Radial deadzone floor for this game to eliminate stick drift"
+msgstr "Zona morta mínima neste jogo, para o analógico não andar sozinho"
+
+msgid "Recommended: {0} (required for core gameplay/touch/gyro in {1})."
+msgstr "Recomendado: {0} (o {1} precisa do toque ou do movimento para jogar)."
+
+msgid "Recommended: {0} (required in {1})."
+msgstr "Recomendado: {0} (o {1} precisa)."
+
+msgid "TV only"
+msgstr "Só a TV"
+
+msgid "Tip: {0} is recommended for shrines/menus/gyro in {1}."
+msgstr "Dica: {0} ajuda nos santuários, nos menus e no movimento em {1}."
+
+msgid "Performance HUD and emulated USB"
+msgstr "Painel de desempenho e USB emulado"
+
+msgid "Titles, language and accounts"
+msgstr "Jogos instalados, idioma e contas"
+
+msgid "It seems that there is already a title installed at the target location but it has a different type.\nCurrently installed: "
+msgstr "Já existe um título instalado neste lugar, mas de outro tipo.\nInstalado agora: "

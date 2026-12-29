@@ -69,15 +69,17 @@ public final class Inicio {
         List<Integer> l = new ArrayList<>(); List<String> n = new ArrayList<>();
         for (int i = 0; i < ABAS.length; i++) if (tem(ABAS[i])) { l.add(ABAS[i]); n.add(NOMES[i]); }
         PUi.Segmented s = new PUi.Segmented(a, n.toArray(new String[0]), Math.max(0, l.indexOf(k)), i -> { Forja.prefs(a).edit().putInt("console", l.get(i)).apply(); denovo.run(); });
-        int cabe = Math.min(900, a.getResources().getConfiguration().screenWidthDp) - 40, precisa = n.size() * 76;
+        int cabe = Math.min(900, a.getResources().getConfiguration().screenWidthDp) - 40, precisa = n.size() * 80;
         if (cabe >= precisa) return s;
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);
         h.setHorizontalFadingEdgeEnabled(true);
         h.setFadingEdgeLength(PUi.dp(a, 28));
-        h.addView(s, new HorizontalScrollView.LayoutParams(PUi.dp(a, precisa), HorizontalScrollView.LayoutParams.WRAP_CONTENT));
+        LinearLayout largo = new LinearLayout(a);   // o que desliza mede o filho sem limite e esquece a largura pedida; o de dentro a respeita
+        largo.addView(s, new LinearLayout.LayoutParams(PUi.dp(a, precisa), LinearLayout.LayoutParams.WRAP_CONTENT));
+        h.addView(largo);
         int i = l.indexOf(k);
-        h.post(() -> h.scrollTo(Math.max(0, PUi.dp(a, i * 76 + 38 - cabe / 2)), 0));
+        h.post(() -> h.scrollTo(Math.max(0, PUi.dp(a, i * 80 + 40 - cabe / 2)), 0));
         return h;
     }
 
