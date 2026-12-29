@@ -36,7 +36,7 @@ public final class Arrumador {
 
     private static final Set<String> SWITCH = new HashSet<>(Arrays.asList("nsp", "nsz", "xci", "xcz", "nup")), IMAGENS = new HashSet<>(Arrays.asList("png", "dds", "ktx2", "jpg", "jpeg", "webp")),
             DISCOS = new HashSet<>(Arrays.asList("iso", "chd", "cso", "zso", "gz", "bin", "cue", "img", "mdf", "mds", "nrg")), HD64 = new HashSet<>(Arrays.asList("hts", "htc")),
-            CALADOS = new HashSet<>(Arrays.asList("txt", "nfo", "url", "md", "pdf", "html", "htm", "diz", "ini", "log", "parte", "tmp", "sha1", "md5", "sfv")),
+            CALADOS = new HashSet<>(Arrays.asList("txt", "nfo", "url", "md", "pdf", "html", "htm", "diz", "ini", "log", "parte", "tmp", "lock", "sha1", "md5", "sfv")),
             SAVES = new HashSet<>(Arrays.asList("ps2", "mcd", "mcr", "psu", "max", "cbs", "p2s", "srm", "sav", "sra", "eep", "fla", "mpk", "st0"));
     private static final Pattern DUB = Pattern.compile("(?i)(^|[^a-z])dub(l|b|s|\\b|[^a-z])|dublad|dublagem|(^|[^a-z])vozes"), TRAD = Pattern.compile("(?i)tradu|legend(a|ad)|pt[ _.-]?br|(^|[^a-z])(ptbr|br)([^a-z]|$)|portugu|brasil|brazil|translat");
     private static final long GUARDA = 200L << 20;   // o que sempre sobra livre no aparelho
@@ -268,6 +268,12 @@ public final class Arrumador {
         File[] l = d.listFiles();
         if (l != null) for (File f : l) apaga(f);
         d.delete();
+    }
+
+    /** O nome de um arquivo de uma parte, com a pasta em que está dentro dela: "patch" sozinho não diz de que tradução é */
+    public static String nome(File parte, File f, String nome) {
+        String r = parte.toPath().relativize(f.toPath()).getName(0).toString();
+        return r.equals(f.getName()) ? nome : r + ", " + nome;
     }
 
     /** Os arquivos de uma parte da pasta do jogo, também dentro das pastas dela */

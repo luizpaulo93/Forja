@@ -111,7 +111,7 @@ public final class Atualizar {
         for (String p : new String[] {Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) for (File f : Arrumador.dentro(new File(d, p), 3)) {
             String n = f.getName().toLowerCase(Locale.ROOT);
             if (ja.contains(f) || Arrumador.calado(f.getName()) || n.endsWith(".zip")) continue;
-            if (n.endsWith(".pnach")) out.add(new Linha(tipo(p), marca(f), f.getName(), jogo));
+            if (n.endsWith(".pnach")) out.add(new Linha(tipo(p), marca(f), Arrumador.nome(new File(d, p), f, f.getName()), jogo));
             else if (n.matches(".*\\.(png|dds|ktx2|jpe?g|webp)")) { if (p.equals(Pastas.MODS)) out.add(new Linha(MOD, marca(f), f.getName(), jogo).erro("é uma imagem. Ponha na pasta Texturas do jogo")); }
             else if (!Patch.suporta(n) && !n.matches(".*\\.(cue|bin|mds|sub|iso)")) out.add(new Linha(MOD, marca(f), f.getName(), jogo).erro("este tipo de arquivo não serve para o PS2"));
         }
@@ -158,7 +158,7 @@ public final class Atualizar {
         for (File f : AbreMais.versoes(j)) {
             String p = d.toPath().relativize(f.toPath()).getName(0).toString();
             ja.add(f);
-            out.add(new Linha(tipo(p), marca(f), JogosPs2.limpo(f.getName()), jogo).dica("Para usar, escolha em Versão, na página do jogo"));
+            out.add(new Linha(tipo(p), marca(f), AbreMais.nome(f), jogo).dica("Para usar, escolha em Versão, na página do jogo"));
         }
         for (String p : new String[] {Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) for (File f : Arrumador.dentro(new File(d, p), 3))
             if (!ja.contains(f) && !Arrumador.calado(f.getName()) && !f.getName().toLowerCase(Locale.ROOT).endsWith(".zip")) out.add(new Linha(MOD, marca(f), f.getName(), jogo).erro("este tipo de arquivo não serve para o " + JogosMais.nome(j.console)));

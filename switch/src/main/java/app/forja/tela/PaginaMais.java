@@ -106,7 +106,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         List<File> vs = AbreMais.versoes(j);
         if (!vs.isEmpty()) {
             File e = AbreMais.versao(this, j);
-            Tela.linha(Tela.cartao(c, "Versão"), "language", "O que abre no Jogar", e == null ? "Original" : JogosPs2.limpo(e.getName()) + (app.forja.core.Patch.suporta(e.getName()) ? ". O patch é aplicado na hora, sem mudar o seu arquivo" : ""), x -> versoes(vs, e));
+            Tela.linha(Tela.cartao(c, "Versão"), "language", "O que abre no Jogar", e == null ? "Original" : AbreMais.nome(e) + (app.forja.core.Patch.suporta(e.getName()) ? ". O patch é aplicado na hora, sem mudar o seu arquivo" : ""), x -> versoes(vs, e));
         }
 
         if (pasta != null) {
@@ -134,7 +134,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         String[] nomes = new String[vs.size() + 1];
         nomes[0] = "Original";
         int k = 0;
-        for (int i = 0; i < vs.size(); i++) { nomes[i + 1] = JogosPs2.limpo(vs.get(i).getName()); if (vs.get(i).equals(agora)) k = i + 1; }
+        for (int i = 0; i < vs.size(); i++) { nomes[i + 1] = AbreMais.nome(vs.get(i)); if (vs.get(i).equals(agora)) k = i + 1; }
         new Sheet(this).setTitle("O que abre no Jogar").setSingleChoiceItems(nomes, k, (d, w) -> { AbreMais.versao(this, j, w == 0 ? null : vs.get(w - 1)); d.dismiss(); monta(); }).setNegativeButton("Cancelar", null).show();
     }
 

@@ -171,6 +171,7 @@ public final class ForjaSwitch {
                 if (t.base != null) mods(c, t, d);
             } catch (IOException | RuntimeException e) { Log.w(TAG, t.titleId + ": " + e); }
         }
+        app.forja.tela.Forja.avisa();   // a contagem de jogos da tela inicial
     }
 
     /** What an entry of the game's folder came to, for its page: null not tried yet, "" installed, else why not */

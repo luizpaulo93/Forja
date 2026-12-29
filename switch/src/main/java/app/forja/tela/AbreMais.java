@@ -79,6 +79,12 @@ final class AbreMais {
         }
         return l;
     }
+    static String nome(File f) {
+        File p = f.getParentFile();
+        while (p != null && !p.getName().matches(Pastas.TRADUCOES + "|" + Pastas.DUBLAGEM + "|" + Pastas.MODS)) p = p.getParentFile();
+        String n = JogosPs2.limpo(f.getName());
+        return p == null ? n : Arrumador.nome(p, f, n);
+    }
     static File versao(Context c, JogosMais.Jogo j) {
         String v = Forja.prefs(c).getString("versao_" + j.id(), null);
         if (v != null) for (File f : versoes(j)) if (f.getPath().equals(v)) return f;

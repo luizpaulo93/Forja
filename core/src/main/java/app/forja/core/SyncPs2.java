@@ -232,7 +232,7 @@ public final class SyncPs2 {
             if (!patch && !DISCOS.contains(e) || n.endsWith(".parte")) continue;
             if (patch && pronto(f).isFile()) continue;   // its disc is in the list already
             if (e.equals("bin") && f.length() < 32 << 20) continue;   // a data track or a small file, not a game
-            out.add(new Versao((p.equals(Pastas.DUBLAGEM) ? "Dublagem: " : "Tradução: ") + n.substring(0, n.length() - e.length() - 1), f, patch));
+            out.add(new Versao((p.equals(Pastas.DUBLAGEM) ? "Dublagem: " : "Tradução: ") + Arrumador.nome(new File(jogo, p), f, n.substring(0, n.length() - e.length() - 1)), f, patch));
         }
         return out;
     }

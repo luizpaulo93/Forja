@@ -44,6 +44,7 @@ public final class Forja {
 
     static void ouve(Runnable r) { if (!OUVINTES.contains(r)) OUVINTES.add(r); }
     static void deixa(Runnable r) { OUVINTES.remove(r); }
+    public static void avisa() { mudou(); }
     static void mudou() { TELA.post(() -> { for (Runnable r : OUVINTES) r.run(); }); }
 
     private static boolean pronto;

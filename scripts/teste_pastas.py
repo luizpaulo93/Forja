@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Um jogo posto na pasta com o Forja já aberto aparece sozinho, no PS2, no Super Nintendo, no Wii U e no Switch, e o que saiu da pasta sai da lista. Uma cópia
 pela metade espera, com um jogo na tela nada é lido, e parado o app não relê à toa. Só arquivos de mentira. Uso: teste_pastas.py forja.apk saida/"""
-import os, subprocess, sys, urllib.request, zipfile
+import os, shlex, subprocess, sys, urllib.request, zipfile
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef dados()")[0])
 P2, SN, WU, SW = f"{RAIZ}/PS2/Jogos", f"{RAIZ}/Super Nintendo/Jogos", f"{RAIZ}/Wii U/Jogos", f"{RAIZ}/Switch/Jogos"
 ABRE = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"
@@ -71,27 +71,27 @@ try:
             foto(nome + "-mais"); tudo += u
         diz(f"      {nome}: {tudo}")
         for x in tem:
-            if not any(re.search(x, y, re.S) for y in tudo): falhas.append(f"{nome}: não diz '{x}'"); diz("FALHA " + falhas[-1])
+            if not any(re.search(x, y, re.S | re.I) for y in tudo): falhas.append(f"{nome}: não diz '{x}'"); diz("FALHA " + falhas[-1])
         for x in falta:
-            if any(re.search(x, y, re.S) for y in tudo): falhas.append(f"{nome}: diz '{x}'"); diz("FALHA " + falhas[-1])
+            if any(re.search(x, y, re.S | re.I) for y in tudo): falhas.append(f"{nome}: diz '{x}'"); diz("FALHA " + falhas[-1])
         toca("Fechar", False, 3)
     def zipa(nome, **a):
         with zipfile.ZipFile("x.zip", "w") as z:
             for k, v in a["d"].items(): z.writestr(k, v)
         adb("push", "x.zip", nome)
     toca("Todos", False, 4); atualiza("atualizar-primeira", ["Tudo conferido", "O que há nas suas pastas", "No total: "] + (["Wonder", "Atualização 1.2.1"] if os.path.isdir("mentira/jogo") else []))
-    atualiza("atualizar-nada", ["Nada novo nas pastas|Nada novo entrou"], ["Entrou agora"])
+    atualiza("atualizar-nada", ["Nada novo nas pastas"], ["Entrou agora", "Não entrou"])
     pj = {c: sh(f"ls -d '{RAIZ}/{c}/Por jogo/'*", ok=False).strip().splitlines() for c in ("PS2", "Super Nintendo", "Wii U", "Switch")}; diz(str(pj))
     d = [x for x in pj["PS2"] if "SLUS-21494" in x][0]
     zipa(d + "/Traducao PT-BR.zip", d={"t/patch.xdelta": b"x" * 99, "t/leia-me.txt": b"x"}); poe(d + "/60 quadros.pnach", b"gametitle=x\n"); poe(d + "/programa.exe", b"x"); zipa(d + "/Mods/varios.zip", d={"a.pnach": b"x"})
     if pj["Super Nintendo"]: poe(pj["Super Nintendo"][0] + "/Perspectiva dublado.ips", b"PATCHEOF")
     if pj["Wii U"]: zipa(pj["Wii U"][0] + "/Legendas.zip", d={"p/rules.txt": b"[Definition]\n"})
     if pj["Switch"]: zipa(pj["Switch"][0] + "/Mod de cores.zip", d={"Mod/romfs/a.bin": b"x"}); poe(pj["Switch"][0] + "/solto.ips", b"x")
-    atualiza("atualizar-varios", ["Entraram \\d+ novidades", "Entrou agora", "Tradução: patch", "60 quadros.pnach", "Não entrou", "programa.exe", "não serve para o PS2"] + (["Legendas.zip"] if pj["Wii U"] else []) + (["Mod de cores", "solto.ips"] if pj["Switch"] else []))
+    atualiza("atualizar-varios", ["Entraram \\d+ novidades", "Entrou agora", "Tradução: Traducao PT-BR, patch", "60 quadros.pnach", "Não entrou", "programa.exe", "não serve para o PS2"] + (["Legendas.zip"] if pj["Wii U"] else []) + (["Mod de cores", "solto.ips"] if pj["Switch"] else []))
     arv = sh(f"find '{RAIZ}'/*/'Por jogo' -type f | sort"); diz(arv)
     for x in ("Traducoes/Traducao PT-BR/t/patch.xdelta", "Traducao PT-BR.zip", "Mods/60 quadros.pnach", "Mods/varios/a.pnach", "Mods/varios.zip", "programa.exe", "Dublagem/Perspectiva dublado.ips"):
         if x not in arv: falhas.append("pasta única: não achei " + x)
-    sh(f"rm '{d}/programa.exe'"); toca("PS2", False, 3); atualiza("atualizar-na-aba-ps2", ["Nada novo"], ["programa.exe"])
+    sh("rm " + shlex.quote(d + "/programa.exe")); toca("PS2", False, 3); atualiza("atualizar-na-aba-ps2", ["Nada novo"], ["programa.exe"])
     if toca("Need for Speed.*, PlayStation 2", espera=4): confere("pagina-pasta-unica", "Versão", "Tudo numa pasta só"); volta()
     # com um jogo na tela nada é lido; ao voltar, sim
     toca("SNES", False, 3)
