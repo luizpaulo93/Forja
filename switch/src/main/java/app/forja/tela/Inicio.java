@@ -71,6 +71,8 @@ public final class Inicio {
         PUi.Segmented s = new PUi.Segmented(a, n.toArray(new String[0]), Math.max(0, l.indexOf(k)), i -> { Forja.prefs(a).edit().putInt("console", l.get(i)).apply(); denovo.run(); });
         int cabe = Math.min(900, a.getResources().getConfiguration().screenWidthDp) - 40, precisa = n.size() * 80;
         if (cabe >= precisa) return s;
+        s.aperta();
+        if (cabe >= n.size() * 56 * a.getResources().getConfiguration().fontScale) return s;
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);
         h.setHorizontalFadingEdgeEnabled(true);
