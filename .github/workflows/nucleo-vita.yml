@@ -1,0 +1,55 @@
+# O motor de PS Vita: o Vita3K+ 1.4 (5581fb1), com o nativo/vita3k do Forja a mais. Fica num rascunho de lançamento, e o APK o pega de lá
+# (scripts/baixar_nucleos.py confere o SHA-256). Só roda quando nativo/vita3k ou este arquivo muda.
+name: Núcleo Vita
+on:
+  push:
+    branches: [psp-vita]
+    paths: ['nativo/vita3k/**', '.github/workflows/nucleo-vita.yml']
+  workflow_dispatch:
+concurrency: { group: nucleo-vita, cancel-in-progress: true }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-novos
+  VITA3K: 5581fb1151451fbedc64265d01742483908b87b4
+  VCPKG_ROOT: /usr/local/share/vcpkg
+jobs:
+  vita:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with: { key: vita3k, max-size: 2G }
+      - uses: actions/cache@v4
+        with: { path: ~/vcpkg-bin, key: vita3k-vcpkg-1 }
+      - name: Compila
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo apt-get install -y -qq ninja-build > /dev/null
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-35" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.31.6" > /dev/null || true
+          export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865 VCPKG_DEFAULT_BINARY_CACHE=$HOME/vcpkg-bin; mkdir -p ~/vcpkg-bin
+          git clone -q --filter=blob:none https://github.com/nckstwrt/Vita3K-Plus v && cd v && git checkout -q $VITA3K
+          # o psvpfstools não tem licença: ele nem é baixado
+          git submodule update -q --init --recursive --jobs 8 $(git config -f .gitmodules --get-regexp 'path$' | awk '{print $2}' | grep -v 'psvpfstools\|googletest\|nativefiledialog')
+          git apply ../forja/nativo/vita3k/*.patch
+          sed -i 's/abiFilters "arm64-v8a", "x86_64"/abiFilters "arm64-v8a"/' android/app/build.gradle && grep -n abiFilters android/app/build.gradle
+          set -o pipefail
+          vcpkg install --triplet arm64-android 2>&1 | tee ../vita.log | tail -20
+          mkdir -p android/app/assets && cp -r data android/app/assets/data && cp -r vita3k/shaders-builtin android/app/assets/shaders-builtin
+          cd android && ./gradlew :app:mergeReleaseNativeLibs --console=plain 2>&1 | tee -a ../../vita.log | grep -v 'Building C\|^  *\[' | tail -200
+      - name: Guarda
+        if: always()
+        run: |
+          gzip -kf vita.log; gh release upload $RASCUNHO vita.log.gz --clobber
+          cd v; L=$(find android/app/build/intermediates/merged_native_libs -type d -name arm64-v8a | head -1); ls -l $L
+          mkdir -p ../s && cp $L/*.so ../s/ && $ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --strip-unneeded ../s/*.so
+          mkdir -p ../d && cp -r data vita3k/shaders-builtin ../d/
+          cd ../s && touch -d 2026-01-01T00:00:00Z *.so && zip -X -9 -q ../vita-libs.zip *.so && ls -l
+          cd ../d && find . -exec touch -d 2026-01-01T00:00:00Z {} + && find . -type f | LC_ALL=C sort | zip -X -9 -q ../vita-dados.zip -@
+          cd .. && ls -l vita-*.zip && sha256sum vita-libs.zip vita-dados.zip | tee vita.sha256
+          gh release upload $RASCUNHO vita-libs.zip vita-dados.zip vita.sha256 --clobber
