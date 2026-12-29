@@ -79,7 +79,7 @@ class MenuFragment : Fragment(), View.OnClickListener {
         binding.menuReset.setOnClickListener(this)
         binding.menuExit.setOnClickListener(this)
 
-        val title = requireArguments().getString(KEY_TITLE, null)
+        val title = requireActivity().intent.getStringExtra(app.forja.core.Contrato.NOME) ?: requireArguments().getString(KEY_TITLE, null)
         if (title != null) {
             binding.textGameTitle.text = title
         }

@@ -162,12 +162,18 @@ def wiiu():
 
 
 PROVAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-dolphin/saida")
-def ponto(f, x, y):
-    """A cor de um lugar da prova de GameCube e de Wii, na medida dela (640 por 480), com a imagem em 4:3 no meio da tela"""
+def quadro(f):
+    """Onde a imagem do jogo está na tela: o motor muda a proporção sozinho, então vale o que não é preto na linha do alto"""
     from PIL import Image
-    im = Image.open(f).convert("RGB"); w, h = im.size
-    if w * 3 >= h * 4: e = h / 480; return im.getpixel((int((w - 640 * e) / 2 + x * e), int(y * e)))
-    e = w / 640; return im.getpixel((int(x * e), int((h - 480 * e) / 2 + y * e)))
+    im = Image.open(f).convert("RGB"); w, h = im.size; c = [x for x in range(0, w, 2) if max(im.getpixel((x, h // 60))) > 6]
+    return im, (c[0], 0, c[-1], h) if c else (0, 0, w, h)
+def ponto(f, x, y):
+    """A cor de um lugar da prova de GameCube e de Wii, na medida dela (640 por 480)"""
+    im, (a, b, c, d) = quadro(f); return im.getpixel((min(int(a + x * (c - a) / 640), im.width - 1), int(b + y * (d - b) / 480)))
+def azul(f):
+    """O meio do quadrado que a prova de Wii põe onde o ponteiro está, de 0 a 1 na imagem"""
+    im, (a, b, c, d) = quadro(f); p = [(x, y) for x in range(a, c, 6) for y in range(b, d, 6) if (lambda q: q[0] < 40 and q[1] > 170 and q[2] > 225)(im.getpixel((x, y)))]
+    return p and (round((sum(x for x, _ in p) / len(p) - a) / (c - a), 2), round(sum(y for _, y in p) / len(p) / d, 2))
 def acesos(f): return "".join(l for i, l in enumerate("ABDC") if min(ponto(f, 200 + i * 80, 200)) > 180)
 def meta(p): return f"/data/data/{PAC}/files/{p}"
 def do_app(c): return sh(f"su 0 sh -c '{c}'", ok=False) or sh(f"run-as {PAC} sh -c '{c}'", ok=False)
@@ -200,13 +206,16 @@ def dolphin(parte):
         if not b > a >= 0: falhas.append(nome + ": a prova não anda"); 
         # os botões da tela: aperta cada canto e vê o que a prova recebeu
         from PIL import Image
-        L, H = Image.open(fb).size
-        for x, y in ((.93, .75), (.86, .87), (.10, .62), (.10, .40), (.90, .55), (.80, .70)):
-            p = subprocess.Popen(["adb", "shell", f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 60} {int(H * y) - 10} 2500"]); time.sleep(1.4); f = tira(f"{nome}-toque-{int(x * 100)}-{int(y * 100)}"); p.wait()
-            diz(f"      toque em {x:.2f} {y:.2f}: acesos {acesos(f)!r}")
+        L, H = Image.open(fb).size; letras = set()
+        for x, y in ((.914, .77 if nome == "gc" else .79), (.822, .55) if nome == "gc" else (.90, .52)):
+            p = subprocess.Popen(["adb", "shell", f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 6} {int(H * y)} 4000"]); time.sleep(2.8); f = tira(f"{nome}-toque-{int(x * 100)}-{int(y * 100)}"); p.wait()
+            r = acesos(f); letras |= set(r); diz(f"      toque em {x:.2f} {y:.2f}: acesos {r!r}")
+        if not {"A", "B"} <= letras: falhas.append(f"{nome}: os botões da tela não chegaram ao jogo, só {letras}")
         if nome == "wii":
-            for x in (.40, .60):
-                sh(f"input swipe {int(L * x)} {H // 2} {int(L * x) + 5} {H // 2} 600", ok=False); f = tira(f"wii-ponteiro-{int(x * 100)}"); diz(f"      ponteiro em {x}: cor ali {Image.open(f).convert('RGB').getpixel((int(L * x), H // 2))}")
+            adb("emu", "sensor", "set", "acceleration", "0:0:9.81"); time.sleep(4); im, (e, _, d, _) = quadro(fb); v = []   # o aparelho deitado, como um Wii Remote parado
+            for x in (.30, .65):
+                X = int(e + x * (d - e)); p = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(7.5); f = tira(f"wii-ponteiro-{int(x * 100)}"); p.wait(); v.append(azul(f)); diz(f"      ponteiro em {x} 0.5: a prova o vê em {v[-1]}")
+            if not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("wii: o ponteiro não segue o dedo")
         volta(); foto(nome + "-menu"); diz(f"      menu: {textos()[:60]}")
         toca("Ajustes deste jogo", False, 5); confere(nome + "-ajustes-no-jogo", "Qualidade", "Imagem", "Controle"); volta(); time.sleep(3)
         for vez in ("inicio", "botao"):
