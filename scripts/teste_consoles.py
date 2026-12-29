@@ -7,7 +7,11 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulad
 from subprocess import run
 
 BASE = {"snes": "https://raw.githubusercontent.com/PeterLemon/SNES/master/", "n64": "https://raw.githubusercontent.com/PeterLemon/N64/master/"}
-def baixa(c, p): return urllib.request.urlopen(BASE[c] + p, timeout=60).read()
+def baixa(c, p):
+    for vez in range(8):   # o GitHub às vezes responde 503 a muitos pedidos juntos
+        try: return urllib.request.urlopen(BASE[c] + p, timeout=60).read()
+        except OSError as e: diz(f"baixar {p}: {e!r}"); time.sleep(5 * (vez + 1))
+    raise RuntimeError("não deu para baixar " + p)
 def poe(caminho, dados):
     open("/tmp/x", "wb").write(dados); adb("push", "/tmp/x", caminho)
 def volta(): sh("input keyevent 4"); time.sleep(2)
