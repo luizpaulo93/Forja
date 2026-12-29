@@ -58,7 +58,7 @@ public final class Inicio {
         return k == TODOS || k == SWITCH;
     }
 
-    private static final int[] ABAS = {TODOS, SWITCH, WIIU, WII, GAMECUBE, PS2, N64, SNES};
+    private static final int[] ABAS = {TODOS, SWITCH, WIIU, PS2, WII, GAMECUBE, N64, SNES};
     private static final String[] NOMES = {"Todos", "Switch", "Wii U", "Wii", "GameCube", "PS2", "N64", "SNES"};
 
     /** Os consoles que o app tem: um núcleo que ainda não veio não ganha aba */

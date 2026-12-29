@@ -78,8 +78,15 @@ def acha(alvo, rola=True):
             time.sleep(1)
 
 
+ABAS = ("Todos", "Switch", "Wii U", "PS2", "Wii", "GameCube", "N64", "SNES")
+
+
 def toca(alvo, rola=True, espera=3):
     p = acha(alvo, rola)
+    if not p and alvo in ABAS and not rola:   # a fila de abas anda para os lados
+        for de, ate in ((900, 200), (900, 200), (200, 900), (200, 900)):
+            sh(f"input swipe {de} 390 {ate} 390 400"); time.sleep(1); p = acha(alvo, rola)
+            if p: break
     if not p:
         falhas.append(f"não achei '{alvo}'")
         diz(f"FALHA não achei '{alvo}'; na tela: {textos()[:40]}")

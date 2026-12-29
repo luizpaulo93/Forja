@@ -283,6 +283,7 @@ public final class JogosMais {
                 if (!v[TIPO].isEmpty()) ids.add(v[CHAVE]);
             }
         }
+        DISCO2.values().removeIf(f -> !achado.containsKey(f));   // o disco que saiu da pasta
         if (ids.isEmpty()) return;
         Map<String, String> nomes = new HashMap<>();
         for (String x : new String[] {"en", "pt"}) try (BufferedReader r = abre(c, "forja/wiitdb-" + x + ".txt")) {   // o português por cima, onde existe
