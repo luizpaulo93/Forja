@@ -522,6 +522,13 @@ public final class Library {
     /** Settings › Library › Rescan, a folder change: the folders are read again */
     static void rescan(Activity a) { rescan(a, null); }
 
+    /** Forja (app.forja.tela.Vigia): the folders changed while the app was open. Without the library on screen (another console's tab) it is read when it is next shown */
+    static void relida(Activity a) {
+        if (build != null && !build.failed) return;   // its end scans
+        if (current == null || current.a != a) { everScanned = false; return; }
+        if (!current.scanning) current.scan();
+    }
+
     private static final List<Runnable> afterScan = new ArrayList<>();
     private boolean rescanQueued;
 
@@ -615,7 +622,9 @@ public final class Library {
         scanning = true;
         render();
         new Thread(() -> { try {
+            String pastas = app.forja.tela.Vigia.marca(a, app.forja.tela.Vigia.SWITCH);
             List<LibraryScanner.Title> t = new LibraryScanner(a).scan();
+            app.forja.tela.Vigia.leu(app.forja.tela.Vigia.SWITCH, pastas);
             // a scanned game that is ready and not in upstream's list goes into it: its card is then Banana's own
             List<Upstream.Entry> list = Upstream.games(a);
             staleGames(list, a);

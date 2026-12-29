@@ -635,6 +635,7 @@ public final class MainActivity extends Activity {
     /** The bananas stop while the screen is covered (a game, the self-test, settings) or off */
     @Override protected void onPause() {
         resumed = false;
+        app.forja.tela.Vigia.para(this);
         bananas.setRunning(false);
         Ondevice.pause(this);
         ExitWatch.pause();

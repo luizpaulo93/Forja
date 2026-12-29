@@ -8,6 +8,7 @@
 - No Galaxy Tab S9, a placa de vídeo acelera antes da queda de quadros. Para sozinha se o aparelho esquentar, e dá para desligar em Avançado, na página do jogo.
 - Procurar atualizações funciona também em redes de celular cheias.
 - A tela de abrir um jogo é nova e igual em todos os consoles: fundo azul, tochas de fogo azul passando, a capa e a forja acesa. O fundo rosa dos jogos de Switch era um defeito.
+- Um jogo que você copia para a pasta aparece sozinho na lista ao voltar para o Forja, em todos os consoles, e o que sai da pasta some dela. A aba Todos também ganhou a lupa.
 - Os temas, em Ajustes, App, voltaram a mudar as cores do app.
 - Com o celular deitado, Ajustes mostra BIOS, chaves e firmware, os Ajustes do PS2 e os Saves.
 - Três consoles novos: Super Nintendo, Nintendo 64 e Wii U, cada um com a aba, os ajustes e a pasta por jogo dele.

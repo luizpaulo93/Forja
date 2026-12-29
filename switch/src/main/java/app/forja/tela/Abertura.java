@@ -103,7 +103,7 @@ public final class Abertura extends FrameLayout {
     /** O tamanho da capa: maior no tablet, e menor no celular deitado, para o resto caber */
     public static int capaPx(Context c) {
         Configuration k = c.getResources().getConfiguration();
-        return PUi.dp(c, Math.max(140, Math.min(260, Math.round(Math.min(k.screenWidthDp, k.screenHeightDp) * 0.42f))));
+        return PUi.dp(c, Math.max(140, Math.min(320, Math.round(Math.min(k.screenWidthDp, k.screenHeightDp) * 0.42f))));
     }
 
     public static TextView nome(Context escuro, String s) {

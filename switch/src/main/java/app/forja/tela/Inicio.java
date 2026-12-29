@@ -86,7 +86,7 @@ public final class Inicio {
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
+    public static void voltou(Activity a) { if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); Vigia.comeca(a); } }
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
@@ -122,6 +122,12 @@ public final class Inicio {
         avisos = new LinearLayout(a);
         avisos.setOrientation(LinearLayout.VERTICAL);
         PUi.add(content, avisos, 12);
+        if (k <= SWITCH) {   // as outras abas têm a lupa ao lado da contagem dos jogos
+            LinearLayout t = PUi.row(a);
+            t.addView(PUi.small(a, k == TODOS ? "Os jogos de todos os consoles" : "Os jogos de Switch"), PUi.weight());
+            t.addView(PUi.iconButton(a, R.drawable.ic_search, "Procurar jogos novos na pasta", PUi.Kind.QUIET, v -> { if (k == TODOS) Forja.confere(a, null); ForjaSwitch.rele(a); }));
+            PUi.add(content, t, 14);
+        }
         ps2 = k != TODOS && k != PS2 ? null : new LinearLayout(a);
         if (ps2 != null) { ps2.setOrientation(LinearLayout.VERTICAL); PUi.add(content, ps2, 18); }
         mais = k != TODOS && k < SNES ? null : new LinearLayout(a);

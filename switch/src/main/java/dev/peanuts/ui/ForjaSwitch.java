@@ -216,4 +216,7 @@ public final class ForjaSwitch {
 
     /** The folders changed: read the library again */
     public static void rele(android.app.Activity a) { Library.rescan(a); }
+    /** As pastas mudaram (Vigia): lidas de novo, menos enquanto um jogo é montado, que já termina numa leitura */
+    public static void releQuieto(android.app.Activity a) { Library.relida(a); }
+    public static List<File> raizes(Context c) { return PeanutsPrefs.roots(c); }
 }

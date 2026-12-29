@@ -239,7 +239,7 @@ try:
         toca("PS2", False); confere("ps2-vazio", "Coloque seus jogos")
         poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
         poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05"))
-        toca("Procurar", False, 10); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
+        toca("Procurar|Procurar jogos novos na pasta", False, 10); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
         arv = sh(f"find '{RAIZ}/PS2/Por jogo' | sort"); diz(arv)
         for p in ("Saves", "Mods", "Texturas", "Traducoes", "Dublagem"):
             if arv.count("/" + p) < 2: falhas.append("pasta por jogo " + p)

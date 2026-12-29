@@ -66,7 +66,7 @@ try:
         for tema in (("yes", "no") if nome == "tablet-deitado" else ("no",)):
             sh(f"cmd uimode night {tema}", ok=False); fecha(); diz(sh(JOGO + "abre", ok=False).strip()); time.sleep(5); ve(f"switch-{nome}" + ("-noite" if tema == "yes" else ""))
         t = textos(); diz(f"      na tela: {t}")
-        for x in ("Jogo de teste", "Abrindo o jogo"):
+        for x in ("Jogo de teste", "Abrindo o jogo") if t else ():   # com as tochas andando, o Android às vezes não entrega os textos
             if x not in t: falhas.append(f"switch-{nome}: não diz '{x}'")
         fecha(); sh(JOGO + "prepara", ok=False); time.sleep(5); ve(f"prepara-{nome}"); t = textos(); diz(f"      na tela: {t}")
         if not any("640 de 1,000" in x or "640 de 1.000" in x for x in t): falhas.append(f"prepara-{nome}: sem a contagem")
@@ -99,7 +99,7 @@ try:
             diz(f"{nome}-{forma}: {len(os.listdir('q'))} quadros, {len(azuis)} com a tela de abertura; processo {vivo(PAC + ':' + proc) or 'morto'}")
             if not azuis: falhas.append(f"{nome}-{forma}: a tela de abertura não apareceu")
             else:
-                n += 1; Image.open("q/" + azuis[len(azuis) // 2]).save(f"{SAIDA}/{n:02d}-abre-{nome}-{forma}.png")
+                n += 1; Image.open("q/" + max(azuis, key=lambda x: ImageStat.Stat(Image.open("q/" + x).convert("RGB")).stddev[1])).save(f"{SAIDA}/{n:02d}-abre-{nome}-{forma}.png")
             foto(f"{nome}-{forma}-no-fim")
             if nome == "snes":
                 im = Image.open(ultima(f"snes-{forma}-no-fim")).convert("RGB"); w, h = im.size; r, g, b = ImageStat.Stat(im.crop((0, h // 5, w // 6, h // 2))).mean

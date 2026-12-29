@@ -81,15 +81,33 @@ public final class JogosMais {
 
     private static final ExecutorService LEITURA = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "forja-mais"); t.setPriority(Thread.MIN_PRIORITY + 1); return t; });
 
-    static void varre(Context c) {
-        if (varrendo || !Forja.acesso()) return;
-        varrendo = true;
+    private static boolean lendo, denovo;
+    static void varre(Context c) { varre(c, false); }
+    /** quieto: a tela não diz que está lendo, e só muda se a lista mudou (Vigia) */
+    static void varre(Context c, boolean quieto) {
+        if (!Forja.acesso()) return;
         Context app = c.getApplicationContext();
+        if (!quieto) varrendo = true;
+        synchronized (LEITURA) { if (lendo) { denovo = true; return; } lendo = true; }
         LEITURA.execute(() -> {
-            try { lista = le(app); varreu = true; } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos: ", e); }
-            varrendo = false;
+            for (boolean mais = true; mais; ) {
+                try {
+                    String m = Vigia.marca(app, Vigia.MAIS);
+                    List<Jogo> l = le(app);
+                    if (!quieto || !mesma(l, lista)) lista = l;
+                    varreu = true;
+                    Vigia.leu(Vigia.MAIS, m);
+                } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos: ", e); }
+                synchronized (LEITURA) { mais = denovo; denovo = false; if (!mais) { lendo = false; varrendo = false; } }
+            }
             Forja.mudou();
         });
+    }
+
+    private static boolean mesma(List<Jogo> a, List<Jogo> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) { Jogo x = a.get(i), y = b.get(i); if (!x.arquivo.equals(y.arquivo) || x.tamanho != y.tamanho || !x.id().equals(y.id()) || !x.nome.equals(y.nome)) return false; }
+        return true;
     }
 
     // ---- A leitura ----
@@ -108,7 +126,7 @@ public final class JogosMais {
             String k = marca(f);
             String[] v = lido(antes, k);
             if (v == null) v = cartucho(f);
-            if (v != null) { achado.put(f, v); poe(agora, k, v); }
+            if (v != null) { achado.put(f, v); if (!v[TIPO].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) poe(agora, k, v); }   // um arquivo que não é jogo e acabou de mudar é aberto de novo depois
         }
         List<Jogo> out = new ArrayList<>();
         Set<String> vistos = new HashSet<>();

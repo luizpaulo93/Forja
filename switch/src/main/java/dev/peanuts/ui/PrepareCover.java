@@ -108,8 +108,10 @@ public final class PrepareCover extends FrameLayout {
             count.setText("Terminando o shader em andamento, depois o jogo abre");   // (a large one can take most of a minute)
             playAnyway.run();
         });
+        legenda(play[0]);
         actions.addView(play[0], PUi.wrap());
         View shut = Library.headerAction(a, R.drawable.ic_close, "Fechar", "Fechar: sai do jogo. Os shaders preparados até o último meio minuto ficam guardados", null, v -> { if (closed) return; closed = true; close.run(); });
+        legenda(shut);
         LinearLayout.LayoutParams sp = PUi.wrap();
         sp.leftMargin = PUi.dp(a, 14);
         actions.addView(shut, sp);
@@ -118,13 +120,16 @@ public final class PrepareCover extends FrameLayout {
         addView(actions, ap);
     }
 
+    /** O texto sob o botão, claro: o azul do tema some neste fundo */
+    private static void legenda(View botao) { View t = ((LinearLayout) botao).getChildAt(1); if (t instanceof TextView) ((TextView) t).setTextColor(0xFFEAF4FF); }
+
     /** done of total, from the host (Native.prewarmProgress) */
     public void set(int done, int total) {
         if (total <= 0 || skipped) return;
         if (done > total) done = total;
         bar.setMax(total);
         bar.setProgress(done);
-        count.setText(PUi.joined("Preparando os shaders", String.format(Locale.US, "%,d de %,d", done, total), (int) (100L * done / total) + "%"));
+        count.setText(PUi.joined("Preparando os shaders", String.format(new Locale("pt", "BR"), "%,d de %,d", done, total), (int) (100L * done / total) + "%"));
         peanut.andamento((int) (100L * done / total), false);
     }
 

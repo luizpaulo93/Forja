@@ -69,7 +69,9 @@ public final class Tochas extends View {
             x = (x % volta + volta) % volta - px;
             y = (y % sobe + sobe) % sobe - py * 0.8;
             float lw = LADO * tam * 0.76f, lh = ALTO * tam * 0.76f;
-            tocha.setAlpha(44 + s / 5 % 34);
+            // mais apagadas atrás da capa e do que está escrito, no meio da tela
+            float mx = ((float) x + lw / 2 - w / 2f) / (190 * dp), my = ((float) y + lh / 2 - h / 2f) / (230 * dp), longe = Math.min(1, mx * mx + my * my);
+            tocha.setAlpha((int) ((66 + s / 5 % 40) * (0.38f + 0.62f * longe)));
             onde.set((float) x, (float) y, (float) x + lw, (float) y + lh);
             c.drawBitmap(q[(int) ((t * 9 + s % QUADROS) % QUADROS)], null, onde, tocha);
         }
@@ -97,14 +99,14 @@ public final class Tochas extends View {
         p.setShader(null);
         Path f = new Path();
         f.moveTo(52, 112); f.lineTo(68, 112); f.lineTo(63.5f, 186); f.quadTo(60, 190, 56.5f, 186); f.close();   // o cabo
-        p.setColor(0xFF8DB2E8); c.drawPath(f, p);
+        p.setColor(0x9A9CC3F5); c.drawPath(f, p);
         f.rewind(); f.moveTo(38, 92); f.lineTo(82, 92); f.quadTo(80, 112, 68, 118); f.lineTo(52, 118); f.quadTo(40, 112, 38, 92); f.close();   // a boca
-        p.setColor(0xFFA9C8F2); c.drawPath(f, p);
+        p.setColor(0xB4B4D2FA); c.drawPath(f, p);
         float vento = (float) Math.sin(v) * 5, alto = 78 + (float) Math.sin(2 * v + 1) * 5;
-        chama(c, p, f, 47, 94, 12, alto * 0.62f + (float) Math.sin(v + 2) * 4, vento * 0.6f, 0xFF4B95FF);
-        chama(c, p, f, 73, 94, 12, alto * 0.66f + (float) Math.sin(v + 4) * 4, vento * 0.8f, 0xFF4B95FF);
-        chama(c, p, f, 60, 96, 21, alto, vento, 0xFF66B8FF);
-        chama(c, p, f, 60, 96, 14, alto * 0.7f, vento * 0.8f, 0xFFA6E4FF);
+        chama(c, p, f, 47, 94, 12, alto * 0.62f + (float) Math.sin(v + 2) * 4, vento * 0.6f, 0xFF62A8FF);
+        chama(c, p, f, 73, 94, 12, alto * 0.66f + (float) Math.sin(v + 4) * 4, vento * 0.8f, 0xFF62A8FF);
+        chama(c, p, f, 60, 96, 21, alto, vento, 0xFF7CC8FF);
+        chama(c, p, f, 60, 96, 14, alto * 0.7f, vento * 0.8f, 0xFFBCECFF);
         chama(c, p, f, 60, 96, 8, alto * 0.42f, vento * 0.5f, 0xFFFFFFFF);
     }
 

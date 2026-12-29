@@ -85,15 +85,33 @@ final class JogosPs2 {
         Forja.prefs(c).edit().putString("ps2_pastas", a.toString()).apply();
     }
 
-    static void varre(Context c) {
-        if (varrendo || !Forja.acesso()) return;
-        varrendo = true;
-        Forja.mudou();
+    private static boolean lendo, denovo;
+    static void varre(Context c) { varre(c, false); }
+    /** quieto: a tela não diz que está lendo, e só muda se a lista mudou (Vigia) */
+    static void varre(Context c, boolean quieto) {
+        if (!Forja.acesso()) return;
+        Context app = c.getApplicationContext();
+        if (!quieto) { varrendo = true; Forja.mudou(); }
+        synchronized (DISCOS) { if (lendo) { denovo = true; return; } lendo = true; }
         Forja.FUNDO.execute(() -> {
-            try { lista = le(c.getApplicationContext()); varreu = true; } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos de PS2: " + e); }
-            varrendo = false;
+            for (boolean mais = true; mais; ) {
+                try {
+                    String m = Vigia.marca(app, Vigia.PS2);
+                    List<Jogo> l = le(app);
+                    if (!quieto || !mesma(l, lista)) lista = l;
+                    varreu = true;
+                    Vigia.leu(Vigia.PS2, m);
+                } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos de PS2: " + e); }
+                synchronized (DISCOS) { mais = denovo; denovo = false; if (!mais) { lendo = false; varrendo = false; } }
+            }
             Forja.mudou();
         });
+    }
+
+    private static boolean mesma(List<Jogo> a, List<Jogo> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) { Jogo x = a.get(i), y = b.get(i); if (!x.arquivo.equals(y.arquivo) || x.tamanho != y.tamanho || !x.chave().equals(y.chave()) || !x.nome.equals(y.nome)) return false; }
+        return true;
     }
 
     private static List<Jogo> le(Context c) {
@@ -122,7 +140,8 @@ final class JogosPs2 {
         for (File f : fs) {
             String[] v = achado.get(f);
             String n = v[2].isEmpty() ? nomes.getOrDefault(v[0], "") : v[2];
-            try { agora.put(f.getPath() + "|" + f.length() + "|" + f.lastModified(), new JSONArray(Arrays.asList(v[0], v[1], n))); } catch (JSONException e) { /* not kept */ }
+            // sem código e mexido há pouco: talvez ainda esteja sendo copiado, então é aberto de novo na próxima leitura
+            if (!v[0].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) try { agora.put(f.getPath() + "|" + f.length() + "|" + f.lastModified(), new JSONArray(Arrays.asList(v[0], v[1], n))); } catch (JSONException e) { /* not kept */ }
             String s = v[0].isEmpty() ? null : v[0];
             Jogo j = new Jogo(f, s, n.isEmpty() ? limpo(f.getName()) : n, f.length(), v[1].equals("1"));
             out.add(j);
