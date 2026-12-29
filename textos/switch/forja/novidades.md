@@ -10,6 +10,7 @@
 - Com o celular deitado, Ajustes mostra BIOS, chaves e firmware, os Ajustes do PS2 e os Saves.
 - Três consoles novos: Super Nintendo, Nintendo 64 e Wii U, cada um com a aba, os ajustes e a pasta por jogo dele.
 - O app olha dentro do arquivo, descobre qual é o jogo e põe a capa sozinho.
+- No Super Nintendo, os contornos são redesenhados em alta, sem pixelado. Dá para escolher quanto, com o jogo aberto.
 - Nos três, o jogo também volta no ponto exato em que você parou.
 - O Wii U entra como experimental: o jogo pode fechar sozinho no meio. Isso não afeta os outros consoles nem os saves já guardados.
 

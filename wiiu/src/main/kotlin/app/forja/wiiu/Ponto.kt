@@ -128,6 +128,7 @@ object Ponto {
         val antes = anterior(i)
         f.parentFile?.mkdirs()
         if (f.isFile) { antes.delete(); f.renameTo(antes) }
+        Log.i(TAG, "wiiu: guardando o ponto, ${NativeEmulation.getFps()} quadros/s")
         val r = NativeSaveState.saveState(NativeSaveState.AUTO_SLOT, null)
         Log.i(TAG, "wiiu: ponto guardado, resultado $r, ${f.length() shr 20} MB, ${NativeSaveState.getLastOperationMs()} ms")
         if (r != NativeSaveState.RESULT_OK || f.length() == 0L) { f.delete(); antes.renameTo(f); return false }

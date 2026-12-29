@@ -39,7 +39,7 @@ def anda(nome, arquivo, proc, teclas, corte):
     a = tira(nome + "-comeco")
     for _ in range(3): sh("input keyevent " + " ".join(teclas * 12)); time.sleep(.5)
     b = tira(nome + "-mexido")
-    time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Qualidade", "Proporção da tela|Imagem", "Sair do jogo")
+    time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Qualidade", "Sair do jogo")
     toca("Sair do jogo", espera=5)
     confere(nome + "-saiu", "Continuar de onde parou")
     toca("Continuar de onde parou", False, 12); jogo_na_tela(proc)

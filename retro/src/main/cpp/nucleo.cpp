@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "nucleo.h"
+#include "gancho.h"
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
@@ -15,6 +16,9 @@ std::string Nucleo::abre(const std::string& lib, const std::string& jogo, const 
     dirSistema = sistema; dirSaves = saves;
     dl = dlopen(lib.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (!dl) return std::string("o núcleo não carregou: ") + dlerror();
+#ifdef __ANDROID__
+    gancho::poe(lib.substr(lib.rfind('/') + 1).c_str());
+#endif
     bool falta = false;
     auto pega = [&](auto& p, const char* n) { p = reinterpret_cast<std::remove_reference_t<decltype(p)>>(dlsym(dl, n)); if (!p) falta = true; };
     pega(f.init, "retro_init"); pega(f.deinit, "retro_deinit"); pega(f.run, "retro_run"); pega(f.reset, "retro_reset"); pega(f.unload, "retro_unload_game");
