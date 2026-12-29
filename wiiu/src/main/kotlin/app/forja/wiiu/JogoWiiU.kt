@@ -87,7 +87,7 @@ class JogoWiiU : EmulationActivity() {
         super.onPause()
         naFrente = false
         if (saindo || !Ponto.rodando) return
-        guardando = Thread { colhe(); runCatching { NativeSettings.saveSettings() }; Ponto.guarda() }.apply { start() }
+        guardando = Thread { Ponto.guarda(); colhe(); runCatching { NativeSettings.saveSettings() } }.apply { Ponto.guardando = this; start() }
     }
 
     override fun onStop() {

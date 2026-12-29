@@ -115,6 +115,9 @@ object Ponto {
     /** Uma abertura do zero só troca o ponto que já existe depois de um minuto: uma olhada rápida não apaga onde a pessoa parou */
     private fun pode(i: Long) = rodando && !voltando && (retomou || segundos >= 60 || !arquivo(i).isFile)
 
+    @Volatile var guardando: Thread? = null
+    fun termina() { runCatching { guardando?.join(8000) } }
+
     /** Guarda onde o jogo está. Demora um ou dois segundos, e só volta com tudo no disco */
     @Synchronized
     fun guarda(): Boolean {
