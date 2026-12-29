@@ -193,9 +193,9 @@ public final class PaginaSaves extends Activity {
             LinearLayout k = Tela.cartao(c, titulo(i, l.get(0)));
             boolean sai = SavesForja.estado(i);
             for (Registro r : l) {
-                boolean aqui = r.chave.equals(d.aqui.get(i));
-                PUi.Setting s = Tela.linha(k, aqui ? "check" : "history", data(r.gravado) + (aqui ? " · no jogo agora" : ""),
-                        "Em " + r.aparelho + (r.jogado >= 60_000 ? ", com " + tempo(r.jogado) + " de jogo" : "") + ". " + Forja.tamanho(r.tamanho()) + ("restaurado".equals(r.origem) ? ". Você voltou para este save" : ""), v -> escolheu(r, aqui));
+                boolean aqui = r.chave.equals(d.aqui.get(i)) && !Partida.pontoDeFora(this, i);   // um ponto deixado de lado por um save mais novo pode ser escolhido de volta
+                PUi.Setting s = Tela.linha(k, aqui ? "check" : "history", data(r.gravado),
+                        (aqui ? "No jogo agora. " : "") + "Em " + r.aparelho + (r.jogado >= 60_000 ? ", com " + tempo(r.jogado) + " de jogo" : "") + ". " + Forja.tamanho(r.tamanho()) + ("restaurado".equals(r.origem) ? ". Você voltou para este save" : ""), v -> escolheu(r, aqui));
                 s.view.setContentDescription(data(r.gravado) + ", em " + r.aparelho + (aqui ? ", no jogo agora" : ""));
             }
             if (sai) PUi.add(c, PUi.small(this, "Um estado salvo só abre com a mesma versão do núcleo do console, e pode falhar entre aparelhos diferentes. O save feito dentro do jogo não tem esse limite."), 8);

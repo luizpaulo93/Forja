@@ -108,6 +108,14 @@ final class Partida {
         return SyncPs2.ponto(Forja.PASTAS.dadosPs2(), s, Forja.prefs(c).getLong("ps2_ponto_nao_" + s, 0), Forja.prefs(c).getLong("ps2_ponto_sim_" + s, 0));
     }
 
+    /** Este item é um ponto exato que o jogo não vai usar agora, porque há um save mais novo que ele */
+    static boolean pontoDeFora(Context c, String item) {
+        String[] q = item.split("/");
+        if (q.length != 3 || !q[0].equals("ps2") || !q[2].endsWith(SyncPs2.PONTO)) return false;
+        android.content.SharedPreferences p = Forja.prefs(c);
+        return SyncPs2.ponto(Forja.PASTAS.dadosPs2(), q[1], p.getLong("ps2_ponto_nao_" + q[1], 0), p.getLong("ps2_ponto_sim_" + q[1], 0)) == null;
+    }
+
     /** A pessoa voltou a um save da lista: um cartão antigo deixa o ponto de agora de fora, e um ponto antigo passa a valer */
     static void voltouA(Context c, String item) {
         String[] q = item.split("/");
