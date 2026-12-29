@@ -118,4 +118,9 @@ public final class Forja {
     static String tamanho(long b) {
         return b >= 1L << 30 ? String.format(java.util.Locale.getDefault(), "%.1f GB", b / (double) (1L << 30)) : b >= 1 << 20 ? (b >> 20) + " MB" : Math.max(1, b >> 10) + " KB";
     }
+
+    /** Uma pergunta ao leitor de um núcleo, no processo dele. Se o núcleo cair no meio, vem uma RemoteException: pelo caminho comum, o Android encerraria também este processo */
+    static android.os.Bundle pergunta(Context c, String leitor, String metodo, String arg) throws android.os.RemoteException {
+        try (android.content.ContentProviderClient p = c.getContentResolver().acquireUnstableContentProviderClient(c.getPackageName() + leitor)) { return p == null ? null : p.call(metodo, arg, null); }
+    }
 }

@@ -217,7 +217,7 @@ public final class Inicio {
         List<JogosMais.Jogo> l = JogosMais.de(k);
         if (l.isEmpty() || Mais.de(k) == null) return;
         l.sort((x, y) -> Long.compare(JogosMais.jogado(a, y), JogosMais.jogado(a, x)));
-        PUi.add(mais, PUi.section(a, JogosMais.nome(k)), mais.getChildCount() == 0 ? 0 : 18);
+        PUi.add(mais, PUi.section(a, JogosMais.nome(k) + (k == Pastas.Console.WIIU ? " (experimental)" : "")), mais.getChildCount() == 0 ? 0 : 18);
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);
         LinearLayout r = PUi.row(a);
@@ -237,7 +237,8 @@ public final class Inicio {
         LinearLayout topo = PUi.row(a);
         topo.addView(PUi.small(a, JogosMais.varrendo ? "Lendo a pasta de jogos…" : l.isEmpty() ? "Nenhum jogo ainda" : l.size() == 1 ? "1 jogo" : l.size() + " jogos"), PUi.weight());
         topo.addView(PUi.iconButton(a, R.drawable.ic_search, "Procurar jogos novos na pasta", PUi.Kind.QUIET, v -> Forja.confere(a, null)));
-        PUi.add(mais, topo, 0);
+        if (k == Pastas.Console.WIIU) PUi.add(mais, WiiU.aviso(a), 0);
+        PUi.add(mais, topo, k == Pastas.Console.WIIU ? 10 : 0);
         if (l.isEmpty()) {
             if (JogosMais.varrendo) return;
             String n = JogosMais.nome(k);

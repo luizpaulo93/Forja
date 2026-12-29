@@ -128,6 +128,7 @@ public final class Tutorial extends Activity {
         c.p("Texturas em alta", "Um pacote feito para o jogo vai na pasta Texturas dele, em HTS, HTC ou imagens soltas. Ele entra na próxima vez que o jogo abrir.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.N64)));
 
         c = novo("wiiu_jogos", WIIU, "game", "Pôr jogos de Wii U", "Dos seus discos e compras para o aparelho", true);
+        c.p("Ainda é experimental", "O jogo de Wii U pode fechar sozinho no meio. Isso não afeta os outros consoles nem os saves já guardados. Salve também dentro do jogo, de vez em quando.");
         c.p("O que o console precisa", "Um Wii U que abra programas caseiros, com o Aroma ou o Tiramisu. Mudar o console tem riscos.");
         c.p("Copie o jogo", "No Wii U, abra o programa caseiro Dumpling e escolha o disco ou o jogo baixado. Ele grava no cartão SD uma pasta com code, content e meta. Copiado assim, o jogo já sai aberto e não precisa de chave nenhuma. O Dumpling copia também as atualizações, os DLC e os saves.");
         c.p("Copie para a pasta", "Coloque a pasta do jogo em Forja/Wii U/Jogos. Vale também o arquivo WUA, que junta o jogo, a atualização e o DLC num só.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WIIU)));

@@ -9,10 +9,20 @@ import java.util.List;
 
 import app.forja.core.Pastas;
 import dev.peanuts.app.Qualidade;
+import dev.peanuts.ui.PUi;
 
 /** Os ajustes do Wii U. Quem os leva ao motor, e traz de volta o que a pessoa mudou no menu do jogo, é app.forja.wiiu.Preparo */
 public final class WiiU {
     private WiiU() {}
+
+    /** O que a lista, a página do jogo e os Ajustes dizem deste console */
+    static final String EXPERIMENTAL = "Wii U é experimental", AVISO = "O jogo pode fechar sozinho no meio. Salve também dentro do jogo, de vez em quando.";
+    static android.view.View aviso(Context c) {
+        android.widget.LinearLayout l = PUi.card(c);
+        PUi.add(l, PUi.heading(c, EXPERIMENTAL), 0);
+        PUi.add(l, PUi.small(c, AVISO), 4);
+        return l;
+    }
 
     public static final Opcoes.Opcao
         PROPORCAO = new Opcoes.Opcao("proporcao", "Imagem", "display", "Proporção da tela", "O formato da imagem. O Wii U já é 16:9. Em alguns jogos, um pacote gráfico mostra mais do cenário numa tela mais larga", "0",
@@ -86,6 +96,14 @@ public final class WiiU {
     public static File dados() { return new File(Forja.PASTAS.console(Pastas.Console.WIIU), Pastas.DADOS); }
     /** O ponto em que a pessoa parou, feito pelo motor */
     static File ponto(String chave) { return new File(dados(), "saveStates/" + chave.toLowerCase(java.util.Locale.ROOT) + "/slot_4.fsst"); }
+    /** O motor caiu enquanto guardava um ponto: o que ficou pela metade sai, e volta o de antes (Ponto.guarda). Só com o jogo fechado */
+    static void recupera() {
+        File[] l = new File(dados(), "saveStates").listFiles(File::isDirectory);
+        if (l != null) for (File d : l) {
+            File antes = new File(d, "forja-anterior.fsst"), f = new File(d, "slot_4.fsst");
+            if (antes.length() > 0 && (!f.exists() || f.delete())) antes.renameTo(f);
+        }
+    }
     /** O save do próprio jogo, dentro da memória do console */
     static File save(String chave) { return chave.length() != 16 ? null : new File(dados(), "mlc01/usr/save/" + chave.substring(0, 8).toLowerCase(java.util.Locale.ROOT) + "/" + chave.substring(8).toLowerCase(java.util.Locale.ROOT)); }
 }

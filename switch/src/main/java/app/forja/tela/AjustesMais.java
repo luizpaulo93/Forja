@@ -41,6 +41,7 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         String paraQuem = jogo == null ? "Valem para todos os jogos sem ajuste próprio" : "Só de " + nome;
         LinearLayout c = Tela.pagina(this, grupo != null ? grupo : "Ajustes do " + JogosMais.nome(k), paraQuem);
         if (grupo != null) { opcoes(c); return; }
+        if (k == Console.WIIU) PUi.add(c, WiiU.aviso(this), 12);
         LinearLayout s = Tela.cartao(c, "Biblioteca");
         List<File> p = JogosMais.pastas(this, k);
         for (int i = 0; i < p.size(); i++) {

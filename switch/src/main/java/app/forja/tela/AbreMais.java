@@ -3,6 +3,7 @@ package app.forja.tela;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.ApplicationExitInfo;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
@@ -42,8 +43,25 @@ final class AbreMais {
         if (p == null || vez > 30) return;
         if (aberto(c, p)) { Forja.TELA.postDelayed(() -> olha(c, vez + 1), 1000); return; }
         Forja.prefs(c).edit().remove("mais_aberto").commit();
+        if (p.equals(":wiiu")) WiiU.recupera();
+        if (caiu(c, p)) Toasts.makeText(c, (p.equals(":wiiu") ? "O Wii U fechou sozinho. Ele ainda é experimental" : "O jogo fechou sozinho") + ". Os saves já guardados continuam na lista", Toast.LENGTH_LONG).show();
         SavesForja.passa(c, true);
         Forja.mudou();
+    }
+
+    /** O último fim deste processo foi uma queda, e não a pessoa saindo nem o Android liberando memória. Cada uma é dita uma vez */
+    private static boolean caiu(Context c, String processo) {
+        try {
+            for (ApplicationExitInfo x : c.getSystemService(ActivityManager.class).getHistoricalProcessExitReasons(c.getPackageName(), 0, 12)) {
+                if (!(c.getPackageName() + processo).equals(x.getProcessName())) continue;
+                int r = x.getReason();
+                if (r != ApplicationExitInfo.REASON_CRASH_NATIVE && r != ApplicationExitInfo.REASON_CRASH && r != ApplicationExitInfo.REASON_ANR) return false;
+                if (Forja.prefs(c).getLong("queda" + processo, 0) == x.getTimestamp()) return false;
+                Forja.prefs(c).edit().putLong("queda" + processo, x.getTimestamp()).apply();
+                return true;
+            }
+        } catch (RuntimeException e) { Log.w(Forja.TAG, "quedas: " + e); }
+        return false;
     }
 
     // ---- A versão: o original, ou uma tradução, um mod ou uma dublagem da pasta do jogo (IPS, BPS, xdelta, ou o jogo já pronto) ----

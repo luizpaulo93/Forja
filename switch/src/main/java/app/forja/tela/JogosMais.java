@@ -220,16 +220,20 @@ public final class JogosMais {
     }
     private static String marca(String x, String nome) { Matcher m = Pattern.compile("<" + nome + "[^>]*>([^<]*)</" + nome + ">").matcher(x); return m.find() ? m.group(1).trim() : ""; }
 
+    /** Os arquivos que fecharam o leitor: não são perguntados de novo até o app abrir outra vez */
+    private static final Set<String> DERRUBOU = new HashSet<>();
     /** Os outros formatos só o núcleo abre: ele responde num processo à parte (app.forja.wiiu.LeitorWiiU) */
     private static String[] pergunta(Context c, File f) {
+        if (DERRUBOU.contains(f.getPath())) return null;
         try {
-            Bundle b = c.getContentResolver().call(Uri.parse("content://" + c.getPackageName() + Contrato.LEITOR_WIIU), "titulo", f.getPath(), null);
+            Bundle b = Forja.pergunta(c, Contrato.LEITOR_WIIU, "titulo", f.getPath());
             String id = b == null ? null : b.getString("id");
             if (id == null || !id.matches("[0-9A-F]{16}")) return null;
             byte[] icone = b.getByteArray("icone");
             if (icone != null) try { File d = icone(c, id); d.getParentFile().mkdirs(); Files.write(d.toPath(), icone); } catch (IOException e) { /* fica sem */ }
             return new String[] {"WIIU", id, b.getString("nome", ""), b.getString("codigo", ""), b.getString("regiao", "")};
-        } catch (RuntimeException e) { Log.w(Forja.TAG, "leitor do Wii U: " + e); return null; }
+        } catch (android.os.RemoteException e) { DERRUBOU.add(f.getPath()); Log.w(Forja.TAG, "leitor do Wii U fechou em " + f.getName() + ": " + e); return null; }
+        catch (RuntimeException e) { Log.w(Forja.TAG, "leitor do Wii U: " + e); return null; }
     }
     /** O ícone de dentro do jogo, para quando não há capa */
     static File icone(Context c, String id) { return new File(c.getFilesDir(), "wiiu-icones/" + id + ".png"); }

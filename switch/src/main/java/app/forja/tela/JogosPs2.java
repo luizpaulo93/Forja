@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.LruCache;
@@ -193,10 +192,10 @@ final class JogosPs2 {
             if (d.serial != null) return new String[] {d.serial, d.ps1 ? "1" : "", ""};
         } catch (IOException | RuntimeException e) { Log.i(Forja.TAG, f.getName() + ": " + e.getMessage()); }
         try {
-            Bundle b = c.getContentResolver().call(Uri.parse("content://" + c.getPackageName() + Contrato.LEITOR), "serial", f.getPath(), null);
+            Bundle b = Forja.pergunta(c, Contrato.LEITOR, "serial", f.getPath());
             String s = b == null ? null : b.getString("serial");
             if (s != null && DiscoPs2.serial(s) != null) return new String[] {DiscoPs2.serial(s), b.getBoolean("ps1") ? "1" : "", ""};
-        } catch (RuntimeException e) { Log.w(Forja.TAG, "leitor: " + e); }
+        } catch (android.os.RemoteException | RuntimeException e) { Log.w(Forja.TAG, "leitor: " + e); }
         String s = DiscoPs2.serial(f.getName());
         return new String[] {s == null ? "" : s, "", ""};
     }

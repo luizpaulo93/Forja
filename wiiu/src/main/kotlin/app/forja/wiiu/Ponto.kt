@@ -39,6 +39,7 @@ object Ponto {
         val i = id()
         val f = arquivo(i)
         val tenta = tentativa(i)
+        anterior(i).let { if (it.length() > 0L && (!f.exists() || f.delete())) it.renameTo(f) }   // o motor caiu enquanto guardava: vale o ponto de antes
         when {
             a.recomeca || WiiU.valor(a, a.chave, WiiU.RETOMA) != "1" || f.length() == 0L -> { tenta.delete(); return }
             tenta.isFile -> {
