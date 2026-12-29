@@ -110,6 +110,8 @@ final class MenuRetro {
         t.setMaxLines(2);
         corpo.addView(t);
         PUi.add(corpo, PUi.action(a, R.drawable.ic_play, "Voltar ao jogo", PUi.Kind.PRIMARY, v -> fecha()), 14);
+        PUi.add(corpo, PUi.button(a, "Sair do jogo", PUi.Kind.TONAL, v -> { ((ViewGroup) camada.getParent()).removeView(camada); a.sai(); }), 8);
+        PUi.add(corpo, PUi.small(a, "O ponto fica guardado, e o jogo abre de novo aqui"), 6);
         LinearLayout c = Tela.cartao(corpo, null);
         Tela.linha(c, "save_down", "Salvar o ponto", "Guarda este exato momento em um dos lugares", v -> vai("Salvar o ponto"));
         Tela.linha(c, "save_up", "Carregar um ponto", "Volta a um momento guardado", v -> vai("Carregar um ponto"));
@@ -127,7 +129,6 @@ final class MenuRetro {
         c = Tela.cartao(corpo, null);
         Tela.linha(c, "undo", "Reiniciar o console", "Como apertar o Reset. O que não foi salvo no jogo se perde", v ->
                 PUi.confirmDanger(a, "Reiniciar o console?", "O jogo volta ao começo, com o save do cartucho.", "Reiniciar", () -> { a.salva("antes"); Motor.reinicia(); fecha(); }));
-        Tela.linha(c, "close", "Sair do jogo", "O ponto fica guardado, e o jogo abre de novo aqui", v -> { ((ViewGroup) camada.getParent()).removeView(camada); a.sai(); });
     }
 
     private final ListaOpcoes.Fonte fonte = new ListaOpcoes.Fonte() {

@@ -6,7 +6,10 @@
 #include <android/looper.h>
 #include <android/native_window_jni.h>
 #include <jni.h>
+#include <dlfcn.h>
+#include <signal.h>
 #include <sys/resource.h>
+#include <ucontext.h>
 #include <sys/system_properties.h>
 #include <unistd.h>
 #include <condition_variable>
@@ -18,6 +21,21 @@
 #include "tela.h"
 
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "ForjaRetro", __VA_ARGS__)
+
+// Quando o núcleo cai, o registro diz em que biblioteca e em que ponto dela foi, e a queda segue como o Android a trata
+static struct sigaction quedaAntes;
+static void onde(const char* que, uintptr_t p) { Dl_info d = {}; if (dladdr((void*) p, &d) && d.dli_fname) LOG("queda, %s: %s +0x%zx %s", que, d.dli_fname, (size_t) (p - (uintptr_t) d.dli_fbase), d.dli_sname ? d.dli_sname : ""); else LOG("queda, %s: 0x%zx", que, (size_t) p); }
+static void queda(int n, siginfo_t* i, void* c) {
+    LOG("queda: sinal %d, endereço %p", n, i->si_addr);
+#ifdef __aarch64__
+    auto& m = static_cast<ucontext_t*>(c)->uc_mcontext;
+    onde("em", m.pc); onde("vinda de", m.regs[30]);
+    uintptr_t f = m.regs[29];
+    for (int k = 0; k < 12 && f > m.sp && f < m.sp + 0x100000 && !(f & 15); k++) { onde("antes", reinterpret_cast<uintptr_t*>(f)[1]); uintptr_t g = *reinterpret_cast<uintptr_t*>(f); if (g <= f) break; f = g; }
+#endif
+    sigaction(n, &quedaAntes, nullptr);
+}
+static void vigia() { struct sigaction s = {}; s.sa_sigaction = queda; s.sa_flags = SA_SIGINFO | SA_ONSTACK; sigaction(SIGSEGV, &s, &quedaAntes); }
 
 namespace {
 extern JavaVM* vm;
@@ -143,6 +161,7 @@ std::string str(JNIEnv* e, jstring s) { if (!s) return ""; const char* c = e->Ge
 #define F(tipo, nome) extern "C" JNIEXPORT tipo JNICALL Java_app_forja_retro_Motor_##nome
 
 F(jstring, abre)(JNIEnv* e, jclass classe, jstring lib, jstring jogo, jstring sis, jstring saves, jobjectArray ops) {
+    vigia();
     if (m) return e->NewStringUTF("já há um jogo aberto");
     m = new Motor;
     if (!motor) { e->GetJavaVM(&vm); motor = (jclass) e->NewGlobalRef(classe); vibraId = e->GetStaticMethodID(motor, "vibra", "(II)V"); }

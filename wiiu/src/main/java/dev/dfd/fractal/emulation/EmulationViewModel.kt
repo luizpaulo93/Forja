@@ -279,6 +279,8 @@ class EmulationViewModel(
         }
 
         override fun surfaceDestroyed(surfaceHolder: SurfaceHolder) {
+            // Forja: sem a tela, o motor para no meio de um quadro e não guarda nada. O Android só a tira depois que isto volta
+            if (isMainCanvas) app.forja.wiiu.Ponto.termina()
             if (setSurfaces.get(isMain = false)) {
                 NativeEmulation.clearPadSurface()
                 setSurfaces.set(isMain = false, false)

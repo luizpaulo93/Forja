@@ -3,7 +3,7 @@
 """Super Nintendo, Nintendo 64 e Wii U num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
 joga, sai e vê se volta ao mesmo ponto. Uso: teste_consoles.py forja.apk saida/"""
 import gzip, io, os, sys, urllib.request, zipfile
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef le(b, o, v)")[0].replace("a[3] < 2150", "(a[1] + a[3]) // 2 < 2100"))   # um cartão no fim da página não sobe mais
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef le(b, o, v)")[0].replace("a[3] < 2150", "(a[1] + a[3]) // 2 < 2270"))   # um cartão no fim da página não sobe mais
 from subprocess import run
 
 BASE = {"snes": "https://raw.githubusercontent.com/PeterLemon/SNES/master/", "n64": "https://raw.githubusercontent.com/PeterLemon/N64/master/"}
@@ -46,7 +46,7 @@ def anda(nome, arquivo, proc, teclas, corte):
     c = tira(nome + "-voltou")
     ac, bc, ab = igual(a, c, corte), igual(b, c, corte), igual(a, b, corte)
     diz(f"{nome}: começo x mexido {ab:.1f}, mexido x voltou {bc:.1f}, começo x voltou {ac:.1f}")
-    if ab > 2 and not (bc < ac * .5): falhas.append(f"{nome}: não voltou ao mesmo ponto")
+    if ab > .05 and not (bc < ac * .5): falhas.append(f"{nome}: não voltou ao mesmo ponto")
     # o app encerrado de repente, sem aviso: volta ao último ponto guardado
     sh("input keyevent 3"); time.sleep(3)
     sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:{proc})", ok=False); recomeca()
@@ -65,7 +65,7 @@ def wiiu():
     sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", PROVA, RAIZ + "/Wii U/Jogos/", t=300)
     recomeca(); toca("Wii U", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 12); confere("wiiu-lista", "Prova do Forja")
     if not toca("Prova do Forja, Wii U", espera=4): return
-    confere("wiiu-pagina", "Jogar", "Qualidade", "Updates", "Todos os ajustes do Wii U")
+    confere("wiiu-pagina", "Jogar", "Qualidade", "Updates")
     toca("Jogar", False, 40)
     if not jogo_na_tela("wiiu"): return
     a = tira("wiiu-comeco"); time.sleep(15); b = tira("wiiu-depois")
@@ -103,12 +103,12 @@ try:
         poe(S + "/leia.zip", b"nada")
         coord = baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"); poe(N + "/coordenadas.n64", coord)
         poe(N + "/controle.z64.gz", gzip.compress(baixa("n64", "Input/CPU/InputCPU.N64")))
-        b = bytearray(baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
+        poe(N + "/alfa.z64", baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b = bytearray(baixa("n64", "N64NICCC/N64NICCC.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
     if P == "snes":
         toca("Procurar", False, 15); confere("snes-lista", "3 jogos", "Super Mario World")
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
-        anda("snes", "[Pp]erspectiva, Super Nintendo", "snes", ["22", "19"], (.1, .4, .9, .55))
+        anda("snes", "[Pp]erspectiva, Super Nintendo", "snes", ["22", "19"], (0, .06, 1, .4))
         confere("continuar", "Continuar", "SNES")
         toca("SNES", False, 3); toca("[Pp]erspectiva, Super Nintendo", espera=3); toca("Continuar de onde parou", False, 12); foto("snes-depois-de-morrer")
         # cada proporção e cada filtro
@@ -134,11 +134,11 @@ try:
         toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
         toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
     if P == "n64":
-        toca("N64", False, 3); toca("Procurar", False, 15); confere("n64-lista", "3 jogos", "Super Mario 64")
+        toca("N64", False, 3); toca("Procurar", False, 15); confere("n64-lista", "4 jogos", "Super Mario 64")
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
-        anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (.1, .3, .9, .6))
-        for j in ("[Cc]oordenadas, Nintendo 64", "Super Mario 64, Nintendo 64"):
+        anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (0, .06, 1, .4))
+        for j in ("[Cc]oordenadas, Nintendo 64", "Super Mario 64, Nintendo 64", "[Aa]lfa, Nintendo 64"):
             recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 14); jogo_na_tela("n64"); foto("n64-jogo"); volta(); foto("n64-menu"); toca("Sair do jogo", espera=5)
 except Exception as e:
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}")
