@@ -230,6 +230,14 @@ final class JogosPs2 {
     interface Capa { void veio(Bitmap b); }
 
     /** The game's cover: an image named capa in its folder, else the one ARMSX2 shows too (github.com/xlenore/ps2-covers), kept in the app. Called back on the screen's thread */
+    /** O arquivo da capa que já está no aparelho, null sem uma */
+    static File arquivoDaCapa(Context c, Jogo j) {
+        File d = j.pasta();
+        if (d != null) for (String e : new String[] {"jpg", "png", "jpeg", "webp"}) if (new File(d, "capa." + e).isFile()) return new File(d, "capa." + e);
+        File f = new File(c.getFilesDir(), "capas-ps2/" + j.serial + ".jpg");
+        return j.serial != null && f.isFile() ? f : null;
+    }
+
     static void capa(Context ctx, Jogo j, Capa quando) {
         if (j.serial == null) return;
         Bitmap b = CAPAS.get(j.serial);

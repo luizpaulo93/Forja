@@ -7,6 +7,8 @@
 - Qualidade no Automático: um jogo de Switch preso em 30 ou 40 quadros agora tenta 45 e 60 quando sobra folga. Se não firmar, volta sozinho e espera antes de tentar de novo.
 - No Galaxy Tab S9, a placa de vídeo acelera antes da queda de quadros. Para sozinha se o aparelho esquentar, e dá para desligar em Avançado, na página do jogo.
 - Procurar atualizações funciona também em redes de celular cheias.
+- A tela de abrir um jogo é nova e igual em todos os consoles: fundo azul, tochas de fogo azul passando, a capa e a forja acesa. O fundo rosa dos jogos de Switch era um defeito.
+- Os temas, em Ajustes, App, voltaram a mudar as cores do app.
 - Com o celular deitado, Ajustes mostra BIOS, chaves e firmware, os Ajustes do PS2 e os Saves.
 - Três consoles novos: Super Nintendo, Nintendo 64 e Wii U, cada um com a aba, os ajustes e a pasta por jogo dele.
 - O app olha dentro do arquivo, descobre qual é o jogo e põe a capa sozinho.

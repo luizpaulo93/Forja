@@ -262,6 +262,16 @@ public final class JogosMais {
     static void esqueceCapa(Jogo j) { CAPAS.remove(j.id()); }
 
     /** A imagem capa.* da pasta do jogo, senão a da coleção libretro-thumbnails, senão o ícone do próprio jogo */
+    /** O arquivo da capa que já está no aparelho, null sem uma */
+    static File arquivoDaCapa(Context c, Jogo j) {
+        File d = j.pasta();
+        if (d != null) for (String e : IMAGENS) if (new File(d, "capa." + e).isFile()) return new File(d, "capa." + e);
+        File f = new File(c.getFilesDir(), "capas-mais/" + j.id() + ".png");
+        if (f.isFile()) return f;
+        f = icone(c, j.chave);
+        return f.isFile() ? f : null;
+    }
+
     static void capa(Context ctx, Jogo j, JogosPs2.Capa quando) {
         Bitmap b = CAPAS.get(j.id());
         if (b != null) { quando.veio(b); return; }

@@ -17,8 +17,10 @@ import android.widget.TextView
 import android.widget.Toast
 import app.forja.core.Contrato
 import app.forja.tela.AbertoMais
+import app.forja.tela.Abertura
 import app.forja.tela.WiiU
 import dev.dfd.fractal.emulation.EmulationActivity
+import dev.dfd.fractal.nativeinterface.NativeEmulation
 import dev.dfd.fractal.nativeinterface.NativeSettings
 import java.io.File
 import kotlin.system.exitProcess
@@ -54,7 +56,24 @@ class JogoWiiU : EmulationActivity() {
         window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
         intent.getStringExtra(AVISO)?.let(::avisa)
         window.decorView.postDelayed(relogio, 1000)
+        abertura = Abertura(this, intent.getStringExtra(Contrato.CAPA), intent.getStringExtra(Contrato.NOME), "Abrindo o jogo").also {
+            addContentView(it, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            olha(0)
+        }
     }
+
+    private var abertura: Abertura? = null
+
+    /** A tela de abertura sai na primeira imagem do jogo, ou vinte segundos depois de o motor ligar */
+    private fun olha(ligado: Int) {
+        window.decorView.postDelayed({
+            if (isDestroyed || abertura == null) return@postDelayed
+            if (ligado > 100 || Ponto.rodando && runCatching { NativeEmulation.getFps() > 0.5 }.getOrDefault(false)) tiraAbertura() else olha(if (Ponto.rodando) ligado + 1 else 0)
+        }, 200)
+    }
+
+    /** Também quando o motor tem algo a dizer: um erro não pode ficar escondido atrás dela */
+    fun tiraAbertura() { abertura?.some(); abertura = null }
 
     /** De segundo em segundo: o tempo jogado, os ajustes mudados no menu e o ponto de tempo em tempo */
     private val relogio = object : Runnable {

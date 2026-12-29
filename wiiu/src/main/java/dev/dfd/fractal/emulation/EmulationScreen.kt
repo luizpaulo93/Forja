@@ -772,12 +772,11 @@ fun EmulationScreen(
     }
 
     emulationError?.let {
+        LaunchedEffect(Unit) { app.forja.wiiu.Ponto.tela?.tiraAbertura() }   // Forja
         EmulationErrorDialog(it, onQuit = onQuit, onRestartGame = onRestartGame)
     }
 
-    if (!isEmulationInitialized) {
-        EmulationLoadingDialog()
-    }
+    // Forja: enquanto o motor liga, a tela é a de abertura (app.forja.tela.Abertura), posta por JogoWiiU
 
     if (showQuitConfirmationDialog) {
         EmulationQuitConfirmationDialog(
@@ -1239,43 +1238,6 @@ private fun EmulationQuitConfirmationDialog(onQuit: () -> Unit, onDismiss: () ->
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("No")) } },
         onDismissRequest = onDismiss,
     )
-}
-
-/**
- * Drawn inside the EmulationActivity window rather than as a separate Dialog window: on external
- * USB-C displays (e.g. Redmagic GameSpace), spawning a modal Dialog window before the SurfaceView
- * is laid out can prevent surfaceChanged from being delivered and stall startup (#22).
- */
-@Composable
-private fun EmulationLoadingDialog() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.65f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Surface(
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(min = 260.dp, max = 380.dp),
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            border = BorderStroke(1.dp, FractalTheme.colors.border),
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    text = tr("Initializing emulation"),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = FractalTheme.colors.text,
-                )
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-        }
-    }
 }
 
 @Composable

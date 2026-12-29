@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.net.Uri;
 import android.os.SystemClock;
@@ -23,12 +22,15 @@ import android.widget.TextView;
 
 import java.io.File;
 
-import dev.peanuts.app.PeanutBackgroundView;
+import app.forja.tela.Abertura;
+import app.forja.tela.Tochas;
 import dev.peanuts.app.R;
 import dev.peanuts.smooth.Smooth;
 import dev.peanuts.smooth.SmoothItems;
 
 /**
+ * Forja: o fundo são as Tochas, com a capa no meio, o nome e a forja acesa embaixo, como a Abertura dos outros consoles.
+ * <p>
  * Smooth Experience's start screen (SmoothItems.START_LOG): over the game until its first frame, in place of the log's last lines (GameActivity.tail). The
  * home screen's drifting background, the game's cover and the peanut of PrepareCover on its round card, breathing slowly on the clock of the bottom screen's
  * start page (StartView: the same period and easing on SystemClock.uptimeMillis, the same in every process), so the two screens breathe together. Still under
@@ -45,7 +47,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     private static final long BREATH_MS = 1300;   // StartView's ring
     private static final float BREATH = 0.03f;    // the peanut's size swings by 3 %
     private static final int FADE_MS = 400, FAST_POLL_MS = 250;
-    private static final int COVER_DP = 176, RADIUS_DP = 18, ELEVATION_DP = 6;
+    private static final int RADIUS_DP = 18, ELEVATION_DP = 6;
 
     private static StartCover shown;   // this process's (one game screen at a time)
     private static FrameLayout root;
@@ -55,10 +57,11 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
 
     private final Activity a;
     private final View ground;   // the screen's colour and the drifting background (Home's layer fades it in over Home)
-    private final PeanutBackgroundView back;
+    private final Tochas back;
     private final View peanut;
     private final LinearLayout col;
     private final ImageView img;   // the cover, null without one
+    private final TextView linha;   // "Abrindo o jogo", abaixo da forja
     private final TextView title, letter;   // the name (null without one); the letter tile a game without a cover lifts out of Home with (null otherwise)
     private final Round round;
     private final boolean home, marks;   // Home's layer; the peanut and the name show (not on Home's layer while Smooth Experience is off)
@@ -155,11 +158,10 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         setFocusable(NOT_FOCUSABLE);   // but no focus stop of its own: the focus highlight would grey the whole screen, and the card's buttons take the pad
         setDefaultFocusHighlightEnabled(false);
         FrameLayout g = new FrameLayout(act);
-        g.setBackgroundColor(PUi.col(act, R.color.pn_bg));
-        back = new PeanutBackgroundView(act);
-        BackgroundFlow.clock(back);   // on the clock: Home's layer and the game's start screen drift as one
+        Context cor = Abertura.escuro(act);
+        back = new Tochas(act);   // pelo relógio: a camada da tela inicial e a do jogo andam como uma só
         g.addView(back, new LayoutParams(-1, -1));
-        back.setRunning(Motion.on());
+        back.anda(Motion.on());
         ground = g;
         addView(ground, new LayoutParams(-1, -1));
 
@@ -171,9 +173,9 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         col.setClipChildren(false);   // the start's cover comes from Home's grid, far outside this column
         col.setClipToPadding(false);
 
-        // PrepareCover's art: the cover, the peanut over its lower right corner (alone and larger when the game has no cover yet)
+        // a capa no meio e, abaixo do nome, a forja acesa (sozinha e maior quando o jogo ainda não tem capa)
         Bitmap icon = cover(act, titleId);
-        int side = PUi.dp(act, COVER_DP), nut = PUi.dp(act, icon != null ? 104 : 140), out = PUi.dp(act, 44);
+        int side = Abertura.capaPx(act), nut = PUi.dp(act, icon != null ? 60 : 140);
         round = new Round(PUi.dp(act, RADIUS_DP));
         FrameLayout art = new FrameLayout(act);
         art.setClipChildren(false);
@@ -184,15 +186,12 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
             img.setOutlineProvider(round);
             img.setClipToOutline(true);
             img.setElevation(PUi.dp(act, ELEVATION_DP));
-            LayoutParams ip = new LayoutParams(side, side);
-            ip.rightMargin = out; ip.bottomMargin = out * 2 / 3;
-            art.addView(img, ip);
+            art.addView(img, new LayoutParams(side, side));
         } else img = null;
-        peanut = new Shell(act);
-        peanut.setBackground(PUi.round(PUi.col(act, R.color.pn_card), nut / 2f, PUi.col(act, R.color.pn_primary_deep), PUi.dp(act, 3)));
-        peanut.setElevation(PUi.dp(act, 10));
-        peanut.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        art.addView(peanut, new LayoutParams(nut, nut, icon != null ? Gravity.BOTTOM | Gravity.END : Gravity.CENTER));
+        Fogo forja = new Fogo(act);
+        forja.andamento(100, false);
+        peanut = forja;
+        if (icon == null) art.addView(peanut, new LayoutParams(nut, nut, Gravity.CENTER));
         if (icon == null && lift != null) {   // Home's letter tile comes out and turns into the peanut
             letter = PUi.tile(act, name, 140);
             letter.setElevation(PUi.dp(act, ELEVATION_DP));
@@ -200,22 +199,30 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         } else letter = null;
         col.addView(art, new LinearLayout.LayoutParams(-2, -2));
         if (name != null && !name.isEmpty() && !"null".equals(name)) {
-            title = PUi.text(act, name, 22, R.color.pn_text, 700);
-            title.setGravity(Gravity.CENTER);
-            title.setMaxLines(2);
+            title = Abertura.nome(cor, name);
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(PUi.dp(act, 420), -2);
-            tp.topMargin = PUi.dp(act, 18);
+            tp.topMargin = PUi.dp(act, 16);
             col.addView(title, tp);
         } else title = null;
-        setContentDescription((name != null ? name + ": " : "") + "starting");
+        if (icon != null) {
+            LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(nut, nut);
+            fp.topMargin = PUi.dp(act, 10);
+            col.addView(peanut, fp);
+        }
+        linha = Abertura.linha(cor, "Abrindo o jogo");
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = PUi.dp(act, 6);
+        col.addView(linha, lp);
+        setContentDescription((name != null ? name + ": " : "") + "abrindo");
         if (home) setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);   // Home's layer is only the picture; the game's start screen says it
         addView(col, new LayoutParams(-2, -2, Gravity.CENTER));
-        if (!marks) { peanut.setAlpha(0f); if (title != null) title.setAlpha(0f); }
+        if (!marks) { peanut.setAlpha(0f); linha.setAlpha(0f); if (title != null) title.setAlpha(0f); }
         if (lift != null) {   // nothing of the start screen before its first pose (Home's layer: only the cover, over its tile)
             if (home) ground.setAlpha(0f);
             View m = mover();
             if (m != null) m.setAlpha(0f);
             peanut.setAlpha(0f);
+            linha.setAlpha(0f);
             if (title != null) title.setAlpha(0f);
         }
     }
@@ -229,7 +236,6 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     @Override protected void onDetachedFromWindow() {
         getViewTreeObserver().removeOnPreDrawListener(posing);
         setAnimating(false);
-        back.setRunning(false);
         super.onDetachedFromWindow();
     }
 
@@ -266,6 +272,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         if (marks) {
             peanut.setAlpha(mark);
             peanut.setTranslationY(letter != null ? 0f : p.rise);
+            linha.setAlpha(p.mark * LINHA);
             if (title != null) { title.setAlpha(p.mark); title.setTranslationY(p.rise); }
         }
         if (p.done) endLift();
@@ -304,9 +311,11 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         ground.setAlpha(1f);
         peanut.setTranslationY(0f);
         peanut.setAlpha(marks ? 1f : 0f);
+        linha.setAlpha(marks ? LINHA : 0f);
         if (title != null) { title.setTranslationY(0f); title.setAlpha(marks ? 1f : 0f); }
     }
 
+    private static final float LINHA = 0.78f;
     private boolean rested;   // the start's motion is over here (endLift ran)
 
     /** The cover's rounded corners, which the start's motion changes as the cover grows */
@@ -340,8 +349,10 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     /** The start stopped: the peanut still, a card with what happened, Share log and Close; the controller's focus on Share log */
     private void failed(boolean afterFirstFrame) {
         setAnimating(false);
-        back.setRunning(false);
+        back.anda(false);
         if (card != null) return;
+        peanut.setVisibility(GONE);   // o cartão ocupa o lugar
+        linha.setVisibility(GONE);
         card = PUi.card(a);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView t = PUi.text(a, afterFirstFrame ? "O jogo parou" : "O jogo parou ao abrir", 18, R.color.pn_text, 700);
@@ -402,19 +413,5 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         BitmapFactory.Options o = new BitmapFactory.Options(); o.inSampleSize = 1;
         while (o.inSampleSize < 16 && b.outWidth / (o.inSampleSize * 2) >= target && b.outHeight / (o.inSampleSize * 2) >= target) o.inSampleSize *= 2;
         return BitmapFactory.decodeFile(f.getPath(), o);
-    }
-
-    /** The app's peanut, closed (PeanutArt, as PrepareCover draws it before its count goes up) */
-    private static final class Shell extends View {
-        private final PeanutArt art = new PeanutArt();
-        Shell(Context c) { super(c); setLayerType(LAYER_TYPE_SOFTWARE, null); }
-        @Override protected void onDraw(Canvas c) {
-            float s = Math.min(getWidth(), getHeight()) / 108f * 1.16f;
-            c.save();
-            c.translate(getWidth() / 2f - 54 * s, getHeight() / 2f - 55 * s);
-            c.scale(s, s);
-            art.draw(c, 0f, 0f, 0f, 255);
-            c.restore();
-        }
     }
 }

@@ -7,24 +7,15 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.forja.core.Contrato
 import app.forja.core.Contrato.BIOS
 import app.forja.core.Contrato.JOGO
@@ -60,6 +51,7 @@ object Ponte {
     private var ativa by mutableStateOf(false)
     private var jogo by mutableStateOf<String?>(null)
     private var nome by mutableStateOf("")
+    private var capa: String? = null
     private var rota by mutableStateOf<AppRoute?>(null)
     /** Aberto pela biblioteca do Forja só para uma página de ajustes */
     val pagina: Boolean get() = ativa && rota != null
@@ -87,6 +79,7 @@ object Ponte {
         jogo = disco.takeIf { i.getStringExtra(ROTA) == null }
         jogoDaPagina = disco
         nome = i.getStringExtra(NOME).orEmpty()
+        capa = i.getStringExtra(Contrato.CAPA)
         pasta = i.getStringExtra(PASTA)?.let(::File)
         serial = i.getStringExtra(SERIAL)
         qualidade = i.getStringExtra(QUALIDADE)
@@ -282,26 +275,22 @@ object Ponte {
             }
         }
         if ((estado == EmuState.STOPPED && !rodou || retomada == 1 && estado == EmuState.RUNNING) && falha == null && !cartao) Box(
-            Modifier.fillMaxSize().background(Color(0xFF070B16)),
-            contentAlignment = Alignment.Center,
+            Modifier.fillMaxSize().background(Color(0xFF103A86)),
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(32.dp)) {
-                Forja(Modifier.size(112.dp))
-                Text(if (retomada == 1) "Voltando para onde você parou" else "Abrindo $nome", color = Color(0xFFEEF4FF), fontSize = 18.sp, textAlign = TextAlign.Center)
-            }
+            Abertura(Modifier.fillMaxSize(), if (retomada == 1) "Voltando para onde você parou" else "Abrindo o jogo")
         }
     }
 
-    /** A forja acesa, a mesma da espera dos jogos de Switch. O desenho mora no outro módulo, que este não enxerga ao compilar */
+    /** A tela de abertura, a mesma de todos os consoles (app.forja.tela.Abertura). O desenho mora no outro módulo, que este não enxerga ao compilar */
     @Composable
-    private fun Forja(m: Modifier) {
-        androidx.compose.ui.viewinterop.AndroidView(modifier = m, factory = { c ->
-            runCatching {
-                val k = Class.forName("dev.peanuts.ui.Fogo")
-                (k.getConstructor(Context::class.java).newInstance(c) as android.view.View).also {
-                    k.getMethod("andamento", Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType).invoke(it, 80, false)
-                }
-            }.getOrElse { android.widget.ProgressBar(c) }
-        })
+    private fun Abertura(m: Modifier, linha: String) {
+        androidx.compose.runtime.key(linha) {
+            androidx.compose.ui.viewinterop.AndroidView(modifier = m, factory = { c ->
+                runCatching {
+                    Class.forName("app.forja.tela.Abertura").getConstructor(Context::class.java, String::class.java, String::class.java, String::class.java)
+                        .newInstance(c, capa, nome, linha) as android.view.View
+                }.getOrElse { android.widget.ProgressBar(c) }
+            })
+        }
     }
 }

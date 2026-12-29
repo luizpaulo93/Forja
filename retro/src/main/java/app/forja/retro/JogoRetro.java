@@ -103,6 +103,9 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         medidor.setTextColor(0xFFEAF4FF); medidor.setTextSize(12); medidor.setShadowLayer(4, 0, 0, Color.BLACK);
         medidor.setPadding(dp(12), dp(8), dp(12), dp(8));
         f.addView(medidor, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START));
+        app.forja.tela.Abertura abertura = new app.forja.tela.Abertura(this, i.getStringExtra(Contrato.CAPA), nome, "Abrindo o jogo");
+        f.addView(abertura, cheio());
+        mostrou(abertura, 0);
         setContentView(f);
         f.setOnApplyWindowInsetsListener((v, n) -> {
             android.graphics.Insets x = n.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.mandatorySystemGestures());
@@ -117,6 +120,11 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         abre(jogo, !i.getBooleanExtra(Contrato.RECOMECA, false));
         getSystemService(DisplayManager.class).registerDisplayListener(this, mao);
         Motor.aoVibrar = (j, forca) -> mao.post(() -> treme(j, forca));
+    }
+
+    /** A tela de abertura sai na primeira imagem do jogo; se ela não vier em dez segundos, sai do mesmo jeito, para nada ficar escondido */
+    private void mostrou(app.forja.tela.Abertura v, int vez) {
+        mao.postDelayed(() -> { if (fim) return; if (vez > 200 || aberto && meu && Motor.medidas()[6] > 0) v.some(); else mostrou(v, vez + 1); }, 50);
     }
 
     /** O Voltar de quem não usa o gesto novo do Android: sem isto, ele fecharia o jogo */

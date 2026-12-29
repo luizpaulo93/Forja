@@ -7,7 +7,6 @@ import android.view.Gravity;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import java.io.File;
@@ -59,9 +58,11 @@ public final class ShaderCapture {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setBackgroundColor(0xff101714);
         box.setClickable(true);
-        box.addView(new ProgressBar(a));
+        dev.peanuts.ui.Fogo forja = new dev.peanuts.ui.Fogo(a);
+        forja.andamento(100, false);
+        int lado = Math.round(96 * a.getResources().getDisplayMetrics().density);
+        box.addView(forja, new LinearLayout.LayoutParams(lado, lado));
         TextView text = new TextView(a);
         text.setText("Terminando de preparar os gráficos\n\nEsta etapa termina sozinha.");
         text.setGravity(Gravity.CENTER);
@@ -74,6 +75,7 @@ public final class ShaderCapture {
         cancel.setText("Cancelar");
         cancel.setOnClickListener(v -> cancel(a));
         box.addView(cancel, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        root.addView(new app.forja.tela.Tochas(a), new FrameLayout.LayoutParams(-1, -1));
         root.addView(box, new FrameLayout.LayoutParams(-1, -1));
     }
 

@@ -109,6 +109,8 @@ final class AbreMais {
                 Intent i = new Intent().setClassName(c.getPackageName(), atividade(j.console)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .putExtra(Contrato.JOGO, jogo.getPath()).putExtra(Contrato.PASTA, pasta.getPath()).putExtra(Contrato.SERIAL, j.chave).putExtra(Contrato.NOME, j.nome)
                         .putExtra(Contrato.RAIZ, Forja.PASTAS.raiz.getPath()).putExtra(Contrato.RECOMECA, doInicio);
+                File capa = JogosMais.arquivoDaCapa(c, j);
+                if (capa != null) i.putExtra(Contrato.CAPA, capa.getPath());
                 Forja.TELA.post(() -> {
                     e.fecha();
                     if (a.isFinishing()) return;

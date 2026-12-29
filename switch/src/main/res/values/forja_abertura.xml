@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- O azul que o Android mostra enquanto o processo de um jogo começa, antes da tela de abertura (app.forja.tela.Abertura): sem ele, um clarão branco ou preto -->
+    <color name="forja_abertura">#FF103A86</color>
+    <style name="Theme.ForjaJogo" parent="Theme.Peanuts">
+        <item name="android:windowBackground">@color/forja_abertura</item>
+        <item name="android:windowSplashScreenBackground">@color/forja_abertura</item>
+    </style>
+    <style name="Theme.ForjaJogoSwitch" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowSplashScreenBackground">@color/forja_abertura</item>
+    </style>
+</resources>

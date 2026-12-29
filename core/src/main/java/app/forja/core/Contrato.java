@@ -11,6 +11,7 @@ public final class Contrato {
     public static final String JOGO = "forja.jogo", PASTA = "forja.pasta", SERIAL = "forja.serial", NOME = "forja.nome", BIOS = "forja.bios", ROTA = "forja.rota",
             /** "nível:quando:resolução" do menu Qualidade */ QUALIDADE = "forja.qualidade",
             /** O núcleo guarda sozinho o ponto exato do jogo; e este jogo abre nele */ GUARDAR = "forja.guardar", RETOMAR = "forja.retomar",
+            /** O arquivo da capa, para a tela de abertura; sem ele, ela mostra só o nome */ CAPA = "forja.capa",
             /** Texture images were put in this game's folder: its replacements go on */ TEXTURAS = "forja.texturas";
     // ---- Super Nintendo, Nintendo 64 e Wii U: JOGO, PASTA, SERIAL (a chave do jogo) e NOME, como no PS2 ----
     public static final String ATIVIDADE_SNES = "app.forja.retro.JogoSnes", ATIVIDADE_N64 = "app.forja.retro.JogoN64", ATIVIDADE_WIIU = "app.forja.wiiu.JogoWiiU", LEITOR_WIIU = ".wiiulib",

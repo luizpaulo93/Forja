@@ -152,6 +152,8 @@ final class Partida {
             if (j.serial != null) i.putExtra(Contrato.QUALIDADE, QualidadePs2.pedido(c, j));
             File d = j.pasta();
             if (d != null) i.putExtra(Contrato.PASTA, d.getPath());
+            File capa = JogosPs2.arquivoDaCapa(c, j);
+            if (capa != null) i.putExtra(Contrato.CAPA, capa.getPath());
         }
         return i;
     }
