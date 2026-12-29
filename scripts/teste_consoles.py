@@ -62,6 +62,7 @@ def anda(nome, arquivo, proc, teclas, corte):
     b = tira(nome + "-mexido")
     time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Velocidade do jogo", "Sair do jogo")
     if not acha("Qualidade"): falhas.append(nome + "-menu: sem Qualidade, nem rolando")
+    fecha_menu(); time.sleep(1); volta(); time.sleep(1)   # abre de novo, no alto: puxar o menu para baixo o fecha
     toca("Sair do jogo", espera=5)
     confere(nome + "-saiu", "Continuar de onde parou")
     toca("Continuar de onde parou", False, 12); jogo_na_tela(proc)

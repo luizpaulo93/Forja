@@ -44,6 +44,7 @@ def joga(nome, proc, pede, s=34):
     """Joga e lê no registro a velocidade que o jogo de fato teve"""
     adb("logcat", "-c", ok=False)
     toca("Jogar|Continuar de onde parou", True, s)
+    if not sh(f"pidof {PAC}:{proc}", ok=False).strip(): toca("Jogar|Continuar de onde parou", True, s)   # o toque caiu enquanto a página ainda se mexia
     if not jogo_na_tela(proc): return None
     foto(nome)
     l = re.findall(r"velocidade (\d+)%, fez (\d+)%, faltas de som (\d+)", adb("logcat", "-d", "-s", "Forja", ok=False).decode(errors="replace"))
