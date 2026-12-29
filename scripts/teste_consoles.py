@@ -19,6 +19,13 @@ def procura(espera):
     """A lista se atualiza sozinha; com ela vazia há o botão Procurar"""
     if acha("Procurar", False): toca("Procurar", False, espera)
     else: time.sleep(espera)
+def fecha_menu():
+    """Volta até o painel claro do menu sair de cima do jogo: com o jogo andando, o Android às vezes não entrega os textos dele"""
+    from PIL import Image, ImageStat
+    for _ in range(4):
+        im = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p"))).convert("L"); w, h = im.size
+        if ImageStat.Stat(im.crop((int(w * .55), int(h * .6), w, int(h * .95)))).mean[0] < 120: return
+        volta()
 def recomeca(): sh(f"am force-stop {PAC}"); sh(f"am start -W -n {PAC}/dev.peanuts.app.MainActivity", ok=False); time.sleep(9)
 def jogo_na_tela(proc):
     v = sh(f"pidof {PAC}:{proc}", ok=False).strip(); diz(f"processo :{proc} {v or 'morto'}")
@@ -46,7 +53,7 @@ def anda(nome, arquivo, proc, teclas, corte):
     if not jogo_na_tela(proc): return
     if proc == "snes":   # definição parada, para as fotos só mudarem se o jogo mudar
         volta(); toca("Qualidade", espera=2); toca("Economia: .*", espera=2)
-        if acha("Voltar ao jogo", False): toca("Voltar ao jogo", False, 4)   # escolher já fecha o menu, às vezes
+        fecha_menu(); time.sleep(2)
     a = tira(nome + "-comeco")
     if proc == "snes": time.sleep(25); sh("input swipe 424 1776 424 1776 4000", ok=False); time.sleep(4)   # segura a direita no controle da tela, já com um ponto automático guardado: vale o da saída
     else:
@@ -163,14 +170,11 @@ try:
             volta()
             if linha == "Filtro": toca("Imagem", espera=2)
             if toca(linha, espera=2) and toca(valor, espera=2):
-                for _ in range(2):
-                    if acha("Voltar ao jogo", False): break
-                    volta()
-                toca("Voltar ao jogo", espera=3)
+                fecha_menu(); time.sleep(1)
         for v, nome in ((r"Pixels quadrados \(8:7\)", "8x7"), ("Esticada em 16:9", "16x9"), ("Preencher a tela", "cheia"), (r"Como na TV \(4:3\)", "4x3")): ajusta("Proporção da tela", v); foto("snes-proporcao-" + nome)
         sh("wm user-rotation lock 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); larga = __import__("PIL.Image").Image.open(tira("snes-deitado")).size; diz(f"snes deitado: {larga}"); falhas.extend([] if larga[0] > larga[1] else ["snes: a tela não deitou"]); volta(); foto("snes-menu-deitado"); toca("Voltar ao jogo", espera=2)
         sh("wm user-rotation lock 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(4)
-        volta(); toca("Proporção da tela", espera=2); toca("Tela larga de verdade, 16:9", espera=2); confere("snes-larga-pergunta", "O jogo reabre com outro núcleo"); toca("Trocar", False, 2); acha("Voltar ao jogo", False) and toca("Voltar ao jogo", False, espera=16); jogo_na_tela("snes"); foto("snes-larga")
+        volta(); toca("Proporção da tela", espera=2); toca("Tela larga de verdade, 16:9", espera=2); confere("snes-larga-pergunta", "O jogo reabre com outro núcleo"); toca("Trocar", False, 2); fecha_menu(); time.sleep(14); jogo_na_tela("snes"); foto("snes-larga")
         sh("wm user-rotation lock 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("wm user-rotation lock 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(3)
         volta(); toca("Sair do jogo", espera=5)
         recomeca(); toca("SNES", False, 3); toca("Super Mario World, Super Nintendo", espera=3); toca("Jogar", False, 12); jogo_na_tela("snes"); foto("snes-zip"); volta(); toca("Sair do jogo", espera=5)
