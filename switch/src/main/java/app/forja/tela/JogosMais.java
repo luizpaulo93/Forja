@@ -124,7 +124,7 @@ public final class JogosMais {
                 String[] v = x.getValue();
                 if (!v[TIPO].equals(k.name()) || !vistos.add(id(k, v[CHAVE]))) continue;   // a mesma cópia em dois lugares aparece uma vez
                 BancoJogos.Ficha f = fichas.get(v[CHAVE]);
-                String arq = JogosPs2.limpo(x.getKey().getName()), nome = f != null ? BancoJogos.bonito(f.nome) : BancoJogos.bonito(arq);
+                String arq = JogosPs2.limpo(x.getKey().getName().replaceAll("(?i)\\.gz$", "")), nome = f != null ? BancoJogos.bonito(f.nome) : BancoJogos.bonito(arq);
                 String capa = f != null && !f.capa.isEmpty() ? f.capa : BancoJogos.capaDe(capas, arq);
                 if (capa == null && !v[TITULO].isEmpty()) capa = BancoJogos.capaDe(capas, v[TITULO]);
                 junta(out, new Jogo(k, x.getKey(), v[CHAVE], nome, f != null ? BancoJogos.regiao(f.nome) : v[REGIAO], v[CODIGO].isEmpty() && f != null ? f.codigo : v[CODIGO], x.getKey().length(), capa));

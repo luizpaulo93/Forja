@@ -79,10 +79,12 @@ def wiiu():
     toca("Continuar de onde parou", False, 10); foto("wiiu-voltando"); time.sleep(35); jogo_na_tela("wiiu"); c = tira("wiiu-voltou"); time.sleep(8); d = tira("wiiu-seguiu")
     diz(f"wiiu: barra antes de sair {b:.2f}, voltou {barra(c):.2f}, seguiu {barra(d):.2f}")
     if not (barra(c) >= b * .95 and barra(d) > barra(c)): falhas.append("wiiu: não voltou ao mesmo ponto")
-    diz(sh("logcat -d | grep -i 'Forja *: wiiu\\|SaveState' | tail -40", ok=False))
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: wiiu|SaveState", l)][-40:]))
     recomeca(); toca("Wii U", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wiiu-ajustes", "Ajustes do Wii U"); toca("Todos os ajustes do Wii U", espera=6); foto("wiiu-tudo"); diz(f"      tudo: {textos()[:60]}"); recomeca()
 
 
+import subprocess   # o registro vai sendo escrito aqui fora: se o Android virtual cair, o motivo fica
+registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
 try:
     diz("abis " + sh("getprop ro.product.cpu.abilist").strip())
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
@@ -138,8 +140,7 @@ except Exception as e:
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}")
     try: foto("parou")
     except Exception: pass
-log = adb("logcat", "-d", ok=False); open(f"{SAIDA}/logcat.txt", "wb").write(log)
-t = log.decode(errors="replace")
+registro.kill(); t = open(f"{SAIDA}/logcat.txt", errors="replace").read()
 quedas = [l for l in t.splitlines() if re.search(r"FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError|Process: app\.forja|ANR in app\.forja", l)]
 open(f"{SAIDA}/quedas.txt", "w").write("\n".join(l for l in t.splitlines() if re.search(r" [EF] (AndroidRuntime|libc|DEBUG)\b|Forja", l))[-300000:])
 diz(f"\n{len(falhas)} falha(s): {falhas}\nquedas: {quedas[:20]}")

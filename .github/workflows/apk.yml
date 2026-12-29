@@ -134,7 +134,7 @@ jobs:
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
-          cp emulador.log telas/ || true
+          grep -v 'WARNING: UNSUPPORTED' emulador.log > telas/emulador.log || true
           tar czf telas-${{ matrix.parte }}.tgz telas
           gh release upload $RASCUNHO telas-${{ matrix.parte }}.tgz --clobber
 
