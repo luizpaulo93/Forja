@@ -166,6 +166,7 @@ class JogoWiiU : EmulationActivity() {
 
     fun cortina(texto: String, botao: String?, ao: (() -> Unit)?) {
         tiraCortina()
+        val cabe = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT) }   // sem isto o cartão fica da largura do círculo
         val l = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -173,13 +174,13 @@ class JogoWiiU : EmulationActivity() {
             background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xF0101B2D.toInt()); setStroke(dp(1), 0xFF24405F.toInt()) }
         }
         l.addView(ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFF2E9BFF.toInt()) }, LinearLayout.LayoutParams(dp(40), dp(40)))
-        l.addView(TextView(this).apply { text = texto; setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(8)) })
+        l.addView(TextView(this).apply { text = texto; setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(8)) }, cabe())
         if (botao != null) l.addView(TextView(this).apply {
             text = botao; setTextColor(0xFF7CC4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); gravity = Gravity.CENTER; minHeight = dp(48)
             setPadding(dp(16), 0, dp(16), 0)
             isFocusable = true
             setOnClickListener { ao?.invoke(); text = "Abrindo pelo save…"; isEnabled = false }
-        })
+        }, cabe())
         val f = FrameLayout(this).apply { setBackgroundColor(Color.argb(150, 4, 9, 18)); isClickable = true; addView(l, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)) }
         addContentView(f, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         cortina = f

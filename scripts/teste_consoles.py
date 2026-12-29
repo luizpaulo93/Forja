@@ -113,7 +113,7 @@ def wiiu():
         if vez == "inicio":
             sh("input keyevent 3"); time.sleep(25); diz(sh(f"ls -l '{RAIZ}/Wii U/Dados/saveStates/'*", ok=False))
             sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:wiiu)", ok=False)
-        else: volta(); time.sleep(1); toca("Sair", False, 25)
+        else: volta(); time.sleep(1); toca("Sair", False, 2); toca("Sim", False, 25)
         recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); confere("wiiu-pagina-ponto", "Continuar de onde parou")
         toca("Continuar de onde parou", False, 5); serie = []
         for k in range(12): serie.append(conta(tira(f"wiiu-{vez}-{k}"))); time.sleep(4)
