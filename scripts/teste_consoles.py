@@ -44,7 +44,7 @@ def anda(nome, arquivo, proc, teclas, corte):
         volta(); toca("Qualidade", espera=2); toca("Economia: .*", espera=2)
         toca("Voltar ao jogo", espera=4)
     a = tira(nome + "-comeco")
-    if proc == "snes": sh("input swipe 424 1776 424 1776 4000", ok=False); time.sleep(.5)   # segura a direita no controle da tela
+    if proc == "snes": time.sleep(25); sh("input swipe 424 1776 424 1776 4000", ok=False); time.sleep(4)   # segura a direita no controle da tela, já com um ponto automático guardado: vale o da saída
     else:
         for _ in range(3): sh("input keyevent " + " ".join(teclas * 12)); time.sleep(.5)
     b = tira(nome + "-mexido")
@@ -64,10 +64,13 @@ def anda(nome, arquivo, proc, teclas, corte):
 
 
 PROVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-wiiu/saida/Prova do Forja")
-def barra(f):
-    """Quanto da foto é a barra amarela da prova do Wii U, que cresce sozinha"""
+def conta(f):
+    """Em que quadro a prova do Wii U está: ela pinta a tela com a conta, um dígito hexadecimal por cor. -1 se não der para ler, ou se o arquivo aberto se perdeu"""
     from PIL import Image
-    im = Image.open(f).convert("RGB").resize((300, 300)); return sum(r > 200 and 150 < g < 240 and b < 90 for r, g, b in im.getdata()) / 900
+    im = Image.open(f).convert("RGB").resize((200, 200), Image.NEAREST)
+    for n, c in sorted(im.getcolors(40000), reverse=True)[:6]:
+        if n > 1500 and all(5 <= x % 16 <= 11 for x in c): return (c[0] >> 4 << 8) + (c[1] >> 4 << 4) + (c[2] >> 4)
+    return -1
 
 
 def queda_wiiu():
@@ -101,18 +104,22 @@ def wiiu():
     confere("wiiu-pagina", "Jogar", "Qualidade", "Updates")
     toca("Jogar", False, 40)
     if not jogo_na_tela("wiiu"): return
-    a = tira("wiiu-comeco"); time.sleep(15); b = tira("wiiu-depois")
-    diz(f"wiiu: barra {barra(a):.2f} depois {barra(b):.2f}")
-    if not barra(b) > barra(a): falhas.append("wiiu: a barra não anda")
-    volta(); time.sleep(2); foto("wiiu-menu"); diz(f"      menu: {textos()[:60]}"); volta()
-    sh("input keyevent 3"); time.sleep(12); b = barra(b)
-    diz(sh(f"ls -l '{RAIZ}/Wii U/Dados/saveStates/'*", ok=False)); jogo_na_tela("wiiu")
-    sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:wiiu)", ok=False); recomeca()
-    toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); confere("wiiu-pagina-ponto", "Continuar de onde parou")
-    toca("Continuar de onde parou", False, 10); foto("wiiu-voltando"); time.sleep(35); jogo_na_tela("wiiu"); c = tira("wiiu-voltou"); time.sleep(8); d = tira("wiiu-seguiu")
-    diz(f"wiiu: barra antes de sair {b:.2f}, voltou {barra(c):.2f}, seguiu {barra(d):.2f}")
-    if not (barra(c) >= b * .95 and barra(d) > barra(c)): falhas.append("wiiu: não voltou ao mesmo ponto")
-    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: wiiu|SaveState", l)][-40:]))
+    a = conta(tira("wiiu-comeco")); time.sleep(15); b = conta(tira("wiiu-depois"))
+    diz(f"wiiu: conta {a} depois {b}")
+    if not b > a >= 0: falhas.append("wiiu: a prova não anda")
+    volta(); time.sleep(2); foto("wiiu-menu"); diz(f"      menu: {textos()[:60]}"); volta(); time.sleep(2)
+    for vez, sair in (("inicio", "tela inicial"), ("botao", "botão Sair")):
+        b = conta(tira("wiiu-antes-" + vez))
+        if vez == "inicio":
+            sh("input keyevent 3"); time.sleep(25); diz(sh(f"ls -l '{RAIZ}/Wii U/Dados/saveStates/'*", ok=False))
+            sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:wiiu)", ok=False)
+        else: volta(); time.sleep(1); toca("Sair", False, 25)
+        recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); confere("wiiu-pagina-ponto", "Continuar de onde parou")
+        toca("Continuar de onde parou", False, 5); serie = []
+        for k in range(12): serie.append(conta(tira(f"wiiu-{vez}-{k}"))); time.sleep(4)
+        jogo_na_tela("wiiu"); diz(f"wiiu, saindo por {sair}: conta antes {b}, ao voltar {serie}")
+        if not (serie[-1] > serie[-2] >= b > 0): falhas.append(f"wiiu, saindo por {sair}: não voltou ao mesmo ponto")
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: wiiu|SaveState:", l)][-60:]))
     recomeca(); toca("Wii U", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wiiu-ajustes", "Ajustes do Wii U"); toca("Todos os ajustes do Wii U", espera=6); foto("wiiu-tudo"); diz(f"      tudo: {textos()[:60]}"); recomeca()
 
 
@@ -157,10 +164,10 @@ try:
                     volta()
                 toca("Voltar ao jogo", espera=3)
         for v, nome in ((r"Pixels quadrados \(8:7\)", "8x7"), ("Esticada em 16:9", "16x9"), ("Preencher a tela", "cheia"), (r"Como na TV \(4:3\)", "4x3")): ajusta("Proporção da tela", v); foto("snes-proporcao-" + nome)
-        sh("settings put system user_rotation 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); foto("snes-deitado"); volta(); foto("snes-menu-deitado"); toca("Voltar ao jogo", espera=2)
-        sh("settings put system user_rotation 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(4)
+        sh("wm user-rotation lock 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); larga = __import__("PIL.Image").Image.open(tira("snes-deitado")).size; diz(f"snes deitado: {larga}"); falhas.extend([] if larga[0] > larga[1] else ["snes: a tela não deitou"]); volta(); foto("snes-menu-deitado"); toca("Voltar ao jogo", espera=2)
+        sh("wm user-rotation lock 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(4)
         volta(); toca("Proporção da tela", espera=2); toca("Tela larga de verdade, 16:9", espera=2); confere("snes-larga-pergunta", "O jogo reabre com outro núcleo"); toca("Trocar", False, 2); toca("Voltar ao jogo", espera=16); jogo_na_tela("snes"); foto("snes-larga")
-        sh("settings put system user_rotation 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("settings put system user_rotation 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(3)
+        sh("wm user-rotation lock 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("wm user-rotation lock 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(3)
         volta(); toca("Sair do jogo", espera=5)
         recomeca(); toca("SNES", False, 3); toca("Super Mario World, Super Nintendo", espera=3); toca("Jogar", False, 12); jogo_na_tela("snes"); foto("snes-zip"); volta(); toca("Sair do jogo", espera=5)
         # o filtro que tira o pixelado, antes e depois
@@ -175,7 +182,7 @@ try:
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (0, .06, 1, .4))
-        for j, nome in (("[Tt]abuleiro, Nintendo 64", "tabuleiro"), ("[Ll]unar, Nintendo 64", "lunar")):
+        for j, nome in (("Wizard of the Board, Nintendo 64", "tabuleiro"), ("Lunar Assault 64, Nintendo 64", "lunar")):
             recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 20)
             for k in range(6):   # Start e A, para passar das aberturas
                 foto(f"n64-{nome}-{k}"); sh("input tap 540 2275; sleep 1; input tap 880 2005", ok=False); time.sleep(9)

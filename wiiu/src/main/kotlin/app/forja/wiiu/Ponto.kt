@@ -133,6 +133,7 @@ object Ponto {
         Log.i(TAG, "wiiu: ponto guardado, resultado $r, ${f.length() shr 20} MB, ${NativeSaveState.getLastOperationMs()} ms")
         if (r != NativeSaveState.RESULT_OK || f.length() == 0L) { f.delete(); antes.renameTo(f); return false }
         antes.delete()
+        retomou = true   // daqui em diante o ponto guardado é o desta abertura, e os próximos sempre o trocam
         File(f.parentFile, "undo.fsst").delete()   // a cópia que o motor faz antes de trocar a memória: do tamanho do ponto, e já não serve
         return true
     }
