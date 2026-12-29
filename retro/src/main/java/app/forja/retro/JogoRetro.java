@@ -264,6 +264,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     /** Guarda o ponto de onde parou. espera: só volta com ele no disco */
     private void ponto(boolean espera) {
         if (!aberto || !podeGuardar()) return;
+        retomou = true;   // daqui em diante o ponto guardado é o desta abertura, e os próximos sempre o trocam
         byte[] e = Motor.estado();
         int[] f = Motor.foto();
         float p = Motor.medidas()[3];
