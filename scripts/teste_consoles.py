@@ -177,17 +177,19 @@ def cabeca(id_, nome, wii):
     b = bytearray(0x10000); b[:6] = id_.encode(); struct.pack_into(">I", b, 0x18 if wii else 0x1C, 0x5D1C9EA3 if wii else 0xC2339F3D); b[0x20:0x20 + len(nome)] = nome.encode(); return bytes(b)
 
 
-def dolphin():
-    if not os.path.isdir(PROVAS): falhas.append("dolphin: a prova não compilou"); return
+def dolphin(parte):
+    """dolphin: a biblioteca e as telas; dolphin-gc e dolphin-wii: jogar em cada console"""
+    if not os.path.isfile(PROVAS + "/Prova de Wii.dol"): falhas.append("dolphin: a prova não compilou"); return
     G, W = RAIZ + "/GameCube/Jogos", RAIZ + "/Wii/Jogos"
-    recomeca(); toca("GC", False, 3); confere("gc-vazio", "Copie os jogos para Forja/GameCube/Jogos.*")
+    recomeca(); toca("GameCube", False, 3); confere("gc-vazio", "Copie os jogos para Forja/GameCube/Jogos.*")
     adb("push", PROVAS + "/Prova de GameCube.dol", G + "/", t=300); adb("push", PROVAS + "/Prova de Wii.dol", W + "/", t=300)
     # só o começo do disco, sem jogo nenhum dentro: prova o nome e a capa
     r = bytearray(0x58); struct.pack_into(">I", r, 0, 0x52565A01); poe(G + "/a.rvz", bytes(r) + cabeca("GALE01", "SMASH", False)); w = bytearray(512); struct.pack_into(">I", w, 0, 0x57424653); w[8] = 9; poe(W + "/b.wbfs", bytes(w) + cabeca("RMCP01", "KART", True))
-    recomeca(); toca("GC", False, 3); procura(15); confere("gc-lista", "Prova de GameCube", "Super Smash Bros. Melee", "2 jogos")
+    recomeca(); toca("GameCube", False, 3); procura(15); confere("gc-lista", "Prova de GameCube", "Super Smash Bros. Melee", "2 jogos")
     toca("Wii", False, 3); time.sleep(5); confere("wii-lista", "Prova de Wii", "Mario Kart Wii", "2 jogos"); foto("wii-capas")
     diz(sh(f"find '{RAIZ}/GameCube' '{RAIZ}/Wii' -maxdepth 4 | sort | head -60")); diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
-    for nome, aba, jogo in (("gc", "GC", "Prova de GameCube, GameCube"), ("wii", "Wii", "Prova de Wii, Wii")):
+    for nome, aba, jogo in (("gc", "GameCube", "Prova de GameCube, GameCube"), ("wii", "Wii", "Prova de Wii, Wii")):
+        if parte != "dolphin-" + nome: continue
         recomeca(); toca(aba, False, 3)
         if not toca(jogo, espera=4): continue
         confere(nome + "-pagina", "Jogar", "Qualidade", "Tudo numa pasta só", "Trapaças e correções", "Todos os ajustes deste jogo")
@@ -219,11 +221,13 @@ def dolphin():
             jogo_na_tela("dolphin"); diz(f"{nome}, saindo por {vez}: conta antes {b}, ao voltar {serie}")
             if not (serie[-1] > serie[-2] >= b > 0): falhas.append(f"{nome}, saindo por {vez}: não voltou ao mesmo ponto")
         recomeca()
+    if parte != "dolphin":
+        diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: dolphin", l)][-80:])); return
     # recomeçar pelo save: a segunda abertura do zero lê o cartão de memória que a primeira gravou
-    recomeca(); toca("GC", False, 3); toca("Prova de GameCube, GameCube", espera=4); foto("gc-pagina-save"); diz(f"      página: {textos()[:60]}")
+    recomeca(); toca("GameCube", False, 3); toca("Prova de GameCube, GameCube", espera=4); foto("gc-pagina-save"); diz(f"      página: {textos()[:60]}")
     # um ajuste num jogo só fica nele
     toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca("Preencher a tela", espera=2); foto("gc-so-deste"); diz(do_app(f"cat {meta('mais/gamecube.json')} {meta('mais/wii.json')}"))
-    recomeca(); toca("GC", False, 3); toca("Super Smash Bros. Melee, GameCube", espera=4); toca("Imagem", espera=3); foto("gc-outro-jogo"); l = textos(); diz(f"      outro jogo: {l[:30]}")
+    recomeca(); toca("GameCube", False, 3); toca("Super Smash Bros. Melee, GameCube", espera=4); toca("Imagem", espera=3); foto("gc-outro-jogo"); l = textos(); diz(f"      outro jogo: {l[:30]}")
     if "Preencher a tela" in " ".join(l): falhas.append("dolphin: o ajuste de um jogo passou para outro")
     # as telas do motor
     recomeca(); toca("Wii", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wii-ajustes", "Ajustes do Wii"); toca("Todos os ajustes do motor", espera=7); foto("motor-tudo"); diz(f"      motor: {textos()[:60]}")
@@ -242,7 +246,7 @@ try:
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
-    if P == "dolphin": dolphin()
+    if P.startswith("dolphin"): dolphin(P)
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"

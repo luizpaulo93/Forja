@@ -13,6 +13,10 @@
 #include <ogc/card.h>
 #endif
 
+#if !defined HW_RVL && !defined CARD_WORKAREA_SIZE
+#define CARD_WORKAREA_SIZE CARD_WORKAREA   /* o nome na libogc antiga */
+#endif
+
 static void *tela[2];
 static GXRModeObj *modo;
 
@@ -29,7 +33,7 @@ static void liga(int n, int aceso) { quadrado(200 + n * 80, 200, 28, aceso ? 255
 #ifndef HW_RVL
 /* Quantas vezes o programa já abriu, num arquivo do cartão da entrada A. 0: o cartão falhou */
 static int vezes(void) {
-    static u8 area[CARD_WORKAREA] ATTRIBUTE_ALIGN(32);
+    static u8 area[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
     static u8 setor[8192] ATTRIBUTE_ALIGN(32);
     card_file f;
     int n = 0;
