@@ -161,9 +161,12 @@ public final class Atualizar {
             out.add(new Linha(tipo(p), marca(f), AbreMais.nome(f), jogo).dica("Para usar, escolha em Versão, na página do jogo"));
         }
         for (String p : new String[] {Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) for (File f : Arrumador.dentro(new File(d, p), 3))
-            if (!ja.contains(f) && !Arrumador.calado(f.getName()) && !f.getName().toLowerCase(Locale.ROOT).endsWith(".zip")) out.add(new Linha(MOD, marca(f), f.getName(), jogo).erro("este tipo de arquivo não serve para o " + JogosMais.nome(j.console)));
-        if (j.console == Pastas.Console.N64) imagens(new File(d, Pastas.TEXTURAS), jogo, out);
+            if (!ja.contains(f) && !dentroDe(f, ja) && !Arrumador.calado(f.getName()) && !f.getName().toLowerCase(Locale.ROOT).endsWith(".zip")) out.add(new Linha(MOD, marca(f), f.getName(), jogo).erro("este tipo de arquivo não serve para o " + JogosMais.nome(j.console)));
+        if (j.console == Pastas.Console.N64 || Dolphin.meu(j.console)) imagens(new File(d, Pastas.TEXTURAS), jogo, out);
     }
+
+    /** Um arquivo de um mod em pasta: a linha dele é a da pasta */
+    private static boolean dentroDe(File f, Set<File> l) { for (File p = f.getParentFile(); p != null; p = p.getParentFile()) if (l.contains(p)) return true; return false; }
 
     private static boolean tem(File d, String nome, int fundo) {
         File[] l = d.listFiles();

@@ -171,6 +171,43 @@ def wiiu(pasta):
     print('Wii U: conferido e posto no app', flush=True)
 
 
+# O do Wii e do GameCube sai de nucleo-dolphin.yml: o Dolphin 2612 com o nativo/dolphin do Forja. Os dois SHA-256 são os de dolphin.sha256
+DOLPHIN = {'dolphin-libs.zip': '', 'dolphin-dados.zip': ''}
+TROCAS_DOLPHIN = {b'libhook_impl.so': b'libdphk_impl.so', b'libmain_hook.so': b'libdpmn_hook.so', b'libfile_redirect_hook.so': b'libdpfr_redirect_hook.so',
+                  b'libgsl_alloc_hook.so': b'libdpg_alloc_hook.so'}
+
+
+def dolphin(pasta):
+    base = os.path.join(RAIZ, 'dolphin', 'src', 'main')
+    libs = os.path.join(base, 'jniLibs', 'arm64-v8a')
+    for d in ('jniLibs', 'assets'):
+        shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+    if not all(DOLPHIN.values()):
+        print('Wii e GameCube: ainda não há um motor escolhido, o app sai sem ele', flush=True)
+        return
+    for nome, certo in DOLPHIN.items():
+        p = os.path.join(pasta, nome)
+        if not os.path.isfile(p) or sha(p) != certo:
+            sys.exit(nome + ': falta, ou o SHA-256 não confere')
+    with zipfile.ZipFile(os.path.join(pasta, 'dolphin-libs.zip')) as z:
+        for nome in z.namelist():
+            if nome in ('libc++_shared.so', 'libandroidx.graphics.path.so', 'libdatastore_shared_counter.so'):   # já vêm de outro lado
+                continue
+            dados = z.read(nome)
+            for a, b in TROCAS_DOLPHIN.items():
+                assert len(a) == len(b)
+                dados = dados.replace(a, b)
+            nome = {'libmain.so': 'libdolphin.so'}.get(nome, TROCAS_DOLPHIN.get(nome.encode(), nome.encode()).decode())
+            gravar(os.path.join(libs, nome), dados)
+    dados = os.path.join(pasta, 'dolphin-dados.zip')
+    gravar(os.path.join(base, 'assets', 'dolphin', 'dados.zip'), open(dados, 'rb').read())
+    gravar(os.path.join(base, 'assets', 'dolphin', 'versao.txt'), DOLPHIN['dolphin-dados.zip'][:16].encode())
+    with zipfile.ZipFile(dados) as z:   # os nomes dos jogos, para a biblioteca
+        for l in ('en', 'pt'):
+            gravar(os.path.join(base, 'assets', 'forja', f'wiitdb-{l}.txt'), z.read(f'Sys/wiitdb-{l}.txt'))
+    print('Wii e GameCube: conferidos e postos no app', flush=True)
+
+
 def tirar(lado, pasta):
     base = os.path.join(RAIZ, lado, 'src', 'main')
     for d in ('jniLibs', 'assets'):
@@ -206,6 +243,7 @@ if __name__ == '__main__':
         tirar(lado, pasta)
     retro(pasta)
     wiiu(pasta)
+    dolphin(pasta)
     kits(pasta)
     driver(pasta)
     # Os textos do Forja, por cima dos que vieram nos núcleos: a ajuda dos cartões e o português da parte de PS2

@@ -44,11 +44,11 @@ import app.forja.core.Contrato;
 import app.forja.core.Pastas;
 import app.forja.core.Pastas.Console;
 
-/** Os jogos de Super Nintendo, Nintendo 64 e Wii U no aparelho: o conteúdo diz de que console é, o banco diz o nome, e a capa vem sozinha */
+/** Os jogos de Super Nintendo, Nintendo 64, Wii U, GameCube e Wii no aparelho: o conteúdo diz de que console é, o banco diz o nome, e a capa vem sozinha */
 public final class JogosMais {
     private JogosMais() {}
 
-    public static final Console[] CONSOLES = {Console.SNES, Console.N64, Console.WIIU};
+    public static final Console[] CONSOLES = {Console.WII, Console.GAMECUBE, Console.WIIU, Console.N64, Console.SNES};
 
     public static final class Jogo {
         public final Console console; public final File arquivo; public final String chave, nome, regiao, codigo; public final long tamanho; final String capa;
@@ -59,8 +59,8 @@ public final class JogosMais {
     }
     static String id(Console c, String chave) { return c.name().toLowerCase(Locale.ROOT) + "-" + chave; }
 
-    static String nome(Console c) { return c == Console.SNES ? "Super Nintendo" : c == Console.N64 ? "Nintendo 64" : c == Console.WIIU ? "Wii U" : c.pasta; }
-    static String curto(Console c) { return c == Console.SNES ? "SNES" : c == Console.N64 ? "N64" : c == Console.WIIU ? "Wii U" : c.pasta; }
+    static String nome(Console c) { return c == Console.SNES ? "Super Nintendo" : c == Console.N64 ? "Nintendo 64" : c.pasta; }
+    static String curto(Console c) { return c == Console.SNES ? "SNES" : c == Console.N64 ? "N64" : c == Console.GAMECUBE ? "GC" : c.pasta; }
 
     static volatile List<Jogo> lista = Collections.emptyList();
     static volatile boolean varrendo, varreu;
@@ -149,6 +149,7 @@ public final class JogosMais {
             }
         }
         wiiu(c, antes, agora, out, vistos);
+        dolphin(c, antes, agora, out, vistos);
         try { Files.write(guarda.toPath(), agora.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* lê de novo na próxima */ }
         out.sort((a, b) -> a.nome.compareToIgnoreCase(b.nome));
         return out;
@@ -258,6 +259,58 @@ public final class JogosMais {
 
     private static String soma(File f) { java.util.zip.CRC32 x = new java.util.zip.CRC32(); x.update(f.getName().getBytes(StandardCharsets.UTF_8)); return String.format(Locale.ROOT, "%08X", x.getValue()); }
 
+    // ---- GameCube e Wii ----
+
+    /** O segundo disco de cada jogo que tem dois, pelo código */
+    static final Map<String, File> DISCO2 = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** O disco diz de que console é, em qualquer das duas pastas. Um programa caseiro não diz, e vale a pasta em que está */
+    private static void dolphin(Context c, JSONObject antes, JSONObject agora, List<Jogo> out, Set<String> vistos) {
+        Map<File, String[]> achado = new java.util.LinkedHashMap<>();
+        Set<String> ids = new HashSet<>();
+        for (Console k : new Console[] {Console.GAMECUBE, Console.WII}) for (File p : pastas(c, k)) {
+            List<File> l = new ArrayList<>();
+            andaDolphin(p, 0, l);
+            for (File f : l) {
+                String m = marca(f);
+                String[] v = lido(antes, m);
+                if (v == null) try {
+                    app.forja.core.DiscoNintendo d = app.forja.core.DiscoNintendo.ler(f, k);
+                    v = d == null ? new String[] {"", "", "", "", ""} : new String[] {d.console.name(), d.chave, d.titulo, d.disco + "|" + d.revisao, d.caseiro ? "" : app.forja.core.DiscoNintendo.regiao(d.chave)};
+                } catch (IOException | RuntimeException e) { Log.i(Forja.TAG, f.getName() + ": " + e); continue; }
+                achado.put(f, v);
+                if (!v[TIPO].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) poe(agora, m, v);
+                if (!v[TIPO].isEmpty()) ids.add(v[CHAVE]);
+            }
+        }
+        if (ids.isEmpty()) return;
+        Map<String, String> nomes = new HashMap<>();
+        for (String x : new String[] {"en", "pt"}) try (BufferedReader r = abre(c, "forja/wiitdb-" + x + ".txt")) {   // o português por cima, onde existe
+            for (String s; (s = r.readLine()) != null; ) { int i = s.indexOf(" = "); if (i > 0 && ids.contains(s.substring(0, i))) nomes.put(s.substring(0, i), s.substring(i + 3).trim()); }
+        } catch (IOException e) { Log.w(Forja.TAG, "nomes: " + e); }
+        for (int volta = 0; volta < 2; volta++) for (Map.Entry<File, String[]> x : achado.entrySet()) {
+            File f = x.getKey(); String[] v = x.getValue();
+            if (v[TIPO].isEmpty() || v[CODIGO].startsWith("0") == (volta == 1)) continue;   // primeiro os discos 1
+            Console k = Console.valueOf(v[TIPO]);
+            if (volta == 1 && vistos.contains(id(k, v[CHAVE]))) { DISCO2.put(v[CHAVE], f); continue; }
+            if (!vistos.add(id(k, v[CHAVE]))) continue;
+            String n = nomes.get(v[CHAVE]);
+            if (n == null) n = BancoJogos.bonito(JogosPs2.limpo(f.getName()));
+            junta(out, new Jogo(k, f, v[CHAVE], n, v[REGIAO], v[CODIGO], f.length(), v[REGIAO].isEmpty() ? null : v[CHAVE]));
+        }
+    }
+
+    private static void andaDolphin(File d, int fundo, List<File> out) {
+        File[] l = d.listFiles();
+        if (l == null) return;
+        Arrays.sort(l);
+        for (File f : l) {
+            if (f.getName().startsWith(".")) continue;
+            if (f.isDirectory()) { if (fundo < 5) andaDolphin(f, fundo + 1, out); }
+            else if (f.length() > 0 && app.forja.core.DiscoNintendo.parece(f.getName())) out.add(f);
+        }
+    }
+
     // ---- Quando foi jogado ----
 
     static long jogado(Context c, Jogo j) { return Forja.prefs(c).getLong("jogado_" + j.id(), 0); }
@@ -328,10 +381,11 @@ public final class JogosMais {
         String nome = j.capa;
         for (int volta = 0; volta < 3; volta++) {
             byte[] b;
+            if (Dolphin.meu(j.console)) { b = gametdb(j.chave); if (b == null) return; if (b.length > 0) grava(f, b); if (b.length > 0) return; break; }
             try { b = pega("https://raw.githubusercontent.com/libretro-thumbnails/" + colecao(j.console) + "/master/Named_Boxarts/" + Uri.encode(nome) + ".png"); }
             catch (IOException e) { return; }   // sem rede: na próxima
             if (b.length > 8 && (b[0] & 0xff) == 0x89 && b[1] == 'P') {
-                try { f.getParentFile().mkdirs(); File t = new File(f.getPath() + ".parte"); Files.write(t.toPath(), b); if (!t.renameTo(f)) t.delete(); } catch (IOException e) { Log.w(Forja.TAG, "capa: " + e); }
+                grava(f, b);
                 return;
             }
             String s = b.length > 4 && b.length < 300 ? new String(b, StandardCharsets.UTF_8).trim() : "";   // um atalho da coleção: o texto é o nome de outra capa
@@ -339,6 +393,23 @@ public final class JogosMais {
             nome = s.substring(0, s.length() - 4);
         }
         p.edit().putLong(j.id(), System.currentTimeMillis()).apply();
+    }
+
+    private static void grava(File f, byte[] b) {
+        try { f.getParentFile().mkdirs(); File t = new File(f.getPath() + ".parte"); Files.write(t.toPath(), b); if (!t.renameTo(f)) t.delete(); } catch (IOException e) { Log.w(Forja.TAG, "capa: " + e); }
+    }
+
+    /** As capas de GameCube e de Wii são achadas pelo código do jogo, no GameTDB: a da região dele, senão outra. Vazio quando não há uma; null, sem rede */
+    private static byte[] gametdb(String id) {
+        if (id.length() < 4) return new byte[0];
+        java.util.LinkedHashSet<String> l = new java.util.LinkedHashSet<>();
+        switch (id.charAt(3)) { case 'J': l.add("JA"); break; case 'K': case 'Q': case 'T': l.add("KO"); break; case 'E': case 'N': l.add("US"); break; case 'D': l.add("DE"); break; case 'F': l.add("FR"); break; case 'I': l.add("IT"); break; case 'S': l.add("ES"); break; default: break; }
+        l.addAll(Arrays.asList("EN", "US", "PT", "ES", "FR", "DE", "JA"));
+        for (String r : l) try {
+            byte[] b = pega("https://art.gametdb.com/wii/cover/" + r + "/" + id + ".png");
+            if (b.length > 8 && (b[0] & 0xff) == 0x89 && b[1] == 'P') return b;
+        } catch (IOException e) { return null; }
+        return new byte[0];
     }
 
     /** Vazio quando a página não existe */

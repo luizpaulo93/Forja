@@ -23,12 +23,12 @@ import app.forja.core.Pastas.Console;
 import app.forja.core.Patch;
 import dev.peanuts.ui.Toasts;
 
-/** Abrir um jogo de Super Nintendo, Nintendo 64 ou Wii U: tira do pacote, aplica a tradução escolhida e chama a atividade do núcleo, no processo dela */
+/** Abrir um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube ou Wii: tira do pacote, aplica a tradução escolhida e chama a atividade do núcleo, no processo dela */
 final class AbreMais {
     private AbreMais() {}
 
-    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : ":wiiu"; }
-    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : Contrato.ATIVIDADE_WIIU; }
+    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : c == Console.WIIU ? ":wiiu" : ":dolphin"; }
+    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : c == Console.WIIU ? Contrato.ATIVIDADE_WIIU : Contrato.ATIVIDADE_DOLPHIN; }
 
     static boolean aberto(Context c, String processo) {
         List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
@@ -70,18 +70,30 @@ final class AbreMais {
         List<File> l = new ArrayList<>();
         File d = j.pasta();
         if (d == null || j.console == Console.WIIU) return l;
+        boolean dolphin = Dolphin.meu(j.console);
         for (String p : new String[] {Pastas.TRADUCOES, Pastas.DUBLAGEM, Pastas.MODS}) {
+            if (dolphin) riivolution(new File(d, p), 0, l);
             for (File x : Arrumador.dentro(new File(d, p), 3)) {
                 String n = x.getName();
                 if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && new File(x.getParentFile(), n.substring(0, n.length() - 4)).isDirectory()) continue;   // já aberto na pasta com o nome dele
-                if (Patch.suporta(n) || Cartucho.parece(n)) l.add(x);
+                if (Patch.suporta(n) || (dolphin ? app.forja.core.DiscoNintendo.parece(n) : Cartucho.parece(n))) l.add(x);
             }
         }
         return l;
     }
+    /** Uma pasta com riivolution/ dentro é um mod que entra por cima do disco, sem mudar o arquivo do jogo */
+    private static void riivolution(File d, int fundo, List<File> out) {
+        File[] l = d.listFiles(File::isDirectory);
+        if (l == null) return;
+        java.util.Arrays.sort(l);
+        String[] x = new File(d, "riivolution").list((q, n) -> n.toLowerCase(Locale.ROOT).endsWith(".xml"));
+        if (x != null && x.length > 0) { out.add(d); return; }
+        if (fundo < 3) for (File f : l) if (!f.getName().startsWith(".")) riivolution(f, fundo + 1, out);
+    }
     static String nome(File f) {
         File p = f.getParentFile();
         while (p != null && !p.getName().matches(Pastas.TRADUCOES + "|" + Pastas.DUBLAGEM + "|" + Pastas.MODS)) p = p.getParentFile();
+        if (f.isDirectory()) return f.equals(p) ? "Mod da pasta " + f.getName() : p == null ? f.getName() : p.toPath().relativize(f.toPath()).getName(0).toString();
         String n = JogosPs2.limpo(f.getName());
         return p == null ? n : Arrumador.nome(p, f, n);
     }
@@ -111,14 +123,20 @@ final class AbreMais {
         File v = versao(a, j);
         Forja.FUNDO.execute(() -> {
             try {
-                File jogo = j.console == Console.WIIU ? j.arquivo : prepara(c, j, v, e);
+                File jogo = j.console == Console.WIIU || v != null && v.isDirectory() ? j.arquivo : Dolphin.meu(j.console) ? disco(c, j, v, e) : prepara(c, j, v, e);
                 File pasta = Forja.PASTAS.criarJogo(j.console, j.nome, j.chave);
                 Atualizar.arruma(j.console, pasta);
+                boolean mod = v != null && v.isDirectory();
                 Intent i = new Intent().setClassName(c.getPackageName(), atividade(j.console)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .putExtra(Contrato.JOGO, jogo.getPath()).putExtra(Contrato.PASTA, pasta.getPath()).putExtra(Contrato.SERIAL, j.chave).putExtra(Contrato.NOME, j.nome)
                         .putExtra(Contrato.RAIZ, Forja.PASTAS.raiz.getPath()).putExtra(Contrato.RECOMECA, doInicio);
                 File capa = JogosMais.arquivoDaCapa(c, j);
                 if (capa != null) i.putExtra(Contrato.CAPA, capa.getPath());
+                if (Dolphin.meu(j.console)) {
+                    dolphin(i, j, mod ? v : null);
+                    File d2 = JogosMais.DISCO2.get(j.chave);
+                    if (d2 != null) i.putExtra(Contrato.DISCO2, d2.getPath());
+                }
                 Forja.TELA.post(() -> {
                     e.fecha();
                     if (a.isFinishing()) return;
@@ -133,6 +151,29 @@ final class AbreMais {
                 Forja.TELA.post(() -> { e.fecha(); Toasts.makeText(a, "Não deu para abrir " + j.nome + ": " + x.getMessage(), Toast.LENGTH_LONG).show(); });
             }
         });
+    }
+
+    /** Os extras que toda tela do Dolphin quer */
+    static Intent dolphin(Intent i, JogosMais.Jogo j, File mod) {
+        String[] q = j.codigo.split("\\|");
+        if (mod != null) i.putExtra(Contrato.MODS, mod.getPath());
+        return i.putExtra(Contrato.CONSOLE, j.console.name()).putExtra(Contrato.DISCO, q.length == 2 ? Integer.parseInt(q[0]) : 0).putExtra(Contrato.REVISAO, q.length == 2 ? Integer.parseInt(q[1]) : 0);
+    }
+
+    /** O disco de GameCube ou de Wii: o próprio arquivo, o já traduzido, ou uma cópia com o patch, que só entra num ISO inteiro */
+    private static File disco(Context c, JogosMais.Jogo j, File versao, Partida.Espera e) throws IOException {
+        if (versao == null || !Patch.suporta(versao.getName())) return versao == null ? j.arquivo : versao;
+        if (!Cartucho.ext(j.arquivo.getName()).matches("iso|gcm")) throw new IOException("este patch só entra no jogo em ISO. Converta o seu para ISO, ou use a tradução em pasta com riivolution");
+        long m = j.arquivo.lastModified() ^ j.arquivo.length() * 31 ^ versao.lastModified() * 7 ^ versao.getPath().hashCode();
+        File d = new File(c.getFilesDir(), "mais-prontos/" + j.id() + "/" + Long.toHexString(m)), f = new File(d, "jogo.iso"), t = new File(d, "jogo.parte");
+        if (f.isFile()) return f;
+        e.diz("Preparando o jogo…");
+        apaga(d.getParentFile());
+        if (!d.mkdirs()) throw new IOException("não consegui criar a pasta do jogo pronto");
+        if (j.arquivo.length() + (300L << 20) > d.getUsableSpace()) throw new IOException("falta espaço: o jogo com o patch ocupa " + Forja.tamanho(j.arquivo.length()));
+        Patch.aplicar(j.arquivo, versao, t, (x, y) -> { e.anda("Aplicando " + versao.getName(), x, y); return !e.parou; });
+        if (!t.renameTo(f)) throw new IOException("não consegui guardar o jogo pronto");
+        return f;
     }
 
     /** O arquivo que o núcleo lê: o original quando ele já serve, senão uma cópia pronta no app, refeita quando o original muda. O nome é o do jogo, e o save do cartucho o segue */

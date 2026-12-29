@@ -53,7 +53,7 @@ public final class Vigia {
                     long[] ultima = new long[1];
                     if (olha(a, g, ultima).equals(era)) continue;
                     if (Math.abs(System.currentTimeMillis() - ultima[0]) < ASSENTA) { copiando = true; continue; }
-                    Log.i(Forja.TAG, "a pasta de jogos mudou: " + (g == PS2 ? "PS2" : g == MAIS ? "SNES, N64 e Wii U" : "Switch"));
+                    Log.i(Forja.TAG, "a pasta de jogos mudou: " + (g == PS2 ? "PS2" : g == MAIS ? "SNES, N64, Wii U, GameCube e Wii" : "Switch"));
                     if (g == PS2) JogosPs2.varre(a, true); else if (g == MAIS) JogosMais.varre(a, true); else Forja.TELA.post(() -> ForjaSwitch.releQuieto(a));
                 }
             } catch (RuntimeException e) { Log.w(Forja.TAG, "vigia: " + e); }
@@ -66,7 +66,7 @@ public final class Vigia {
     private static boolean jogando(Context c) {
         List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
         if (l != null) for (ActivityManager.RunningAppProcessInfo p : l)
-            if (p.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND && p.processName.matches(".*:(ps2|snes|n64|wiiu|game)")) return true;
+            if (p.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND && p.processName.matches(".*:(ps2|snes|n64|wiiu|dolphin|game)")) return true;
         return false;
     }
 

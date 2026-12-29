@@ -19,7 +19,7 @@ import app.forja.core.Cartucho;
 import app.forja.core.Pastas;
 import app.forja.core.Pastas.Console;
 
-/** Os saves do Super Nintendo e do Nintendo 64 para o arquivo único: o cartucho (.srm) e o ponto exato em que o jogo parou, os dois na pasta Saves do jogo */
+/** Os saves de cada console para o arquivo único: o do próprio jogo e o ponto exato em que ele parou */
 final class SavesMais {
     private SavesMais() {}
     static final String PONTO = "ponto.autosave";
@@ -32,6 +32,11 @@ final class SavesMais {
                 if (j.chave.length() != 16) continue;
                 out.add(new DeWiiU(c, j, false));
                 if (WiiU.valor(c, j.chave, WiiU.LEVA).equals("1")) out.add(new DeWiiU(c, j, true));
+                continue;
+            }
+            if (Dolphin.meu(j.console)) {
+                out.add(new DeDolphin(c, j, new File(d, Pastas.SAVES), false));
+                if (Mais.de(j.console).valor(c, j.chave, Dolphin.LEVA).equals("1")) out.add(new DeDolphin(c, j, new File(d, Pastas.SAVES), true));
                 continue;
             }
             out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), false));
@@ -112,6 +117,50 @@ final class SavesMais {
         @Override long jogado() { return JogosMais.tempo(c, j); }
         @Override void jogado(long ms) { JogosMais.tempo(c, j, ms); }
         @Override String versao() { return ponto ? WiiU.NUCLEO : "wiiu"; }
+    }
+
+    /** O save do GameCube são os arquivos .gci na pasta Saves do jogo; o do Wii, a pasta dele na memória do console; e o ponto exato, um arquivo do motor */
+    private static final class DeDolphin extends SavesForja.Local {
+        final Context c; final JogosMais.Jogo j; final File saves; final boolean ponto;
+        DeDolphin(Context c, JogosMais.Jogo j, File saves, boolean ponto) { super(j.console.name().toLowerCase(Locale.ROOT) + "/" + j.chave + "/" + (ponto ? "estado " + PONTO : "save"), j.nome, null, true); this.c = c; this.j = j; this.saves = saves; this.ponto = ponto; }
+        private File alvo() { return new File(saves, "Estados/auto.dolphin"); }
+        private File base() { return j.console == Console.WII ? Dolphin.saveWii(j.chave) : saves; }
+        private static boolean gci(File f) { return f.isFile() && !f.getName().startsWith(".") && f.getName().toLowerCase(Locale.ROOT).endsWith(".gci"); }
+        @Override Map<String, File> arquivos() {
+            if (ponto) return alvo().length() > 0 ? Collections.singletonMap("ponto.dolphin", alvo()) : Collections.emptyMap();
+            Map<String, File> m = new java.util.LinkedHashMap<>();
+            File b = base();
+            if (b == null) return m;
+            if (j.console == Console.WII) { DeWiiU.junta(b, "data", m); return m; }
+            File[] l = b.listFiles(DeDolphin::gci);
+            if (l != null) { java.util.Arrays.sort(l); for (File f : l) m.put("gci/" + f.getName(), f); }
+            return m;
+        }
+        @Override boolean aberto() { return AbreMais.aberto(c, ":dolphin"); }
+        @Override void entra(File de, File trabalho) throws IOException {
+            if (aberto()) throw new IOException("um jogo de Wii ou de GameCube está aberto");
+            if (ponto) { DeWiiU.copia(new File(de, "ponto.dolphin"), alvo()); new File(saves, "Estados/auto.txt").delete(); new File(saves, "Estados/tentando").delete(); return; }
+            File b = base();
+            if (b == null) throw new IOException("este jogo não tem um lugar para o save");
+            if (j.console == Console.WII) {
+                File novo = new File(de, "data"), n = new File(b.getParentFile(), ".data.parte"), v = new File(b.getParentFile(), ".data.antes");
+                if (!novo.isDirectory()) throw new IOException("o save guardado não é de Wii");
+                AbreMais.apaga(n); n.delete(); AbreMais.apaga(v); v.delete();
+                DeWiiU.copiaPasta(novo, n);
+                if (b.exists() && !b.renameTo(v)) throw new IOException("não consegui trocar o save");
+                if (!n.renameTo(b)) { v.renameTo(b); throw new IOException("não consegui trocar o save"); }
+                AbreMais.apaga(v); v.delete();
+                return;
+            }
+            File[] l = new File(de, "gci").listFiles(File::isFile), velhos = b.listFiles(DeDolphin::gci);
+            if (l == null || l.length == 0) throw new IOException("o save guardado não é de GameCube");
+            java.util.Set<String> ficam = new java.util.HashSet<>();
+            for (File f : l) { DeWiiU.copia(f, new File(b, f.getName())); ficam.add(f.getName()); }
+            if (velhos != null) for (File f : velhos) if (!ficam.contains(f.getName())) f.delete();   // os de antes estão no histórico
+        }
+        @Override long jogado() { return JogosMais.tempo(c, j); }
+        @Override void jogado(long ms) { JogosMais.tempo(c, j, ms); }
+        @Override String versao() { return ponto ? Dolphin.NUCLEO : j.console.name().toLowerCase(Locale.ROOT); }
     }
 
     static String nucleo(Context c, JogosMais.Jogo j) { return j.console == Console.N64 ? N64.NUCLEO : Snes.NUCLEOS[Snes.larga(Snes.valor(c, j.chave, Snes.PROPORCAO)) ? 1 : 0]; }

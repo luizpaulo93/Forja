@@ -23,6 +23,8 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
     private Console k; private String jogo, nome, grupo; private Mais m;
 
     static Intent intencao(Context c, Console k) { return new Intent(c, AjustesMais.class).putExtra("console", k.name()); }
+    /** De dentro do jogo, onde só se sabe a chave e o nome dele */
+    public static Intent intencao(Context c, Console k, String chave, String nome) { return intencao(c, k).putExtra("jogo", chave).putExtra("nome", nome); }
     static Intent intencao(Context c, JogosMais.Jogo j, String grupo) { return intencao(c, j.console).putExtra("jogo", j.chave).putExtra("nome", j.nome).putExtra("grupo", grupo); }
     @Override public String console() { return JogosMais.curto(k); }
 
@@ -41,6 +43,7 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         String paraQuem = jogo == null ? "Valem para todos os jogos sem ajuste próprio" : "Só de " + nome;
         LinearLayout c = Tela.pagina(this, grupo != null ? grupo : "Ajustes do " + JogosMais.nome(k), paraQuem);
         if (grupo != null) { opcoes(c); return; }
+        if (jogo != null) { doJogo(c); return; }
         if (k == Console.WIIU) PUi.add(c, WiiU.aviso(this), 12);
         LinearLayout s = Tela.cartao(c, "Biblioteca");
         List<File> p = JogosMais.pastas(this, k);
@@ -57,8 +60,17 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         Tela.linha(g, "gauge", "Qualidade", Qualidade.NOMES[n] + ". Para os jogos em que você não escolheu outra", v -> qualidade(this, m, null, null, this::monta));
         for (String x : Opcoes.grupos(m.lista())) if (!x.equals("Qualidade")) Tela.linha(g, icone(x), x, resumo(m, x), v -> startActivity(intencao(this, k).putExtra("grupo", x)));
         if (k == Console.WIIU) tudo(this, Tela.cartao(c, "Mais do Wii U"));
+        if (Dolphin.meu(k)) Tela.linha(Tela.cartao(c, "Mais do " + JogosMais.nome(k)), "controller", "Todos os ajustes do motor", "Cada botão do controle, o vídeo, o som e o resto. O motor é o mesmo no GameCube e no Wii", v -> motor(this, null, Dolphin.TUDO, null));
         LinearLayout o = Tela.cartao(c, null);
         Tela.linha(o, "info", "Sobre o núcleo", m.nucleo(), null);
+    }
+
+    /** O começo dos ajustes de um jogo só, aberto de dentro dele */
+    private void doJogo(LinearLayout c) {
+        LinearLayout g = Tela.cartao(c, null);
+        int n = m.nivel(this, jogo);
+        Tela.linha(g, "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], v -> qualidade(this, m, jogo, nome, this::monta));
+        for (String x : Opcoes.grupos(m.lista())) if (!x.equals("Qualidade")) Tela.linha(g, icone(x), x, resumo(m, x), v -> startActivity(intencao(this, k).putExtra("jogo", jogo).putExtra("nome", nome).putExtra("grupo", x)));
     }
 
     /** A tela do próprio motor, com o que não cabe nos ajustes do Forja */
@@ -67,6 +79,15 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
             if (AbreMais.aberto(a, ":wiiu")) { Toasts.makeText(a, "Saia do jogo de Wii U antes. Dentro dele, os mesmos ajustes estão no menu", Toast.LENGTH_LONG).show(); return; }
             a.startActivity(new Intent().setClassName(a.getPackageName(), WiiU.TUDO));
         });
+    }
+
+    /** Uma tela do Dolphin, com o jogo fechado: os dois consoles usam o mesmo processo. j null: vale para todos os jogos */
+    static void motor(Activity a, JogosMais.Jogo j, String tela, File mod) {
+        if (AbreMais.aberto(a, ":dolphin")) { Toasts.makeText(a, "Saia do jogo de Wii ou de GameCube antes. Dentro dele, os mesmos ajustes estão no menu", Toast.LENGTH_LONG).show(); return; }
+        Intent i = new Intent().setClassName(a.getPackageName(), tela);
+        if (j == null) i.putExtra(app.forja.core.Contrato.CONSOLE, a instanceof AjustesMais ? ((AjustesMais) a).k.name() : Console.WII.name());
+        else AbreMais.dolphin(i, j, mod).putExtra(app.forja.core.Contrato.SERIAL, j.chave).putExtra(app.forja.core.Contrato.NOME, mod == null ? j.nome : AbreMais.nome(mod));
+        a.startActivity(i);
     }
 
     static String icone(String grupo) {

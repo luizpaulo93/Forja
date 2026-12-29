@@ -1,0 +1,286 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.forja.dolphin
+
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.util.Log
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
+import app.forja.core.Contrato
+import app.forja.core.Pastas
+import app.forja.core.Pastas.Console
+import app.forja.tela.AbertoMais
+import app.forja.tela.Abertura
+import app.forja.tela.AjustesMais
+import app.forja.tela.Dolphin
+import dev.peanuts.app.Qualidade
+import org.dolphinemu.dolphinemu.NativeLibrary
+import org.dolphinemu.dolphinemu.activities.EmulationActivity
+import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
+import org.dolphinemu.dolphinemu.features.riivolution.model.RiivolutionPatches
+import java.io.File
+import kotlin.system.exitProcess
+
+/** O jogo de Wii ou de GameCube: a tela do Dolphin, com o jeito do Forja de entrar, sair e voltar de onde parou */
+class JogoDolphin : EmulationActivity() {
+    var chave = ""
+        private set
+    var pasta = File("")
+        private set
+    /** A pasta do mod ou da tradução escolhida, com riivolution/ dentro. null: o jogo original */
+    var mods: String? = null
+        private set
+    var recomeca = false
+        private set
+    private var nome = ""
+    private var disco = 0
+    private var revisao = 0
+    @Volatile private var saindo = false
+    @Volatile private var naFrente = false
+    private var guardando: Thread? = null
+    private var cortina: View? = null
+    private var abertura: Abertura? = null
+    private var pronto = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        chave = intent.getStringExtra(Contrato.SERIAL) ?: ""
+        nome = intent.getStringExtra(Contrato.NOME) ?: ""
+        pasta = File(intent.getStringExtra(Contrato.PASTA) ?: "")
+        mods = intent.getStringExtra(Contrato.MODS)
+        disco = intent.getIntExtra(Contrato.DISCO, 0)
+        revisao = intent.getIntExtra(Contrato.REVISAO, 0)
+        recomeca = intent.getBooleanExtra(Contrato.RECOMECA, false)
+        val jogo = intent.getStringExtra(Contrato.JOGO)
+        if (Iniciador.erro != null || jogo == null) {
+            Toast.makeText(this, "O motor do Wii e do GameCube não abriu neste aparelho: ${Iniciador.erro}", Toast.LENGTH_LONG).show()
+            super.onCreate(null)
+            super.finish()
+            return
+        }
+        pronto = true
+        val c = if (intent.getStringExtra(Contrato.CONSOLE) == Console.GAMECUBE.name) Console.GAMECUBE else Console.WII
+        SoDoJogo.escolhe(c, chave)
+        Preparo.pasta = pasta
+        Preparo.leva()
+        if (c == Console.GAMECUBE) Preparo.saves(pasta)
+        Controles.aplica()
+        Motor.pastas(File(pasta, Pastas.TEXTURAS).path + "/", mods?.let { "$it/" })
+        AbertoMais.abriu(this, "dolphin", chave)
+        val outro = intent.getStringExtra(Contrato.DISCO2)
+        intent.putExtra(EXTRA_SELECTED_GAMES, if (outro == null) arrayOf(jogo) else arrayOf(jogo, outro)).putExtra(EXTRA_RIIVOLUTION, mods != null)
+        // o processo é de uma abertura só. Se o Android o fechou e o traz de volta, o jogo liga de novo, no ponto guardado
+        super.onCreate(null)
+        intent.getStringExtra(AVISO)?.let(::avisa)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.decorView.postDelayed(relogio, 1000)
+        ControllerInterface.devicesChanged.observe(this) { v -> if (v > 0) { window.decorView.removeCallbacks(ligou); window.decorView.postDelayed(ligou, 600) } }
+        abertura = Abertura(this, intent.getStringExtra(Contrato.CAPA), nome, "Abrindo o jogo").also {
+            addContentView(it, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            olha(0)
+        }
+        // depois da primeira vez a pessoa já sabe onde fica o menu
+        val p = getSharedPreferences("dolphin", MODE_PRIVATE)
+        if (!p.getBoolean("menu", false)) { p.edit().putBoolean("menu", true).apply(); avisa("Para abrir o menu, use o botão ou o gesto de voltar") }
+    }
+
+    private val ligou = Runnable {
+        if (isDestroyed || saindo) return@Runnable
+        val antes = Controles.quantos
+        Controles.aplica()
+        fragmento()?.refreshInputOverlay()
+        if (Controles.quantos > antes) avisa("Controle ligado")
+    }
+
+    private val m = DoubleArray(4)
+    private fun mede(): DoubleArray { runCatching { Motor.mede(m) }; return m }
+
+    /** A tela de abertura sai na primeira imagem do jogo, ou quinze segundos depois de o motor ligar */
+    private fun olha(ligado: Int) {
+        window.decorView.postDelayed({
+            if (isDestroyed || abertura == null) return@postDelayed
+            val roda = Motor.estado() == Motor.RODANDO
+            if (ligado > 75 || roda && mede()[0] > 0.5) tiraAbertura() else olha(if (roda) ligado + 1 else 0)
+        }, 200)
+    }
+    private fun tiraAbertura() { abertura?.some(); abertura = null }
+
+    override fun antesDeAbrir(): String? {
+        if (mods != null) runCatching { ligaMods() }.onFailure { Log.w("Forja", "dolphin: mods", it) }
+        val p = Ponto.abre(this)
+        Log.i("Forja", "dolphin: abrindo $chave, resolução ${Preparo.valor(Dolphin.RESOLUCAO)}, ponto ${p != null}, mods $mods")
+        return p
+    }
+
+    /** Um mod novo já entra ligado, na primeira opção de cada parte. Depois que a pessoa escolher, vale a escolha dela */
+    private fun ligaMods() {
+        if (File(mods!!, "riivolution/config/${chave.take(4)}.xml").isFile) return
+        val r = RiivolutionPatches(chave, revisao, disco)
+        r.loadConfig()
+        for (d in 0 until r.getDiscCount()) for (s in 0 until r.getSectionCount(d)) for (o in 0 until r.getOptionCount(d, s))
+            if (r.getSelectedChoice(d, s, o) == 0 && r.getChoiceCount(d, s, o) > 0) r.setSelectedChoice(d, s, o, 1)
+        r.saveConfig()
+        if (r.getDiscCount() == 0) avisa("Este mod não é para esta versão do jogo, então ele abriu sem mudar nada")
+    }
+
+    // ---- De segundo em segundo: o tempo jogado, o ponto de tempo em tempo e a resolução do Automático ----
+
+    private var vivo = 0
+    private var lento = 0
+    private var rodou = 0
+    private var ultima = 0L
+
+    private val relogio = object : Runnable {
+        override fun run() {
+            if (isDestroyed || saindo) return
+            window.decorView.postDelayed(this, 1000)
+            if (!naFrente || menuAberto || Motor.estado() != Motor.RODANDO) return
+            val v = mede()
+            if (v[1] > 0.5 && ++vivo == 5) Ponto.entrou()
+            val s = ++Ponto.segundos
+            if (Ponto.retomou && vivo < 5 && s == 25) { reabrePeloSave(); return }
+            if (s % 30 == 0) Thread { anotaTempo(30_000) }.start()
+            val t = Preparo.valor(Dolphin.TEMPO).toIntOrNull() ?: 0
+            if (t > 0 && s % (t * 60) == 0) Thread { Ponto.guarda() }.start()
+            regula(v[2])
+        }
+    }
+
+    /** No Automático, a imagem baixa um degrau quando o jogo fica lento por muitos segundos. Se baixar não ajudar, o peso é do processador, e ela volta */
+    private var antesDeBaixar = 0.0
+    private var desistiu = false
+    private var soma = 0.0
+    private fun regula(velocidade: Double) {
+        if (desistiu || velocidade <= 0.0 || Preparo.mais.nivel(this, chave) != Qualidade.AUTOMATICO) return
+        if (++rodou < 20) return      // os primeiros segundos são de efeitos novos
+        val agora = Preparo.valor(Dolphin.RESOLUCAO).toIntOrNull() ?: return
+        if (velocidade < 0.93) { lento++; soma += velocidade } else if (lento > 0) { lento--; soma *= lento / (lento + 1.0) }
+        if (antesDeBaixar > 0 && rodou >= 45) {
+            if (lento >= 8 && soma / lento < antesDeBaixar + 0.03) {
+                desistiu = true
+                poeResolucao(agora + 1)
+                Log.i("Forja", "dolphin: baixar a resolução não ajudou, voltou para ${agora + 1}")
+                return
+            }
+            antesDeBaixar = 0.0
+        }
+        if (lento < 8 || agora <= 1 || antesDeBaixar > 0) return
+        antesDeBaixar = soma / lento
+        lento = 0; soma = 0.0; rodou = 14
+        poeResolucao(agora - 1)
+        Log.i("Forja", "dolphin: velocidade ${"%.2f".format(antesDeBaixar)}, resolução ${agora - 1}")
+    }
+    private fun poeResolucao(n: Int) {
+        Preparo.mais.opcoes(this).escreve(chave, "medido", n.toString())
+        Preparo.leva()
+        lento = 0; soma = 0.0
+    }
+
+    private fun anotaTempo(ms: Long) = runCatching {
+        val f = File(filesDir, "mais-tempo/${SoDoJogo.console.name.lowercase()}-$chave")
+        f.parentFile?.mkdirs()
+        f.writeText(((runCatching { f.readText().trim().toLong() }.getOrNull() ?: 0L) + ms).toString())
+    }
+
+    override fun onResume() {
+        if (pronto) runCatching { Preparo.leva(); Controles.aplica() }.onFailure { Log.w("Forja", "dolphin: ajustes", it) }
+        super.onResume()
+        if (pronto && NativeLibrary.IsGameMetadataValid()) fragmento()?.refreshInputOverlay()
+        naFrente = true
+    }
+
+    /** O Android pode encerrar o app daqui em diante, então o ponto é guardado já */
+    override fun onPause() {
+        super.onPause()
+        naFrente = false
+        if (saindo || !pronto) return
+        guardando = Thread { Ponto.guarda() }.apply { start() }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (pronto) runCatching { guardando?.join(9000) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        val outro = intent.getStringExtra(Contrato.SERIAL) != chave || intent.getBooleanExtra(Contrato.RECOMECA, false)
+        super.onNewIntent(intent)
+        if (outro) sai()      // este processo é de um jogo só: fecha com tudo guardado, e a biblioteca abre o novo
+    }
+
+    override fun ajustesDoJogo() {
+        closeMenu()
+        startActivity(AjustesMais.intencao(this, SoDoJogo.console, chave, nome))
+    }
+
+    override fun sai() {
+        if (saindo) return
+        saindo = true
+        closeMenu()
+        cortina("Guardando onde você parou…")
+        Thread {
+            runCatching { guardando?.join(9000) }
+            runCatching { Ponto.guarda() }
+            fecha()
+        }.start()
+    }
+
+    /** Desligar o motor direito é o que põe o save do jogo no disco. Quando ele acaba, chama finish() */
+    private fun fecha() {
+        AbertoMais.fechou(this, "dolphin")
+        if (Motor.estado() == Motor.DESLIGADO) { runOnUiThread { finish() }; return }
+        NativeLibrary.StopEmulation()
+        Thread.sleep(8000)
+        runOnUiThread { finish() }
+    }
+
+    override fun finish() {
+        super.finish()
+        if (pronto) window.decorView.postDelayed({ exitProcess(0) }, 300)
+    }
+
+    /** O ponto não deu certo: o mesmo jogo, num processo limpo, pelo save dele */
+    private fun reabrePeloSave() {
+        if (saindo) return
+        saindo = true
+        Ponto.entrou()
+        Log.w("Forja", "dolphin: o jogo parou depois do ponto")
+        startActivity(Intent(intent).setClassName(packageName, Contrato.REABRE).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(Contrato.RECOMECA, true).putExtra(Contrato.ATIVIDADE, javaClass.name).putExtra(Contrato.PROCESSO, ":dolphin")
+            .putExtra(AVISO, "O jogo não continuou do ponto exato, então abriu pelo save dele. Me avise em qual jogo foi"))
+        Thread { fecha() }.start()
+    }
+
+    // ---- O que aparece por cima do jogo ----
+
+    fun avisa(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
+
+    private fun dp(v: Int) = Math.round(v * resources.displayMetrics.density)
+
+    private fun cortina(texto: String) {
+        if (cortina != null) return
+        val cabe = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        val l = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(22), dp(28), dp(18))
+            background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xF0101B2D.toInt()); setStroke(dp(1), 0xFF24405F.toInt()) }
+        }
+        l.addView(ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFF2E9BFF.toInt()) }, LinearLayout.LayoutParams(dp(40), dp(40)))
+        l.addView(TextView(this).apply { text = texto; setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(8)) }, cabe)
+        cortina = FrameLayout(this).apply {
+            setBackgroundColor(Color.argb(150, 4, 9, 18)); isClickable = true
+            addView(l, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }.also { addContentView(it, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+    }
+
+    companion object { private const val AVISO = "forja.aviso" }
+}
