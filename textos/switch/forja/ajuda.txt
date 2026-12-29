@@ -292,7 +292,7 @@ pasta: ps2_porjogo
 # Mais: Tudo numa pasta só
 faz: Abre a pasta deste jogo. Solte nela o que tiver, sem separar: o app olha cada arquivo e põe na parte certa.
 quando: Depois de copiar, toque em Atualizar na tela inicial para ver o que entrou e o que não entrou, com o motivo.
-arquivos: Patches em IPS, BPS ou xdelta e o jogo já traduzido, soltos ou em ZIP. No Nintendo 64, texturas em HTS, HTC ou PNG. No Wii U, a atualização e o DLC em pasta com code, content e meta, e pacotes com rules.txt.
+arquivos: Patches em IPS, BPS ou xdelta e o jogo já traduzido, soltos ou em ZIP. No Nintendo 64, texturas em HTS, HTC ou PNG. No Wii U, a atualização e o DLC em pasta com code, content e meta, e pacotes com rules.txt. No GameCube e no Wii, mods em pasta com riivolution e texturas em PNG ou DDS.
 
 # PS2: Mods
 faz: Mudanças feitas por fãs. Entram e são ligadas sozinhas quando o jogo abre.
@@ -638,6 +638,22 @@ arquivos: Os jogos. Os que já saíram do console abertos não precisam de chave
 pasta: wiiu_jogos
 capitulo: wiiu_jogos
 
+# Ajustes do GameCube
+faz: Os ajustes que valem para todos os jogos de GameCube: qualidade, resolução, imagem, som, controles e pastas.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele. O ajuste de um jogo nunca passa para outro.
+melhor: Deixe em Automático. O app começa pelo que a placa aguenta e baixa sozinho se pesar.
+arquivos: Só os jogos. O GameCube não precisa de BIOS.
+pasta: gamecube_jogos
+capitulo: gamecube_jogos
+
+# Ajustes do Wii
+faz: Os ajustes que valem para todos os jogos de Wii: qualidade, resolução, imagem, som, controles, ponteiro, movimento e pastas.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele. O ajuste de um jogo nunca passa para outro.
+melhor: Deixe em Automático. O app começa pelo que a placa aguenta e baixa sozinho se pesar.
+arquivos: Só os jogos. O Wii não precisa de BIOS, chaves nem firmware.
+pasta: wii_jogos
+capitulo: wii_jogos
+
 # Mais: Qualidade
 faz: Escolhe de uma vez a resolução e os efeitos. No Automático, o app decide pelo aparelho e pelo jogo.
 quando: Quando o jogo está lento, escolha Fluido. Quando sobra força, escolha Bonito.
@@ -963,3 +979,285 @@ faz: Mostra num canto da tela quantos quadros o jogo está fazendo.
 # Mais: Todos os ajustes do Wii U
 faz: Abre a tela completa: cada botão do controle, os pacotes gráficos de cada jogo, os drivers, as atualizações instaladas, as contas e os aparelhos USB.
 quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
+
+# GC: Proporção da tela
+faz: O formato da imagem na tela.
+quando: Para ocupar mais da tela, ou para voltar ao formato original.
+melhor: A do jogo. A visão larga mostra mais do cenário nos jogos 4:3, e em alguns algo aparece ou some nas bordas. Se isso acontecer, volte para a do jogo.
+
+# GC: Filtro ao aumentar
+faz: Como a imagem pronta cresce até o tamanho da tela.
+quando: Se a imagem parecer borrada, tente Nítido.
+melhor: Suave. Aumentar a Resolução ajuda bem mais do que trocar o filtro.
+
+# GC: Resolução
+faz: O tamanho em que o jogo é desenhado. No Automático, o app começa pelo que a placa costuma aguentar e baixa um degrau quando o jogo fica lento.
+quando: Diminua se o jogo estiver lento. Aumente se sobrar força.
+melhor: Deixe por conta da Qualidade.
+
+# GC: Luz ponto a ponto
+faz: Calcula a luz em cada ponto da imagem, com mais detalhe do que o console.
+quando: Quando sobra força.
+conferir: Se um jogo ficar estranho, volte para Não.
+
+# GC: Usar o pacote de texturas
+faz: Liga as imagens em alta resolução que você colocou na pasta Texturas do jogo.
+melhor: Automático. Liga sozinho quando há um pacote na pasta.
+arquivos: Um pacote feito para o Dolphin, em PNG ou DDS. O nome de cada imagem começa com tex1.
+
+# GC: Filtro das texturas
+faz: Como as imagens dos objetos aparecem de perto: do jeito do jogo, sempre suaves ou sempre em blocos.
+melhor: O do jogo. Fora dele, em poucos jogos aparecem linhas ou letras estranhas.
+
+# GC: Nitidez do chão ao longe
+faz: Deixa nítido o chão e as paredes vistos de lado.
+melhor: 4x. Pesa pouco.
+
+# GC: Efeitos novos
+faz: Cada efeito de luz ou de fumaça precisa ser preparado na primeira vez. Aqui você escolhe o que acontece enquanto isso.
+quando: Se as travadinhas do começo incomodarem, tente Pular até ficar pronto.
+melhor: Esperar cada um ficar pronto. Eles ficam guardados no aparelho, e da segunda vez não há espera.
+
+# GC: Sistema de vídeo
+faz: O caminho entre o jogo e a placa de vídeo.
+quando: Quando a imagem aparece errada ou o jogo fecha.
+melhor: Automático, que usa o Vulkan. Se falhar, tente o OpenGL. A troca vale na próxima vez que o jogo abrir.
+
+# GC: Processador e vídeo separados
+faz: Divide o trabalho do jogo entre dois núcleos do aparelho.
+quando: Se um jogo travar sempre no mesmo ponto, escolha Sempre juntos.
+melhor: Automático. O motor já sabe os jogos que não aceitam.
+
+# GC: Processador do console
+faz: A velocidade do processador que o app imita.
+quando: Mais rápido tira lentidões que o jogo já tinha no console. Mais lento alivia o aparelho.
+melhor: Como no console. Se um jogo travar ou acelerar, volte ao padrão.
+
+# GC: Sincronia com a tela
+faz: Espera a tela terminar de desenhar antes de mandar o próximo quadro.
+melhor: Sem esperar a tela. O Android já evita que a imagem rasgue.
+
+# GC: Como o som é feito
+faz: O chip de som do console pode ser imitado do jeito rápido ou do jeito exato.
+quando: Só quando o som de um jogo sai errado.
+melhor: Automático. O exato pesa muito.
+
+# GC: Abrir de onde parou
+faz: Ao sair, o app guarda o ponto exato do jogo, e Continuar volta nele.
+melhor: Sim. Salve também dentro do jogo: o ponto exato pode não abrir depois de uma versão nova do app, e o save do jogo abre sempre.
+capitulo: saves
+
+# GC: Levar o ponto exato para o outro aparelho
+faz: Põe o ponto exato no arquivo de saves, para continuar no outro aparelho do lugar onde você parou.
+melhor: Sim. Se o arquivo de saves ficar grande demais, escolha Não. O save do próprio jogo vai sempre.
+capitulo: saves
+
+# GC: Usar os códigos do jogo
+faz: Liga os códigos que você escolheu em Trapaças e correções.
+quando: Desligue se o jogo travar, para saber se foi um código.
+melhor: Sim. Sem código escolhido, nada muda.
+
+# GC: Trapaças e correções
+faz: Mostra os códigos deste jogo: correções que o motor já traz e códigos Action Replay e Gecko que você escreve ou baixa por ali.
+quando: Para tela larga feita para o jogo, 60 quadros ou trapaças. Ligue um de cada vez.
+melhor: Nenhum. Um código de outra região do jogo pode travar. Se isso acontecer, desligue.
+conferir: O código vale na próxima vez que o jogo abrir. Ele só vale para este jogo.
+
+# GC: Todos os ajustes deste jogo
+faz: Abre a tela completa do motor só para este jogo: cada botão do controle, os gráficos, o som, o processador e a velocidade.
+quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
+melhor: Segure o dedo num ajuste para ele voltar ao padrão. O que você muda aqui não passa para outro jogo.
+
+# GC: Todos os ajustes do motor
+faz: Abre a tela completa do motor, para todos os jogos de GameCube e de Wii: controles, gráficos, som, cartão SD, driver de vídeo e o resto.
+quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
+melhor: O que você escolheu para um jogo só continua valendo nele.
+
+# GC: O que ligar no mod
+faz: Alguns mods têm várias partes, como fases, personagens e músicas. Aqui você escolhe quais entram.
+quando: Depois de escolher o mod em O que abre no Jogar.
+melhor: Como vem do mod. A sua escolha fica guardada só para este jogo.
+
+# GC: Mods
+faz: A pasta das modificações deste jogo.
+arquivos: A pasta do mod, que tem dentro uma pasta riivolution, solta ou em ZIP. Um patch em IPS, BPS ou xdelta, se o seu jogo está em ISO. Ou o jogo já modificado.
+conferir: Na página do jogo aparece a linha Versão. Escolha o mod ali.
+capitulo: mods
+
+# GC: Traduções
+faz: A pasta das traduções deste jogo.
+arquivos: A pasta da tradução, que tem dentro uma pasta riivolution, solta ou em ZIP. Um patch em IPS, BPS ou xdelta, se o seu jogo está em ISO. Ou o jogo já traduzido.
+conferir: Na página do jogo aparece a linha Versão. Escolha a tradução ali.
+capitulo: traducoes
+
+# GC: Dublagem
+faz: A pasta da dublagem deste jogo.
+arquivos: A pasta da dublagem, que tem dentro uma pasta riivolution, ou o jogo já dublado.
+conferir: Na página do jogo aparece a linha Versão. Escolha a dublagem ali.
+
+# GC: Texturas
+faz: A pasta das imagens em alta resolução feitas por fãs, que entram no lugar das originais.
+arquivos: Um pacote feito para o Dolphin, em PNG ou DDS, em pasta ou em ZIP.
+conferir: Abra o jogo. O pacote liga sozinho. Um pacote de outra região do jogo pode não aparecer.
+
+# GC: Controle
+faz: Os botões na tela e o que cada controle faz neste jogo.
+quando: Um controle ligado no aparelho já funciona sozinho. Para trocar um botão, abra Todos os ajustes.
+
+# GC: Saves
+faz: A pasta com o cartão de memória deste jogo e o ponto em que você parou. Cada jogo tem o cartão dele, e nenhum fica cheio por causa de outro.
+melhor: Para levar a outro aparelho, use Saves, nos Ajustes, em vez de copiar à mão.
+capitulo: saves
+
+# GC: Idioma do console
+faz: O idioma que o GameCube diz aos jogos. O console não tinha português.
+quando: Para jogar em espanhol, por exemplo. Só os jogos da Europa seguem este ajuste.
+
+# Wii: Proporção da tela
+faz: O formato da imagem na tela.
+quando: Para ocupar mais da tela, ou para voltar ao formato original.
+melhor: A do jogo. A visão larga mostra mais do cenário nos jogos 4:3, e em alguns algo aparece ou some nas bordas. Se isso acontecer, volte para a do jogo.
+
+# Wii: Filtro ao aumentar
+faz: Como a imagem pronta cresce até o tamanho da tela.
+quando: Se a imagem parecer borrada, tente Nítido.
+melhor: Suave. Aumentar a Resolução ajuda bem mais do que trocar o filtro.
+
+# Wii: Resolução
+faz: O tamanho em que o jogo é desenhado. No Automático, o app começa pelo que a placa costuma aguentar e baixa um degrau quando o jogo fica lento.
+quando: Diminua se o jogo estiver lento. Aumente se sobrar força.
+melhor: Deixe por conta da Qualidade.
+
+# Wii: Luz ponto a ponto
+faz: Calcula a luz em cada ponto da imagem, com mais detalhe do que o console.
+quando: Quando sobra força.
+conferir: Se um jogo ficar estranho, volte para Não.
+
+# Wii: Usar o pacote de texturas
+faz: Liga as imagens em alta resolução que você colocou na pasta Texturas do jogo.
+melhor: Automático. Liga sozinho quando há um pacote na pasta.
+arquivos: Um pacote feito para o Dolphin, em PNG ou DDS. O nome de cada imagem começa com tex1.
+
+# Wii: Filtro das texturas
+faz: Como as imagens dos objetos aparecem de perto: do jeito do jogo, sempre suaves ou sempre em blocos.
+melhor: O do jogo. Fora dele, em poucos jogos aparecem linhas ou letras estranhas.
+
+# Wii: Nitidez do chão ao longe
+faz: Deixa nítido o chão e as paredes vistos de lado.
+melhor: 4x. Pesa pouco.
+
+# Wii: Efeitos novos
+faz: Cada efeito de luz ou de fumaça precisa ser preparado na primeira vez. Aqui você escolhe o que acontece enquanto isso.
+quando: Se as travadinhas do começo incomodarem, tente Pular até ficar pronto.
+melhor: Esperar cada um ficar pronto. Eles ficam guardados no aparelho, e da segunda vez não há espera.
+
+# Wii: Sistema de vídeo
+faz: O caminho entre o jogo e a placa de vídeo.
+quando: Quando a imagem aparece errada ou o jogo fecha.
+melhor: Automático, que usa o Vulkan. Se falhar, tente o OpenGL. A troca vale na próxima vez que o jogo abrir.
+
+# Wii: Processador e vídeo separados
+faz: Divide o trabalho do jogo entre dois núcleos do aparelho.
+quando: Se um jogo travar sempre no mesmo ponto, escolha Sempre juntos.
+melhor: Automático. O motor já sabe os jogos que não aceitam.
+
+# Wii: Processador do console
+faz: A velocidade do processador que o app imita.
+quando: Mais rápido tira lentidões que o jogo já tinha no console. Mais lento alivia o aparelho.
+melhor: Como no console. Se um jogo travar ou acelerar, volte ao padrão.
+
+# Wii: Sincronia com a tela
+faz: Espera a tela terminar de desenhar antes de mandar o próximo quadro.
+melhor: Sem esperar a tela. O Android já evita que a imagem rasgue.
+
+# Wii: Como o som é feito
+faz: O chip de som do console pode ser imitado do jeito rápido ou do jeito exato.
+quando: Só quando o som de um jogo sai errado.
+melhor: Automático. O exato pesa muito.
+
+# Wii: Abrir de onde parou
+faz: Ao sair, o app guarda o ponto exato do jogo, e Continuar volta nele.
+melhor: Sim. Salve também dentro do jogo: o ponto exato pode não abrir depois de uma versão nova do app, e o save do jogo abre sempre.
+capitulo: saves
+
+# Wii: Levar o ponto exato para o outro aparelho
+faz: Põe o ponto exato no arquivo de saves, para continuar no outro aparelho do lugar onde você parou.
+melhor: Sim. Se o arquivo de saves ficar grande demais, escolha Não. O save do próprio jogo vai sempre.
+capitulo: saves
+
+# Wii: Usar os códigos do jogo
+faz: Liga os códigos que você escolheu em Trapaças e correções.
+quando: Desligue se o jogo travar, para saber se foi um código.
+melhor: Sim. Sem código escolhido, nada muda.
+
+# Wii: Trapaças e correções
+faz: Mostra os códigos deste jogo: correções que o motor já traz e códigos Action Replay e Gecko que você escreve ou baixa por ali.
+quando: Para tela larga feita para o jogo, 60 quadros ou trapaças. Ligue um de cada vez.
+melhor: Nenhum. Um código de outra região do jogo pode travar. Se isso acontecer, desligue.
+conferir: O código vale na próxima vez que o jogo abrir. Ele só vale para este jogo.
+
+# Wii: Todos os ajustes deste jogo
+faz: Abre a tela completa do motor só para este jogo: cada botão do controle, os gráficos, o som, o processador e a velocidade.
+quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
+melhor: Segure o dedo num ajuste para ele voltar ao padrão. O que você muda aqui não passa para outro jogo.
+
+# Wii: Todos os ajustes do motor
+faz: Abre a tela completa do motor, para todos os jogos de GameCube e de Wii: controles, gráficos, som, cartão SD, driver de vídeo e o resto.
+quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
+melhor: O que você escolheu para um jogo só continua valendo nele.
+
+# Wii: O que ligar no mod
+faz: Alguns mods têm várias partes, como fases, personagens e músicas. Aqui você escolhe quais entram.
+quando: Depois de escolher o mod em O que abre no Jogar.
+melhor: Como vem do mod. A sua escolha fica guardada só para este jogo.
+
+# Wii: Mods
+faz: A pasta das modificações deste jogo.
+arquivos: A pasta do mod, que tem dentro uma pasta riivolution, solta ou em ZIP. Um patch em IPS, BPS ou xdelta, se o seu jogo está em ISO. Ou o jogo já modificado.
+conferir: Na página do jogo aparece a linha Versão. Escolha o mod ali.
+capitulo: mods
+
+# Wii: Traduções
+faz: A pasta das traduções deste jogo.
+arquivos: A pasta da tradução, que tem dentro uma pasta riivolution, solta ou em ZIP. Um patch em IPS, BPS ou xdelta, se o seu jogo está em ISO. Ou o jogo já traduzido.
+conferir: Na página do jogo aparece a linha Versão. Escolha a tradução ali.
+capitulo: traducoes
+
+# Wii: Dublagem
+faz: A pasta da dublagem deste jogo.
+arquivos: A pasta da dublagem, que tem dentro uma pasta riivolution, ou o jogo já dublado.
+conferir: Na página do jogo aparece a linha Versão. Escolha a dublagem ali.
+
+# Wii: Texturas
+faz: A pasta das imagens em alta resolução feitas por fãs, que entram no lugar das originais.
+arquivos: Um pacote feito para o Dolphin, em PNG ou DDS, em pasta ou em ZIP.
+conferir: Abra o jogo. O pacote liga sozinho. Um pacote de outra região do jogo pode não aparecer.
+
+# Wii: Controle
+faz: Os botões na tela e o que cada controle faz neste jogo.
+quando: Um controle ligado no aparelho já funciona sozinho. Para trocar um botão, abra Todos os ajustes.
+
+# Wii: Saves
+faz: A pasta com o ponto em que você parou. O save do próprio jogo fica na memória do Wii, em Forja/Wii/Dados, e o app guarda uma cópia de cada um.
+melhor: Para levar a outro aparelho, use Saves, nos Ajustes, em vez de copiar à mão.
+capitulo: saves
+
+# Wii: Idioma do console
+faz: O idioma que o Wii diz aos jogos. O console não tinha português.
+quando: Para jogar em espanhol, por exemplo. O jogo precisa ter esse idioma.
+
+# Wii: Controle do Wii
+faz: Diz ao jogo o que você tem na mão. Cada jogo aceita uns tipos e outros não.
+quando: Se o jogo pedir para ligar o Nunchuk, para virar o Wii Remote ou não aceitar os botões.
+melhor: Automático. O app escolhe pelo jogo.
+
+# Wii: Ponteiro do Wii
+faz: O ponteiro é a mão que aparece na tela e aponta para as coisas.
+quando: Se o jogo for de mirar, tente o movimento do aparelho ou arrastar.
+melhor: Vai para onde o dedo toca. Com um controle ligado, o ponteiro é o analógico direito, e o toque continua valendo.
+
+# Wii: Movimento
+faz: De onde vêm os gestos, como balançar, girar e inclinar o Wii Remote.
+quando: Para jogar com o aparelho na mão, escolha Mexer o aparelho. Nem todo controle tem giroscópio.
+melhor: Automático. Usa o controle, quando ele tem giroscópio, e senão o aparelho.
+conferir: Sem movimento nenhum, os gestos mais comuns também saem pelos botões do controle.

@@ -290,7 +290,7 @@ public class CoreTest {
     }
     @Test public void pastasDosConsolesNovos() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); assertTrue(p.criarBase().isEmpty());
-        for (String x : new String[] {"Super Nintendo/Jogos", "Nintendo 64/Por jogo", "Wii U/Jogos"}) assertTrue(x, new File(p.raiz, x).isDirectory());
+        for (String x : new String[] {"Super Nintendo/Jogos", "Nintendo 64/Por jogo", "Wii U/Jogos", "Wii/Jogos", "GameCube/Por jogo"}) assertTrue(x, new File(p.raiz, x).isDirectory());
         File d = p.criarJogo(Pastas.Console.SNES, "Jogo: um", "0011AABB"); assertEquals(d, p.achar(Pastas.Console.SNES, "0011aabb")); assertTrue(new File(d, "Saves").isDirectory());
     }
 
@@ -362,5 +362,41 @@ public class CoreTest {
         File q = p.criarJogo(Pastas.Console.SNES, "Mundo S", "0011AABC"); byte[] rom = snes(); poe(new File(q, "Mundo (Brazil).smc"), rom);
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(new File(q, "jogo.zip")))) { z.putNextEntry(new ZipEntry("a.sfc")); z.write(rom); z.closeEntry(); }
         m = arruma(Pastas.Console.SNES, q); assertEquals("{Mundo (Brazil).smc=Traducoes, jogo.zip=Traducoes}", m.toString()); assertTrue(arruma(Pastas.Console.SNES, q).isEmpty());
+    }
+
+    // ---- GameCube e Wii ----
+    private static void be(byte[] b, int o, int v) { for (int i = 0; i < 4; i++) b[o + i] = (byte) (v >> 24 - 8 * i); }
+    private static byte[] inicio(String id, String nome, boolean wii, int n, int disco) {
+        byte[] b = new byte[Math.max(n, 0x440)]; System.arraycopy(id.getBytes(), 0, b, 0, 6); b[6] = (byte) disco; b[7] = 1;
+        be(b, wii ? 0x18 : 0x1C, wii ? 0x5D1C9EA3 : 0xC2339F3D); System.arraycopy(nome.getBytes(StandardCharsets.ISO_8859_1), 0, b, 0x20, nome.length()); return b;
+    }
+    private static byte[] noLugar(byte[] cabeca, int onde, byte[] d) { byte[] b = new byte[onde + d.length]; System.arraycopy(cabeca, 0, b, 0, cabeca.length); System.arraycopy(d, 0, b, onde, d.length); return b; }
+    @Test public void discosDeGameCubeEDeWii() throws Exception {
+        byte[] g = inicio("GTSE01", "Jogo  de Teste", false, 0x8000, 1), w = inicio("RTSP01", "Prova", true, 0x8000, 0), c;
+        Map<String, byte[]> m = new LinkedHashMap<>();
+        m.put("a.iso", g); m.put("a.gcm", g);
+        c = new byte[0x48]; be(c, 0, 0x52565A01); m.put("a.rvz", noLugar(c, 0x58, g)); c = c.clone(); be(c, 0, 0x57494101); m.put("a.wia", noLugar(c, 0x58, g));
+        c = new byte[16]; be(c, 0, 0x4349534F); c[8] = 1; m.put("a.ciso", noLugar(c, 0x8000, g));
+        c = new byte[16]; be(c, 0, 0xAE0F38A2); be(c, 8, 0x8000); m.put("a.tgc", noLugar(c, 0x8000, g));
+        java.util.zip.Deflater z = new java.util.zip.Deflater(); z.setInput(g, 0, 0x4000); z.finish(); byte[] t = new byte[0x8000]; int n = z.deflate(t);
+        c = new byte[32 + 24]; be(c, 0, 0x01C00BB1); le(c, 24, 0x4000); le(c, 28, 2); m.put("a.gcz", noLugar(c, 32 + 24, Arrays.copyOf(t, n + 0x100)));
+        for (Map.Entry<String, byte[]> x : m.entrySet()) {
+            DiscoNintendo d = DiscoNintendo.ler(grava(x.getKey(), x.getValue()), Pastas.Console.WII); assertNotNull(x.getKey(), d);
+            assertEquals(x.getKey(), Pastas.Console.GAMECUBE, d.console); assertEquals("GTSE01", d.chave); assertEquals("Jogo de Teste", d.titulo); assertEquals(1, d.disco); assertEquals(1, d.revisao); assertFalse(d.caseiro);
+        }
+        c = new byte[16]; be(c, 0, 0x57424653); c[8] = 9; DiscoNintendo d = DiscoNintendo.ler(grava("w.wbfs", noLugar(c, 512, w)), Pastas.Console.GAMECUBE);
+        assertEquals(Pastas.Console.WII, d.console); assertEquals("RTSP01", d.chave); assertEquals("Europa", DiscoNintendo.regiao(d.chave));
+        byte[] dol = new byte[0x200]; be(dol, 0, 0x100); be(dol, 0x48, 0x80003100); be(dol, 0xE0, 0x80003100);
+        d = DiscoNintendo.ler(grava("prova.dol", dol), Pastas.Console.WII); assertTrue(d.caseiro); assertEquals(Pastas.Console.WII, d.console); assertEquals(8, d.chave.length());
+        byte[] lixo = new byte[100000]; rnd.nextBytes(lixo); assertNull(DiscoNintendo.ler(grava("lixo2.iso", lixo), Pastas.Console.WII)); assertNull(DiscoNintendo.ler(grava("ps2.iso", iso("SCUS_974.81", elf())), Pastas.Console.WII)); assertNull(DiscoNintendo.ler(grava("ps2.cso", cso(iso("SCUS_974.81", elf()))), Pastas.Console.WII));
+    }
+    @Test public void soltoNoGameCubeENoWii() throws Exception {
+        Pastas p = new Pastas(tmp.getRoot()); byte[] b = {1, 2, 3};
+        File d = p.criarJogo(Pastas.Console.WII, "Prova", "RTSP01");
+        poe(new File(d, "Mod novo/riivolution/novo.xml"), b); poe(new File(d, "Mod novo/novo/a.brres"), b); poeZip(new File(d, "Dublagem BR.zip"), "riivolution/br.xml", "br/som.brstm"); poeZip(new File(d, "Pacote HD.zip"), "RTSP01/tex1_64x64_aa_6.png");
+        poe(new File(d, "Traducao.xdelta"), b); poe(new File(d, "programa.exe"), b);
+        Map<String, String> m = arruma(Pastas.Console.WII, d);
+        assertEquals(m.toString(), "Mods", m.get("Mod novo")); assertEquals(m.toString(), "Traducoes", m.get("Traducao.xdelta")); assertTrue(m.toString(), m.containsValue("Dublagem")); assertTrue(m.toString(), m.containsValue("Texturas")); assertTrue(m.toString(), m.get("programa.exe").startsWith("ERRO"));
+        assertTrue(new File(d, "Mods/Mod novo/novo/a.brres").isFile());
     }
 }

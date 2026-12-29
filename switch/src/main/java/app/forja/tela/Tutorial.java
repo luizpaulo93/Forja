@@ -48,7 +48,7 @@ public final class Tutorial extends Activity {
     private static BiConsumer<Tutorial, View> pasta(java.io.File f) { return (t, v) -> Forja.abrePasta(t, f); }
     private static final BiConsumer<Tutorial, View> SISTEMA = (t, v) -> t.startActivity(new Intent(t, PaginaSistema.class));
 
-    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", SNES = "Super Nintendo", N64 = "Nintendo 64", WIIU = "Wii U", OS_DOIS = "Para todos";
+    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", SNES = "Super Nintendo", N64 = "Nintendo 64", WIIU = "Wii U", GC = "GameCube", WII = "Wii", OS_DOIS = "Para todos";
     private static final List<Capitulo> TUDO = new ArrayList<>();
     static {
         Pastas f = Forja.PASTAS;
@@ -66,7 +66,9 @@ public final class Tutorial extends Activity {
         c.p("Forja/Super Nintendo/Jogos", "Os seus jogos de Super Nintendo: SFC, SMC, FIG ou SWC, soltos ou em ZIP, 7Z e GZ.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.SNES)));
         c.p("Forja/Nintendo 64/Jogos", "Os seus jogos de Nintendo 64: Z64, N64 ou V64, soltos ou em ZIP, 7Z e GZ.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.N64)));
         c.p("Forja/Wii U/Jogos", "Os seus jogos de Wii U: WUA, WUHB, RPX, a pasta do jogo com code, content e meta, ou o disco em WUX e WUD.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WIIU)));
-        c.p("Por jogo", "Dentro de cada console há uma pasta Por jogo. Quando um jogo aparece na lista, ele ganha ali a pasta dele. No PS2: Saves, Mods, Texturas, Traducoes e Dublagem. No Switch e no Wii U: Updates, DLC, Saves, Mods, Traducoes e Dublagem. No Super Nintendo e no Nintendo 64: Saves, Mods, Traducoes e Dublagem.");
+        c.p("Forja/GameCube/Jogos", "Os seus jogos de GameCube: ISO, GCM, RVZ, WIA, GCZ, CISO, TGC, DOL ou ELF.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.GAMECUBE)));
+        c.p("Forja/Wii/Jogos", "Os seus jogos de Wii: ISO, WBFS, RVZ, WIA, GCZ, CISO, WAD, DOL ou ELF.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WII)));
+        c.p("Por jogo", "Dentro de cada console há uma pasta Por jogo. Quando um jogo aparece na lista, ele ganha ali a pasta dele. No PS2: Saves, Mods, Texturas, Traducoes e Dublagem. No Switch e no Wii U: Updates, DLC, Saves, Mods, Traducoes e Dublagem. No Super Nintendo e no Nintendo 64: Saves, Mods, Traducoes e Dublagem. No GameCube e no Wii, também Texturas.");
         c.p("Tudo numa pasta só", "Não precisa separar. Solte atualização, DLC, tradução, dublagem, mod e textura direto na pasta do jogo e toque em Atualizar, na tela inicial. O app vê o que é cada arquivo, põe na parte certa e mostra o que entrou e o que não entrou, com o motivo. ZIP também vale. Nada seu é apagado.");
         c.p("O código entre colchetes", "O nome da pasta termina com um código, como [SLUS-21376]. É ele que liga a pasta ao jogo. Você pode mudar o resto do nome, mas deixe o código.");
         c.p("Forja/DLL", "Opcional. O Lossless.dll do programa Lossless Scaling, se você tiver comprado, para a geração de quadros LSFG.", "Abrir a pasta", pasta(f.dll()));
@@ -138,24 +140,45 @@ public final class Tutorial extends Activity {
         c.p("Procure e jogue", "Na tela inicial, na aba Wii U, toque em Procurar, abra o jogo e toque em Jogar. Na primeira vez, ele para um pouco enquanto prepara os efeitos de vídeo. Depois fica mais liso.");
         c.p("Se estiver lento", "Na página do jogo, toque em Qualidade e escolha Fluido. O Wii U é o console mais pesado daqui depois do Switch.");
 
+        c = novo("gamecube_jogos", GC, "cartridge", "Pôr jogos de GameCube", "Dos seus discos para o aparelho", true);
+        c.p("O que o console precisa", "Um Wii que leia discos de GameCube e abra programas caseiros, pelo Homebrew Channel. Os primeiros modelos de Wii, com as entradas de controle de GameCube em cima, leem os dois. Mudar o console tem riscos.");
+        c.p("Copie o disco", "No Wii, abra o programa caseiro CleanRip, ponha o disco e escolha o pendrive ou o cartão SD. Ele grava o disco inteiro, em pedaços se o cartão for FAT32. Junte os pedaços no computador, como o próprio programa explica.");
+        c.p("Diminua, se quiser", "O programa Dolphin, no computador, converte o ISO em RVZ, que ocupa bem menos espaço e roda igual.");
+        c.p("Copie para a pasta", "Coloque em Forja/GameCube/Jogos. Vale ISO, GCM, RVZ, WIA, GCZ, CISO e TGC. Não precisa de BIOS.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.GAMECUBE)));
+        c.p("Procure e jogue", "Na tela inicial, na aba GameCube, o jogo aparece sozinho, com a capa. Se não aparecer, toque em Atualizar. Toque nele e em Jogar.");
+        c.p("Jogos de dois discos", "Copie os dois para a mesma pasta. A lista mostra um jogo só, e o app troca o disco quando o jogo pede.");
+        c.p("O save de cada jogo", "Cada jogo tem o cartão de memória dele, na pasta Saves. Nenhum cartão fica cheio por causa de outro jogo.");
+
+        c = novo("wii_jogos", WII, "game", "Pôr jogos de Wii", "Dos seus discos para o aparelho", true);
+        c.p("Copie o disco", "Num Wii que abra programas caseiros, pelo Homebrew Channel, o CleanRip grava o disco num pendrive ou cartão SD. Mudar o console tem riscos.");
+        c.p("Diminua, se quiser", "Um disco de Wii tem 4,7 GB. O programa Dolphin, no computador, converte o ISO em RVZ, que costuma ficar bem menor e roda igual.");
+        c.p("Copie para a pasta", "Coloque em Forja/Wii/Jogos. Vale ISO, WBFS, RVZ, WIA, GCZ, CISO e WAD. Não precisa de chaves nem de firmware.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WII)));
+        c.p("Procure e jogue", "Na tela inicial, na aba Wii, o jogo aparece sozinho, com a capa. Toque nele e em Jogar.");
+        c.p("O ponteiro", "Toque na tela onde você quer apontar. Com um controle ligado, o analógico direito move o ponteiro. Em Controle, na página do jogo, dá para trocar pelo movimento do aparelho.");
+        c.p("O movimento", "O app usa o giroscópio do controle, quando ele tem um, ou o do próprio aparelho. Assim, balançar o que está na sua mão balança o Wii Remote.");
+        c.p("Se o jogo pedir outro controle", "O app escolhe entre Wii Remote com Nunchuk, só o Wii Remote, deitado ou Classic Controller. Se o jogo reclamar, abra a página dele, Controle, Controle do Wii, e troque.");
+
         c = novo("mods", OS_DOIS, "mods", "Mods, trapaças e texturas", "Em que formato e em que pasta", false);
         c.p("PS2: mods e trapaças", "Arquivos .pnach na pasta Mods do jogo. Eles entram ligados na próxima vez que o jogo abrir. Tela larga, 60 quadros e outros códigos prontos ficam em Patches e trapaças, na página do jogo.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.PS2)));
         c.p("PS2: texturas", "Pacotes em .zip ou em pasta, com imagens PNG ou DDS, na pasta Texturas do jogo. O app instala e tira dali, para não ocupar o dobro.");
         c.p("Switch: mods", "Uma pasta ou um .zip na pasta Mods do jogo. Dentro dele deve haver uma pasta romfs ou exefs, ou o caminho atmosphere/contents com o código do jogo. O app instala sozinho quando relê os jogos, e o mod vale na próxima vez que o jogo abrir.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.SWITCH)));
+        c.p("GameCube e Wii: mods", "A pasta do mod, solta ou em ZIP, na pasta Mods do jogo. Dentro dela há uma pasta riivolution. Depois, em Versão, na página do jogo, escolha o mod e o que ligar nele. O seu disco não muda.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.WII)));
+        c.p("GameCube e Wii: códigos e texturas", "Trapaças e correções, na página do jogo, mostra os códigos dele. Um pacote de texturas feito para o Dolphin, em PNG ou DDS, vai na pasta Texturas e liga sozinho.");
         c.p("Switch: ligar e desligar", "Na página do jogo, em Mods e trapaças, você vê o que foi instalado, liga, desliga e adiciona trapaças. Um mod feito para outra versão do jogo pode travar: desligue e teste de novo.");
 
         c = novo("traducoes", OS_DOIS, "language", "Traduções e dublagem", "Jogar em português", false);
         c.p("PS2: disco já traduzido", "Coloque a ISO traduzida na pasta Traducoes ou Dublagem do jogo. Na página dele aparece Versão, onde você escolhe o que o botão Jogar abre.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.PS2)));
         c.p("PS2: patch", "Patches xdelta, IPS, BPS ou PPF vão na mesma pasta. O app cria a versão traduzida na primeira vez, sem mudar o seu disco original. O patch precisa ser da mesma região e versão do seu disco.");
         c.p("Switch", "Traduções e dublagens de Switch são feitas como mods. Coloque a pasta ou o .zip em Traducoes ou Dublagem do jogo.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.SWITCH)));
+        c.p("GameCube e Wii", "O jogo já traduzido, a pasta da tradução com riivolution dentro, ou um patch IPS, BPS ou xdelta quando o seu jogo está em ISO. Tudo na pasta Traducoes ou Dublagem do jogo, e a escolha é em Versão.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.GAMECUBE)));
         c.p("Idioma do próprio jogo", "Muitos jogos de Switch já têm português. Veja em Opções do jogo, Idioma do jogo.");
 
         c = novo("saves", OS_DOIS, "saves", "Saves", "Onde ficam e como passar para outro aparelho", false);
-        c.p("Onde ficam", "Na pasta Saves de cada jogo, dentro de Por jogo do console dele. No PS2 é o cartão de memória daquele jogo e os estados salvos.");
+        c.p("Onde ficam", "Na pasta Saves de cada jogo, dentro de Por jogo do console dele. No PS2 e no GameCube é o cartão de memória daquele jogo e os estados salvos. No Wii, o save do jogo fica em Forja/Wii/Dados, a memória do console.");
         c.p("O app guarda todos", "Cada vez que você salva num jogo e fecha o jogo, o save entra numa lista, na página Saves dos Ajustes. Nenhum é apagado sozinho, e dá para voltar a qualquer um.");
         c.p("Passar para outro aparelho", "Em Ajustes, Saves, toque em Criar arquivo de saves e mande o arquivo savesforja para o outro aparelho. Lá, é só abrir o Forja: ele acha o arquivo em Download, sem descompactar, e coloca em cada jogo o save mais recente.");
         c.p("Sincronizar sozinho", "Em Saves, Sincronizar sozinho. No primeiro aparelho, crie o arquivo no Google Drive. No segundo, escolha esse mesmo arquivo. Depois disso, o app envia ao fechar o jogo e busca ao abrir o app. Feche o jogo e espere a página dizer que enviou antes de trocar de aparelho.");
-        c.p("Volta no ponto exato", "No PS2, no Super Nintendo, no Nintendo 64 e no Wii U, o app guarda o ponto do jogo ao sair, ao trocar de app e de tempo em tempo, e Continuar volta nele. Salve também dentro do jogo: esse save abre em qualquer aparelho.");
+        c.p("Volta no ponto exato", "No PS2, no Super Nintendo, no Nintendo 64, no GameCube, no Wii e no Wii U, o app guarda o ponto do jogo ao sair, ao trocar de app e de tempo em tempo, e Continuar volta nele. Salve também dentro do jogo: esse save abre em qualquer aparelho.");
         c.p("Switch: pausado no aparelho", "Ao sair com o botão Início, o jogo de Switch fica pausado e Continuar volta ao mesmo ponto. Se você fechar o jogo ou reiniciar o aparelho, ele abre pelo save do jogo.");
         c.p("O que vai no arquivo", "Só os saves. BIOS, chaves, firmware e jogos não vão. Saves de um jogo que não está no aparelho ficam guardados e entram quando você colocar o jogo.");
         c.p("Trazer um save de outro emulador", "No PS2, use Cartões de memória para importar. No Switch, abra a página do jogo, Saves, Importar save. O save precisa ser da mesma região do jogo.");
@@ -288,7 +311,7 @@ public final class Tutorial extends Activity {
     /** The app's own names of files and folders stand out in the text */
     private static CharSequence fortes(String texto) {
         SpannableString s = new SpannableString(texto);
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Forja/(?:Super Nintendo|Nintendo 64|Wii U)/Jogos|Forja/[\\p{L}\\d/]+(?: jogo)?|keys\\.txt|Dumpling|prod\\.keys|biosdrain|Lockpick_RCM|TegraExplorer|nxdumptool|ImgBurn|chdman").matcher(texto);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Forja/(?:Super Nintendo|Nintendo 64|Wii U|Wii|GameCube)/Jogos|Forja/[\\p{L}\\d/]+(?: jogo)?|keys\\.txt|Dumpling|CleanRip|Homebrew Channel|prod\\.keys|biosdrain|Lockpick_RCM|TegraExplorer|nxdumptool|ImgBurn|chdman").matcher(texto);
         while (m.find()) s.setSpan(new StyleSpan(Typeface.BOLD), m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return s;
     }

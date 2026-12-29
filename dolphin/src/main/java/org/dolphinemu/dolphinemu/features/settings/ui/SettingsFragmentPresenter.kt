@@ -370,8 +370,6 @@ class SettingsFragmentPresenter(
         sl.add(SubmenuSetting(context, R.string.gamecube_submenu, MenuTag.CONFIG_GAME_CUBE))
         sl.add(SubmenuSetting(context, R.string.wii_submenu, MenuTag.CONFIG_WII))
         sl.add(SubmenuSetting(context, R.string.advanced_submenu, MenuTag.CONFIG_ADVANCED))
-        sl.add(SubmenuSetting(context, R.string.log_submenu, MenuTag.CONFIG_LOG))
-        sl.add(SubmenuSetting(context, R.string.debug_submenu, MenuTag.DEBUG))
     }
 
     private fun addGeneralSettings(sl: ArrayList<SettingsItem>) {

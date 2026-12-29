@@ -1,3 +1,12 @@
+## Forja 0.1.8
+
+- Dois consoles novos: Wii e GameCube, cada um com a aba, os ajustes e a pasta por jogo dele. Não precisam de BIOS nem de chaves.
+- O app olha dentro do disco, em ISO, RVZ, WBFS e outros formatos, descobre o jogo e põe a capa sozinho. Jogos de dois discos aparecem como um só.
+- A qualidade começa pelo que o aparelho aguenta, de 2 a 4 vezes a resolução do console, e vai até 6 vezes. Cada ajuste também muda à mão.
+- O jogo volta no ponto exato em que você parou, e os saves entram no arquivo único de saves.
+- No Wii, toque na tela para apontar. O movimento vem do giroscópio do controle ou do próprio aparelho.
+- Mods, traduções, texturas e códigos de cada jogo, na pasta e na página dele. O ajuste de um jogo nunca passa para outro.
+
 ## Forja 0.1.6
 
 - Velocidade do jogo no Super Nintendo e no Nintendo 64: uma barra de 0,5x a 4x, com botões de 1% para acertar um valor como 115%. Fica na página do jogo e no menu dentro dele.
