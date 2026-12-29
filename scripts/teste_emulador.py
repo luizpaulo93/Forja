@@ -42,7 +42,7 @@ def telas():
         if x.strip().startswith("<?xml"):
             r = ET.fromstring(x[x.index("<?xml"):].strip())
             for e in r.iter("node"):   # as perguntas do primeiro uso ficam para depois
-                if e.get("text") in ("Depois", "Agora não"):
+                if e.get("text") in ("Depois", "Agora não") and not any(x.get("text") == "Trocar" for x in r.iter("node")):   # a da tela larga é do teste
                     a = list(map(int, re.findall(r"\d+", e.get("bounds")))); foto("pergunta")
                     sh(f"input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}"); time.sleep(3); r = None
                     break
