@@ -1284,6 +1284,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     /** Whether the running game takes live switches (DM_CTL): the in-game panel says "applies at the next start" otherwise */
     boolean live() { return hostRunning && runCtl != null; }
+    /** Uma linha do controle ao vivo do motor; falso quando esta partida não aceita */
+    boolean sendLive(String line) {
+        if (!live()) return false;
+        try (java.io.FileWriter w = new java.io.FileWriter(runCtl, true)) { w.write(line + "\n"); return true; }
+        catch (IOException e) { Native.note("[RED] Qualidade: " + e.getMessage()); return false; }
+    }
     boolean runStretch() { return runStretch; }
     private static boolean runFill;   // this run started with Display > Fill (the screen's own shape asked of the game), for the in-game panel's restart line
     boolean runFill() { return runFill; }

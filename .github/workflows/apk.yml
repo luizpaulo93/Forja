@@ -96,7 +96,7 @@ jobs:
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 --force
           printf 'hw.ramSize=6144\ndisk.dataPartition.size=8G\nhw.keyboard=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
           $ANDROID_HOME/emulator/emulator -accel-check || true
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -cores 4 > emulador.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -dns-server 8.8.8.8,1.1.1.1 -gpu swiftshader_indirect -cores 4 > emulador.log 2>&1 &
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           for i in $(seq 100); do
             [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "ligou em $((i*5)) s"; exit 0; }

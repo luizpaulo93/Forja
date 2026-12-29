@@ -637,6 +637,7 @@ public final class SettingsPage {
             dev.peanuts.users.UsersPage.fill(a, col, wide || tablet, more.getChildCount() == 0 ? null : more);
             return col;
         }
+        if (wide && s.key.equals("library")) app.forja.tela.Inicio.linhaSistema(a, col);   // Forja: um celular deitado não tem a página que as traz
         boolean screens = s.key.equals("screens");   // Screens: this device and a TV first, as a picture (ScreensCard)
         if (screens) PUi.add(col, ScreensCard.card(a, kind, paneDp(a) >= 520), 14);
         boolean first = cards(a, s, groups, col, !screens, java.util.Collections.emptyList());

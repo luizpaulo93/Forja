@@ -1,3 +1,10 @@
+## Forja 0.1.4.2
+
+- Qualidade no Automático: um jogo de Switch preso em 30 ou 40 quadros agora tenta 45 e 60 quando sobra folga. Se não firmar, volta sozinho e espera antes de tentar de novo.
+- No Galaxy Tab S9, a placa de vídeo acelera antes da queda de quadros. Para sozinha se o aparelho esquentar, e dá para desligar em Avançado, na página do jogo.
+- Procurar atualizações funciona também em redes de celular cheias.
+- Com o celular deitado, Ajustes mostra BIOS, chaves e firmware e os Ajustes do PS2.
+
 ## Forja 0.1.4.1
 
 - A versão definitiva da 0.1.4, com o teste completo.

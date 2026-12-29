@@ -505,7 +505,7 @@ public final class MainActivity extends Activity {
 
         Ui.add(content, Ui.section(this, "Sobre"), Ui.SECTION_GAP);
         LinearLayout about = Ui.add(content, Ui.card(this), 8);
-        TextView tag = Ui.chip(this, dev.peanuts.update.Shown.version(Prefs.buildTag(this)));   // which build this is (also the first line of every log)
+        TextView tag = Ui.chip(this, Prefs.buildTag(this));   // which build this is (also the first line of every log)
         tag.setTextIsSelectable(true);
         about.addView(tag, Ui.wrap());
         poppedText = Ui.small(this, poppedLine(Prefs.peanutsPopped(this)));   // the background's bananas pop when tapped (PeanutBackgroundView)

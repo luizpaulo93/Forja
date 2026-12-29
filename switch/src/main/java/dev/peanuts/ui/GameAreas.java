@@ -86,7 +86,7 @@ public final class GameAreas {
         group(FILES, "Pacote", "Exportar pacote…", "pack-out", "Importar pacote…", "pack-in");
         group(FILES, "Neste aparelho", "Pastas", "folder", "Pôr na tela inicial", "shortcut");
         group(HELP, "Ajuda", "Jogado", "clock", "Tentar de novo", "update", "Compartilhar relatório…", "share", "Compartilhar relatório", "share", "Compartilhar relatório da montagem", "log-build", "Contar como ele roda…", "check");
-        group(ADVANCED, "Avançado", "Placa de vídeo no máximo", "gauge", "Medição da GPU", "timing", "Desenhos agrupados", "copies", "Passes de desenho clássicos", "passes", "Pipelines em segundo plano", "pipeline",
+        group(ADVANCED, "Avançado", "Placa de vídeo no máximo", "gauge", "Acelerar antes da queda", "gauge", "Medição da GPU", "timing", "Desenhos agrupados", "copies", "Passes de desenho clássicos", "passes", "Pipelines em segundo plano", "pipeline",
                 "Economia de RAM", "memory", "Usar os núcleos rápidos", "cores", "Pausar ao voltar", "pause", "Opções avançadas", "search", "Ambiente extra", "terminal");
     }
 

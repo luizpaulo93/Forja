@@ -62,7 +62,7 @@ def textos(r=None):
 
 
 def acha(alvo, rola=True):
-    for passo in range(12 if rola else 1):
+    for passo in range(14 if rola else 1):
         alto = False
         for e in telas().iter("node"):
             if any(re.fullmatch(alvo, t or "", re.S) for t in (e.get("text"), e.get("content-desc"))):
@@ -70,7 +70,10 @@ def acha(alvo, rola=True):
                 if rola and a[3] > a[1] and (a[1] + a[3]) // 2 < 190: alto = True; continue   # embaixo da barra do alto: o toque não chega
                 if a[3] > a[1] and a[2] > a[0] and (not rola or a[3] < 2150):   # não na beira de baixo, que é do gesto de voltar
                     return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
-        if rola:
+        if rola and passo == 6:   # não está daqui para baixo: volta ao alto e desce de novo
+            for _ in range(5): sh("input swipe 540 700 540 1900 120")
+            time.sleep(1)
+        elif rola:
             sh("input swipe 540 900 540 1300 300" if alto else "input swipe 540 1700 540 900 300")
             time.sleep(1)
 
@@ -280,7 +283,12 @@ try:
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(10); textos(); foto("tablet-noite")
         toca(r"Ajustes \(X\)", False, 5); foto("tablet-ajustes"); volta()
         sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1", ok=False); time.sleep(6); foto("tablet-deitado")
+        sh("wm size reset; wm density reset", ok=False); time.sleep(5); sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(9); textos()
+        toca(r"Ajustes \(X\)", False, 5); confere("celular-deitado-ajustes", "BIOS, chaves e firmware", "Ajustes do PS2")   # em pé eles ficam no alto; deitado, na Biblioteca
         sh("cmd uimode night no; settings put system user_rotation 0; wm size reset; wm density reset", ok=False); time.sleep(4)
+        for _ in range(8):   # às vezes o Android fica deitado
+            if "ROTATION_0" in sh("dumpsys window displays | grep -m1 -o 'mCurrentRotation=[A-Z0-9_]*'", ok=False): break
+            sh("settings put system user_rotation 1", ok=False); time.sleep(2); sh("settings put system user_rotation 0", ok=False); time.sleep(3)
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
         toca("PS2", False); toca(r"Ajustes \(X\)", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
         for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
@@ -299,7 +307,9 @@ try:
             time.sleep(1)
         toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações", "Forja " + re.escape(re.search(r"versionName=(\S+)", sh(f"dumpsys package {PAC}"))[1]) + "$")
         if toca("Procurar atualizações", False, 8): confere("atualizacoes", "Você tem a versão mais nova|Saiu o Forja"); toca("OK|Depois", False, 2)
-        if toca("Tutorial", False, 5): confere("sobre-tutorial", "Do APK até o jogo aberto"); volta()
+        NO_TUTORIAL = True
+        if toca("Tutorial", False, 5): confere("sobre-tutorial", "Do APK até o jogo aberto"); volta(); confere("sobre-volta", "Procurar atualizações")
+        NO_TUTORIAL = False
         if toca("Jogos", False, 4): confere("sobre-jogos", "13 Sentinels")
         if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
         volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
