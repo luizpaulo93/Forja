@@ -177,7 +177,7 @@ try:
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (0, .06, 1, .4))
-        for j, nome in (("[Tt]abuleiro, Nintendo 64", "tabuleiro"), ("[Ll]unar, Nintendo 64", "lunar")):
+        for j, nome in (("Wizard of the Board, Nintendo 64", "tabuleiro"), ("Lunar Assault 64, Nintendo 64", "lunar")):
             recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 20)
             for k in range(6):   # Start e A, para passar das aberturas
                 foto(f"n64-{nome}-{k}"); sh("input tap 540 2275; sleep 1; input tap 880 2005", ok=False); time.sleep(9)
