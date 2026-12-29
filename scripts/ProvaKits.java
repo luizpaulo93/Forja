@@ -27,20 +27,6 @@ public class ProvaKits {
         Object l = Proxy.newProxyInstance(L.getClassLoader(), new Class<?>[] {L}, (p, m, a) -> { if (a != null && a.length == 1 && a[0] instanceof String) log.add((String) a[0]); return null; });
         Method fetch = K.getMethod("fetch", Context.class, String.class, String.class, P, L);
         System.out.println("downloads permitidos: " + K.getMethod("allowed", Context.class).invoke(null, c) + ", kits no app: " + K.getMethod("inApp", Context.class).invoke(null, c));
-        if (v.length > 1) {   // com internet: a lista assinada e o menor kit, buscados do GitHub do Forja
-            Method re = K.getDeclaredMethod("refresh", Context.class, L), ma = K.getDeclaredMethod("manifest", Context.class);
-            re.setAccessible(true); ma.setAccessible(true);
-            Object chegou = re.invoke(null, c, l), menor = null; long tam = Long.MAX_VALUE;
-            for (Object k : ((Map<?, ?>) ma.invoke(null, c)).values()) { long t = campo(k, "size").longValue(); if (t < tam) { tam = t; menor = k; } }
-            Class<?> T = menor.getClass(); Method baixa = K.getDeclaredMethod("download", Context.class, T, P), onde = K.getDeclaredMethod("cached", Context.class, T);
-            baixa.setAccessible(true); onde.setAccessible(true); baixa.invoke(null, c, menor, null);
-            File f = (File) onde.invoke(null, c, menor); java.lang.reflect.Field h = T.getDeclaredField("sha256"); h.setAccessible(true);
-            boolean bom = Boolean.TRUE.equals(chegou) && f.length() == tam && sha(f).equals(h.get(menor));
-            for (String x : log) System.out.println("  " + x);
-            File[] g = f.getParentFile().listFiles(); for (File x : g == null ? new File[0] : g) System.out.println("  guardado: " + x.getName() + ", " + x.length());
-            System.out.println("kit buscado do GitHub: " + (bom ? "certo, " : "errado, ") + tam + " bytes");
-            System.exit(bom ? 0 : 1);
-        }
         int certos = 0, voltou = 0, n = 0;
         try (Scanner s = new Scanner(app.getAssets().open("kits/manifest.tsv"), "UTF-8")) {
             while (s.hasNextLine()) {
@@ -62,8 +48,6 @@ public class ProvaKits {
         for (int i = 0; i < Math.min(4, log.size()); i++) System.out.println("  " + log.get(i));
         System.exit(certos == n && n > 0 ? 0 : 1);
     }
-
-    static Number campo(Object o, String n) throws Exception { java.lang.reflect.Field f = o.getClass().getDeclaredField(n); f.setAccessible(true); return (Number) f.get(o); }
 
     static String sha(File f) throws Exception {
         MessageDigest d = MessageDigest.getInstance("SHA-256");

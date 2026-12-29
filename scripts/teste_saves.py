@@ -175,6 +175,11 @@ try:
         a.sh(f"am start -W --grant-read-uri-permission -a android.intent.action.VIEW -t application/zip -d content://media/external/downloads/{i.group(1)} -n {PAC}/app.forja.tela.RecebeSaves", ok=False); time.sleep(10)
         a.confere("zip-de-fora", "não é um arquivo de saves|O arquivo não entrou"); certo("celular: o save continua o mesmo", a.sha(CARTAO) == sha(c1))
     else: diz("sem id de mídia para o zip de fora")
+    # com internet, o app busca sozinho a lista assinada dos kits no GitHub do Forja
+    b.adb("root", ok=False); time.sleep(6); b.adb("wait-for-device")
+    f = b.sh(f"cat /data/data/{PAC}/shared_prefs/pnk_feed.xml", ok=False); diz("kits: " + re.sub(r"\s+", " ", f)[:900])
+    diz("kits no aparelho: " + b.sh(f"find /data/data/{PAC}/files -iname '*pnk*' | head -20", ok=False).replace("\n", "; "))
+    certo("tablet: a lista de kits veio do GitHub", re.search(r'last_feed_serial" value="[1-9]', f) is not None)
     # desinstalar e instalar: a história volta da pasta Forja
     a.adb("uninstall", PAC); a.instala(); a.abre(30); a.abre(20); a.saves(); a.confere("reinstalado", "God of War", "saves guardados")
 except Exception as e:

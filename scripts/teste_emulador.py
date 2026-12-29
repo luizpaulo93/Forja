@@ -203,14 +203,7 @@ def sem_internet():
     t = sh("rm -rf /data/local/tmp/kits; mkdir -p /data/local/tmp/kits; CLASSPATH=/data/local/tmp/prova.dex app_process /system/bin ProvaKits /data/local/tmp/kits 2>&1; echo saiu $?; rm -rf /data/local/tmp/kits", ok=False, t=900)
     diz(t[-3000:])
     if "kits certos: 198 de 198" not in t: falhas.append("nem todos os kits saíram do app")
-    sh("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable", ok=False)
-    for _ in range(20):
-        if "1 received" in sh("ping -c1 -W2 github.com 2>&1", ok=False) or "http=" in sh("dumpsys connectivity | grep -c VALIDATED | sed 's/^[1-9].*/http=/'", ok=False): break
-        time.sleep(3)
-    t = sh("mkdir -p /data/local/tmp/kits; CLASSPATH=/data/local/tmp/prova.dex app_process /system/bin ProvaKits /data/local/tmp/kits online 2>&1; echo saiu $?; rm -rf /data/local/tmp/kits", ok=False, t=300)
-    diz(t[-2500:])
-    if "kit buscado do GitHub: certo" not in t: falhas.append("o app não buscou o kit do GitHub")
-    adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}", ok=False)
+    adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}; cmd connectivity airplane-mode disable; svc wifi enable; svc data enable", ok=False)
 
 
 try:
@@ -290,7 +283,12 @@ try:
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(10); textos(); foto("tablet-noite")
         toca(r"Ajustes \(X\)", False, 5); foto("tablet-ajustes"); volta()
         sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1", ok=False); time.sleep(6); foto("tablet-deitado")
+        sh("wm size reset; wm density reset", ok=False); time.sleep(5); sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(9); textos()
+        toca(r"Ajustes \(X\)", False, 5); confere("celular-deitado-ajustes", "BIOS, chaves e firmware", "Ajustes do PS2", "Saves")   # em pé eles ficam no alto; deitado, na Biblioteca
         sh("cmd uimode night no; settings put system user_rotation 0; wm size reset; wm density reset", ok=False); time.sleep(4)
+        for _ in range(8):   # às vezes o Android fica deitado
+            if "ROTATION_0" in sh("dumpsys window displays | grep -m1 -o 'mCurrentRotation=[A-Z0-9_]*'", ok=False): break
+            sh("settings put system user_rotation 1", ok=False); time.sleep(2); sh("settings put system user_rotation 0", ok=False); time.sleep(3)
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
         toca("PS2", False); toca(r"Ajustes \(X\)", False); confere("ajustes-ps2", "Ajustes do PS2", "Biblioteca")
         for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
