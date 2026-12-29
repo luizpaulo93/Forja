@@ -387,13 +387,13 @@ melhor: Em GPU Adreno, como a do Galaxy Tab S9, use o do sistema e, se a imagem 
 capitulo: problemas
 
 # Qualidade
-faz: Escolhe quanto o jogo capricha na imagem e quantos quadros por segundo ele tenta mostrar. No Automático, o app mede o jogo por um minuto e ajusta sozinho.
+faz: Escolhe quanto o jogo capricha na imagem e quantos quadros por segundo ele tenta mostrar. No Automático, o app mede o jogo por um minuto e ajusta sozinho. Se a taxa oscila, ele prende em 30, 40 ou 45 quadros, e depois tenta 45 e 60 quando sobra folga.
 quando: Deixe no Automático e jogue. Se quiser outra coisa, escolha um nível: Economia esquenta menos, Fluido tem mais quadros, Bonito e Máximo têm mais nitidez.
 melhor: Automático. Se você mudar um ajuste à mão, o jogo passa para Avançado e o app não mexe mais nele, até você escolher Automático de novo.
-conferir: Abra o jogo, espere uns dois minutos e olhe esta linha: ela conta o que foi medido.
+conferir: Abra o jogo, jogue uns cinco minutos e olhe esta linha: ela conta o que foi medido e em quantos quadros o jogo está.
 
 # jogo:qualidade
-faz: Escolhe quanto o jogo capricha na imagem e quantos quadros por segundo ele tenta mostrar. No Automático, o app mede o jogo por um minuto e ajusta sozinho.
+faz: Escolhe quanto o jogo capricha na imagem e quantos quadros por segundo ele tenta mostrar. No Automático, o app mede o jogo por um minuto e ajusta sozinho. Se a taxa oscila, ele prende em 30, 40 ou 45 quadros, e depois tenta 45 e 60 quando sobra folga.
 quando: Deixe no Automático e jogue. Se quiser outra coisa, escolha um nível: Economia esquenta menos, Fluido tem mais quadros, Bonito e Máximo têm mais nitidez.
 melhor: Automático. A escala da imagem muda na próxima abertura do jogo. O resto muda na hora.
 
@@ -406,6 +406,11 @@ melhor: Automático. Se você mudar a resolução dentro do jogo, ele passa para
 faz: Mantém a placa de vídeo sempre na velocidade mais alta, em vez de subir e descer conforme o jogo.
 quando: Quando um jogo pesado oscila e o aparelho não está quente.
 melhor: Desligado. Gasta mais bateria e esquenta mais, e um aparelho quente fica mais lento.
+
+# Acelerar antes da queda
+faz: Conta ao Android quanto cada quadro demorou de verdade. Assim a placa de vídeo sobe a velocidade quando um quadro ameaça atrasar, e não depois da queda.
+quando: Deixe ligado. Só aparece em aparelhos com placa Adreno da série 7 e o driver Turnip, como o Galaxy Tab S9.
+melhor: Ligado. Para sozinho quando o aparelho esquenta ou está na economia de energia, e volta quando esfria.
 
 # Modo do console
 quando: Quando um jogo está lento.

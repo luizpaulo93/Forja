@@ -44,14 +44,69 @@ final class QualidadeRegra {
         return l.fps < limite * 0.9f ? PROCESSADOR : NADA;
     }
 
-    /** A taxa mais alta que o jogo segura sem oscilar, entre as que ele aceita; 0 quando nenhuma serve. 40 só fica liso numa tela de 120 Hz */
+    /** As taxas que o Automático prende. 40 só fica lisa numa tela de 120 Hz, e 45 numa de 90 ou mais */
+    private static boolean serve(int v, float hz) { return v == 30 || v == 40 && hz >= 119 || v == 45 && hz >= 89; }
+
+    /** A taxa mais alta que o jogo segura sem oscilar, entre as que ele aceita; 0 quando nenhuma serve */
     static int taxaFirme(Leitura l, int[] aceitas, float hz) {
         int melhor = 0;
-        for (int v : aceitas) {
-            if (v != 30 && !(v == 40 && hz >= 119)) continue;
-            if (l.pior >= v * 0.97f && l.fps >= v && l.fps < v * 1.9f && v > melhor) melhor = v;
+        for (int v : aceitas) if (serve(v, hz) && l.pior >= v * 0.97f && l.fps >= v * 0.99f && l.fps < v * 1.9f && v > melhor) melhor = v;
+        return melhor;
+    }
+
+    /** O degrau de quadros acima ou abaixo de uma taxa, entre as que o jogo aceita, sem passar do limite que ele teria sozinho; 0 quando não há */
+    static int vizinha(int taxa, boolean acima, int[] aceitas, int livre, float hz) {
+        int melhor = 0;
+        for (int v : new int[] {30, 40, 45, 60}) {
+            if (v > livre || !(v == livre || serve(v, hz) && FrameRateCaps.contains(aceitas, v))) continue;
+            if (acima ? v > taxa && (melhor == 0 || v < melhor) : v < taxa && v > melhor) melhor = v;
         }
         return melhor;
+    }
+
+    /**
+     * A trava que se solta: com a taxa presa e firme por um minuto, tenta o degrau de cima. Se ele não segura, volta ao de antes e espera cada vez mais para tentar
+     * de novo (5, 10, 20 e no máximo 40 minutos), para o jogo não ficar indo e voltando. Nunca desce abaixo da taxa em que a primeira medição prendeu o jogo: dali
+     * para baixo quem resolve é a imagem. Uma leitura a cada 2 segundos
+     */
+    static final class Subida {
+        static final int FIRME = 30, ASSENTA = 4, JANELA = 15;
+        static final long ESPERA = 300_000, ESPERA_MAX = 2_400_000, PRAZO = 75_000, SEGURA = 600_000;
+        private final float[] f = new float[JANELA];
+        private int n, i, pula, firmes;
+        private long desde, proxima, espera = ESPERA;
+        int piso, taxa;   // a primeira trava, e a de agora; 0 = o Automático não prendeu este jogo
+        int falhas;
+        boolean provando;   // a taxa de agora ainda não provou que segura
+
+        void comeca(int piso, int taxa) { this.piso = piso; this.taxa = taxa; provando = false; falhas = 0; espera = ESPERA; proxima = 0; limpa(0); }
+        private void limpa(long agora) { n = 0; i = 0; firmes = 0; pula = ASSENTA; desde = agora; }
+
+        private float quarto() { float[] c = Arrays.copyOf(f, n); Arrays.sort(c); return c[n / 4]; }
+        private float media() { float[] c = Arrays.copyOf(f, n); Arrays.sort(c); return c[n / 2]; }
+
+        /** A taxa para usar a partir de agora. pode: o aparelho está frio, fora da economia de energia, e o jogo aceita a troca aberto */
+        int le(float fps, float carga, boolean pode, int acima, int abaixo, long agora) {
+            if (taxa <= 0) return taxa;
+            if (pula > 0) { pula--; return taxa; }
+            f[i] = fps; i = (i + 1) % JANELA; if (n < JANELA) n++;
+            firmes = fps >= taxa * 0.95f ? firmes + 1 : Math.max(0, firmes - 3);   // um engasgo de carregamento atrasa a tentativa, mas não a zera
+            if (n < JANELA) return taxa;
+            if (taxa > piso && abaixo > 0 && (quarto() < taxa * (provando ? 0.90f : 0.85f) || provando && agora - desde > PRAZO)) {
+                falhas++;
+                if (!provando && agora - desde >= SEGURA) espera = ESPERA; else if (falhas > 1) espera = Math.min(ESPERA_MAX, espera * 2);
+                proxima = agora + espera;
+                taxa = Math.max(piso, abaixo); provando = false;
+                limpa(agora);
+                return taxa;
+            }
+            if (provando && media() >= taxa * 0.95f) { provando = false; desde = agora; return taxa; }
+            if (!provando && pode && acima > 0 && firmes >= FIRME && agora >= proxima && !(carga >= 0.97f)) {
+                taxa = acima; provando = true;
+                limpa(agora);
+            }
+            return taxa;
+        }
     }
 
     /** O degrau de partida pela placa de vídeo, com os números que o driver dá: Adreno 8xx na base; as 7xx fortes, a Xclipse e as que não dá para medir, no portátil */

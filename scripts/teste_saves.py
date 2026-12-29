@@ -191,7 +191,7 @@ for x in (a, b):
     try:
         t = x.adb("logcat", "-d", ok=False).decode(errors="replace")
         open(f"{SAIDA}/logcat-{x.nome}.txt", "w").write("\n".join(l for l in t.splitlines() if re.search(r"Forja|AndroidRuntime|DEBUG", l))[-300000:])
-        q = [l for l in t.splitlines() if re.search(r"FATAL EXCEPTION|ANR in app\.forja", l)]
+        q = [l for l in t.splitlines() if re.search(r"Process: app\.forja|ANR in app\.forja", l)]
         if q: falhas.append(f"{x.nome}: queda {q[:5]}")
     except Exception as e: diz(repr(e))
 diz(f"\n{len(falhas)} falha(s): {falhas}")

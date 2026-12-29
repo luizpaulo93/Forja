@@ -33,7 +33,7 @@ public final class Qualidade {
             "Imagem da TV, mais nítida e mais pesada",
             "Imagem maior que a do console. Só para aparelho com folga",
             "Cada ajuste do seu jeito"};
-    static final String KEY = "qualidade", DEGRAU = "qualidade_degrau", TETO = "qualidade_teto", TAXA = "qualidade_taxa", PLACA = "qualidade_placa", FORCA = "gpu_forca", DISSE = "qualidade_disse";
+    static final String KEY = "qualidade", DEGRAU = "qualidade_degrau", TETO = "qualidade_teto", TAXA = "qualidade_taxa", PLACA = "qualidade_placa", FORCA = "gpu_forca", ADIANTA = "gpu_adianta", PISO = "qualidade_piso", DISSE = "qualidade_disse";
 
     private static boolean mexendo;   // a própria Qualidade escreve nos ajustes: não é uma mudança à mão
 
@@ -60,7 +60,7 @@ public final class Qualidade {
     /** A escolha da pessoa. De volta ao Automático, a medição começa de novo */
     public static void escolhe(Context c, String id, int nivel) {
         SharedPreferences.Editor e = p(c).edit().putInt(k(KEY, id), nivel);
-        if (nivel == AUTOMATICO) for (String x : new String[] {DEGRAU, TETO, TAXA, PLACA, DISSE}) e.remove(k(x, id));
+        if (nivel == AUTOMATICO) for (String x : new String[] {DEGRAU, TETO, TAXA, PISO, PLACA, DISSE}) e.remove(k(x, id));
         e.commit();
         zera();
         escreve(c, id);
@@ -85,13 +85,23 @@ public final class Qualidade {
             if (ScreenMode.fixed(id) == null) ScreenMode.set(c, id, n <= FLUIDO ? 1 : 0);
             ResScale.set(c, id, n == ECONOMIA ? 3 : n == MAXIMO ? 6 : ResScale.ONE);
             Integer taxa = null;
-            if (auto) { int t = p(c).getInt(k(TAXA, id), 0); if (t > 0 && aceita(c, id, t)) taxa = t; }
+            if (auto) {
+                Prefs.fpsCap(c, id, null);
+                livre = limite(c, id);   // o que o jogo teria sem a trava: o Automático não passa disso
+                Profile q = Profile.of(id);
+                if (!Prefs.limited(id) && Prefs.fpsCap(c, id) <= 0 && q != null && q.fpsTarget > 0) livre = q.fpsTarget;
+                int t = p(c).getInt(k(TAXA, id), 0);
+                if (t > 0 && (t == livre || aceita(c, id, t))) taxa = guardada(id, t);
+            }
             if (n == ECONOMIA && taxa == null && aceita(c, id, 30)) taxa = 30;
-            if (n == FLUIDO && !auto && aceita(c, id, 60)) taxa = Prefs.limited(id) ? 0 : 60;   // num jogo com limite próprio, 60 é guardado como 0
+            if (n == FLUIDO && !auto && aceita(c, id, 60)) taxa = guardada(id, 60);
             Prefs.fpsCap(c, id, taxa);
         } finally { mexendo = false; }
     }
 
+    private static int livre = 60;
+    /** Num jogo com limite próprio, 60 é guardado como 0 */
+    private static int guardada(String id, int fps) { return fps == 60 && Prefs.limited(id) ? 0 : fps; }
     private static int[] taxas(Context c, String id) { return Prefs.limited(id) ? Prefs.paceOffered(c, id) : Prefs.offeredCaps(c, id); }
     private static boolean aceita(Context c, String id, int fps) {
         if (Prefs.ownRate(c, id)) return false;   // o jogo escolhe a própria taxa: um limite não faria nada
@@ -129,7 +139,7 @@ public final class Qualidade {
         Map<String, String> f = placaDe(c, id);
         v = f == null ? FLUIDO : QualidadeRegra.partida(numero(f.get("gpu.vendor")), numero(f.get("gpu.device")));
         if (Prefs.lowRam(c) && v > FLUIDO) v = FLUIDO;
-        p(c).edit().putInt(k(DEGRAU, id), v).putString(k(PLACA, id), agora).remove(k(TETO, id)).remove(k(TAXA, id)).remove(k(DISSE, id)).commit();
+        p(c).edit().putInt(k(DEGRAU, id), v).putString(k(PLACA, id), agora).remove(k(TETO, id)).remove(k(TAXA, id)).remove(k(PISO, id)).remove(k(DISSE, id)).commit();
         return v;
     }
 
@@ -158,12 +168,60 @@ public final class Qualidade {
 
     private static void zera() { puladas = 0; n = 0; }
 
+    private static final QualidadeRegra.Subida subida = new QualidadeRegra.Subida();
+    private static String subindo;   // o jogo de que a subida fala
+    private static boolean contouSubida;
+
+    /** Solta a trava de quadros aos poucos quando o jogo a segura com sobra, e volta quando a taxa maior não firma. Verdadeiro quando mudou agora */
+    private static boolean sobe(GameActivity a, String id, float fps, float gpuMs) {
+        int guardou = p(a).getInt(k(TAXA, id), 0);
+        if (guardou <= 0 || Prefs.ownRate(a, id)) { subindo = null; subida.comeca(0, 0); return false; }
+        if (!id.equals(subindo) || subida.taxa != guardou && !subida.provando) {
+            subindo = id;
+            subida.comeca(p(a).getInt(k(PISO, id), guardou), guardou);
+        }
+        int[] v = taxas(a, id);
+        float hz = Prefs.displayMaxHz(a);
+        int antes = subida.taxa, acima = QualidadeRegra.vizinha(antes, true, v, livre, hz), abaixo = QualidadeRegra.vizinha(antes, false, v, livre, hz);
+        if (acima > 0 && !muda(a, id, acima)) acima = 0;
+        boolean provava = subida.provando;
+        int t = subida.le(fps, gpuMs > 0 ? gpuMs * fps / 1000f : Float.NaN, frio(a), acima, abaixo, android.os.SystemClock.elapsedRealtime());
+        if (t != antes) {
+            Native.note("Qualidade: " + (t > antes ? "tenta " : "volta a ") + t + " quadros (estava em " + antes + ")");
+            if (t < antes) firma(a, id, t, "Tentei " + antes + " quadros e não firmou. Fica em " + t + " e tento de novo mais tarde.");
+            limita(a, id, guardada(id, t));
+            zera();
+            return true;
+        }
+        if (provava && !subida.provando) {
+            firma(a, id, t, "Sobrou folga: subiu para " + t + " quadros.");
+            if (!contouSubida) { contouSubida = true; Toasts.makeText(a, "Qualidade automática: o jogo subiu para " + t + " quadros.", Toast.LENGTH_LONG).show(); }
+            zera();
+        }
+        return false;
+    }
+    /** Guarda a taxa que segurou, para a próxima abertura já começar nela */
+    private static void firma(Context c, String id, int t, String porque) {
+        p(c).edit().putInt(k(TAXA, id), t).commit();
+        mexendo = true;
+        try { Prefs.fpsCap(c, id, guardada(id, t)); } finally { mexendo = false; }
+        disse(c, id, porque);
+    }
+    /** Alguns jogos só trocam o limite ao abrir */
+    private static boolean muda(GameActivity a, String id, int t) { return !Prefs.limited(id) || a.heldNow(guardada(id, t)) != null; }
+    private static boolean frio(Context c) {
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        return pm == null || pm.getCurrentThermalStatus() <= PowerManager.THERMAL_STATUS_LIGHT && !pm.isPowerSaveMode();
+    }
+
     /** Duas vezes por segundo, só com o jogo rodando na tela. O próprio jogo manda: nada é lido fora do Automático */
     static void bate(GameActivity a, String id) {
         if (++batidas % 4 != 0) return;
-        if (nivel(a, id) != AUTOMATICO) { zera(); return; }
-        if (calor(a, id)) return;
+        adianta(a, id);
+        if (nivel(a, id) != AUTOMATICO) { zera(); subindo = null; return; }
+        if (calor(a, id)) { subindo = null; return; }
         if (!Native.fps(lido) || !(lido[0] > 5)) return;   // parado numa tela de espera
+        if (sobe(a, id, lido[0], lido[5]) || subida.provando) return;   // enquanto uma taxa nova é provada, a imagem não muda
         if (puladas < QualidadeRegra.PULA) { puladas++; return; }
         fps[n] = lido[0];
         gpu[n] = lido[5];
@@ -184,10 +242,12 @@ public final class Qualidade {
         String media = Math.round(l.fps) + " quadros por segundo";
         if (passo == QualidadeRegra.NADA) {
             boolean dobra = l.fps < 46 && l.firme(limite(a, id)) && l.carga < 0.65f && BuildConfig.NX_LSFG && BuildConfig.NX_ZEROFG && !Lsfg.on(a, id);   // só com a base firme: num jogo que engasga ela piora
+            if (subida.taxa > 0 && subida.taxa < livre && l.firme(limite(a, id))) { disse(a, id, "Firme em " + media + ". " + (subida.falhas > 0 ? "Mais que isso ainda não firmou; o app tenta de novo de tempos em tempos." : "Se sobrar folga, sobe sozinho.")); return; }
             disse(a, id, "Medido: " + media + ". Está bom assim." + (dobra ? " Para um movimento mais suave, experimente a Geração de quadros." : ""));
             return;
         }
         if (passo == QualidadeRegra.SOBE) {
+            if (subida.taxa > 0 && subida.taxa < livre && subida.falhas < 2) { disse(a, id, "Medido: " + media + ", com folga. Vou tentar mais quadros."); return; }   // a folga vira quadros antes de virar imagem
             if (d >= teto || d == BONITO && l.carga > 0.3f) { disse(a, id, "Medido: " + media + ", com folga. Está bom assim."); return; }
             // para cima só na próxima abertura: trocar a imagem no meio de um jogo que está bem não ajuda ninguém
             p(a).edit().putInt(k(DEGRAU, id), d + 1).commit();
@@ -204,8 +264,8 @@ public final class Qualidade {
         if (p(a).getInt(k(TAXA, id), 0) == 0 && !Prefs.ownRate(a, id)) {   // uma taxa mais baixa e firme parece mais lisa que uma que oscila
             int t = QualidadeRegra.taxaFirme(l, taxas(a, id), Prefs.displayMaxHz(a));
             if (t > 0 && (passo == QualidadeRegra.PROCESSADOR || d <= FLUIDO)) {
-                p(a).edit().putInt(k(TAXA, id), t).commit();
-                troca(a, id, "A taxa oscilava. Agora fica firme em " + t + " quadros.");
+                p(a).edit().putInt(k(TAXA, id), t).putInt(k(PISO, id), t).commit();
+                troca(a, id, "A taxa oscilava. Agora fica firme em " + t + " quadros. Se sobrar folga, sobe sozinho.");
                 return;
             }
         }
@@ -290,7 +350,37 @@ public final class Qualidade {
     }
     static boolean forca(Context c, String id) { return p(c).getBoolean(k(FORCA, id), false); }
     static void forca(Context c, String id, boolean on) { p(c).edit().putBoolean(k(FORCA, id), on).commit(); }
-    static void env(Context c, String id, List<String> env) { if (forca(c, id) && temForca(c, id)) env.add("DM_VK_GPU_FLOOR_AUTO=0"); }
+    static void env(Context c, String id, List<String> env) {
+        if (forca(c, id) && temForca(c, id)) env.add("DM_VK_GPU_FLOOR_AUTO=0");
+        contouSubida = false; subindo = null;
+        adiantado = quer(c, id) && frio(c);
+        if (temForca(c, id)) env.add(SPAN + (adiantado ? 100 : 0));
+    }
+
+    // ---- A placa de vídeo acelera antes da queda ----
+
+    /** O motor conta ao Android quanto cada quadro demorou de verdade, contra o tempo que ele tem: o relógio sobe antes de o quadro atrasar. Vale mudar com o jogo aberto */
+    private static final String SPAN = "DM_VK_ADPF_SPAN=";
+    private static boolean adiantado;
+    private static int morno, fresco;
+
+    /** Ligado de fábrica onde ajuda; nunca no nível Economia, que é para gastar menos */
+    static boolean adianta(Context c, String id) { return p(c).getBoolean(k(ADIANTA, id), true); }
+    private static boolean quer(Context c, String id) { return adianta(c, id) && temForca(c, id) && nivel(c, id) != ECONOMIA; }
+
+    /** Com o aparelho morno por um minuto, ou na economia de energia, para; volta depois de três minutos frio */
+    private static void adianta(GameActivity a, String id) {
+        if (batidas % 20 != 0) return;   // a cada 10 segundos
+        if (frio(a)) { fresco++; morno = 0; } else { morno++; fresco = 0; }
+        boolean liga = quer(a, id) && (adiantado ? morno < 6 : fresco >= 18);
+        if (liga == adiantado || !a.sendLive("env " + SPAN + (liga ? 100 : 0))) return;
+        adiantado = liga;
+        Native.note("Qualidade: a placa de vídeo " + (liga ? "volta a acelerar antes" : "para de acelerar antes, por calor ou economia de energia"));
+    }
+    static Ui.Setting linhaAdianta(MainActivity a, String id) {
+        return new Ui.Setting(a, "⏩", "Acelerar antes da queda", null).toggle(a, adianta(a, id), (b, on) -> p(a).edit().putBoolean(k(ADIANTA, id), on).commit())
+                .says("A placa de vídeo sobe a velocidade quando um quadro ameaça atrasar. Gasta um pouco mais de bateria e para se o aparelho esquentar", "O Android decide sozinho a velocidade da placa de vídeo");
+    }
 
     // ---- As linhas ----
 

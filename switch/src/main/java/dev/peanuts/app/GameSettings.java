@@ -325,7 +325,7 @@ final class GameSettings {
         advanced.add(new Ui.Setting(a, "⏲️", "Medição da GPU", v -> gpuTiming(a, g, again)).value(gpuTsLabel(a, id)).note("O que as marcas de tempo da GPU medem: por trecho deixa a resolução dinâmica ver o tempo real da GPU").chevron(a));
         // Speed-ups that pay off most on Qualcomm's driver (fewer draws for the GPU, less CPU a render pass); off by default (with either on, a tester lost the GPU on Adreno 830
         // with Turnip in 1-2 of 5 starts: open), each one can be turned on alone
-        if (Qualidade.temForca(a, id)) advanced.add(Qualidade.linhaForca(a, id));
+        if (Qualidade.temForca(a, id)) { advanced.add(Qualidade.linhaForca(a, id)); advanced.add(Qualidade.linhaAdianta(a, id)); }
         advanced.add(new Ui.Setting(a, "🧩", "Desenhos agrupados", null).toggle(a, Prefs.instancedDraws(a, id), (b, on) -> Prefs.instancedDraws(a, id, on))
                 .says("Peças repetidas desenhadas de uma vez", "Um desenho por peça"));
         advanced.add(new Ui.Setting(a, "🧱", "Passes de desenho clássicos", null).toggle(a, Prefs.classicPasses(a, id), (b, on) -> Prefs.classicPasses(a, id, on))
