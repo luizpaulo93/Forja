@@ -97,6 +97,12 @@ try:
                 im = Image.open("q/" + x).convert("RGB"); w, h = im.size; r, g, b = ImageStat.Stat(im.crop((0, h // 5, w // 6, h // 2))).mean
                 if b > r + 50 and b > g + 25: azuis.append(x)
             diz(f"{nome}-{forma}: {len(os.listdir('q'))} quadros, {len(azuis)} com a tela de abertura; processo {vivo(PAC + ':' + proc) or 'morto'}")
+            fs = sorted(os.listdir("q"))[15::3][:36]   # a abertura inteira, quadro a quadro, numa folha só
+            if fs:
+                ms = [Image.open("q/" + x).convert("RGB") for x in fs]; w, h = ms[0].size; k = 220 / max(w, h); w, h = int(w * k), int(h * k)
+                folha = Image.new("RGB", (9 * (w + 4), ((len(ms) + 8) // 9) * (h + 4)), "white")
+                for i, m in enumerate(ms): folha.paste(m.resize((w, h)), (i % 9 * (w + 4), i // 9 * (h + 4)))
+                n += 1; folha.save(f"{SAIDA}/{n:02d}-folha-{nome}-{forma}.png")
             if not azuis: falhas.append(f"{nome}-{forma}: a tela de abertura não apareceu")
             else:
                 n += 1; Image.open("q/" + max(azuis, key=lambda x: ImageStat.Stat(Image.open("q/" + x).convert("RGB")).stddev[1])).save(f"{SAIDA}/{n:02d}-abre-{nome}-{forma}.png")
