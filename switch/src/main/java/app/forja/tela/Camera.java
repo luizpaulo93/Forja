@@ -30,7 +30,7 @@ public final class Camera {
         if (j.console != Console.WIIU || !serve(j.nome) || !a.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return;
         LinearLayout c = Tela.cartao(pagina, "Movimento");
         boolean on = ligada(a, j.chave) && pode(a);
-        Tela.linha(c, "eye", "Jogar com a câmera", "A câmera vê a sua mão e faz o papel do Wii Remote. A imagem é lida no aparelho e não é gravada nem enviada. Muda ao abrir o jogo de novo", null).toggle(a, on, (x, liga) -> {
+        Tela.linha(c, "eye", "Jogar com a câmera", "A sua mão vira o Wii Remote. A imagem não é gravada nem enviada. Vale ao abrir o jogo", null).toggle(a, on, (x, liga) -> {
             if (liga && !pode(a)) { a.requestPermissions(new String[] {Manifest.permission.CAMERA}, PEDIDO); return; }
             WiiU.opcoes(a).escreve(j.chave, LIGADA, liga ? "1" : null);
             refaz.run();

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import app.forja.core.Contrato
@@ -79,7 +80,7 @@ object Movimento {
         if (a.naFrente) volta()
     }
 
-    fun menu(aberto: Boolean) { olho?.descansa = aberto; if (aberto) mao?.sumiu() }
+    fun menu(aberto: Boolean) { olho?.descansa = aberto; cartao?.visibility = if (aberto) View.INVISIBLE else View.VISIBLE; if (aberto) mao?.sumiu() }
 
     /** O jogo voltou para a frente, ou a pessoa pediu para tentar de novo */
     fun volta() {

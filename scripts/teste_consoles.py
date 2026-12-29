@@ -140,7 +140,7 @@ def g_da_tela(nome):
     from PIL import Image
     im = Image.open(tira(nome)).convert("RGB"); w, h = im.size
     return [v / 255 * 4 - 2 for v in im.getpixel((w // 4, h // 5))]
-def cameras(): return re.findall(r"Client Package Name: (\S+)", sh("dumpsys media.camera", ok=False))
+def cameras(): return re.findall(r"Client Package Name: ([\w.]+)", sh("dumpsys media.camera", ok=False))
 def camera():
     """A câmera no lugar do Wii Remote: só no jogo da lista, desligada de fábrica, com a permissão pedida só ao ligar, e o movimento de uma pessoa chegando ao jogo"""
     import statistics
@@ -157,6 +157,8 @@ def camera():
     if cameras(): falhas.append("camera: em uso fora do jogo")
     recomeca(); toca("Wii U", False, 3); toca("Prova Just Dance, Wii U", espera=4); toca("Jogar", False, 45)
     if not jogo_na_tela("wiiu"): return
+    # deitado de verdade, como fica quem joga: a câmera de mentira gira a imagem com a posição do aparelho, e não com a da tela
+    diz("deitar: " + adb("emu", "sensor", "set", "acceleration", "9.81:0:0").decode().strip()); time.sleep(12)
     v = []
     for k in range(16): v.append(g_da_tela(f"camera-anda-{k:02d}"))
     diz("em g: " + " ".join("(%.2f %.2f %.2f)" % tuple(x) for x in v)); mexe = [statistics.pstdev(x[a] for x in v) for a in range(3)]
@@ -168,9 +170,9 @@ def camera():
     if not any(t == "A" for t in textos()): toca("Vejo você", False, 2)
     p = acha("A|Controle da câmera, A", False)
     if p:
-        sh(f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 6000 &", ok=False); time.sleep(1.5); a = g_da_tela("camera-botao-a"); diz(f"com o A apertado: {a}")
+        seg = subprocess.Popen(["adb", "shell", f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 9000"]); time.sleep(3); a = g_da_tela("camera-botao-a"); diz(f"com o A apertado: {a}")
         if min(a) < 1.9: falhas.append("camera: o botão A não chegou ao jogo")
-        time.sleep(6)
+        seg.wait()
     volta(); time.sleep(2); foto("camera-menu"); volta(); time.sleep(3)
     sh("input keyevent 3"); time.sleep(6); diz(f"câmera em uso depois de sair: {cameras()}")
     if PAC in cameras(): falhas.append("camera: continuou ligada fora do jogo")
