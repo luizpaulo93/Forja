@@ -61,6 +61,7 @@ def barra(f):
 
 
 def wiiu():
+    if not os.path.isdir(PROVA): falhas.append("wiiu: a prova não compilou"); return
     sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", PROVA, RAIZ + "/Wii U/Jogos/", t=300)
     recomeca(); toca("Wii U", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 12); confere("wiiu-lista", "Prova do Forja")
     if not toca("Prova do Forja, Wii U", espera=4): return
@@ -88,46 +89,51 @@ try:
     sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
-    toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
+    P = os.environ.get("PARTE", "snes")
+    if P == "wiiu": wiiu()
+    if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
-    p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc")
-    poe(S + "/perspectiva.sfc", p)
-    z = io.BytesIO(); zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED).writestr("dentro/Super Mario World (USA).smc", b"\0" * 512 + baixa("snes", "PPU/Rings/Rings.sfc")); poe(S + "/Super Mario World.zip", z.getvalue())   # só o nome é de jogo: prova a capa pelo nome
-    poe(S + "/monstro.fig", baixa("snes", "Games/MonsterFarmJump/MonsterFarmJump.sfc"))
-    poe(S + "/leia.zip", b"nada")
-    coord = baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"); poe(N + "/coordenadas.n64", coord)
-    poe(N + "/controle.z64.gz", gzip.compress(baixa("n64", "Input/CPU/InputCPU.N64")))
-    b = bytearray(baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
-    toca("Procurar", False, 15); confere("snes-lista", "3 jogos", "Super Mario World")
-    arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
-    capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
-    anda("snes", "[Pp]erspectiva, Super Nintendo", "snes", ["22", "19"], (.1, .4, .9, .55))
-    confere("continuar", "Continuar", "SNES")
-    toca("SNES", False, 3); toca("[Pp]erspectiva, Super Nintendo", espera=3); toca("Continuar de onde parou", False, 12); foto("snes-depois-de-morrer")
-    # cada proporção e cada filtro
-    def ajusta(linha, valor):
-        volta()
-        if toca(linha, espera=2) and toca(valor, espera=2):
-            for _ in range(2):
-                if acha("Voltar ao jogo", False): break
-                volta()
-            toca("Voltar ao jogo", espera=3)
-    for v, nome in ((r"Pixels quadrados \(8:7\)", "8x7"), ("Esticada em 16:9", "16x9"), ("Preencher a tela", "cheia"), (r"Como na TV \(4:3\)", "4x3")): ajusta("Proporção da tela", v); foto("snes-proporcao-" + nome)
-    sh("settings put system user_rotation 1", ok=False); time.sleep(5); foto("snes-deitado"); volta(); foto("snes-menu-deitado"); toca("Voltar ao jogo", espera=2)
-    sh("settings put system user_rotation 0", ok=False); time.sleep(4)
-    volta(); toca("Proporção da tela", espera=2); toca("Tela larga de verdade, 16:9", espera=2); confere("snes-larga-pergunta", "O jogo reabre com outro núcleo"); toca("Trocar", False, 2); toca("Voltar ao jogo", espera=16); jogo_na_tela("snes"); foto("snes-larga")
-    sh("settings put system user_rotation 1", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("settings put system user_rotation 0", ok=False); time.sleep(3)
-    volta(); toca("Sair do jogo", espera=5)
-    recomeca(); toca("SNES", False, 3); toca("Super Mario World, Super Nintendo", espera=3); toca("Jogar", False, 12); jogo_na_tela("snes"); foto("snes-zip"); volta(); toca("Sair do jogo", espera=5)
-    if acha("Nintendo 64|N64", False):
-        toca("N64", False, 3); confere("n64-lista", "3 jogos", "Super Mario 64")
+    if P in ("snes", "n64"):
+        p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc")
+        poe(S + "/perspectiva.sfc", p)
+        z = io.BytesIO(); zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED).writestr("dentro/Super Mario World (USA).smc", b"\0" * 512 + baixa("snes", "PPU/Rings/Rings.sfc")); poe(S + "/Super Mario World.zip", z.getvalue())   # só o nome é de jogo: prova a capa pelo nome
+        poe(S + "/monstro.fig", baixa("snes", "Games/MonsterFarmJump/MonsterFarmJump.sfc"))
+        poe(S + "/leia.zip", b"nada")
+        coord = baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"); poe(N + "/coordenadas.n64", coord)
+        poe(N + "/controle.z64.gz", gzip.compress(baixa("n64", "Input/CPU/InputCPU.N64")))
+        b = bytearray(baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
+    if P == "snes":
+        toca("Procurar", False, 15); confere("snes-lista", "3 jogos", "Super Mario World")
+        arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
+        capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
+        anda("snes", "[Pp]erspectiva, Super Nintendo", "snes", ["22", "19"], (.1, .4, .9, .55))
+        confere("continuar", "Continuar", "SNES")
+        toca("SNES", False, 3); toca("[Pp]erspectiva, Super Nintendo", espera=3); toca("Continuar de onde parou", False, 12); foto("snes-depois-de-morrer")
+        # cada proporção e cada filtro
+        def ajusta(linha, valor):
+            volta()
+            if toca(linha, espera=2) and toca(valor, espera=2):
+                for _ in range(2):
+                    if acha("Voltar ao jogo", False): break
+                    volta()
+                toca("Voltar ao jogo", espera=3)
+        for v, nome in ((r"Pixels quadrados \(8:7\)", "8x7"), ("Esticada em 16:9", "16x9"), ("Preencher a tela", "cheia"), (r"Como na TV \(4:3\)", "4x3")): ajusta("Proporção da tela", v); foto("snes-proporcao-" + nome)
+        sh("settings put system user_rotation 1", ok=False); time.sleep(5); foto("snes-deitado"); volta(); foto("snes-menu-deitado"); toca("Voltar ao jogo", espera=2)
+        sh("settings put system user_rotation 0", ok=False); time.sleep(4)
+        volta(); toca("Proporção da tela", espera=2); toca("Tela larga de verdade, 16:9", espera=2); confere("snes-larga-pergunta", "O jogo reabre com outro núcleo"); toca("Trocar", False, 2); toca("Voltar ao jogo", espera=16); jogo_na_tela("snes"); foto("snes-larga")
+        sh("settings put system user_rotation 1", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("settings put system user_rotation 0", ok=False); time.sleep(3)
+        volta(); toca("Sair do jogo", espera=5)
+        recomeca(); toca("SNES", False, 3); toca("Super Mario World, Super Nintendo", espera=3); toca("Jogar", False, 12); jogo_na_tela("snes"); foto("snes-zip"); volta(); toca("Sair do jogo", espera=5)
+        recomeca(); toca("Todos", False, 3); confere("todos", "Super Nintendo", "Nintendo 64"); toca("SNES", False, 3)
+        toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
+        toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
+    if P == "n64":
+        toca("N64", False, 3); toca("Procurar", False, 15); confere("n64-lista", "3 jogos", "Super Mario 64")
+        arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
+        capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (.1, .3, .9, .6))
         for j in ("[Cc]oordenadas, Nintendo 64", "Super Mario 64, Nintendo 64"):
             recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 14); jogo_na_tela("n64"); foto("n64-jogo"); volta(); foto("n64-menu"); toca("Sair do jogo", espera=5)
-    if os.path.isdir(PROVA): wiiu()
-    recomeca(); toca("Todos", False, 3); confere("todos", "Super Nintendo"); toca("SNES", False, 3)
-    toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
-    toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
 except Exception as e:
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}")
     try: foto("parou")

@@ -299,7 +299,10 @@ try:
             time.sleep(1)
         toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações", "Forja " + re.escape(re.search(r"versionName=(\S+)", sh(f"dumpsys package {PAC}"))[1]) + "$")
         if toca("Procurar atualizações", False, 8): confere("atualizacoes", "Você tem a versão mais nova|Saiu o Forja"); toca("OK|Depois", False, 2)
-        if toca("Tutorial", False, 5): confere("sobre-tutorial", "Do APK até o jogo aberto"); volta()
+        if toca("Tutorial", False, 5):
+            for _ in range(4):
+                if "Do APK até o jogo aberto" in textos(): break   # às vezes a leitura ainda traz a tela de trás
+            confere("sobre-tutorial", "Do APK até o jogo aberto"); volta(); confere("sobre-volta", "Procurar atualizações")
         if toca("Jogos", False, 4): confere("sobre-jogos", "13 Sentinels")
         if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
         volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")

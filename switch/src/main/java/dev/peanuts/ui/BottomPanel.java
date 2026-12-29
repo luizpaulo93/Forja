@@ -287,7 +287,7 @@ public final class BottomPanel extends Presentation {
         TextView t = PUi.title(c, "Forja");
         t.setGravity(Gravity.CENTER);
         PUi.add(col, t, 16, PUi.wrap());
-        String id = dev.peanuts.update.Shown.version(BuildConfig.NX_PEANUTS_ID);
+        String id = BuildConfig.NX_PEANUTS_ID;
         if (id != null && !id.isEmpty()) {
             TextView v = PUi.text(c, id, 13, R.color.pn_text_2, 600);
             v.setGravity(Gravity.CENTER);

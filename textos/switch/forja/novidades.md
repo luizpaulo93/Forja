@@ -7,6 +7,7 @@
 - Três consoles novos: Super Nintendo, Nintendo 64 e Wii U, cada um com a aba, os ajustes e a pasta por jogo dele.
 - O app olha dentro do arquivo, descobre qual é o jogo e põe a capa sozinho.
 - Nos três, o jogo também volta no ponto exato em que você parou.
+
 ## Forja 0.1.4.1
 
 - A versão definitiva da 0.1.4, com o teste completo.
