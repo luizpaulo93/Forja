@@ -1,3 +1,9 @@
+## Forja 0.1.7
+
+- Nos Just Dance de Wii U, a câmera da frente pode fazer o papel do Wii Remote: a sua mão dança, e o jogo sente o movimento. Fica na página do jogo, em Jogar com a câmera, e vem desligada.
+- A imagem da câmera não é gravada nem enviada, e a câmera só fica ligada com o jogo aberto.
+- Os botões do Wii Remote ficam num cartão no alto da tela. Um controle comum também serve.
+
 ## Forja 0.1.6
 
 - Velocidade do jogo no Super Nintendo e no Nintendo 64: uma barra de 0,5x a 4x, com botões de 1% para acertar um valor como 115%. Fica na página do jogo e no menu dentro dele.
