@@ -88,6 +88,8 @@ public final class Qualidade {
             if (auto) {
                 Prefs.fpsCap(c, id, null);
                 livre = limite(c, id);   // o que o jogo teria sem a trava: o Automático não passa disso
+                Profile q = Profile.of(id);
+                if (!Prefs.limited(id) && Prefs.fpsCap(c, id) <= 0 && q != null && q.fpsTarget > 0) livre = q.fpsTarget;
                 int t = p(c).getInt(k(TAXA, id), 0);
                 if (t > 0 && (t == livre || aceita(c, id, t))) taxa = guardada(id, t);
             }
