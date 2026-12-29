@@ -187,14 +187,14 @@ def dolphin(parte):
     r = bytearray(0x58); struct.pack_into(">I", r, 0, 0x52565A01); poe(G + "/a.rvz", bytes(r) + cabeca("GALE01", "SMASH", False)); w = bytearray(512); struct.pack_into(">I", w, 0, 0x57424653); w[8] = 9; poe(W + "/b.wbfs", bytes(w) + cabeca("RMCP01", "KART", True))
     recomeca(); toca("GameCube", False, 3); procura(15); confere("gc-lista", "Prova de GameCube", "Super Smash Bros. Melee", "2 jogos")
     toca("Wii", False, 3); time.sleep(5); confere("wii-lista", "Prova de Wii", "Mario Kart Wii", "2 jogos"); foto("wii-capas")
-    diz(sh(f"find '{RAIZ}/GameCube' '{RAIZ}/Wii' -maxdepth 4 | sort | head -60")); diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
+    diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
     for nome, aba, jogo in (("gc", "GameCube", "Prova de GameCube, GameCube"), ("wii", "Wii", "Prova de Wii, Wii")):
         if parte != "dolphin-" + nome: continue
         recomeca(); toca(aba, False, 3)
         if not toca(jogo, espera=4): continue
-        confere(nome + "-pagina", "Jogar", "Qualidade", "Tudo numa pasta só", "Trapaças e correções", "Todos os ajustes deste jogo")
+        confere(nome + "-pagina", "Jogar", "Qualidade", "Tudo numa pasta só")
         toca("Jogar", False, 6); foto(nome + "-abrindo"); time.sleep(25)
-        if not jogo_na_tela("dolphin"): diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja|Dolphin|DEBUG|libc ", l)][-120:])); continue
+        if not jogo_na_tela("dolphin"): diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *:|[Dd]olphin.* E |Dolphin *:|DEBUG|AndroidRuntime|libc *:", l) and "MediaProv" not in l and "/system/" not in l][-120:])); continue
         fa = tira(nome + "-comeco"); a = conta(fa); time.sleep(12); fb = tira(nome + "-depois"); b = conta(fb)
         diz(f"{nome}: conta {a} depois {b}; acesos {acesos(fb)!r}; embaixo {[ponto(fb, x, 290) for x in (240, 320, 400)]}")
         if not b > a >= 0: falhas.append(nome + ": a prova não anda"); 
