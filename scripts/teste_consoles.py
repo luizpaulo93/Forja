@@ -96,8 +96,8 @@ def efeitos_wiiu():
     if n != 2: falhas.append(f"wiiu-efeitos: o número do jogo entrou em {n} arquivos, o teste não vale")
     adb("push", d, RAIZ + "/Wii U/Jogos/", t=300)
     def motor(nome, quer):
-        toca("Jogar|Continuar de onde parou", False, 30); jogo_na_tela("wiiu"); foto("wiiu-efeitos-" + nome); recomeca()
-        l = re.findall(r"wiiu: abrindo .*efeitos em segundo plano (\w+)", open(f"{SAIDA}/logcat.txt", errors="replace").read())
+        le = lambda: re.findall(r"wiiu: abrindo .*efeitos em segundo plano (\w+)", open(f"{SAIDA}/logcat.txt", errors="replace").read())
+        antes = len(le()); toca("Jogar|Continuar de onde parou", True, 30); jogo_na_tela("wiiu"); foto("wiiu-efeitos-" + nome); recomeca(); l = le()[antes:]
         diz(f"wiiu-efeitos, {nome}: o motor recebeu {l[-1:]}, esperado {quer}")
         if l[-1:] != [quer]: falhas.append(f"wiiu-efeitos, {nome}: o motor recebeu {l[-1:]}")
     def pagina(jogo): recomeca(); toca("Wii U", False, 3); procura(12); return toca(jogo + ", Wii U", espera=4)
