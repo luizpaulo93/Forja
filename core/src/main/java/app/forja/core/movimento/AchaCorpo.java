@@ -115,7 +115,7 @@ public final class AchaCorpo {
 
     /** Copia um quadrado girado da imagem em pé para a entrada de um modelo, de YUV para RGB entre de e ate. O que fica fora da imagem sai preto */
     static void recorta(Imagem im, float cx, float cy, float lado, float ang, int n, float de, float ate, ByteBuffer out) {
-        out.rewind();
+        ((java.nio.Buffer) out).rewind();   // no Android o rewind é de Buffer
         java.nio.FloatBuffer f = out.asFloatBuffer();
         float[] linha = new float[n * 3];
         int L = im.larguraEmPe(), A = im.alturaEmPe(), w = im.largura, h = im.altura, giro = ((im.giro % 360) + 360) % 360;
@@ -146,7 +146,7 @@ public final class AchaCorpo {
             }
             f.put(linha);
         }
-        out.rewind();
+        ((java.nio.Buffer) out).rewind();   // no Android o rewind é de Buffer
     }
     private static float lim(float x) { return x < 0 ? 0 : x > 255 ? 255 : x; }
 }
