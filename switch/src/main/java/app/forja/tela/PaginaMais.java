@@ -93,7 +93,10 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         topo.addView(r);
         boolean ponto = pasta != null && AbreMais.temPonto(j);
         PUi.add(topo, PUi.action(this, R.drawable.ic_play, ponto ? "Continuar de onde parou" : "Jogar", PUi.Kind.PRIMARY, v -> AbreMais.joga(this, j, false)), 16);
-        if (ponto) PUi.add(topo, PUi.button(this, "Abrir pelo save do jogo", PUi.Kind.QUIET, v -> AbreMais.joga(this, j, true)), 6);
+        if (ponto) {
+            PUi.add(topo, PUi.button(this, "Abrir pelo save do jogo", PUi.Kind.QUIET, v -> AbreMais.joga(this, j, true)), 6);
+            PUi.add(topo, PUi.small(this, "Ponto guardado " + Continuar.quando(AbreMais.quandoPonto(j))), 8);
+        }
         PUi.add(c, topo, 12);
 
         int n = m.nivel(this, j.chave);

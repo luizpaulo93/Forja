@@ -68,11 +68,16 @@ final class AbreMais {
     static void versao(Context c, JogosMais.Jogo j, File f) { Forja.prefs(c).edit().putString("versao_" + j.id(), f == null ? null : f.getPath()).apply(); }
 
     /** Há um ponto de onde parou, na pasta do jogo */
-    static boolean temPonto(JogosMais.Jogo j) {
-        if (j.console == Console.WIIU) return WiiU.ponto(j.chave).length() > 0;
+    static boolean temPonto(JogosMais.Jogo j) { return quandoPonto(j) > 0; }
+
+    /** Quando o ponto em que a pessoa parou foi guardado, 0 se não há um */
+    static long quandoPonto(JogosMais.Jogo j) {
+        if (j.console == Console.WIIU) { File f = WiiU.ponto(j.chave); return f.length() > 0 ? f.lastModified() : 0; }
         File d = j.pasta();
         File[] l = d == null ? null : new File(d, Pastas.SAVES + "/Estados").listFiles((x, n) -> n.startsWith("auto."));
-        return l != null && l.length > 0;
+        long t = 0;
+        if (l != null) for (File f : l) t = Math.max(t, f.lastModified());
+        return t;
     }
 
     static void joga(Activity a, JogosMais.Jogo j, boolean doInicio) {
