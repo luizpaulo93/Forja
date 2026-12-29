@@ -134,6 +134,51 @@ def wiiu():
     recomeca(); toca("Wii U", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wiiu-ajustes", "Ajustes do Wii U"); toca("Todos os ajustes do Wii U", espera=6); foto("wiiu-tudo"); diz(f"      tudo: {textos()[:60]}"); recomeca()
 
 
+DANCA = os.path.join(os.path.dirname(PROVA), "Prova Just Dance")
+def g_da_tela(nome):
+    """O acelerômetro que o programa de teste pintou, em g"""
+    from PIL import Image
+    im = Image.open(tira(nome)).convert("RGB"); w, h = im.size
+    return [v / 255 * 4 - 2 for v in im.getpixel((w // 2, h // 2))]
+def cameras(): return re.findall(r"Client Package Name: (\S+)", sh("dumpsys media.camera", ok=False))
+def camera():
+    """A câmera no lugar do Wii Remote: só no jogo da lista, desligada de fábrica, com a permissão pedida só ao ligar, e o movimento de uma pessoa chegando ao jogo"""
+    import statistics
+    for p in (PROVA, DANCA):
+        if not os.path.isdir(p): falhas.append("camera: a prova não compilou"); return
+        sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", p, RAIZ + "/Wii U/Jogos/", t=300)
+    sh(f"pm revoke {PAC} android.permission.CAMERA", ok=False)
+    recomeca(); toca("Wii U", False, 3); procura(12); toca("Prova do Forja, Wii U", espera=4); acha("Tudo numa pasta só")
+    if any("Jogar com a câmera" in t for t in textos()): falhas.append("camera: a opção apareceu num jogo fora da lista")
+    recomeca(); toca("Wii U", False, 3); toca("Prova Just Dance, Wii U", espera=4); confere("camera-pagina", "Jogar com a câmera")
+    toca("Jogar com a câmera", espera=3); foto("camera-permissao"); diz(f"      permissão: {textos()[:20]}")
+    if not toca("While using the app|Durante o uso do app", False, 4): return
+    confere("camera-ligada", "Mão que segura o controle"); diz(f"câmera em uso na página: {cameras()}")
+    if cameras(): falhas.append("camera: em uso fora do jogo")
+    recomeca(); toca("Wii U", False, 3); toca("Prova Just Dance, Wii U", espera=4); toca("Jogar", False, 45)
+    if not jogo_na_tela("wiiu"): return
+    v = []
+    for k in range(16): v.append(g_da_tela(f"camera-anda-{k:02d}"))
+    diz("em g: " + " ".join("(%.2f %.2f %.2f)" % tuple(x) for x in v)); mexe = [statistics.pstdev(x[a] for x in v) for a in range(3)]
+    diz(f"      na tela: {textos()[:30]}\nmovimento em cada eixo: {mexe}; câmera em uso: {cameras()}")
+    if all(max(x) < -1.9 for x in v): falhas.append("camera: o jogo não achou o Wii Remote")
+    if max(mexe) < .1: falhas.append("camera: o movimento não chegou ao jogo")
+    if PAC not in cameras(): falhas.append("camera: não está em uso no jogo")
+    if acha("Vejo você", False) is None: falhas.append("camera: não viu a pessoa")
+    if not any(t == "A" for t in textos()): toca("Vejo você", False, 2)
+    p = acha("A|Controle da câmera, A", False)
+    if p:
+        sh(f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 6000 &", ok=False); time.sleep(1.5); a = g_da_tela("camera-botao-a"); diz(f"com o A apertado: {a}")
+        if min(a) < 1.9: falhas.append("camera: o botão A não chegou ao jogo")
+        time.sleep(6)
+    volta(); time.sleep(2); foto("camera-menu"); volta(); time.sleep(3)
+    sh("input keyevent 3"); time.sleep(6); diz(f"câmera em uso depois de sair: {cameras()}")
+    if PAC in cameras(): falhas.append("camera: continuou ligada fora do jogo")
+    recomeca(); toca("Wii U", False, 3); toca("Prova Just Dance, Wii U", espera=4); toca("Jogar com a câmera", espera=3); toca("Abrir pelo save do jogo|Jogar", espera=45); z = g_da_tela("camera-desligada"); diz(f"desligada: {z}, em uso {cameras()}")
+    if cameras() or max(z) > -1.9: falhas.append("camera: desligada, ainda agiu")
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: movimento", l)][-60:]))
+
+
 import subprocess   # o registro vai sendo escrito aqui fora: se o Android virtual cair, o motivo fica
 registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
 try:
@@ -144,6 +189,7 @@ try:
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
     if P == "wiiu": wiiu(); queda_wiiu()
+    if P == "camera": camera()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):

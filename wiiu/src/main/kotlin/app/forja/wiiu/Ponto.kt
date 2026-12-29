@@ -36,6 +36,7 @@ object Ponto {
         val a = tela ?: return
         rodando = true
         segundos = 0
+        Movimento.comecou(a)
         val i = id()
         val f = arquivo(i)
         val tenta = tentativa(i)

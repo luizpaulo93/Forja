@@ -103,6 +103,8 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         int n = m.nivel(this, j.chave);
         Tela.linha(Tela.cartao(c, null), "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], x -> AjustesMais.qualidade(this, m, j.chave, j.nome, this::monta));
 
+        Camera.cartao(this, c, j, this::monta);
+
         List<File> vs = AbreMais.versoes(j);
         if (!vs.isEmpty()) {
             File e = AbreMais.versao(this, j);
@@ -136,6 +138,11 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         int k = 0;
         for (int i = 0; i < vs.size(); i++) { nomes[i + 1] = AbreMais.nome(vs.get(i)); if (vs.get(i).equals(agora)) k = i + 1; }
         new Sheet(this).setTitle("O que abre no Jogar").setSingleChoiceItems(nomes, k, (d, w) -> { AbreMais.versao(this, j, w == 0 ? null : vs.get(w - 1)); d.dismiss(); monta(); }).setNegativeButton("Cancelar", null).show();
+    }
+
+    @Override public void onRequestPermissionsResult(int pedido, String[] quais, int[] res) {
+        super.onRequestPermissionsResult(pedido, quais, res);
+        if (pedido == Camera.PEDIDO && j != null) Camera.resposta(this, j, this::monta);
     }
 
     // ---- As partes da pasta ----

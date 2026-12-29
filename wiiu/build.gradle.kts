@@ -36,4 +36,5 @@ dependencies {
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")   // lê a mão na imagem da câmera, no processador
 }

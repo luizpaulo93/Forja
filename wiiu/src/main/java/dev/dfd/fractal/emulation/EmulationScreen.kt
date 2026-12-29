@@ -414,6 +414,7 @@ fun EmulationScreen(
 
     LaunchedEffect(drawerState.isClosed) {
         app.forja.wiiu.Ponto.noMenu = !drawerState.isClosed
+        app.forja.wiiu.Movimento.menu(!drawerState.isClosed)
         setInputListeningEnabled(drawerState.isClosed)
         if (drawerState.isClosed) {
             viewModel.saveDisplayOptions()

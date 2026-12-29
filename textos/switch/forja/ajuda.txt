@@ -956,3 +956,12 @@ faz: Mostra num canto da tela quantos quadros o jogo está fazendo.
 # Mais: Todos os ajustes do Wii U
 faz: Abre a tela completa: cada botão do controle, os pacotes gráficos de cada jogo, os drivers, as atualizações instaladas, as contas e os aparelhos USB.
 quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
+
+# Mais: Jogar com a câmera
+faz: A câmera da frente acompanha a sua mão, e o jogo sente o movimento como se você segurasse um Wii Remote. A imagem fica só na memória do aparelho enquanto é lida: não é gravada nem enviada. Fora do jogo, a câmera fica desligada.
+quando: Para dançar sem um controle de movimento. Só aparece nos jogos que já aceitam a câmera: por enquanto, os Just Dance de Wii U.
+melhor: Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros, com o corpo todo na imagem. O jogo recebe um pequeno atraso, e girar só o pulso quase não conta. Os botões ficam no cartão da câmera, no alto da tela, ou num controle comum.
+
+# Mais: Mão que segura o controle
+faz: Diz qual das suas mãos a câmera acompanha.
+melhor: Direita, que é a mão que o Just Dance pede.
