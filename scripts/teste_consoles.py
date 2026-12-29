@@ -202,7 +202,11 @@ def dolphin(parte):
         confere(nome + "-pagina", "Jogar", "Qualidade", "Tudo numa pasta só")
         toca("Jogar", False, 6); foto(nome + "-abrindo"); time.sleep(25)
         if not jogo_na_tela("dolphin"): diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *:|Dolphin *:| F DEBUG|E AndroidRuntime| F libc", l)][-120:])); continue
-        fa = tira(nome + "-comeco"); a = conta(fa); time.sleep(12); fb = tira(nome + "-depois"); b = conta(fb)
+        fa = tira(nome + "-comeco"); a = conta(fa)
+        for _ in range(6):   # o aparelho virtual às vezes demora para mostrar a primeira imagem
+            if a >= 0: break
+            time.sleep(10); fa = tira(nome + "-comeco"); a = conta(fa)
+        time.sleep(12); fb = tira(nome + "-depois"); b = conta(fb)
         diz(f"{nome}: conta {a} depois {b}; acesos {acesos(fb)!r}; embaixo {[ponto(fb, x, 290) for x in (240, 320, 400)]}")
         if not b > a >= 0: falhas.append(nome + ": a prova não anda"); 
         # os botões da tela: aperta cada canto e vê o que a prova recebeu
