@@ -172,7 +172,7 @@ def wiiu(pasta):
 
 
 # O do Wii e do GameCube sai de nucleo-dolphin.yml: o Dolphin 2612 com o nativo/dolphin do Forja. Os dois SHA-256 são os de dolphin.sha256
-DOLPHIN = {'dolphin-libs.zip': '', 'dolphin-dados.zip': ''}
+DOLPHIN = {'dolphin-libs.zip': '3e4343aa4bd5a68afc98489656f577589003c0cc5b203e68a202f83bf163b4a1', 'dolphin-dados.zip': 'bd11433c3baec1e9e6adc7b2a3f042675018ab9177a2485a7fc8787995a0f2e0'}
 TROCAS_DOLPHIN = {b'libhook_impl.so': b'libdphk_impl.so', b'libmain_hook.so': b'libdpmn_hook.so', b'libfile_redirect_hook.so': b'libdpfr_redirect_hook.so',
                   b'libgsl_alloc_hook.so': b'libdpg_alloc_hook.so'}
 

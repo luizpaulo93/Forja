@@ -19,3 +19,4 @@ javac.*.args
 /dolphin/src/main/assets/
 /retro/src/main/jniLibs/
 /scripts/prova-wiiu/saida/
+/scripts/prova-dolphin/saida/

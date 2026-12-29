@@ -111,6 +111,9 @@ jobs:
       - name: O programa de teste do Wii U
         if: matrix.parte == 'wiiu'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
+      - name: Os programas de teste do GameCube e do Wii
+        if: matrix.parte == 'dolphin'
+        run: docker run --rm -v $PWD/scripts/prova-dolphin:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |

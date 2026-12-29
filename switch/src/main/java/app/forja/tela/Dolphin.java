@@ -78,7 +78,7 @@ public final class Dolphin {
 
     private static final class Nivel extends PorNivel {
         final String nome; Opcoes o;
-        Nivel(boolean wii) { super(lista(wii), NOTAS, SOBRE); nome = wii ? "wii" : "gamecube"; }
+        Nivel(boolean wii) { super(Dolphin.lista(wii), NOTAS, SOBRE); nome = wii ? "wii" : "gamecube"; }
         @Override public synchronized Opcoes opcoes(Context c) { return o == null ? o = new Opcoes(new File(c.getFilesDir(), "mais/" + nome + ".json")) : o; }
         @Override String doNivel(Context c, String jogo, int n, Opcoes.Opcao q) {
             if (q == RESOLUCAO) return n == Qualidade.ECONOMIA ? "1" : n == Qualidade.FLUIDO ? "2" : n == Qualidade.BONITO ? "4" : n == Qualidade.MAXIMO ? "6" : opcoes(c).le(jogo, "medido", partida(c));
