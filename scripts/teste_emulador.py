@@ -84,8 +84,11 @@ ABAS = ("Todos", "Switch", "Wii U", "PS2", "Wii", "GameCube", "N64", "SNES")
 def toca(alvo, rola=True, espera=3):
     p = acha(alvo, rola)
     if not p and alvo in ABAS and not rola:   # a fila de abas anda para os lados
-        for de, ate in ((900, 200), (900, 200), (200, 900), (200, 900)):
-            sh(f"input swipe {de} 390 {ate} 390 400"); time.sleep(1); p = acha(alvo, rola)
+        for vez in range(5):
+            y = next((q[1] for q in (acha(x, False) for x in ABAS) if q and q[1] < 700), None)
+            if y is None: sh("input swipe 540 900 540 1900 200"); time.sleep(1); continue   # a página desceu, e as abas ficaram para cima
+            de, ate = (900, 250) if vez < 3 else (250, 1000)
+            sh(f"input swipe {de} {y} {ate} {y} 500"); time.sleep(2.5); p = acha(alvo, rola)   # espera a fila parar
             if p: break
     if not p:
         falhas.append(f"não achei '{alvo}'")

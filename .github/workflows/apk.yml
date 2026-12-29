@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       partes: { description: "Só estas partes do teste, em JSON; vazio, todas", default: "" }
+      saves: { description: "sim: também o teste dos saves entre dois aparelhos, quando partes não está vazio", default: "" }
 concurrency:
   group: apk-${{ github.ref_name }}
   cancel-in-progress: true
@@ -156,7 +157,7 @@ jobs:
 
   saves:
     needs: apk
-    if: github.ref_name != 'novos-consoles' && !inputs.partes
+    if: github.ref_name != 'novos-consoles' && (!inputs.partes || inputs.saves == 'sim')
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:

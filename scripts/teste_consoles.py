@@ -217,6 +217,7 @@ def dolphin(parte):
             for x in (.30, .65):
                 X = int(e + x * (d - e)); p = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(7.5); f = tira(f"wii-ponteiro-{int(x * 100)}"); p.wait(); v.append(azul(f)); diz(f"      ponteiro em {x} 0.5: a prova o vê em {v[-1]}")
             if not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("wii: o ponteiro não segue o dedo")
+            adb("emu", "sensor", "set", "acceleration", "0:9.81:0")   # em pé de novo
         volta(); foto(nome + "-menu"); diz(f"      menu: {textos()[:60]}")
         toca("Ajustes deste jogo", False, 5); confere(nome + "-ajustes-no-jogo", "Qualidade", "Imagem", "Controle"); volta(); time.sleep(3)
         for vez in ("inicio", "botao"):
@@ -225,6 +226,7 @@ def dolphin(parte):
                 sh("input keyevent 3"); time.sleep(20); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:dolphin)", ok=False)
             else: volta(); toca("Sair do jogo", False, 14); foto(nome + "-saiu")
             diz(sh(f"find '{RAIZ}/GameCube/Por jogo' '{RAIZ}/Wii/Por jogo' -type f | xargs -d '\\n' ls -l", ok=False))
+            sh("input keyevent 3; wm user-rotation lock 0", ok=False); time.sleep(2)   # deitado, a página não cabe no jeito de rolar do teste
             recomeca(); toca(aba, False, 3); toca(jogo, espera=4); confere(f"{nome}-pagina-{vez}", "Continuar de onde parou")
             toca("Continuar de onde parou", False, 8); serie = []
             for k in range(8): serie.append(conta(tira(f"{nome}-{vez}-{k}"))); time.sleep(4)
