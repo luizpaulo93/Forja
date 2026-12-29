@@ -1,0 +1,756 @@
+diff --git a/src/Cafe/IOSU/fsa/iosu_fsa.cpp b/src/Cafe/IOSU/fsa/iosu_fsa.cpp
+index 884c89a..021e5b9 100644
+--- a/src/Cafe/IOSU/fsa/iosu_fsa.cpp
++++ b/src/Cafe/IOSU/fsa/iosu_fsa.cpp
+@@ -1,3 +1,4 @@
++#include "Cafe/SaveState/EstadoAberto.h"
+ #include "Cafe/HW/Espresso/Debugger/GuestWatch.h"
+ #include "Common/CafeStaticVar.h"
+ #include "fsa_types.h"
+@@ -20,6 +21,8 @@ namespace iosu
+ 		CafeStaticVar<iosu::kernel::IOSMessage, 352> _m_sFSAIoMsgQueueMsgBuffer{s_fsaStaticData};
+ 		std::thread sFSAIoThread;
+ 
++		std::recursive_mutex s_forjaTrava; // held while a command runs, so a save state never sees half of one
++
+ 		struct FSAClient // IOSU's counterpart to the coreinit FSClient struct
+ 		{
+ 			std::string workingDirectory;
+@@ -175,6 +178,9 @@ namespace iosu
+ 				bool isAllocated{false};
+ 				FSCVirtualFile* fscFile;
+ 				uint16 handleCheckValue;
++				std::string caminho; // Forja: to open it again in another process
++				uint8 acesso{0};
++				uint32 lidos{0};
+ 			};
+ 
+ 		public:
+@@ -198,6 +204,108 @@ namespace iosu
+ 				return FSA_RESULT::FATAL_ERROR;
+ 			}
+ 
++			void Anota(FSResHandle handle, std::string caminho, FSC_ACCESS_FLAG acesso)
++			{
++				auto& it = m_handleTable.at((uint32)handle >> 16);
++				it.caminho = std::move(caminho);
++				it.acesso = (uint8)acesso;
++				it.lidos = 0;
++			}
++
++			std::string Caminho(FSResHandle handle)
++			{
++				return m_handleTable.at((uint32)handle >> 16).caminho;
++			}
++
++			void ContaLido(FSResHandle handle)
++			{
++				if (GetByHandle(handle))
++					m_handleTable.at((uint32)handle >> 16).lidos++;
++			}
++
++			void Guarda(ForjaSaida& s, bool pasta)
++			{
++				uint32 n = 0;
++				for (auto& it : m_handleTable)
++					n += it.isAllocated ? 1 : 0;
++				s.P(m_currentCounter);
++				s.P(n);
++				for (size_t i = 0; i < m_handleTable.size(); i++)
++				{
++					auto& it = m_handleTable[i];
++					if (!it.isAllocated)
++						continue;
++					s.P((uint32)i);
++					s.P(it.handleCheckValue);
++					s.P(it.acesso);
++					s.P(pasta ? it.lidos : (uint32)fsc_getFileSeek(it.fscFile));
++					s.S(it.caminho);
++				}
++			}
++
++			bool Devolve(ForjaEntrada& e, bool pasta)
++			{
++				const uint32 contador = e.G<uint32>();
++				const uint32 n = e.N((uint32)m_handleTable.size());
++				struct Um { uint32 i; uint16 confere; uint8 acesso; uint32 onde; std::string caminho; };
++				std::vector<Um> todos;
++				for (uint32 k = 0; k < n && e.ok; k++)
++				{
++					Um u;
++					u.i = e.G<uint32>();
++					u.confere = e.G<uint16>();
++					u.acesso = e.G<uint8>();
++					u.onde = e.G<uint32>();
++					u.caminho = e.S();
++					if (u.i >= m_handleTable.size())
++						e.ok = false;
++					todos.push_back(std::move(u));
++				}
++				if (!e.ok)
++					return false;
++				for (auto& it : m_handleTable)
++				{
++					if (!it.isAllocated)
++						continue;
++					fsc_close(it.fscFile);
++					it.fscFile = nullptr;
++					it.isAllocated = false;
++				}
++				m_currentCounter = contador;
++				for (auto& u : todos)
++				{
++					// opened as it is now: never created nor emptied again
++					FSC_ACCESS_FLAG acesso = (FSC_ACCESS_FLAG)(u.acesso & ~((uint8)FSC_ACCESS_FLAG::FILE_ALWAYS_CREATE | (uint8)FSC_ACCESS_FLAG::FILE_ALLOW_CREATE));
++					sint32 r = 0;
++					FSCVirtualFile* f = fsc_open(u.caminho.c_str(), acesso, &r);
++					if (f && f->fscGetType() != (pasta ? FSC_TYPE_DIRECTORY : FSC_TYPE_FILE))
++					{
++						delete f;
++						f = nullptr;
++					}
++					if (!f)
++					{
++						cemuLog_log(LogType::Force, "SaveState: can't open {} again", u.caminho);
++						continue;
++					}
++					if (pasta)
++					{
++						FSCDirEntry lixo;
++						for (uint32 k = 0; k < u.onde && fsc_nextDir(f, &lixo); k++) {}
++					}
++					else
++						fsc_setFileSeek(f, std::min(u.onde, fsc_getFileSize(f)));
++					auto& it = m_handleTable[u.i];
++					it.fscFile = f;
++					it.handleCheckValue = u.confere;
++					it.caminho = u.caminho;
++					it.acesso = u.acesso;
++					it.lidos = pasta ? u.onde : 0;
++					it.isAllocated = true;
++				}
++				return true;
++			}
++
+ 			FSA_RESULT ReleaseHandle(FSResHandle handle)
+ 			{
+ 				uint16 index = (uint16)((uint32)handle >> 16);
+@@ -300,6 +408,7 @@ namespace iosu
+ 				return FSA_RESULT::MAX_FILES;
+ 			}
+ 			*fileHandle = fsFileHandle;
++			sFileHandleTable.Anota(fsFileHandle, __FSATranslatePath(client, path), accessModifier);
+ 			cemuLog_log(LogType::CoreinitFile, "Open file {} (access: {} result: ok handle: 0x{})", path, accessModifierStr, (uint32)*fileHandle);
+ 			return FSA_RESULT::OK;
+ 		}
+@@ -324,6 +433,7 @@ namespace iosu
+ 				return FSA_RESULT::MAX_DIRS;
+ 			}
+ 			*dirHandle = fsDirHandle;
++			sDirHandleTable.Anota(fsDirHandle, __FSATranslatePath(client, path), FSC_ACCESS_FLAG::OPEN_DIR | FSC_ACCESS_FLAG::OPEN_FILE);
+ 			cemuLog_log(LogType::CoreinitFile, "Open directory {} (result: ok handle: 0x{})", path, (uint32)*dirHandle);
+ 			return FSA_RESULT::OK;
+ 		}
+@@ -558,6 +668,7 @@ namespace iosu
+ 			FSCDirEntry fscDirEntry;
+ 			if (fsc_nextDir(fscFile, &fscDirEntry) == false)
+ 				return FSA_RESULT::END_OF_DIRECTORY;
++			sDirHandleTable.ContaLido((sint32)shimBuffer->request.cmdReadDir.dirHandle);
+ 			strcpy(dirEntryOut->name, fscDirEntry.path);
+ 			FSFlag statFlag = FSFlag::NONE;
+ 			dirEntryOut->stat.size = 0;
+@@ -603,6 +714,7 @@ namespace iosu
+ 			}
+ 			if (!fscFile->fscRewindDir())
+ 				return FSA_RESULT::FATAL_ERROR;
++			sDirHandleTable.Anota((sint32)shimBuffer->request.cmdRewindDir.dirHandle, sDirHandleTable.Caminho((sint32)shimBuffer->request.cmdRewindDir.dirHandle), FSC_ACCESS_FLAG::OPEN_DIR | FSC_ACCESS_FLAG::OPEN_FILE);
+ 
+ 			return FSA_RESULT::OK;
+ 		}
+@@ -844,6 +956,7 @@ namespace iosu
+ 					return; // shutdown signaled
+ 				IPCCommandBody* cmd = MEMPTR<IPCCommandBody>(msg).GetPtr();
+ 				uint32 clientHandle = (uint32)cmd->devHandle;
++				std::lock_guard forjaTrava(s_forjaTrava);
+ 				if (cmd->cmdId == IPCCommandId::IOS_OPEN)
+ 				{
+ 					sint32 clientIndex = 0;
+@@ -888,6 +1001,48 @@ namespace iosu
+ 			}
+ 		}
+ 
++		void Forja_Guarda(ForjaSaida& s)
++		{
++			std::lock_guard trava(s_forjaTrava);
++			uint32 n = 0;
++			for (auto& c : sFSAClientArray)
++				n += c.isAllocated ? 1 : 0;
++			s.P(n);
++			for (size_t i = 0; i < sFSAClientArray.size(); i++)
++			{
++				if (!sFSAClientArray[i].isAllocated)
++					continue;
++				s.P((uint32)i);
++				s.S(sFSAClientArray[i].workingDirectory);
++			}
++			sFileHandleTable.Guarda(s, false);
++			sDirHandleTable.Guarda(s, true);
++		}
++
++		bool Forja_Devolve(ForjaEntrada& e)
++		{
++			std::lock_guard trava(s_forjaTrava);
++			const uint32 n = e.N((uint32)sFSAClientArray.size());
++			std::vector<std::pair<uint32, std::string>> clientes;
++			for (uint32 k = 0; k < n && e.ok; k++)
++			{
++				const uint32 i = e.G<uint32>();
++				clientes.emplace_back(i, e.S());
++				if (i >= sFSAClientArray.size())
++					e.ok = false;
++			}
++			if (!e.ok)
++				return false;
++			for (auto& c : sFSAClientArray)
++				c.ReleaseAndCleanup();
++			for (auto& [i, pasta] : clientes)
++			{
++				sFSAClientArray[i].AllocateAndInitialize();
++				sFSAClientArray[i].workingDirectory = pasta;
++			}
++			return sFileHandleTable.Devolve(e, false) && sDirHandleTable.Devolve(e, true);
++		}
++
+ 		void Initialize()
+ 		{
+ 			s_fsaStaticData.Allocate();
+diff --git a/src/Cafe/IOSU/kernel/iosu_kernel.cpp b/src/Cafe/IOSU/kernel/iosu_kernel.cpp
+index 0c6bd2d..6f6cda5 100644
+--- a/src/Cafe/IOSU/kernel/iosu_kernel.cpp
++++ b/src/Cafe/IOSU/kernel/iosu_kernel.cpp
+@@ -4,6 +4,7 @@
+ #include "Cafe/OS/libs/coreinit/coreinit_IPC.h"
+ #include "util/highresolutiontimer/HighResolutionTimer.h"
+ #include "Common/CafeStaticVar.h"
++#include "Cafe/SaveState/EstadoAberto.h"
+ 
+ namespace iosu
+ {
+@@ -448,11 +449,101 @@ namespace iosu
+ 		};
+ 
+ 		IPCActiveDeviceHandle sActiveDeviceHandles[MAX_NUM_ACTIVE_DEV_HANDLES];
++		static uint32 sHandleCreationCounter = 1;
++
++		/* Forja: the handles the game holds, for a save state that opens in another process */
++
++		// commands sent by the game and not answered yet
++		uint32 Forja_ComandosNoAr()
++		{
++			sIPCDispatchableCommandPoolLock.lock();
++			const uint32 livres = (uint32)sIPCFreeDispatchableCommands.size();
++			sIPCDispatchableCommandPoolLock.unlock();
++			return (uint32)sIPCDispatchableCommandPool.GetCount() - livres;
++		}
++
++		void Forja_Guarda(ForjaSaida& s)
++		{
++			std::unique_lock _lock(sInternalMutex);
++			uint32 n = 0;
++			for (auto& it : sActiveDeviceHandles)
++				n += it.isSet ? 1 : 0;
++			s.P(sHandleCreationCounter);
++			s.P(n);
++			for (size_t i = 0; i < MAX_NUM_ACTIVE_DEV_HANDLES; i++)
++			{
++				auto& it = sActiveDeviceHandles[i];
++				if (!it.isSet)
++					continue;
++				s.P((uint32)i);
++				s.P(it.handleCheckValue);
++				s.P((uint8)(it.hasDispatchTargetHandle ? 1 : 0));
++				s.P((uint32)it.dispatchTargetHandle);
++				s.S(it.path);
++			}
++		}
++
++		bool Forja_Devolve(ForjaEntrada& e, std::vector<uint32>& abertos)
++		{
++			std::unique_lock _lock(sInternalMutex);
++			const uint32 contador = e.G<uint32>();
++			const uint32 n = e.N((uint32)MAX_NUM_ACTIVE_DEV_HANDLES);
++			IPCActiveDeviceHandle novos[MAX_NUM_ACTIVE_DEV_HANDLES];
++			for (uint32 k = 0; k < n && e.ok; k++)
++			{
++				const uint32 i = e.G<uint32>();
++				const uint32 confere = e.G<uint32>();
++				const uint8 tem = e.G<uint8>();
++				const uint32 alvo = e.G<uint32>();
++				std::string path = e.S();
++				if (i >= MAX_NUM_ACTIVE_DEV_HANDLES)
++					e.ok = false;
++				if (!e.ok)
++					break;
++				IOSResourceManager* mgr = _IOS_FindResourceManager(path.c_str());
++				if (!mgr)
++				{
++					cemuLog_log(LogType::Force, "SaveState: no resource manager for {}", path);
++					continue;
++				}
++				auto& it = novos[i];
++				it.isSet = true;
++				it.handleCheckValue = confere;
++				it.path = path;
++				it.msgQueueId = mgr->msgQueueId;
++				it.hasDispatchTargetHandle = tem != 0;
++				it.dispatchTargetHandle = alvo;
++				// services with clients of their own: the handle this process already opened is the one that exists
++				if (path != "/dev/fsa" && path != "/dev/mcp")
++				{
++					for (auto& a : sActiveDeviceHandles)
++					{
++						if (a.isSet && a.hasDispatchTargetHandle && a.path == path)
++						{
++							it.dispatchTargetHandle = a.dispatchTargetHandle;
++							it.hasDispatchTargetHandle = true;
++							break;
++						}
++					}
++				}
++				else if (path == "/dev/mcp" && tem)
++					iosu::mcp::Forja_Reserva(alvo);
++			}
++			if (!e.ok)
++				return false;
++			for (size_t i = 0; i < MAX_NUM_ACTIVE_DEV_HANDLES; i++)
++			{
++				sActiveDeviceHandles[i] = novos[i];
++				if (novos[i].isSet)
++					abertos.push_back(novos[i].handleCheckValue);
++			}
++			sHandleCreationCounter = std::max(sHandleCreationCounter, contador);
++			return true;
++		}
+ 
+ 		IOS_ERROR _IPCCreateResourceHandle(const char* devicePath, IOSDevHandle& handleOut)
+ 		{
+ 			std::unique_lock _lock(sInternalMutex);
+-			static uint32 sHandleCreationCounter = 1;
+ 			// find resource manager for device
+ 			IOSResourceManager* resMgr = _IOS_FindResourceManager(devicePath);
+ 			if (!resMgr)
+diff --git a/src/Cafe/IOSU/legacy/iosu_mcp.cpp b/src/Cafe/IOSU/legacy/iosu_mcp.cpp
+index 94cd69c..7f17c0e 100644
+--- a/src/Cafe/IOSU/legacy/iosu_mcp.cpp
++++ b/src/Cafe/IOSU/legacy/iosu_mcp.cpp
+@@ -195,6 +195,13 @@ namespace iosu
+ 			return IOS_ERROR::IOS_ERROR_MAXIMUM_REACHED;
+ 		}
+ 
++		// Forja: a save state opened in another process brings its /dev/mcp clients back
++		void Forja_Reserva(uint32 cliente)
++		{
++			if (cliente < sMCPClientArray.size() && !sMCPClientArray[cliente].isAllocated)
++				sMCPClientArray[cliente].AllocateAndInitialize();
++		}
++
+ 		void MCPIoThread()
+ 		{
+ 			SetThreadName("IOSU-MCP");
+diff --git a/src/Cafe/OS/RPL/rpl.cpp b/src/Cafe/OS/RPL/rpl.cpp
+index 42def1c..8b5c893 100644
+--- a/src/Cafe/OS/RPL/rpl.cpp
++++ b/src/Cafe/OS/RPL/rpl.cpp
+@@ -2783,3 +2783,136 @@ void RPLLoader_UnloadAll()
+ 	rplLoader_sdata2Addr = MPTR_NULL;
+ 	rplLoader_mainModule = nullptr;
+ }
++
++/* Forja: the code stubs made while the game ran (host functions the game can call), for a save state that opens in
++ * another process. The stubs live outside the saved RAM and are numbered in the order they were first needed. */
++#include "Cafe/SaveState/EstadoAberto.h"
++
++static uintptr_t ForjaBase()
++{
++	return (uintptr_t)&RPLLoader_MakePPCCallable;
++}
++
++void RPLLoader_ForjaGuardaModulos(ForjaSaida& s)
++{
++	s.S(std::string(__DATE__ " " __TIME__)); // function offsets only mean something in the same build
++	s.P((uint32)s_rplModuleList.size());
++	for (auto* m : s_rplModuleList)
++	{
++		s.S(m->moduleName);
++		s.P((uint32)m->regionMappingBase_text.GetMPTR());
++		s.P((uint32)m->regionMappingBase_data);
++	}
++}
++
++bool RPLLoader_ForjaMesmaVersao(ForjaEntrada& e)
++{
++	return e.S() == __DATE__ " " __TIME__;
++}
++
++bool RPLLoader_ForjaMesmosModulos(ForjaEntrada& e)
++{
++	const uint32 n = e.N(4096);
++	bool iguais = n == s_rplModuleList.size();
++	for (uint32 i = 0; i < n && e.ok; i++)
++	{
++		const std::string nome = e.S();
++		const uint32 texto = e.G<uint32>();
++		const uint32 dados = e.G<uint32>();
++		if (iguais && (s_rplModuleList[i]->moduleName != nome || s_rplModuleList[i]->regionMappingBase_text.GetMPTR() != texto || s_rplModuleList[i]->regionMappingBase_data != dados))
++			iguais = false;
++	}
++	return iguais && e.ok;
++}
++
++void RPLLoader_ForjaGuardaAtalhos(ForjaSaida& s)
++{
++	s.P((uint32)g_map_callableExports.size());
++	for (auto& [f, onde] : g_map_callableExports)
++	{
++		s.P((sint64)((uintptr_t)f - ForjaBase()));
++		s.P((uint32)onde);
++	}
++	s.P((uint32)list_mappedFunctionImports.size());
++	for (auto& it : list_mappedFunctionImports)
++	{
++		const uint32 op = memory_read<uint32>(it.address);
++		const uint32 idx = op & 0xFFFF;
++		HLECALL f = (op >> 26) == 1 && idx != 0xFFD0 ? PPCInterpreter_getHLECall(idx) : nullptr;
++		s.P(it.hash1);
++		s.P(it.hash2);
++		s.P((uint32)it.address);
++		s.P(f ? (sint64)((uintptr_t)f - ForjaBase()) : (sint64)0);
++	}
++}
++
++bool RPLLoader_ForjaDevolveAtalhos(ForjaEntrada& e)
++{
++	auto poe = [](uint32 onde, void (*f)(PPCInterpreter_t*)) {
++		const uint32 op = (1 << 26) | (uint32)PPCInterpreter_registerHLECall(f, fmt::format("PPCCallback{:x}", (uintptr_t)f));
++		if (memory_getMMURangeByAddress(onde) == nullptr || memory_read<uint32>(onde) == op)
++			return;
++		memory_write<uint32>(onde, op);
++		PPCRecompiler_invalidateRange(onde, onde + 4);
++	};
++	uint32 maior = 0;
++	const uint32 n = e.N(0x4000);
++	std::vector<std::pair<sint64, uint32>> chamadas;
++	for (uint32 i = 0; i < n && e.ok; i++)
++	{
++		const sint64 f = e.G<sint64>();
++		chamadas.emplace_back(f, e.G<uint32>());
++	}
++	const uint32 m = e.N(0x10000);
++	struct Imp { uint64 a, b; uint32 onde; sint64 f; };
++	std::vector<Imp> imps;
++	for (uint32 i = 0; i < m && e.ok; i++)
++	{
++		Imp x;
++		x.a = e.G<uint64>();
++		x.b = e.G<uint64>();
++		x.onde = e.G<uint32>();
++		x.f = e.G<sint64>();
++		imps.push_back(x);
++	}
++	if (!e.ok)
++		return false;
++	for (auto& c : chamadas)
++		maior = std::max(maior, c.second);
++	for (auto& x : imps)
++		maior = std::max(maior, x.onde);
++	// new stubs go after the ones of the state
++	for (uint32 i = 0; i < 0x10000 && memory_getVirtualOffsetFromPointer(g_heapTrampolineArea.getCurrentBlockPtr()) + g_heapTrampolineArea.getCurrentBlockOffset() <= maior; i++)
++		RPLLoader_AllocateTrampolineCodeSpace(4);
++	if (memory_getVirtualOffsetFromPointer(g_heapTrampolineArea.getCurrentBlockPtr()) + g_heapTrampolineArea.getCurrentBlockOffset() <= maior)
++		return false;
++	for (auto& c : chamadas)
++	{
++		auto f = (void (*)(PPCInterpreter_t*))(ForjaBase() + c.first);
++		poe(c.second, f);
++		g_map_callableExports[f] = c.second;
++	}
++	for (auto& x : imps)
++	{
++		if (x.f != 0)
++			poe(x.onde, (void (*)(PPCInterpreter_t*))(ForjaBase() + x.f));
++		bool ha = false;
++		for (auto& it : list_mappedFunctionImports)
++		{
++			if (it.hash1 == x.a && it.hash2 == x.b)
++			{
++				it.address = x.onde;
++				ha = true;
++			}
++		}
++		if (!ha && x.f != 0)
++		{
++			mappedFunctionImport_t novo;
++			novo.hash1 = x.a;
++			novo.hash2 = x.b;
++			novo.address = x.onde;
++			list_mappedFunctionImports.push_back(novo);
++		}
++	}
++	return true;
++}
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_IPC.cpp b/src/Cafe/OS/libs/coreinit/coreinit_IPC.cpp
+index 3a470e2..208ffef 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_IPC.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_IPC.cpp
+@@ -326,6 +326,12 @@ namespace coreinit
+ 	}
+ 
+ 	// called by our HLE'd IOSU directly
++	void Forja_DevolveHandles(const std::vector<uint32>& abertos)
++	{
++		std::lock_guard lock(s_ipcKernelLock);
++		s_openIOSHandles.assign(abertos.begin(), abertos.end());
++	}
++
+ 	void IPCDriver_NotifyResponses(uint32 ppcCoreIndex, IPCCommandBody** responseArray, uint32 numResponses)
+ 	{
+ 		cemu_assert(numResponses < 11);
+diff --git a/src/Cafe/SaveState/EstadoAberto.h b/src/Cafe/SaveState/EstadoAberto.h
+new file mode 100644
+index 0000000..12cbdaf
+--- /dev/null
++++ b/src/Cafe/SaveState/EstadoAberto.h
+@@ -0,0 +1,91 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
++ *
++ * Forja: what a save state needs to open in a NEW process (the app was closed), besides the guest RAM: the files the
++ * game has open, its IOSU handles and the code stubs made while it ran. Appended to the end of the state blob, so states
++ * of the original format still load. */
++#pragma once
++#include <cstring>
++#include <string>
++#include <vector>
++
++struct ForjaSaida
++{
++	std::vector<uint8> b;
++	template<typename T> void P(const T& v)
++	{
++		const size_t p = b.size();
++		b.resize(p + sizeof(T));
++		std::memcpy(b.data() + p, &v, sizeof(T));
++	}
++	void S(const std::string& s)
++	{
++		P<uint32>((uint32)s.size());
++		b.insert(b.end(), s.begin(), s.end());
++	}
++};
++
++struct ForjaEntrada
++{
++	const uint8* d;
++	size_t n;
++	size_t p{0};
++	bool ok{true};
++	template<typename T> T G()
++	{
++		T v{};
++		if (!ok || sizeof(T) > n - p)
++		{
++			ok = false;
++			return v;
++		}
++		std::memcpy(&v, d + p, sizeof(T));
++		p += sizeof(T);
++		return v;
++	}
++	std::string S()
++	{
++		const uint32 t = G<uint32>();
++		if (!ok || t > n - p)
++		{
++			ok = false;
++			return {};
++		}
++		std::string s((const char*)d + p, t);
++		p += t;
++		return s;
++	}
++	uint32 N(uint32 max) // a count, refused when it can't be right
++	{
++		const uint32 v = G<uint32>();
++		if (v > max)
++			ok = false;
++		return ok ? v : 0;
++	}
++};
++
++namespace iosu::fsa
++{
++	void Forja_Guarda(ForjaSaida& s);
++	bool Forja_Devolve(ForjaEntrada& e);
++}
++namespace iosu::kernel
++{
++	uint32 Forja_ComandosNoAr();
++	void Forja_Guarda(ForjaSaida& s);
++	bool Forja_Devolve(ForjaEntrada& e, std::vector<uint32>& abertos);
++}
++namespace iosu::mcp
++{
++	void Forja_Reserva(uint32 cliente);
++}
++namespace coreinit
++{
++	void Forja_DevolveHandles(const std::vector<uint32>& abertos);
++}
++void RPLLoader_ForjaGuardaModulos(ForjaSaida& s);
++bool RPLLoader_ForjaMesmaVersao(ForjaEntrada& e);
++bool RPLLoader_ForjaMesmosModulos(ForjaEntrada& e);
++void RPLLoader_ForjaGuardaAtalhos(ForjaSaida& s);
++bool RPLLoader_ForjaDevolveAtalhos(ForjaEntrada& e);
+diff --git a/src/Cafe/SaveState/SaveState.cpp b/src/Cafe/SaveState/SaveState.cpp
+index 6a6c0a7..d6f62b4 100644
+--- a/src/Cafe/SaveState/SaveState.cpp
++++ b/src/Cafe/SaveState/SaveState.cpp
+@@ -5,6 +5,7 @@
+  * Copyright (c) 2026 DFD */
+ 
+ #include "Cafe/SaveState/SaveState.h"
++#include "Cafe/SaveState/EstadoAberto.h"
+ #include "Cafe/CafeSystem.h"
+ #include "Cafe/HW/MMU/MMU.h"
+ #include "Cafe/HW/Espresso/Recompiler/PPCRecompiler.h"
+@@ -24,6 +25,7 @@
+ #include <ctime>
+ #include <fstream>
+ #include <mutex>
++#include <thread>
+ 
+ #if defined(__linux__) || defined(__ANDROID__)
+ #include <sys/mman.h>
+@@ -560,6 +562,51 @@ namespace
+ 		return ok && totalDecompressed == expectedUncompressedSize;
+ 	}
+ 
++	/* Forja: trailer with what a new process needs (EstadoAberto.h): sections, their total size, magic */
++	constexpr uint32 kForjaMagic = 0x314A5246u; // "FRJ1"
++
++	void ForjaGuarda(ByteWriter& out)
++	{
++		ForjaSaida s;
++		RPLLoader_ForjaGuardaModulos(s);
++		RPLLoader_ForjaGuardaAtalhos(s);
++		iosu::kernel::Forja_Guarda(s);
++		iosu::fsa::Forja_Guarda(s);
++		out.WriteBytes(s.b.data(), s.b.size());
++		out.WritePod(static_cast<uint32>(s.b.size()));
++		out.WritePod(kForjaMagic);
++	}
++
++	// where the trailer starts, or empty for a state of the original format
++	ForjaEntrada ForjaAcha(const std::vector<uint8>& blob)
++	{
++		uint32 fim[2]{};
++		if (blob.size() < 8)
++			return {nullptr, 0};
++		std::memcpy(fim, blob.data() + blob.size() - 8, 8);
++		if (fim[1] != kForjaMagic || fim[0] > blob.size() - 8)
++			return {nullptr, 0};
++		return {blob.data() + blob.size() - 8 - fim[0], fim[0]};
++	}
++
++	// Waits for the answers of the commands the game sent (a file being read): they are not in a state, and a state taken
++	// in the middle of one would wait for it forever. Leaves the cores frozen.
++	bool ForjaCongela()
++	{
++		for (int i = 0; i < 150; i++)
++		{
++			if (!coreinit::SaveState_FreezeCores(1500))
++				return false;
++			if (iosu::kernel::Forja_ComandosNoAr() == 0)
++				return true;
++			if (i == 149)
++				return true;
++			coreinit::SaveState_ThawCores();
++			std::this_thread::sleep_for(std::chrono::milliseconds(3));
++		}
++		return true;
++	}
++
+ 	Result ExecuteSaveLocked(int slot, const std::vector<uint8>& thumbPng, bool notifyUser)
+ 	{
+ 		const auto t0 = std::chrono::steady_clock::now();
+@@ -574,7 +621,7 @@ namespace
+ 		if (auto* vkr = VulkanRenderer::GetInstance())
+ 			vkr->SuspendFrameGenForStateOp();
+ 
+-		if (!coreinit::SaveState_FreezeCores(1500))
++		if (!ForjaCongela())
+ 		{
+ 			cemuLog_log(LogType::Force, "SaveState: timed out waiting for PPC cores to freeze");
+ 			if (auto* vkr = VulkanRenderer::GetInstance())
+@@ -594,6 +641,7 @@ namespace
+ 
+ 		ByteWriter stateBlob;
+ 		SerializeStateBlob(stateBlob);
++		ForjaGuarda(stateBlob);
+ 
+ 		if (wasPaused)
+ 			coreinit::SaveState_AdjustMenuPauseSuspend(+1);
+@@ -698,6 +746,11 @@ namespace
+ 
+ 		// Stream-verify compressed payload CRC32 in 4 MB chunks (no huge allocation!)
+ 		const std::streampos memStreamPos = ifs.tellg();
++		ForjaEntrada forja = ForjaAcha(stateBlob);
++		if (forja.d && !RPLLoader_ForjaMesmaVersao(forja))
++			return Result::OtherBuild;
++		if (forja.d && !RPLLoader_ForjaMesmosModulos(forja))
++			return Result::NotReady;
+ 		{
+ 			std::vector<uint8> verifyBuf(kStreamChunkBytes);
+ 			uint64 rem = hdr.memCompressedSize;
+@@ -727,7 +780,7 @@ namespace
+ 		if (auto* vkr = VulkanRenderer::GetInstance())
+ 			vkr->SuspendFrameGenForStateOp();
+ 
+-		if (!coreinit::SaveState_FreezeCores(1500))
++		if (!ForjaCongela())
+ 		{
+ 			cemuLog_log(LogType::Force, "SaveState: timed out waiting for PPC cores to freeze for load");
+ 			if (auto* vkr = VulkanRenderer::GetInstance())
+@@ -755,6 +808,18 @@ namespace
+ 		}
+ 
+ 		const bool memOk = StreamRestoreGuestMemoryFromZstd(ifs, hdr.memCompressedSize, hdr.memUncompressedSize);
++		if (memOk && forja.d)
++		{
++			std::vector<uint32> abertos;
++			if (!RPLLoader_ForjaDevolveAtalhos(forja))
++				cemuLog_log(LogType::Force, "SaveState: code stubs were left as they are");
++			if (forja.ok && iosu::kernel::Forja_Devolve(forja, abertos))
++			{
++				coreinit::Forja_DevolveHandles(abertos);
++				if (!iosu::fsa::Forja_Devolve(forja))
++					cemuLog_log(LogType::Force, "SaveState: open files were not restored");
++			}
++		}
+ 		const bool stateOk = memOk && DeserializeStateBlob(stateBlob);
+ 		if (stateOk)
+ 			snd_core::SaveState_OnPostLoad();
+diff --git a/src/Cafe/SaveState/SaveState.h b/src/Cafe/SaveState/SaveState.h
+index bdb0703..aeaf143 100644
+--- a/src/Cafe/SaveState/SaveState.h
++++ b/src/Cafe/SaveState/SaveState.h
+@@ -114,6 +114,8 @@ namespace SaveState
+ 		IoError = -8,
+ 		FreezeTimeout = -9,
+ 		Busy = -10,
++		NotReady = -11, // Forja: the game hasn't loaded the same modules yet
++		OtherBuild = -12, // Forja: the state was made by another build of the engine and can't open in this one
+ 	};
+ 
+ 	struct SlotInfo
