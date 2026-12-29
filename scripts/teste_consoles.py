@@ -68,22 +68,23 @@ def queda_wiiu():
     """O Wii U é experimental: ele cai no meio do jogo, e o Forja, os outros consoles e os saves ficam como estavam"""
     p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"); poe(RAIZ + "/Super Nintendo/Jogos/perspectiva.sfc", p)
     sh("settings put global hide_error_dialogs 1", ok=False)
-    recomeca(); toca("Procurar", False, 10); toca("SNES", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 8)
+    recomeca(); toca("SNES", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 8)
     if toca("[Pp]erspectiva, Super Nintendo", espera=4): toca("Jogar", False, 10); jogo_na_tela("snes"); volta(); toca("Sair do jogo", espera=6)
     recomeca(); toca("Wii U", False, 3); confere("wiiu-aviso-lista", "Wii U é experimental", "O jogo pode fechar sozinho no meio")
     toca("Prova do Forja, Wii U", espera=4); confere("wiiu-aviso-pagina", "Wii U é experimental"); time.sleep(6)
-    soma = lambda: sh(f"cd '{RAIZ}' && find . -type f -path '*Saves*' -o -type f -name '*.fsst' | sort | xargs -d '\\n' md5sum", ok=False)
+    soma = lambda: sh(f"cd '{RAIZ}' && find . -type f -path '*Saves*' -exec md5sum {{}} +; find . -type f -name '*.fsst' -exec md5sum {{}} +", ok=False)
     app = sh(f"pidof {PAC}", ok=False).strip(); toca("Jogar|Continuar de onde parou", False, 30)
     if not jogo_na_tela("wiiu"): return
-    antes = soma(); sh(f"am crash $(pidof {PAC}:wiiu)", ok=False); time.sleep(5)
+    antes = soma(); sh(f"am crash $(pidof {PAC}:wiiu)", ok=False); time.sleep(2.5); foto("wiiu-queda-aviso"); time.sleep(3)
     if sh(f"pidof {PAC}:wiiu", ok=False).strip(): falhas.append("wiiu-queda: o processo não caiu, o teste não vale")
     depois, app2 = soma(), sh(f"pidof {PAC}", ok=False).strip(); diz(f"wiiu-queda: Forja {app} e depois {app2}; {len(antes.splitlines())} arquivos de save antes, {len(depois.splitlines())} depois, iguais: {antes == depois}")
+    if not antes.strip(): falhas.append("wiiu-queda: nenhum save para comparar, o teste não vale")
     if not app or app != app2: falhas.append("wiiu-queda: o Forja caiu junto")
     faltam = [l for l in antes.splitlines() if l not in depois]
     if faltam: falhas.append(f"wiiu-queda: saves mudaram: {faltam[:4]}")
     sh(f"am start -n {PAC}/dev.peanuts.app.MainActivity", ok=False); time.sleep(3); foto("wiiu-queda-volta"); diz(f"      depois da queda: {textos()[:30]}")
     recomeca(); toca("SNES", False, 3); toca("[Pp]erspectiva, Super Nintendo", espera=4); toca("Jogar|Continuar de onde parou", False, 12); jogo_na_tela("snes"); foto("wiiu-queda-snes"); volta(); toca("Sair do jogo", espera=5)
-    toca("Wii U", False, 3); recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); toca("Jogar|Continuar de onde parou", False, 30); jogo_na_tela("wiiu"); foto("wiiu-queda-de-novo"); recomeca()
+    recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); toca("Jogar|Continuar de onde parou", False, 30); jogo_na_tela("wiiu"); foto("wiiu-queda-de-novo"); recomeca()
 
 
 def wiiu():
