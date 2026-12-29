@@ -85,6 +85,30 @@ def conta(f):
     return -1
 
 
+def efeitos_wiiu():
+    """O Mario Kart 8 espera cada efeito ficar pronto, para nada sumir da tela; os outros jogos ficam como estavam. A mesma prova, com o número dele, e o que o motor recebeu, lido do registro"""
+    import shutil
+    d = "corrida/Prova de corrida"; shutil.rmtree("corrida", ignore_errors=True); shutil.copytree(PROVA, d); n = 0
+    for f in ("code/app.xml", "meta/meta.xml"):
+        t = open(f"{d}/{f}", encoding="utf-8").read(); u = re.sub(r"(<title_id[^>]*>)[^<]*", r"\g<1>000500001010EC00", t); n += t != u
+        open(f"{d}/{f}", "w", encoding="utf-8").write(re.sub(r"(<longname_\w+[^>]*>)[^<]+", r"\g<1>Prova de corrida", u))
+    if n != 2: falhas.append(f"wiiu-efeitos: o número do jogo entrou em {n} arquivos, o teste não vale")
+    adb("push", d, RAIZ + "/Wii U/Jogos/", t=300)
+    def motor(nome, quer):
+        toca("Jogar|Continuar de onde parou", False, 30); jogo_na_tela("wiiu"); foto("wiiu-efeitos-" + nome); recomeca()
+        l = re.findall(r"wiiu: abrindo .*efeitos em segundo plano (\w+)", open(f"{SAIDA}/logcat.txt", errors="replace").read())
+        diz(f"wiiu-efeitos, {nome}: o motor recebeu {l[-1:]}, esperado {quer}")
+        if l[-1:] != [quer]: falhas.append(f"wiiu-efeitos, {nome}: o motor recebeu {l[-1:]}")
+    def pagina(jogo): recomeca(); toca("Wii U", False, 3); procura(12); return toca(jogo + ", Wii U", espera=4)
+    if pagina("Prova de corrida"): motor("corrida", "false")
+    if pagina("Prova do Forja"): motor("outro-jogo", "true")
+    # a escolha da pessoa vale mais, só naquele jogo
+    if pagina("Prova de corrida"):
+        toca("Desempenho", espera=3); foto("wiiu-efeitos-ajuste"); diz(f"      ajustes: {textos()[:40]}"); toca("Preparar os efeitos em segundo plano", espera=2); foto("wiiu-efeitos-ligado"); volta(); time.sleep(2)
+        motor("corrida-ligada", "true")
+    if pagina("Prova do Forja"): motor("outro-jogo-depois", "true")
+
+
 def queda_wiiu():
     """O Wii U é experimental: ele cai no meio do jogo, e o Forja, os outros consoles e os saves ficam como estavam"""
     p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"); poe(RAIZ + "/Super Nintendo/Jogos/perspectiva.sfc", p)
@@ -144,7 +168,7 @@ try:
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
-    if P == "wiiu": wiiu(); queda_wiiu()
+    if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):

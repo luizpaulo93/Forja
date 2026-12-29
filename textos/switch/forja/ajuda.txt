@@ -886,7 +886,7 @@ melhor: Normal. Sem esperar, a resposta melhora um pouco e a imagem pode rasgar.
 
 # Mais: Preparar os efeitos em segundo plano
 faz: Prepara os efeitos de vídeo enquanto o jogo continua rodando.
-melhor: Sim. Sem isso, o jogo para um instante a cada efeito novo.
+melhor: Sim. Sem isso, o jogo para um instante a cada efeito novo. No Mario Kart 8 é melhor Não, e já vem assim: com Sim, itens e corredores podem sumir na primeira vez que aparecem.
 
 # Mais: Poupar bateria
 faz: Deixa o processador descansar quando o jogo tem folga. O aparelho esquenta menos.
