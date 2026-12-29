@@ -48,7 +48,7 @@ def tira(nome): foto(nome); return f"{SAIDA}/{ultima(nome)}"
 def anda(nome, arquivo, proc, teclas, corte):
     """Abre, mexe, sai, volta: a tela de depois é a de antes de sair, e não a do começo"""
     if not toca(arquivo, espera=4): return
-    confere(nome + "-pagina", "Jogar|Continuar de onde parou", "Qualidade", "Ajustes só deste jogo")
+    confere(nome + "-pagina", "Jogar|Continuar de onde parou", "Qualidade", "Pastas deste jogo", "Tudo numa pasta só")
     toca("Jogar", False, 14)
     if not jogo_na_tela(proc): return
     if proc == "snes":   # definição parada, para as fotos só mudarem se o jogo mudar
@@ -57,7 +57,8 @@ def anda(nome, arquivo, proc, teclas, corte):
     a = tira(nome + "-comeco")
     if proc == "snes": time.sleep(25); sh("input swipe 424 1776 424 1776 4000", ok=False); time.sleep(4)   # segura a direita no controle da tela, já com um ponto automático guardado: vale o da saída
     else:
-        for _ in range(3): sh("input keyevent " + " ".join(teclas * 12)); time.sleep(.5)
+        sh("input swipe 336 1522 336 1522 3000", ok=False); sh("input swipe 235 1425 235 1425 2000", ok=False); time.sleep(1)   # segura a direita e a cima no controle da tela: um toque de tecla do adb dura menos que um quadro
+        for _ in range(3): sh("input keyevent --longpress " + " ".join(teclas * 4)); time.sleep(.5)
     b = tira(nome + "-mexido")
     time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Qualidade", "Sair do jogo")
     toca("Sair do jogo", espera=5)
