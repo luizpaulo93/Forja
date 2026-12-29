@@ -309,4 +309,58 @@ public class CoreTest {
         c.setLastModified(t - 5_000);
         assertNull(SyncPs2.ponto(s, "SCUS-97481", t + 1, 0));           // a pessoa voltou a um cartão antigo
     }
+
+    // ---- Uma pasta só ----
+    private static void poe(File f, byte[] b) throws IOException { f.getParentFile().mkdirs(); Files.write(f.toPath(), b); f.setLastModified(System.currentTimeMillis() - 60_000); }
+    private static void poeZip(File f, String... nomes) throws IOException {
+        f.getParentFile().mkdirs();
+        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(f))) { for (String n : nomes) { z.putNextEntry(new ZipEntry(n)); z.write(n.getBytes(StandardCharsets.UTF_8)); z.closeEntry(); } }
+        f.setLastModified(System.currentTimeMillis() - 60_000);
+    }
+    private static Map<String, String> arruma(Pastas.Console c, File d) {
+        Map<String, String> m = new java.util.TreeMap<>();
+        for (Arrumador.Item i : Arrumador.arruma(c, d)) m.put(i.arquivo.getName(), i.erro == null ? i.parte : "ERRO " + i.erro);
+        return m;
+    }
+    @Test public void tudoSoltoNaPastaDoJogo() throws Exception {
+        Pastas p = new Pastas(tmp.getRoot()); byte[] b = {1, 2, 3};
+        File d = p.criarJogo(Pastas.Console.PS2, "Corrida", "SLUS-21494");
+        poe(new File(d, "Traducao PT-BR.xdelta"), b); poe(new File(d, "60fps.pnach"), b); poe(new File(d, "Corrida dublado.iso"), b); poe(new File(d, "leia-me.txt"), b); poe(new File(d, "capa.png"), b);
+        poe(new File(d, "programa.exe"), b); poe(new File(d, "pacote.rar"), b); poe(new File(d, "Cartao.ps2"), b); poe(new File(d, "HD/SLUS-21494/replacements/a.png"), b); poe(new File(d, "Traducoes/Traducao PT-BR.xdelta"), new byte[] {9});
+        poeZip(new File(d, "Traducao nova.zip"), "x/patch.xdelta", "x/leia-me.txt", "x/fundo.png"); poeZip(new File(d, "Mods/varios.zip"), "a.pnach", "b/c.pnach"); poeZip(new File(d, "nada.zip"), "a.exe"); poe(new File(d, "ruim.zip"), b);
+        Map<String, String> m = arruma(Pastas.Console.PS2, d);
+        assertEquals(m.toString(), "Traducoes", m.get("Traducao PT-BR (2).xdelta")); assertEquals("Mods", m.get("60fps.pnach")); assertEquals("Dublagem", m.get("Corrida dublado.iso")); assertEquals("Texturas", m.get("HD"));
+        assertArrayEquals(new byte[] {9}, Files.readAllBytes(new File(d, "Traducoes/Traducao PT-BR.xdelta").toPath()));   // o que já estava lá não muda
+        assertTrue(new File(d, "Traducoes/Traducao nova/x/patch.xdelta").isFile()); assertTrue(new File(d, "Traducao nova.zip").isFile()); assertFalse(new File(d, "Traducoes/Traducao nova/x/leia-me.txt").exists());
+        assertTrue(new File(d, "Mods/varios/b/c.pnach").isFile()); assertTrue(new File(d, "Mods/varios.zip").isFile());
+        for (String x : new String[] {"programa.exe", "pacote.rar", "Cartao.ps2", "nada.zip", "ruim.zip"}) { assertTrue(x + m, m.get(x).startsWith("ERRO")); assertTrue(new File(d, x).isFile()); }
+        assertFalse(m.containsKey("leia-me.txt")); assertFalse(m.containsKey("capa.png")); assertTrue(new File(d, "capa.png").isFile());
+        Map<String, String> de_novo = arruma(Pastas.Console.PS2, d);   // só o que foi recusado aparece outra vez
+        assertEquals(new java.util.TreeSet<>(Arrays.asList("programa.exe", "pacote.rar", "Cartao.ps2", "nada.zip", "ruim.zip")), de_novo.keySet());
+        assertEquals(3, SyncPs2.versoes(d).stream().filter(v -> v.nome.startsWith("Tradução")).count());
+    }
+    @Test public void zipNaoSaiDaPasta() throws Exception {
+        Pastas p = new Pastas(tmp.getRoot()); File d = p.criarJogo(Pastas.Console.PS2, "Corrida", "SLUS-21494");
+        poeZip(new File(d, "mau.zip"), "../../../fora.xdelta");
+        assertTrue(arruma(Pastas.Console.PS2, d).get("mau.zip").contains("fora da pasta")); assertFalse(new File(tmp.getRoot(), "Forja/PS2/fora.xdelta").exists()); assertEquals(0, new File(d, "Traducoes").list().length);
+    }
+    @Test public void soltoNosOutrosConsoles() throws Exception {
+        Pastas p = new Pastas(tmp.getRoot()); byte[] b = {1, 2, 3};
+        File s = p.criarJogo(Pastas.Console.SWITCH, "Mundo", "010015100B514000");
+        poe(new File(s, "Mundo [010015100B514800].nsp"), b); poeZip(new File(s, "Dublagem BR.zip"), "atmosphere/contents/010015100B514000/romfs/a.bin"); poe(new File(s, "Mod bom/romfs/x.bin"), b);
+        poeZip(new File(s, "update.zip"), "u/jogo.nsp"); poe(new File(s, "solto.ips"), b); poe(new File(s, "vazio/a.exe"), b);
+        Map<String, String> m = arruma(Pastas.Console.SWITCH, s);
+        assertFalse(m.containsKey("Mundo [010015100B514800].nsp")); assertEquals("Dublagem", m.get("Dublagem BR.zip")); assertEquals("Mods", m.get("Mod bom")); assertEquals("Updates", m.get("update"));
+        assertTrue(new File(s, "Updates/update/u/jogo.nsp").isFile()); assertTrue(m.get("solto.ips").startsWith("ERRO")); assertTrue(m.get("vazio").startsWith("ERRO"));
+        File w = p.criarJogo(Pastas.Console.WIIU, "Mundo U", "0005000010101D00");
+        poe(new File(w, "u/code/a.rpx"), b); poe(new File(w, "u/meta/meta.xml"), "<title_id>0005000E10101D00</title_id>".getBytes(StandardCharsets.UTF_8)); poe(new File(w, "d/meta/meta.xml"), "<title_id>0005000C10101D00</title_id>".getBytes(StandardCharsets.UTF_8));
+        poe(new File(w, "Pacote/rules.txt"), b); poeZip(new File(w, "Legendas.zip"), "p/rules.txt");
+        m = arruma(Pastas.Console.WIIU, w); assertEquals(m.toString(), "{Legendas.zip=Traducoes, Pacote=Mods, d=DLC, u=Updates}", m.toString());
+        File n = p.criarJogo(Pastas.Console.N64, "Mundo 64", "0011AABB");
+        poeZip(new File(n, "hd.zip"), "x/MUNDO_HIRESTEXTURES.hts"); poe(new File(n, "Mundo BR.bps"), b); poe(new File(n, "x.srm"), b); poeZip(new File(n, "trad.zip"), "t.ips");
+        m = arruma(Pastas.Console.N64, n); assertEquals("Texturas", m.get("hd")); assertTrue(new File(n, "Texturas/MUNDO_HIRESTEXTURES.hts").isFile()); assertEquals("Traducoes", m.get("Mundo BR.bps")); assertTrue(m.get("x.srm").contains("Saves")); assertEquals("Traducoes", m.get("trad"));
+        File q = p.criarJogo(Pastas.Console.SNES, "Mundo S", "0011AABC"); byte[] rom = snes(); poe(new File(q, "Mundo (Brazil).smc"), rom);
+        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(new File(q, "jogo.zip")))) { z.putNextEntry(new ZipEntry("a.sfc")); z.write(rom); z.closeEntry(); }
+        m = arruma(Pastas.Console.SNES, q); assertEquals("{Mundo (Brazil).smc=Traducoes, jogo.zip=Traducoes}", m.toString()); assertTrue(arruma(Pastas.Console.SNES, q).isEmpty());
+    }
 }

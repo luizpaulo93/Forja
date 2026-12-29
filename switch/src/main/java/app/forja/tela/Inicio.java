@@ -29,6 +29,7 @@ public final class Inicio {
 
     private final Activity a;
     private final LinearLayout continuar, avisos, ps2, mais;
+    private final TextView conta;
     private String desenhado = "", noAlto = "";
     private Continuar.Jogo doSwitch;
     private final Runnable ouvinte = this::desenha;
@@ -122,12 +123,12 @@ public final class Inicio {
         avisos = new LinearLayout(a);
         avisos.setOrientation(LinearLayout.VERTICAL);
         PUi.add(content, avisos, 12);
-        if (k <= SWITCH) {   // as outras abas têm a lupa ao lado da contagem dos jogos
-            LinearLayout t = PUi.row(a);
-            t.addView(PUi.small(a, k == TODOS ? "Os jogos de todos os consoles" : "Os jogos de Switch"), PUi.weight());
-            t.addView(PUi.iconButton(a, R.drawable.ic_search, "Procurar jogos novos na pasta", PUi.Kind.QUIET, v -> { if (k == TODOS) Forja.confere(a, null); ForjaSwitch.rele(a); }));
-            PUi.add(content, t, 14);
-        }
+        LinearLayout t = PUi.row(a);
+        conta = PUi.small(a, "");
+        t.addView(conta, PUi.weight());
+        View b = PUi.action(a, R.drawable.ic_refresh, "Atualizar", PUi.Kind.TONAL, v -> Atualizar.toca(a));
+        t.addView(b, PUi.wrap());
+        PUi.add(content, t, 14);
         ps2 = k != TODOS && k != PS2 ? null : new LinearLayout(a);
         if (ps2 != null) { ps2.setOrientation(LinearLayout.VERTICAL); PUi.add(content, ps2, 18); }
         mais = k != TODOS && k < SNES ? null : new LinearLayout(a);
@@ -155,6 +156,10 @@ public final class Inicio {
         if (a.isFinishing() || a.isDestroyed()) return;
         int k = console(a);
         continua();
+        java.util.Set<String> sw = ForjaSwitch.naBiblioteca;
+        int n = k == PS2 ? JogosPs2.lista.size() : k >= SNES ? JogosMais.de(de(k)).size() : (sw == null ? 0 : sw.size()) + (k == TODOS ? JogosPs2.lista.size() + JogosMais.lista.size() : 0);
+        boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
+        conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
         String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
                 + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
@@ -240,11 +245,7 @@ public final class Inicio {
 
     private void grade(Pastas.Console k) {
         List<JogosMais.Jogo> l = JogosMais.de(k);
-        LinearLayout topo = PUi.row(a);
-        topo.addView(PUi.small(a, JogosMais.varrendo ? "Lendo a pasta de jogos…" : l.isEmpty() ? "Nenhum jogo ainda" : l.size() == 1 ? "1 jogo" : l.size() + " jogos"), PUi.weight());
-        topo.addView(PUi.iconButton(a, R.drawable.ic_search, "Procurar jogos novos na pasta", PUi.Kind.QUIET, v -> Forja.confere(a, null)));
         if (k == Pastas.Console.WIIU) PUi.add(mais, WiiU.aviso(a), 0);
-        PUi.add(mais, topo, k == Pastas.Console.WIIU ? 10 : 0);
         if (l.isEmpty()) {
             if (JogosMais.varrendo) return;
             String n = JogosMais.nome(k);
@@ -299,10 +300,6 @@ public final class Inicio {
         ps2.removeAllViews();
         ps2.setVisibility(View.VISIBLE);
         List<JogosPs2.Jogo> l = JogosPs2.lista;
-        LinearLayout topo = PUi.row(a);
-        topo.addView(PUi.small(a, JogosPs2.varrendo ? "Lendo a pasta de jogos…" : l.isEmpty() ? "Nenhum jogo ainda" : l.size() == 1 ? "1 jogo" : l.size() + " jogos"), PUi.weight());
-        topo.addView(PUi.iconButton(a, R.drawable.ic_search, "Procurar jogos novos na pasta", PUi.Kind.QUIET, v -> Forja.confere(a, null)));
-        PUi.add(ps2, topo, 0);
         if (l.isEmpty()) {
             if (JogosPs2.varrendo) return;
             LinearLayout c = PUi.card(a);
@@ -317,7 +314,7 @@ public final class Inicio {
         int cel = ForjaSwitch.capaDp(a), cols = Math.max(1, (Math.min(a.getResources().getConfiguration().screenWidthDp, 900) - 40 + PUi.GAP) / (cel + PUi.GAP)), w = PUi.dp(a, cel - 8);
         LinearLayout r = null;
         for (int i = 0; i < l.size(); i++) {
-            if (i % cols == 0) { r = PUi.row(a); r.setGravity(Gravity.TOP); PUi.add(ps2, r, i == 0 ? 8 : 12); }
+            if (i % cols == 0) { r = PUi.row(a); r.setGravity(Gravity.TOP); PUi.add(ps2, r, i == 0 ? 0 : 12); }
             JogosPs2.Jogo j = l.get(i);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(PUi.dp(a, cel), LinearLayout.LayoutParams.WRAP_CONTENT);
             if (i % cols > 0) p.leftMargin = PUi.dp(a, PUi.GAP);

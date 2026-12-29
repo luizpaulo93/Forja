@@ -410,6 +410,13 @@ final class LibraryScanner {
         } catch (NumberFormatException e) { return null; }
     }
 
+    /** Forja (Atualizar): the importer read the file, so what the scan says of it comes from inside and not from its name */
+    boolean lido(File f) {
+        if (f.isDirectory() || f.getName().toLowerCase(Locale.ROOT).endsWith(".nup")) return true;
+        JSONArray a = cache.get(f.getPath() + "|" + f.length() + "|" + f.lastModified() + PROBE_CACHE_VER);
+        return a != null && a.length() > 0;
+    }
+
     /** The titles in a file: a .nup's packages, or an NSP/XCI's probe (cached), or its name's title ID */
     List<Source> probe(File f) {
         String l = f.getName().toLowerCase(Locale.ROOT);

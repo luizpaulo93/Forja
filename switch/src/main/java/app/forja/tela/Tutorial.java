@@ -67,6 +67,7 @@ public final class Tutorial extends Activity {
         c.p("Forja/Nintendo 64/Jogos", "Os seus jogos de Nintendo 64: Z64, N64 ou V64, soltos ou em ZIP, 7Z e GZ.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.N64)));
         c.p("Forja/Wii U/Jogos", "Os seus jogos de Wii U: WUA, WUHB, RPX, a pasta do jogo com code, content e meta, ou o disco em WUX e WUD.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WIIU)));
         c.p("Por jogo", "Dentro de cada console há uma pasta Por jogo. Quando um jogo aparece na lista, ele ganha ali a pasta dele. No PS2: Saves, Mods, Texturas, Traducoes e Dublagem. No Switch e no Wii U: Updates, DLC, Saves, Mods, Traducoes e Dublagem. No Super Nintendo e no Nintendo 64: Saves, Mods, Traducoes e Dublagem.");
+        c.p("Tudo numa pasta só", "Não precisa separar. Solte atualização, DLC, tradução, dublagem, mod e textura direto na pasta do jogo e toque em Atualizar, na tela inicial. O app vê o que é cada arquivo, põe na parte certa e mostra o que entrou e o que não entrou, com o motivo. ZIP também vale. Nada seu é apagado.");
         c.p("O código entre colchetes", "O nome da pasta termina com um código, como [SLUS-21376]. É ele que liga a pasta ao jogo. Você pode mudar o resto do nome, mas deixe o código.");
         c.p("Forja/DLL", "Opcional. O Lossless.dll do programa Lossless Scaling, se você tiver comprado, para a geração de quadros LSFG.", "Abrir a pasta", pasta(f.dll()));
         c.p("Copiar do computador", "Ligue o aparelho pelo cabo USB, toque na notificação de USB do Android e escolha Transferir arquivos. No computador, abra a memória interna e a pasta Forja.");
@@ -81,7 +82,7 @@ public final class Tutorial extends Activity {
         c.p("Copie o disco no computador", "Coloque o disco de PS2 em um leitor de DVD e crie uma imagem ISO com um programa gravador, como o ImgBurn, na opção de criar imagem a partir do disco.");
         c.p("Diminua, se quiser", "O programa chdman, que faz parte do MAME, transforma a ISO em CHD, que ocupa bem menos espaço e roda igual.");
         c.p("Copie para a pasta", "Coloque em Forja/PS2/Jogos. Jogos em BIN precisam do CUE junto. Jogos de mais de um disco podem ter um arquivo M3U com o nome de cada disco, um por linha.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.PS2)));
-        c.p("Procure e jogue", "Na tela inicial, na aba PS2, toque na lupa. O jogo aparece com a capa. Toque nele e em Jogar.");
+        c.p("Procure e jogue", "Na tela inicial, na aba PS2, o jogo aparece sozinho, com a capa. Se não aparecer, toque em Atualizar. Toque nele e em Jogar.");
         c.p("Ajuste só um jogo", "Na página do jogo ficam Imagem, Desempenho, Som e Controle, que valem só para ele. Se um jogo pesar, abaixe a Resolução. Se sobrar força, aumente.");
 
         c = novo("chaves", SWITCH, "key", "Pôr as chaves e o firmware", "Tirados do seu Switch, na versão certa", true);

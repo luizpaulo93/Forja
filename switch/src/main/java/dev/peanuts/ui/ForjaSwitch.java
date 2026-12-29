@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 
 import app.forja.core.Pastas;
+import app.forja.tela.Atualizar;
 import app.forja.core.Sistema;
 import dev.peanuts.PeanutsPrefs;
 import dev.peanuts.app.ForjaSaves;
@@ -152,7 +153,10 @@ public final class ForjaSwitch {
     public static volatile java.util.Set<String> naBiblioteca;
 
     /** The library read its folders (Library.scan, on its thread): a folder for each game, its saves kept there, and what the player put in Mods, Traducoes and Dublagem installed */
-    static void titulos(Context c, List<LibraryScanner.Title> lista) {
+    static void titulos(Context c, List<LibraryScanner.Title> lista) { titulos(c, lista, new ArrayList<>()); }
+
+    /** soltos: o que o Arrumador fez na pasta de cada jogo, com o nome do jogo */
+    private static synchronized void titulos(Context c, List<LibraryScanner.Title> lista, List<Object[]> soltos) {
         java.util.Set<String> n = new java.util.HashSet<>();
         for (LibraryScanner.Title t : lista) if (t.titleId != null) n.add(t.titleId.toUpperCase(Locale.ROOT));
         naBiblioteca = n;
@@ -163,6 +167,7 @@ public final class ForjaSwitch {
             try {
                 File d = p.criarJogo(Pastas.Console.SWITCH, t.name, t.titleId.toUpperCase(Locale.ROOT));
                 ForjaSaves.liga(c, t.titleId, new File(d, Pastas.SAVES));
+                for (app.forja.core.Arrumador.Item i : Atualizar.arruma(Pastas.Console.SWITCH, d)) soltos.add(new Object[] {t, i});
                 if (t.base != null) mods(c, t, d);
             } catch (IOException | RuntimeException e) { Log.w(TAG, t.titleId + ": " + e); }
         }
@@ -179,7 +184,7 @@ public final class ForjaSwitch {
             File[] l = new File(pasta, parte).listFiles();
             if (l != null) for (File f : l) {
                 String n = f.getName();
-                if (n.startsWith(".") || feitos.contains(marcaMod(f)) || System.currentTimeMillis() - f.lastModified() < 15_000) continue;   // still being copied, maybe
+                if (n.startsWith(".") || feitos.contains(marcaMod(f)) || !app.forja.core.Arrumador.assentado(f)) continue;   // still being copied
                 boolean zip = n.toLowerCase(Locale.ROOT).endsWith(".zip");
                 if (!f.isDirectory() && !zip) { feitos.edit().putString(marcaMod(f), "só entra pasta de mod ou .zip").apply(); continue; }
                 if (raiz == null) raiz = ModRuntime.modsRoot(ModRuntime.home(c, t.titleId, t.launch, t.home));
@@ -207,6 +212,96 @@ public final class ForjaSwitch {
             }
         }
     }
+
+    // ---- O botão Atualizar (app.forja.tela.Atualizar) ----
+
+    /** Lê de novo as pastas do Switch, tenta outra vez os mods recusados e diz tudo o que achou. Fora da linha da tela */
+    public static void atualiza(android.app.Activity a, List<Atualizar.Linha> out, java.util.function.Consumer<String> diz) {
+        SharedPreferences feitos = a.getSharedPreferences("forja_mods", Context.MODE_PRIVATE);
+        SharedPreferences.Editor e = feitos.edit();
+        for (java.util.Map.Entry<String, ?> x : feitos.getAll().entrySet()) if (!"".equals(x.getValue())) e.remove(x.getKey());
+        e.commit();
+        LibraryScanner s = new LibraryScanner(a);
+        List<LibraryScanner.Title> l = s.scan();
+        diz.accept("Instalando mods, traduções e dublagens…");
+        List<Object[]> soltos = new ArrayList<>();
+        titulos(a, l, soltos);
+        boolean mais = false;
+        java.util.Set<File> ditos = new java.util.HashSet<>();
+        for (Object[] x : soltos) {
+            LibraryScanner.Title t = (LibraryScanner.Title) x[0]; app.forja.core.Arrumador.Item i = (app.forja.core.Arrumador.Item) x[1];
+            if (i.erro == null) { mais |= i.parte.equals(Pastas.UPDATES); continue; }
+            ditos.add(i.arquivo);
+            out.add(new Atualizar.Linha(Atualizar.MOD, Atualizar.marca(i.arquivo), i.arquivo.getName(), nome(t) + " · Switch").erro(i.erro));
+        }
+        if (mais) { s = new LibraryScanner(a); l = s.scan(); }   // um ZIP trouxe uma atualização ou DLC
+        Pastas p = app.forja.tela.Forja.PASTAS;
+        java.util.Set<File> lidos = new java.util.HashSet<>();
+        for (LibraryScanner.Title t : l) {
+            String nome = nome(t), jogo = nome + " · Switch";
+            if (t.base != null) {
+                Atualizar.Linha x = new Atualizar.Linha(Atualizar.JOGO, "jogo|switch|" + t.titleId, nome, "Jogo de Switch");
+                lidos.add(t.base.file);
+                if (!s.lido(t.base.file) && !t.base.isNup() && !t.base.isDump() && !t.base.isDirect()) x.erro(naoLeu(a));
+                else if (t.status == LibraryScanner.Status.NO_PROFILE) x.erro("o app ainda não tem o kit de montagem deste jogo");
+                else if (t.status == LibraryScanner.Status.BUILD) x.dica(t.versionState == LibraryScanner.VersionState.UNSUPPORTED ? "O app não monta a versão que está na pasta. " + monta(t) : "Falta montar: toque no jogo, na lista");
+                out.add(x);
+            }
+            for (LibraryScanner.Source u : t.updates) {
+                lidos.add(u.file);
+                if (u.isNup() || u.isDump()) continue;   // já está dentro do jogo montado
+                Atualizar.Linha x = new Atualizar.Linha(Atualizar.UPDATE, Atualizar.marca(u.file) + "|" + u.version, "Atualização " + versao(t, u.version), jogo);
+                if (!s.lido(u.file)) x.erro(naoLeu(a));
+                else if (t.base == null) x.erro("falta o jogo. Ponha em Forja/Switch/Jogos");
+                else if (!t.profileBuilds.isEmpty() && !t.profileBuilds.containsKey(u.version)) x.erro("o app não monta esta versão. " + monta(t));
+                out.add(x);
+            }
+            for (LibraryScanner.Source d : t.dlcs) {
+                lidos.add(d.file);
+                if (d.isNup() || d.isDump()) continue;
+                Atualizar.Linha x = new Atualizar.Linha(Atualizar.DLC, Atualizar.marca(d.file) + "|" + d.titleId, "DLC " + (d.name.isEmpty() || d.name.equals(t.name) ? d.titleId.substring(Math.max(0, d.titleId.length() - 3)) : d.name), jogo);
+                if (!s.lido(d.file)) x.erro(naoLeu(a));
+                else if (t.base == null) x.erro("falta o jogo. Ponha em Forja/Switch/Jogos");
+                out.add(x);
+            }
+            dev.peanuts.build.UpdateFound.Found f = t.status == LibraryScanner.Status.READY ? GameSheet.found(a, t) : null;
+            if (f != null) {
+                Atualizar.Linha x = new Atualizar.Linha(Atualizar.JOGO, "montar|" + t.titleId, nome, f.update > 0 ? "A atualização " + versao(t, f.update) + (f.dlcs.isEmpty() ? " ainda não está nele" : " e DLC ainda não estão nele") : "Há DLC que ainda não está nele").dica("Toque no jogo e monte de novo. Os saves ficam");
+                x.montar = true;
+                out.add(x);
+            }
+            File d = t.titleId == null ? null : p.achar(Pastas.Console.SWITCH, t.titleId);
+            if (d != null) for (String parte : new String[] {Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) {
+                File[] m = new File(d, parte).listFiles();
+                if (m != null) for (File x : m) {
+                    if (app.forja.core.Arrumador.calado(x.getName()) || ditos.contains(x)) continue;
+                    String r = resultado(a, x);
+                    Atualizar.Linha y = new Atualizar.Linha(Atualizar.tipo(parte), Atualizar.marca(x), x.getName(), jogo);
+                    if (r == null) y.erro(t.base == null ? "falta o jogo. Ponha em Forja/Switch/Jogos" : "ainda está sendo copiado. Espere terminar e toque em Atualizar");
+                    else if (!r.isEmpty()) y.erro(r);
+                    out.add(y);
+                }
+            }
+            for (LibraryScanner.Source o : t.originals) lidos.add(o.file);
+        }
+        // os arquivos de jogo de que não saiu título nenhum
+        LibraryScanner lente = s;
+        for (File r : raizes(a)) LibraryWalk.walk(r, 0, new LibraryWalk.Sink() {
+            @Override public void dump(File d) { }
+            @Override public void file(File f) {
+                if (f.getName().toLowerCase(Locale.ROOT).matches(".*\\.(nsp|xci|nsz|xcz)") && lidos.add(f) && lente.probe(f).isEmpty()) out.add(new Atualizar.Linha(Atualizar.JOGO, Atualizar.marca(f), f.getName(), "Switch").erro(naoLeu(a)));
+            }
+        });
+    }
+
+    private static String nome(LibraryScanner.Title t) { return t.name == null || t.name.isEmpty() ? t.titleId : t.name; }
+    private static String versao(LibraryScanner.Title t, long v) { String n = t.profileBuilds.get(v); return n != null && !n.isEmpty() ? n : (v & 0xFFFF) == 0 ? "v" + (v >> 16) : "v" + v; }
+    private static String monta(LibraryScanner.Title t) {
+        List<String> v = new ArrayList<>();
+        for (Long x : new java.util.TreeSet<>(t.profileBuilds.keySet())) v.add(versao(t, x));
+        return v.isEmpty() ? "" : "Ele monta: " + String.join(", ", v);
+    }
+    private static String naoLeu(Context c) { return temChaves(c) ? "não consegui ler por dentro. O arquivo pode estar incompleto, ou pedir chaves mais novas que as suas" : "faltam as chaves do Switch em Forja/Sistema"; }
 
     private static void apaga(File d) {
         File[] l = d.listFiles();

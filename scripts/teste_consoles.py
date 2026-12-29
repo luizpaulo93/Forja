@@ -15,6 +15,10 @@ def baixa(c, p):
 def poe(caminho, dados):
     open("/tmp/x", "wb").write(dados); adb("push", "/tmp/x", caminho)
 def volta(): sh("input keyevent 4"); time.sleep(2)
+def procura(espera):
+    """A lista se atualiza sozinha; com ela vazia há o botão Procurar"""
+    if acha("Procurar", False): toca("Procurar", False, espera)
+    else: time.sleep(espera)
 def recomeca(): sh(f"am force-stop {PAC}"); sh(f"am start -W -n {PAC}/dev.peanuts.app.MainActivity", ok=False); time.sleep(9)
 def jogo_na_tela(proc):
     v = sh(f"pidof {PAC}:{proc}", ok=False).strip(); diz(f"processo :{proc} {v or 'morto'}")
@@ -77,7 +81,7 @@ def queda_wiiu():
     """O Wii U é experimental: ele cai no meio do jogo, e o Forja, os outros consoles e os saves ficam como estavam"""
     p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"); poe(RAIZ + "/Super Nintendo/Jogos/perspectiva.sfc", p)
     sh("settings put global hide_error_dialogs 1", ok=False)
-    recomeca(); toca("SNES", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 8)
+    recomeca(); toca("SNES", False, 3); procura(8)
     if toca("[Pp]erspectiva, Super Nintendo", espera=4): toca("Jogar", False, 10); jogo_na_tela("snes"); volta(); toca("Sair do jogo", espera=6)
     recomeca(); toca("Wii U", False, 3); confere("wiiu-aviso-lista", "Wii U é experimental", "O jogo pode fechar sozinho no meio")
     toca("Prova do Forja, Wii U", espera=4); confere("wiiu-aviso-pagina", "Wii U é experimental"); time.sleep(6)
@@ -99,7 +103,7 @@ def queda_wiiu():
 def wiiu():
     if not os.path.isdir(PROVA): falhas.append("wiiu: a prova não compilou"); return
     sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", PROVA, RAIZ + "/Wii U/Jogos/", t=300)
-    recomeca(); toca("Wii U", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 12); confere("wiiu-lista", "Prova do Forja")
+    recomeca(); toca("Wii U", False, 3); procura(12); confere("wiiu-lista", "Prova do Forja")
     if not toca("Prova do Forja, Wii U", espera=4): return
     confere("wiiu-pagina", "Jogar", "Qualidade", "Updates")
     toca("Jogar", False, 40)
@@ -148,7 +152,7 @@ try:
         poe(N + "/controle.z64.gz", gzip.compress(baixa("n64", "Input/CPU/InputCPU.N64")))
         poe(N + "/alfa.z64", baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b = bytearray(baixa("n64", "N64NICCC/N64NICCC.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
     if P == "snes":
-        toca("Procurar|Procurar jogos novos na pasta", False, 15); confere("snes-lista", "3 jogos", "Super Mario World")
+        procura(15); confere("snes-lista", "3 jogos", "Super Mario World")
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("snes", "[Pp]erspectiva, Super Nintendo", "snes", ["22", "19"], (0, .06, 1, .4))
@@ -178,7 +182,7 @@ try:
         toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
         toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
     if P == "n64":
-        toca("N64", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 15); confere("n64-lista", "6 jogos", "Super Mario 64")
+        toca("N64", False, 3); procura(15); confere("n64-lista", "6 jogos", "Super Mario 64")
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (0, .06, 1, .4))

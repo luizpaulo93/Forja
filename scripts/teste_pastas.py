@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Um jogo posto na pasta com o Forja já aberto aparece sozinho, no PS2, no Super Nintendo, no Wii U e no Switch, e o que saiu da pasta sai da lista. Uma cópia
 pela metade espera, com um jogo na tela nada é lido, e parado o app não relê à toa. Só arquivos de mentira. Uso: teste_pastas.py forja.apk saida/"""
-import os, subprocess, sys, urllib.request
+import os, subprocess, sys, urllib.request, zipfile
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef dados()")[0])
 P2, SN, WU, SW = f"{RAIZ}/PS2/Jogos", f"{RAIZ}/Super Nintendo/Jogos", f"{RAIZ}/Wii U/Jogos", f"{RAIZ}/Switch/Jogos"
 ABRE = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"
@@ -24,6 +24,7 @@ try:
     sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; settings put system accelerometer_rotation 0", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     sh(ABRE, ok=False); time.sleep(12); textos()
+    if os.path.isfile("mentira/novas.keys"): adb("push", "mentira/novas.keys", f"{RAIZ}/Sistema/prod.keys")   # chaves inventadas, só para os arquivos de mentira
     poe(f"{RAIZ}/Sistema/scph-teste.bin", bios()); poe(f"{P2}/Jogo de teste.iso", iso("SCUS_974.81"))
     sh(f"am force-stop {PAC}"); entra(); time.sleep(8); textos(); toca("PS2", False, 3); espera("ps2-um", ["^1 jogo$", "God of War II"])
     # o caso do LP: copia pelo gerenciador de arquivos, com data antiga, e volta
@@ -31,7 +32,7 @@ try:
     espera("ps2-copiado", ["^2 jogos$", "Need for Speed", "God of War II"])
     # com o app na tela: um sai, e a lista acompanha
     sh(f"rm '{P2}/Jogo de teste.iso'"); espera("ps2-tirado", ["^1 jogo$", "Need for Speed"], ["God of War II"])
-    toca("Todos", False, 4); espera("todos", ["Need for Speed", "Procurar jogos novos na pasta"], ["God of War II"]); toca("PS2", False, 3)
+    toca("Todos", False, 4); espera("todos", ["Need for Speed", "^Atualizar$"], ["God of War II"]); toca("PS2", False, 3)
     # uma cópia lenta: só entra quando termina
     d = iso("SLUS_212.05"); poe("/sdcard/Download/parte", d)
     sai(); c = subprocess.Popen(["adb", "shell", f"cat /sdcard/Download/parte > '{P2}/Lento.iso'; for i in $(seq 25); do head -c 1000000 /dev/zero >> '{P2}/Lento.iso'; sleep 1; done"]); time.sleep(2); entra()
@@ -57,6 +58,41 @@ try:
         diz(sh(f"ls -l '{SW}'")); entra(); espera("switch-copiado", ["010015100B514000|Wonder|jogo"], ate=40)
         n = mudou(); time.sleep(30); diz(f"Switch, parado por 30 s: {n} e {mudou()}")
         if mudou() != n: falhas.append("switch parado: leu as pastas sem nada ter mudado")
+    # o botão Atualizar, e tudo solto numa pasta só
+    def atualiza(nome, tem, falta=()):
+        """Aperta o botão, espera o resumo, confere o que ele diz, também rolando, e fecha"""
+        if not toca("Atualizar", False, 3): return
+        t0 = time.time(); t = textos()
+        while "Fechar" not in t and time.time() - t0 < 90: time.sleep(2); t = textos()
+        foto(nome); tudo = list(t)
+        for _ in range(4):
+            sh("input swipe 540 1500 540 900 300"); time.sleep(1); u = textos()
+            if set(u) <= set(tudo): break
+            foto(nome + "-mais"); tudo += u
+        diz(f"      {nome}: {tudo}")
+        for x in tem:
+            if not any(re.search(x, y, re.S) for y in tudo): falhas.append(f"{nome}: não diz '{x}'"); diz("FALHA " + falhas[-1])
+        for x in falta:
+            if any(re.search(x, y, re.S) for y in tudo): falhas.append(f"{nome}: diz '{x}'"); diz("FALHA " + falhas[-1])
+        toca("Fechar", False, 3)
+    def zipa(nome, **a):
+        with zipfile.ZipFile("x.zip", "w") as z:
+            for k, v in a["d"].items(): z.writestr(k, v)
+        adb("push", "x.zip", nome)
+    toca("Todos", False, 4); atualiza("atualizar-primeira", ["Tudo conferido", "O que há nas suas pastas", "No total: "] + (["Wonder", "Atualização 1.2.1"] if os.path.isdir("mentira/jogo") else []))
+    atualiza("atualizar-nada", ["Nada novo nas pastas|Nada novo entrou"], ["Entrou agora"])
+    pj = {c: sh(f"ls -d '{RAIZ}/{c}/Por jogo/'*", ok=False).strip().splitlines() for c in ("PS2", "Super Nintendo", "Wii U", "Switch")}; diz(str(pj))
+    d = [x for x in pj["PS2"] if "SLUS-21494" in x][0]
+    zipa(d + "/Traducao PT-BR.zip", d={"t/patch.xdelta": b"x" * 99, "t/leia-me.txt": b"x"}); poe(d + "/60 quadros.pnach", b"gametitle=x\n"); poe(d + "/programa.exe", b"x"); zipa(d + "/Mods/varios.zip", d={"a.pnach": b"x"})
+    if pj["Super Nintendo"]: poe(pj["Super Nintendo"][0] + "/Perspectiva dublado.ips", b"PATCHEOF")
+    if pj["Wii U"]: zipa(pj["Wii U"][0] + "/Legendas.zip", d={"p/rules.txt": b"[Definition]\n"})
+    if pj["Switch"]: zipa(pj["Switch"][0] + "/Mod de cores.zip", d={"Mod/romfs/a.bin": b"x"}); poe(pj["Switch"][0] + "/solto.ips", b"x")
+    atualiza("atualizar-varios", ["Entraram \\d+ novidades", "Entrou agora", "Tradução: patch", "60 quadros.pnach", "Não entrou", "programa.exe", "não serve para o PS2"] + (["Legendas.zip"] if pj["Wii U"] else []) + (["Mod de cores", "solto.ips"] if pj["Switch"] else []))
+    arv = sh(f"find '{RAIZ}'/*/'Por jogo' -type f | sort"); diz(arv)
+    for x in ("Traducoes/Traducao PT-BR/t/patch.xdelta", "Traducao PT-BR.zip", "Mods/60 quadros.pnach", "Mods/varios/a.pnach", "Mods/varios.zip", "programa.exe", "Dublagem/Perspectiva dublado.ips"):
+        if x not in arv: falhas.append("pasta única: não achei " + x)
+    sh(f"rm '{d}/programa.exe'"); toca("PS2", False, 3); atualiza("atualizar-na-aba-ps2", ["Nada novo"], ["programa.exe"])
+    if toca("Need for Speed.*, PlayStation 2", espera=4): confere("pagina-pasta-unica", "Versão", "Tudo numa pasta só"); volta()
     # com um jogo na tela nada é lido; ao voltar, sim
     toca("SNES", False, 3)
     if toca("[Pp]erspectiva, Super Nintendo", espera=4) and toca("Jogar", False, 12):

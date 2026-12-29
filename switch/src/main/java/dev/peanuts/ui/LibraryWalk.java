@@ -17,7 +17,7 @@ final class LibraryWalk {
     private LibraryWalk() {}
 
     /** Folders the walk does not go into: where emulators and Atmosphere keep mods */
-    private static final Set<String> MOD_FOLDERS = new HashSet<>(Arrays.asList("mods", "load", "atmosphere"));
+    private static final Set<String> MOD_FOLDERS = new HashSet<>(Arrays.asList("mods", "load", "atmosphere", "traducoes", "dublagem", "saves", "romfs", "exefs"));   // Forja: the parts of a game's folder that hold no package
 
     /** What the walk found: a dump folder, or a file (any name: the scanner keeps the extensions it reads) */
     interface Sink {
@@ -35,7 +35,7 @@ final class LibraryWalk {
             if (f.isDirectory()) {
                 if (MOD_FOLDERS.contains(n.toLowerCase(Locale.ROOT))) continue;
                 if (isDump(f)) out.dump(f);
-                else if (depth < 2) walk(f, depth + 1, out);
+                else if (depth < 4) walk(f, depth + 1, out);   // Forja: Por jogo/<game>/Updates/<a folder of the player's, or a zip's>/
             } else out.file(f);
         }
     }

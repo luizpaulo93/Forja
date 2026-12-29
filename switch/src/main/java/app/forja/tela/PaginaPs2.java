@@ -52,7 +52,7 @@ public final class PaginaPs2 extends Activity {
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("parte", parte); }
     @Override protected void onStart() { super.onStart(); Forja.ouve(ouvinte); }
     @Override protected void onStop() { Forja.deixa(ouvinte); super.onStop(); }
-    @Override protected void onResume() { super.onResume(); if (j != null) { Partida.voltou(this); monta(); } }
+    @Override protected void onResume() { super.onResume(); if (j != null) { Partida.voltou(this); monta(); Atualizar.arruma(Pastas.Console.PS2, j.pasta(), () -> { if (!isDestroyed()) monta(); }); } }
 
     private int rolagem() { View v = findViewById(android.R.id.content); android.widget.ScrollView s = rola(v); return s == null ? 0 : s.getScrollY(); }
     private static android.widget.ScrollView rola(View v) {
@@ -109,6 +109,7 @@ public final class PaginaPs2 extends Activity {
                 Tela.linha(v, "language", "O que abre no Jogar", e == null ? "Original" : e.nome + (e.patch ? ". O patch é aplicado na primeira vez" : ""), x -> versoes(vs, e));
             }
             LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
+            Tela.linha(p, "folder", "Tudo numa pasta só", "Solte aqui tradução, dublagem, mod, patch ou textura, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));
             Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", "ps2/" + j.serial.toUpperCase(Locale.ROOT) + "/").putExtra("nome", j.nome)));
             parte(p, pasta, "saves", Pastas.SAVES, "Saves", "O cartão de memória deste jogo e os estados salvos. O app leva para o jogo antes de abrir e traz de volta depois.");
             parte(p, pasta, "mods", Pastas.MODS, "Mods", "Arquivos .pnach: entram e são ligados sozinhos quando o jogo abre.");

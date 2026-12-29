@@ -63,6 +63,7 @@ final class Partida {
             String aviso = null;
             File disco = j.arquivo, pasta = j.pasta();
             try {
+                Atualizar.arruma(Pastas.Console.PS2, pasta);
                 if (pasta != null && !Forja.ps2Aberto(c)) {
                     e.diz("Levando os saves da pasta do jogo…");
                     synchronized (SavesForja.PS2) { SyncPs2.entrar(pasta, Forja.PASTAS.dadosPs2(), j.serial); }

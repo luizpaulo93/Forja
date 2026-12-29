@@ -12,10 +12,10 @@ import android.widget.Toast;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import app.forja.core.Arrumador;
 import app.forja.core.Cartucho;
 import app.forja.core.Contrato;
 import app.forja.core.Pastas;
@@ -71,10 +71,11 @@ final class AbreMais {
         File d = j.pasta();
         if (d == null || j.console == Console.WIIU) return l;
         for (String p : new String[] {Pastas.TRADUCOES, Pastas.DUBLAGEM, Pastas.MODS}) {
-            File[] f = new File(d, p).listFiles(File::isFile);
-            if (f == null) continue;
-            Arrays.sort(f);
-            for (File x : f) if (Patch.suporta(x.getName()) || Cartucho.parece(x.getName())) l.add(x);
+            for (File x : Arrumador.dentro(new File(d, p), 3)) {
+                String n = x.getName();
+                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && new File(x.getParentFile(), n.substring(0, n.length() - 4)).isDirectory()) continue;   // já aberto na pasta com o nome dele
+                if (Patch.suporta(n) || Cartucho.parece(n)) l.add(x);
+            }
         }
         return l;
     }
@@ -106,6 +107,7 @@ final class AbreMais {
             try {
                 File jogo = j.console == Console.WIIU ? j.arquivo : prepara(c, j, v, e);
                 File pasta = Forja.PASTAS.criarJogo(j.console, j.nome, j.chave);
+                Atualizar.arruma(j.console, pasta);
                 Intent i = new Intent().setClassName(c.getPackageName(), atividade(j.console)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .putExtra(Contrato.JOGO, jogo.getPath()).putExtra(Contrato.PASTA, pasta.getPath()).putExtra(Contrato.SERIAL, j.chave).putExtra(Contrato.NOME, j.nome)
                         .putExtra(Contrato.RAIZ, Forja.PASTAS.raiz.getPath()).putExtra(Contrato.RECOMECA, doInicio);

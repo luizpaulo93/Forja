@@ -283,6 +283,17 @@ arquivos: Cartões em .ps2 e estados salvos em .p2s.
 pasta: ps2_porjogo
 capitulo: saves
 
+# PS2: Tudo numa pasta só
+faz: Abre a pasta deste jogo. Solte nela o que tiver, sem separar: o app olha cada arquivo e põe na parte certa. Um ZIP é aberto e continua guardado.
+quando: Depois de copiar, toque em Atualizar na tela inicial para ver o que entrou e o que não entrou, com o motivo.
+arquivos: Patches em xdelta, IPS, BPS ou PPF, o disco já traduzido ou dublado, .pnach e texturas em PNG ou DDS. Saves vão na pasta Saves.
+pasta: ps2_porjogo
+
+# Mais: Tudo numa pasta só
+faz: Abre a pasta deste jogo. Solte nela o que tiver, sem separar: o app olha cada arquivo e põe na parte certa.
+quando: Depois de copiar, toque em Atualizar na tela inicial para ver o que entrou e o que não entrou, com o motivo.
+arquivos: Patches em IPS, BPS ou xdelta e o jogo já traduzido, soltos ou em ZIP. No Nintendo 64, texturas em HTS, HTC ou PNG. No Wii U, a atualização e o DLC em pasta com code, content e meta, e pacotes com rules.txt.
+
 # PS2: Mods
 faz: Mudanças feitas por fãs. Entram e são ligadas sozinhas quando o jogo abre.
 arquivos: Arquivos .pnach feitos para o seu disco, na mesma região.
@@ -635,7 +646,7 @@ melhor: Automático. Se você mudar um ajuste à mão, ele fica como você deixo
 # Mais: Pasta de jogos
 faz: O lugar onde o app procura os jogos deste console.
 arquivos: Os seus jogos, em qualquer formato que o console tenha, soltos ou dentro de um ZIP.
-conferir: Volte à tela inicial e toque na lupa. O jogo aparece com a capa.
+conferir: Volte à tela inicial. O jogo aparece sozinho, com a capa. Se não aparecer, toque em Atualizar.
 
 # Mais: Adicionar pasta de jogos
 faz: Faz o app procurar jogos também em outra pasta, na memória do aparelho ou no cartão SD.
