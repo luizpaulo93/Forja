@@ -176,6 +176,7 @@ def camera():
     volta(); time.sleep(2); foto("camera-menu"); volta(); time.sleep(3)
     sh("input keyevent 3"); time.sleep(6); diz(f"câmera em uso depois de sair: {cameras()}")
     if PAC in cameras(): falhas.append("camera: continuou ligada fora do jogo")
+    adb("emu", "sensor", "set", "acceleration", "0:9.81:0"); time.sleep(2)   # em pé de novo
     recomeca(); toca("Wii U", False, 3); toca("Prova Just Dance, Wii U", espera=4); toca("Jogar com a câmera", espera=3); toca("Abrir pelo save do jogo|Jogar", espera=45); z = g_da_tela("camera-desligada"); diz(f"desligada: {z}, em uso {cameras()}")
     if cameras() or max(z) > -1.9: falhas.append("camera: desligada, ainda agiu")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: movimento", l)][-60:]))

@@ -88,7 +88,9 @@ public final class AchaCorpo {
 
     private boolean procura(Imagem im) {
         procuras++;
-        int l = im.larguraEmPe(), a = im.alturaEmPe(), m = Math.max(l, a);
+        int l = im.larguraEmPe(), a = im.alturaEmPe();
+        // uma vez na imagem inteira, outra só no meio dela, mais de perto: quem está longe é pequeno demais para o modelo
+        float m = Math.max(l, a) * (procuras % 2 == 1 ? 1 : 0.6f);
         recorta(im, l / 2f, a / 2f, m, 0, LADO_PROCURA, -1, 1, dentroProcura);
         modelos.procura(dentroProcura, caixas, notas);
         int k = -1;
