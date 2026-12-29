@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <android/log.h>
 #include "tela.h"
 #include <algorithm>
 #include <cmath>
@@ -17,6 +18,7 @@ void main(){
   vec3 c;
   if(modo==2) c=texelFetch(t,ivec2(clamp(uv*tam,vec2(0.),tam-1.)),0).rgb;
   else if(modo==1) c=le(uv);
+  else if(modo==5){ vec2 r=.4*escala/tam; c=le(uv)*.28+(le(uv+vec2(r.x,0.))+le(uv-vec2(r.x,0.))+le(uv+vec2(0.,r.y))+le(uv-vec2(0.,r.y)))*.12+(le(uv+r)+le(uv-r)+le(uv+vec2(r.x,-r.y))+le(uv+vec2(-r.x,r.y)))*.06; }   // bem liso: escala aqui é quantos pontos tem um pixel do console
   else if(modo==4){
     vec2 p=uv*tam; float fx=1./tam.x;
     vec3 a=nitido(vec2(uv.x,(floor(p.y)+.5)/tam.y));
@@ -29,23 +31,6 @@ void main(){
   } else c=nitido(uv);
   float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,aj.y)*aj.x;
   o=vec4(clamp(c,0.,1.),1.);
-})";
-
-// Desenho liso: dobra a imagem ligando as diagonais (a regra do Scale2x, de Andrea Mazzoleni)
-static const char* LISO = R"(#version 300 es
-precision highp float;
-uniform sampler2D t; uniform vec2 tam; in vec2 uv; out vec4 o;
-vec3 q(ivec2 p){ return texelFetch(t,clamp(p,ivec2(0),ivec2(tam)-1),0).rgb; }
-bool ig(vec3 a,vec3 b){ vec3 d=abs(a-b); return d.r+d.g+d.b<.06; }
-void main(){
-  vec2 p=uv*tam; ivec2 i=ivec2(floor(p)); vec2 f=fract(p);
-  vec3 e=q(i), b=q(i+ivec2(0,-1)), d=q(i+ivec2(-1,0)), g=q(i+ivec2(1,0)), h=q(i+ivec2(0,1));
-  vec3 c=e;
-  if(!ig(b,h)&&!ig(d,g)){
-    if(f.x<.5&&f.y<.5) c=ig(d,b)?mix(d,b,.5):e; else if(f.x>=.5&&f.y<.5) c=ig(b,g)?mix(b,g,.5):e;
-    else if(f.x<.5) c=ig(d,h)?mix(d,h,.5):e; else c=ig(h,g)?mix(h,g,.5):e;
-  }
-  o=vec4(c,1.);
 })";
 
 static const char* FUNDO = R"(#version 300 es
@@ -82,7 +67,11 @@ uintptr_t TelaGL::fboDoNucleo() { return aTela ? aTela->fboN : 0; }
 bool TelaGL::aceita(retro_hw_render_callback* c) {
     if (c->context_type != RETRO_HW_CONTEXT_OPENGLES3 && c->context_type != RETRO_HW_CONTEXT_OPENGLES2 && c->context_type != RETRO_HW_CONTEXT_OPENGLES_VERSION) return false;
     c->get_current_framebuffer = fboDoNucleo;
-    c->get_proc_address = [](const char* n) { return reinterpret_cast<retro_proc_address_t>(eglGetProcAddress(n)); };
+    c->get_proc_address = [](const char* n) {
+        auto p = reinterpret_cast<retro_proc_address_t>(eglGetProcAddress(n));
+        if (!p) __android_log_print(ANDROID_LOG_INFO, "ForjaRetro", "a placa não tem %s", n);
+        return p;
+    };
     return true;
 }
 
@@ -154,9 +143,10 @@ std::string TelaGL::abre(ANativeWindow* w) {
     if (sup == EGL_NO_SURFACE || !eglMakeCurrent(dpy, sup, sup, ctx)) { sup = EGL_NO_SURFACE; return "a janela do jogo não abriu"; }
     eglSwapInterval(dpy, 1);
     if (!pFinal) {
-        pFinal = programa(FINAL); pLiso = programa(LISO); pFundo = programa(FUNDO);
-        glGenTextures(1, &tex); glGenTextures(2, texLiso); glGenFramebuffers(1, &fbo); glGenVertexArrays(1, &vao);
+        pFinal = programa(FINAL); pFundo = programa(FUNDO);
+        glGenTextures(1, &tex); glGenTextures(1, &texLiso); glGenFramebuffers(1, &fbo); glGenVertexArrays(1, &vao);
         glBindVertexArray(vao);
+        tw = th = lw = lh = 0; lisoN = ~0ull;
     }
     visto = ~0ull;
     return "";
@@ -189,7 +179,7 @@ static void textura(GLuint t, GLint f) {
 
 void TelaGL::refaz(const Quadro& q) {
     if (visto == q.n) return;
-    visto = q.n; lisoFeito = 0;
+    visto = q.n;
     if (q.placa) { tw = q.larg; th = q.alt; return; }
     textura(tex, GL_LINEAR);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
@@ -218,21 +208,18 @@ void TelaGL::desenha(const Quadro& q, float propNucleo, const Imagem& im) {
     GLuint fonte = q.placa ? texN : tex; float fw = tw, fh = th;
     float uw = q.placa ? (float) tw / nw : 1, uh = q.placa ? (float) th / nh : 1;      // o quadro ocupa só um canto da textura do núcleo
     bool vira = q.placa && debaixo;
-    if (im.filtro == 3 && tw <= 512 && !q.placa) {   // duas dobras: 4 vezes
-        for (; lisoFeito < 2; lisoFeito++) {
-            int i = lisoFeito, w = (int) fw * 2 << i, h = (int) fh * 2 << i;
-            glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-            textura(texLiso[i], GL_LINEAR);
-            if (lw[i] != w || lh[i] != h) { glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); lw[i] = w; lh[i] = h; }
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texLiso[i], 0);
-            glViewport(0, 0, w, h);
-            onde(pLiso, -1, -1, 2, 2, 0, 0, 1, 1);
-            glUniform2f(glGetUniformLocation(pLiso, "tam"), w / 2.f, h / 2.f);
-            glBindTexture(GL_TEXTURE_2D, i ? texLiso[0] : tex);
-            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    bool feito = false;
+    if ((im.filtro == 3 || im.filtro == 5) && !q.placa) {
+        int fator = im.filtro == 5 ? 6 : 4;
+        if (lisoN != q.n || std::abs(lisoFator) != fator) {
+            lisoN = q.n; lisoFator = liso.faz(q.px.data(), q.larg, q.alt, fator) ? fator : -fator;
+            if (lisoFator > 0) {
+                textura(texLiso, GL_LINEAR);
+                if (lw != liso.larg || lh != liso.alt) { glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, liso.larg, liso.alt, 0, GL_RGBA, GL_UNSIGNED_BYTE, liso.px.data()); lw = liso.larg; lh = liso.alt; }
+                else glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, lw, lh, GL_RGBA, GL_UNSIGNED_BYTE, liso.px.data());
+            }
         }
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        fonte = texLiso[1]; fw *= 4; fh *= 4;
+        if (lisoFator > 0) { fonte = texLiso; fw = lw; fh = lh; feito = true; }
     }
     // o retângulo do jogo
     float c = im.corte, prop = im.proporcao > 0 ? im.proporcao : im.proporcao < 0 ? (float) W / H : propNucleo;
@@ -258,8 +245,8 @@ void TelaGL::desenha(const Quadro& q, float propNucleo, const Imagem& im) {
     }
     onde(pFinal, x / W * 2 - 1, 1 - y / H * 2, w / W * 2, -h / H * 2, c * uw, (vira ? 1 - c : c) * uh, (1 - 2 * c) * uw, (vira ? 2 * c - 1 : 1 - 2 * c) * uh);
     glUniform2f(glGetUniformLocation(pFinal, "tam"), q.placa ? nw : fw, q.placa ? nh : fh);
-    glUniform2f(glGetUniformLocation(pFinal, "escala"), w / (fw * (1 - 2 * c)), h / (fh * (1 - 2 * c)));
-    glUniform1i(glGetUniformLocation(pFinal, "modo"), im.filtro == 3 ? 0 : im.filtro);
+    glUniform2f(glGetUniformLocation(pFinal, "escala"), feito && im.filtro == 5 ? liso.pixel : w / (fw * (1 - 2 * c)), feito && im.filtro == 5 ? liso.pixel : h / (fh * (1 - 2 * c)));
+    glUniform1i(glGetUniformLocation(pFinal, "modo"), feito ? (im.filtro == 5 ? 5 : 1) : im.filtro == 3 || im.filtro == 5 ? 0 : im.filtro);
     glUniform3f(glGetUniformLocation(pFinal, "aj"), im.brilho, im.cor, im.linhas);
     glBindTexture(GL_TEXTURE_2D, fonte);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);

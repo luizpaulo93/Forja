@@ -61,7 +61,7 @@ public final class WiiU {
     public static synchronized Opcoes opcoes(Context c) { return o == null ? o = new Opcoes(new File(c.getFilesDir(), "mais/wiiu.json")) : o; }
 
     public static final String[] NOTAS = {
-            "Escolhe a resolução pela placa deste aparelho e a diminui sozinho só quando pesa. Recomendado",
+            "A resolução do console, que diminui sozinha só quando pesa. Recomendado",
             "Resolução baixa e processador descansando. Gasta menos bateria",
             "A resolução do console, com os quadros por igual",
             "1080, mais nítido que no console",
@@ -71,7 +71,7 @@ public final class WiiU {
     public static final Mais MAIS = new PorNivel(LISTA, NOTAS, "Fractal 0.4, feito sobre o Cemu, com as mudanças do Forja para abrir de onde parou. Licença MPL-2.0") {
         @Override public Opcoes opcoes(Context c) { return WiiU.opcoes(c); }
         @Override String doNivel(Context c, String jogo, int n, Opcoes.Opcao q) {
-            if (q == RESOLUCAO) return n == Qualidade.ECONOMIA ? "540" : n == Qualidade.FLUIDO ? "720" : n == Qualidade.BONITO ? "1080" : n == Qualidade.MAXIMO ? "1440" : Qualidade.partida(c) >= Qualidade.BONITO ? "1080" : "720";
+            if (q == RESOLUCAO) return n == Qualidade.ECONOMIA ? "540" : n == Qualidade.FLUIDO ? "720" : n == Qualidade.BONITO ? "1080" : n == Qualidade.MAXIMO ? "1440" : "720";
             if (q == DINAMICA) return n == Qualidade.BONITO || n == Qualidade.MAXIMO ? "0" : n == Qualidade.ECONOMIA ? "2" : "1";
             if (q == RITMO) return n == Qualidade.FLUIDO || n == Qualidade.ECONOMIA ? "2" : "0";
             if (q == BATERIA) return n == Qualidade.ECONOMIA ? "1" : "0";

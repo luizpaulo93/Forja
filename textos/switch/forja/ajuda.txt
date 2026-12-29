@@ -617,7 +617,7 @@ capitulo: n64_jogos
 # Ajustes do Wii U
 faz: Os ajustes que valem para todos os jogos de Wii U: qualidade, resolução, imagem, som, controles e pastas.
 quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
-melhor: Deixe em Automático. O app olha a placa de vídeo do aparelho e escolhe por você.
+melhor: Deixe em Automático. O jogo usa a resolução do console e alivia sozinho nos momentos pesados.
 arquivos: Os jogos. Os que já saíram do console abertos não precisam de chave. Só os discos em WUD ou WUX precisam do keys.txt, em Forja/Sistema.
 pasta: wiiu_jogos
 capitulo: wiiu_jogos
@@ -725,6 +725,12 @@ melhor: Como na TV. A tela larga de verdade funciona melhor nos jogos em 3D.
 # Mais: Tamanho exato
 faz: Aumenta cada ponto da imagem pelo mesmo tanto, sem meio termo.
 quando: Se você gosta dos pixels perfeitos e não liga para sobras em volta.
+
+# SNES: Filtro
+faz: Escolhe quanto do pixelado some. Desenho liso redesenha os contornos em alta resolução. Bem liso arredonda e suaviza ainda mais.
+quando: Se preferir a cara original, escolha Pixels nítidos. Para lembrar a TV de tubo, TV antiga.
+melhor: Desenho liso. Os textos continuam fáceis de ler.
+conferir: Mude com o jogo aberto, no menu, e veja a diferença na hora.
 
 # Mais: Filtro
 faz: Como a imagem pronta vai para a tela.

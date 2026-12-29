@@ -99,7 +99,7 @@ try:
         p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc")
         poe(S + "/perspectiva.sfc", p)
         z = io.BytesIO(); zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED).writestr("dentro/Super Mario World (USA).smc", b"\0" * 512 + baixa("snes", "PPU/Rings/Rings.sfc")); poe(S + "/Super Mario World.zip", z.getvalue())   # só o nome é de jogo: prova a capa pelo nome
-        poe(S + "/monstro.fig", baixa("snes", "Games/MonsterFarmJump/MonsterFarmJump.sfc"))
+        poe(S + "/paisagem.fig", baixa("snes", "PPU/BGMAP/8x8/4BPP/8x8BGMap4BPP32x328PAL/8x8BGMap4BPP32x328PAL.sfc"))
         poe(S + "/leia.zip", b"nada")
         coord = baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"); poe(N + "/coordenadas.n64", coord)
         poe(N + "/controle.z64.gz", gzip.compress(baixa("n64", "Input/CPU/InputCPU.N64")))
@@ -126,6 +126,10 @@ try:
         sh("settings put system user_rotation 1", ok=False); time.sleep(5); foto("snes-larga-deitado"); sh("settings put system user_rotation 0", ok=False); time.sleep(3)
         volta(); toca("Sair do jogo", espera=5)
         recomeca(); toca("SNES", False, 3); toca("Super Mario World, Super Nintendo", espera=3); toca("Jogar", False, 12); jogo_na_tela("snes"); foto("snes-zip"); volta(); toca("Sair do jogo", espera=5)
+        # o filtro que tira o pixelado, antes e depois
+        recomeca(); toca("SNES", False, 3); toca("[Pp]aisagem, Super Nintendo", espera=3); toca("Jogar", False, 10); foto("snes-filtro-liso")
+        for v, nome in (("Pixels nítidos", "pixels"), ("Bem liso", "bem-liso"), ("TV antiga", "tv"), ("Desenho liso", "liso-de-novo")): ajusta("Filtro", v); foto("snes-filtro-" + nome)
+        volta(); toca("Sair do jogo", espera=5)
         recomeca(); toca("Todos", False, 3); confere("todos", "Super Nintendo", "Nintendo 64"); toca("SNES", False, 3)
         toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
         toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")

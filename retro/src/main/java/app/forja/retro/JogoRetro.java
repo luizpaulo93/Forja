@@ -119,6 +119,9 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         Motor.aoVibrar = (j, forca) -> mao.post(() -> treme(j, forca));
     }
 
+    /** O Voltar de quem não usa o gesto novo do Android: sem isto, ele fecharia o jogo */
+    @Override public void onBackPressed() { abreMenu(); }
+
     /** O tremor do jogo: no controle daquele jogador, senão no aparelho */
     private void treme(int j, int forca) {
         android.os.Vibrator v = null;
