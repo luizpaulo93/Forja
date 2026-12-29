@@ -38,6 +38,7 @@ import java.util.concurrent.Executors;
 import app.forja.core.Contrato;
 import app.forja.tela.Opcoes;
 import app.forja.tela.Mais;
+import app.forja.tela.Velocidade;
 import dev.peanuts.app.Qualidade;
 import dev.peanuts.ui.Toasts;
 
@@ -214,7 +215,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         List<String> o = opcoes(new File(getIntent().getStringExtra(Contrato.JOGO)), saves.getParentFile());
         for (int i = 0; i + 1 < o.size(); i += 2) if (aoVivo(o.get(i))) Motor.opcao(o.get(i), o.get(i + 1));
         Motor.imagem(proporcao(), num("inteira"), num("filtro"), num("lados"), num("corte") / 100f, num("brilho") / 100f, num("cor") / 100f, num("linhas") / 100f, 1);
-        Motor.volume(num("volume") / 100f);
+        ritmo();
         toque.tamanho = num("tamanho") / 100f; toque.forca = num("forca") / 100f; toque.vibra = num("vibra") == 1;
         toque.arruma();
         mostraToque();
@@ -249,8 +250,9 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
             if (segundos % 30 == 0) anotaTempo(30_000);
             if (segundos % (DE_TEMPO_EM_TEMPO / 1000) == 0) ponto(false);
             float[] m = Motor.medidas();
-            if (medidor.getVisibility() == View.VISIBLE) medidor.setText(String.format(java.util.Locale.getDefault(), "%.0f quadros/s  ·  %.1f ms", m[0], m[1]));
-            if (m().nivel(JogoRetro.this, chave) == Qualidade.AUTOMATICO && m[1] > 0 && !acelerando) mede(m[1], 1000f / m[8], m[0]);
+            if (medidor.getVisibility() == View.VISIBLE) medidor.setText(String.format(java.util.Locale.getDefault(), "%.0f quadros/s  ·  %.1f ms", m[0], m[1]) + (rapidez() == Velocidade.NORMAL && !acelerando || m[8] <= 0 ? "" : "  ·  " + Math.round(m[0] / m[8] * 100) + "%"));
+            if (segundos % 10 == 0 && m[8] > 0) Log.i(TAG, processo() + " " + chave + ": velocidade " + (acelerando ? "do avanço rápido" : rapidez() + "%") + ", fez " + Math.round(m[0] / m[8] * 100) + "%, faltas de som " + Math.round(m[2]));
+            if (m().nivel(JogoRetro.this, chave) == Qualidade.AUTOMATICO && m[1] > 0 && !acelerando) mede(m[1], 1000f / m[8] / Math.min(1.5f, rapidez() / 100f), m[0]);   // o tempo que um quadro tem na velocidade deste jogo; acima de 150% a imagem não é sacrificada para chegar lá
         }
     };
 
@@ -354,8 +356,14 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     void acelera(boolean on) {
         acelerando = on;
         toque.acelerando(on);
-        Motor.velocidade(on ? num("velocidade") : 1);
-        Motor.volume(on ? num("volume") / 250f : num("volume") / 100f);
+        ritmo();
+    }
+    /** A velocidade deste jogo, em porcento. O avanço rápido, enquanto está ligado, multiplica por cima dela */
+    int rapidez() { return Velocidade.de(this, m(), chave); }
+    void rapidez(int v) { Velocidade.poe(this, m(), chave, v); if (aberto) ritmo(); }
+    private void ritmo() {
+        Motor.velocidade(rapidez() / 100f * (acelerando ? num("velocidade") : 1));   // 0 é sem limite
+        Motor.volume(num("volume") / (acelerando ? 250f : 100f));
     }
     boolean salva(String nome) { boolean ok = estados.guarda(nome, Motor.estado(), Motor.foto(), Motor.medidas()[3]); return ok; }
     boolean carrega(String nome) {

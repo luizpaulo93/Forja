@@ -101,7 +101,9 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         PUi.add(c, topo, 12);
 
         int n = m.nivel(this, j.chave);
-        Tela.linha(Tela.cartao(c, null), "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], x -> AjustesMais.qualidade(this, m, j.chave, j.nome, this::monta));
+        LinearLayout q1 = Tela.cartao(c, null);
+        Tela.linha(q1, "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], x -> AjustesMais.qualidade(this, m, j.chave, j.nome, this::monta));
+        if (Velocidade.tem(j.console)) Tela.linha(q1, "fast_forward", Velocidade.TITULO, Velocidade.nome(Velocidade.de(this, m, j.chave)), x -> Velocidade.abre(this, Velocidade.de(this, m, j.chave), v -> Velocidade.poe(this, m, j.chave, v), this::monta));
 
         List<File> vs = AbreMais.versoes(j);
         if (!vs.isEmpty()) {

@@ -816,7 +816,14 @@ faz: Diminui o tempo entre apertar o botão e ver o resultado.
 quando: Em jogos de reflexo, se o aparelho tiver folga.
 
 # Mais: Avanço rápido
-faz: A velocidade do jogo quando você acelera pelo menu.
+faz: Multiplica a velocidade do jogo enquanto está ligado, pelo menu ou pelo botão. Serve para passar uma parte demorada.
+quando: Para andar sempre mais rápido ou mais devagar, use Velocidade do jogo.
+
+# Mais: Velocidade do jogo
+faz: Faz este jogo andar mais devagar ou mais rápido, de 50% a 400%. O som acompanha, sem mudar o tom.
+quando: Abaixo de 100% num trecho difícil. Acima, num jogo lento. Arraste a barra e acerte com Menos 1% e Mais 1%.
+melhor: 100%, a velocidade do console. Acima disso o aparelho trabalha mais, e o jogo chega até onde ele aguentar.
+tirar: Toque em 1x. Cada jogo tem a sua velocidade, e mudar aqui não muda nenhum outro.
 
 # Mais: Resolução
 faz: O tamanho em que o jogo é desenhado. Quanto maior, mais nítido e mais pesado.

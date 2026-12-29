@@ -17,6 +17,7 @@
 #include <deque>
 #include <thread>
 #include "nucleo.h"
+#include "estica.h"
 #include "ressoa.h"
 #include "tela.h"
 
@@ -40,7 +41,7 @@ static void vigia() { struct sigaction s = {}; s.sa_sigaction = queda; s.sa_flag
 namespace {
 extern JavaVM* vm;
 struct Motor {
-    Nucleo nucleo; TelaGL tela; Ressoa som;
+    Nucleo nucleo; TelaGL tela; Ressoa som; SomDoJogo<Ressoa> doJogo{som};
     std::thread linha;
     std::mutex trava; std::condition_variable feito;
     std::deque<std::function<void()>> fila;            // o que roda entre dois quadros
@@ -51,7 +52,7 @@ struct Motor {
     ANativeWindow* janela = nullptr;
     AAudioStream* fluxo = nullptr;
     std::atomic<bool> somCaiu{false};
-    bool mudoAcelerando = true;
+    int rajadaDoSom = 240;
     // medidas
     std::atomic<float> medeFps{0}, medeMs{0};
     int64_t salvo = 0, proximo = 0, periodo = 16666667, conta0 = 0; int contaN = 0; double contaMs = 0; bool pedido = false;
@@ -85,17 +86,21 @@ struct Motor {
         int taxa = AAudioStream_getSampleRate(fluxo), rajada = AAudioStream_getFramesPerBurst(fluxo);
         AAudioStream_setBufferSizeInFrames(fluxo, rajada * 2);
         som.sai = taxa; som.entra = nucleo.taxaDoSom();
-        som.alvo = std::max(1400, (int) (nucleo.taxaDoSom() * 0.035) + rajada);
-        som.limpa();
+        rajadaDoSom = rajada;
+        ritmoDoSom();
         AAudioStream_requestStart(fluxo);
         LOG("som: %d Hz, rajada %d", taxa, rajada);
     }
+    void ritmoDoSom() { doJogo.prepara(nucleo.taxaDoSom(), velocidade, std::max(1400, (int) (nucleo.taxaDoSom() * 0.035) + rajadaDoSom)); }
     void fechaSom() { if (fluxo) { AAudioStream_requestStop(fluxo); AAudioStream_close(fluxo); fluxo = nullptr; } somCaiu = false; }
 
     static int64_t agora() { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000000LL + t.tv_nsec; }
 
     static void pulso(int64_t t, void* u) { static_cast<Motor*>(u)->noPulso(t); }
     void pede() { if (!pedido) { pedido = true; AChoreographer_postFrameCallback64(AChoreographer_getInstance(), pulso, this); } }
+
+    /** Na velocidade normal a tela procura a taxa do console; nas outras não há uma que sirva, e ela fica na que está */
+    void ritmoDaTela() { if (janela) ANativeWindow_setFrameRate(janela, velocidade == 1 ? (float) nucleo.quadrosPorSegundo() : 0, ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_FIXED_SOURCE); }
 
     void noPulso(int64_t t) {
         pedido = false;
@@ -117,7 +122,7 @@ struct Motor {
         }
         if (!roda) return;
         int64_t a = agora();
-        bool rapido = v == 0 || v > 1.01f;
+        bool rapido = v == 0 || v > 1.9f;    // o núcleo pode poupar trabalho; perto do normal, não
         nucleo.acelerando = rapido;
         if (roda < 0) { do { nucleo.roda(); roda--; contaN++; } while (agora() - a < periodo * 7 / 10); }
         else for (int i = 0; i < roda; i++) { nucleo.roda(); contaN++; }
@@ -134,7 +139,7 @@ struct Motor {
         setpriority(PRIO_PROCESS, gettid(), -8);
         pthread_setname_np(pthread_self(), "forja-jogo");
         laco = ALooper_prepare(0);
-        nucleo.paraSom = [this](const int16_t* d, size_t n) { som.poe(d, n); };
+        nucleo.paraSom = [this](const int16_t* d, size_t n) { doJogo.poe(d, n, agora()); };
         while (!sai) {
             for (;;) {
                 std::function<void()> f;
@@ -194,14 +199,14 @@ F(jstring, janela)(JNIEnv* e, jclass, jobject sup, jfloat hz) {
         m->tela.fechaJanela();
         if (m->janela) ANativeWindow_release(m->janela);
         m->janela = w;
-        if (w) { ANativeWindow_setFrameRate(w, (float) m->nucleo.quadrosPorSegundo(), ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_FIXED_SOURCE); erro = m->tela.abre(w); if (erro.empty()) m->tela.desenha(m->nucleo.quadro, m->nucleo.proporcao(), m->imagem); }
+        if (w) { m->ritmoDaTela(); erro = m->tela.abre(w); if (erro.empty()) m->tela.desenha(m->nucleo.quadro, m->nucleo.proporcao(), m->imagem); }
     });
     return e->NewStringUTF(erro.c_str());
 }
 F(void, taxaDaTela)(JNIEnv*, jclass, jfloat hz) { if (m && hz > 1) m->poe([hz] { m->periodo = (int64_t) (1e9 / hz); }); }
 F(void, pausa)(JNIEnv*, jclass, jboolean p) {
     if (!m) return;
-    m->faz([p] { m->pausado = p; m->proximo = 0; if (p) m->nucleo.salva(); m->conta0 = 0; if (p) { if (m->fluxo) AAudioStream_requestPause(m->fluxo); } else if (m->fluxo) { m->som.limpa(); AAudioStream_requestStart(m->fluxo); } else m->abreSom(); });
+    m->faz([p] { m->pausado = p; m->proximo = 0; if (p) m->nucleo.salva(); m->conta0 = 0; if (p) { if (m->fluxo) AAudioStream_requestPause(m->fluxo); } else if (m->fluxo) { m->doJogo.recomeca(); AAudioStream_requestStart(m->fluxo); } else m->abreSom(); });
 }
 F(void, fecha)(JNIEnv*, jclass) {
     if (!m) return;
@@ -215,7 +220,7 @@ F(void, eixos)(JNIEnv*, jclass, jint p, jint x, jint y, jint cx, jint cy) { if (
 F(void, mouse)(JNIEnv*, jclass, jint dx, jint dy, jint b) { if (m) { m->nucleo.mouseX += dx; m->nucleo.mouseY += dy; m->nucleo.mouseB = b; } }
 F(void, porta)(JNIEnv*, jclass, jint p, jint t) { if (m) m->poe([=] { m->nucleo.porta(p, t); }); }
 F(void, opcao)(JNIEnv* e, jclass, jstring k, jstring v) { if (m) m->nucleo.opcao(str(e, k), str(e, v)); }
-F(void, velocidade)(JNIEnv*, jclass, jfloat v) { if (m) m->poe([v] { m->velocidade = v; m->proximo = 0; }); }
+F(void, velocidade)(JNIEnv*, jclass, jfloat v) { if (m) m->poe([v] { if (m->velocidade == v) return; m->velocidade = v; m->proximo = 0; if (m->fluxo) m->ritmoDoSom(); m->ritmoDaTela(); }); }
 F(void, volume)(JNIEnv*, jclass, jfloat v) { if (m) m->som.volume = v; }
 F(void, reinicia)(JNIEnv*, jclass) { if (m) m->poe([] { m->nucleo.reinicia(); }); }
 F(void, imagem)(JNIEnv*, jclass, jfloat prop, jint inteira, jint filtro, jint lados, jfloat corte, jfloat brilho, jfloat cor, jfloat linhas, jint alto) {
