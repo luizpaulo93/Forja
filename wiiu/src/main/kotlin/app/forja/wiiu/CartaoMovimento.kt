@@ -25,7 +25,7 @@ class CartaoMovimento(c: Context, private val direita: Boolean, private val aper
     private val estado = texto(15f, 0xFFEAF4FF.toInt())
     private val dica = texto(13f, 0xFFA9C4DE.toInt())
     private val espelho = Espelho(c)
-    private val dentro = LinearLayout(c).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+    private val dentro = LinearLayout(c).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private val bola = GradientDrawable().apply { shape = GradientDrawable.OVAL; setSize(dp(10), dp(10)) }
     private var parou = false
     private var aberto = true
@@ -46,11 +46,13 @@ class CartaoMovimento(c: Context, private val direita: Boolean, private val aper
         estado.isFocusable = false   // o controle de verdade é do jogo
         estado.setOnClickListener { mexeu = true; if (parou) deNovo() else abre(!aberto) }
         addView(estado, cabe())
-        dentro.addView(espelho, LayoutParams(dp(168), dp(126)))
-        dentro.addView(dica, cabe())
+        dentro.addView(espelho, LayoutParams(dp(148), dp(111)))
+        val lado = LinearLayout(c).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(10), 0, 0, 0) }
+        lado.addView(dica, cabe())
         val botoes = listOf("◀" to WiimoteButton.LEFT, "▲" to WiimoteButton.UP, "▼" to WiimoteButton.DOWN, "▶" to WiimoteButton.RIGHT, "A" to WiimoteButton.A, "B" to WiimoteButton.B, "−" to WiimoteButton.MINUS, "+" to WiimoteButton.PLUS)
         val nomes = listOf("Esquerda", "Cima", "Baixo", "Direita", "A", "B", "Menos", "Mais")
-        for (l in 0..1) dentro.addView(LinearLayout(c).apply { for (i in l * 4 until l * 4 + 4) addView(botao(botoes[i].first, nomes[i], botoes[i].second), LayoutParams(dp(48), dp(44)).apply { setMargins(dp(3), dp(6), dp(3), 0) }) }, cabe())
+        for (l in 0..1) lado.addView(LinearLayout(c).apply { for (i in l * 4 until l * 4 + 4) addView(botao(botoes[i].first, nomes[i], botoes[i].second), LayoutParams(dp(48), dp(40)).apply { setMargins(dp(3), dp(5), dp(3), 0) }) }, cabe())
+        dentro.addView(lado, cabe())
         addView(dentro, cabe())
         diz(ABRINDO)
     }
@@ -79,7 +81,7 @@ class CartaoMovimento(c: Context, private val direita: Boolean, private val aper
         atual = e
         estado.text = when (e) { VEJO -> "Vejo você"; SEM_MAO -> if (direita) "Mostre a mão direita" else "Mostre a mão esquerda"; NINGUEM -> "Não vejo você"; else -> "Abrindo a câmera" }
         bola.setColor(when (e) { VEJO -> 0xFF39D98A.toInt(); ABRINDO -> 0xFF7CC4FF.toInt(); else -> 0xFFFFB020.toInt() })
-        dica.text = if (e == VEJO) "Segure algo como se fosse o controle, ou deixe a mão fechada" else "Apoie o aparelho em pé e fique a uns 2 metros, com o corpo todo na imagem"
+        dica.text = if (e == VEJO) "Feche a mão, como se segurasse o controle" else "Fique a uns 2 metros, com o corpo todo na imagem"
     }
 
     fun falhou(s: String) = post {

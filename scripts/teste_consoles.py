@@ -139,7 +139,7 @@ def g_da_tela(nome):
     """O acelerômetro que o programa de teste pintou, em g"""
     from PIL import Image
     im = Image.open(tira(nome)).convert("RGB"); w, h = im.size
-    return [v / 255 * 4 - 2 for v in im.getpixel((w // 2, h // 2))]
+    return [v / 255 * 4 - 2 for v in im.getpixel((w // 4, h // 5))]
 def cameras(): return re.findall(r"Client Package Name: (\S+)", sh("dumpsys media.camera", ok=False))
 def camera():
     """A câmera no lugar do Wii Remote: só no jogo da lista, desligada de fábrica, com a permissão pedida só ao ligar, e o movimento de uma pessoa chegando ao jogo"""

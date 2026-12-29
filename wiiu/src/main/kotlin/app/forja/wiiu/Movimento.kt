@@ -25,9 +25,11 @@ import dev.dfd.fractal.settings.input.controller.InputMapper
 object Movimento {
     private const val VAGA = 1
     private const val CAMERA = "forja-camera"
+    private const val GAMEPAD = "forja-gamepad"
     private const val PASSO = 10L   // de quanto em quanto tempo, em ms, o motor recebe o movimento
 
-    @Volatile private var ativo = false
+    @Volatile var ativo = false
+        private set
     private var tela: JogoWiiU? = null
     private var mao: MaoEmControle? = null
     private var direita = true
@@ -57,7 +59,11 @@ object Movimento {
             a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo")
             return
         }
-        val feito = runCatching { NativeInput.saveControllerTypeProfile(CAMERA, NativeInput.EmulatedControllerType.WIIMOTE) && NativeInput.useControllerProfileInRunningGame(VAGA, CAMERA) }.getOrElse { Log.w("Forja", "movimento", it); false }
+        val feito = runCatching { 
+            // o primeiro é o GamePad, também se um ajuste antigo deste jogo o trocou: um Pro ali tomaria do Wii Remote o lugar de primeiro controle sem fio
+            if (NativeInput.getControllerType(0) != NativeInput.EmulatedControllerType.VPAD && NativeInput.saveControllerTypeProfile(GAMEPAD, NativeInput.EmulatedControllerType.VPAD)) NativeInput.useControllerProfileInRunningGame(0, GAMEPAD)
+            NativeInput.saveControllerTypeProfile(CAMERA, NativeInput.EmulatedControllerType.WIIMOTE) && NativeInput.useControllerProfileInRunningGame(VAGA, CAMERA)
+        }.getOrElse { Log.w("Forja", "movimento", it); false }
         if (!feito) { a.avisa("A câmera não entrou como controle neste jogo"); return }
         ativo = true
         tela = a
