@@ -130,6 +130,9 @@ try:
         poe(S + "/paisagem.fig", baixa("snes", "PPU/BGMAP/8x8/4BPP/8x8BGMap4BPP32x328PAL/8x8BGMap4BPP32x328PAL.sfc"))
         poe(S + "/leia.zip", b"nada")
         coord = baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"); poe(N + "/coordenadas.n64", coord)
+        if P == "n64":   # dois jogos livres e abertos (MPL 2.0), que desenham pelo mesmo caminho dos jogos do console
+            for nome, u in (("tabuleiro.z64", "WizardOfTheBoard/c10c097919ecf5f234cf30e514aade46513d1782/release/Wizard_of_the_Board_1_0_NTSC.z64"), ("lunar.n64", "LunarAssault64/989889e3ffe586713193739d32b0a2b50060190d/release/lunar_assault_64_1_1_NTSC.n64")):
+                poe(N + "/" + nome, urllib.request.urlopen("https://raw.githubusercontent.com/danbolt/" + u, timeout=60).read())
         poe(N + "/controle.z64.gz", gzip.compress(baixa("n64", "Input/CPU/InputCPU.N64")))
         poe(N + "/alfa.z64", baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b = bytearray(baixa("n64", "N64NICCC/N64NICCC.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
     if P == "snes":
@@ -163,10 +166,15 @@ try:
         toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
         toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
     if P == "n64":
-        toca("N64", False, 3); toca("Procurar", False, 15); confere("n64-lista", "4 jogos", "Super Mario 64")
+        toca("N64", False, 3); toca("Procurar", False, 15); confere("n64-lista", "6 jogos", "Super Mario 64")
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (0, .06, 1, .4))
+        for j, nome in (("[Tt]abuleiro, Nintendo 64", "tabuleiro"), ("[Ll]unar, Nintendo 64", "lunar")):
+            recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 20)
+            for k in range(6):   # Start e A, para passar das aberturas
+                foto(f"n64-{nome}-{k}"); sh("input tap 540 2275; sleep 1; input tap 880 2005", ok=False); time.sleep(9)
+            jogo_na_tela("n64"); foto(f"n64-{nome}-fim"); volta(); toca("Sair do jogo", espera=5)
         for j in ("[Cc]oordenadas, Nintendo 64", "Super Mario 64, Nintendo 64", "[Aa]lfa, Nintendo 64"):
             recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 14); jogo_na_tela("n64"); foto("n64-jogo"); volta(); foto("n64-menu"); toca("Sair do jogo", espera=5)
 except Exception as e:
