@@ -8,7 +8,6 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.widget.Toast
 import dev.dfd.fractal.common.android.inputdevice.listGameControllers
-import dev.dfd.fractal.common.android.inputdevice.toControllerInfo
 import dev.dfd.fractal.common.ui.localization.tr
 import dev.dfd.fractal.nativeinterface.NativeInput
 import dev.dfd.fractal.nativeinterface.NativeInput.EmulatedControllerType
@@ -234,6 +233,7 @@ object AutoControllerMapping {
             return emptyList()
         }
         ensureGamePadSlot(context)
+        app.forja.wiiu.Movimento.mapeia(context)   // Forja: com a câmera, os botões do controle vão para o Wii Remote dela
         val devices = listAutoMappableControllers()
         if (devices.isEmpty()) {
             return emptyList()
@@ -267,7 +267,7 @@ object AutoControllerMapping {
         if (mapped.isNotEmpty()) {
             // the native state of a newly mapped device only becomes "connected" (and gets calibrated
             // against a resting pad) once the connected-device list is sent again
-            NativeInput.setControllers(listGameControllers().map { it.toControllerInfo() }.toTypedArray())
+            NativeInput.setControllers(app.forja.wiiu.Movimento.controles())
         }
         return mapped
     }

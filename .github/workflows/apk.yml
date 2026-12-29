@@ -81,7 +81,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"velocidade\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"velocidade\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -101,7 +101,16 @@ jobs:
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 --force
           printf 'hw.ramSize=6144\ndisk.dataPartition.size=8G\nhw.keyboard=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
           $ANDROID_HOME/emulator/emulator -accel-check || true
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -dns-server 8.8.8.8,1.1.1.1 -gpu swiftshader_indirect -cores 4 > emulador.log 2>&1 &
+          CAM=
+          if [ ${{ matrix.parte }} = camera ]; then   # uma câmera de mentira, com uma foto livre que anda de um lado para o outro
+            sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg v4l2loopback-dkms linux-headers-$(uname -r) > dkms.log 2>&1 || tail -20 dkms.log
+            sudo modprobe v4l2loopback devices=1 video_nr=0 exclusive_caps=1 card_label=Forja || true
+            sudo chmod 666 /dev/video0 || true
+            bash scripts/camera_de_mentira.sh /dev/video0 || true
+            $ANDROID_HOME/emulator/emulator -webcam-list || true
+            CAM="-camera-front webcam0 -camera-back none"
+          fi
+          nohup $ANDROID_HOME/emulator/emulator -avd t $CAM -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -dns-server 8.8.8.8,1.1.1.1 -gpu swiftshader_indirect -cores 4 > emulador.log 2>&1 &
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           for i in $(seq 100); do
             [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "ligou em $((i*5)) s"; exit 0; }
@@ -109,7 +118,7 @@ jobs:
           done
           adb devices; tail -60 emulador.log; exit 1
       - name: O programa de teste do Wii U
-        if: matrix.parte == 'wiiu'
+        if: matrix.parte == 'wiiu' || matrix.parte == 'camera'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Os programas de teste do GameCube e do Wii
         if: startsWith(matrix.parte, 'dolphin')
@@ -135,7 +144,7 @@ jobs:
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|dolphin*) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|dolphin*) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()

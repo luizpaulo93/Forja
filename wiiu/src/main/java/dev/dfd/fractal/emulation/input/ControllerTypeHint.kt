@@ -87,6 +87,7 @@ object ControllerTypeHint {
      */
     fun check(usage: InputApiUsage, overlaySlot: Int?): Suggestion? {
         Log.i(TAG, "input API usage: $usage")
+        if (app.forja.wiiu.Movimento.ativo) return null   // Forja: a pessoa já escolheu a câmera
         // the game's profile already says what player 1 is: the user's choice
         if (NativeInput.isControllerSetByGameProfile(0)) return null
         val types = (0..<NativeInput.MAX_CONTROLLERS).map {

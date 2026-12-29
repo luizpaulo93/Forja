@@ -140,6 +140,29 @@ TROCAS_WIIU = {b'libhook_impl.so': b'libwuhk_impl.so', b'libmain_hook.so': b'lib
                b'libgsl_alloc_hook.so': b'libwug_alloc_hook.so'}
 
 
+# Os dois modelos leves do BlazePose (Google, Apache-2.0), que acham a mão na imagem da câmera: vêm juntos no pacote do MediaPipe
+POSE = ('https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+        {'pose_detector.tflite': ('procura.tflite', '46837eb883e6ec75b52c5f5ff6a9b78bd35e66c13f95e8c3566c582d146cb1d9'),
+         'pose_landmarks_detector.tflite': ('pontos.tflite', 'ad6cfd3c903eb31a4ee788b809e45ecf9fa69923b69b9f3f2d9ae616ff433e58')})
+
+
+def movimento(pasta):
+    p = os.path.join(pasta, 'pose_landmarker_lite.task')
+    if not os.path.isfile(p):
+        print('baixando', POSE[0], flush=True)
+        with urllib.request.urlopen(POSE[0]) as r, open(p + '.parte', 'wb') as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+        os.replace(p + '.parte', p)
+    with zipfile.ZipFile(p) as z:
+        for de, (nome, certo) in POSE[1].items():
+            dados = z.read(de)
+            if hashlib.sha256(dados).hexdigest() != certo:
+                os.remove(p)
+                sys.exit(de + ': o SHA-256 não confere')
+            gravar(os.path.join(RAIZ, 'wiiu', 'src', 'main', 'assets', 'movimento', nome), dados)
+    print('Câmera: modelos conferidos e postos no app', flush=True)
+
+
 def wiiu(pasta):
     base = os.path.join(RAIZ, 'wiiu', 'src', 'main')
     libs = os.path.join(base, 'jniLibs', 'arm64-v8a')
@@ -244,6 +267,7 @@ if __name__ == '__main__':
     retro(pasta)
     wiiu(pasta)
     dolphin(pasta)
+    movimento(pasta)
     kits(pasta)
     driver(pasta)
     # Os textos do Forja, por cima dos que vieram nos núcleos: a ajuda dos cartões e o português da parte de PS2

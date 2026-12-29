@@ -30,6 +30,7 @@ final class AboutData {
     /** In the app: name, what it does here, its license, its notice */
     static final String[][] THIRD_PARTY = {
             {"Geração de quadros", "Do Eden e do lsfg-vk", "GPL-3.0-or-later", AVISOS},
+            {"BlazePose e TensorFlow Lite", "Acham a sua mão na câmera, nos jogos de movimento", "Apache-2.0", AVISOS},
             {"ZeroFG", "Geração de quadros sem o Lossless.dll", "Apache-2.0", AVISOS},
             {"RADV para Xclipse", "Driver de vídeo, de JimVulkan e do projeto Mesa", "MIT", AVISOS},
             {"pnk crates", "Lê e confere os kits de montagem", "GPL-3.0-only", "https://github.com/davdxpx/pnk-crates"},

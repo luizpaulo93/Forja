@@ -414,6 +414,7 @@ fun EmulationScreen(
 
     LaunchedEffect(drawerState.isClosed) {
         app.forja.wiiu.Ponto.noMenu = !drawerState.isClosed
+        app.forja.wiiu.Movimento.menu(!drawerState.isClosed)
         setInputListeningEnabled(drawerState.isClosed)
         if (drawerState.isClosed) {
             viewModel.saveDisplayOptions()
@@ -496,7 +497,7 @@ fun EmulationScreen(
                 else NativeInput.getControllerType(0)
             }.getOrDefault(NativeInput.EmulatedControllerType.VPAD)
             val incompat = if (titleId != 0L) ControllerRequirements.isIncompatible(titleId, currentType) else null
-            if (incompat != null && !ControllerTypeHint.wasShown(context, titleId)) {
+            if (incompat != null && !app.forja.wiiu.Movimento.ativo && !ControllerTypeHint.wasShown(context, titleId)) {
                 ControllerTypeHint.markShown(context, titleId)
                 val targetName = controllerTypeToString(incompat.recommendedControllerType)
                 val result = snackbarHostState.showSnackbar(

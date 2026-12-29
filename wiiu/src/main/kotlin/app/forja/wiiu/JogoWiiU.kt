@@ -99,12 +99,14 @@ class JogoWiiU : EmulationActivity() {
     override fun onResume() {
         super.onResume()
         naFrente = true
+        Movimento.volta()
     }
 
     /** O Android pode encerrar o app daqui em diante, então o ponto é guardado já */
     override fun onPause() {
         super.onPause()
         naFrente = false
+        Movimento.para()
         if (saindo || !Ponto.rodando) return
         guardando = Thread { Ponto.guarda(); colhe(); runCatching { NativeSettings.saveSettings() } }.apply { Ponto.guardando = this; start() }
     }
@@ -126,6 +128,7 @@ class JogoWiiU : EmulationActivity() {
         if (saindo) return
         saindo = true
         Ponto.desistiu = true
+        Movimento.para()
         cortina("Guardando onde você parou…", null, null)
         Thread {
             colhe()
