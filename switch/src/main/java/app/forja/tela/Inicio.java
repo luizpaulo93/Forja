@@ -77,6 +77,7 @@ public final class Inicio {
         if (cabe >= n.size() * 56 * a.getResources().getConfiguration().fontScale) return s;
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);
+        h.setOverScrollMode(View.OVER_SCROLL_NEVER);   // o efeito da ponta, enquanto dura, engole o toque seguinte
         h.setHorizontalFadingEdgeEnabled(true);
         h.setFadingEdgeLength(PUi.dp(a, 28));
         LinearLayout largo = new LinearLayout(a);   // o que desliza mede o filho sem limite e esquece a largura pedida; o de dentro a respeita
@@ -232,6 +233,7 @@ public final class Inicio {
         PUi.add(mais, PUi.section(a, JogosMais.nome(k) + (k == Pastas.Console.WIIU ? " (experimental)" : "")), mais.getChildCount() == 0 ? 0 : 18);
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);
+        h.setOverScrollMode(View.OVER_SCROLL_NEVER);
         LinearLayout r = PUi.row(a);
         r.setGravity(Gravity.TOP);
         int cel = PUi.dp(a, ForjaSwitch.capaDp(a)), w = cel - PUi.dp(a, 8);
@@ -278,6 +280,7 @@ public final class Inicio {
         PUi.add(ps2, PUi.section(a, "PlayStation 2"), 0);
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);
+        h.setOverScrollMode(View.OVER_SCROLL_NEVER);
         h.setClipToPadding(false);
         LinearLayout r = PUi.row(a);
         r.setGravity(Gravity.TOP);
