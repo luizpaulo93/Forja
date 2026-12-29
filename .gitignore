@@ -16,3 +16,4 @@ javac.*.args
 /wiiu/src/main/jniLibs/
 /wiiu/src/main/assets/
 /retro/src/main/jniLibs/
+/scripts/prova-wiiu/saida/

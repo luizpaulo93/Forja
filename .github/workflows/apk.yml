@@ -105,6 +105,9 @@ jobs:
             sleep 5
           done
           adb devices; tail -60 emulador.log; exit 1
+      - name: O programa de teste do Wii U
+        if: matrix.parte == 'consoles'
+        run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |

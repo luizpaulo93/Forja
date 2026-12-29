@@ -4,6 +4,9 @@
 - Saves de todos os jogos em um arquivo só, para continuar em outro aparelho de onde você parou.
 - O save mais recente entra sozinho, e nenhum save antigo se perde: a página Saves guarda todos.
 - O arquivo é reconhecido sem descompactar, na pasta Forja, em Download ou na pasta que você escolher.
+- Três consoles novos: Super Nintendo, Nintendo 64 e Wii U, cada um com a aba, os ajustes e a pasta por jogo dele.
+- O app olha dentro do arquivo, descobre qual é o jogo e põe a capa sozinho.
+- Nos três, o jogo também volta no ponto exato em que você parou.
 ## Forja 0.1.4.1
 
 - A versão definitiva da 0.1.4, com o teste completo.

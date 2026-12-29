@@ -53,6 +53,35 @@ def anda(nome, arquivo, proc, teclas, corte):
     return b
 
 
+PROVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-wiiu/saida/Prova do Forja")
+def barra(f):
+    """Quanto da foto é a barra amarela da prova do Wii U, que cresce sozinha"""
+    from PIL import Image
+    im = Image.open(f).convert("RGB").resize((300, 300)); return sum(r > 200 and 150 < g < 240 and b < 90 for r, g, b in im.getdata()) / 900
+
+
+def wiiu():
+    sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", PROVA, RAIZ + "/Wii U/Jogos/", t=300)
+    recomeca(); toca("Wii U", False, 3); toca("Procurar|Procurar jogos novos na pasta", False, 12); confere("wiiu-lista", "Prova do Forja")
+    if not toca("Prova do Forja, Wii U", espera=4): return
+    confere("wiiu-pagina", "Jogar", "Qualidade", "Updates", "Todos os ajustes do Wii U")
+    toca("Jogar", False, 40)
+    if not jogo_na_tela("wiiu"): return
+    a = tira("wiiu-comeco"); time.sleep(15); b = tira("wiiu-depois")
+    diz(f"wiiu: barra {barra(a):.2f} depois {barra(b):.2f}")
+    if not barra(b) > barra(a): falhas.append("wiiu: a barra não anda")
+    volta(); time.sleep(2); foto("wiiu-menu"); diz(f"      menu: {textos()[:60]}"); volta()
+    sh("input keyevent 3"); time.sleep(12); b = barra(b)
+    diz(sh(f"ls -l '{RAIZ}/Wii U/Dados/saveStates/'*", ok=False)); jogo_na_tela("wiiu")
+    sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:wiiu)", ok=False); recomeca()
+    toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); confere("wiiu-pagina-ponto", "Continuar de onde parou")
+    toca("Continuar de onde parou", False, 10); foto("wiiu-voltando"); time.sleep(35); jogo_na_tela("wiiu"); c = tira("wiiu-voltou"); time.sleep(8); d = tira("wiiu-seguiu")
+    diz(f"wiiu: barra antes de sair {b:.2f}, voltou {barra(c):.2f}, seguiu {barra(d):.2f}")
+    if not (barra(c) >= b * .95 and barra(d) > barra(c)): falhas.append("wiiu: não voltou ao mesmo ponto")
+    diz(sh("logcat -d | grep -i 'Forja *: wiiu\\|SaveState' | tail -40", ok=False))
+    recomeca(); toca("Wii U", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wiiu-ajustes", "Ajustes do Wii U"); toca("Todos os ajustes do Wii U", espera=6); foto("wiiu-tudo"); diz(f"      tudo: {textos()[:60]}"); recomeca()
+
+
 try:
     diz("abis " + sh("getprop ro.product.cpu.abilist").strip())
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
@@ -95,6 +124,7 @@ try:
         anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (.1, .3, .9, .6))
         for j in ("[Cc]oordenadas, Nintendo 64", "Super Mario 64, Nintendo 64"):
             recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 14); jogo_na_tela("n64"); foto("n64-jogo"); volta(); foto("n64-menu"); toca("Sair do jogo", espera=5)
+    if os.path.isdir(PROVA): wiiu()
     recomeca(); toca("Todos", False, 3); confere("todos", "Super Nintendo"); toca("SNES", False, 3)
     toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
     toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")

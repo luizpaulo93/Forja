@@ -11,13 +11,18 @@ final class AboutData {
     static final String QUEM = "O Forja é um programa livre, sob a GPL-3.0. O código-fonte dele está no GitHub, na página do Forja.\n\n"
             + "O motor de Switch vem do Peanuts Native, de igawa6 e colaboradores (davdxpx, intermission88, tapionallanaire, g0giberry, rossmessing, zeedif, Alliance-Sky e Sed-El), "
             + "que é uma versão do Banana Native, de moceure, baseado no nxnative, de seedds.\n\n"
-            + "O motor de PS2 é o ARMSX2, que vem do PCSX2 e das equipes dos dois projetos.";
+            + "O motor de PS2 é o ARMSX2, que vem do PCSX2 e das equipes dos dois projetos.\n\n"
+            + "O Super Nintendo é o bsnes, de Near, e o bsnes-hd, de DerKoun. O Nintendo 64 é o Joey64, sobre o Mupen64Plus e o GLideN64. "
+            + "O Wii U é o Fractal, de DFD, sobre o Cemu e a versão Android dele, de SSimco.";
 
     /** Built on: name, what it is, its license, its page */
     static final String[][] BUILT_ON = {
             {"Forja", "O código deste app", "GPL-3.0", REPO},
             {"Motor de Switch", "Peanuts Native, Banana Native e nxnative", "GPL-3.0 e MIT", "https://github.com/igawa6/peanuts-native"},
             {"Motor de PS2", "ARMSX2 e PCSX2", "GPL-3.0", "https://github.com/ARMSX2/ARMSX2"},
+            {"Motor de Super Nintendo", "bsnes e bsnes-hd", "GPL-3.0", "https://github.com/bsnes-emu/bsnes"},
+            {"Motor de Nintendo 64", "Joey64, Mupen64Plus-Next e GLideN64", "GPL-3.0", "https://github.com/JoeysRetroHandhelds/Joey64"},
+            {"Motor de Wii U", "Fractal e Cemu", "MPL-2.0 e GPL-3.0", "https://github.com/dfdx047/Fractal"},
             {"Todos os avisos", "O texto de cada licença", "Ler", AVISOS},
     };
 
@@ -29,6 +34,8 @@ final class AboutData {
             {"pnk crates", "Lê e confere os kits de montagem", "GPL-3.0-only", "https://github.com/davdxpx/pnk-crates"},
             {"Kits de montagem", "De davdxpx e colaboradores", "GPL-3.0-only", "https://github.com/davdxpx/peanuts-kits"},
             {"FidelityFX FSR 1", "A ampliação FSR", "MIT", AVISOS},
+            {"Pacotes gráficos do Cemu", "Resoluções e correções dos jogos de Wii U", "CC0", "https://github.com/cemu-project/cemu_graphic_packs"},
+            {"No-Intro e libretro", "Os nomes e as capas dos jogos de SNES e N64", "CC BY-SA 4.0", AVISOS},
             {"libadrenotools", "Carrega outro driver de vídeo", "BSD-2", AVISOS},
             {"Zstandard", "Descompacta os shaders", "BSD", AVISOS},
             {"Noto Sans", "A letra usada quando falta a do console", "OFL-1.1", AVISOS},
