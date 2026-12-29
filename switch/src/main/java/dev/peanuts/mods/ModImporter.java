@@ -552,9 +552,9 @@ public final class ModImporter {
             while ((e = zin.getNextEntry()) != null) {
                 String name = e.getName().replace('\\', '/');   // a zip written with Windows' separators: folders here too, not one file named "romfs\Data\…"
                 // by part: a file such as "notes..txt" is no traversal (any ".." in the name refused the whole mod)
-                for (String part : name.split("/")) if (part.equals("..")) throw new IOException("the zip has an unsafe entry name: " + e.getName());
+                for (String part : name.split("/")) if (part.equals("..")) throw new IOException("o ZIP tenta gravar fora da pasta dele: " + e.getName());
                 File out = new File(staging, name);
-                if (!(out.getCanonicalPath() + File.separator).startsWith(root)) throw new IOException("the zip has an unsafe entry name: " + e.getName());
+                if (!(out.getCanonicalPath() + File.separator).startsWith(root)) throw new IOException("o ZIP tenta gravar fora da pasta dele: " + e.getName());
                 if (e.isDirectory() || name.endsWith("/")) { out.mkdirs(); continue; }   // name: a folder entry written with a backslash
                 File parent = out.getParentFile();
                 if (parent != null) parent.mkdirs();

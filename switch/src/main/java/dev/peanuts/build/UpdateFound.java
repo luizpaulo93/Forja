@@ -56,16 +56,15 @@ public final class UpdateFound {
 
     /** The cover's question: "Update 3.0.4 and 2 add-ons found" (updateName: the update's name as the game's page shows it) */
     public static String what(Found f, String updateName) {
-        String d = f.dlcs.isEmpty() ? "" : f.dlcs.size() == 1 ? "1 DLC" : f.dlcs.size() + " add-ons";
-        if (f.update > 0) return "Atualização " + updateName + (d.isEmpty() ? "" : " e " + d) + " encontrado(s)";
-        return (f.dlcs.size() == 1 ? "Uma DLC" : d.substring(0, 1).toUpperCase(Locale.ROOT) + d.substring(1)) + " encontrado(s)";
+        String d = f.dlcs.isEmpty() ? "" : f.dlcs.size() + " DLC";
+        if (f.update > 0) return "Atualização " + updateName + (d.isEmpty() ? " encontrada" : " e " + d + " encontrados");
+        return d + (f.dlcs.size() == 1 ? " encontrado" : " encontrados");
     }
 
     /** The dialog's text below the title */
     public static String ask(Found f, String name) {
-        return (f.update > 0 && !f.dlcs.isEmpty() ? "Estão" : f.update > 0 || f.dlcs.size() == 1 ? "Está" : "Estão") + " ao lado do arquivo de " + name
-                + ", que ainda não tem " + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + ". Montar coloca "
-                + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " com Importar de novo. O que não mudou desde a última montagem é "
-                + "aproveitado, então é bem mais rápido que a primeira. Os saves ficam.";
+        boolean varios = f.update > 0 ? !f.dlcs.isEmpty() : f.dlcs.size() > 1;
+        return (varios ? "Já estão" : "Já está") + " na pasta de " + name + ", mas o jogo montado ainda não tem. Monte de novo para incluir. "
+                + "O que não mudou desde a última montagem é aproveitado, então é bem mais rápido que a primeira. Os saves ficam.";
     }
 }
