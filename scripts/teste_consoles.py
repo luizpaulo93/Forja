@@ -3,7 +3,7 @@
 """Super Nintendo, Nintendo 64 e Wii U num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
 joga, sai e vê se volta ao mesmo ponto. Uso: teste_consoles.py forja.apk saida/"""
 import gzip, io, os, sys, urllib.request, zipfile
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef le(b, o, v)")[0])
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef le(b, o, v)")[0].replace("a[3] < 2150", "(a[1] + a[3]) // 2 < 2100"))   # um cartão no fim da página não sobe mais
 from subprocess import run
 
 BASE = {"snes": "https://raw.githubusercontent.com/PeterLemon/SNES/master/", "n64": "https://raw.githubusercontent.com/PeterLemon/N64/master/"}
@@ -88,7 +88,7 @@ registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt"
 try:
     diz("abis " + sh("getprop ro.product.cpu.abilist").strip())
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
-    sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0", ok=False)
+    sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put secure immersive_mode_confirmations confirmed", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
