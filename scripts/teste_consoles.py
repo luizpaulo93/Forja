@@ -17,6 +17,7 @@ def poe(caminho, dados):
 def volta(): sh("input keyevent 4"); time.sleep(2)
 def procura(espera):
     """A lista se atualiza sozinha; com ela vazia há o botão Procurar"""
+    time.sleep(8)   # a lista pode surgir sozinha entre achar o botão e tocar nele
     if acha("Procurar", False): toca("Procurar", False, espera)
     else: time.sleep(espera)
 def fecha_menu():

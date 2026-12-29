@@ -58,8 +58,9 @@ public final class Inicio {
         return k == TODOS || k == SWITCH;
     }
 
+    /** ABAS e NOMES andam juntos, na mesma ordem */
     private static final int[] ABAS = {TODOS, SWITCH, WIIU, PS2, WII, GAMECUBE, N64, SNES};
-    private static final String[] NOMES = {"Todos", "Switch", "Wii U", "Wii", "GameCube", "PS2", "N64", "SNES"};
+    private static final String[] NOMES = {"Todos", "Switch", "Wii U", "PS2", "Wii", "GameCube", "N64", "SNES"};
 
     /** Os consoles que o app tem: um núcleo que ainda não veio não ganha aba */
     static boolean tem(int k) { return k < SNES || Mais.de(de(k)) != null; }
