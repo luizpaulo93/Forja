@@ -1595,7 +1595,7 @@ public final class Library {
         } else if (rows.isEmpty() && pc == null) {
             List<String> dirs = PeanutsPrefs.gameDirs(a);
             note = PUi.add(box, PUi.small(a, (dirs.size() == 1 ? "Nenhum jogo em " + dirs.get(0).replace("/storage/emulated/0/", "") + ". Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo lá"
-                    : "Nenhum jogo nas suas " + dirs.size() + " pastas. Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo numa delas") + " e volte para cá. Se não aparecer, use Procurar de novo em Ajustes › Biblioteca."), 8);
+                    : "Nenhum jogo nas suas " + dirs.size() + " pastas. Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo numa delas") + " e volte para cá. Se não aparecer, toque em Atualizar."), 8);
         }
         if (note != null && !hadNote) Motion.fadeIn(note);
         hadNote = note != null;

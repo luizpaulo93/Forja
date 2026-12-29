@@ -55,7 +55,7 @@ try:
     if os.path.isdir("mentira/jogo"):
         toca("Switch", False, 3); foto("switch-antes"); sai()
         for x in sorted(os.listdir("mentira/jogo")): adb("push", "mentira/jogo/" + x, SW + "/")
-        diz(sh(f"ls -l '{SW}'")); entra(); espera("switch-copiado", ["010015100B514000|Wonder|jogo"], ate=40)
+        diz(sh(f"ls -l '{SW}'")); entra(); espera("switch-copiado", ["Super Mario Bros"], ate=40)
         n = mudou(); time.sleep(30); diz(f"Switch, parado por 30 s: {n} e {mudou()}")
         if mudou() != n: falhas.append("switch parado: leu as pastas sem nada ter mudado")
     # o botão Atualizar, e tudo solto numa pasta só
