@@ -28,8 +28,8 @@ JNIEXPORT void JNICALL Java_app_forja_dolphin_Motor_mede(JNIEnv* env, jclass, jd
 {
   if (env->GetArrayLength(saida) < 4)
     return;
-  const jdouble v[4] = {g_perf_metrics.GetFPS(), g_perf_metrics.GetVPS(), g_perf_metrics.GetSpeed(),
-                        g_perf_metrics.GetMaxSpeed()};
+  const PerformanceMetrics& m = Core::System::GetInstance().GetPerfMetrics();
+  const jdouble v[4] = {m.GetFPS(), m.GetVPS(), m.GetSpeed(), m.GetMaxSpeed()};
   env->SetDoubleArrayRegion(saida, 0, 4, v);
 }
 

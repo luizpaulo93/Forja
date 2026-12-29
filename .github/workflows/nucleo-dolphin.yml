@@ -37,7 +37,7 @@ jobs:
         if: always()
         run: |
           gzip -kf dolphin.log; gh release upload $RASCUNHO dolphin.log.gz --clobber
-          cd dolphin; P=$PWD; L=$(find Source/Android/app/build/intermediates/merged_native_libs -type d -name arm64-v8a | head -1); ls -l $L
+          cd dolphin; P=$PWD; L=$(find Source/Android/app/build/intermediates/merged_native_libs -type d -name arm64-v8a | head -1); ls -l $L/libmain.so
           S=$(ls -d $ANDROID_HOME/ndk/30.*/toolchains/llvm/prebuilt/linux-x86_64/bin | tail -1)/llvm-strip
           mkdir -p ../s && cp $L/*.so ../s/ && $S --strip-unneeded ../s/*.so
           cd ../s && touch -d 2026-01-01T00:00:00Z *.so && zip -X -9 -q ../dolphin-libs.zip *.so && ls -l
