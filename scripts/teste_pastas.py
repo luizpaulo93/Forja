@@ -48,6 +48,17 @@ try:
         try: rom = urllib.request.urlopen("https://raw.githubusercontent.com/PeterLemon/SNES/master/PPU/Mode7/Perspective/Perspective.sfc", timeout=60).read(); break
         except OSError as e: diz(f"baixar: {e!r}"); time.sleep(5 * (v + 1))
     toca("SNES", False, 3); sai(); poe(f"{SN}/perspectiva.sfc", rom); entra(); espera("snes-copiado", ["[Pp]erspectiva"])
+    # numa tela estreita a fila de abas desliza: o primeiro toque depois de ela bater na ponta tem de pegar
+    ab = acha("SNES", False); surdos = 0; ps = None
+    for v in range(8):
+        toca("SNES", False, 3); ab = acha("SNES", False)
+        for _ in range(2): sh(f"input swipe 250 {ab[1]} 1000 {ab[1]} 120"); time.sleep(.4)
+        time.sleep(.6 if v % 2 else 2)
+        if ps is None or not v % 2: ps = acha("Switch", False)
+        sh(f"input tap {ps[0]} {ps[1]}"); time.sleep(2.5)
+        if not any(e.get("text") == "Switch" and e.get("selected") == "true" for e in telas().iter("node")): surdos += 1; foto(f"aba-surda-{v}")
+    diz(f"abas deslizadas: {surdos} de 8 toques não pegaram")
+    if surdos: falhas.append(f"abas: {surdos} de 8 toques não pegaram depois de deslizar")
     toca("Wii U", False, 3); sai()
     sh(f"mkdir -p '{WU}/Prova/code' '{WU}/Prova/content' '{WU}/Prova/meta'"); poe(f"{WU}/Prova/code/app.rpx", b"nada" * 200)
     poe(f"{WU}/Prova/meta/meta.xml", b'<?xml version="1.0"?><menu><title_id type="hexBinary" length="8">00050000F0F0F0F0</title_id><longname_en type="string" length="512">Prova de pasta</longname_en><region type="hexBinary" length="4">00000002</region></menu>')
