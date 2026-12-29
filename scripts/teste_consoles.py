@@ -60,7 +60,8 @@ def anda(nome, arquivo, proc, teclas, corte):
         sh("input swipe 336 1522 336 1522 3000", ok=False); sh("input swipe 235 1425 235 1425 2000", ok=False); time.sleep(1)   # segura a direita e a cima no controle da tela: um toque de tecla do adb dura menos que um quadro
         for _ in range(3): sh("input keyevent --longpress " + " ".join(teclas * 4)); time.sleep(.5)
     b = tira(nome + "-mexido")
-    time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Qualidade", "Sair do jogo")
+    time.sleep(2); volta(); confere(nome + "-menu", "Voltar ao jogo", "Velocidade do jogo", "Sair do jogo")
+    if not acha("Qualidade"): falhas.append(nome + "-menu: sem Qualidade, nem rolando")
     toca("Sair do jogo", espera=5)
     confere(nome + "-saiu", "Continuar de onde parou")
     toca("Continuar de onde parou", False, 12); jogo_na_tela(proc)
