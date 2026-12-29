@@ -87,6 +87,7 @@ final class SavesForja {
         abstract boolean aberto();
         abstract void entra(File de, File trabalho) throws IOException;
         long jogado() { return 0; }
+        void jogado(long ms) { }
         String versao() { return ""; }
     }
 
@@ -167,6 +168,7 @@ final class SavesForja {
             if (m.matches() && nomes.containsKey(m.group(1)))
                 out.add(new DePs2(c, "ps2/" + m.group(1) + "/estado " + m.group(2), nomes.get(m.group(1)), m.group(1), n, new File(estados, n), daqui.contains(m.group(1))));
         }
+        SavesMais.soma(c, out);
         return out;
     }
 
@@ -200,7 +202,7 @@ final class SavesForja {
 
     private static void uma(Context c) {
         try {
-            for (int i = 0; i < 100 && !JogosPs2.varreu; i++) Thread.sleep(100);   // a lista de jogos de PS2 ainda está sendo lida
+            for (int i = 0; i < 100 && !(JogosPs2.varreu && JogosMais.varreu); i++) Thread.sleep(100);   // a lista de jogos de PS2 ainda está sendo lida
             erro = null;
             diz("Guardando os saves…");
             guarda(c);
@@ -266,6 +268,7 @@ final class SavesForja {
                 l.entra(de, trabalho);
                 p(c).edit().putString("base " + l.item, r.chave).putString("marca " + l.item, marca(l.arquivos())).commit();
                 if (r.jogado > l.jogado() && l instanceof DePs2 && ((DePs2) l).serial != null) JogosPs2.tempo(c, ((DePs2) l).serial, r.jogado);
+                if (r.jogado > l.jogado()) l.jogado(r.jogado);
                 if (!out.contains(l.jogo)) out.add(l.jogo);
                 Log.i(Forja.TAG, l.item + ": entrou o save " + r.chave + " de " + r.aparelho);
             } catch (IOException | RuntimeException e) { falhou("O save de " + l.jogo + " não entrou: " + e.getMessage() + ". O que estava no jogo continua lá.", e); }

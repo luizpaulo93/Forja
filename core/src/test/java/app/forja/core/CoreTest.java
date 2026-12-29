@@ -239,6 +239,61 @@ public class CoreTest {
     private static int crc32(byte[] b) { CRC32 c = new CRC32(); c.update(b); return (int) c.getValue(); }
     private static void num(OutputStream o, long v) throws IOException { while (true) { long x = v & 0x7f; v >>= 7; if (v == 0) { o.write((int) (0x80 | x)); return; } o.write((int) x); v--; } }
 
+    // ---- Super Nintendo e Nintendo 64 ----
+
+    private byte[] snes() {
+        byte[] b = new byte[0x80000]; rnd.nextBytes(b);
+        int h = 0x7FC0;
+        System.arraycopy(String.format("%-21s", "JOGO DE TESTE").getBytes(StandardCharsets.US_ASCII), 0, b, h, 21);
+        b[h + 0x15] = 0x20; b[h + 0x17] = 9; b[h + 0x18] = 3; b[h + 0x19] = 1;
+        b[h + 0x1C] = 0x34; b[h + 0x1D] = 0x12; b[h + 0x1E] = (byte) 0xCB; b[h + 0x1F] = (byte) 0xED; b[h + 0x3C] = 0; b[h + 0x3D] = (byte) 0x80;
+        return b;
+    }
+    private byte[] n64() {
+        byte[] b = new byte[0x100000]; rnd.nextBytes(b);
+        b[0] = (byte) 0x80; b[1] = 0x37; b[2] = 0x12; b[3] = 0x40;
+        System.arraycopy(String.format("%-20s", "JOGO 64").getBytes(StandardCharsets.US_ASCII), 0, b, 0x20, 20); System.arraycopy("NJGP".getBytes(StandardCharsets.US_ASCII), 0, b, 0x3B, 4);
+        return b;
+    }
+    private static byte[] troca(byte[] b, int n) { byte[] o = new byte[b.length]; for (int i = 0; i < b.length; i++) o[i] = b[i - i % n + n - 1 - i % n]; return o; }
+    private File pacote(String n, String dentro, byte[] b) throws IOException {
+        File f = tmp.newFile(n);
+        if (n.endsWith(".zip")) try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(f))) { z.putNextEntry(new ZipEntry("leia-me.txt")); z.write(1); z.closeEntry(); z.putNextEntry(new ZipEntry("pasta/" + dentro)); z.write(b); z.closeEntry(); }
+        else if (n.endsWith(".gz")) try (OutputStream z = new GZIPOutputStream(new FileOutputStream(f))) { z.write(b); }
+        else try (org.apache.commons.compress.archivers.sevenz.SevenZOutputFile z = new org.apache.commons.compress.archivers.sevenz.SevenZOutputFile(f)) {
+            org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry e = new org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry(); e.setName(dentro); z.putArchiveEntry(e); z.write(b); z.closeArchiveEntry();
+        }
+        return f;
+    }
+
+    @Test public void cartuchoEmTodosOsFormatos() throws Exception {
+        byte[] s = snes(), n = n64(), copiador = new byte[s.length + 512]; System.arraycopy(s, 0, copiador, 512, s.length);
+        String cs = String.format("%08X", crc32(s)), cn = String.format("%08X", crc32(n));
+        for (File f : new File[] {grava("a.sfc", s), grava("a.smc", copiador), grava("a.bin", s), pacote("a.zip", "a.fig", copiador), pacote("a.7z", "a.sfc", s), pacote("b.smc.gz", "", copiador)}) {
+            Cartucho c = Cartucho.ler(f); assertNotNull(f.getName(), c);
+            assertEquals(f.getName(), Cartucho.Tipo.SNES, c.tipo); assertEquals(f.getName(), cs, c.crc); assertEquals("JOGO DE TESTE", c.titulo); assertFalse(c.pal); assertArrayEquals(s, Cartucho.limpo(f));
+        }
+        for (File f : new File[] {grava("n.z64", n), grava("n.v64", troca(n, 2)), grava("n.n64", troca(n, 4)), pacote("n.zip", "x.rom", troca(n, 4)), pacote("n.7z", "x.v64", troca(n, 2)), pacote("m.z64.gz", "", n)}) {
+            Cartucho c = Cartucho.ler(f); assertNotNull(f.getName(), c);
+            assertEquals(f.getName(), Cartucho.Tipo.N64, c.tipo); assertEquals(f.getName(), cn, c.crc); assertEquals("NJGP", c.codigo); assertTrue(c.pal); assertArrayEquals(n, Cartucho.limpo(f));
+        }
+        assertTrue(Cartucho.solto(new File(tmp.getRoot(), "a.sfc"))); assertFalse(Cartucho.solto(new File(tmp.getRoot(), "a.smc"))); assertFalse(Cartucho.solto(new File(tmp.getRoot(), "a.7z")));
+        byte[] lixo = new byte[100000]; rnd.nextBytes(lixo); assertNull(Cartucho.ler(grava("lixo.bin", lixo))); assertNull(Cartucho.ler(pacote("so-texto.zip", "x.txt", lixo)));
+        assertFalse(Cartucho.parece("Jogo.iso")); assertTrue(Cartucho.parece("JOGO.SMC"));
+    }
+    @Test public void nomesECapas() throws Exception {
+        String t = "0011AABB\tJogo Legal, O (USA) (Rev 1)\t\t=\n0011AABC\tOutro (Japan)\tABC\tOutro (USA)\n";
+        Map<String, BancoJogos.Ficha> m = BancoJogos.ler(new BufferedReader(new StringReader(t)), Collections.singleton("0011AABC"));
+        assertEquals(1, m.size()); assertEquals("Outro (USA)", m.get("0011AABC").capa); assertEquals("ABC", m.get("0011AABC").codigo);
+        Map<String, String> c = BancoJogos.capas(new BufferedReader(new StringReader("Super Jogo World (USA)\nLegend of Zelda, The - Link (USA)\n")));
+        assertEquals("Super Jogo World (USA)", BancoJogos.capaDe(c, "Super Jogo World [T-BR 1.0]")); assertEquals("Legend of Zelda, The - Link (USA)", BancoJogos.capaDe(c, "The Legend of Zelda - Link (PT-BR)")); assertNull(BancoJogos.capaDe(c, "Nada a ver"));
+    }
+    @Test public void pastasDosConsolesNovos() throws Exception {
+        Pastas p = new Pastas(tmp.getRoot()); assertTrue(p.criarBase().isEmpty());
+        for (String x : new String[] {"Super Nintendo/Jogos", "Nintendo 64/Por jogo", "Wii U/Jogos"}) assertTrue(x, new File(p.raiz, x).isDirectory());
+        File d = p.criarJogo(Pastas.Console.SNES, "Jogo: um", "0011AABB"); assertEquals(d, p.achar(Pastas.Console.SNES, "0011aabb")); assertTrue(new File(d, "Saves").isDirectory());
+    }
+
     @Test public void pontoExato() throws Exception {
         File s = new File(System.getProperty("java.io.tmpdir"), "ponto" + System.nanoTime()), e = new File(s, "sstates"), m = new File(s, "memcards");
         e.mkdirs(); m.mkdirs();

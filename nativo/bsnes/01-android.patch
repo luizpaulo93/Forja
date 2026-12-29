@@ -1,0 +1,22 @@
+diff --git a/bsnes/target-libretro/jni/Android.mk b/bsnes/target-libretro/jni/Android.mk
+index da07e7c..f472326 100644
+--- a/bsnes/target-libretro/jni/Android.mk
++++ b/bsnes/target-libretro/jni/Android.mk
+@@ -4,7 +4,7 @@ SRCDIR := $(LOCAL_PATH)/../../..
+ 
+ INCFLAGS  := -I$(SRCDIR) -I$(SRCDIR)/bsnes
+ COREFLAGS := -fomit-frame-pointer -ffast-math -D__LIBRETRO__ $(INCFLAGS)
+-COREFLAGS += -DGB_INTERNAL -DDISABLE_DEBUGGER -DPLATFORM_ANDROID
++COREFLAGS += -O3 -DGB_INTERNAL -DGB_DISABLE_DEBUGGER -DGB_DISABLE_CHEATS -DGB_VERSION=\"forja\" -D_GNU_SOURCE -DPLATFORM_ANDROID
+ 
+ GIT_VERSION := " $(shell git rev-parse --short HEAD || echo unknown)"
+ ifneq ($(GIT_VERSION)," unknown")
+@@ -42,7 +42,7 @@ SRCFILES := $(SRCDIR)/bsnes/target-libretro/libretro.cpp \
+ 				$(SRCDIR)/bsnes/gb/Core/save_state.c \
+ 				$(SRCDIR)/bsnes/gb/Core/sgb.c \
+ 				$(SRCDIR)/bsnes/gb/Core/sm83_cpu.c \
+-				$(SRCDIR)/bsnes/gb/Core/symbol_hash.c \
++				$(SRCDIR)/bsnes/gb/Core/rumble.c \
+ 				$(SRCDIR)/bsnes/gb/Core/timing.c \
+ 				$(SRCDIR)/bsnes/processor/arm7tdmi/arm7tdmi.cpp \
+ 				$(SRCDIR)/bsnes/processor/spc700/spc700.cpp \

@@ -26,15 +26,16 @@ import dev.peanuts.app.R;
 import dev.peanuts.launch.PlayLedger;
 import dev.peanuts.ui.PUi;
 
-/** O cartão Continuar, no alto da tela inicial: o último jogo aberto, de PS2 ou de Switch, com a arte dele ao fundo */
+/** O cartão Continuar, no alto da tela inicial: o último jogo aberto, de qualquer console, com a arte dele ao fundo */
 public final class Continuar {
     private Continuar() {}
 
     /** O último jogo de um console */
     public static final class Jogo {
-        final boolean ps2; final String chave, nome; final long quando, tempo; final Bitmap capa; final Runnable joga, abre;
-        public Jogo(boolean ps2, String chave, String nome, long quando, long tempo, Bitmap capa, Runnable joga, Runnable abre) {
-            this.ps2 = ps2; this.chave = chave; this.nome = nome; this.quando = quando; this.tempo = tempo; this.capa = capa; this.joga = joga; this.abre = abre;
+        final String console, chave, nome; final long quando, tempo; final Bitmap capa; final Runnable joga, abre;
+        public Jogo(boolean ps2, String chave, String nome, long quando, long tempo, Bitmap capa, Runnable joga, Runnable abre) { this(ps2 ? "PS2" : "Switch", chave, nome, quando, tempo, capa, joga, abre); }
+        Jogo(String console, String chave, String nome, long quando, long tempo, Bitmap capa, Runnable joga, Runnable abre) {
+            this.console = console; this.chave = chave; this.nome = nome; this.quando = quando; this.tempo = tempo; this.capa = capa; this.joga = joga; this.abre = abre;
         }
         /** Continuar volta ao ponto exato */
         boolean ponto;
@@ -71,7 +72,7 @@ public final class Continuar {
         int alto = PUi.dp(c, largo ? 148 : 112);
         ImageView capa = Tela.capaVazia(c, 14);
         capa.setBackgroundColor(0x33FFFFFF);
-        l.addView(capa, new LinearLayout.LayoutParams(j.ps2 ? alto * 10 / 14 : alto, alto));
+        l.addView(capa, new LinearLayout.LayoutParams(j.console.equals("Switch") ? alto : j.console.equals("SNES") || j.console.equals("N64") ? alto * 13 / 10 : alto * 10 / 14, alto));
 
         LinearLayout t = new LinearLayout(c);
         t.setOrientation(LinearLayout.VERTICAL);
@@ -79,7 +80,7 @@ public final class Continuar {
         TextView sobre = PUi.text(c, "Continuar", largo ? 15 : 13, R.color.pn_text, 800);
         sobre.setTextColor(CHAMA);
         topo.addView(sobre);
-        TextView console = PUi.text(c, j.ps2 ? "PS2" : "Switch", 11, R.color.pn_text, 700);
+        TextView console = PUi.text(c, j.console, 11, R.color.pn_text, 700);
         console.setTextColor(TEXTO);
         console.setBackground(PUi.round(0x33FFFFFF, PUi.dp(c, 8), 0, 0));
         console.setPadding(PUi.dp(c, 8), PUi.dp(c, 2), PUi.dp(c, 8), PUi.dp(c, 2));
@@ -150,7 +151,7 @@ public final class Continuar {
     /** "3 h 20 min de jogo · hoje, 14:05" */
     private static String linha(Jogo j) {
         String q = quando(j.quando);
-        if (j.ponto) return (j.tempo >= 60_000 ? PlayLedger.text(j.tempo) + " de jogo · " : "") + (j.ps2 ? "volta ao ponto exato" : "pausado, volta ao mesmo ponto");
+        if (j.ponto) return (j.tempo >= 60_000 ? PlayLedger.text(j.tempo) + " de jogo · " : "") + (j.console.equals("Switch") ? "pausado, volta ao mesmo ponto" : "volta ao ponto exato");
         return j.tempo >= 60_000 ? PlayLedger.text(j.tempo) + " de jogo" + (q.isEmpty() ? "" : " · " + q) : q.isEmpty() ? "" : Character.toUpperCase(q.charAt(0)) + q.substring(1);
     }
 

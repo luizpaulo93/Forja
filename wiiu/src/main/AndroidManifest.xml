@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application>
+        <!-- O jogo de Wii U, num processo só dele -->
+        <activity
+            android:name="app.forja.wiiu.JogoWiiU"
+            android:exported="false"
+            android:process=":wiiu"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.wiiu"
+            android:screenOrientation="userLandscape"
+            android:theme="@style/Theme.ForjaWiiU"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|fontScale|touchscreen|colorMode"
+            tools:ignore="DiscouragedApi" />
+        <!-- Fecha o jogo e o abre num processo limpo, quando um ajuste pede -->
+        <activity
+            android:name="dev.dfd.fractal.emulation.GameRestartActivity"
+            android:exported="false"
+            android:process=":restart"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Todos os ajustes do motor -->
+        <activity
+            android:name="app.forja.wiiu.AjustesWiiU"
+            android:exported="false"
+            android:process=":wiiulib"
+            android:theme="@style/Theme.ForjaWiiU"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name="dev.dfd.fractal.settings.inputoverlay.OverlayLayoutEditorActivity"
+            android:exported="false"
+            android:process=":wiiulib"
+            android:screenOrientation="userLandscape"
+            android:theme="@style/Theme.ForjaWiiU"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            tools:ignore="DiscouragedApi" />
+        <provider android:name="app.forja.wiiu.LeitorWiiU" android:authorities="${applicationId}.wiiulib" android:exported="false" android:process=":wiiulib" />
+    </application>
+</manifest>

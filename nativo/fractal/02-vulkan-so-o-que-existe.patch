@@ -1,0 +1,30 @@
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+index a705139..690b6db 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+@@ -314,15 +314,18 @@ void VulkanRenderer::GetDeviceFeatures()
+ 		prevStruct = &tff;
+ 	}
+ 
++	// Forja: only asked when the device lists the extensions, like the ones below. The Android emulator's Vulkan aborts on a structure it doesn't know
+ 	VkPhysicalDevicePresentIdFeaturesKHR pidf{};
+-	pidf.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR;
+-	pidf.pNext = prevStruct;
+-	prevStruct = &pidf;
+-
+ 	VkPhysicalDevicePresentWaitFeaturesKHR pwf{};
+-	pwf.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR;
+-	pwf.pNext = prevStruct;
+-	prevStruct = &pwf;
++	if (m_featureControl.deviceExtensions.present_wait)
++	{
++		pidf.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR;
++		pidf.pNext = prevStruct;
++		prevStruct = &pidf;
++		pwf.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR;
++		pwf.pNext = prevStruct;
++		prevStruct = &pwf;
++	}
+ 
+ 	VkPhysicalDevicePipelineRobustnessFeaturesEXT pprf{};
+ 	if (m_featureControl.deviceExtensions.pipeline_robustness)

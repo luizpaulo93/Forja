@@ -91,7 +91,7 @@ public final class AjustesPs2 extends Activity {
     }
 
     /** "primary:ROMs/PS2" or "1A2B-3C4D:PS2" to its path */
-    private static File caminho(Uri u) {
+    static File caminho(Uri u) {
         if (!"com.android.externalstorage.documents".equals(u.getAuthority())) return null;
         String id = DocumentsContract.getTreeDocumentId(u);
         int i = id.indexOf(':');

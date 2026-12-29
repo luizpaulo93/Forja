@@ -109,6 +109,68 @@ def driver(pasta):
     print('driver Xclipse: conferido e posto no app', flush=True)
 
 
+# Os núcleos do Super Nintendo saem de nucleo-snes.yml, que os compila do código dos autores com os patches de nativo/; o apk.yml os baixa do rascunho
+SNES = {'libbsnes.so': 'fee0b3c5eb011ef83d82e0a2eb8e0f0d30f8da88021de588a24a1efc7368111c',      # bsnes 11fa5e7
+        'libbsneshd.so': 'c870233ef920863242653f36a1153a24562d41b93f201d28d4e733b176027f3e'}    # bsnes-hd fc26b25
+# O do Nintendo 64 é o do Joey64 (joey64-core e64f91e4), como veio no APK dele
+N64 = ('https://github.com/JoeysRetroHandhelds/Joey64/releases/download/v0.2.19/Joey64-0.2.19.apk',
+       'e3da38882a3dc1d790b865879f7d181ef55133e922c9f240ffe916e9d766c5d5', 'lib/arm64-v8a/libjoey64_libretro_android.so', 'libjoey64.so')
+
+
+def retro(pasta):
+    libs = os.path.join(RAIZ, 'retro', 'src', 'main', 'jniLibs', 'arm64-v8a')
+    shutil.rmtree(os.path.dirname(libs), ignore_errors=True)
+    for nome, certo in SNES.items():
+        p = os.path.join(pasta, nome)
+        if not os.path.isfile(p) or sha(p) != certo:
+            sys.exit(nome + ': falta, ou o SHA-256 não confere')
+        gravar(os.path.join(libs, nome), open(p, 'rb').read())
+    FONTES['n64'] = N64[:2]
+    with zipfile.ZipFile(apk('n64', pasta)) as z:
+        gravar(os.path.join(libs, N64[3]), z.read(N64[2]))
+    print('Super Nintendo e Nintendo 64: conferidos e postos no app', flush=True)
+
+
+# O do Wii U sai de nucleo-wiiu.yml: o Fractal 921aafb com os patches de nativo/fractal, e os arquivos que ele lê (perfis, fontes e pacotes gráficos).
+# Os dois SHA-256 são os de wiiu.sha256, que aquele fluxo escreve no fim
+WIIU = {'wiiu-libs.zip': 'ca11842a28f3f7974ecc96bd043b83fc8febe33daf8d34918ef630d069f182a4',
+        'wiiu-dados.zip': 'c35f26a44cb1f15e9652df21963cee3d9f9ff445ae69a0cb9e2fafdc3b900b76'}
+# A libadrenotools dele também tem os nomes da do ARMSX2
+TROCAS_WIIU = {b'libhook_impl.so': b'libwuhk_impl.so', b'libmain_hook.so': b'libwumn_hook.so', b'libfile_redirect_hook.so': b'libwufr_redirect_hook.so',
+               b'libgsl_alloc_hook.so': b'libwug_alloc_hook.so'}
+
+
+def wiiu(pasta):
+    base = os.path.join(RAIZ, 'wiiu', 'src', 'main')
+    libs = os.path.join(base, 'jniLibs', 'arm64-v8a')
+    for d in ('jniLibs', 'assets'):
+        shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+    shutil.copytree(os.path.join(RAIZ, 'textos', 'wiiu'), os.path.join(base, 'assets'))
+    if not all(WIIU.values()):
+        print('Wii U: ainda não há um motor escolhido, o app sai sem ele', flush=True)
+        return
+    for nome, certo in WIIU.items():
+        p = os.path.join(pasta, nome)
+        if not os.path.isfile(p) or sha(p) != certo:
+            sys.exit(nome + ': falta, ou o SHA-256 não confere')
+    with zipfile.ZipFile(os.path.join(pasta, 'wiiu-libs.zip')) as z:
+        for nome in z.namelist():
+            if nome in ('libandroidx.graphics.path.so', 'libdatastore_shared_counter.so'):   # o Gradle já traz
+                continue
+            dados = z.read(nome)
+            for a, b in TROCAS_WIIU.items():
+                assert len(a) == len(b)
+                dados = dados.replace(a, b)
+            gravar(os.path.join(libs, TROCAS_WIIU.get(nome.encode(), nome.encode()).decode()), dados)
+    for lado in ('switch', 'ps2'):   # a biblioteca do C++ é uma só no app, e a dele é a mais nova
+        velha = os.path.join(RAIZ, lado, 'src', 'main', 'jniLibs', 'arm64-v8a', 'libc++_shared.so')
+        if os.path.exists(velha):
+            os.remove(velha)
+    gravar(os.path.join(base, 'assets', 'wiiu', 'dados.zip'), open(os.path.join(pasta, 'wiiu-dados.zip'), 'rb').read())
+    gravar(os.path.join(base, 'assets', 'wiiu', 'versao.txt'), WIIU['wiiu-dados.zip'][:16].encode())
+    print('Wii U: conferido e posto no app', flush=True)
+
+
 def tirar(lado, pasta):
     base = os.path.join(RAIZ, lado, 'src', 'main')
     for d in ('jniLibs', 'assets'):
@@ -139,10 +201,13 @@ def tirar(lado, pasta):
 if __name__ == '__main__':
     pasta = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, 'nucleos')
     os.makedirs(pasta, exist_ok=True)
-    for lado in FONTES:
+    lados = list(FONTES)
+    for lado in lados:
         tirar(lado, pasta)
+    retro(pasta)
+    wiiu(pasta)
     kits(pasta)
     driver(pasta)
     # Os textos do Forja, por cima dos que vieram nos núcleos: a ajuda dos cartões e o português da parte de PS2
-    for lado in FONTES:
+    for lado in lados:
         shutil.copytree(os.path.join(RAIZ, 'textos', lado), os.path.join(RAIZ, lado, 'src', 'main', 'assets'), dirs_exist_ok=True)

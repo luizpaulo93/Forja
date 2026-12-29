@@ -241,5 +241,8 @@
         </activity>
         <provider android:name="app.forja.tela.SavesProvider" android:authorities="${applicationId}.saves" android:exported="false" android:grantUriPermissions="true" />
         <activity android:name="app.forja.tela.AjustesPs2" android:exported="false" android:theme="@style/Theme.Peanuts" />
+        <activity android:name="app.forja.tela.PaginaMais" android:exported="false" android:theme="@style/Theme.Peanuts" />   <!-- a página de um jogo de Super Nintendo, Nintendo 64 ou Wii U -->
+        <activity android:name="app.forja.tela.AjustesMais" android:exported="false" android:theme="@style/Theme.Peanuts" />
+        <activity android:name="app.forja.tela.Reabre" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

@@ -7,5 +7,6 @@ java {
 
 dependencies {
     implementation("org.tukaani:xz:1.10")
+    implementation("org.apache.commons:commons-compress:1.28.0")   // jogos dentro de .7z
     testImplementation(libs.junit)
 }

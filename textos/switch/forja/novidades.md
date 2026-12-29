@@ -8,6 +8,9 @@
 - No Galaxy Tab S9, a placa de vídeo acelera antes da queda de quadros. Para sozinha se o aparelho esquentar, e dá para desligar em Avançado, na página do jogo.
 - Procurar atualizações funciona também em redes de celular cheias.
 - Com o celular deitado, Ajustes mostra BIOS, chaves e firmware, os Ajustes do PS2 e os Saves.
+- Três consoles novos: Super Nintendo, Nintendo 64 e Wii U, cada um com a aba, os ajustes e a pasta por jogo dele.
+- O app olha dentro do arquivo, descobre qual é o jogo e põe a capa sozinho.
+- Nos três, o jogo também volta no ponto exato em que você parou.
 
 ## Forja 0.1.4.1
 

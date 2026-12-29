@@ -66,7 +66,7 @@ melhor: Deixe tudo em Automático. Uma opção errada pode travar um jogo.
 faz: A versão do app, os jogos que ele monta e as licenças dos programas livres de que ele é feito.
 
 # Saves
-faz: Guarda todos os saves dos dois consoles e leva para outro aparelho. O mais recente é o que vale em cada jogo.
+faz: Guarda todos os saves de todos os consoles e leva para outro aparelho. O mais recente é o que vale em cada jogo.
 quando: Para continuar em outro aparelho de onde parou, ou para voltar a um save antigo.
 melhor: Ligue Sincronizar sozinho nos dois aparelhos e feche o jogo antes de trocar.
 arquivos: Um arquivo só, com o nome savesforja e a data. Não precisa descompactar.
@@ -80,7 +80,7 @@ conferir: Na página do jogo aparece Continuar de onde parou, com a hora do pont
 capitulo: saves
 
 # Criar arquivo de saves
-faz: Junta os saves de todos os jogos, de PS2 e de Switch, num arquivo na pasta Forja. BIOS, chaves, firmware e jogos não vão nele.
+faz: Junta os saves de todos os jogos, de todos os consoles, num arquivo na pasta Forja. BIOS, chaves, firmware e jogos não vão nele.
 quando: Para levar os saves a outro aparelho, ou para guardar uma cópia no computador ou na nuvem.
 capitulo: saves
 
@@ -602,3 +602,346 @@ link: Kits do Forja | https://github.com/luizpaulo93/Forja/releases/tag/kits
 
 # Procurar agora
 faz: Procura kits novos na hora, em vez de esperar a procura automática.
+
+# Ajustes do Super Nintendo
+faz: Os ajustes que valem para todos os jogos de Super Nintendo: qualidade, proporção da tela, imagem, som, controles e pastas.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
+melhor: Deixe em Automático. O app mede o jogo e escolhe por você.
+arquivos: Só os jogos. O Super Nintendo não precisa de BIOS.
+pasta: snes_jogos
+capitulo: snes_jogos
+
+# Ajustes do Nintendo 64
+faz: Os ajustes que valem para todos os jogos de Nintendo 64: qualidade, resolução, imagem, som, controles e pastas.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
+melhor: Deixe em Automático. O app mede o jogo e escolhe a resolução.
+arquivos: Só os jogos. O Nintendo 64 não precisa de BIOS.
+pasta: n64_jogos
+capitulo: n64_jogos
+
+# Ajustes do Wii U
+faz: Os ajustes que valem para todos os jogos de Wii U: qualidade, resolução, imagem, som, controles e pastas.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
+melhor: Deixe em Automático. O jogo usa a resolução do console e alivia sozinho nos momentos pesados.
+arquivos: Os jogos. Os que já saíram do console abertos não precisam de chave. Só os discos em WUD ou WUX precisam do keys.txt, em Forja/Sistema.
+pasta: wiiu_jogos
+capitulo: wiiu_jogos
+
+# Mais: Qualidade
+faz: Escolhe de uma vez a resolução e os efeitos. No Automático, o app decide pelo aparelho e pelo jogo.
+quando: Quando o jogo está lento, escolha Fluido. Quando sobra força, escolha Bonito.
+melhor: Automático. Se você mudar um ajuste à mão, ele fica como você deixou.
+
+# Mais: Pasta de jogos
+faz: O lugar onde o app procura os jogos deste console.
+arquivos: Os seus jogos, em qualquer formato que o console tenha, soltos ou dentro de um ZIP.
+conferir: Volte à tela inicial e toque na lupa. O jogo aparece com a capa.
+
+# Mais: Adicionar pasta de jogos
+faz: Faz o app procurar jogos também em outra pasta, na memória do aparelho ou no cartão SD.
+quando: Quando os seus jogos já estão guardados em outro lugar e você não quer copiar.
+
+# Mais: Baixar capas
+faz: Descobre qual é cada jogo pelo conteúdo do arquivo e busca a capa dele na internet, uma vez só.
+quando: Desligue se não quiser que o app use a internet para isso.
+melhor: Ligado. Só o nome do jogo é usado na busca.
+
+# Mais: Imagem
+faz: A proporção da tela, o filtro, as bordas, o brilho e a cor.
+quando: Para esticar ou manter o formato original, ou para dar cara de TV antiga.
+
+# Mais: Desempenho
+faz: O que pesa no processador: a velocidade do console e o avanço rápido.
+quando: Quando o jogo engasga, ou para tirar lentidões que ele já tinha no console.
+melhor: Deixe como vem e mude uma coisa por vez.
+
+# Mais: Som
+faz: O volume e o jeito do som.
+
+# Mais: Controle
+faz: Os botões na tela e o controle ligado por Bluetooth ou cabo.
+quando: Para mudar o tamanho e a força dos botões na tela, ou quando um botão está trocado.
+melhor: Ligue o controle no Android antes de abrir o jogo. Ele funciona sozinho.
+
+# Mais: Geral
+faz: Se o jogo abre de onde você parou, e se os quadros por segundo aparecem na tela.
+
+# Mais: Sobre o núcleo
+faz: Qual programa livre faz os jogos deste console rodarem, e a licença dele.
+
+# Mais: O que abre no Jogar
+faz: Escolhe entre o jogo original e uma versão traduzida, dublada ou modificada que você colocou na pasta dele.
+quando: Quando houver mais de uma versão. O seu arquivo original nunca muda.
+
+# Mais: Saves guardados
+faz: Mostra todos os saves que este jogo já teve. Nenhum é apagado sozinho.
+quando: Para voltar a um momento antigo.
+capitulo: saves
+
+# Mais: Updates
+faz: A pasta da atualização deste jogo. O app junta com o jogo ao abrir.
+arquivos: A atualização tirada do seu Wii U, em pasta com code, content e meta, ou em WUA.
+capitulo: wiiu_jogos
+
+# Mais: DLC
+faz: A pasta do conteúdo extra deste jogo.
+arquivos: O DLC tirado do seu Wii U, em pasta com code, content e meta.
+capitulo: wiiu_jogos
+
+# Mais: Saves
+faz: A pasta com o save do próprio jogo e o ponto em que você parou.
+melhor: Para levar a outro aparelho, use Saves, nos Ajustes, em vez de copiar à mão.
+capitulo: saves
+
+# Mais: Mods
+faz: A pasta das modificações deste jogo.
+arquivos: Um patch em IPS, BPS ou xdelta, ou o jogo já modificado. No Wii U, um pacote com rules.txt, em pasta ou em ZIP.
+
+# Mais: Texturas
+faz: A pasta das imagens em alta resolução feitas por fãs, que entram no lugar das originais.
+arquivos: Um pacote feito para este jogo, em HTS, HTC ou imagens soltas.
+conferir: Abra o jogo com Usar o pacote de texturas em Sim, nos ajustes de Qualidade.
+
+# Mais: Traduções
+faz: A pasta das traduções deste jogo.
+arquivos: Um patch em IPS, BPS ou xdelta, ou o jogo já traduzido. No Wii U, um pacote com rules.txt.
+conferir: Na página do jogo aparece a linha Versão. Escolha a tradução ali.
+
+# Mais: Dublagem
+faz: A pasta da dublagem deste jogo.
+arquivos: O jogo já dublado, ou o patch dele. No Wii U, um pacote com rules.txt.
+
+# Mais: Proporção da tela
+faz: O formato da imagem na tela.
+quando: Para ocupar mais da tela, ou para voltar ao formato original.
+melhor: Como na TV. É o formato para o qual o jogo foi desenhado. As opções Esticada deixam tudo mais largo.
+
+# SNES: Proporção da tela
+faz: O formato da imagem. Como na TV mostra o jogo em 4:3. Esticada alarga tudo. Tela larga de verdade não estica: ela mostra mais do cenário nas laterais.
+quando: Para ocupar mais da tela do celular ou do tablet.
+melhor: Como na TV. Se quiser a tela cheia sem esticar, experimente Tela larga de verdade, 16:9.
+conferir: Na tela larga de verdade, alguns jogos mostram falhas nas bordas. Se acontecer, volte para Como na TV.
+
+# N64: Proporção da tela
+faz: O formato da imagem. Como na TV mostra o jogo em 4:3. Esticada alarga tudo. Tela larga de verdade mostra mais do cenário nas laterais.
+quando: Para ocupar mais da tela do celular ou do tablet.
+melhor: Como na TV. A tela larga de verdade funciona melhor nos jogos em 3D.
+
+# Mais: Tamanho exato
+faz: Aumenta cada ponto da imagem pelo mesmo tanto, sem meio termo.
+quando: Se você gosta dos pixels perfeitos e não liga para sobras em volta.
+
+# SNES: Filtro
+faz: Escolhe quanto do pixelado some. Desenho liso redesenha os contornos em alta resolução. Bem liso arredonda e suaviza ainda mais.
+quando: Se preferir a cara original, escolha Pixels nítidos. Para lembrar a TV de tubo, TV antiga.
+melhor: Desenho liso. Os textos continuam fáceis de ler.
+conferir: Mude com o jogo aberto, no menu, e veja a diferença na hora.
+
+# Mais: Filtro
+faz: Como a imagem pronta vai para a tela.
+quando: Para deixar mais nítida, mais macia, ou com as linhas de uma TV antiga.
+
+# Mais: Filtro ao aumentar
+faz: Como a imagem cresce da resolução do jogo até a da tela.
+melhor: Snapdragon GSR. Ele funciona em qualquer placa e pesa pouco.
+
+# Mais: Nitidez do FSR e do GSR
+faz: O quanto os contornos ficam marcados nos filtros FSR e GSR.
+quando: Aumente se a imagem parecer embaçada. Diminua se aparecerem halos nos contornos.
+
+# Mais: Linhas da TV antiga
+faz: A força das linhas escuras. Só aparece com o filtro TV antiga.
+
+# Mais: Laterais
+faz: O que preenche os lados quando a imagem não ocupa a tela inteira.
+
+# Mais: Cortar bordas
+faz: Esconde uma faixa em volta da imagem, como a moldura da TV fazia.
+quando: Se aparecer uma borda preta ou riscos no canto.
+
+# Mais: Brilho
+faz: Deixa a imagem do jogo mais clara ou mais escura, sem mudar o brilho do aparelho.
+
+# Mais: Cor
+faz: Deixa as cores mais vivas ou mais apagadas.
+
+# Mais: Tela do GamePad
+faz: O controle do Wii U tinha uma tela. Aqui você escolhe o que o aparelho mostra: a TV, o GamePad ou os dois.
+quando: Quando o jogo pedir para olhar ou tocar no GamePad.
+melhor: Automático. No menu do jogo dá para trocar a qualquer hora.
+
+# Mais: Cenário 3D em alta
+faz: Redesenha em alta o chão que gira e inclina, nos jogos que usam esse efeito.
+melhor: Deixe por conta da Qualidade.
+
+# Mais: Corrigir a perspectiva
+faz: Tira os degraus do chão inclinado.
+melhor: Sim.
+
+# Mais: Suavizar o cenário 3D
+faz: Tira o serrilhado do chão que gira, mantendo o tamanho original dos pixels.
+quando: Se você prefere a imagem mais fiel, mas sem serrilhado.
+
+# Mais: Sem personagens piscando
+faz: Tira o limite de personagens por linha que o console tinha.
+quando: Quando personagens piscam ou somem com muita coisa na tela.
+conferir: Se aparecer algo que devia ficar escondido, volte para Não.
+
+# Mais: Vídeo mais fiel
+faz: Desenha ponto a ponto, como o console fazia. É mais pesado.
+quando: Só se um jogo mostrar a imagem errada.
+
+# Mais: Processador do console
+faz: A velocidade do processador que o app imita.
+quando: Para tirar lentidões que o jogo já tinha no console, ou se um jogo travar.
+melhor: Como vem. Se algo ficar estranho, volte ao padrão.
+
+# Mais: Chip Super FX
+faz: Acelera o chip que alguns cartuchos traziam para fazer gráficos em 3D.
+quando: Nos jogos em 3D do Super Nintendo, para ter mais quadros.
+
+# Mais: Resposta mais rápida
+faz: Diminui o tempo entre apertar o botão e ver o resultado.
+quando: Em jogos de reflexo, se o aparelho tiver folga.
+
+# Mais: Avanço rápido
+faz: A velocidade do jogo quando você acelera pelo menu.
+
+# Mais: Resolução
+faz: O tamanho em que o jogo é desenhado. Quanto maior, mais nítido e mais pesado.
+quando: Diminua se o jogo estiver lento. Aumente se sobrar força.
+melhor: Deixe por conta da Qualidade.
+
+# Wii U: Resolução
+faz: O tamanho em que o jogo é desenhado. Os pacotes que mudam a resolução já vêm no app, um para cada jogo.
+quando: Diminua se o jogo estiver lento. Aumente se sobrar força.
+melhor: Deixe por conta da Qualidade. Um jogo sem pacote fica na resolução do console.
+
+# Mais: Bordas lisas (MSAA)
+faz: Tira o serrilhado dos contornos dos objetos.
+quando: Quando sobra força e você quer uma imagem mais limpa.
+
+# Mais: Bordas lisas, modo leve (FXAA)
+faz: Suaviza os contornos gastando pouco. A imagem fica um pouco mais macia.
+
+# Mais: Melhorar as texturas
+faz: Redesenha as imagens do jogo em tamanho maior, com contornos lisos. O visual muda bastante.
+quando: Se você gosta de um visual de desenho. Em aparelho fraco, pode engasgar.
+
+# Mais: Usar o pacote de texturas
+faz: Liga as imagens em alta resolução que você colocou na pasta Texturas do jogo.
+arquivos: Um pacote feito para este jogo, em HTS, HTC ou imagens soltas.
+
+# Mais: Texturas como no console
+faz: Usa o mesmo filtro do Nintendo 64, que deixa as imagens com uma textura própria dele.
+quando: Se você quer a cara original.
+
+# Mais: Luz ponto a ponto
+faz: Calcula a luz com mais detalhe do que o console fazia.
+conferir: Se um jogo ficar escuro ou estranho, volte para Não.
+
+# Mais: Memória Expansion Pak
+faz: Imita a memória extra que se encaixava no Nintendo 64.
+melhor: Sim. Alguns jogos não abrem sem ela.
+
+# Mais: Resolução que se ajusta sozinha
+faz: Nos momentos pesados, desenha a cena em tamanho menor por um instante, para o jogo não engasgar.
+melhor: Sim, até 65%. Os menus e os textos não mudam.
+
+# Mais: Quadros por segundo do jogo
+faz: Leva alguns jogos de 30 quadros a 60, com um pacote que já vem no app.
+quando: Se o jogo já roda com folga. Nos jogos sem pacote, nada muda.
+
+# Mais: Quadros criados entre os do jogo
+faz: O app inventa quadros entre os que o jogo desenha, e o movimento fica mais suave.
+arquivos: O Lossless.dll do programa Lossless Scaling, se você o comprou. Vai em Forja/DLL.
+pasta: dll
+conferir: O controle responde um pouco depois. Em jogos de reflexo, prefira Não.
+
+# Mais: Ritmo dos quadros
+faz: Mostra os quadros em intervalos iguais. Um jogo a 30 bem distribuídos parece mais liso do que um a 40 irregulares.
+quando: Quando o jogo não chega aos 60 e parece tremer.
+
+# Mais: Sincronia com a tela
+faz: Espera a tela terminar de desenhar antes de mandar o próximo quadro.
+melhor: Normal. Sem esperar, a resposta melhora um pouco e a imagem pode rasgar.
+
+# Mais: Preparar os efeitos em segundo plano
+faz: Prepara os efeitos de vídeo enquanto o jogo continua rodando.
+melhor: Sim. Sem isso, o jogo para um instante a cada efeito novo.
+
+# Mais: Poupar bateria
+faz: Deixa o processador descansar quando o jogo tem folga. O aparelho esquenta menos.
+
+# Mais: Driver de vídeo
+faz: O programa que liga o jogo à placa de vídeo. Trocar pode consertar a imagem ou dar mais quadros.
+quando: Quando a imagem aparece errada.
+melhor: O do aparelho. Se um driver falhar, o app volta sozinho ao do aparelho.
+
+# Mais: Volume
+faz: O volume deste console, além do volume do aparelho.
+
+# Mais: Som mais limpo
+faz: Calcula o som dos instrumentos com mais cuidado do que o console fazia.
+quando: Se você usa fones e prefere um som mais limpo do que o original.
+
+# Mais: Som do GamePad
+faz: Alguns jogos tocam vozes e avisos só no GamePad. Aqui você escolhe se eles saem junto com o som da TV.
+melhor: Automático.
+
+# Mais: Botões na tela
+faz: Mostra ou esconde os botões de toque.
+melhor: Somem com um controle ligado.
+
+# Mais: Tamanho dos botões
+faz: O tamanho dos botões de toque.
+
+# Mais: Transparência dos botões
+faz: O quanto os botões aparecem por cima do jogo.
+
+# Mais: Vibrar ao tocar
+faz: O aparelho dá uma vibração curta a cada toque nos botões da tela.
+
+# Mais: Botões do controle
+faz: Escolhe se o app segue o lugar do botão ou a letra escrita nele.
+quando: Se A e B parecem trocados no seu controle.
+melhor: Pelo lugar.
+
+# Mais: Segunda entrada
+faz: O que está ligado na segunda entrada do console.
+quando: Para jogar com até 5 pessoas, ou nos jogos que usam o mouse.
+
+# Mais: O que vai atrás do controle
+faz: O controle do Nintendo 64 tinha um encaixe atrás, para guardar saves ou para vibrar.
+melhor: Automático. O app sabe o que cada jogo usa.
+
+# Mais: Folga do analógico
+faz: O quanto o analógico pode mexer antes de o jogo perceber.
+quando: Aumente se o personagem anda sozinho.
+
+# Mais: Sensibilidade do analógico
+faz: O quanto o personagem responde ao mesmo movimento do analógico.
+
+# Mais: Abrir de onde parou
+faz: Ao sair, o app guarda o ponto exato do jogo, e Continuar volta nele.
+melhor: Sim. Salve também dentro do jogo de vez em quando: o ponto exato pode não abrir depois de uma versão nova do app, e o save do jogo abre sempre.
+capitulo: saves
+
+# Mais: Guardar o ponto enquanto joga
+faz: Guarda o ponto também durante o jogo, para o caso de o aparelho desligar.
+melhor: A cada 15 minutos. O jogo para um instante quando guarda.
+
+# Mais: Levar o ponto exato para o outro aparelho
+faz: Põe o ponto exato do Wii U no arquivo de saves. Ele guarda a memória inteira do console, por isso é grande.
+melhor: Não. O save do próprio jogo vai sempre, e é pequeno.
+
+# Mais: Idioma do console
+faz: O idioma que o Wii U diz aos jogos.
+melhor: Português. O jogo que não tem português costuma abrir em inglês.
+
+# Mais: Mostrar quadros por segundo
+faz: Mostra num canto da tela quantos quadros o jogo está fazendo.
+
+# Mais: Todos os ajustes do Wii U
+faz: Abre a tela completa: cada botão do controle, os pacotes gráficos de cada jogo, os drivers, as atualizações instaladas, as contas e os aparelhos USB.
+quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.

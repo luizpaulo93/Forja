@@ -3,6 +3,7 @@ package app.forja
 
 import android.app.Application
 import android.content.res.Configuration
+import app.forja.wiiu.Iniciador
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.armsx2.Pasx2Application
@@ -18,7 +19,13 @@ class ForjaApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        if (processoPs2) ps2.onCreate() else NxApp.iniciar(this)
+        when (getProcessName().substringAfter(':', "")) {
+            "ps2" -> ps2.onCreate()
+            "snes", "n64" -> NxApp.leve(this)   // só as peças de tela
+            "wiiu", "wiiulib" -> Iniciador.inicia(this)
+            "restart" -> Unit                   // só espera o jogo de Wii U fechar e o abre de novo
+            else -> NxApp.iniciar(this)
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

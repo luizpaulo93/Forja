@@ -78,6 +78,7 @@ public final class Forja {
             if (fim != null) TELA.post(fim);
         });
         JogosPs2.varre(app);
+        JogosMais.varre(app);
     }
 
     static void pedeAcesso(Activity a) {

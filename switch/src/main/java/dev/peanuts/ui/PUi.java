@@ -638,6 +638,15 @@ public final class PUi {
             select(sel);
         }
 
+        /** Muitos nomes numa tela estreita: cada um ganha a largura do próprio texto, e a sobra é dividida */
+        public Segmented aperta() {
+            for (TextView t : items) {
+                t.setPadding(dp(getContext(), 5), 0, dp(getContext(), 5), 0);
+                t.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            }
+            return this;
+        }
+
         public void select(int k) {
             selected = k;
             Context c = getContext();

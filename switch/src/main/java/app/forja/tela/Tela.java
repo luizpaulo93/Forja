@@ -34,7 +34,7 @@ public final class Tela {
         return v;
     }
 
-    static LinearLayout pagina(Activity a, String titulo, String linha) {
+    public static LinearLayout pagina(Activity a, String titulo, String linha) {
         a.getWindow().setDecorFitsSystemWindows(false);
         FrameLayout frame = new FrameLayout(a);
         frame.setBackgroundColor(PUi.col(a, R.color.pn_bg));
@@ -46,14 +46,14 @@ public final class Tela {
         return c;
     }
 
-    static LinearLayout cartao(LinearLayout pai, String secao) {
+    public static LinearLayout cartao(LinearLayout pai, String secao) {
         if (secao != null) PUi.add(pai, PUi.section(pai.getContext(), secao), 24);
         LinearLayout c = PUi.listCard(pai.getContext());
         return PUi.add(pai, c, 10);
     }
 
     /** A list row with one of Peanuts' icons in its tile */
-    static PUi.Setting linha(LinearLayout cartao, String icone, String titulo, CharSequence valor, View.OnClickListener l) {
+    public static PUi.Setting linha(LinearLayout cartao, String icone, String titulo, CharSequence valor, View.OnClickListener l) {
         Context c = cartao.getContext();
         PUi.Setting s = new PUi.Setting(c, "", titulo, l);
         Icons.tile((TextView) s.view.getChildAt(0), icone);
@@ -83,6 +83,11 @@ public final class Tela {
 
     /** A PS2 game as a tile: its cover (its name while there is none) with the name under it */
     static View jogo(Context c, JogosPs2.Jogo j, int larguraPx, View.OnClickListener l) {
+        return jogo(c, j.nome, j.ps1 ? " (PS1)" : "", j.ps1 ? "PlayStation 1" : "PlayStation 2", quando -> JogosPs2.capa(c, j, quando), larguraPx, l);
+    }
+    static View jogo(Context c, JogosMais.Jogo j, int larguraPx, View.OnClickListener l) { return jogo(c, j.nome, "", JogosMais.nome(j.console), quando -> JogosMais.capa(c, j, quando), larguraPx, l); }
+
+    private static View jogo(Context c, String nome, String depois, String console, java.util.function.Consumer<JogosPs2.Capa> busca, int larguraPx, View.OnClickListener l) {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
         FrameLayout f = new FrameLayout(c);   // quadrada, como as de Switch: a capa inteira sobre ela mesma desfocada
@@ -101,13 +106,13 @@ public final class Tela {
         capa.setScaleType(ImageView.ScaleType.FIT_CENTER);
         moldura.addView(capa, new FrameLayout.LayoutParams(larguraPx, larguraPx));
         f.addView(moldura, new FrameLayout.LayoutParams(larguraPx, larguraPx));
-        TextView semCapa = PUi.text(c, j.nome, 14, R.color.pn_text, 700);
+        TextView semCapa = PUi.text(c, nome, 14, R.color.pn_text, 700);
         semCapa.setGravity(Gravity.CENTER);
         semCapa.setPadding(PUi.dp(c, 8), 0, PUi.dp(c, 8), 0);
         f.addView(semCapa, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        JogosPs2.capa(c, j, b -> { capa.setImageBitmap(b); fundo.setImageBitmap(b); semCapa.setVisibility(View.GONE); });
+        busca.accept(b -> { capa.setImageBitmap(b); fundo.setImageBitmap(b); semCapa.setVisibility(View.GONE); });
         col.addView(f, new LinearLayout.LayoutParams(larguraPx, larguraPx));
-        TextView n = PUi.text(c, j.nome + (j.ps1 ? " (PS1)" : ""), 14, R.color.pn_text, 600);
+        TextView n = PUi.text(c, nome + depois, 14, R.color.pn_text, 600);
         n.setMaxLines(2);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         PUi.add(col, n, 6);
@@ -115,10 +120,10 @@ public final class Tela {
         col.setBackground(PUi.ripple(c, PUi.round(Color.TRANSPARENT, PUi.dp(c, 16), 0, 0)));
         col.setClickable(true);
         col.setFocusable(true);
-        col.setContentDescription(j.nome + ", " + (j.ps1 ? "PlayStation 1" : "PlayStation 2"));
+        col.setContentDescription(nome + ", " + console);
         col.setOnClickListener(l);
         return col;
     }
 
-    static Drawable icone(Context c, String nome) { return Icons.get(c, nome, Icons.Ink.NORMAL); }
+    public static Drawable icone(Context c, String nome) { return Icons.get(c, nome, Icons.Ink.NORMAL); }
 }

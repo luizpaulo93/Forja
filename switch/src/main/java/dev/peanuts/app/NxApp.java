@@ -6,6 +6,9 @@ import android.app.Application;
 public final class NxApp {
     private NxApp() { }
 
+    /** Forja: os processos dos outros núcleos, que só usam daqui as peças de tela */
+    public static void leve(Application app) { PathUtil.app = app; }
+
     /** Forja: a classe Application é a do app inteiro (app.forja.ForjaApp), que chama isto nos processos do lado Switch */
     public static void iniciar(Application app) {
         PathUtil.app = app;   // a picked folder on an SD card or USB drive: its mount from StorageManager (PathUtil.listedMount)

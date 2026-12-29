@@ -48,7 +48,7 @@ public final class Tutorial extends Activity {
     private static BiConsumer<Tutorial, View> pasta(java.io.File f) { return (t, v) -> Forja.abrePasta(t, f); }
     private static final BiConsumer<Tutorial, View> SISTEMA = (t, v) -> t.startActivity(new Intent(t, PaginaSistema.class));
 
-    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", OS_DOIS = "Para os dois";
+    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", SNES = "Super Nintendo", N64 = "Nintendo 64", WIIU = "Wii U", OS_DOIS = "Para todos";
     private static final List<Capitulo> TUDO = new ArrayList<>();
     static {
         Pastas f = Forja.PASTAS;
@@ -63,7 +63,10 @@ public final class Tutorial extends Activity {
         c.p("Forja/Sistema", "A BIOS do PS2, o prod.keys e o firmware do Switch. Pode soltar tudo junto: o app descobre o que é cada um.", "Abrir a pasta", pasta(f.sistema()));
         c.p("Forja/PS2/Jogos", "Os seus discos de PS2: ISO, BIN com CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.PS2)));
         c.p("Forja/Switch/Jogos", "Os seus jogos de Switch: NSP, NSZ, XCI, XCZ, NUP ou a pasta do jogo.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.SWITCH)));
-        c.p("Por jogo", "Dentro de PS2 e de Switch há uma pasta Por jogo. Quando um jogo aparece na lista, ele ganha ali a pasta dele. No PS2: Saves, Mods, Texturas, Traducoes e Dublagem. No Switch: Updates, DLC, Saves, Mods, Traducoes e Dublagem.");
+        c.p("Forja/Super Nintendo/Jogos", "Os seus jogos de Super Nintendo: SFC, SMC, FIG ou SWC, soltos ou em ZIP, 7Z e GZ.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.SNES)));
+        c.p("Forja/Nintendo 64/Jogos", "Os seus jogos de Nintendo 64: Z64, N64 ou V64, soltos ou em ZIP, 7Z e GZ.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.N64)));
+        c.p("Forja/Wii U/Jogos", "Os seus jogos de Wii U: WUA, WUHB, RPX, a pasta do jogo com code, content e meta, ou o disco em WUX e WUD.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WIIU)));
+        c.p("Por jogo", "Dentro de cada console há uma pasta Por jogo. Quando um jogo aparece na lista, ele ganha ali a pasta dele. No PS2: Saves, Mods, Texturas, Traducoes e Dublagem. No Switch e no Wii U: Updates, DLC, Saves, Mods, Traducoes e Dublagem. No Super Nintendo e no Nintendo 64: Saves, Mods, Traducoes e Dublagem.");
         c.p("O código entre colchetes", "O nome da pasta termina com um código, como [SLUS-21376]. É ele que liga a pasta ao jogo. Você pode mudar o resto do nome, mas deixe o código.");
         c.p("Forja/DLL", "Opcional. O Lossless.dll do programa Lossless Scaling, se você tiver comprado, para a geração de quadros LSFG.", "Abrir a pasta", pasta(f.dll()));
         c.p("Copiar do computador", "Ligue o aparelho pelo cabo USB, toque na notificação de USB do Android e escolha Transferir arquivos. No computador, abra a memória interna e a pasta Forja.");
@@ -110,6 +113,29 @@ public final class Tutorial extends Activity {
         c.p("O driver de vídeo", "Em aparelhos com GPU Xclipse, como o Galaxy S26 FE, o driver da Samsung deixa a tela preta. O app oferece um driver próprio, que ainda é experimental: aceite para ver a imagem e salve seus outros trabalhos antes. Em aparelhos com GPU Adreno, como o Galaxy Tab S9, o driver do próprio aparelho já serve para muitos jogos. Se a imagem falhar, troque pelo Turnip na tela do driver, em Baixar. Dá para voltar ao driver do sistema com um toque.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
         c.p("Jogue", "O botão vira Jogar. Montar de novo só é preciso quando você muda a versão ou a DLC do jogo.");
 
+        c = novo("snes_jogos", SNES, "cartridge", "Pôr jogos de Super Nintendo", "Dos seus cartuchos para o aparelho", true);
+        c.p("Copie o cartucho", "Um leitor de cartuchos ligado ao computador por USB copia o jogo e o save. Há um de projeto aberto, o Cartridge Reader do sanni, que lê Super Nintendo e Nintendo 64.");
+        c.p("Copie para a pasta", "Coloque em Forja/Super Nintendo/Jogos. Vale qualquer formato, solto ou em ZIP, 7Z e GZ. Não precisa de BIOS.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.SNES)));
+        c.p("Procure e jogue", "Na tela inicial, na aba SNES, toque em Procurar. O app olha dentro do arquivo, descobre o jogo e põe a capa. Toque nele e em Jogar.");
+        c.p("Escolha a proporção da tela", "Durante o jogo, toque em Voltar do Android e em Proporção da tela. Dá para usar o formato da TV, esticar, preencher a tela ou pôr do seu jeito. Tela larga de verdade mostra mais do cenário nas laterais, e em alguns jogos falha nas bordas.");
+        c.p("Tradução, dublagem ou patch", "Coloque o arquivo IPS, BPS ou xdelta na pasta Traducoes, Dublagem ou Mods do jogo. Na página dele aparece Versão, onde você escolhe o que o botão Jogar abre. O seu arquivo original não muda.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.SNES)));
+
+        c = novo("n64_jogos", N64, "cartridge", "Pôr jogos de Nintendo 64", "Dos seus cartuchos para o aparelho", true);
+        c.p("Copie o cartucho", "Um leitor de cartuchos ligado ao computador por USB copia o jogo e o save. O Cartridge Reader do sanni, de projeto aberto, lê os de Nintendo 64.");
+        c.p("Copie para a pasta", "Coloque em Forja/Nintendo 64/Jogos. Z64, N64 e V64 são o mesmo jogo gravado em ordens diferentes, e o app aceita os três, soltos ou em ZIP, 7Z e GZ. Não precisa de BIOS.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.N64)));
+        c.p("Procure e jogue", "Na tela inicial, na aba N64, toque em Procurar. O jogo aparece com a capa. Toque nele e em Jogar.");
+        c.p("Deixe a qualidade no Automático", "O app mede o jogo e escolhe a resolução. Para escolher você mesmo, abra a página do jogo e toque em Qualidade.");
+        c.p("Texturas em alta", "Um pacote feito para o jogo vai na pasta Texturas dele, em HTS, HTC ou imagens soltas. Ele entra na próxima vez que o jogo abrir.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.N64)));
+
+        c = novo("wiiu_jogos", WIIU, "game", "Pôr jogos de Wii U", "Dos seus discos e compras para o aparelho", true);
+        c.p("O que o console precisa", "Um Wii U que abra programas caseiros, com o Aroma ou o Tiramisu. Mudar o console tem riscos.");
+        c.p("Copie o jogo", "No Wii U, abra o programa caseiro Dumpling e escolha o disco ou o jogo baixado. Ele grava no cartão SD uma pasta com code, content e meta. Copiado assim, o jogo já sai aberto e não precisa de chave nenhuma. O Dumpling copia também as atualizações, os DLC e os saves.");
+        c.p("Copie para a pasta", "Coloque a pasta do jogo em Forja/Wii U/Jogos. Vale também o arquivo WUA, que junta o jogo, a atualização e o DLC num só.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WIIU)));
+        c.p("Discos em WUD ou WUX", "Esses continuam fechados, e cada um abre com a chave do próprio disco. Escreva a sua num arquivo keys.txt e coloque em Forja/Sistema. Se puder, copie o jogo de novo com o Dumpling, que dispensa a chave.", "Abrir a pasta", pasta(f.sistema()));
+        c.p("Atualização e DLC", "Quando o jogo aparece na lista, ele ganha uma pasta em Por jogo. Coloque a atualização em Updates e o conteúdo extra em DLC. O app junta tudo ao abrir.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.WIIU)));
+        c.p("Procure e jogue", "Na tela inicial, na aba Wii U, toque em Procurar, abra o jogo e toque em Jogar. Na primeira vez, ele para um pouco enquanto prepara os efeitos de vídeo. Depois fica mais liso.");
+        c.p("Se estiver lento", "Na página do jogo, toque em Qualidade e escolha Fluido. O Wii U é o console mais pesado daqui depois do Switch.");
+
         c = novo("mods", OS_DOIS, "mods", "Mods, trapaças e texturas", "Em que formato e em que pasta", false);
         c.p("PS2: mods e trapaças", "Arquivos .pnach na pasta Mods do jogo. Eles entram ligados na próxima vez que o jogo abrir. Tela larga, 60 quadros e outros códigos prontos ficam em Patches e trapaças, na página do jogo.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.PS2)));
         c.p("PS2: texturas", "Pacotes em .zip ou em pasta, com imagens PNG ou DDS, na pasta Texturas do jogo. O app instala e tira dali, para não ocupar o dobro.");
@@ -123,18 +149,18 @@ public final class Tutorial extends Activity {
         c.p("Idioma do próprio jogo", "Muitos jogos de Switch já têm português. Veja em Opções do jogo, Idioma do jogo.");
 
         c = novo("saves", OS_DOIS, "saves", "Saves", "Onde ficam e como passar para outro aparelho", false);
-        c.p("Onde ficam", "Na pasta Saves de cada jogo, em Forja/PS2/Por jogo ou Forja/Switch/Por jogo. No PS2 é o cartão de memória daquele jogo e os estados salvos.");
+        c.p("Onde ficam", "Na pasta Saves de cada jogo, dentro de Por jogo do console dele. No PS2 é o cartão de memória daquele jogo e os estados salvos.");
         c.p("O app guarda todos", "Cada vez que você salva num jogo e fecha o jogo, o save entra numa lista, na página Saves dos Ajustes. Nenhum é apagado sozinho, e dá para voltar a qualquer um.");
         c.p("Passar para outro aparelho", "Em Ajustes, Saves, toque em Criar arquivo de saves e mande o arquivo savesforja para o outro aparelho. Lá, é só abrir o Forja: ele acha o arquivo em Download, sem descompactar, e coloca em cada jogo o save mais recente.");
         c.p("Sincronizar sozinho", "Em Saves, Sincronizar sozinho. No primeiro aparelho, crie o arquivo no Google Drive. No segundo, escolha esse mesmo arquivo. Depois disso, o app envia ao fechar o jogo e busca ao abrir o app. Feche o jogo e espere a página dizer que enviou antes de trocar de aparelho.");
-        c.p("PS2: volta no ponto exato", "O app guarda o ponto do jogo ao sair, ao trocar de app e a cada 10 minutos, e Continuar volta nele. Salve também dentro do jogo: esse save abre em qualquer aparelho.");
+        c.p("Volta no ponto exato", "No PS2, no Super Nintendo, no Nintendo 64 e no Wii U, o app guarda o ponto do jogo ao sair, ao trocar de app e de tempo em tempo, e Continuar volta nele. Salve também dentro do jogo: esse save abre em qualquer aparelho.");
         c.p("Switch: pausado no aparelho", "Ao sair com o botão Início, o jogo de Switch fica pausado e Continuar volta ao mesmo ponto. Se você fechar o jogo ou reiniciar o aparelho, ele abre pelo save do jogo.");
         c.p("O que vai no arquivo", "Só os saves. BIOS, chaves, firmware e jogos não vão. Saves de um jogo que não está no aparelho ficam guardados e entram quando você colocar o jogo.");
         c.p("Trazer um save de outro emulador", "No PS2, use Cartões de memória para importar. No Switch, abra a página do jogo, Saves, Importar save. O save precisa ser da mesma região do jogo.");
         c.p("Levar tudo, com os jogos", "Copie a pasta Forja inteira. Instale o app no outro aparelho e ligue a permissão de arquivos: ele relê tudo. Os jogos de Switch precisam ser montados de novo lá.");
 
         c = novo("controles", OS_DOIS, "controller", "Controles", "Na tela, por Bluetooth ou por cabo", false);
-        c.p("Controle físico", "Ligue o controle no Android, por Bluetooth ou USB, antes de abrir o jogo. Ele funciona sozinho nos dois consoles.");
+        c.p("Controle físico", "Ligue o controle no Android, por Bluetooth ou USB, antes de abrir o jogo. Ele funciona sozinho em todos os consoles.");
         c.p("Botões na tela", "Aparecem quando não há controle. Tamanho, lugar e transparência mudam no menu dentro do jogo.");
         c.p("Menu dentro do jogo", "Deslize a partir da borda da tela ou use Voltar do Android. Dali você salva, muda ajustes e sai.");
 
@@ -143,7 +169,7 @@ public final class Tutorial extends Activity {
         c.p("O jogo ou o aparelho reiniciou com o driver", "Volte ao driver do sistema. O app também pergunta isso na próxima vez que abrir.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
         c.p("O firmware não abre", "Quase sempre as chaves são mais antigas do que ele. Tire chaves novas do seu console, ou use o firmware da mesma época das chaves.", "Conferir", SISTEMA);
         c.p("O botão Montar está apagado", "Leia a linha embaixo dele. Os motivos são: faltam chaves ou firmware, o jogo está em uma versão que o kit não aceita, ou falta espaço.", "Versões aceitas", (t, v) -> abre(t, "versoes"));
-        c.p("O jogo não aparece", "Confira se está na pasta certa e com o final certo no nome. Arquivos .rar e .7z precisam ser descompactados. Se ainda está copiando, espere terminar.");
+        c.p("O jogo não aparece", "Confira se está na pasta certa e com o final certo no nome. Arquivos .rar precisam ser descompactados, e os .7z também, no PS2 e no Switch. Se ainda está copiando, espere terminar.");
         c.p("Está lento", "Abaixe a Resolução na página do jogo, feche outros apps e tire o aparelho do sol: quente, ele fica mais lento. Em aparelhos Samsung, ligue o modo de desempenho nas Configurações.");
         c.p("O jogo de PS2 trava em um ponto", "Tente trocar o renderizador em Imagem, na página do jogo, ou desligar patches e texturas.");
         c.p("Quero contar um problema", "Em Ajustes, Ajuda, toque em Teste do aparelho ou em Compartilhar relatório. O texto diz qual é o aparelho, o driver e o que falhou. Nada é enviado sozinho.");
@@ -260,7 +286,7 @@ public final class Tutorial extends Activity {
     /** The app's own names of files and folders stand out in the text */
     private static CharSequence fortes(String texto) {
         SpannableString s = new SpannableString(texto);
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Forja/[\\p{L}\\d/]+(?: jogo)?|prod\\.keys|biosdrain|Lockpick_RCM|TegraExplorer|nxdumptool|ImgBurn|chdman").matcher(texto);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Forja/(?:Super Nintendo|Nintendo 64|Wii U)/Jogos|Forja/[\\p{L}\\d/]+(?: jogo)?|keys\\.txt|Dumpling|prod\\.keys|biosdrain|Lockpick_RCM|TegraExplorer|nxdumptool|ImgBurn|chdman").matcher(texto);
         while (m.find()) s.setSpan(new StyleSpan(Typeface.BOLD), m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return s;
     }

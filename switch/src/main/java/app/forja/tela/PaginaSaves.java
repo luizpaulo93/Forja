@@ -104,7 +104,7 @@ public final class PaginaSaves extends Activity {
 
     private void geral(LinearLayout c, Dados d) {
         LinearLayout l = Tela.cartao(c, "Passar para outro aparelho");
-        Tela.linha(l, "save_up", "Criar arquivo de saves", "Um arquivo só, com os saves de todos os jogos de PS2 e de Switch", v -> cria());
+        Tela.linha(l, "save_up", "Criar arquivo de saves", "Um arquivo só, com os saves de todos os jogos, de todos os consoles", v -> cria());
         Tela.linha(l, "save_down", "Trazer um arquivo de saves", "O app já acha sozinho um savesforja na pasta Forja ou em Download. Aqui você escolhe um de outro lugar", v -> escolhe(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), TRAZER));
         long quando = SavesForja.ultimaVez(this);
         Tela.linha(l, "sync", "Sincronizar sozinho", SavesForja.lugar(this) == null ? "Desligado. Escolha um lugar que os dois aparelhos veem, como o Google Drive"
@@ -198,13 +198,14 @@ public final class PaginaSaves extends Activity {
                         (aqui ? "No jogo agora. " : "") + "Em " + r.aparelho + (r.jogado >= 60_000 ? ", com " + tempo(r.jogado) + " de jogo" : "") + ". " + Forja.tamanho(r.tamanho()) + ("restaurado".equals(r.origem) ? ". Você voltou para este save" : ""), v -> escolheu(r, aqui));
                 s.view.setContentDescription(data(r.gravado) + ", em " + r.aparelho + (aqui ? ", no jogo agora" : ""));
             }
-            if (sai) PUi.add(c, PUi.small(this, "Um estado salvo só abre com a mesma versão do núcleo de PS2, e pode falhar entre aparelhos diferentes. O save feito dentro do jogo não tem esse limite."), 8);
+            if (sai) PUi.add(c, PUi.small(this, "Um estado salvo só abre com a mesma versão do núcleo do console, e pode falhar entre aparelhos diferentes. O save feito dentro do jogo não tem esse limite."), 8);
         }
     }
 
     private static String titulo(String item, Registro r) {
         String p = item.substring(item.lastIndexOf('/') + 1);
         if (p.equals("cartao")) return "Cartão de memória";
+        if (p.equals("cartucho") || p.equals("save")) return "Save do jogo";
         if (p.startsWith("estado ")) { String n = p.substring(p.lastIndexOf('.') + 1); return n.matches("\\d+") ? "Estado salvo, posição " + Integer.parseInt(n) : n.equals("autosave") ? "Ponto exato em que o jogo parou" : "Estado salvo automático"; }
         if (item.startsWith("ps2/")) return p;
         return p.equals("principal") ? "Save do jogo" : r.quem.isEmpty() ? "Outro usuário" : "Save de " + r.quem;

@@ -45,5 +45,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":switch"))
     implementation(project(":ps2"))
+    implementation(project(":retro"))
+    implementation(project(":wiiu"))
     implementation(libs.coil.compose)
 }

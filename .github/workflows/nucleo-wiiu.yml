@@ -1,0 +1,59 @@
+# Os núcleos dos consoles novos, compilados do código livre deles em commits fixos, e guardados num rascunho de lançamento (só quem escreve no repositório vê).
+# Demora, então só roda quando este arquivo ou nativo/ muda. O APK pega o que está no rascunho (scripts/baixar_nucleos.py confere o SHA-256).
+name: Núcleo Wii U
+on:
+  push:
+    branches: [novos-consoles]
+    paths: ['nativo/fractal/**']
+  workflow_dispatch:
+concurrency: { group: nucleo-wiiu, cancel-in-progress: false }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-novos
+  NDK: '27.3.13750724'
+  PACOTES: 496df20311147cfd22523445eea71961115602ab
+jobs:
+  rascunho:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: gh release view $RASCUNHO >/dev/null 2>&1 || gh release create $RASCUNHO --draft --title "Núcleos (rascunho)" --notes "Não é um lançamento."
+
+  wiiu:
+    needs: rascunho
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/cache@v4
+        with: { path: ~/vcpkg-bin, key: fractal-vcpkg-921aafb }
+      - name: Compila
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo apt-get update -qq && sudo apt-get install -y -qq gettext nasm ninja-build autoconf automake libtool > /dev/null
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;29.0.14206865" "cmake;3.31.6" > /dev/null || true
+          mkdir -p ~/vcpkg-bin && export VCPKG_DEFAULT_BINARY_CACHE=$HOME/vcpkg-bin
+          git clone -q https://github.com/dfdx047/Fractal fractal && cd fractal && git checkout -q 921aafb && git submodule update -q --init --recursive
+          for p in $(ls ../forja/nativo/fractal/*.patch 2>/dev/null); do git apply -v $p; done
+          cd src/android && set -o pipefail
+          ./gradlew :app:assembleRelease --console=plain 2>&1 | tee ../../../wiiu.log | tail -400
+      - name: Guarda
+        if: always()
+        run: |
+          gzip -kf wiiu.log; gh release upload $RASCUNHO wiiu.log.gz --clobber
+          A=$PWD/$(ls fractal/src/android/app/build/outputs/apk/release/*.apk | head -1)
+          mkdir s && cd s && unzip -q $A 'lib/*' && unzip -l $A > ../wiiu-conteudo.txt
+          (cd lib/arm64-v8a && zip -9 -q ../../../wiiu-libs.zip *.so)
+          # Os arquivos que o motor lê: os perfis dos jogos, as fontes, e os pacotes gráficos da comunidade (CC0), que trazem as resoluções
+          git clone -q https://github.com/cemu-project/cemu_graphic_packs ../pacotes && git -C ../pacotes checkout -q $PACOTES
+          mkdir -p d/dados d/graphicPacks && cp -r ../fractal/bin/gameProfiles ../fractal/bin/resources d/dados/
+          find d/dados -name '*.mo' -delete && find d/dados -type d -empty -delete
+          (cd ../pacotes && find . -name rules.txt -not -path './docs/*' -printf '%h\n' | sort -u | tar cf - --exclude-vcs -T - ) | tar xf - -C d/graphicPacks
+          printf 'forja-%s' $PACOTES > d/graphicPacks/version.txt
+          (cd d && find . -exec touch -d 2026-01-01T00:00:00Z {} + && find . -type f | LC_ALL=C sort | zip -X -9 -q ../../wiiu-dados.zip -@)
+          cd .. && sha256sum wiiu-libs.zip wiiu-dados.zip | tee wiiu.sha256
+          gh release upload $RASCUNHO wiiu-libs.zip wiiu-dados.zip wiiu.sha256 wiiu-conteudo.txt --clobber

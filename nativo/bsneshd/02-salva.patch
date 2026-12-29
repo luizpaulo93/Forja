@@ -1,0 +1,14 @@
+diff --git a/bsnes/target-libretro/libretro.cpp b/bsnes/target-libretro/libretro.cpp
+index 8a50f53..16dcd8d 100644
+--- a/bsnes/target-libretro/libretro.cpp
++++ b/bsnes/target-libretro/libretro.cpp
+@@ -1136,3 +1136,9 @@ size_t retro_get_memory_size(unsigned id)
+ {
+ 	return 0;
+ }
++
++// Forja: o save do cartucho vai para o arquivo quando o app pede, e não só quando o jogo fecha
++extern "C" __attribute__((visibility("default"))) void retro_forja_salva()
++{
++	if (program) program->save();
++}
