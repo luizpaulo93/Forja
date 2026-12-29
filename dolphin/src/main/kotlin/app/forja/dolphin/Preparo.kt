@@ -81,6 +81,8 @@ object Preparo {
         liga("GFX", "Settings", "wideScreenHack", if (valor(Dolphin.PROPORCAO) == "larga") true else null)
         liga("Dolphin", "Core", "OverclockEnable", if (valor(Dolphin.CPU) != "100") true else null)
         liga("GFX", "Settings", "ShowSpeed", valor(Dolphin.MEDIDOR) == "1")
+        // Num Android de computador, um tradutor roda o código ARM, e ele não aceita que o motor use falhas de memória como atalho
+        if (android.os.Build.SUPPORTED_ABIS[0] != "arm64-v8a") for (k in listOf("Fastmem", "PageTableFastmem", "FastmemArena", "LargeEntryPointsMap")) liga("Dolphin", "Core", k, false)
         val pacote = pasta?.let { File(it, Pastas.TEXTURAS) }
         liga("GFX", "Settings", "HiresTextures", when (valor(Dolphin.TEXTURAS)) { "1" -> true; "0" -> false; else -> if (tem(pacote, 0)) true else null })
     }
