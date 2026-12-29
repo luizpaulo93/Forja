@@ -4,13 +4,10 @@
 - Saves de todos os jogos em um arquivo só, para continuar em outro aparelho de onde você parou.
 - O save mais recente entra sozinho, e nenhum save antigo se perde: a página Saves guarda todos.
 - O arquivo é reconhecido sem descompactar, na pasta Forja, em Download ou na pasta que você escolher.
-
-## Forja 0.1.4.2
-
 - Qualidade no Automático: um jogo de Switch preso em 30 ou 40 quadros agora tenta 45 e 60 quando sobra folga. Se não firmar, volta sozinho e espera antes de tentar de novo.
 - No Galaxy Tab S9, a placa de vídeo acelera antes da queda de quadros. Para sozinha se o aparelho esquentar, e dá para desligar em Avançado, na página do jogo.
 - Procurar atualizações funciona também em redes de celular cheias.
-- Com o celular deitado, Ajustes mostra BIOS, chaves e firmware e os Ajustes do PS2.
+- Com o celular deitado, Ajustes mostra BIOS, chaves e firmware, os Ajustes do PS2 e os Saves.
 
 ## Forja 0.1.4.1
 
