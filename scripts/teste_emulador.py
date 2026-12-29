@@ -62,7 +62,7 @@ def textos(r=None):
 
 
 def acha(alvo, rola=True):
-    for passo in range(12 if rola else 1):
+    for passo in range(14 if rola else 1):
         alto = False
         for e in telas().iter("node"):
             if any(re.fullmatch(alvo, t or "", re.S) for t in (e.get("text"), e.get("content-desc"))):
@@ -70,7 +70,10 @@ def acha(alvo, rola=True):
                 if rola and a[3] > a[1] and (a[1] + a[3]) // 2 < 190: alto = True; continue   # embaixo da barra do alto: o toque não chega
                 if a[3] > a[1] and a[2] > a[0] and (not rola or a[3] < 2150):   # não na beira de baixo, que é do gesto de voltar
                     return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
-        if rola:
+        if rola and passo == 6:   # não está daqui para baixo: volta ao alto e desce de novo
+            for _ in range(5): sh("input swipe 540 700 540 1900 120")
+            time.sleep(1)
+        elif rola:
             sh("input swipe 540 900 540 1300 300" if alto else "input swipe 540 1700 540 900 300")
             time.sleep(1)
 
@@ -200,7 +203,14 @@ def sem_internet():
     t = sh("rm -rf /data/local/tmp/kits; mkdir -p /data/local/tmp/kits; CLASSPATH=/data/local/tmp/prova.dex app_process /system/bin ProvaKits /data/local/tmp/kits 2>&1; echo saiu $?; rm -rf /data/local/tmp/kits", ok=False, t=900)
     diz(t[-3000:])
     if "kits certos: 198 de 198" not in t: falhas.append("nem todos os kits saíram do app")
-    adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}; cmd connectivity airplane-mode disable; svc wifi enable; svc data enable", ok=False)
+    sh("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable", ok=False)
+    for _ in range(20):
+        if "1 received" in sh("ping -c1 -W2 github.com 2>&1", ok=False) or "http=" in sh("dumpsys connectivity | grep -c VALIDATED | sed 's/^[1-9].*/http=/'", ok=False): break
+        time.sleep(3)
+    t = sh("mkdir -p /data/local/tmp/kits; CLASSPATH=/data/local/tmp/prova.dex app_process /system/bin ProvaKits /data/local/tmp/kits online 2>&1; echo saiu $?; rm -rf /data/local/tmp/kits", ok=False, t=300)
+    diz(t[-2500:])
+    if "kit buscado do GitHub: certo" not in t: falhas.append("o app não buscou o kit do GitHub")
+    adb("uninstall", PAC, ok=False); sh(f"rm -rf {RAIZ}", ok=False)
 
 
 try:
@@ -299,10 +309,9 @@ try:
             time.sleep(1)
         toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações", "Forja " + re.escape(re.search(r"versionName=(\S+)", sh(f"dumpsys package {PAC}"))[1]) + "$")
         if toca("Procurar atualizações", False, 8): confere("atualizacoes", "Você tem a versão mais nova|Saiu o Forja"); toca("OK|Depois", False, 2)
-        if toca("Tutorial", False, 5):
-            for _ in range(4):
-                if "Do APK até o jogo aberto" in textos(): break   # às vezes a leitura ainda traz a tela de trás
-            confere("sobre-tutorial", "Do APK até o jogo aberto"); volta(); confere("sobre-volta", "Procurar atualizações")
+        NO_TUTORIAL = True
+        if toca("Tutorial", False, 5): confere("sobre-tutorial", "Do APK até o jogo aberto"); volta(); confere("sobre-volta", "Procurar atualizações")
+        NO_TUTORIAL = False
         if toca("Jogos", False, 4): confere("sobre-jogos", "13 Sentinels")
         if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
         volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")

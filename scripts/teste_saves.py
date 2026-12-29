@@ -141,7 +141,7 @@ try:
     pb = b.sh(f"ls -d {RAIZ}/Switch/Por*/*{WONDER}* 2>/dev/null", ok=False).strip().split("\n")[0]
     certo("tablet: o save do Switch entrou", b.sha(pb + "/Saves/dados/progresso.sav") == sha(b"mundo 1" * 100))
     certo("tablet: a pasta vazia do save veio junto", "vazia" in b.sh(f"ls '{pb}/Saves'", ok=False) and ".forja" not in b.sh(f"ls -A '{pb}/Saves/vazia'", ok=False))
-    b.saves(); b.confere("saves", "God of War", "2 saves guardados", "jogos que não estão neste aparelho")
+    b.saves(); b.confere("saves", "God of War", "3 saves guardados", "jogos que não estão neste aparelho")
     certo("tablet: não mostra o jogo que não está nele", not re.search("SLUS-21205|Outro", "\n".join(b.textos())))
     # joga no tablet e volta; no celular alguém também jogou, antes: o do tablet vale e o outro fica guardado
     b.poe(CARTAO, c3, agora + 60 if agora + 60 < time.time() else int(time.time()) - 5)
@@ -153,15 +153,20 @@ try:
     a.abre(35); a.foto("voltou")
     certo("celular: ficou com o save do tablet, o mais recente", a.sha(CARTAO) == sha(c3))
     certo("celular: a cópia na pasta do jogo também", a.sh(f"cat {RAIZ}/PS2/Por*/*SCUS-97481*/Saves/Cartao*.ps2 | sha256sum", ok=False).split(" ")[0] == sha(c3))
-    a.saves(); a.confere("saves-4", "4 saves guardados")
+    a.saves(); a.confere("saves-4", "5 saves guardados")
     # voltar ao primeiro de todos
     if a.toca("God of War.*", True, 5):
         a.confere("historia-4", "no jogo agora")
         linhas_ = [e for e in a.telas().iter("node") if re.search(r", em .*", e.get("content-desc") or "") and "no jogo agora" not in e.get("content-desc")]
         if certo("celular: a lista tem os outros saves", len(linhas_) >= 3):
-            a.toque(linhas_[-1]); time.sleep(3); a.confere("voltar", "Voltar para este save", "Apagar")
+            a.toque(linhas_[2]); time.sleep(3); a.confere("voltar", "Voltar para este save", "Apagar")
             a.toca("Voltar para este save", False, 8); a.confere("voltou-ao-antigo", "Você voltou para este save")
             certo("celular: o save antigo está no jogo", a.sha(CARTAO) == sha(c1))
+            # o ponto exato ficou de fora por causa do save mais novo, e dá para voltar a ele
+            linhas_ = [e for e in a.telas().iter("node") if re.search(r", em .*", e.get("content-desc") or "") and "no jogo agora" not in e.get("content-desc")]
+            a.toque(linhas_[-1]); time.sleep(3); a.toca("Voltar para este save", False, 8); a.foto("ponto-de-volta")
+            a.abre(14); a.toca("God of War II, PlayStation 2", True, 4); a.confere("ponto-de-volta-na-pagina", "Continuar de onde parou")
+            certo("celular: voltar ao ponto não mexe no cartão", a.sha(CARTAO) == sha(c1))
     # um .zip qualquer aberto com o Forja
     subprocess.run("echo oi > oi.txt; rm -f outro.zip; zip -q outro.zip oi.txt", shell=True, check=True)
     a.adb("push", "outro.zip", "/sdcard/Download/outro.zip"); a.sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/outro.zip; content call --uri content://media --method scan_file --arg /storage/emulated/0/Download/outro.zip", ok=False); time.sleep(4)

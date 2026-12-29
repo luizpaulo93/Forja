@@ -46,7 +46,23 @@ public final class Atualiza {
         }, "forja-atualiza").start();
     }
 
+    /** Pela página dos lançamentos, que leva à versão mais nova; a API do GitHub só atende 60 pedidos por hora de cada rede, e a operadora divide a dela entre muita gente */
     private static String ultima() throws IOException, org.json.JSONException {
+        HttpURLConnection h = (HttpURLConnection) new URL("https://github.com/" + REPO + "/releases/latest").openConnection();
+        h.setInstanceFollowRedirects(false);
+        h.setRequestMethod("HEAD");
+        h.setConnectTimeout(8000);
+        h.setReadTimeout(8000);
+        try {
+            String l = h.getHeaderField("Location");
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("/releases/tag/v(\\d+(\\.\\d+){1,3})$").matcher(l == null ? "" : l);
+            if (m.find()) return m.group(1);
+            Log.w("Forja", "atualização: a página respondeu " + h.getResponseCode());
+        } finally { h.disconnect(); }
+        return pelaApi();
+    }
+
+    private static String pelaApi() throws IOException, org.json.JSONException {
         HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases/latest").openConnection();
         h.setConnectTimeout(8000);
         h.setReadTimeout(8000);
