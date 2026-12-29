@@ -28,6 +28,7 @@ jobs:
           (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;30.0.15729638" "cmake;3.31.6" > /dev/null || true
           git clone -q --filter=blob:none https://github.com/dolphin-emu/dolphin dolphin && cd dolphin && git checkout -q $DOLPHIN
           git submodule update -q --init --recursive --jobs 8
+          git apply ../forja/nativo/dolphin/*.patch
           cp ../forja/nativo/dolphin/Forja.cpp Source/Android/jni/ && sed -i 's/^  GpuDriver.cpp$/  Forja.cpp\n  GpuDriver.cpp/' Source/Android/jni/CMakeLists.txt && grep -n Forja Source/Android/jni/CMakeLists.txt
           sed -i 's/abiFilters += listOf("arm64-v8a", "x86_64").*/abiFilters += listOf("arm64-v8a")/; s|//targets("main"|targets("main"|' Source/Android/app/build.gradle.kts
           grep -n 'abiFilters\|targets(' Source/Android/app/build.gradle.kts

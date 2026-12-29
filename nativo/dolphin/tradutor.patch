@@ -1,0 +1,15 @@
+diff --git a/Source/Core/Common/ArmFPURoundMode.cpp b/Source/Core/Common/ArmFPURoundMode.cpp
+index d24cecf3a7..da5ba79735 100644
+--- a/Source/Core/Common/ArmFPURoundMode.cpp
++++ b/Source/Core/Common/ArmFPURoundMode.cpp
+@@ -49,7 +49,9 @@ void SetSIMDMode(RoundMode rounding_mode, bool non_ieee_mode)
+   // "non-IEEE mode". Unfortunately, FEAT_AFP didn't exist until 2020, so we can't count on setting
+   // AH actually doing anything. But flushing both inputs and outputs seems to cause less problems
+   // than flushing nothing, so let's just set FZ and AH and roll with whatever behavior we get.
+-  const u32 flush_to_zero_bits = (non_ieee_mode ? FZ | AH : 0);
++  // Forja: AH only where the CPU has it. It is ignored anywhere else, except by the ARM translator of the Android
++  // emulator, which aborts the whole app when it sees the bit.
++  const u32 flush_to_zero_bits = (non_ieee_mode ? (cpu_info.bAFP ? FZ | AH : FZ) : 0);
+   static bool afp_warning_shown = false;
+   if (!afp_warning_shown && !cpu_info.bAFP && non_ieee_mode)
+   {
