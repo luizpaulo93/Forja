@@ -310,7 +310,9 @@ def psp():
         p = subprocess.Popen(["adb", "shell", f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 4} {int(H * y)} 4000"]); time.sleep(2.6); f = tira("psp-toque-" + nome.replace("í", "i")); p.wait()
         r = [n for i, n in enumerate(("X", "círculo", "direita", "cima")) if min(ponto_psp(f, 150 + i * 60, 90)) > 180]; vistos |= set(r); diz(f"      toque em {nome}: acesos {r}")
     if len(vistos) < 4: falhas.append(f"psp: só estes botões da tela chegaram ao jogo: {vistos}")
-    volta(); confere("psp-menu", "Voltar ao jogo", "Sair do jogo", "Trapaças"); fecha_menu(); time.sleep(2)
+    volta(); confere("psp-menu", "Voltar ao jogo", "Sair do jogo")
+    if not acha("Trapaças"): falhas.append("psp-menu: sem Trapaças, nem rolando")
+    fecha_menu(); time.sleep(2)
     for vez in ("inicio", "botao"):
         b = conta(tira("psp-antes-" + vez))
         if vez == "inicio": sh("input keyevent 3"); time.sleep(10); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:psp)", ok=False)
@@ -339,6 +341,9 @@ def psp():
     if not conta(f) > 0: falhas.append("psp: o PBP não abriu")
     # um disco que o motor recusa: o aviso, e não uma tela preta
     entra("Grand Theft Auto.*", "Jogar", 12); foto("psp-recusado"); diz(f"      recusado: {textos()[:20]}")
+    # os saves entraram no histórico, que é o que vai para o arquivo único
+    g = do_app("ls -R files/saves 2>/dev/null | grep -i psp; ls files"); diz("saves guardados: " + g)
+    if "O save de" in open(f"{SAIDA}/logcat.txt", errors="replace").read(): falhas.append("psp: um save não foi guardado no histórico")
     # um ajuste num jogo só fica nele
     recomeca(); toca("PSP", False, 3); toca("Prova em PBP, PSP", espera=4); toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca("Preencher a tela", espera=2); diz(do_app(f"cat {meta('mais/psp.json')}"))
     recomeca(); toca("PSP", False, 3); toca("Grand Theft Auto.*, PSP", espera=4); toca("Imagem", espera=3); foto("psp-outro-jogo")

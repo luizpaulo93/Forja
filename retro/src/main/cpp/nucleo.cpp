@@ -89,7 +89,7 @@ void Nucleo::fecha() {
     f = {};
 }
 
-void Nucleo::roda() { if (jogoAberto) { entra(); f.run(); } }
+void Nucleo::roda() { if (jogoAberto && !desistiu) { entra(); f.run(); } }   // quem desistiu já desligou o console: mais um quadro derrubaria tudo
 
 std::vector<uint8_t> Nucleo::estado() {
     std::vector<uint8_t> v;
