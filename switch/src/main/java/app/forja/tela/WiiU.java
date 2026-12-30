@@ -61,7 +61,7 @@ public final class WiiU {
     public static final List<Opcoes.Opcao> LISTA = Arrays.asList(PROPORCAO, FILTRO, NITIDEZ, GAMEPAD, RESOLUCAO, DINAMICA, QUADROS, GERADOR, RITMO, SINCRONIA, SOMBREADORES, BATERIA, CPU,
             VOLUME, SOMPAD, TOQUE, TAMANHO, FORCA, VIBRA, RETOMA, TEMPO, LEVA, IDIOMA, MEDIDOR);
 
-    public static final String NUCLEO = "fractal 921aafb+forja1";
+    public static final String NUCLEO = "fractal 921aafb+forja2";
     /** A tela com tudo o que o motor tem: controles, pacotes gráficos, atualizações instaladas, contas */
     public static final String TUDO = "app.forja.wiiu.AjustesWiiU";
 
