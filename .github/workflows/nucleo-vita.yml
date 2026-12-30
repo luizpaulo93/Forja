@@ -35,7 +35,8 @@ jobs:
           export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865 VCPKG_DEFAULT_BINARY_CACHE=$HOME/vcpkg-bin; mkdir -p ~/vcpkg-bin
           git clone -q --filter=blob:none https://github.com/nckstwrt/Vita3K-Plus v && cd v && git checkout -q $VITA3K
           # o psvpfstools não tem licença: ele nem é baixado
-          git submodule update -q --init --recursive --jobs 8 $(git config -f .gitmodules --get-regexp 'path$' | awk '{print $2}' | grep -v 'psvpfstools\|googletest\|nativefiledialog')
+          git submodule update -q --init --recursive --jobs 8 $(git config -f .gitmodules --get-regexp 'path$' | awk '{print $2}' | grep -v psvpfstools)
+          mkdir -p external/psvpfstools && touch external/psvpfstools/fora   # o CMake só pergunta se a pasta está vazia
           git apply ../forja/nativo/vita3k/*.patch
           sed -i 's/abiFilters "arm64-v8a", "x86_64"/abiFilters "arm64-v8a"/' android/app/build.gradle && grep -n abiFilters android/app/build.gradle
           set -o pipefail
