@@ -370,6 +370,7 @@ public final class JogosMais {
                 if (d != null && d.icone != null) guardaIcone(c, d.chave, d.icone);
             } catch (IOException | RuntimeException | OutOfMemoryError e) { Log.i(Forja.TAG, f.getName() + ": " + e); continue; }   // talvez ainda esteja sendo copiado
             if (!v[TIPO].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) poe(agora, m, v);
+            if (v[TIPO].equals("EXTRA") && ja != null && Arrays.asList(ja).contains(f)) v = new String[] {"VITA", v[1], v[2], v[3], v[4]};   // o jogo instalado fica com a ficha da última atualização
             if (v[TIPO].equals("EXTRA")) { if (!v[REGIAO].equals(PROTEGIDO)) extras.computeIfAbsent(v[CHAVE], k -> new ArrayList<>()).add(f); continue; }
             if (v[TIPO].isEmpty()) continue;
             (v[REGIAO].equals(PROTEGIDO) ? presos : achado).put(f, v);   // havendo uma cópia que abre, é ela que aparece

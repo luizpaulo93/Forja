@@ -378,7 +378,7 @@ def vita():
     def entra(espera=25): recomeca(); aba_vita(); return toca("Prova de PS Vita, PS Vita", espera=4) and toca("Jogar", False, espera)
     recomeca(); aba_vita()
     if not toca("Prova de PS Vita, PS Vita", espera=4): return
-    confere("vita-pagina", "Jogar", "Qualidade", "Tudo numa pasta só"); toca("Jogar", False, 3); foto("vita-abrindo"); time.sleep(25)
+    confere("vita-pagina", "Jogar", "Qualidade", "Tudo numa pasta só"); toca("Jogar", False, 3); foto("vita-abrindo"); time.sleep(3); foto("vita-abrindo-2"); time.sleep(20)
     if not jogo_na_tela("vita"): motor(); return
     fa = tira("vita-comeco"); a = conta(fa)
     for _ in range(12):
