@@ -145,6 +145,10 @@ jobs:
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
+          if [ ${{ matrix.parte }} = abertura ]; then   # o tamanho depois de instalado, ao lado do da última versão publicada
+            gh release download v0.1.8 -p 'Forja-*.apk' -D publicado || true
+            timeout 600 python3 scripts/mede_instalacao.py publicado/*.apk forja-teste.apk | tee telas/tamanho.txt || true
+          fi
           export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|dolphin*) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho

@@ -33,11 +33,13 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true   // os ganchos do driver de GPU precisam existir como arquivos (libadrenotools)
+            // As bibliotecas vão comprimidas no APK: o Android já as extrai ao instalar, então guardá-las sem compressão só aumentava o arquivo
             pickFirsts += listOf("**/libc++_shared.so", "**/libandroidx.graphics.path.so", "**/libjingle_peerconnection_so.so")
         }
+        dex { useLegacyPackaging = true }   // comprimido também
         resources { excludes += listOf("META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES", "META-INF/*.kotlin_module") }
     }
-    androidResources { noCompress += listOf("zip", "seed", "bin", "so") }
+    androidResources { noCompress += listOf("zip", "seed", "bin") }
     lint { abortOnError = false; checkReleaseBuilds = false }
 }
 
