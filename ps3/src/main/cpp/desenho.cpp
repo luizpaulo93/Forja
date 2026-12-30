@@ -157,8 +157,8 @@ static f4 amostra(const Amostra& s, float u, float v, bool linear, float w = 0) 
 
 // ---------------- programa de fragmento ----------------
 struct FSrc { u8 tipo, idx, q[4]; bool meio_, neg, abs_; };
-struct FIns { u8 op, dst, masc, ent, tex, cond, cq[4], esc; bool dmeio, sat, cc, fim, fluxo, sem_dst, bx2; FSrc s[3]; float k[4]; u32 alvo1, alvo2; int n; };
-struct Fp { std::vector<FIns> ins; u32 le_ent = 0; };
+struct FIns { u8 op, dst, masc, ent, tex, cond, cq[4], esc, prec; bool dmeio, sat, cc, fim, fluxo, sem_dst, bx2; FSrc s[3]; float k[4]; u32 alvo1, alvo2; int n; };
+struct Fp { std::vector<FIns> ins; u32 le_ent = 0; int usa_r = 5, usa_h = 9; };   // quantos registradores o programa usa
 static std::unordered_map<u64, Fp> fps;
 static const Fp& pega_fp() {
     u32 a = REG(0x8E4), ea = rsx_endereco((a & 3) - 1, a & ~3u), n = 0;
@@ -169,12 +169,13 @@ static const Fp& pega_fp() {
     Fp p; std::unordered_map<u32, u32> onde;
     for (u32 j = 0; j < n;) {
         u32 w[4]; for (int k = 0; k < 4; k++) w[k] = pal(j + k); FIns f{}; onde[j] = p.ins.size();
-        f.fim = w[0] & 1; f.dst = w[0] >> 1 & 63; f.dmeio = w[0] >> 7 & 1; f.cc = w[0] >> 8 & 1; f.masc = w[0] >> 9 & 15; f.ent = w[0] >> 13 & 15; f.tex = w[0] >> 17 & 15; f.bx2 = w[0] >> 21 & 1; f.op = w[0] >> 24 & 63; f.sem_dst = w[0] >> 30 & 1; f.sat = w[0] >> 31;
+        f.fim = w[0] & 1; f.dst = w[0] >> 1 & 63; f.dmeio = w[0] >> 7 & 1; f.cc = w[0] >> 8 & 1; f.masc = w[0] >> 9 & 15; f.ent = w[0] >> 13 & 15; f.tex = w[0] >> 17 & 15; f.bx2 = w[0] >> 21 & 1; f.prec = w[0] >> 22 & 3; f.op = w[0] >> 24 & 63; f.sem_dst = w[0] >> 30 & 1; f.sat = w[0] >> 31;
         f.cond = w[1] >> 18 & 7; for (int k = 0; k < 4; k++) f.cq[k] = w[1] >> (21 + 2 * k) & 3; f.esc = w[2] >> 28 & 7; f.fluxo = w[2] >> 31;
         bool k_ = false;
         for (int s = 0; s < 3; s++) { u32 v = w[1 + s]; FSrc& r = f.s[s]; r.tipo = v & 3; r.idx = v >> 2 & 63; r.meio_ = v >> 8 & 1; for (int k = 0; k < 4; k++) r.q[k] = v >> (9 + 2 * k) & 3; r.neg = v >> 17 & 1; r.abs_ = s == 0 ? w[1] >> 29 & 1 : v >> 18 & 1; if (r.tipo == 2) k_ = true; if (r.tipo == 1) p.le_ent |= 1u << f.ent; }
-        if (f.fluxo) { f.alvo1 = w[2] & 0x7FFFFFFF; f.alvo2 = w[3]; f.n = w[2] >> 2 & 255; }
+        if (f.fluxo) { f.alvo1 = w[2] & 0x7FFFFFFF; f.alvo2 = w[3]; u32 fim_ = w[2] >> 2 & 255, ini = w[2] >> 10 & 255, passo = std::max(w[2] >> 19 & 255, 1u); f.n = f.op == 3 || f.op == 4 ? (fim_ > ini ? (fim_ - ini + passo - 1) / passo : 0) : 0; }
         j += 4; if (k_ && !f.fluxo) { for (int k = 0; k < 4; k++) { u32 v = pal(j + k); memcpy(&f.k[k], &v, 4); } j += 4; }
+        if (!f.fluxo) { auto ve = [&](bool h, int i) { int& u = h ? p.usa_h : p.usa_r; if (i + 1 > u) u = i + 1; }; if (f.dst != 63) ve(f.dmeio, f.dst); for (auto& r : f.s) if (r.tipo == 0) ve(r.meio_, r.idx); }
         p.ins.push_back(f);
     }
     for (auto& f : p.ins) if (f.fluxo) { u32 fim = p.ins.size(); f.alvo2 = onde.count(f.alvo2) ? onde[f.alvo2] : fim; if (f.op == 2) f.alvo1 = onde.count(f.alvo1) ? onde[f.alvo1] : fim; else if (f.op == 1) f.alvo1 = onde.count(f.alvo1 & 0xFFFFFF) ? onde[f.alvo1 & 0xFFFFFF] : fim; }
@@ -218,7 +219,7 @@ static void roda_fp(const Fp& p, const Amostra* tx, Quadra& q, u32 i, u32 fim, i
         }
         static const float ESC[8] = {1, 2, 4, 8, 1, .5f, .25f, .125f};
         for (int k = 0; k < 4; k++) if (f.masc >> k & 1) {
-            f4 v = r[k]; if (f.esc) v *= ESC[f.esc]; if (f.sat) v = mn(mx(v, (f4)0.f), (f4)1.f); i4 g = m & cd(k);
+            f4 v = r[k]; if (f.esc) v *= ESC[f.esc]; if (f.sat) v = mn(mx(v, (f4)0.f), (f4)1.f); else if (f.prec == 2) v = mn(mx(v, (f4)-2.f), (f4)1.9990234f); i4 g = m & cd(k);
             if (!f.sem_dst && f.dst != 63) { f4& d = f.dmeio ? q.h[f.dst][k] : q.r[f.dst][k]; d = se(g, v, d); } if (f.cc) q.cc[k] = se(g, v, q.cc[k]);
         }
         if (f.fim) return;
@@ -354,7 +355,7 @@ static void preenche(const Desenho& d, const Tri& t, int faixa, int faixas) {
             f4 iw = l[0] * p[0].iw + l[1] * p[1].iw + l[2] * p[2].iw, w = 1.f / iw; u32 le = d.fp->le_ent;
             q.ent[0][0] = (f4){0, 1, 0, 1} + x + .5f; q.ent[0][1] = (f4){0, 0, 1, 1} + y + .5f; q.ent[0][2] = z; q.ent[0][3] = iw; for (int k = 0; k < 4; k++) q.ent[14][k] = t.frente ? 1.f : -1.f;
             for (int i = 1; i < 14; i++) if (le >> i & 1) for (int k = 0; k < 4; k++) q.ent[i][k] = plano && i < 3 ? (f4)(p[2].v[i][k] / p[2].iw) : (l[0] * p[0].v[i][k] + l[1] * p[1].v[i][k] + l[2] * p[2].v[i][k]) * w;
-            for (auto& c : q.cc) c = 0; q.viva = -1; roda_fp(*d.fp, d.tx, q, 0, d.fp->ins.size(), (i4)-1, nullptr); m &= q.viva;
+            memset(q.r, 0, d.fp->usa_r * sizeof q.r[0]); memset(q.h, 0, d.fp->usa_h * sizeof q.h[0]); for (auto& c : q.cc) c = 0; q.viva = -1; roda_fp(*d.fp, d.tx, q, 0, d.fp->ins.size(), (i4)-1, nullptr); m &= q.viva;
             if (sai_z) { z = mn(mx(q.r[1][2], (f4)0.f), (f4)1.f); testa(); }
             for (int n = 0; n < 4; n++) {
                 if (!m[n]) continue; f4* c = r32_ ? q.r[0] : q.h[0]; f4 cor = (f4){c[0][n], c[1][n], c[2][n], c[3][n]}; if (alfa && !compara(REG(0x308), cor[3], ref)) continue;
@@ -401,7 +402,7 @@ void rsx_desenha() {
     };
     size_t a = 0; for (size_t i = 0; i <= idx.size(); i++) if (i == idx.size() || idx[i] == ~0u) { if (i > a) parte(a, i); a = i + 1; }
     DETALHE("desenho: tipo %u, %zu vértices, %zu índices, %zu triângulos, %zu soltos, %zu imediatos, sup %ux%u cor %x", R.primitiva, vs.size(), idx.size(), d.t.size(), R.soltos.size(), R.imediatos.size(), d.s.x1, d.s.y1, d.s.cf); if (nivel_registro > 2 && !vs.empty()) registra("  escala %g %g %g desl %g %g %g corte %x z %x/%x cull %x poli %x cond %x mrt %x", regf(0xA30), regf(0xA34), regf(0xA38), regf(0xA20), regf(0xA24), regf(0xA28), REG(0x1D7C), REG(0xA74), REG(0xA6C), REG(0x183C), REG(0x1828), REG(0x324), REG(0x220)), registra("  v0 %g %g %g %g cor %g %g %g %g", vs[0].o[0][0], vs[0].o[0][1], vs[0].o[0][2], vs[0].o[0][3], vs[0].o[1][0], vs[0].o[1][1], vs[0].o[1][2], vs[0].o[1][3]);
-    if (nivel_registro > 2) { registra("  ctl %x fp %x z %d zf %x zp %u sup %u,%u-%u,%u", d.ctl, REG(0x8E4), d.s.z_, d.s.zf, d.s.zp, d.s.x0, d.s.y0, d.s.x1, d.s.y1); for (auto& f : d.fp->ins) registra("   fp op %d dst %d meio %d masc %x ent %d s0 %d:%d cond %d fluxo %d", f.op, f.dst, f.dmeio, f.masc, f.ent, f.s[0].tipo, f.s[0].idx, f.cond, f.fluxo); }
+    if (nivel_registro > 2) { registra("  ctl %x fp %x z %d zf %x zp %u sup %u,%u-%u,%u", d.ctl, REG(0x8E4), d.s.z_, d.s.zf, d.s.zp, d.s.x0, d.s.y0, d.s.x1, d.s.y1); for (auto& f : d.fp->ins) registra("   fp op %d dst %d meio %d masc %x ent %d s0 %d:%d s1 %d:%d s2 %d:%d prec %d sat %d esc %d cc %d cond %d fluxo %d n %d", f.op, f.dst, f.dmeio, f.masc, f.ent, f.s[0].tipo, f.s[0].idx, f.s[1].tipo, f.s[1].idx, f.s[2].tipo, f.s[2].idx, f.prec, f.sat, f.esc, f.cc, f.cond, f.fluxo, f.n); }
     if (d.t.empty()) return;
     double soma = 0; for (auto& t : d.t) soma += std::fmin(t.area, 4e6f); int n = soma < 2000 ? 1 : 8; std::string erro; std::mutex me;
     trabalho_paralelo(n, [&](int f) { try { for (auto& t : d.t) preenche(d, t, f, n); } catch (Falha& e) { std::lock_guard<std::mutex> g(me); erro = e.texto; } });
