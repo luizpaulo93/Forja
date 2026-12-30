@@ -41,7 +41,7 @@ jobs:
           set -o pipefail
           vcpkg install --triplet arm64-android 2>&1 | tee ../vita.log | tail -20
           mkdir -p android/app/assets && cp -r data android/app/assets/data && cp -r vita3k/shaders-builtin android/app/assets/shaders-builtin
-          cd android && ./gradlew :app:mergeReleaseNativeLibs --console=plain 2>&1 | tee -a ../../vita.log | grep -v 'Building C\|^  *\[' | tail -200
+          cd android && sh ./gradlew :app:mergeReleaseNativeLibs --console=plain 2>&1 | tee -a ../../vita.log | grep -v 'Building C\|^  *\[' | tail -200
       - name: Guarda
         if: always()
         run: |
