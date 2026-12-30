@@ -11,7 +11,8 @@ LIBS = -lpspgu
 BUILD_PRX = 1
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = Prova em PBP
-include $(shell psp-config --pspsdk-path)/lib/build.mak
+PSPSDK := $(shell psp-config --pspsdk-path)
+include $(PSPSDK)/lib/build.mak
 M
 make; S=/p/saida; cp EBOOT.PBP $S/prova.pbp; cp prova.prx $S/disco/PSP_GAME/SYSDIR/EBOOT.BIN
 mksfoex -s DISC_ID=UCUS99999 -s DISC_VERSION=1.00 -s CATEGORY=UG 'Prova de PSP' $S/disco/PSP_GAME/PARAM.SFO
