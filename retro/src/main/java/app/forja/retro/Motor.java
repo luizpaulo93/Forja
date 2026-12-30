@@ -32,7 +32,11 @@ final class Motor {
     static native void trapacas(String[] l);
     static native byte[] estado();
     static native boolean volta(byte[] e);
+    /** O mesmo sem passar pelo Java, para um console de memória grande: tira() devolve um número (0, nada), e guarda() escreve o estado depois da cabeça e o esquece */
+    static native long tira();
+    static native boolean guarda(long qual, String arquivo, byte[] cabeca);
+    static native boolean voltaDe(String arquivo, int pula);
     static native int[] foto();
-    /** 0 quadros/s, 1 ms por quadro, 2 faltas de som, 3 proporção, 4 a 7 o lugar do jogo na tela (x, y, largura, altura), 8 a taxa do console, 9 a da tela */
+    /** 0 quadros/s, 1 ms por quadro, 2 faltas de som, 3 proporção, 4 a 7 o lugar do jogo na tela (x, y, largura, altura), 8 a taxa do console, 9 a da tela, 10 o jogo não ligou */
     static native float[] medidas();
 }

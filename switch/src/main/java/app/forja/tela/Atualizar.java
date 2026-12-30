@@ -162,7 +162,11 @@ public final class Atualizar {
         }
         for (String p : new String[] {Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) for (File f : Arrumador.dentro(new File(d, p), 3))
             if (!ja.contains(f) && !dentroDe(f, ja) && !Arrumador.calado(f.getName()) && !f.getName().toLowerCase(Locale.ROOT).endsWith(".zip")) out.add(new Linha(MOD, marca(f), f.getName(), jogo).erro("este tipo de arquivo não serve para o " + JogosMais.nome(j.console)));
-        if (j.console == Pastas.Console.N64 || Dolphin.meu(j.console)) imagens(new File(d, Pastas.TEXTURAS), jogo, out);
+        if (j.console == Pastas.Console.PSP) for (File f : Arrumador.dentro(new File(d, Pastas.DLC), 1)) {
+            String n = f.getName().toLowerCase(Locale.ROOT);
+            if (!Arrumador.calado(n)) out.add(new Linha(n.equals("pboot.pbp") ? UPDATE : DLC, marca(f), n.equals("pboot.pbp") ? "Atualização do jogo" : f.getName(), jogo).dica("Entra quando o jogo abrir"));
+        }
+        if (j.console == Pastas.Console.N64 || j.console == Pastas.Console.PSP || Dolphin.meu(j.console)) imagens(new File(d, Pastas.TEXTURAS), jogo, out);
     }
 
     /** Um arquivo de um mod em pasta: a linha dele é a da pasta */

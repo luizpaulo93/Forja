@@ -654,6 +654,14 @@ arquivos: Só os jogos. O Wii não precisa de BIOS, chaves nem firmware.
 pasta: wii_jogos
 capitulo: wii_jogos
 
+# Ajustes do PSP
+faz: Os ajustes que valem para todos os jogos de PSP: qualidade, resolução, imagem, som, controles e pastas.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele. O ajuste de um jogo nunca passa para outro.
+melhor: Deixe em Automático. O app começa pelo que a placa aguenta e baixa sozinho se pesar.
+arquivos: Só os jogos. O PSP não precisa de BIOS nem de firmware.
+pasta: psp_jogos
+capitulo: psp_jogos
+
 # Mais: Qualidade
 faz: Escolhe de uma vez a resolução e os efeitos. No Automático, o app decide pelo aparelho e pelo jogo.
 quando: Quando o jogo está lento, escolha Fluido. Quando sobra força, escolha Bonito.
@@ -1270,3 +1278,102 @@ melhor: Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros, com o 
 # Mais: Mão que segura o controle
 faz: Diz qual das suas mãos a câmera acompanha.
 melhor: Direita, que é a mão que o Just Dance pede.
+
+# PSP: Proporção da tela
+faz: O formato da imagem na tela. O PSP já é largo, quase 16:9.
+quando: No tablet sobram faixas em cima e embaixo. Preencher a tela tira as faixas e estica um pouco a imagem.
+melhor: Como no PSP.
+
+# PSP: Resolução
+faz: O tamanho em que o jogo é desenhado. No Automático, o app começa pelo que a placa costuma aguentar e baixa um degrau quando o jogo fica lento, sem fechar o jogo.
+quando: Diminua se o jogo estiver lento. Aumente se sobrar força.
+melhor: Deixe por conta da Qualidade.
+
+# PSP: Nitidez do chão ao longe
+faz: Deixa nítido o chão e as paredes vistos de lado.
+melhor: 8x. Pesa pouco.
+
+# PSP: Melhorar as texturas
+faz: Redesenha as imagens do jogo em tamanho maior, com contornos lisos.
+quando: Se você gosta de um visual de desenho. O jogo pode engasgar quando uma cena nova aparece.
+melhor: Não. Aumentar a Resolução ajuda mais.
+
+# PSP: Usar o pacote de texturas
+faz: Liga as imagens em alta resolução que você colocou na pasta Texturas do jogo.
+arquivos: Um pacote feito para este jogo no PPSSPP, em pasta ou em ZIP, com o arquivo textures.ini.
+pasta: psp_porjogo
+
+# PSP: Texturas
+faz: A pasta das imagens em alta resolução feitas por fãs, que entram no lugar das originais.
+arquivos: Um pacote feito para este jogo no PPSSPP, com o arquivo textures.ini. Pode soltar a pasta inteira ou o ZIP.
+pasta: psp_porjogo
+conferir: Abra o jogo com Usar o pacote de texturas em Sim, nos ajustes de Qualidade.
+
+# PSP: Filtro das texturas
+faz: Como as imagens dos objetos aparecem de perto: do jeito do jogo, sempre suaves ou sempre em blocos.
+melhor: O do jogo.
+
+# PSP: Tirar as faixas do céu
+faz: Suaviza os degraus de cor que aparecem em céus e fumaças quando a resolução é alta.
+quando: Se você nota faixas onde a cor deveria mudar aos poucos.
+
+# PSP: Efeitos em resolução menor
+faz: Desenha brilhos e desfoques em tamanho menor, para a resolução alta pesar menos.
+quando: Se o jogo pesa só nas cenas com brilho ou desfoque, escolha Mais leve.
+melhor: Onde não se nota.
+
+# PSP: Pular a cópia de volta da imagem
+faz: Alguns jogos leem de volta a imagem que acabaram de desenhar, e isso faz o aparelho esperar. Aqui você tira essa espera.
+quando: Se um jogo engasga em aparelho com folga.
+conferir: Se um efeito, uma foto ou uma transição sumir, volte para Não.
+
+# PSP: Processador do console
+faz: A velocidade do processador do PSP que o app imita.
+quando: Para tirar lentidões que o jogo já tinha no PSP.
+melhor: O que o jogo pede. Em 444 MHz muitos jogos ficam mais lisos que no console, e alguns podem travar.
+
+# PSP: Pular quadros
+faz: Deixa de desenhar alguns quadros para o jogo não ficar lento.
+melhor: Não. A imagem fica menos lisa. Baixe a Resolução antes.
+
+# PSP: Tempo de leitura do disco
+faz: Quanto o jogo espera ao ler o disco.
+melhor: Rápido. Se um jogo travar ao carregar, escolha Como no console.
+
+# PSP: Modelo do PSP
+faz: Qual PSP o jogo acha que está usando.
+melhor: PSP 2000 e 3000, que têm mais memória.
+
+# PSP: Analógico direito do controle
+faz: O PSP só tem um analógico. Aqui o segundo do seu controle vira botões.
+quando: Em jogos de tiro e de ação que giram a câmera com os botões ou com L e R.
+
+# PSP: Botão de confirmar do console
+faz: Qual botão confirma nos menus do próprio PSP, como o de salvar. Os jogos usam o deles.
+
+# PSP: Atualização e DLC
+faz: A pasta da atualização e do conteúdo extra deste jogo.
+arquivos: O que estava em PSP/GAME, na pasta com o código do jogo: o PBOOT.PBP da atualização e os arquivos do conteúdo extra.
+pasta: psp_porjogo
+conferir: Toque em Atualizar, na tela inicial. A lista mostra o que entrou.
+capitulo: psp_jogos
+
+# PSP: Traduções
+faz: A pasta das traduções deste jogo.
+arquivos: Um patch em xdelta, PPF, IPS ou BPS, ou o jogo já traduzido. O patch vale mesmo com o seu jogo em CSO ou CHD.
+pasta: psp_porjogo
+conferir: Na página do jogo aparece a linha Versão. Escolha a tradução ali.
+
+# PSP: Saves
+faz: A pasta com os saves do próprio jogo e o ponto em que você parou.
+arquivos: Para trazer um save do seu PSP, copie para cá a pasta dele, que no cartão de memória fica em PSP/SAVEDATA.
+melhor: Para levar a outro aparelho, use Saves, nos Ajustes, em vez de copiar à mão.
+capitulo: saves
+
+# PSP: Levar o ponto exato para o outro aparelho
+faz: Põe o ponto exato no arquivo de saves, para continuar no outro aparelho no mesmo segundo.
+melhor: Sim. Desligue se o arquivo de saves ficar grande demais: o save do próprio jogo vai sempre.
+
+# PSP: Idioma do console
+faz: O idioma que o PSP diz aos jogos.
+melhor: Português. Os jogos que não têm português costumam abrir em inglês.

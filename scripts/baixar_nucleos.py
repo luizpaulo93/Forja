@@ -112,6 +112,8 @@ def driver(pasta):
 # Os núcleos do Super Nintendo saem de nucleo-snes.yml, que os compila do código dos autores com os patches de nativo/; o apk.yml os baixa do rascunho
 SNES = {'libbsnes.so': 'fee0b3c5eb011ef83d82e0a2eb8e0f0d30f8da88021de588a24a1efc7368111c',      # bsnes 11fa5e7
         'libbsneshd.so': 'c870233ef920863242653f36a1153a24562d41b93f201d28d4e733b176027f3e'}    # bsnes-hd fc26b25
+# O do PSP sai de nucleo-psp.yml: o PPSSPP 2.0.2 com o nativo/ppsspp, e os arquivos que ele lê. Os SHA-256 são os de psp.sha256
+PSP = {'libppsspp.so': 'edea9dac29bd81fc1ca1094f2b62d666e24d994efb0303843bfc795ede7eadc8', 'psp-dados.zip': 'dd466d9eca68d7cb878dd4b26f34c0ecfe881b62e0648fae164480568a4f42b7'}
 # O do Nintendo 64 é o do Joey64 (joey64-core e64f91e4), como veio no APK dele
 N64 = ('https://github.com/JoeysRetroHandhelds/Joey64/releases/download/v0.2.19/Joey64-0.2.19.apk',
        'e3da38882a3dc1d790b865879f7d181ef55133e922c9f240ffe916e9d766c5d5', 'lib/arm64-v8a/libjoey64_libretro_android.so', 'libjoey64.so')
@@ -120,15 +122,15 @@ N64 = ('https://github.com/JoeysRetroHandhelds/Joey64/releases/download/v0.2.19/
 def retro(pasta):
     libs = os.path.join(RAIZ, 'retro', 'src', 'main', 'jniLibs', 'arm64-v8a')
     shutil.rmtree(os.path.dirname(libs), ignore_errors=True)
-    for nome, certo in SNES.items():
+    for nome, certo in {**SNES, **PSP}.items():
         p = os.path.join(pasta, nome)
         if not os.path.isfile(p) or sha(p) != certo:
             sys.exit(nome + ': falta, ou o SHA-256 não confere')
-        gravar(os.path.join(libs, nome), open(p, 'rb').read())
+        gravar(os.path.join(libs, nome) if nome.endswith('.so') else os.path.join(RAIZ, 'retro', 'src', 'main', 'assets', nome), open(p, 'rb').read())
     FONTES['n64'] = N64[:2]
     with zipfile.ZipFile(apk('n64', pasta)) as z:
         gravar(os.path.join(libs, N64[3]), z.read(N64[2]))
-    print('Super Nintendo e Nintendo 64: conferidos e postos no app', flush=True)
+    print('Super Nintendo, Nintendo 64 e PSP: conferidos e postos no app', flush=True)
 
 
 # O do Wii U sai de nucleo-wiiu.yml: o Fractal 921aafb com os patches de nativo/fractal, e os arquivos que ele lê (perfis, fontes e pacotes gráficos).

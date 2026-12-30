@@ -30,15 +30,25 @@ final class Estados {
     long quando(String nome) { return arquivo(nome).lastModified(); }
     Bitmap foto(String nome) { File f = new File(d, nome + ".png"); return f.isFile() ? BitmapFactory.decodeFile(f.getPath()) : null; }
 
-    synchronized boolean guarda(String nome, byte[] e, int[] foto, float proporcao) {
+    /** O começo do arquivo, antes do tamanho e do estado comprimido */
+    private static byte[] cabeca(String nucleo) throws IOException { ByteArrayOutputStream b = new ByteArrayOutputStream(); DataOutputStream o = new DataOutputStream(b); o.writeInt(MARCA); o.writeUTF(nucleo); return b.toByteArray(); }
+
+    /** e: os bytes do estado, ou o número que Motor.tira() deu */
+    synchronized boolean guarda(String nome, Object e, int[] foto, float proporcao) {
         if (e == null) return false;
         try {
             if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException("sem a pasta " + d);
-            ByteArrayOutputStream b = new ByteArrayOutputStream(e.length / 3);
-            DataOutputStream o = new DataOutputStream(b);
-            o.writeInt(MARCA); o.writeUTF(nucleo); o.writeInt(e.length);
-            try (OutputStream z = new DeflaterOutputStream(o, new java.util.zip.Deflater(4))) { z.write(e); }
-            poe(arquivo(nome), b.toByteArray());
+            if (e instanceof Long) {
+                File f = arquivo(nome), t = new File(f.getPath() + ".parte");
+                if (!Motor.guarda((Long) e, t.getPath(), cabeca(nucleo)) || !t.renameTo(f)) { t.delete(); throw new IOException("não gravei " + f.getName()); }
+            } else {
+                byte[] q = (byte[]) e;
+                ByteArrayOutputStream b = new ByteArrayOutputStream(q.length / 3);
+                DataOutputStream o = new DataOutputStream(b);
+                o.write(cabeca(nucleo)); o.writeInt(q.length);
+                try (OutputStream z = new DeflaterOutputStream(o, new java.util.zip.Deflater(4))) { z.write(q); }
+                poe(arquivo(nome), b.toByteArray());
+            }
             if (foto != null && foto.length > 2) {
                 Bitmap x = Bitmap.createBitmap(foto, 2, foto[0], foto[0], foto[1], Bitmap.Config.ARGB_8888);
                 int alto = 270, larg = Math.max(1, Math.round(alto * proporcao));
@@ -70,6 +80,17 @@ final class Estados {
             new DataInputStream(new InflaterInputStream(i)).readFully(b);
             return b;
         } catch (IOException | RuntimeException e) { motivo[0] = "o arquivo está estragado"; Log.w("Forja", "estado " + nome + ": " + e); return null; }
+    }
+
+    /** Volta a um ponto de um console de memória grande, direto do arquivo */
+    boolean volta(String nome, String[] motivo) {
+        File f = arquivo(nome);
+        if (!f.isFile()) return false;
+        try (DataInputStream i = new DataInputStream(new java.io.BufferedInputStream(new java.io.FileInputStream(f)))) {
+            if (i.readInt() != MARCA) throw new IOException("não é um ponto salvo do Forja");
+            if (!i.readUTF().equals(nucleo)) { motivo[0] = "ele foi salvo com outra versão do app"; return false; }
+            return Motor.voltaDe(f.getPath(), cabeca(nucleo).length);
+        } catch (IOException e) { motivo[0] = "o arquivo está estragado"; Log.w("Forja", "estado " + nome + ": " + e); return false; }
     }
 
     /** Ao abrir o jogo, os dois pontos anteriores ficam guardados ao lado */

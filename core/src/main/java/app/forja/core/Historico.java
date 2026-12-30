@@ -50,7 +50,7 @@ import java.util.zip.ZipOutputStream;
 public final class Historico {
     public static final String INDICE = "savesforja.txt", PREFIXO = "savesforja-";
     private static final String MARCA = "savesforja\t1", REGISTROS = "registros", OBJETOS = "objetos", APAGADOS = "apagados.txt";
-    private static final Pattern ITEM = Pattern.compile("(ps2|switch|snes|n64|wiiu)/[A-Za-z0-9 ._-]{1,60}/[A-Za-z0-9 ._()-]{1,90}");
+    private static final Pattern ITEM = Pattern.compile("(ps2|switch|snes|n64|wiiu|gamecube|wii|psp)/[A-Za-z0-9 ._-]{1,60}/[A-Za-z0-9 ._()-]{1,90}");
     private static final Pattern CHAVE = Pattern.compile("\\d{13}-[0-9a-f]{12}-[0-9a-z]{4,12}");
     private static final Pattern SHA = Pattern.compile("[0-9a-f]{64}");
     private static final long MAX_ARQUIVO = 2L << 30;

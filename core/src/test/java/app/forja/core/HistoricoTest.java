@@ -174,6 +174,10 @@ public class HistoricoTest {
         for (String s : new String[] {"ps2/../cartao", "xbox/A/b", "ps2/SCUS-97481", "ps2/a/b/c"}) try { Historico.item(s); fail(s); } catch (IOException e) { /* certo */ }
     }
 
+    @Test public void todoConsoleTemSaveGuardado() throws IOException {
+        for (Pastas.Console c : Pastas.Console.values()) Historico.item(c.name().toLowerCase(java.util.Locale.ROOT) + "/ABCD12345/save");
+    }
+
     @Test public void soOEstadoMaisNovoNoArquivo() throws IOException {
         Celular c = new Celular("S26", "aaaa1111"), t = new Celular("Tab", "bbbb2222");
         String e = "ps2/SCUS-97481/estado-01";

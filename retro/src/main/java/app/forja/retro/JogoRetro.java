@@ -42,14 +42,13 @@ import app.forja.tela.Velocidade;
 import dev.peanuts.app.Qualidade;
 import dev.peanuts.ui.Toasts;
 
-/** Um jogo de Super Nintendo ou Nintendo 64 na tela: abre de onde parou, guarda o ponto sozinho, e leva os botões da tela e dos controles ao núcleo */
+/** Um jogo de Super Nintendo, Nintendo 64 ou PSP na tela: abre de onde parou, guarda o ponto sozinho, e leva os botões da tela e dos controles ao núcleo */
 abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeConsole, SurfaceHolder.Callback, DisplayManager.DisplayListener {
     private static final String TAG = "Forja";
-    private static final long DE_TEMPO_EM_TEMPO = 45_000;
 
     // ---- O que cada console diz de si ----
     abstract Mais m();
-    /** "snes", "n64" */
+    /** "snes", "n64", "psp" */
     abstract String processo();
     abstract Toque.Desenho desenho();
     /** O arquivo do núcleo, sem lib e sem .so, e a marca que vai nos pontos salvos: um ponto só vale no núcleo que o fez */
@@ -68,6 +67,16 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     /** O tamanho mais alto do filtro que não serve aqui, a segunda entrada, trapaças: o que o menu mostra a mais */
     String ajudaTrapacas() { return null; }
     boolean mouse() { return false; }
+    /** De quantos em quantos segundos o ponto é guardado enquanto se joga */
+    int intervalo() { return 45; }
+    /** O estado é grande demais para passar pelo Java */
+    boolean grande() { return false; }
+    /** O que o núcleo precisa no aparelho antes de abrir */
+    void prepara(File sistema, File pasta) throws IOException { }
+    /** O jogo deu a primeira imagem */
+    void apareceu() { }
+    /** Quando o save do próprio jogo mudou pela última vez */
+    long quandoSave(String jogo) { return srm(jogo).lastModified(); }
 
     final Handler mao = new Handler(Looper.getMainLooper());
     private final ExecutorService disco = Executors.newSingleThreadExecutor();
@@ -125,7 +134,20 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
 
     /** A tela de abertura sai na primeira imagem do jogo; se ela não vier em dez segundos, sai do mesmo jeito, para nada ficar escondido */
     private void mostrou(app.forja.tela.Abertura v, int vez) {
-        mao.postDelayed(() -> { if (fim) return; if (vez > 200 || aberto && meu && Motor.medidas()[6] > 0) v.some(); else mostrou(v, vez + 1); }, 50);
+        mao.postDelayed(() -> { if (fim) return;
+            float[] m = aberto ? Motor.medidas() : null;
+            if (m != null && m[10] > 0) { desiste(); return; }
+            boolean veio = m != null && meu && m[6] > 0;
+            if (veio) apareceu();
+            if (veio || vez == 200) v.some();
+            if (!veio) mostrou(v, vez + 1); }, vez < 200 ? 50 : 500);
+    }
+
+    /** O núcleo aceitou o arquivo, mas o jogo não ligou: nada dele é guardado */
+    private void desiste() {
+        Toasts.makeText(this, "Este jogo não abriu. O arquivo pode estar incompleto ou protegido", Toast.LENGTH_LONG).show();
+        aberto = false;
+        sai();
     }
 
     /** O Voltar de quem não usa o gesto novo do Android: sem isto, ele fecharia o jogo */
@@ -140,7 +162,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         if (forca <= 0 || !naFrente || menuAberto) v.cancel(); else v.vibrate(android.os.VibrationEffect.createOneShot(1500, v.hasAmplitudeControl() ? Math.max(40, forca >> 8) : android.os.VibrationEffect.DEFAULT_AMPLITUDE));
     }
 
-    @Override public final String console() { return processo().equals("n64") ? "N64" : "SNES"; }
+    @Override public final String console() { return processo().toUpperCase(java.util.Locale.ROOT); }
 
     private static FrameLayout.LayoutParams cheio() { return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); }
     int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -154,6 +176,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         String lib = getApplicationInfo().nativeLibraryDir + "/lib" + n[0] + ".so";
         File sis = new File(getFilesDir(), processo() + "-sistema");
         sis.mkdirs();
+        try { prepara(sis, saves.getParentFile()); } catch (IOException x) { Log.w(TAG, processo() + ": " + x); }
         String e = Motor.abre(lib, jogo, sis.getPath(), saves.getPath(), o.toArray(new String[0]));
         if (!e.isEmpty()) { Log.e(TAG, processo() + ": " + e); Toasts.makeText(this, "Este jogo não abriu: " + e, Toast.LENGTH_LONG).show(); fim = true; finish(); return; }
         aberto = true;
@@ -169,18 +192,24 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
 
     /** De onde parou. O save do cartucho vale mais quando é mais novo que o ponto: ele veio de outro aparelho ou a pessoa o trocou */
     private void retoma(String jogo) {
-        long t = estados.quando(Estados.AUTO), s = srm(jogo).lastModified();
+        long t = estados.quando(Estados.AUTO), s = quandoSave(jogo);
         if (t == 0) return;
-        if (s > t + 60_000) { avisa("O save do cartucho é mais novo que o ponto em que você parou, então o jogo abriu por ele"); return; }
+        if (s > t + 60_000) { avisa("O save do jogo é mais novo que o ponto em que você parou, então o jogo abriu por ele"); return; }
         String[] m = {null};
-        byte[] b = estados.le(Estados.AUTO, m);
-        if (b == null || !Motor.volta(b)) { retomou = false; avisa("Não deu para voltar ao ponto exato: " + (m[0] != null ? m[0] : "o núcleo não aceitou") + ". O jogo abriu pelo save dele"); } else retomou = true;
+        if (!volta(Estados.AUTO, m)) { retomou = false; avisa("Não deu para voltar ao ponto exato: " + (m[0] != null ? m[0] : "o núcleo não aceitou") + ". O jogo abriu pelo save dele"); } else retomou = true;
     }
+
+    private boolean volta(String ponto, String[] motivo) {
+        if (grande()) return estados.volta(ponto, motivo);
+        byte[] b = estados.le(ponto, motivo);
+        return b != null && Motor.volta(b);
+    }
+    private Object tira() { if (!grande()) return Motor.estado(); long n = Motor.tira(); return n == 0 ? null : (Object) n; }
 
     private File srm(String jogo) { String n = new File(jogo).getName(); int i = n.lastIndexOf('.'); return new File(saves, (i > 0 ? n.substring(0, i) : n) + ".srm"); }
 
     /** O arquivo do jogo mudou de nome: o save que já existe na pasta segue com ele */
-    private void herda(String jogo) {
+    void herda(String jogo) {
         File s = srm(jogo);
         if (s.exists()) return;
         File melhor = null; File[] l = saves.listFiles();
@@ -224,10 +253,12 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
 
     void trapacas() {
         java.util.ArrayList<String> l = new java.util.ArrayList<>();
-        for (String s : m().opcoes(this).le(chave, "trapacas", "").split("\n")) if (s.startsWith("1|")) for (String c : s.substring(s.lastIndexOf('|') + 1).split(separaTrapacas())) if (!c.isEmpty()) l.add(c);
+        for (String s : m().opcoes(this).le(chave, "trapacas", "").split("\n")) if (s.startsWith("1|")) for (String c : s.substring(s.lastIndexOf('|') + 1).split(separaTrapacas())) if (!c.isEmpty()) l.add(codigo(c));
         Motor.trapacas(l.toArray(new String[0]));
     }
 
+    /** O código do jeito que o núcleo o lê */
+    String codigo(String c) { return c; }
     /** Como os pedaços de um código se separam; "" manda o código inteiro */
     String separaTrapacas() { return "[+\\s]+"; }
 
@@ -248,7 +279,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
             if (!naFrente || menuAberto) return;
             segundos++;
             if (segundos % 30 == 0) anotaTempo(30_000);
-            if (segundos % (DE_TEMPO_EM_TEMPO / 1000) == 0) ponto(false);
+            if (segundos % intervalo() == 0) ponto(false);
             float[] m = Motor.medidas();
             if (medidor.getVisibility() == View.VISIBLE) medidor.setText(String.format(java.util.Locale.getDefault(), "%.0f quadros/s  ·  %.1f ms", m[0], m[1]) + (rapidez() == Velocidade.NORMAL && !acelerando || m[8] <= 0 ? "" : "  ·  " + Math.round(m[0] / m[8] * 100) + "%"));
             if (segundos % 10 == 0 && m[8] > 0) Log.i(TAG, processo() + " " + chave + ": velocidade " + (acelerando ? "do avanço rápido" : rapidez() + "%") + ", fez " + Math.round(m[0] / m[8] * 100) + "%, faltas de som " + Math.round(m[2]));
@@ -274,8 +305,9 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     /** Guarda o ponto de onde parou. espera: só volta com ele no disco */
     private void ponto(boolean espera) {
         if (!aberto || !podeGuardar()) return;
+        Object e = tira();
+        if (e == null) return;   // o jogo ainda está ligando
         retomou = true;   // daqui em diante o ponto guardado é o desta abertura, e os próximos sempre o trocam
-        byte[] e = Motor.estado();
         int[] f = Motor.foto();
         float p = Motor.medidas()[3];
         if (espera) estados.guarda(Estados.AUTO, e, f, p); else disco.execute(() -> estados.guarda(Estados.AUTO, e, f, p));
@@ -365,13 +397,20 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         Motor.velocidade(rapidez() / 100f * (acelerando ? num("velocidade") : 1));   // 0 é sem limite
         Motor.volume(num("volume") / (acelerando ? 250f : 100f));
     }
-    boolean salva(String nome) { boolean ok = estados.guarda(nome, Motor.estado(), Motor.foto(), Motor.medidas()[3]); return ok; }
+    boolean salva(String nome) { boolean ok = estados.guarda(nome, tira(), Motor.foto(), Motor.medidas()[3]); return ok; }
     boolean carrega(String nome) {
         String[] m = {null};
-        byte[] b = estados.le(nome, m);
-        if (b == null) { avisa("Não deu para carregar: " + (m[0] == null ? "não há nada guardado aqui" : m[0])); return false; }
-        estados.guarda("antes", Motor.estado(), Motor.foto(), Motor.medidas()[3]);
-        return Motor.volta(b);
+        if (estados.quando(nome) == 0) { avisa("Não deu para carregar: não há nada guardado aqui"); return false; }
+        if (nome.equals("antes")) {   // os dois trocam de lugar: o de agora fica sendo o de antes
+            nome = "troca";
+            try { Files.copy(estados.arquivo("antes").toPath(), estados.arquivo(nome).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { avisa("Não deu para carregar: falta espaço no aparelho"); return false; }
+        }
+        estados.guarda("antes", tira(), Motor.foto(), Motor.medidas()[3]);
+        boolean ok = volta(nome, m);
+        if (nome.equals("troca")) estados.apaga(nome);
+        if (ok) return true;
+        avisa("Não deu para carregar: " + (m[0] == null ? "o jogo não aceitou este ponto" : m[0]));
+        return false;
     }
     /** Fecha e abre de novo, para um ajuste que só vale ao abrir */
     void reabre() {

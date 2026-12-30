@@ -81,6 +81,7 @@ void Nucleo::salva() {
 
 void Nucleo::fecha() {
     if (jogoAberto) { entra(); salva(); }
+    if (pediuPlaca && jogoAberto) f.tam();   // medir o estado para a linha própria do núcleo entre dois quadros: nenhum save fica pela metade
     if (pediuPlaca && iniciado) { jogoAberto = iniciado = false; dl = nullptr; return; }   // o processo acaba logo depois: desmontar o vídeo dele só daria chance a uma queda
     if (jogoAberto) { f.unload(); jogoAberto = false; }   // é aqui que o save do cartucho vai para o arquivo
     if (iniciado) { entra(); f.deinit(); iniciado = false; }
@@ -88,7 +89,7 @@ void Nucleo::fecha() {
     f = {};
 }
 
-void Nucleo::roda() { if (jogoAberto) { entra(); f.run(); } }
+void Nucleo::roda() { if (jogoAberto && !desistiu) { entra(); f.run(); } }   // quem desistiu já desligou o console: mais um quadro derrubaria tudo
 
 std::vector<uint8_t> Nucleo::estado() {
     std::vector<uint8_t> v;
@@ -174,6 +175,8 @@ bool Nucleo::ambiente(unsigned cmd, void* d) {
             e.larguraMax = std::max(e.larguraMax, a->geometry.max_width); e.alturaMax = std::max(e.alturaMax, a->geometry.max_height);
             return true;
         }
+        case RETRO_ENVIRONMENT_SHUTDOWN: e.desistiu = true; return true;
+        case RETRO_ENVIRONMENT_GET_USERNAME: *static_cast<const char**>(d) = "Forja"; return true;
         case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS: case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO: case RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO: return true;
         default: return false;
     }

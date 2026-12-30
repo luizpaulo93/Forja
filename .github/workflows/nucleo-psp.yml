@@ -1,0 +1,50 @@
+# O motor de PSP: o PPSSPP 2.0.2 (facf1f4), em forma de núcleo libretro, com o nativo/ppsspp do Forja a mais. Fica num rascunho de lançamento, e o APK o pega de lá
+# (scripts/baixar_nucleos.py confere o SHA-256). Só roda quando nativo/ppsspp ou este arquivo muda.
+name: Núcleo PSP
+on:
+  push:
+    branches: [psp-vita]
+    paths: ['nativo/ppsspp/**', '.github/workflows/nucleo-psp.yml']
+  workflow_dispatch:
+concurrency: { group: nucleo-psp, cancel-in-progress: true }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-novos
+  PPSSPP: facf1f401c5fe1cf56c66463352c80ec1f2f7419
+jobs:
+  psp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with: { key: ppsspp, max-size: 1500M }
+      - name: Compila
+        run: |
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;29.0.14206865" > /dev/null || true
+          N=$ANDROID_HOME/ndk/29.0.14206865; sudo apt-get install -y -qq ninja-build > /dev/null
+          git clone -q --filter=blob:none https://github.com/hrydgard/ppsspp p && cd p && git checkout -q $PPSSPP
+          git submodule update -q --init --recursive --depth 1 --jobs 8 $(git config -f .gitmodules --get-regexp 'path$' | awk '{print $2}' | grep -v 'pspautotests\|frametests\|SDL/macOS\|discord\|assets/debugger')
+          git apply ../forja/nativo/ppsspp/*.patch
+          sed -i '1i #include <cstdlib>' Common/Input/InputState.cpp   # usa atoi sem dizer de onde vem
+          set -o pipefail
+          cmake -G Ninja -B b -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON \
+            -DCMAKE_BUILD_TYPE=Release -DLIBRETRO=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache 2>&1 | tee ../psp.log | tail -60
+          ninja -k 0 -C b ppsspp_libretro 2>&1 | tee -a ../psp.log | tail -60
+          cp $(find b -name 'ppsspp_libretro*.so' | head -1) ../libppsspp.so
+          $N/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --strip-unneeded ../libppsspp.so
+          $N/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf -d ../libppsspp.so | grep NEEDED
+      - name: Guarda
+        if: always()
+        run: |
+          gzip -kf psp.log && gh release upload $RASCUNHO psp.log.gz --clobber
+          # O que o motor lê: as fontes livres do console, os consertos por jogo, os textos em português e os sombreadores
+          mkdir -p d/PPSSPP d/PPSSPP/lang && cd p/assets
+          cp -r flash0 shaders compat.ini knownfuncs.ini langregion.ini ppge_atlas.meta ppge_atlas.zim font_atlas.meta font_atlas.zim asciifont_atlas.meta asciifont_atlas.zim Roboto_Condensed-Regular.ttf Roboto_Condensed-Light.ttf Roboto_Condensed-Bold.ttf ../../d/PPSSPP/
+          cp lang/{pt_BR,en_US,es_ES}.ini ../../d/PPSSPP/lang/ && cp redump.csv ../../psp-redump.csv && cd ../../d
+          find . -exec touch -d 2026-01-01T00:00:00Z {} + && find . -type f | LC_ALL=C sort | zip -X -9 -q ../psp-dados.zip -@
+          cd .. && ls -l libppsspp.so psp-dados.zip && sha256sum libppsspp.so psp-dados.zip | tee psp.sha256
+          gh release upload $RASCUNHO libppsspp.so psp-dados.zip psp-redump.csv psp.sha256 --clobber

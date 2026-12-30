@@ -1,0 +1,136 @@
+diff --git a/Core/FileSystems/DirectoryFileSystem.cpp b/Core/FileSystems/DirectoryFileSystem.cpp
+index 3fccc53..869d252 100644
+--- a/Core/FileSystems/DirectoryFileSystem.cpp
++++ b/Core/FileSystems/DirectoryFileSystem.cpp
+@@ -18,6 +18,7 @@
+ #include "ppsspp_config.h"
+ 
+ #include <algorithm>
++#include <cstdlib>
+ #include <ctime>
+ #include <limits>
+ 
+@@ -94,12 +95,31 @@ DirectoryFileSystem::~DirectoryFileSystem() {
+ 	CloseAll();
+ }
+ 
++// Forja: ms0:/PSP/GAME/<this game> is the DLC folder of the game (updates and extra content), which the person fills by hand.
++// FORJA_JOGO has the disc id and FORJA_DLC the folder; without them nothing changes. Returns where the rest of the path starts, or npos.
++static size_t ForjaDlc(std::string_view path, Path *base) {
++	const char *id = getenv("FORJA_JOGO"), *dlc = getenv("FORJA_DLC");
++	if (!id || !*id || !dlc || !*dlc)
++		return std::string_view::npos;
++	const size_t start = !path.empty() && path[0] == '/' ? 1 : 0;
++	const std::string prefix = std::string("PSP/GAME/") + id;
++	std::string_view rest = path.substr(start);
++	if (!startsWithNoCase(rest, prefix) || (rest.size() > prefix.size() && rest[prefix.size()] != '/'))
++		return std::string_view::npos;
++	*base = Path(dlc);
++	return std::min(path.size(), start + prefix.size() + 1);
++}
++
+ // TODO(scoped): Merge the two below functions somehow.
+ 
+ Path DirectoryFileHandle::GetLocalPath(const Path &basePath, std::string_view localPath) const {
+ 	if (localPath.empty())
+ 		return basePath;
+ 
++	Path forja;
++	if (size_t p = ForjaDlc(localPath, &forja); p != std::string_view::npos)
++		return p < localPath.size() ? forja / localPath.substr(p) : forja;
++
+ 	if (localPath[0] == '/')
+ 		localPath = localPath.substr(1);
+ 
+@@ -118,6 +138,10 @@ Path DirectoryFileSystem::GetLocalPath(std::string_view internalPath) const {
+ 	if (internalPath.empty())
+ 		return basePath;
+ 
++	Path forja;
++	if (size_t p = ForjaDlc(internalPath, &forja); p != std::string_view::npos)
++		return p < internalPath.size() ? forja / internalPath.substr(p) : forja;
++
+ 	if (internalPath[0] == '/')
+ 		internalPath = internalPath.substr(1);
+ 
+@@ -137,6 +161,16 @@ Path DirectoryFileSystem::GetLocalPath(std::string_view internalPath) const {
+ // for <memstick>/PSP/... (which doesn't exist), and every write fails with "not found"
+ // on case-sensitive storage - games then report the memory stick as full.
+ static bool FixPathCaseStripPSP(const Path &basePath, std::string &path, FixPathCaseBehavior behavior, FileSystemFlags flags) {
++	Path forja;
++	if (size_t p = ForjaDlc(path, &forja); p != std::string_view::npos) {
++		if (p >= path.size())
++			return true;
++		std::string sub = path.substr(p);
++		if (!FixPathCase(forja, sub, behavior))
++			return false;
++		path = path.substr(0, p) + sub;
++		return true;
++	}
+ 	if (flags & FileSystemFlags::STRIP_PSP) {
+ 		size_t start = !path.empty() && path[0] == '/' ? 1 : 0;
+ 		std::string_view rest = std::string_view(path).substr(start);
+diff --git a/GPU/Common/TextureReplacer.cpp b/GPU/Common/TextureReplacer.cpp
+index cda03da..f756a8c 100644
+--- a/GPU/Common/TextureReplacer.cpp
++++ b/GPU/Common/TextureReplacer.cpp
+@@ -15,6 +15,7 @@
+ // Official git repository and contact information can be found at
+ // https://github.com/hrydgard/ppsspp and http://www.ppsspp.org/.
+ 
++#include <cstdlib>
+ #include "ppsspp_config.h"
+ 
+ #include <atomic>
+@@ -97,7 +98,8 @@ void TextureReplacer::NotifyConfigChanged() {
+ 	replaceEnabled_ = g_Config.bReplaceTextures;
+ 	saveEnabled_ = g_Config.bSaveNewTextures;
+ 	if (replaceEnabled_ || saveEnabled_) {
+-		basePath_ = GetSysDirectory(DIRECTORY_TEXTURES) / gameID_;
++		const char *forja = getenv("FORJA_TEXTURAS");   // Forja: the Textures folder of the game
++		basePath_ = forja && *forja ? Path(forja) : GetSysDirectory(DIRECTORY_TEXTURES) / gameID_;
+ 		replaceEnabled_ = replaceEnabled_ && File::IsDirectory(basePath_);
+ 		newTextureDir_ = basePath_ / NEW_TEXTURE_DIR;
+ 
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index 2bc9921..dad5fb3 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -1851,9 +1851,8 @@ void retro_run(void) {
+          environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, nullptr);
+          return;
+       case BootState::Booting:
+-         // Not done yet. Do maintenance stuff and bail.
++         // Not done yet. Forja: no frame is announced, so its opening screen stays until the game draws.
+          retro_input();
+-         ctx->SwapBuffers();
+          return;
+       case BootState::Off:
+          // shouldn't happen.
+@@ -1933,7 +1932,7 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info *info,
+ 
+ size_t retro_serialize_size(void)
+ {
+-   if (!gpu) // The HW renderer isn't ready on first pass.
++   if (!gpu || g_pendingBoot) // The HW renderer isn't ready on first pass.
+       return 134217728; // 128MB ought to be enough for anybody.
+ 
+    ScopedContextLock contextLock;
+@@ -1947,7 +1946,7 @@ size_t retro_serialize_size(void)
+ }
+ 
+ bool retro_serialize(void *data, size_t size) {
+-   if (!gpu) // The HW renderer isn't ready on first pass.
++   if (!gpu || g_pendingBoot) // The HW renderer isn't ready on first pass.
+       return false;
+ 
+    // TODO: Libretro API extension to use the savestate queue
+@@ -1975,7 +1974,7 @@ bool retro_serialize(void *data, size_t size) {
+ bool retro_unserialize(const void *data, size_t size) {
+    // The HW renderer isn't ready on first pass.
+    // So we save the data until we are ready to use it.
+-   if (!gpu) {
++   if (!gpu || g_pendingBoot) {
+       void *buffer = malloc(size);
+       if (!buffer)
+          return false;

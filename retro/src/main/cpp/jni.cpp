@@ -15,6 +15,8 @@
 #include <condition_variable>
 #include <cstdio>
 #include <deque>
+#include <map>
+#include <zlib.h>
 #include <thread>
 #include "nucleo.h"
 #include "estica.h"
@@ -249,6 +251,54 @@ F(jboolean, volta)(JNIEnv* e, jclass, jbyteArray a) {
     m->faz([&] { ok = m->nucleo.volta(v); if (ok && m->pausado) { m->nucleo.roda(); m->tela.desenha(m->nucleo.quadro, m->nucleo.proporcao(), m->imagem); } });
     return ok;
 }
+// O estado de um console com muita memória não passa pelo Java: tira() o guarda aqui, e guarda() o comprime no arquivo, no mesmo formato de app.forja.retro.Estados
+static std::mutex travaTirados; static std::map<jlong, std::vector<uint8_t>> tirados; static jlong ultimoTirado = 0;
+F(jlong, tira)(JNIEnv*, jclass) {
+    if (!m) return 0;
+    std::vector<uint8_t> v;
+    m->faz([&] { v = m->nucleo.estado(); });
+    if (v.empty()) return 0;
+    std::lock_guard<std::mutex> t(travaTirados);
+    tirados[++ultimoTirado] = std::move(v);
+    return ultimoTirado;
+}
+F(jboolean, guarda)(JNIEnv* e, jclass, jlong qual, jstring arquivo, jbyteArray cabeca) {
+    std::vector<uint8_t> v;
+    { std::lock_guard<std::mutex> t(travaTirados); auto i = tirados.find(qual); if (i == tirados.end()) return false; v = std::move(i->second); tirados.erase(i); }
+    std::vector<uint8_t> c(e->GetArrayLength(cabeca));
+    e->GetByteArrayRegion(cabeca, 0, (jsize) c.size(), (jbyte*) c.data());
+    size_t n = v.size(); while (n > 0 && !v[n - 1]) n--;      // o núcleo pede mais lugar do que usa; o fim em zeros é refeito ao ler
+    for (int k = 3; k >= 0; k--) c.push_back((uint8_t) (v.size() >> 8 * k));
+    FILE* a = fopen(str(e, arquivo).c_str(), "wb");
+    if (!a) return false;
+    bool ok = fwrite(c.data(), 1, c.size(), a) == c.size();
+    z_stream z = {}; ok = deflateInit(&z, 1) == Z_OK && ok;
+    std::vector<uint8_t> o(1 << 20);
+    z.next_in = v.data(); z.avail_in = (uInt) n;
+    for (int r = Z_OK; ok && r != Z_STREAM_END; ) { z.next_out = o.data(); z.avail_out = (uInt) o.size(); r = deflate(&z, Z_FINISH); size_t k = o.size() - z.avail_out; ok = r != Z_STREAM_ERROR && fwrite(o.data(), 1, k, a) == k; }
+    deflateEnd(&z);
+    return fclose(a) == 0 && ok;
+}
+/** Volta a um estado do arquivo; pula: o tamanho da cabeça, que o Java já conferiu */
+F(jboolean, voltaDe)(JNIEnv* e, jclass, jstring arquivo, jint pula) {
+    FILE* a = m ? fopen(str(e, arquivo).c_str(), "rb") : nullptr;
+    if (!a) return false;
+    uint8_t t[4]; bool ok = fseek(a, pula, SEEK_SET) == 0 && fread(t, 1, 4, a) == 4;
+    size_t n = ok ? (size_t) t[0] << 24 | t[1] << 16 | t[2] << 8 | t[3] : 0;
+    std::vector<uint8_t> v, i(1 << 20);
+    if (ok && n > 0 && n <= 512u << 20) {
+        v.resize(n);
+        z_stream z = {}; inflateInit(&z);
+        z.next_out = v.data(); z.avail_out = (uInt) n;
+        int r = Z_OK;
+        while (r == Z_OK) { z.next_in = i.data(); z.avail_in = (uInt) fread(i.data(), 1, i.size(), a); if (!z.avail_in) break; while (z.avail_in && r == Z_OK && z.avail_out) r = inflate(&z, Z_NO_FLUSH); if (!z.avail_out) break; }
+        ok = r == Z_STREAM_END || !z.avail_out;
+        inflateEnd(&z);
+    } else ok = false;
+    fclose(a);
+    if (ok) m->faz([&] { ok = m->nucleo.volta(v); if (ok && m->pausado) { m->nucleo.roda(); m->tela.desenha(m->nucleo.quadro, m->nucleo.proporcao(), m->imagem); } });
+    return ok;
+}
 // largura, altura e os pixels do último quadro
 F(jintArray, foto)(JNIEnv* e, jclass) {
     if (!m) return nullptr;
@@ -265,11 +315,11 @@ F(jintArray, foto)(JNIEnv* e, jclass) {
     if (a) e->SetIntArrayRegion(a, 0, (jsize) v.size(), v.data());
     return a;
 }
-// quadros por segundo, milissegundos por quadro, faltas de som, proporção, e onde o jogo está na tela
+// quadros por segundo, milissegundos por quadro, faltas de som, proporção, onde o jogo está na tela, e se ele desistiu de ligar
 F(jfloatArray, medidas)(JNIEnv* e, jclass) {
-    jfloat v[10] = {};
-    if (m) { v[0] = m->medeFps; v[1] = m->medeMs; v[2] = (float) m->som.faltas.load(); v[3] = m->nucleo.proporcao(); for (int i = 0; i < 4; i++) v[4 + i] = m->tela.ret[i]; v[8] = (float) m->nucleo.quadrosPorSegundo(); v[9] = 1e9f / m->periodo; }
-    jfloatArray a = e->NewFloatArray(10);
-    e->SetFloatArrayRegion(a, 0, 10, v);
+    jfloat v[11] = {};
+    if (m) { v[0] = m->medeFps; v[1] = m->medeMs; v[2] = (float) m->som.faltas.load(); v[3] = m->nucleo.proporcao(); for (int i = 0; i < 4; i++) v[4 + i] = m->tela.ret[i]; v[8] = (float) m->nucleo.quadrosPorSegundo(); v[9] = 1e9f / m->periodo; v[10] = m->nucleo.desistiu ? 1 : 0; }
+    jfloatArray a = e->NewFloatArray(11);
+    e->SetFloatArrayRegion(a, 0, 11, v);
     return a;
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Super Nintendo, Nintendo 64, Wii U, GameCube e Wii num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
+"""Super Nintendo, Nintendo 64, Wii U, GameCube, Wii e PSP num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
 joga, sai e vê se volta ao mesmo ponto. Uso: teste_consoles.py forja.apk saida/"""
 import gzip, io, os, sys, urllib.request, zipfile
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef le(b, o, v)")[0].replace("a[3] < 2150", "(a[1] + a[3]) // 2 < 2270"))   # um cartão no fim da página não sobe mais
@@ -253,6 +253,103 @@ def dolphin(parte):
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: dolphin", l)][-80:])); recomeca()
 
 
+PSP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-psp/saida")
+def disco_psp(codigo, titulo):
+    """O começo de um disco de PSP, sem jogo nenhum dentro: só o índice e o PARAM.SFO, para provar o nome e a capa"""
+    v = [("CATEGORY", "UG"), ("DISC_ID", codigo), ("TITLE", titulo)]; nomes = dados = indice = b""
+    for k, x in v:
+        x = x.encode() + b"\0"; m = (len(x) + 3) // 4 * 4; indice += struct.pack("<HHIII", len(nomes), 0x204, len(x), m, len(dados)); nomes += k.encode() + b"\0"; dados += x.ljust(m, b"\0")
+    nomes = nomes.ljust((len(nomes) + 3) // 4 * 4, b"\0"); o = 20 + len(indice); sfo = b"\0PSF" + struct.pack("<IIII", 0x101, o, o + len(nomes), len(v)) + indice + nomes + dados
+    d = bytearray(30 * 2048)
+    def e(o, nm, onde, tam, pasta):
+        l = 33 + len(nm) + (1 - len(nm) % 2); d[o] = l; struct.pack_into("<I", d, o + 2, onde); struct.pack_into("<I", d, o + 10, tam); d[o + 25] = 2 * pasta; d[o + 32] = len(nm); d[o + 33:o + 33 + len(nm)] = nm; return o + l
+    p = 16 * 2048; d[p] = 1; d[p + 1:p + 6] = b"CD001"; struct.pack_into("<I", d, p + 80, 30); struct.pack_into("<I", d, p + 158, 20); struct.pack_into("<I", d, p + 166, 2048)
+    e(e(e(20 * 2048, b"\0", 20, 2048, 1), b"\1", 20, 2048, 1), b"PSP_GAME", 21, 2048, 1); e(e(e(21 * 2048, b"\0", 21, 2048, 1), b"\1", 20, 2048, 1), b"PARAM.SFO", 23, len(sfo), 0)
+    d[23 * 2048:23 * 2048 + len(sfo)] = sfo; return bytes(d)
+
+
+def caixa(f):
+    """Onde a imagem da prova de PSP está na foto: a cor da conta é a que mais aparece com os dígitos dela"""
+    from PIL import Image
+    im = Image.open(f).convert("RGB"); w, h = im.size; q = im.resize((w // 4, h // 4), Image.NEAREST)
+    for n, c in sorted(q.getcolors(1 << 20), reverse=True)[:8]:
+        if all(5 <= x % 16 <= 11 for x in c):
+            p = [(i % q.width, i // q.width) for i, x in enumerate(q.getdata()) if x == c]; return im, (min(x for x, _ in p) * 4, min(y for _, y in p) * 4, max(x for x, _ in p) * 4 + 4, max(y for _, y in p) * 4 + 4)
+    return im, None
+def ponto_psp(f, x, y):
+    im, c = caixa(f)
+    if not c: return (0, 0, 0)
+    return im.getpixel((min(int(c[0] + x * (c[2] - c[0]) / 480), im.width - 1), min(int(c[1] + y * (c[3] - c[1]) / 272), im.height - 1)))
+
+
+def psp():
+    """A biblioteca, jogar, os botões, voltar ao ponto exato, o save do jogo e o ajuste que fica num jogo só"""
+    J = RAIZ + "/PSP/Jogos"
+    recomeca(); toca("PSP", False, 3); confere("psp-vazio", "Copie os jogos para Forja/PSP/Jogos.*")
+    poe(J + "/jogo.iso", disco_psp("ULUS10041", "GTA LCS")); poe(J + "/leia.zip", b"nada")
+    if not os.path.isfile(PSP + "/prova.iso"): falhas.append("psp: a prova não compilou"); return
+    adb("push", PSP + "/prova.iso", J + "/", t=300); adb("push", PSP + "/prova.pbp", J + "/", t=300)
+    recomeca(); toca("PSP", False, 3); procura(15); confere("psp-lista", "Prova de PSP", "Prova em PBP", "Grand Theft Auto.*", "3 jogos"); diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
+    diz(sh(f"find '{RAIZ}/PSP' | sort"))
+    def entra(jogo, botao, espera):
+        recomeca(); toca("PSP", False, 3); return toca(jogo + ", PSP", espera=4) and toca(botao, False, espera)
+    if not toca("Prova de PSP, PSP", espera=4): return
+    confere("psp-pagina", "Jogar", "Qualidade", "Tudo numa pasta só"); toca("Jogar", False, 4); foto("psp-abrindo"); time.sleep(16)
+    registro_do_motor = lambda: diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *:| F DEBUG|E AndroidRuntime| F libc", l)][-120:]))
+    if not jogo_na_tela("psp"): registro_do_motor(); return
+    fa = tira("psp-comeco"); a = conta(fa)
+    for _ in range(6):
+        if a >= 0: break
+        time.sleep(8); fa = tira("psp-comeco"); a = conta(fa)
+    time.sleep(10); fb = tira("psp-depois"); b = conta(fb); vez = ponto_psp(fb, 150, 150); diz(f"psp: conta {a} depois {b}; imagem em {caixa(fb)[1]}; abriu {vez}")
+    if not b > a >= 0: falhas.append("psp: a prova não anda"); registro_do_motor()
+    if not 15 < vez[1] < 45: falhas.append(f"psp: o save do jogo não foi gravado, {vez}")
+    from PIL import Image
+    L, H = Image.open(fb).size; vistos = set()
+    for nome, x, y in (("X", .75, .852), ("círculo", .893, .787), ("direita", .335, .713), ("cima", .212, .66)):
+        p = subprocess.Popen(["adb", "shell", f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 4} {int(H * y)} 4000"]); time.sleep(2.6); f = tira("psp-toque-" + nome.replace("í", "i")); p.wait()
+        r = [n for i, n in enumerate(("X", "círculo", "direita", "cima")) if min(ponto_psp(f, 150 + i * 60, 90)) > 180]; vistos |= set(r); diz(f"      toque em {nome}: acesos {r}")
+    if len(vistos) < 4: falhas.append(f"psp: só estes botões da tela chegaram ao jogo: {vistos}")
+    volta(); confere("psp-menu", "Voltar ao jogo", "Sair do jogo")
+    if not acha("Trapaças"): falhas.append("psp-menu: sem Trapaças, nem rolando")
+    fecha_menu(); time.sleep(2)
+    for vez in ("inicio", "botao"):
+        b = conta(tira("psp-antes-" + vez))
+        if vez == "inicio": sh("input keyevent 3"); time.sleep(10); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:psp)", ok=False)
+        else: volta(); toca("Sair do jogo", espera=8); confere("psp-saiu", "Continuar de onde parou")
+        diz(sh(f"find '{RAIZ}/PSP/Por jogo' -type f | xargs -d '\\n' ls -l", ok=False))
+        entra("Prova de PSP", "Continuar de onde parou", 8); serie = []
+        for k in range(6): serie.append(conta(tira(f"psp-{vez}-{k}"))); time.sleep(3)
+        jogo_na_tela("psp"); diz(f"psp, saindo por {vez}: conta antes {b}, ao voltar {serie}")
+        if not (serie[-1] > serie[-2] >= b > 0): falhas.append(f"psp, saindo por {vez}: não voltou ao mesmo ponto")
+    # com o jogo andando, a qualidade muda sem fechar
+    volta(); toca("Qualidade", espera=2); toca("Bonito: .*|Máximo: .*", espera=3); foto("psp-qualidade"); fecha_menu(); time.sleep(3); x = conta(tira("psp-bonito-1")); time.sleep(4); y = conta(tira("psp-bonito-2")); diz(f"psp: depois de mudar a qualidade, {x} e {y}")
+    if not y > x > 0: falhas.append("psp: parou ao mudar a qualidade")
+    # de lado
+    sh("wm user-rotation lock 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(5); foto("psp-deitado"); volta(); foto("psp-menu-deitado"); toca("Voltar ao jogo", espera=2); sh("wm user-rotation lock 0; wm set-fix-to-user-rotation default", ok=False); time.sleep(4)
+    # do começo: o save do próprio jogo continua lá
+    volta(); toca("Sair do jogo", espera=8); foto("psp-pagina-ponto"); diz(f"      página: {textos()[:60]}")
+    if toca("Abrir pelo save do jogo", espera=20):
+        f = tira("psp-do-comeco"); v = ponto_psp(f, 150, 150); diz(f"psp, pelo save: conta {conta(f)}, abriu {v}")
+        if not 45 < v[1] < 75: falhas.append(f"psp: o save do jogo não voltou, {v}")
+        volta(); toca("Sair do jogo", espera=6)
+    # o mesmo jogo em CHD e em ZIP, e o programa em PBP
+    for nome in ("prova.chd", "prova.zip"):
+        sh(f"rm '{J}/prova.iso' '{J}/prova.chd'", ok=False); adb("push", f"{PSP}/{nome}", J + "/", t=300); recomeca(); toca("PSP", False, 3); procura(12); recomeca(); toca("PSP", False, 3); confere("psp-" + nome[-3:], "Prova de PSP")
+        if toca("Prova de PSP, PSP", espera=4): toca("Jogar|Continuar de onde parou", False, 20); jogo_na_tela("psp"); f = tira("psp-jogo-" + nome[-3:]); diz(f"psp em {nome}: {conta(f)}"); falhas.extend([] if conta(f) > 0 else [f"psp: {nome} não abriu"])
+    entra("Prova em PBP", "Jogar", 18); f = tira("psp-pbp"); diz(f"psp em PBP: {conta(f)}")
+    if not conta(f) > 0: falhas.append("psp: o PBP não abriu")
+    # um disco que o motor recusa: o aviso, e não uma tela preta
+    entra("Grand Theft Auto.*", "Jogar", 12); foto("psp-recusado"); diz(f"      recusado: {textos()[:20]}")
+    if "O save de" in open(f"{SAIDA}/logcat.txt", errors="replace").read(): falhas.append("psp: um save não foi guardado no histórico")
+    # um ajuste num jogo só fica nele
+    recomeca(); toca("PSP", False, 3); toca("Prova em PBP, PSP", espera=4); toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca("Preencher a tela", espera=2); diz(do_app(f"cat {meta('mais/psp.json')}"))
+    recomeca(); toca("PSP", False, 3); toca("Grand Theft Auto.*, PSP", espera=4); toca("Imagem", espera=3); foto("psp-outro-jogo")
+    if "Preencher a tela" in " ".join(textos()): falhas.append("psp: o ajuste de um jogo passou para outro")
+    recomeca(); toca("PSP", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("psp-ajustes", "Ajustes do PSP", "Pasta de jogos", "Qualidade")
+    registro_do_motor()
+
+
 DANCA = os.path.join(os.path.dirname(PROVA), "Prova Just Dance")
 def g_da_tela(nome):
     """O acelerômetro que o programa de teste pintou, em g"""
@@ -313,6 +410,7 @@ try:
     if P.startswith("dolphin"): dolphin(P)
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
     if P == "camera": camera()
+    if P == "psp": psp()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):

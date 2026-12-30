@@ -27,15 +27,17 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 | `assets/dolphin`: ajustes por jogo, efeitos e arquivos livres que o motor usa no lugar dos do console | A pasta `Data/Sys` do Dolphin 2612 | GPL-2.0-or-later. As letras e o programa de som livres são de quem está citado lá |
 | `assets/forja/wiitdb-*.txt`: os nomes dos jogos de GameCube e Wii | [GameTDB](https://www.gametdb.com), pela pasta `Data/Sys` do Dolphin | Dados da comunidade do GameTDB |
 | As capas de GameCube e Wii, baixadas pelo app no aparelho | [GameTDB](https://www.gametdb.com) | Cada capa é de quem fez o jogo |
-| `assets/forja/jogos-*.tsv`: os nomes dos jogos | [No-Intro](https://no-intro.org), pela [libretro-database](https://github.com/libretro/libretro-database) | CC BY-SA 4.0 |
+| `libppsspp.so`: o PSP | [PPSSPP](https://github.com/hrydgard/ppsspp) 2.0.2 (commit facf1f4), de Henrik Rydgård e colaboradores, compilado por `.github/workflows/nucleo-psp.yml` com as mudanças de `nativo/ppsspp` | GPL-2.0-or-later. Traz o FFmpeg em LGPL-2.1-or-later e as partes listadas em `LICENSE.TXT` e na pasta `ext` do projeto dele |
+| `assets/psp-dados.zip`: letras, consertos por jogo, textos e efeitos que o motor de PSP lê | A pasta `assets` do PPSSPP 2.0.2. As letras são livres, feitas no lugar das do console | GPL-2.0-or-later, e a Roboto Condensed em Apache-2.0 |
+| `assets/forja/jogos-*.tsv`: os nomes dos jogos | [No-Intro](https://no-intro.org) e [Redump](http://redump.org), pela [libretro-database](https://github.com/libretro/libretro-database) | CC BY-SA 4.0 |
 | As capas, baixadas pelo app no aparelho | [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) | Cada capa é de quem fez o jogo |
 | Leitura de jogos em 7z | [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/) 1.28.0 | Apache-2.0 |
-| Leitura de patches xdelta com LZMA | [XZ for Java](https://tukaani.org/xz/java.html) 1.10 | 0BSD |
+| Leitura de patches xdelta e de discos CHD com LZMA | [XZ for Java](https://tukaani.org/xz/java.html) 1.10 | 0BSD |
 
-O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mudanças. A única diferença nos arquivos é o nome de duas bibliotecas do Peanuts (`libhook_impl.so` e `libmain_hook.so` viram `libnxhk_impl.so` e `libnxmn_hook.so`), feita por `scripts/baixar_nucleos.py`, para não se chocarem com as do ARMSX2. As do Super Nintendo e do Wii U são compiladas com os patches da pasta `nativo`, e no Wii U quatro bibliotecas também mudam de nome pelo mesmo motivo.
+O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mudanças. A única diferença nos arquivos é o nome de duas bibliotecas do Peanuts (`libhook_impl.so` e `libmain_hook.so` viram `libnxhk_impl.so` e `libnxmn_hook.so`), feita por `scripts/baixar_nucleos.py`, para não se chocarem com as do ARMSX2. As do Super Nintendo, do PSP e do Wii U são compiladas com os patches da pasta `nativo`, e no Wii U quatro bibliotecas também mudam de nome pelo mesmo motivo.
 
 O que o Forja mudou no código dos dois projetos está no histórico deste repositório: o primeiro commit traz os arquivos como eram, e os seguintes trazem as mudanças. Ficaram de fora os atualizadores, o envio de relatórios aos servidores deles e o SDK do Discord, que é proprietário.
 
 Os kits trazem tabelas, perfis e correções para montar o jogo que a pessoa já tem. Não trazem arquivos de jogo, chaves nem firmware.
 
-"PlayStation" é marca da Sony. "Nintendo Switch", "Wii U", "Wii", "GameCube", "Nintendo 64" e "Super Nintendo" são marcas da Nintendo.
+"PlayStation" e "PSP" são marcas da Sony. "Nintendo Switch", "Wii U", "Wii", "GameCube", "Nintendo 64" e "Super Nintendo" são marcas da Nintendo.
