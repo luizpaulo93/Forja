@@ -577,8 +577,9 @@ void hle_sistema() {
 void video_para(); void util_para();
 int roda_programa(const std::string& arquivo, const std::string& dados) {
     if (!M) {
-        M = (u8*)mmap(nullptr, 0x100010000ull, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-        if (M == MAP_FAILED) { M = nullptr; ultimo_erro = "sem espaço de endereços para a memória do console"; return -1; }
+        // Outros 4 GB fechados logo depois: um endereço mais um tamanho nunca alcança a memória do app
+        M = (u8*)mmap(nullptr, 0x200010000ull, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (M == MAP_FAILED || mprotect(M, 0x100010000ull, PROT_READ | PROT_WRITE)) { M = nullptr; ultimo_erro = "sem espaço de endereços para a memória do console"; return -1; }
         mprotect(M, 0x10000, PROT_NONE);
     }
     P = {}; P.dados = dados; P.caminho_real = arquivo; P.pasta_real = arquivo.substr(0, arquivo.find_last_of('/'));
