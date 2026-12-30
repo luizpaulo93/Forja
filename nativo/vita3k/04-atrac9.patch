@@ -1,0 +1,35 @@
+diff --git a/vita3k/codec/src/atrac9.cpp b/vita3k/codec/src/atrac9.cpp
+index ed46595..68fc883 100644
+--- a/vita3k/codec/src/atrac9.cpp
++++ b/vita3k/codec/src/atrac9.cpp
+@@ -30,6 +30,8 @@ extern "C" {
+ #include <util/log.h>
+ 
+ #include <algorithm>
++#include <cstring>
++#include <vector>
+ 
+ struct FFMPEGAtrac9Info {
+     uint32_t version;
+@@ -86,6 +88,21 @@ void Atrac9DecoderState::load_state(const Atrac9DecoderSavedState *src) {
+         std::copy_n(src->prev_values[1], 256, frame.Channels[1]->Mdct.ImdctPrevious);
+ }
+ 
++// The bounded decoder this file calls is not in the published LibAtrac9 submodule.
++// The bit reader never checks the end of the data, so a broken frame could read past it:
++// decode from a copy followed by zeros, and refuse a frame that needed more than there was.
++static int Atrac9DecodeBounded(void *handle, const uint8_t *data, uint32_t size, short *pcm, int *used) {
++    constexpr size_t padding = 16 * 1024;
++    thread_local std::vector<uint8_t> copy;
++    copy.assign(size + padding, 0);
++    if (data)
++        memcpy(copy.data(), data, size);
++    const int res = Atrac9Decode(handle, copy.data(), pcm, used);
++    if (res == At9Status::ERR_SUCCESS && static_cast<uint32_t>(*used) > size)
++        return At9Status::ERR_UNPACK_SUPERFRAME_FLAG_INVALID;
++    return res;
++}
++
+ bool Atrac9DecoderState::send(const uint8_t *data, uint32_t size) {
+     Atrac9CodecInfo *info = static_cast<Atrac9CodecInfo *>(atrac9_info);
+ 
