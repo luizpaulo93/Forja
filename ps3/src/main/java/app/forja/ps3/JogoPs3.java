@@ -88,6 +88,7 @@ public final class JogoPs3 extends Activity implements app.forja.tela.Ajuda.DeCo
         Motor.ouvinte = this;
         aberto = true;
         AbertoMais.abriu(this, "ps3", chave);
+        abertaEm = valor(Ps3.RESOLUCAO);
         Motor.abre(jogo, dados.getPath(), num(Ps3.RESOLUCAO), i.getIntExtra("forja.registro", 1));
         aplica();
         mao.postDelayed(relogio, 1000);
@@ -224,6 +225,8 @@ public final class JogoPs3 extends Activity implements app.forja.tela.Ajuda.DeCo
         menu.mostra();
     }
     void fechouMenu() { menuAberto = false; aplica(); some(); if (naFrente && !fim) Motor.pausa(false); }
+    /** A resolução com que este programa abriu. O automático pode já ter anotado outra para a próxima vez */
+    String abertaEm = "";
     void reabre() {
         startActivity(new Intent(getIntent()).setClassName(getPackageName(), Contrato.REABRE).putExtra(Contrato.ATIVIDADE, getClass().getName()).putExtra(Contrato.PROCESSO, ":ps3").putExtra("forja.pediu", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         sai();

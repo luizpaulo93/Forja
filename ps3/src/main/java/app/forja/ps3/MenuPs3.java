@@ -81,7 +81,7 @@ final class MenuPs3 {
 
     private final ListaOpcoes.Fonte fonte = new ListaOpcoes.Fonte() {
         @Override public String le(Opcoes.Opcao q) { return a.valor(q); }
-        @Override public void escreve(Opcoes.Opcao q, String v) { String antes = a.valor(q); Ps3.MAIS.muda(a, a.chave, q, v); if (q.reabre && !antes.equals(v)) reabrir = true; a.aplica(); }
+        @Override public void escreve(Opcoes.Opcao q, String v) { Ps3.MAIS.muda(a, a.chave, q, v); if (q == Ps3.RESOLUCAO) reabrir = !a.abertaEm.equals(a.valor(Ps3.RESOLUCAO)); a.aplica(); }
     };
     private void ajustes(String grupo) {
         if (grupo.equals("Qualidade")) PUi.add(corpo, PUi.small(a, "Mudar isto leva o jogo para o nível Avançado."), 8);
@@ -95,9 +95,8 @@ final class MenuPs3 {
         new Sheet(a).setTitle("Qualidade").setSingleChoiceItems(l, Ps3.MAIS.nivel(a, a.chave), (d, w) -> {
             d.dismiss();
             if (w == Qualidade.AVANCADO) { vai("Qualidade"); return; }
-            String antes = a.valor(Ps3.RESOLUCAO);
             Ps3.MAIS.nivel(a, a.chave, w);
-            if (!antes.equals(a.valor(Ps3.RESOLUCAO))) reabrir = true;
+            reabrir = !a.abertaEm.equals(a.valor(Ps3.RESOLUCAO));
             monta();
         }).setNegativeButton("Cancelar", null).show();
     }

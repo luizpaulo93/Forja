@@ -159,7 +159,7 @@ public final class Inicio {
         int k = console(a);
         continua();
         java.util.Set<String> sw = ForjaSwitch.naBiblioteca;
-        int n = k == PS2 ? JogosPs2.lista.size() : k >= SNES ? JogosMais.de(de(k)).size() : (sw == null ? 0 : sw.size()) + (k == TODOS ? JogosPs2.lista.size() + JogosMais.lista.size() : 0);
+        int n = k == PS2 ? JogosPs2.lista.size() : k >= SNES ? JogosMais.de(de(k)).size() : (sw == null ? 0 : sw.size()) + (k == TODOS ? JogosPs2.lista.size() + (int) JogosMais.lista.stream().filter(j -> !j.chave.equals(Ps3.DEMONSTRACAO)).count() : 0);
         boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
         conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
         String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
@@ -228,6 +228,7 @@ public final class Inicio {
     /** Um dos consoles novos em Todos: uma fileira que desliza, só quando há jogos dele */
     private void fileira(Pastas.Console k) {
         List<JogosMais.Jogo> l = JogosMais.de(k);
+        l.removeIf(j -> j.chave.equals(Ps3.DEMONSTRACAO));   // a demonstração fica só na aba do PS3
         if (l.isEmpty() || Mais.de(k) == null) return;
         l.sort((x, y) -> Long.compare(JogosMais.jogado(a, y), JogosMais.jogado(a, x)));
         PUi.add(mais, PUi.section(a, JogosMais.nome(k) + (k == Pastas.Console.WIIU || k == Pastas.Console.PS3 ? " (experimental)" : "")), mais.getChildCount() == 0 ? 0 : 18);

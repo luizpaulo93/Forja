@@ -16,6 +16,13 @@ def anda(nome):
     a = tira(nome + "-1"); time.sleep(4); b = tira(nome + "-2"); d = igual(a, b); diz(f"{nome}: difere {d:.2f}, medida {fps()}")
     if d < .05: falhas.append(f"{nome}: a imagem não anda")
     return b
+def no_menu(alvo, espera=2):
+    """O painel do jogo, com a tela deitada: rola do lado direito, dentro dele"""
+    for _ in range(6):
+        p = acha(alvo, False)
+        if p and p[1] < 1040: sh(f"input tap {p[0]} {p[1]}"); time.sleep(espera); return True
+        sh("input swipe 1800 900 1800 500 300"); time.sleep(1)
+    falhas.append(f"menu: não achei '{alvo}'"); diz(f"FALHA menu: não achei '{alvo}'; na tela: {textos()[:40]}"); foto("nao-achei"); return False
 import subprocess
 registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
 try:
@@ -36,8 +43,8 @@ try:
         volta(); confere("ps3-menu", "Voltar ao jogo", "Sair do jogo", "Qualidade")
         um = fps(); time.sleep(12); dois = fps(); diz(f"ps3 no menu: {um} e {dois}")
         if int(dois[3]) - int(um[3]) > 60: falhas.append("ps3: o programa não parou no menu")
-        toca("Controle", espera=2); foto("ps3-menu-controle"); volta(); toca("Geral", espera=2); toca("Mostrar quadros por segundo", espera=2); volta()
-        toca("Qualidade", espera=2); toca("Fluido: .*", espera=2); fecha_menu(); time.sleep(16); jogo_na_tela("ps3"); anda("ps3-480"); m = fps(); diz(f"ps3 em 480p: {m}")
+        no_menu("Controle"); foto("ps3-menu-controle"); volta(); no_menu("Geral"); no_menu("Mostrar quadros por segundo"); volta()
+        no_menu("Qualidade"); no_menu("Fluido: .*"); foto("ps3-menu-fluido"); fecha_menu(); time.sleep(16); jogo_na_tela("ps3"); anda("ps3-480"); m = fps(); diz(f"ps3 em 480p: {m}")
         if not m or not m[1].endswith("x480"): falhas.append(f"ps3: pediu 480p e ficou em {m}")
         sh("input keyevent 3"); time.sleep(3); sh(f"am start -W -n {PAC}/dev.peanuts.app.MainActivity", ok=False); time.sleep(4); foto("ps3-inicio-de-novo")
     recomeca(); toca("Todos", False, 3); foto("ps3-todos")
@@ -47,7 +54,7 @@ try:
     if acha("Nota, PS3", False): falhas.append("ps3: um arquivo que não é de PS3 entrou na lista")
     if abre("[Pp]rotegido", 8): confere("ps3-protegido", "Este programa não abriu", "protegido"); toca("Fechar", False, 4)
     aba()
-    if abre("Meu [Pp]rograma"): jogo_na_tela("ps3"); anda("ps3-solto"); volta(); toca("Sair do jogo", espera=5); foto("ps3-saiu")
+    if abre("Meu [Pp]rograma"): jogo_na_tela("ps3"); anda("ps3-solto"); volta(); no_menu("Sair do jogo", 5); foto("ps3-saiu")
     aba(); toca(r"Ajustes \(X\)", False, 3); confere("ps3-ajustes", "Ajustes do PS3", "Pasta de jogos", "Imagem", "Som")
     diz(sh(f"ls -R {RAIZ}/PS3 | head -40", ok=False))
 except Exception as e:
