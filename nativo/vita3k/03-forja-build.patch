@@ -1,0 +1,12 @@
+diff --git a/vita3k/util/include/util/fork_build.h b/vita3k/util/include/util/fork_build.h
+new file mode 100644
+index 0000000..c586822
+--- /dev/null
++++ b/vita3k/util/include/util/fork_build.h
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++// Forja: Vita3K+ 1.4 includes this header but did not publish it. Two names for the log
++#pragma once
++
++#define FORK_BUILD_SEQ 0
++#define FORK_BUILD_CHANGES "Forja"

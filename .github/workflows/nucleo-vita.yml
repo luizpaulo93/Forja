@@ -46,7 +46,9 @@ jobs:
           set -o pipefail
           vcpkg install --triplet arm64-android 2>&1 | tee ../vita.log | tail -20
           mkdir -p android/app/assets && cp -r data android/app/assets/data && cp -r vita3k/shaders-builtin android/app/assets/shaders-builtin
-          cd android && sh ./gradlew :app:mergeReleaseNativeLibs --console=plain 2>&1 | tee -a ../../vita.log | grep -v 'Building C\|^  *\[' | tail -200
+          cd android && sh ./gradlew :app:mergeReleaseNativeLibs --console=plain 2>&1 | tee -a ../../vita.log | grep -v 'Building C\|^  *\[' | tail -200 || {
+            # todos os erros de uma vez, em vez de um por volta
+            ninja -k 0 -C app/.cxx/Release/*/arm64-v8a 2>&1 | grep -E 'error|FAILED' | cut -c1-300 | tee -a ../../vita.log | tail -60; exit 1; }
       - name: Guarda
         if: always()
         run: |
