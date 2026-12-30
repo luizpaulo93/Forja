@@ -13,7 +13,7 @@ env:
   GH_REPO: ${{ github.repository }}
   RASCUNHO: nucleos-novos
   NDK: '27.3.13750724'
-  LIBS: wiiu-libs-2.zip   # um nome por versão do motor: o APK de cada ramo pega a sua
+  ZIP_DAS_LIBS: wiiu-libs-2.zip   # um nome por versão do motor: o APK de cada ramo pega a sua
   PACOTES: 496df20311147cfd22523445eea71961115602ab
 jobs:
   rascunho:
@@ -48,7 +48,7 @@ jobs:
           gzip -kf wiiu.log; gh release upload $RASCUNHO wiiu.log.gz --clobber
           A=$PWD/$(ls fractal/src/android/app/build/outputs/apk/release/*.apk | head -1)
           mkdir s && cd s && unzip -q $A 'lib/*' && unzip -l $A > ../wiiu-conteudo.txt
-          (cd lib/arm64-v8a && zip -9 -q ../../../$LIBS *.so)
+          (cd lib/arm64-v8a && zip -9 -q ../../../$ZIP_DAS_LIBS *.so)
           # Os arquivos que o motor lê: os perfis dos jogos, as fontes, e os pacotes gráficos da comunidade (CC0), que trazem as resoluções
           git clone -q https://github.com/cemu-project/cemu_graphic_packs ../pacotes && git -C ../pacotes checkout -q $PACOTES
           mkdir -p d/dados d/graphicPacks && cp -r ../fractal/bin/gameProfiles ../fractal/bin/resources d/dados/
@@ -56,5 +56,5 @@ jobs:
           (cd ../pacotes && find . -name rules.txt -not -path './docs/*' -printf '%h\n' | sort -u | tar cf - --exclude-vcs -T - ) | tar xf - -C d/graphicPacks
           printf 'forja-%s' $PACOTES > d/graphicPacks/version.txt
           (cd d && find . -exec touch -d 2026-01-01T00:00:00Z {} + && find . -type f | LC_ALL=C sort | zip -X -9 -q ../../wiiu-dados.zip -@)
-          cd .. && sha256sum $LIBS wiiu-dados.zip | tee wiiu.sha256
-          gh release upload $RASCUNHO $LIBS wiiu-dados.zip wiiu.sha256 wiiu-conteudo.txt --clobber
+          cd .. && sha256sum $ZIP_DAS_LIBS wiiu-dados.zip | tee wiiu.sha256
+          gh release upload $RASCUNHO $ZIP_DAS_LIBS wiiu-dados.zip wiiu.sha256 wiiu-conteudo.txt --clobber
