@@ -504,6 +504,8 @@ static u32 leve_solta(u32 a, Thread* t) {
     u32 q = r32(a + 12); if (q > 1) { w32(a + 12, q - 1); return OK; }
     leve_passa(a); return OK;
 }
+std::shared_ptr<FilaEventos> acha_fila(u64 chave) { for (auto& [id, o] : objetos) if (auto f = std::dynamic_pointer_cast<FilaEventos>(o); f && f->viva && f->chave == chave) return f; return nullptr; }
+u32 cria_fila(u64 chave, u32 cabe) { auto f = std::make_shared<FilaEventos>(); f->cabe = cabe; f->chave = chave; f->id = poe_objeto(C_FILA, f); return f->id; }
 #define H(lib, nid, nome, ...) hle_registra(lib, nid, nome, [](Ppu& c) { __VA_ARGS__ })
 static u32 saida1 = 0, saida2 = 0;
 void hle_sistema() {
@@ -572,6 +574,7 @@ void hle_sistema() {
 }
 
 // ---- processo ----
+void video_para(); void util_para();
 int roda_programa(const std::string& arquivo, const std::string& dados) {
     if (!M) {
         M = (u8*)mmap(nullptr, 0x100010000ull, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
@@ -596,7 +599,7 @@ int roda_programa(const std::string& arquivo, const std::string& dados) {
         Tranca k(K); t->fim.wait(k, [&] { return t->acabou || parando.load(); });
     }
     if (!parando) para_tudo();
-    espera_threads();
+    espera_threads(); video_para(); util_para();
     for (auto& [id, a] : abertos) { if (a.fd >= 0) close(a.fd); if (a.d) closedir(a.d); }
     return codigo_saida;
 }
