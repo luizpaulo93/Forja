@@ -234,7 +234,7 @@ def dolphin(pasta):
 
 
 # O do PS Vita sai de nucleo-vita.yml: o Vita3K+ 1.4 com o nativo/vita3k do Forja. O driver aberto das placas Adreno, de driver-adreno.yml (Mesa 26.3.3)
-VITA = {'vita-libs.zip': 'da217b76001145b461c04458a4e0da018b34d8802524a83439036aa2fe85b39b', 'vita-dados.zip': 'd0b12a62f64542066cc8b66c92a85282c1ee9467f7881e7495c86eca4a81e418'}
+VITA = {'vita-libs.zip': '8427b55fbfdf5be19a41c63a771234c6157582190a69689e3a88f714f5a02177', 'vita-dados.zip': 'd0b12a62f64542066cc8b66c92a85282c1ee9467f7881e7495c86eca4a81e418'}
 ADRENO = 'f8f06dd1fbe6b549c03299b024448e06bd0035e8d86da365ffd21302dddc2b62'
 TROCAS_VITA = {b'libhook_impl.so': b'libvthk_impl.so', b'libmain_hook.so': b'libvtmn_hook.so', b'libfile_redirect_hook.so': b'libvtfr_redirect_hook.so',
                b'libgsl_alloc_hook.so': b'libvtg_alloc_hook.so'}
