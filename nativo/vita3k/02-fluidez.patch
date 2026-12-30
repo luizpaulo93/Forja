@@ -1,0 +1,390 @@
+diff --git a/vita3k/android/jni/native_session.cpp b/vita3k/android/jni/native_session.cpp
+index 09373e2..cdd22b9 100644
+--- a/vita3k/android/jni/native_session.cpp
++++ b/vita3k/android/jni/native_session.cpp
+@@ -8,6 +8,7 @@
+ 
+ #include "android_state.h"
+ 
++#include <util/forja_threads.h>
+ #include <app/functions.h>
+ #include <ime/keyboard.h>
+ #include <io/state.h>
+@@ -77,6 +78,22 @@ Java_org_vita3k_emulator_NativeLib_setPauseReasonEnabled(JNIEnv *, jclass, jint
+     return controller->set_pause_reason(reason, enabled == JNI_TRUE) ? JNI_TRUE : JNI_FALSE;
+ }
+ 
++// Forja: [frames per second, the longest frame in ms] since the last call
++JNIEXPORT jfloatArray JNICALL
++Java_org_vita3k_emulator_NativeLib_takeStats(JNIEnv *env, jclass) {
++    float stats[2]{};
++    forja::take_stats(stats[0], stats[1]);
++    jfloatArray result = env->NewFloatArray(2);
++    if (result)
++        env->SetFloatArrayRegion(result, 0, 2, stats);
++    return result;
++}
++
++JNIEXPORT void JNICALL
++Java_org_vita3k_emulator_NativeLib_setFastCores(JNIEnv *, jclass, jint mode) {
++    forja::set_fast_cores(mode);
++}
++
+ JNIEXPORT jboolean JNICALL
+ Java_org_vita3k_emulator_NativeLib_isAppRunning(JNIEnv *, jclass) {
+     auto *controller = get_app_session_controller();
+diff --git a/vita3k/kernel/src/kernel.cpp b/vita3k/kernel/src/kernel.cpp
+index 7dcb3ec..8877b82 100644
+--- a/vita3k/kernel/src/kernel.cpp
++++ b/vita3k/kernel/src/kernel.cpp
+@@ -30,6 +30,7 @@
+ #include <kernel/sync_primitives.h>
+ #include <mem/ptr.h>
+ #include <nids/functions.h>
++#include <util/forja_threads.h>
+ #include <util/lock_and_find.h>
+ #include <util/log.h>
+ 
+@@ -74,6 +75,7 @@ static int SDLCALL thread_function(void *data) {
+     delete static_cast<ThreadParams *>(data);
+     const ThreadStatePtr thread = params.kernel->get_thread(params.thid);
+     set_current_thread_state(params.thid, thread);
++    forja::game_thread();
+ #ifdef TRACY_ENABLE
+     if (!thread->name.empty()) {
+         tracy::SetThreadName(thread->name.c_str());
+diff --git a/vita3k/modules/SceGxm/SceGxm.cpp b/vita3k/modules/SceGxm/SceGxm.cpp
+index 5d69b4d..161cb40 100644
+--- a/vita3k/modules/SceGxm/SceGxm.cpp
++++ b/vita3k/modules/SceGxm/SceGxm.cpp
+@@ -52,6 +52,7 @@
+ #include <renderer/functions.h>
+ #include <renderer/state.h>
+ #include <renderer/types.h>
++#include <util/forja_threads.h>
+ #include <util/align.h>
+ #include <util/bytes.h>
+ #include <util/log.h>
+@@ -907,6 +908,7 @@ std::string to_debug_str<SceGxmTransferFlags>(const MemState &mem, SceGxmTransfe
+ }
+ 
+ static void display_entry_thread(EmuEnvState &emuenv) {
++    forja::game_thread();
+     auto &display_queue = emuenv.gxm.display_queue;
+     const Address callback_address = emuenv.gxm.params.displayQueueCallback.address();
+     const ThreadStatePtr display_thread = emuenv.kernel.get_thread(emuenv.gxm.display_queue_thread);
+diff --git a/vita3k/renderer/src/batch.cpp b/vita3k/renderer/src/batch.cpp
+index 453fea7..1f10fa9 100644
+--- a/vita3k/renderer/src/batch.cpp
++++ b/vita3k/renderer/src/batch.cpp
+@@ -30,6 +30,7 @@
+ #include <functional>
+ #include <overlay/display_manager.h>
+ #include <overlay/shader_precompile_progress.h>
++#include <util/forja_threads.h>
+ #include <util/log.h>
+ 
+ #include <atomic>
+@@ -42,6 +43,11 @@
+ 
+ struct FeatureState;
+ 
++#ifdef __ANDROID__
++#include <sys/resource.h>
++#include <unistd.h>
++#endif
++
+ namespace renderer {
+ Command *generic_command_allocate() {
+     return new Command;
+@@ -301,6 +307,10 @@ void reset_command_list(CommandList &command_list) {
+ }
+ 
+ static void render_loop(renderer::State &state, DisplayState &display, GxmState &gxm, MemState &mem, Config &config) {
++    forja::game_thread();
++#ifdef __ANDROID__
++    setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), -4); // THREAD_PRIORITY_DISPLAY
++#endif
+     if (state.precompile_requested) {
+         auto progress_overlay = state.overlay_manager
+             ? state.overlay_manager->create<overlay::shader_precompile_progress>()
+@@ -390,8 +400,11 @@ static void render_loop(renderer::State &state, DisplayState &display, GxmState
+                 }
+             }
+ 
++            const bool from_the_game = state.should_display;
+             state.render_frame(display, gxm, mem);
+             state.swap_window();
++            if (from_the_game)
++                forja::frame_done();
+             state.async_flip_requested.store(false, std::memory_order_relaxed);
+ 
+ #ifdef TRACY_ENABLE
+diff --git a/vita3k/renderer/src/vulkan/context.cpp b/vita3k/renderer/src/vulkan/context.cpp
+index a5566fd..2adbb31 100644
+--- a/vita3k/renderer/src/vulkan/context.cpp
++++ b/vita3k/renderer/src/vulkan/context.cpp
+@@ -26,6 +26,7 @@
+ #include <gxm/functions.h>
+ #include <renderer/functions.h>
+ 
++#include <util/forja_threads.h>
+ #include <util/log.h>
+ #include <util/overloaded.h>
+ 
+@@ -50,6 +51,7 @@ void VKState::stop_gpu_request_wait_thread() {
+ }
+ 
+ void VKState::wait_thread_function(const MemState &mem) {
++    forja::game_thread();
+     VKState &state = *this;
+     // try to wait for multiple fences at the same time if possible
+     std::vector<vk::Fence> fences;
+diff --git a/vita3k/util/CMakeLists.txt b/vita3k/util/CMakeLists.txt
+index 3f9d3f3..f7826f0 100644
+--- a/vita3k/util/CMakeLists.txt
++++ b/vita3k/util/CMakeLists.txt
+@@ -4,6 +4,7 @@ add_library(
+ 	src/android_driver.cpp
+ 	src/arm.cpp
+ 	src/float_to_half.cpp
++	src/forja_threads.cpp
+ 	src/fs_utils.cpp
+ 	src/hash.cpp
+ 	src/instrset_detect.cpp
+diff --git a/vita3k/util/include/util/forja_threads.h b/vita3k/util/include/util/forja_threads.h
+new file mode 100644
+index 0000000..23ca81e
+--- /dev/null
++++ b/vita3k/util/include/util/forja_threads.h
+@@ -0,0 +1,22 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++// Forja: what a phone needs that a desktop doesn't, so that a heavy game keeps its pace. Written for Forja; the ideas are the ones that ARMSX2 and Dolphin use on Android:
++// keep the threads of the game off the smallest cores, and tell the system how long each frame takes so that it raises the clock before a frame is late.
++#pragma once
++
++#include <cstdint>
++
++namespace forja {
++
++// The current thread belongs to the game: it stays on the big and middle cores when the phone has enough of them, and counts in the hint session
++void game_thread();
++
++// The render thread presented a frame. Reports the time since the last one to the system (ADPF)
++void frame_done();
++
++// frames per second and the longest frame, in ms, since the last call
++void take_stats(float &fps, float &worst_ms);
++
++// -1: decide by the cores; 0: off; 1: on. Read when a thread starts
++void set_fast_cores(int mode);
++
++} // namespace forja
+diff --git a/vita3k/util/src/forja_threads.cpp b/vita3k/util/src/forja_threads.cpp
+new file mode 100644
+index 0000000..0b67b8b
+--- /dev/null
++++ b/vita3k/util/src/forja_threads.cpp
+@@ -0,0 +1,202 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#include <util/forja_threads.h>
++
++#include <util/log.h>
++
++#include <algorithm>
++#include <atomic>
++#include <chrono>
++#include <mutex>
++#include <vector>
++
++#ifdef __ANDROID__
++#include <cerrno>
++#include <cstdio>
++#include <cstring>
++#include <dlfcn.h>
++#include <sched.h>
++#include <sys/syscall.h>
++#include <unistd.h>
++#endif
++
++namespace forja {
++
++static std::atomic<int> fast_cores_mode{ -1 };
++static std::atomic<uint32_t> frames{ 0 };
++static std::atomic<int64_t> worst_ns{ 0 }, stats_start_ns{ 0 };
++
++static int64_t now_ns() {
++    return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
++}
++
++void set_fast_cores(const int mode) {
++    fast_cores_mode = mode;
++}
++
++void take_stats(float &fps, float &worst_ms) {
++    const int64_t now = now_ns();
++    const int64_t before = stats_start_ns.exchange(now);
++    const uint32_t count = frames.exchange(0);
++    worst_ms = static_cast<float>(worst_ns.exchange(0)) / 1e6f;
++    fps = before && now > before ? static_cast<float>(count) * 1e9f / static_cast<float>(now - before) : 0.f;
++}
++
++#ifdef __ANDROID__
++
++// The cores that aren't in the slowest cluster. Empty when that would leave fewer than four, or when the cores are all alike
++static const cpu_set_t *fast_cores() {
++    static cpu_set_t set;
++    static const bool useful = [] {
++        CPU_ZERO(&set);
++        const int count = static_cast<int>(std::min<long>(sysconf(_SC_NPROCESSORS_CONF), CPU_SETSIZE));
++        std::vector<long> speed(count, 0);
++        for (int i = 0; i < count; i++) {
++            char path[96];
++            snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", i);
++            if (FILE *f = fopen(path, "r")) {
++                if (fscanf(f, "%ld", &speed[i]) != 1)
++                    speed[i] = 0;
++                fclose(f);
++            }
++            if (speed[i] <= 0)
++                return false; // a core that can't be read: leave the choice to the system
++        }
++        if (speed.empty())
++            return false;
++        const long slowest = *std::min_element(speed.begin(), speed.end());
++        int kept = 0;
++        for (int i = 0; i < count; i++) {
++            if (speed[i] > slowest) {
++                CPU_SET(i, &set);
++                kept++;
++            }
++        }
++        LOG_INFO("[FORJA] {} of {} cores are faster than {} kHz; the game's threads {}", kept, count, slowest, kept >= 4 ? "stay on them" : "use them all");
++        return kept >= 4;
++    }();
++    return useful ? &set : nullptr;
++}
++
++// ADPF, by dlsym because the NDK declares it from Android 13 on
++struct Hints {
++    void *manager = nullptr;
++    void *session = nullptr;
++    void *(*create)(void *, const int32_t *, size_t, int64_t) = nullptr;
++    int (*target)(void *, int64_t) = nullptr;
++    int (*report)(void *, int64_t) = nullptr;
++    int (*set_threads)(void *, const int32_t *, size_t) = nullptr;
++    void (*close)(void *) = nullptr;
++    std::mutex mutex;
++    std::vector<int32_t> tids;
++    bool changed = false;
++    int64_t target_ns = 0;
++
++    Hints() {
++        void *lib = dlopen("libandroid.so", RTLD_NOW);
++        if (!lib)
++            return;
++        const auto get = reinterpret_cast<void *(*)()>(dlsym(lib, "APerformanceHint_getManager"));
++        create = reinterpret_cast<decltype(create)>(dlsym(lib, "APerformanceHint_createSession"));
++        target = reinterpret_cast<decltype(target)>(dlsym(lib, "APerformanceHint_updateTargetWorkDuration"));
++        report = reinterpret_cast<decltype(report)>(dlsym(lib, "APerformanceHint_reportActualWorkDuration"));
++        close = reinterpret_cast<decltype(close)>(dlsym(lib, "APerformanceHint_closeSession"));
++        set_threads = reinterpret_cast<decltype(set_threads)>(dlsym(lib, "APerformanceHint_setThreads"));
++        if (get && create && target && report && close)
++            manager = get();
++    }
++
++    static bool alive(const int32_t tid) {
++        char path[48];
++        snprintf(path, sizeof(path), "/proc/self/task/%d", tid);
++        return access(path, F_OK) == 0;
++    }
++
++    // Called by the render thread alone, so the session itself needs no lock
++    void frame(const int64_t took_ns) {
++        if (!manager)
++            return;
++        // Vita games run at 30 or 60: whichever this frame is closer to is what it should have taken
++        const int64_t want = took_ns < 25'000'000 ? 16'666'667 : 33'333'333;
++        std::vector<int32_t> now;
++        {
++            const std::lock_guard<std::mutex> lock(mutex);
++            if (changed) {
++                changed = false;
++                std::erase_if(tids, [](const int32_t tid) { return !alive(tid); });
++                now = tids;
++            }
++        }
++        if (!now.empty()) {
++            if (!session || !set_threads || set_threads(session, now.data(), now.size()) != 0) {
++                if (session)
++                    close(session);
++                session = create(manager, now.data(), now.size(), want);
++                target_ns = want;
++                static bool said = false;
++                if (!said)
++                    LOG_INFO("[FORJA] performance hints: {} ({} threads)", session ? "on" : "refused by this device", now.size());
++                said = true;
++                if (!session) {
++                    manager = nullptr;
++                    return;
++                }
++            }
++        }
++        if (!session)
++            return;
++        if (want != target_ns) {
++            target(session, want);
++            target_ns = want;
++        }
++        report(session, std::clamp<int64_t>(took_ns, 1, 200'000'000));
++    }
++};
++
++static Hints &hints() {
++    static Hints h;
++    return h;
++}
++
++void game_thread() {
++    const int mode = fast_cores_mode.load();
++    if (mode != 0) {
++        if (const cpu_set_t *set = fast_cores()) {
++            if (sched_setaffinity(0, sizeof(*set), set) != 0) {
++                static std::once_flag once;
++                std::call_once(once, [err = errno] { LOG_WARN("[FORJA] the system refused the choice of cores: {}", strerror(err)); });
++            }
++        }
++    }
++    Hints &h = hints();
++    if (!h.manager)
++        return;
++    const auto tid = static_cast<int32_t>(syscall(SYS_gettid));
++    const std::lock_guard<std::mutex> lock(h.mutex);
++    if (h.tids.size() < 32 && std::find(h.tids.begin(), h.tids.end(), tid) == h.tids.end()) {
++        h.tids.push_back(tid);
++        h.changed = true;
++    }
++}
++
++#else
++void game_thread() {}
++#endif
++
++void frame_done() {
++    static thread_local int64_t last = 0;
++    const int64_t now = now_ns();
++    const int64_t took = now - last;
++    const bool first = last == 0;
++    last = now;
++    frames.fetch_add(1, std::memory_order_relaxed);
++    if (first || took > 1'000'000'000)
++        return; // a loading screen or a pause
++    int64_t worst = worst_ns.load(std::memory_order_relaxed);
++    while (took > worst && !worst_ns.compare_exchange_weak(worst, took)) {
++    }
++#ifdef __ANDROID__
++    hints().frame(took);
++#endif
++}
++
++} // namespace forja

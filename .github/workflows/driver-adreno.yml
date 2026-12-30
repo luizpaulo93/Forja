@@ -1,0 +1,63 @@
+# O driver de vídeo de código aberto para as GPUs Adreno (Snapdragon): o Turnip, da Mesa (licença MIT), compilado do código neste repositório. O motor de PS Vita usa
+# recursos que o driver da Qualcomm não aguenta. Sai como driver-adreno.zip no rascunho; o apk.yml o põe no app, conferido pelo SHA-256 de scripts/baixar_nucleos.py.
+name: Driver Adreno
+on:
+  push:
+    branches: [psp-vita]
+    paths: ['.github/workflows/driver-adreno.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-novos
+  NDK: 29.0.14206865
+  MESA: ''   # vazio: a versão estável mais nova
+jobs:
+  turnip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Código
+        run: |
+          U=https://gitlab.freedesktop.org/mesa/mesa.git
+          [ -n "$MESA" ] || MESA=$(git ls-remote --tags $U | sed 's#.*refs/tags/##' | grep -E '^mesa-[0-9]+\.[0-9]+\.[1-9][0-9]*$' | sort -V | tail -1)
+          git clone -q --depth 1 -b $MESA $U mesa && cd mesa && echo "$MESA $(git rev-parse HEAD)" | tee ../mesa-versao.txt
+      - name: Compila
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ninja-build bison flex glslang-tools patchelf > /dev/null
+          python3 -m venv ~/v && ~/v/bin/pip install -q 'meson>=1.4' mako packaging pyyaml && export PATH=$HOME/v/bin:$PATH
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;$NDK" > /dev/null || true
+          B=$ANDROID_HOME/ndk/$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin; mkdir -p vazio
+          cat > cruz.ini <<X
+          [binaries]
+          ar = '$B/llvm-ar'
+          c = ['$B/aarch64-linux-android33-clang']
+          cpp = ['$B/aarch64-linux-android33-clang++', '-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-static-libstdc++']
+          c_ld = 'lld'
+          cpp_ld = 'lld'
+          strip = '$B/llvm-strip'
+          pkg-config = ['env', 'PKG_CONFIG_LIBDIR=$PWD/vazio', '/usr/bin/pkg-config']
+          [host_machine]
+          system = 'android'
+          cpu_family = 'aarch64'
+          cpu = 'armv8'
+          endian = 'little'
+          X
+          sed -i 's/^          //' cruz.ini; set -o pipefail; cd mesa
+          meson setup ../b --cross-file ../cruz.ini --buildtype=release -Db_ndebug=true -Dstrip=true -Dplatforms=android -Dplatform-sdk-version=33 -Dandroid-stub=true -Dandroid-libbacktrace=disabled \
+            -Dgallium-drivers= -Dvulkan-drivers=freedreno -Dfreedreno-kmds=kgsl -Dvulkan-layers= -Dtools= -Degl=disabled -Dgles1=disabled -Dgles2=disabled -Dopengl=false -Dglx=disabled -Dgbm=disabled \
+            -Dllvm=disabled -Dspirv-tools=disabled -Dzstd=disabled -Dvideo-codecs= 2>&1 | tee ../driver.log | tail -60
+          ninja -C ../b src/freedreno/vulkan/libvulkan_freedreno.so 2>&1 | tee -a ../driver.log | tail -30
+      - name: Empacota
+        if: always()
+        run: |
+          gzip -kf driver.log; gh release upload $RASCUNHO driver.log.gz --clobber
+          mkdir s && cp b/src/freedreno/vulkan/libvulkan_freedreno.so s/vulkan.adreno.so && patchelf --set-soname vulkan.adreno.so s/vulkan.adreno.so
+          $ANDROID_HOME/ndk/$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --strip-unneeded s/vulkan.adreno.so; readelf -d s/vulkan.adreno.so | head -20
+          cp mesa/docs/license.rst s/LICENCA-MESA.rst || true
+          V=$(cut -d' ' -f1 mesa-versao.txt); cat > s/meta.json <<X
+          {"schemaVersion": 1, "name": "Turnip do Forja", "description": "$(cat mesa-versao.txt), licença MIT", "author": "Mesa", "packageVersion": "1", "vendor": "Mesa", "driverVersion": "$V", "minApi": 33, "libraryName": "vulkan.adreno.so"}
+          X
+          cd s && touch -d 2026-01-01T00:00:00Z * && zip -X -9 -q ../driver-adreno.zip * && cd .. && ls -l driver-adreno.zip && sha256sum driver-adreno.zip | cat - mesa-versao.txt | tee driver-adreno.sha256
+          gh release upload $RASCUNHO driver-adreno.zip driver-adreno.sha256 --clobber

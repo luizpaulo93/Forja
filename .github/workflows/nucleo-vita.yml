@@ -38,6 +38,10 @@ jobs:
           git submodule update -q --init --recursive --jobs 8 $(git config -f .gitmodules --get-regexp 'path$' | awk '{print $2}' | grep -v psvpfstools)
           mkdir -p external/psvpfstools && touch external/psvpfstools/fora   # o CMake só pergunta se a pasta está vazia
           git apply ../forja/nativo/vita3k/*.patch
+          # o PS2 traz outra versão da SDL em org.libsdl.app: a daqui muda de pacote, para as duas caberem no app
+          sed -i 's#org/libsdl/app#org/libsdl/vita#g; s#org_libsdl_app#org_libsdl_vita#g' external/sdl/src/core/android/SDL_android.c external/sdl/src/hidapi/android/hid.cpp external/sdl/src/video/android/SDL_androidevents.c
+          S=external/sdl/android-project/app/src/main/java/org/libsdl; mv $S/app $S/vita && grep -rl 'org\.libsdl\.app' $S android/app/src android/app/proguard-rules.pro | xargs sed -i 's/org\.libsdl\.app/org.libsdl.vita/g'
+          ! grep -rnE 'org[/_.]libsdl[/_.]app' external/sdl/src android/app/src
           sed -i 's/abiFilters "arm64-v8a", "x86_64"/abiFilters "arm64-v8a"/' android/app/build.gradle && grep -n abiFilters android/app/build.gradle
           set -o pipefail
           vcpkg install --triplet arm64-android 2>&1 | tee ../vita.log | tail -20
