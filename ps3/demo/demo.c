@@ -139,7 +139,7 @@ void principal(void) {
         impacto *= 0.9f; brilho_fogo = 0.9f + 0.18f * sen(quadro * 0.21f) + 0.12f * sen(quadro * 0.47f) + impacto;
 
         // câmera
-        float ca = cosn(ang), sa = sen(ang), ci = cosn(inc), si = sen(inc), alvo = 0.15f;
+        float ca = cosn(ang), sa = sen(ang), ci = cosn(inc), si = sen(inc), alvo = 0.55f;
         olho_x[0] = ca; olho_x[1] = 0; olho_x[2] = -sa; olho_z[0] = sa * ci; olho_z[1] = si; olho_z[2] = ca * ci; olho_y[0] = -sa * si; olho_y[1] = ci; olho_y[2] = -ca * si;
         float ex = olho_z[0] * recuo, ey = olho_z[1] * recuo + alvo, ez = olho_z[2] * recuo, ff = 1.9f, asp = (float)alt / larg * (larg == 720 ? 0.84375f : 1), zn = 0.5f, zf = 40;
         #define PROD(e) (-(e[0] * ex + e[1] * ey + e[2] * ez))
@@ -172,8 +172,10 @@ void principal(void) {
         desenha();
         // letreiro
         float e = alt / 720.0f, ml = larg == 720 ? 720 / 1280.0f / e : 1; float t2[16] = {2.0f / larg, 0, 0, -1, 0, -2.0f / alt, 0, 1, 0, 0, 0, -1, 0, 0, 0, 1}; (void)ml; matriz(t2); c1(0xA74, 0); c1(0x318, 0x03030303);
-        escreve(60 * e, 48 * e, 7 * e, "FORJA", cor(0.55f, 0.78f, 1, 1)); escreve(62 * e, 110 * e, 2.6f * e, "MOTOR DE PS3 EM DEMONSTRACAO", cor(0.75f, 0.82f, 0.92f, 0.9f)); escreve(62 * e, alt - 70 * e, 2.6f * e, "X BATE O MARTELO   ANALOGICO GIRA", cor(0.75f, 0.82f, 0.92f, 0.8f));
-        contados++; u64 ag = tempo(); if (ag - marca > 79800000) { fps = (u32)((contados * 79800000ul + (ag - marca) / 2) / (ag - marca)); contados = 0; marca = ag; } if (fps) { char s[16]; u32 k = num(s, fps); s[k] = ' '; s[k + 1] = 'F'; s[k + 2] = 'P'; s[k + 3] = 'S'; s[k + 4] = 0; escreve(larg - (k + 4) * 6 * 2.6f * e - 50 * e, 56 * e, 2.6f * e, s, cor(0.55f, 0.78f, 1, 0.9f)); }
+        // no meio, entre os botões da tela do Forja
+        #define CENTRO(y, t, txt, c) { u32 k_ = 0; while (txt[k_]) k_++; escreve(larg * 0.5f - (k_ * 6 - 1) * (t) * e * 0.5f, (y) * e, (t) * e, txt, c); }
+        CENTRO(92, 6, "FORJA", cor(0.55f, 0.78f, 1, 1)) CENTRO(146, 2.2f, "MOTOR DE PS3 EM DEMONSTRACAO", cor(0.75f, 0.82f, 0.92f, 0.9f)) CENTRO(170, 2.2f, "X BATE O MARTELO   ANALOGICO GIRA", cor(0.75f, 0.82f, 0.92f, 0.75f))
+        contados++; u64 ag = tempo(); if (ag - marca > 79800000) { fps = (u32)((contados * 79800000ul + (ag - marca) / 2) / (ag - marca)); contados = 0; marca = ag; } if (fps) { char s[16]; u32 k = num(s, fps); s[k] = ' '; s[k + 1] = 'F'; s[k + 2] = 'P'; s[k + 3] = 'S'; s[k + 4] = 0; CENTRO(194, 2.2f, s, cor(0.55f, 0.78f, 1, 0.9f)); }
         desenha();
         __sync_synchronize(); CH(gcm_pos, 6, cx, qual, 0, 0, 0, 0); cmd_solta(); CH(gcm_pos, 7, cx, 0, 0, 0, 0, 0);
         quadro++; CH(su_pos, 1, 0, 0, 0, 0, 0, 0);

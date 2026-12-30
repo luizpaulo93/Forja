@@ -96,6 +96,9 @@ public final class JogoPs3 extends Activity implements app.forja.tela.Ajuda.DeCo
     /** A abertura sai na primeira imagem; se ela não vier em dez segundos, sai do mesmo jeito */
     private void mostrou(app.forja.tela.Abertura v, int vez) { mao.postDelayed(() -> { if (fim) return; if (vez > 200 || Motor.medidas()[0] > 0) v.some(); else mostrou(v, vez + 1); }, 50); }
 
+    /** O Voltar de quem não usa o gesto novo do Android: sem isto, ele fecharia o programa */
+    @Override public void onBackPressed() { abreMenu(); }
+
     @Override public String console() { return "PS3"; }
     int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     String valor(Opcoes.Opcao q) { return Ps3.MAIS.valor(this, chave, q); }

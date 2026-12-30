@@ -67,7 +67,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         int y = antes == null ? 0 : antes.getScrollY();
         LinearLayout c = Tela.pagina(this, j.nome, null);
         File pasta = j.pasta();
-        boolean dolphin = Dolphin.meu(j.console), ps3 = j.console == Console.PS3, deitada = j.console != Console.WIIU && !dolphin;   // as caixas do SNES e do N64 são deitadas
+        boolean dolphin = Dolphin.meu(j.console), ps3 = j.console == Console.PS3, deitada = j.console != Console.WIIU && !dolphin && !ps3;   // as caixas do SNES e do N64 são deitadas
 
         LinearLayout topo = PUi.card(this), r = PUi.row(this);
         r.setGravity(Gravity.TOP);
