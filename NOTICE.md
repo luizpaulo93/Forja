@@ -29,7 +29,7 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 | As capas de GameCube e Wii, baixadas pelo app no aparelho | [GameTDB](https://www.gametdb.com) | Cada capa é de quem fez o jogo |
 | `libppsspp.so`: o PSP | [PPSSPP](https://github.com/hrydgard/ppsspp) 2.0.2 (commit facf1f4), de Henrik Rydgård e colaboradores, compilado por `.github/workflows/nucleo-psp.yml` com as mudanças de `nativo/ppsspp` | GPL-2.0-or-later. Traz o FFmpeg em LGPL-2.1-or-later e as partes listadas em `LICENSE.TXT` e na pasta `ext` do projeto dele |
 | `assets/psp-dados.zip`: letras, consertos por jogo, textos e efeitos que o motor de PSP lê | A pasta `assets` do PPSSPP 2.0.2. As letras são livres, feitas no lugar das do console | GPL-2.0-or-later, e a Roboto Condensed em Apache-2.0 |
-| `libVita3K.so`: o PS Vita | [Vita3K+](https://github.com/nckstwrt/Vita3K-Plus) 1.4 (commit 5581fb1), de nckstwrt, sobre o [Vita3K](https://github.com/Vita3K/Vita3K) da equipe do Vita3K, compilado por `.github/workflows/nucleo-vita.yml` com as mudanças de `nativo/vita3k`. Ficaram de fora o psvpfsparser e a libzrif, que não têm licença: o motor daqui só abre o que já não tem proteção | GPL-2.0-or-later. Traz o dynarmic em 0BSD, o FFmpeg em LGPL-2.1-or-later, o Boost em BSL-1.0 e as partes listadas na pasta `external` do projeto dele |
+| `libVita3K.so`: o PS Vita | [Vita3K+](https://github.com/nckstwrt/Vita3K-Plus) 1.4 (commit 5581fb1), de nckstwrt, sobre o [Vita3K](https://github.com/Vita3K/Vita3K) da equipe do Vita3K, compilado por `.github/workflows/nucleo-vita.yml` com as mudanças de `nativo/vita3k`. Ficaram de fora o psvpfsparser e a libzrif, que não têm licença: o motor daqui só abre o que já não tem proteção | GPL-2.0-or-later. As partes de dentro dele estão na lista mais abaixo |
 | `vita/src/main/java/org/vita3k`: a tela, os controles e o teclado do PS Vita | A parte Android do Vita3K+ 1.4, sem a biblioteca e os ajustes dele. Os botões da tela vêm do Dolphin | GPL-2.0-or-later |
 | `vita/src/main/java/org/libsdl` | [SDL](https://github.com/libsdl-org/SDL) 3.2, só com o nome do pacote mudado para não se chocar com a do ARMSX2 | zlib |
 | `assets/data` e `assets/shaders-builtin`, do PS Vita | As pastas `data` e `shaders-builtin` do Vita3K+ 1.4 | GPL-2.0-or-later |
@@ -44,5 +44,39 @@ O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mud
 O que o Forja mudou no código dos dois projetos está no histórico deste repositório: o primeiro commit traz os arquivos como eram, e os seguintes trazem as mudanças. Ficaram de fora os atualizadores, o envio de relatórios aos servidores deles e o SDK do Discord, que é proprietário.
 
 Os kits trazem tabelas, perfis e correções para montar o jogo que a pessoa já tem. Não trazem arquivos de jogo, chaves nem firmware.
+
+## As partes de dentro do motor de PS Vita
+
+Conferidas uma a uma no commit usado, pelo que a compilação do Android junta. Todas cabem num app em GPL-3.0; nenhuma é só GPL-2.0.
+
+| Parte | Licença |
+|---|---|
+| dynarmic, o recompilador do processador | 0BSD |
+| mcl, oaknut e robin-map, do dynarmic | MIT |
+| FFmpeg, do Vita3K/ffmpeg-core, compilado sem as partes GPL | LGPL-2.1-or-later |
+| substitute | LGPL-2.1-or-later, com o `substrate.h` em LGPL-3.0 |
+| Boost, pelo vcpkg | BSL-1.0 |
+| OpenSSL, pelo vcpkg | Apache-2.0 |
+| curl, pelo vcpkg | curl (tipo MIT) |
+| zlib, pelo vcpkg | zlib |
+| SDL | zlib |
+| glslang | BSD-3-Clause, com partes em MIT, Apache-2.0 e GPL-3.0 com a exceção do Bison |
+| SPIRV-Cross | Apache-2.0 |
+| VulkanMemoryAllocator e VulkanMemoryAllocator-Hpp | MIT e CC0-1.0 |
+| FidelityFX FSR 1, da AMD | MIT |
+| libadrenotools e liblinkernsbypass | BSD-2-Clause |
+| capstone | BSD-3-Clause |
+| cubeb, com o reamostrador do speex | ISC, e BSD-3-Clause no speex |
+| CLI11 | BSD-3-Clause |
+| concurrentqueue | BSD-2-Clause |
+| xxHash | BSD-2-Clause |
+| LibAtrac9, libfat16, miniz, printf, pugixml, spdlog, fmt, yaml-cpp, ddspp, CppCommon, vita-toolchain | MIT |
+| stb | MIT ou domínio público |
+| dlmalloc | domínio público (CC0) |
+| glad | domínio público e Apache-2.0 |
+| Decodificador PVRTC, da Imagination | MIT |
+| Detecção de instruções, de Agner Fog | Apache-2.0 |
+
+O psvpfstools está na lista de submódulos do projeto e não tem licença: a compilação daqui nem o baixa.
 
 "PlayStation", "PS Vita" e "PSP" são marcas da Sony. "Nintendo Switch", "Wii U", "Wii", "GameCube", "Nintendo 64" e "Super Nintendo" são marcas da Nintendo.
