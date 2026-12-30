@@ -70,6 +70,8 @@ class JogoDolphin : EmulationActivity() {
         val c = if (intent.getStringExtra(Contrato.CONSOLE) == Console.GAMECUBE.name) Console.GAMECUBE else Console.WII
         SoDoJogo.escolhe(c, chave)
         Preparo.pasta = pasta
+        intent.getStringExtra(Contrato.DRIVER_ENV)?.split('=', limit = 2)?.takeIf { it.size == 2 }?.let { (n, v) -> runCatching { android.system.Os.setenv(n, v, true) } }
+        Preparo.driver(this, intent.getStringExtra(Contrato.DRIVER))
         Preparo.leva()
         if (c == Console.GAMECUBE) Preparo.saves(pasta)
         Controles.aplica()
@@ -144,7 +146,7 @@ class JogoDolphin : EmulationActivity() {
             window.decorView.postDelayed(this, 1000)
             if (!naFrente || menuAberto || Motor.estado() != Motor.RODANDO) return
             val v = mede()
-            if (v[1] > 0.5 && ++vivo == 5) Ponto.entrou()
+            if (v[1] > 0.5 && ++vivo == 5) { Ponto.entrou(); app.forja.core.DriverDeVideo.andou(filesDir, ":dolphin") }
             val s = ++Ponto.segundos
             if (Ponto.retomou && vivo < 5 && s == 25) { reabrePeloSave(); return }
             if (s % 30 == 0) Thread { anotaTempo(30_000) }.start()

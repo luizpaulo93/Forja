@@ -140,6 +140,7 @@ final class AbreMais {
                 Forja.TELA.post(() -> {
                     e.fecha();
                     if (a.isFinishing()) return;
+                    if (!aberto(a, processo(j.console)) || !j.chave.equals(AbertoMais.qual(a, processo(j.console).substring(1)))) driver(a, i, j.console, j.chave, processo(j.console));
                     JogosMais.jogou(a, j);
                     Forja.prefs(a).edit().putString("mais_aberto", processo(j.console)).commit();
                     if (!aberto(a, processo(j.console)) || !doInicio && j.chave.equals(AbertoMais.qual(a, processo(j.console).substring(1)))) { a.startActivity(i); return; }   // fechado, ou aberto neste mesmo jogo: volta para ele
@@ -151,6 +152,14 @@ final class AbreMais {
                 Forja.TELA.post(() -> { e.fecha(); Toasts.makeText(a, "Não deu para abrir " + j.nome + ": " + x.getMessage(), Toast.LENGTH_LONG).show(); });
             }
         });
+    }
+
+    /** O driver de vídeo que vale para este jogo vai no pedido. O motor abre só esse */
+    static void driver(Context c, Intent i, Console k, String jogo, String processo) {
+        if (!dev.peanuts.app.Drivers.tem(k)) return;
+        dev.peanuts.app.Drivers.Abrir d = dev.peanuts.app.Drivers.paraAbrir(c, k, jogo, processo);
+        i.putExtra(Contrato.DRIVER, d.pasta).putExtra(Contrato.DRIVER_ENV, d.ambiente);
+        if (d.aviso != null) Toasts.makeText(c, d.aviso, Toast.LENGTH_LONG).show();
     }
 
     /** Os extras que toda tela do Dolphin quer */

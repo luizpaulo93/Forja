@@ -64,6 +64,11 @@ public final class Tela {
         return s;
     }
 
+    /** O driver de vídeo deste console ou, com a chave de um jogo, só dele. A mesma tela para todos (dev.peanuts.ui.DriverActivity) */
+    static void driver(Activity a, LinearLayout cartao, app.forja.core.Pastas.Console k, String jogo, String nome) {
+        linha(cartao, "cpu", "Driver de vídeo", dev.peanuts.app.Drivers.resumo(a, k, jogo), v -> a.startActivity(dev.peanuts.ui.DriverActivity.intencao(a, k, jogo, nome)));
+    }
+
     /** Green or red, said in words too: the colour alone would not reach everyone */
     static TextView estado(Context c, boolean bom, String texto) {
         TextView t = PUi.status(c, texto, bom ? R.color.pn_leaf : R.color.pn_danger);

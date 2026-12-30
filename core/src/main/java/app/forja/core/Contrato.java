@@ -12,6 +12,7 @@ public final class Contrato {
             /** "nível:quando:resolução" do menu Qualidade */ QUALIDADE = "forja.qualidade",
             /** O núcleo guarda sozinho o ponto exato do jogo; e este jogo abre nele */ GUARDAR = "forja.guardar", RETOMAR = "forja.retomar",
             /** O arquivo da capa, para a tela de abertura; sem ele, ela mostra só o nome */ CAPA = "forja.capa",
+            /** A pasta do driver de vídeo que o motor abre, "" para o do aparelho, e as variáveis dele, NOME=valor */ DRIVER = "forja.driver", DRIVER_ENV = "forja.driverEnv",
             /** Texture images were put in this game's folder: its replacements go on */ TEXTURAS = "forja.texturas";
     // ---- Super Nintendo, Nintendo 64, Wii U, GameCube e Wii: JOGO, PASTA, SERIAL (a chave do jogo) e NOME, como no PS2 ----
     public static final String ATIVIDADE_SNES = "app.forja.retro.JogoSnes", ATIVIDADE_N64 = "app.forja.retro.JogoN64", ATIVIDADE_WIIU = "app.forja.wiiu.JogoWiiU", LEITOR_WIIU = ".wiiulib", ATIVIDADE_DOLPHIN = "app.forja.dolphin.JogoDolphin",

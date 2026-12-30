@@ -41,6 +41,7 @@ public final class AjustesPs2 extends Activity {
         Tela.linha(i, "gauge", "Qualidade", dev.peanuts.app.Qualidade.NOMES[QualidadePs2.padrao(this)] + ". Para os jogos em que você não escolheu outra", v -> QualidadePs2.menuPadrao(this, this::monta));
         rota(i, "gpu", "Imagem", "Resolução, renderizador, proporção, filtros e correções", "Graphics");
         rota(i, "gauge", "Desempenho", "Velocidade, limite de quadros e geração de quadros", "Performance");
+        Tela.driver(this, i, app.forja.core.Pastas.Console.PS2, null, null);
         rota(i, "text", "Informações na tela", "Quadros por segundo e uso do aparelho", "OnScreen");
         rota(i, "picture", "Texturas", "Pacotes de textura instalados", "texturas");
         LinearLayout k = Tela.cartao(c, "Som e controles");

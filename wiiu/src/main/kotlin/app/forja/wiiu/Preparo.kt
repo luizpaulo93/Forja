@@ -3,14 +3,13 @@ package app.forja.wiiu
 
 import android.content.Context
 import android.util.Log
+import app.forja.core.Contrato
 import app.forja.core.Pastas
 import app.forja.tela.Opcoes
 import app.forja.tela.WiiU
+import dev.peanuts.app.Drivers
 import dev.dfd.fractal.common.android.context.internalFolder
-import dev.dfd.fractal.common.customdrivers.CUSTOM_DRIVERS_DIR_NAME
 import dev.dfd.fractal.common.customdrivers.DriverGuard
-import dev.dfd.fractal.common.customdrivers.DriverInstallResult
-import dev.dfd.fractal.common.customdrivers.installDriverZip
 import dev.dfd.fractal.common.io.unzip
 import dev.dfd.fractal.common.settings.AppSettingsStore
 import dev.dfd.fractal.games.profile.PackOption
@@ -21,6 +20,7 @@ import dev.dfd.fractal.games.profile.resolutionSetting
 import dev.dfd.fractal.nativeinterface.NativeEmulation
 import dev.dfd.fractal.nativeinterface.NativeFrameGen
 import dev.dfd.fractal.nativeinterface.NativeGameTitles
+import dev.dfd.fractal.nativeinterface.NativeGameTitles.DriverSettingMode
 import dev.dfd.fractal.nativeinterface.NativeGraphicPacks
 import dev.dfd.fractal.nativeinterface.NativeSettings
 import kotlinx.coroutines.flow.first
@@ -118,15 +118,15 @@ object Preparo {
         val dados = c.internalFolder()
         if (Dados.daPessoa(dados)) runCatching { NativeEmulation.reloadDiscKeys() }
         dll()
-        // o driver que não deu certo da última vez já saiu; o aberto do Forja também sai do ajuste, para não voltar sozinho
-        runBlocking { DriverGuard.recover(c) }?.let { a.avisa(it); if (WiiU.valor(c, a.chave, WiiU.DRIVER) == "aberto") WiiU.MAIS.muda(c, a.chave, WiiU.DRIVER, "auto") }
         val id = id(a.chave)
+        val falhou = driverQueFalhou(a, c)
         val pasta = a.pasta
         extras(File(pasta, Pastas.UPDATES), 0)
         extras(File(pasta, Pastas.DLC), 0)
         if (mods(c, pasta, a.chave, dados)) NativeGraphicPacks.refreshGraphicPacks()
         leva(c, a.chave, id)
-        driver(c, WiiU.valor(c, a.chave, WiiU.DRIVER))
+        a.intent.getStringExtra(Contrato.DRIVER_ENV)?.split('=', limit = 2)?.takeIf { it.size == 2 }?.let { (n, v) -> runCatching { android.system.Os.setenv(n, v, true) } }
+        driver(id, a.intent.getStringExtra(Contrato.DRIVER)?.takeIf { it.isNotEmpty() && falhou != a.chave })
         if (id != 0L) {
             pacote(c, id, "res", WiiU.valor(c, a.chave, WiiU.RESOLUCAO)) { it.resolutionSetting() }
             pacote(c, id, "fps", WiiU.valor(c, a.chave, WiiU.QUADROS)) { it.fpsSetting() }
@@ -196,18 +196,30 @@ object Preparo {
         }.onFailure { Log.w(TAG, "wiiu: dll", it) }
     }
 
-    private fun driver(c: Context, v: String) {
-        when (v) {
-            "sistema" -> NativeSettings.setCustomDriverPath(null)
-            "aberto" -> {
-                if (NativeSettings.getCustomDriverPath()?.let { File(it).isDirectory } == true) return
-                runCatching {
-                    val r = runBlocking { installDriverZip(c.assets.open("forja/driver-xclipse.zip")) }
-                    val d = when (r) { is DriverInstallResult.Installed -> r.driver; is DriverInstallResult.AlreadyInstalled -> r.driver; else -> null }
-                    if (d != null) NativeSettings.setCustomDriverPath(d.path) else Log.w(TAG, "wiiu: o driver não serve neste aparelho ($CUSTOM_DRIVERS_DIR_NAME)")
-                }.onFailure { Log.w(TAG, "wiiu: driver", it) }
-            }
+    /** O driver de vídeo que a biblioteca mandou para este jogo. null: o do aparelho. Fica no perfil do jogo, e não no de todos, para nenhum outro o herdar */
+    private fun driver(id: Long, caminho: String?) {
+        try {
+            val geral = if (id == 0L) caminho else null
+            if (NativeSettings.getCustomDriverPath().orEmpty() != geral.orEmpty()) NativeSettings.setCustomDriverPath(geral)
+            if (id == 0L) return
+            val tem = NativeGameTitles.getDriverSettingForTitle(id)
+            if (caminho != null) {
+                if (tem.mode != DriverSettingMode.CUSTOM || tem.customPath != caminho) NativeGameTitles.setDriverSettingForTitle(id, NativeGameTitles.DriverSetting(DriverSettingMode.CUSTOM, caminho))
+            } else if (tem.mode == DriverSettingMode.CUSTOM) NativeGameTitles.setDriverSettingForTitle(id, NativeGameTitles.DriverSetting(DriverSettingMode.GLOBAL))
+            Log.i(TAG, "wiiu: driver ${caminho?.let { File(it).name } ?: "do aparelho"}")
+        } catch (e: Exception) {
+            Log.w(TAG, "wiiu: driver", e)
         }
+    }
+
+    /** O motor marca a abertura com um driver até a primeira imagem. Se a última não chegou lá, aquele jogo passa a usar o do aparelho. Devolve a chave dele */
+    private fun driverQueFalhou(a: JogoWiiU, c: Context): String? {
+        val titulo = listOf("custom_driver_failed", "custom_driver_pending").firstNotNullOfOrNull { n -> runCatching { File(c.dataDir, n).readLines().getOrNull(2) }.getOrNull() }
+        if (runBlocking { DriverGuard.recover(c) } == null) return null
+        val chave = titulo?.takeIf { it.isNotBlank() }?.padStart(16, '0')?.uppercase() ?: a.chave
+        Drivers.doJogo(c, Pastas.Console.WIIU, chave, Drivers.SISTEMA)
+        a.avisa("Da última vez, " + (if (chave == a.chave) "este jogo" else "um jogo") + " não abriu com o driver de vídeo escolhido, e voltou para o do aparelho. Para trocar, abra Driver de vídeo nos ajustes dele")
+        return chave
     }
 
     private val TAMANHO = Regex("""(\d{3,5})\s*[x×]\s*(\d{3,5})""")

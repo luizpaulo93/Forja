@@ -46,23 +46,10 @@ final class DriverPort {
         return out;
     }
 
-    /** The picked driver's folder; null for the phone's own */
-    static File selected(Context c) throws ReflectiveOperationException {
-        Object i = method("GpuDriver", "selected", Context.class).invoke(null, c);
-        return i == null ? null : (File) get(i, "dir");
-    }
-
-    /** Picks a driver for every game without its own; null picks the phone's own */
-    static void select(Context c, Driver d) throws ReflectiveOperationException {
-        method("GpuDriver", "select", Context.class, Class.forName(P + "GpuDriver$Info")).invoke(null, c, d == null ? null : d.info);
-    }
-
-    static String gameChoice(Context c, String titleId) throws ReflectiveOperationException {
-        return (String) method("GpuDriver", "choice", Context.class, String.class).invoke(null, c, titleId);
-    }
-
-    static void gameChoice(Context c, String titleId, String choice) throws ReflectiveOperationException {
-        method("GpuDriver", "choice", Context.class, String.class, String.class).invoke(null, c, titleId, choice);
+    /** An installed driver by its folder's name */
+    static Driver byFolder(Context c, String folder) throws ReflectiveOperationException, IOException {
+        for (Driver d : installed(c)) if (d.dir.getName().equals(folder)) return d;
+        throw new IOException("o driver não ficou no app");
     }
 
     /** A known bad build's line (GpuDriver.problemText, KnownDrivers), null for none */
@@ -72,12 +59,6 @@ final class DriverPort {
 
     static String gameRecommendation(Context c, String titleId) throws ReflectiveOperationException {
         return (String) method("Prefs", "recommendedDriver", Context.class, String.class).invoke(null, c, titleId);
-    }
-
-    static String systemChoice() throws ReflectiveOperationException {
-        Field system = Class.forName(P + "GpuDriver").getDeclaredField("SYSTEM");
-        system.setAccessible(true);
-        return (String) system.get(null);
     }
 
     /** Unpacks a driver zip (GpuDriver.install: meta.json read, every entry checked, an earlier one of its name replaced only once this one is in) */
@@ -93,11 +74,10 @@ final class DriverPort {
         return installed(() -> method("GpuDriver", "install", Context.class, File.class).invoke(null, c, zip));
     }
 
-    /** Deletes the driver's copy in the app; the phone's own driver when it was the pick (as upstream's Remove does) */
+    /** Deletes the driver's copy in the app. Whoever used it follows the default again: a pick that is not installed counts for nothing (Drivers.valor) */
     static void remove(Context c, Driver d) throws ReflectiveOperationException {
-        boolean picked = d.dir.equals(selected(c));
         method("DriverZip", "deleteTree", File.class).invoke(null, d.dir);
-        if (picked) select(c, null);
+        method("Drivers", "tirou", Context.class, String.class).invoke(null, c, d.dir.getName());
     }
 
     /** The download sources: { GitHub owner/name, label } */
@@ -112,11 +92,6 @@ final class DriverPort {
     static List<File> zips(Context c) throws ReflectiveOperationException { return (List<File>) method("GpuDriver", "found", Context.class).invoke(null, c); }
 
     static File zipFolder(Context c) throws ReflectiveOperationException { return (File) method("GpuDriver", "zipFolder", Context.class).invoke(null, c); }
-
-    /** The GPU's short name ("Adreno 740"), null until the launcher has asked GLES (it does at its start) */
-    static String gpu() {
-        try { return (String) method("GpuGl", "name").invoke(null); } catch (ReflectiveOperationException | RuntimeException e) { return null; }
-    }
 
     // ---- reflection ----
 

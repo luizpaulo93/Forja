@@ -83,12 +83,37 @@ object Preparo {
         liga("GFX", "Settings", "ShowSpeed", valor(Dolphin.MEDIDOR) == "1")
         // Num Android de computador, um tradutor roda o código ARM, e ele não aceita que o motor use falhas de memória como atalho
         if (android.os.Build.SUPPORTED_ABIS[0] != "arm64-v8a") for (k in listOf("Fastmem", "PageTableFastmem", "FastmemArena", "LargeEntryPointsMap")) liga("Dolphin", "Core", k, false)
+        runCatching { NativeConfig.setString(NativeConfig.LAYER_CURRENT, "GFX", "Settings", "DriverLibName", biblioteca) }.onFailure { Log.w("Forja", "dolphin: driver", it) }
         val pacote = pasta?.let { File(it, Pastas.TEXTURAS) }
         liga("GFX", "Settings", "HiresTextures", when (valor(Dolphin.TEXTURAS)) { "1" -> true; "0" -> false; else -> if (tem(pacote, 0)) true else null })
     }
 
     /** A pasta do jogo aberto */
     var pasta: File? = null
+
+    // ---- O driver de vídeo que a biblioteca mandou. O motor o procura numa pasta com nome fixo: ela é só um atalho para a cópia que todos os consoles usam ----
+
+    private var biblioteca = ""
+
+    /** Antes de o motor ligar. caminho vazio: o do aparelho */
+    fun driver(c: Context, caminho: String?) {
+        biblioteca = ""
+        val aqui = File(c.filesDir, "dolphin-drivers/Extracted")
+        try {
+            // um atalho sai sem levar junto o driver para onde ele aponta
+            if (java.nio.file.Files.isSymbolicLink(aqui.toPath())) aqui.delete()
+            val d = caminho?.takeIf { it.isNotEmpty() }?.let(::File)
+            val lib = d?.let { org.json.JSONObject(File(it, "meta.json").readText()).optString("libraryName") }?.takeIf { it.isNotEmpty() && File(d, it).isFile }
+            if (d == null || lib == null) { aqui.mkdirs(); return }
+            aqui.deleteRecursively()
+            android.system.Os.symlink(d.path, aqui.path)
+            biblioteca = lib
+            Log.i("Forja", "dolphin: driver ${d.name}")
+        } catch (e: Exception) {
+            Log.w("Forja", "dolphin: driver", e)
+            aqui.mkdirs()
+        }
+    }
 
     private fun tem(d: File?, fundo: Int): Boolean = d?.listFiles()?.any { !it.name.startsWith(".") && (it.isFile && it.extension.lowercase() in setOf("png", "dds") || it.isDirectory && fundo < 4 && tem(it, fundo + 1)) } == true
 

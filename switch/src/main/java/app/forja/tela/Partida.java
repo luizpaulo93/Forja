@@ -92,7 +92,9 @@ final class Partida {
                 if (m != null) Toasts.makeText(a, "Parte da pasta do jogo não entrou: " + m, Toast.LENGTH_LONG).show();
                 JogosPs2.jogou(a, j);
                 if (j.serial != null) Forja.prefs(a).edit().putString("ps2_aberto", j.serial).commit();
-                a.startActivity(intencao(a, j, bios).putExtra(Contrato.JOGO, d.getPath()).putExtra(Contrato.RETOMAR, retoma && ponto(a, j) != null));
+                Intent i = intencao(a, j, bios).putExtra(Contrato.JOGO, d.getPath()).putExtra(Contrato.RETOMAR, retoma && ponto(a, j) != null);
+                if (!Forja.ps2Aberto(a)) AbreMais.driver(a, i, Pastas.Console.PS2, j.chave(), Contrato.PROCESSO_PS2);
+                a.startActivity(i);
             });
         });
     }

@@ -46,8 +46,6 @@ public final class WiiU {
         BATERIA = new Opcoes.Opcao("bateria", "Desempenho", "cpu", "Poupar bateria", "Deixa o processador descansar quando o jogo tem folga", "0", "0", "Não", "1", "Sim").nivel(),
         CPU = new Opcoes.Opcao("cpu", "Desempenho", "cpu", "Processador do console", "O automático serve para quase todos. Um núcleo é mais lento e resolve travamentos de alguns jogos", "4",
             "4", "Automático", "3", "Três núcleos", "1", "Um núcleo", "0", "Um núcleo, modo de teste (muito lento)").reabre(),
-        DRIVER = new Opcoes.Opcao("driver", "Desempenho", "cpu", "Driver de vídeo", "O programa que conversa com a placa de vídeo. Se um driver falhar, o jogo volta ao do aparelho. Os drivers da Adreno estão em Todos os ajustes", "auto",
-            "auto", "O do aparelho, ou o que você escolheu", "sistema", "Sempre o do aparelho", "aberto", "O aberto que vem no app (só Exynos)").reabre(),
         VOLUME = new Opcoes.Opcao("volume", "Som", "audio", "Volume", "", "100", "0", "Sem som", "25", "25%", "50", "50%", "75", "75%", "100", "100%"),
         SOMPAD = new Opcoes.Opcao("sompad", "Som", "audio", "Som do GamePad", "Alguns jogos falam só pelo GamePad", "1", "0", "Separado", "1", "Automático", "2", "Sempre junto com a TV"),
         TOQUE = new Opcoes.Opcao("toque", "Controle", "touch_controls", "Botões na tela", "", "auto", "auto", "Somem com um controle ligado", "sim", "Sempre", "nao", "Nunca"),
@@ -60,11 +58,11 @@ public final class WiiU {
         IDIOMA = new Opcoes.Opcao("idioma", "Geral", "language", "Idioma do console", "Os jogos que têm esse idioma o usam", "9", "9", "Português", "1", "Inglês", "5", "Espanhol", "2", "Francês", "3", "Alemão", "4", "Italiano", "0", "Japonês").reabre(),
         MEDIDOR = new Opcoes.Opcao("medidor", "Geral", "text", "Mostrar quadros por segundo", "", "0", "0", "Não", "1", "Sim");
 
-    public static final List<Opcoes.Opcao> LISTA = Arrays.asList(PROPORCAO, FILTRO, NITIDEZ, GAMEPAD, RESOLUCAO, DINAMICA, QUADROS, GERADOR, RITMO, SINCRONIA, SOMBREADORES, BATERIA, CPU, DRIVER,
+    public static final List<Opcoes.Opcao> LISTA = Arrays.asList(PROPORCAO, FILTRO, NITIDEZ, GAMEPAD, RESOLUCAO, DINAMICA, QUADROS, GERADOR, RITMO, SINCRONIA, SOMBREADORES, BATERIA, CPU,
             VOLUME, SOMPAD, TOQUE, TAMANHO, FORCA, VIBRA, RETOMA, TEMPO, LEVA, IDIOMA, MEDIDOR);
 
     public static final String NUCLEO = "fractal 921aafb+forja1";
-    /** A tela com tudo o que o motor tem: controles, pacotes gráficos, drivers, atualizações instaladas, contas */
+    /** A tela com tudo o que o motor tem: controles, pacotes gráficos, atualizações instaladas, contas */
     public static final String TUDO = "app.forja.wiiu.AjustesWiiU";
 
     private static Opcoes o;

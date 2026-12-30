@@ -37,6 +37,7 @@ final class DriverFetch {
 
     /** The one list of driver repositories: { GitHub owner/name, label } */
     static final String[][] REPOS = {
+        {"bmdhacks/armsx2-turnip", "Turnip do ARMSX2"},
         {"MrPurple666/purple-turnip", "Mr. Purple Turnip"},
         {"K11MCH1/AdrenoToolsDrivers", "KIMCHI Turnip"},
         {"whitebelyash/freedreno_turnip-CI", "whitebelyash Turnip CI"},
@@ -44,7 +45,10 @@ final class DriverFetch {
         {"crueter/GameHub-8Elite-Drivers", "GameHub Adreno 8xx"},
         {"StevenMXZ/Adreno-Tools-Drivers", "StevenMXZ Turnip and Qualcomm"},
         {"Balemuni/Balemunis-Aurora", "Balemuni Turnip"},   // Android driver releases
-        {"JimVulkan/mali-panvk", "PanVK for Mali"},   // Android driver releases
+        {"bmdhacks/malisx2", "MaliSX2"},
+        {"WearyConcern1165/ExynosTools", "ExynosTools"},
+        {"avavo/MdiEx", "MdiEx para Xclipse"},
+        {"JimVulkan/mali-panvk", "PanVK para Mali"},   // Android driver releases
         {"faux123/panvk-faux123-driver-rp4pro", "PanVK faux123"},   // PanVK with placed memory maps (#262)
     };
 

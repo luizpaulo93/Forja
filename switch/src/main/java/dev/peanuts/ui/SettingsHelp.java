@@ -48,7 +48,7 @@ public final class SettingsHelp {
         put(m, "Idioma do console", "O idioma e a região em que todos os jogos abrem. Depois de definido, o Padrão de cada jogo segue este idioma em vez do idioma do aparelho, e o Idioma do jogo ainda pode mudar isso num jogo só.", "Idioma do aparelho");
         put(m, "Hora do dia", "O relógio que o jogo vê, a partir da próxima abertura.", "O relógio do aparelho");
         // Graphics
-        put(m, "Driver de vídeo", "O driver Vulkan com que os jogos rodam: o do próprio aparelho ou um que você instalou. Cada jogo pode ter o seu.", "Sistema");
+        put(m, "Driver de vídeo", "O driver Vulkan com que os jogos rodam: o do próprio aparelho ou um que você instalou. Cada console e cada jogo podem ter o seu.", "Sistema");
         put(m, "Modo do console", "Na base desenha como na TV, até 1080p. Portátil desenha como na tela do próprio Switch, até 720p, que é mais leve. Sem definir, cada jogo usa o modo dele.", "O de cada jogo");
         put(m, "Resolução", "O tamanho em que os jogos com escolha própria são desenhados.", "1080p do aparelho");
         put(m, "Escala da resolução", "Desenha a imagem do jogo num múltiplo do tamanho que ele pede. Acima de 1x é mais nítido e exige mais da GPU, abaixo de 1x é mais leve. Vale a partir da próxima abertura.", "1x");

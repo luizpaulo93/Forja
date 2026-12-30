@@ -110,6 +110,7 @@ public final class Inicio {
         Tela.linha(d, "controller", "Ajustes do PS2", "Imagem, som, controles, cartões de memória e pastas", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
         for (Pastas.Console k : JogosMais.CONSOLES) if (Mais.de(k) != null)
             Tela.linha(d, "controller", "Ajustes do " + JogosMais.nome(k), "Qualidade, imagem, som, controles e pastas", v -> a.startActivity(AjustesMais.intencao(a, k)));
+        Tela.driver(a, d, null, null, null);
         PUi.add(content, d, 8);
         LinearLayout e = PUi.listCard(a);
         Tela.linha(e, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
