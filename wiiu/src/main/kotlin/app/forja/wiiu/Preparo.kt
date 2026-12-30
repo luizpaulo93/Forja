@@ -216,7 +216,7 @@ object Preparo {
     private fun driverQueFalhou(a: JogoWiiU, c: Context): String? {
         val titulo = listOf("custom_driver_failed", "custom_driver_pending").firstNotNullOfOrNull { n -> runCatching { File(c.dataDir, n).readLines().getOrNull(2) }.getOrNull() }
         if (runBlocking { DriverGuard.recover(c) } == null) return null
-        val chave = titulo?.takeIf { it.isNotBlank() }?.padStart(16, '0')?.uppercase() ?: a.chave
+        val chave = titulo?.takeIf { it.any { x -> x != '0' && x != ' ' } }?.padStart(16, '0')?.uppercase() ?: a.chave
         Drivers.doJogo(c, Pastas.Console.WIIU, chave, Drivers.SISTEMA)
         a.avisa("Da última vez, " + (if (chave == a.chave) "este jogo" else "um jogo") + " não abriu com o driver de vídeo escolhido, e voltou para o do aparelho. Para trocar, abra Driver de vídeo nos ajustes dele")
         return chave
