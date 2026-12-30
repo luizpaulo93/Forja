@@ -74,7 +74,7 @@ public final class Arrumador {
             try {
                 if (!assentado(f)) { out.add(new Item(f, null, "ainda está sendo copiado. Espere terminar e toque em Atualizar")); continue; }
                 if (!f.isDirectory() && SyncPs2.ext(n).equals("zip")) { Item i = zip(c, pasta, f, null); if (i != null) out.add(i); continue; }
-                String[] q = f.isDirectory() ? daPasta(c, f) : doArquivo(c, n, f.length());
+                String[] q = f.isDirectory() ? daPasta(c, f) : c == Pastas.Console.VITA && SyncPs2.ext(n).equals("vpk") ? vita(n, java.util.Collections.singletonList(f), Collections.emptySet()) : doArquivo(c, n, f.length());
                 if (q[0] == null) { if (q[1] != null) out.add(new Item(f, null, q[1])); continue; }
                 File alvo = livre(new File(pasta, q[0]), n);
                 if (!alvo.getParentFile().isDirectory() && !alvo.getParentFile().mkdirs()) throw new IOException("não consegui criar a pasta " + q[0]);
@@ -127,6 +127,10 @@ public final class Arrumador {
                 if (e.equals("pbp") || e.equals("edat")) return new String[] {Pastas.DLC, null};
                 if (IMAGENS.contains(e)) return new String[] {Pastas.TEXTURAS, null};
                 return Patch.suporta(n) || e.matches("iso|cso|zso|chd") ? new String[] {peloNome(n, Pastas.TRADUCOES), null} : nao;
+            case VITA:
+                if (e.equals("vpk")) return new String[] {Pastas.UPDATES, null};
+                if (e.equals("pkg")) return new String[] {null, "um .pkg ainda tem a proteção da loja, e o app não a tira"};
+                return IMAGENS.contains(e) ? new String[] {Pastas.TEXTURAS, null} : nao;
             case WIIU:
                 return e.equals("wua") || e.equals("wux") || e.equals("wud") ? new String[] {Pastas.UPDATES, null} : nao;
             default:
@@ -140,6 +144,7 @@ public final class Arrumador {
         for (File f : l) nomes.add(d.toPath().relativize(f.toPath()).toString().replace('\\', '/').toLowerCase(Locale.ROOT));
         String p = conteudo(c, d.getName(), nomes);
         if (p != null) return new String[] {p, null};
+        if (c == Pastas.Console.VITA) return vita(d.getName(), PacoteVita.pastas(d), nomes);
         if (c == Pastas.Console.WIIU) for (File f : l) if (f.getName().equalsIgnoreCase("meta.xml")) {
             String x = "";
             try { x = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).toUpperCase(Locale.ROOT); } catch (IOException e) { /* fica sem saber */ }
@@ -152,6 +157,18 @@ public final class Arrumador {
             return new String[] {null, "a pasta não tem romfs, exefs, atualização nem DLC"};
         }
         return new String[] {null, l.isEmpty() ? null : "não achei nada que sirva para este jogo dentro da pasta"};
+    }
+
+    /** PS Vita: a ficha diz o que é; sem ficha, só com imagens são texturas, e o resto entra por cima dos arquivos do jogo */
+    private static String[] vita(String nome, List<File> pacotes, Set<String> nomes) {
+        for (File x : pacotes) try {
+            PacoteVita p = PacoteVita.ler(x);
+            if (p != null) return p.tipo.equals(PacoteVita.JOGO) ? new String[] {null, "é um jogo inteiro. Ponha em Forja/PS Vita/Jogos"} : new String[] {p.tipo.equals(PacoteVita.EXTRA) ? Pastas.DLC : Pastas.UPDATES, null};
+        } catch (IOException e) { /* o próximo */ }
+        if (nomes.isEmpty()) return new String[] {null, null};
+        boolean so = true;
+        for (String n : nomes) so &= IMAGENS.contains(SyncPs2.ext(n)) || calado(n.substring(n.lastIndexOf('/') + 1));
+        return new String[] {so ? Pastas.TEXTURAS : peloNome(nome, Pastas.MODS), null};
     }
 
     /** A parte de um conjunto de arquivos (uma pasta, ou o que há num ZIP), pelo que ele tem; null quando não dá para dizer */
@@ -187,7 +204,7 @@ public final class Arrumador {
             case SNES: return Patch.suporta(n);
             case N64: return Patch.suporta(n) || HD64.contains(e) || IMAGENS.contains(e);
             case SWITCH: return SWITCH.contains(e);
-            case GAMECUBE: case WII: case PSP: return true;   // um mod com riivolution usa arquivos de qualquer tipo
+            case GAMECUBE: case WII: case PSP: case VITA: return true;   // um mod com riivolution usa arquivos de qualquer tipo
             default: return false;
         }
     }
@@ -198,6 +215,11 @@ public final class Arrumador {
         Map<String, String> feitos = feitos(pasta);
         String onde = feitos.get(z.getName() + "|" + marca);
         if (onde != null && new File(pasta, onde).exists()) return null;
+        PacoteVita v = c == Pastas.Console.VITA ? PacoteVita.ler(z) : null;
+        if (v != null) {   // o motor instala o pacote fechado
+            if (parte != null) return null;
+            return v.tipo.equals(PacoteVita.JOGO) ? new Item(z, null, "é um jogo inteiro. Ponha em Forja/PS Vita/Jogos") : muda(pasta, z, v.tipo.equals(PacoteVita.EXTRA) ? Pastas.DLC : Pastas.UPDATES);
+        }
         try (ZipFile f = new ZipFile(z)) {
             List<ZipEntry> l = new ArrayList<>();
             Set<String> nomes = new HashSet<>();
@@ -215,7 +237,7 @@ public final class Arrumador {
             }
             if (c == Pastas.Console.PSP && !Pastas.DLC.equals(conteudo(c, nome, nomes))) l.removeIf(e -> !Patch.suporta(e.getName()) && !IMAGENS.contains(SyncPs2.ext(e.getName())) && !DISCOS.contains(SyncPs2.ext(e.getName())) && !e.getName().toLowerCase(Locale.ROOT).endsWith("textures.ini"));
             boolean switchSolto = c == Pastas.Console.SWITCH && !l.isEmpty();
-            String tem = switchSolto ? Pastas.UPDATES : conteudo(c, nome, nomes);
+            String tem = switchSolto ? Pastas.UPDATES : c == Pastas.Console.VITA ? vita(nome, java.util.Collections.emptyList(), nomes)[0] : conteudo(c, nome, nomes);
             if (tem == null) {
                 if (parte != null && (c == Pastas.Console.SNES || c == Pastas.Console.N64)) return null;   // o ZIP de um jogo de SNES ou N64, que o app abre direto
                 if (parte == null && (c == Pastas.Console.SNES || c == Pastas.Console.N64) && Cartucho.ler(z) != null) return muda(pasta, z, peloNome(nome, Pastas.TRADUCOES));

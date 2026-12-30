@@ -19,5 +19,5 @@ public interface Mais {
     /** O nome do núcleo, com a licença, para a linha Sobre */
     String nucleo();
 
-    static Mais de(Console c) { return c == Console.SNES ? Snes.MAIS : c == Console.N64 ? N64.MAIS : c == Console.WIIU ? WiiU.MAIS : c == Console.GAMECUBE ? Dolphin.GAMECUBE : c == Console.WII ? Dolphin.WII : c == Console.PSP ? Psp.MAIS : null; }
+    static Mais de(Console c) { return c == Console.SNES ? Snes.MAIS : c == Console.N64 ? N64.MAIS : c == Console.WIIU ? WiiU.MAIS : c == Console.GAMECUBE ? Dolphin.GAMECUBE : c == Console.WII ? Dolphin.WII : c == Console.PSP ? Psp.MAIS : c == Console.VITA ? Vita.MAIS : null; }
 }

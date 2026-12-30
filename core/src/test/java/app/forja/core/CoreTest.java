@@ -452,4 +452,40 @@ public class CoreTest {
         assertFalse(new File(d, "DLC/Fase").exists()); assertFalse(new File(d, "Texturas/HD/HD/leia.doc").exists());
         assertTrue(Arrumador.arruma(Pastas.Console.PSP, d).isEmpty());
     }
+
+    // ---- PS Vita ----
+
+    private static void zip(File f, Object... kv) throws Exception { f.getParentFile().mkdirs(); try (ZipOutputStream o = new ZipOutputStream(new FileOutputStream(f))) { for (int i = 0; i < kv.length; i += 2) { o.putNextEntry(new ZipEntry((String) kv[i])); o.write((byte[]) kv[i + 1]); } } }
+
+    @Test public void pacoteDePsVita() throws Exception {
+        byte[] jogo = sfo("CATEGORY", "gd", "TITLE", "Jogo de Prova", "TITLE_ID", "PCSA00011", "APP_VER", "01.00"), novo = sfo("CATEGORY", "gp", "TITLE", "Jogo de Prova", "TITLE_ID", "PCSA00011", "APP_VER", "01.02"), x = new byte[9];
+        File f = tmp.newFile("a.vpk"), junto = tmp.newFile("junto.zip"), preso = tmp.newFile("preso.zip"), pkg = tmp.newFile("loja.pkg"), caseiro = tmp.newFile("c.vpk");
+        zip(f, "sce_sys/param.sfo", jogo, "eboot.bin", x);
+        PacoteVita p = PacoteVita.ler(f);
+        assertEquals("PCSA00011", p.chave); assertEquals("Jogo de Prova", p.titulo); assertEquals("gd", p.tipo); assertFalse(p.protegido); assertFalse(p.caseiro);
+        zip(junto, "patch/PCSA00011/sce_sys/param.sfo", novo, "app/PCSA00011/sce_sys/param.sfo", jogo, "app/PCSA00011/eboot.bin", x);
+        assertEquals("gd", PacoteVita.ler(junto).tipo);
+        zip(preso, "PCSA00011/sce_sys/param.sfo", jogo, "PCSA00011/sce_pfs/files.db", x);
+        assertTrue(PacoteVita.ler(preso).protegido);
+        zip(caseiro, "sce_sys/param.sfo", sfo("CATEGORY", "gd", "TITLE", "Meu", "TITLE_ID", "VITASHELL"), "sce_pfs/x", x);
+        assertTrue(PacoteVita.ler(caseiro).caseiro); assertFalse(PacoteVita.ler(caseiro).protegido);
+        byte[] b = new byte[200]; b[0] = 0x7f; b[1] = 'P'; b[2] = 'K'; b[3] = 'G'; System.arraycopy("UP9000-PCSA00011_00-GRAVITYRUSH00000".getBytes(), 0, b, 0x30, 36); Files.write(pkg.toPath(), b);
+        assertTrue(PacoteVita.ler(pkg).protegido); assertEquals("PCSA00011", PacoteVita.ler(pkg).chave);
+        File d = tmp.newFolder("solto"); poe(new File(d, "x/sce_sys/param.sfo"), jogo);
+        assertEquals(1, PacoteVita.pastas(d).size()); assertEquals("PCSA00011", PacoteVita.ler(PacoteVita.pastas(d).get(0)).chave);
+        File outro = tmp.newFile("outro.zip"); zip(outro, "leia.txt", x); assertNull(PacoteVita.ler(outro));
+        assertEquals("EUA", PacoteVita.regiao("PCSA00011")); assertEquals("Europa", PacoteVita.regiao("PCSF00024")); assertEquals("", PacoteVita.regiao("VITASHELL"));
+    }
+
+    @Test public void soltoNaPastaDoPsVita() throws Exception {
+        File r = tmp.newFolder(), d = new Pastas(r).criarJogo(Pastas.Console.VITA, "Jogo", "PCSA00011"); byte[] x = new byte[9];
+        zip(new File(d, "v102.zip"), "PCSA00011/sce_sys/param.sfo", sfo("CATEGORY", "gp", "TITLE", "J", "TITLE_ID", "PCSA00011"), "PCSA00011/eboot.bin", x);
+        zip(new File(d, "fase.vpk"), "sce_sys/param.sfo", sfo("CATEGORY", "ac", "TITLE", "F", "TITLE_ID", "PCSA00011"));
+        zip(new File(d, "Traducao BR.zip"), "PCSA00011/data/texto.dat", x);
+        poe(new File(d, "HD/00aa.png"), x); poe(new File(d, "rePatch/PCSA00011/data/a.bin"), x);
+        for (Arrumador.Item i : Arrumador.arruma(Pastas.Console.VITA, d)) assertNull(i.arquivo + ": " + i.erro, i.erro);
+        for (String n : new String[] {"Updates/v102.zip", "DLC/fase.vpk", "Traducoes/Traducao BR/PCSA00011/data/texto.dat", "Texturas/HD/00aa.png", "Mods/rePatch/PCSA00011/data/a.bin"}) assertTrue(n, new File(d, n).isFile());
+        assertTrue(Arrumador.arruma(Pastas.Console.VITA, d).isEmpty());
+        poe(new File(d, "loja.pkg"), x); assertTrue(Arrumador.arruma(Pastas.Console.VITA, d).get(0).erro.contains("proteção"));
+    }
 }

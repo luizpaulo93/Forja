@@ -1,7 +1,7 @@
 # BIOS, chaves e firmware
-faz: Mostra se o app já achou os arquivos que cada console precisa para ligar os jogos. O PS2 precisa da BIOS. O Switch precisa das chaves e do firmware.
+faz: Mostra se o app já achou os arquivos que cada console precisa para ligar os jogos. O PS2 precisa da BIOS. O Switch precisa das chaves e do firmware. O PS Vita precisa do firmware.
 quando: Antes do primeiro jogo, e de novo se você atualizar o seu Switch.
-arquivos: PS2: a BIOS, um arquivo .bin de 4 MB. Switch: o prod.keys e o firmware, em pasta ou em .zip.
+arquivos: PS2: a BIOS, um arquivo .bin de 4 MB. Switch: o prod.keys e o firmware, em pasta ou em .zip. PS Vita: os dois arquivos .PUP, o do sistema e o das letras.
 pasta: sistema
 conferir: Abra esta linha e toque em Conferir. Cada arquivo fica verde quando deu certo, ou diz o que falta.
 capitulo: pastas
@@ -1278,6 +1278,146 @@ melhor: Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros, com o 
 # Mais: Mão que segura o controle
 faz: Diz qual das suas mãos a câmera acompanha.
 melhor: Direita, que é a mão que o Just Dance pede.
+
+# Ajustes do PS Vita
+faz: Os ajustes que valem para todos os jogos de PS Vita: qualidade, resolução, imagem, som, controles e pastas. É um console experimental.
+quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele. O ajuste de um jogo nunca passa para outro.
+melhor: Deixe em Automático. Os jogos mais pesados começam na resolução do console, e o resto um pouco acima.
+arquivos: Os jogos, já sem a proteção da loja, e o firmware do PS Vita (.PUP) em Forja/Sistema.
+pasta: vita_jogos
+capitulo: vita_jogos
+
+# Firmware (PUP)
+faz: O sistema do PS Vita, que os jogos usam por baixo. Um programa caseiro abre sem ele.
+arquivos: Dois arquivos .PUP, o do sistema e o do pacote de letras. Se tiverem o mesmo nome, ponha cada um numa pasta.
+pasta: sistema
+conferir: O app instala quando o primeiro jogo abrir, e esta linha passa a dizer Instalado.
+capitulo: vita_jogos
+
+# Vita: Proporção da tela
+faz: O formato da imagem na tela. O PS Vita já é largo, quase 16:9.
+quando: No tablet sobram faixas em cima e embaixo. Preencher a tela tira as faixas e estica um pouco a imagem.
+melhor: Como no console.
+
+# Vita: Filtro ao aumentar
+faz: Como a imagem cresce até o tamanho da tela.
+melhor: AMD FSR. Ele redesenha os contornos, e a resolução do console parece mais nítida sem pesar quase nada.
+
+# Vita: Resolução
+faz: O tamanho em que o jogo é desenhado. É o que mais pesa.
+quando: Diminua se o jogo estiver lento. Aumente se sobrar força.
+melhor: Do console nos jogos pesados, 2 vezes nos leves. Muda ao abrir o jogo de novo.
+
+# Vita: Nitidez do chão ao longe
+faz: Deixa nítido o chão e as paredes vistos de lado.
+melhor: 4x. Pesa pouco.
+
+# Vita: Desenho mais fiel
+faz: Segue o console de perto em sombras, reflexos e transparências.
+melhor: Sim. Desligue só para ganhar força num jogo que continue certo sem ele.
+
+# Vita: Usar o pacote de texturas
+faz: Liga as imagens em alta resolução que você colocou na pasta Texturas do jogo.
+arquivos: Um pacote feito para este jogo no Vita3K, em PNG ou DDS.
+pasta: vita_porjogo
+
+# Vita: Texturas
+faz: A pasta das imagens em alta resolução feitas por fãs, que entram no lugar das originais.
+arquivos: Um pacote feito para este jogo no Vita3K, em PNG ou DDS. Pode soltar a pasta inteira ou o ZIP.
+pasta: vita_porjogo
+
+# Vita: Driver de vídeo
+faz: O programa que conversa com a placa de vídeo. O aberto, da Mesa, deixa o jogo usar a memória da placa do jeito do console, e costuma ser mais rápido em Adreno.
+quando: Se o jogo fecha ao abrir ou a imagem sai errada, experimente o do aparelho.
+melhor: Automático. Se o aberto falhar uma vez antes da primeira imagem, o app volta sozinho ao do aparelho.
+
+# Vita: Memória do jogo na placa de vídeo
+faz: Como a placa enxerga a memória do console.
+quando: Se faltam partes da imagem, ou se o jogo fecha em cenas grandes.
+melhor: Automático. Com cópia é a mais compatível e a mais lenta.
+
+# Vita: Preparar os efeitos em segundo plano
+faz: O jogo não para para esperar um efeito novo. A coisa que usa o efeito pode demorar um instante para surgir, só na primeira vez.
+melhor: Sim, para a fluidez. Desligue se algo sumir da tela.
+
+# Vita: Pular a leitura da imagem
+faz: Tira uma espera que alguns jogos fazem para ler a imagem que acabaram de desenhar.
+melhor: Não. No Gravity Rush, ligar estraga a imagem.
+
+# Vita: Processador rápido
+faz: Traduz o jogo com atalhos que o deixam mais leve.
+melhor: Sim.
+
+# Vita: Núcleos do aparelho
+faz: Mantém o jogo nos núcleos fortes do processador, para um núcleo pequeno não atrasar os quadros.
+melhor: Automático.
+
+# Vita: Placa de vídeo sempre no máximo
+faz: A placa não baixa a velocidade para poupar bateria. Só em Adreno.
+quando: Se os quadros sobem e descem num jogo pesado.
+conferir: O aparelho esquenta mais. Se depois de alguns minutos ficar mais lento, desligue.
+
+# Vita: Tentar 60 quadros
+faz: Tira a trava de 30 quadros de alguns jogos.
+conferir: Se o jogo andar rápido demais, desligue.
+melhor: Não.
+
+# Vita: Som completo do jogo
+faz: Imita o som do console inteiro.
+melhor: Sim. Desligue só se um jogo travar por causa do som.
+
+# Vita: Botão do painel de trás
+faz: Mostra na tela um botão que escolhe se o seu dedo toca a frente ou as costas do console.
+quando: Em jogos que usam o toque de trás.
+
+# Vita: Sensor de movimento
+faz: Inclinar o aparelho ou o controle mexe no jogo, como a gravidade do Gravity Rush.
+melhor: Sim. Desligue se a câmera se mexer sozinha.
+
+# Vita: L2, R2, L3 e R3
+faz: O jogo acha que está num PS TV, que aceita um controle com esses botões.
+conferir: Alguns jogos não abrem num PS TV. Se for o caso, desligue.
+
+# Vita: Botão de confirmar do console
+faz: Qual botão confirma nos menus do sistema. Alguns jogos também seguem esta escolha.
+
+# Vita: Updates
+faz: A pasta da atualização deste jogo.
+arquivos: Um VPK, um ZIP ou a pasta com sce_sys, já sem a proteção da loja.
+pasta: vita_porjogo
+conferir: Toque em Atualizar, na tela inicial. A lista mostra o que entrou.
+capitulo: vita_jogos
+
+# Vita: DLC
+faz: A pasta do conteúdo extra deste jogo.
+arquivos: Um VPK, um ZIP ou a pasta com sce_sys, já sem a proteção da loja.
+pasta: vita_porjogo
+conferir: Toque em Atualizar, na tela inicial. A lista mostra o que entrou.
+capitulo: vita_jogos
+
+# Vita: Mods
+faz: A pasta dos mods deste jogo. Eles entram por cima dos arquivos do jogo quando ele abre.
+arquivos: Uma pasta ou um ZIP, com os arquivos nas mesmas pastas em que estão no jogo. A pasta rePatch também vale.
+pasta: vita_porjogo
+conferir: Tire o mod da pasta e o app devolve os arquivos originais.
+capitulo: mods
+
+# Vita: Traduções
+faz: A pasta das traduções deste jogo.
+arquivos: Uma pasta ou um ZIP, com os arquivos nas mesmas pastas em que estão no jogo.
+pasta: vita_porjogo
+conferir: Tire a tradução da pasta e o jogo volta ao original.
+capitulo: traducoes
+
+# Vita: Saves
+faz: Serve para trazer um save do seu PS Vita. O save que o jogo grava aqui fica na memória do console, em Forja/PS Vita/Dados.
+arquivos: A pasta do save, já aberta por um programa de saves do console. Ela entra se este jogo ainda não tem um save no app.
+melhor: Para levar a outro aparelho, use Saves, nos Ajustes.
+capitulo: saves
+
+# Vita: Idioma do console
+faz: O idioma que o PS Vita diz aos jogos.
+melhor: Português do Brasil. Se um jogo antigo abrir em inglês, tente Português de Portugal.
 
 # PSP: Proporção da tela
 faz: O formato da imagem na tela. O PSP já é largo, quase 16:9.

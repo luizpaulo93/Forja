@@ -45,6 +45,7 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         if (grupo != null) { opcoes(c); return; }
         if (jogo != null) { doJogo(c); return; }
         if (k == Console.WIIU) PUi.add(c, WiiU.aviso(this), 12);
+        if (k == Console.VITA) PUi.add(c, Vita.aviso(this), 12);
         LinearLayout s = Tela.cartao(c, "Biblioteca");
         List<File> p = JogosMais.pastas(this, k);
         for (int i = 0; i < p.size(); i++) {

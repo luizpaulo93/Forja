@@ -155,6 +155,19 @@ public final class Atualizar {
             }
             return;
         }
+        if (j.console == Pastas.Console.VITA) {
+            for (String p : new String[] {Pastas.UPDATES, Pastas.DLC, Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) {
+                File[] l = new File(d, p).listFiles((x, n) -> !Arrumador.calado(n));
+                if (l != null) for (File f : l) if (!ja.contains(f)) {
+                    Linha x = new Linha(tipo(p), marca(f), f.getName(), jogo);
+                    String e = p.equals(Pastas.UPDATES) || p.equals(Pastas.DLC) ? vitaExtra(f, j.chave) : f.isDirectory() ? null : "um mod de PS Vita entra em pasta ou em ZIP, com os arquivos nas mesmas pastas do jogo";
+                    if (e != null) x.erro(e); else x.dica("Entra quando o jogo abrir");
+                    out.add(x);
+                }
+            }
+            imagens(new File(d, Pastas.TEXTURAS), jogo, out);
+            return;
+        }
         for (File f : AbreMais.versoes(j)) {
             String p = d.toPath().relativize(f.toPath()).getName(0).toString();
             ja.add(f);
@@ -167,6 +180,19 @@ public final class Atualizar {
             if (!Arrumador.calado(n)) out.add(new Linha(n.equals("pboot.pbp") ? UPDATE : DLC, marca(f), n.equals("pboot.pbp") ? "Atualização do jogo" : f.getName(), jogo).dica("Entra quando o jogo abrir"));
         }
         if (j.console == Pastas.Console.N64 || j.console == Pastas.Console.PSP || Dolphin.meu(j.console)) imagens(new File(d, Pastas.TEXTURAS), jogo, out);
+    }
+
+    /** Por que esta atualização ou este DLC de PS Vita não serve; null quando serve */
+    private static String vitaExtra(File f, String chave) {
+        try {
+            List<File> l = f.isDirectory() ? app.forja.core.PacoteVita.pastas(f) : Collections.singletonList(f);
+            for (File x : l) {
+                app.forja.core.PacoteVita p = app.forja.core.PacoteVita.ler(x);
+                if (p == null) continue;
+                return p.protegido ? "ainda tem a proteção da loja, e o app não a tira" : !p.chave.equals(chave) ? "é do jogo " + p.chave + ", e este é o " + chave : null;
+            }
+        } catch (IOException e) { return "não deu para ler: " + e.getMessage(); }
+        return "uma atualização ou DLC de PS Vita entra em VPK, em ZIP ou na pasta com sce_sys";
     }
 
     /** Um arquivo de um mod em pasta: a linha dele é a da pasta */

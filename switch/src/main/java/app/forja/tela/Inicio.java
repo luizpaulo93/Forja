@@ -24,7 +24,7 @@ import dev.peanuts.ui.PUi;
  * PS2 library. The Switch library under it is Peanuts' own
  */
 public final class Inicio {
-    public static final int TODOS = 0, SWITCH = 1, PS2 = 2, SNES = 3, N64 = 4, WIIU = 5, GAMECUBE = 6, WII = 7, PSP = 8;
+    public static final int TODOS = 0, SWITCH = 1, PS2 = 2, SNES = 3, N64 = 4, WIIU = 5, GAMECUBE = 6, WII = 7, PSP = 8, VITA = 9;
     private static Inicio atual;
 
     private final Activity a;
@@ -59,12 +59,12 @@ public final class Inicio {
     }
 
     /** ABAS e NOMES andam juntos, na mesma ordem */
-    private static final int[] ABAS = {TODOS, SWITCH, WIIU, PS2, PSP, WII, GAMECUBE, N64, SNES};
-    private static final String[] NOMES = {"Todos", "Switch", "Wii U", "PS2", "PSP", "Wii", "GameCube", "N64", "SNES"};
+    private static final int[] ABAS = {TODOS, SWITCH, WIIU, PS2, PSP, VITA, WII, GAMECUBE, N64, SNES};
+    private static final String[] NOMES = {"Todos", "Switch", "Wii U", "PS2", "PSP", "PS Vita", "Wii", "GameCube", "N64", "SNES"};
 
     /** Os consoles que o app tem: um núcleo que ainda não veio não ganha aba */
     static boolean tem(int k) { return k < SNES || Mais.de(de(k)) != null; }
-    static Pastas.Console de(int k) { return k == SNES ? Pastas.Console.SNES : k == N64 ? Pastas.Console.N64 : k == WIIU ? Pastas.Console.WIIU : k == GAMECUBE ? Pastas.Console.GAMECUBE : k == WII ? Pastas.Console.WII : k == PSP ? Pastas.Console.PSP : k == PS2 ? Pastas.Console.PS2 : Pastas.Console.SWITCH; }
+    static Pastas.Console de(int k) { return k == SNES ? Pastas.Console.SNES : k == N64 ? Pastas.Console.N64 : k == WIIU ? Pastas.Console.WIIU : k == GAMECUBE ? Pastas.Console.GAMECUBE : k == WII ? Pastas.Console.WII : k == PSP ? Pastas.Console.PSP : k == VITA ? Pastas.Console.VITA : k == PS2 ? Pastas.Console.PS2 : Pastas.Console.SWITCH; }
 
     /** A barra dos consoles. Onde elas não cabem lado a lado, ela desliza */
     private static View abas(Activity a, int k, Runnable denovo) {
@@ -230,7 +230,7 @@ public final class Inicio {
         List<JogosMais.Jogo> l = JogosMais.de(k);
         if (l.isEmpty() || Mais.de(k) == null) return;
         l.sort((x, y) -> Long.compare(JogosMais.jogado(a, y), JogosMais.jogado(a, x)));
-        PUi.add(mais, PUi.section(a, JogosMais.nome(k) + (k == Pastas.Console.WIIU ? " (experimental)" : "")), mais.getChildCount() == 0 ? 0 : 18);
+        PUi.add(mais, PUi.section(a, JogosMais.nome(k) + (k == Pastas.Console.WIIU || k == Pastas.Console.VITA ? " (experimental)" : "")), mais.getChildCount() == 0 ? 0 : 18);
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);
         h.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -249,12 +249,13 @@ public final class Inicio {
     private void grade(Pastas.Console k) {
         List<JogosMais.Jogo> l = JogosMais.de(k);
         if (k == Pastas.Console.WIIU) PUi.add(mais, WiiU.aviso(a), 0);
+        if (k == Pastas.Console.VITA) PUi.add(mais, Vita.aviso(a), 0);
         if (l.isEmpty()) {
             if (JogosMais.varrendo) return;
             String n = JogosMais.nome(k);
             LinearLayout c = PUi.card(a);
             PUi.add(c, PUi.heading(a, "Coloque seus jogos de " + n), 0);
-            PUi.add(c, PUi.body(a, "Copie os jogos para Forja/" + k.pasta + "/Jogos e toque em Procurar. " + (k == Pastas.Console.WIIU ? "Valem WUA, WUX, WUD, WUHB, RPX e a pasta do jogo com code, content e meta." : k == Pastas.Console.WII ? "Valem RVZ, ISO, WBFS, GCZ, CISO, WIA e WAD. O app descobre o jogo e põe a capa." : k == Pastas.Console.GAMECUBE ? "Valem RVZ, ISO, GCM, GCZ, CISO, TGC e WIA. O app descobre o jogo e põe a capa." : k == Pastas.Console.PSP ? "Valem ISO, CSO, CHD, ZSO e PBP, soltos ou em ZIP e 7Z. O app descobre o jogo e põe a capa." : "Vale qualquer formato, solto ou em ZIP, 7Z ou GZ: o app olha dentro do arquivo, descobre o jogo e põe a capa.")), 8);
+            PUi.add(c, PUi.body(a, "Copie os jogos para Forja/" + k.pasta + "/Jogos e toque em Procurar. " + (k == Pastas.Console.WIIU ? "Valem WUA, WUX, WUD, WUHB, RPX e a pasta do jogo com code, content e meta." : k == Pastas.Console.WII ? "Valem RVZ, ISO, WBFS, GCZ, CISO, WIA e WAD. O app descobre o jogo e põe a capa." : k == Pastas.Console.GAMECUBE ? "Valem RVZ, ISO, GCM, GCZ, CISO, TGC e WIA. O app descobre o jogo e põe a capa." : k == Pastas.Console.PSP ? "Valem ISO, CSO, CHD, ZSO e PBP, soltos ou em ZIP e 7Z. O app descobre o jogo e põe a capa." : k == Pastas.Console.VITA ? "Valem VPK, ZIP e a pasta do jogo com eboot.bin e sce_sys, já sem a proteção da loja. O app instala na primeira vez que o jogo abre." : "Vale qualquer formato, solto ou em ZIP, 7Z ou GZ: o app olha dentro do arquivo, descobre o jogo e põe a capa.")), 8);
             PUi.add(c, PUi.pair(a, PUi.button(a, "Procurar", PUi.Kind.PRIMARY, v -> Forja.confere(a, null)), PUi.button(a, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.jogos(k)))), 16);
             PUi.add(c, PUi.button(a, "Ver no tutorial como fazer", PUi.Kind.QUIET, v -> Tutorial.abre(a, k.name().toLowerCase(java.util.Locale.ROOT) + "_jogos")), 6);
             PUi.add(mais, c, 10);

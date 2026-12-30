@@ -40,10 +40,11 @@ final class SavesMais {
                 continue;
             }
             if (j.console == Console.PSP) {
-                out.add(new DePsp(c, j, new File(d, Pastas.SAVES)));
+                out.add(new DePasta(c, j, Psp.saves(new File(d, Pastas.SAVES)), "psp", "PSP"));
                 if (Psp.valor(c, j.chave, Psp.LEVA).equals("1")) out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), true));
                 continue;
             }
+            if (j.console == Console.VITA) { out.add(new DePasta(c, j, Vita.save(j.chave), "vita", "PS Vita")); continue; }
             out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), false));
             out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), true));
         }
@@ -168,16 +169,16 @@ final class SavesMais {
         @Override String versao() { return ponto ? Dolphin.NUCLEO : j.console.name().toLowerCase(Locale.ROOT); }
     }
 
-    /** O save do PSP: a pasta SAVEDATA do jogo, com uma pasta para cada save */
-    private static final class DePsp extends SavesForja.Local {
-        final Context c; final JogosMais.Jogo j; final File base;
-        DePsp(Context c, JogosMais.Jogo j, File saves) { super("psp/" + j.chave + "/save", j.nome, null, true); this.c = c; this.j = j; base = Psp.saves(saves); }
+    /** O save do PSP, a pasta SAVEDATA do jogo com uma pasta para cada save, e o do PS Vita, a pasta do jogo na memória do console */
+    private static final class DePasta extends SavesForja.Local {
+        final Context c; final JogosMais.Jogo j; final File base; final String console, nome;
+        DePasta(Context c, JogosMais.Jogo j, File base, String console, String nome) { super(console + "/" + j.chave + "/save", j.nome, null, true); this.c = c; this.j = j; this.base = base; this.console = console; this.nome = nome; }
         @Override Map<String, File> arquivos() { Map<String, File> m = new java.util.LinkedHashMap<>(); DeWiiU.junta(base, "SAVEDATA", m); return m; }
-        @Override boolean aberto() { return AbreMais.aberto(c, ":psp"); }
+        @Override boolean aberto() { return AbreMais.aberto(c, ":" + console); }
         @Override void entra(File de, File trabalho) throws IOException {
-            if (aberto()) throw new IOException("um jogo de PSP está aberto");
-            File novo = new File(de, "SAVEDATA"), n = new File(base.getParentFile(), ".SAVEDATA.parte"), v = new File(base.getParentFile(), ".SAVEDATA.antes");
-            if (!novo.isDirectory()) throw new IOException("o save guardado não é de PSP");
+            if (aberto()) throw new IOException("um jogo de " + nome + " está aberto");
+            File novo = new File(de, "SAVEDATA"), n = new File(base.getParentFile(), "." + base.getName() + ".parte"), v = new File(base.getParentFile(), "." + base.getName() + ".antes");
+            if (!novo.isDirectory()) throw new IOException("o save guardado não é de " + nome);
             AbreMais.apaga(n); n.delete(); AbreMais.apaga(v); v.delete();
             DeWiiU.copiaPasta(novo, n);
             if (base.exists() && !base.renameTo(v)) throw new IOException("não consegui trocar o save");
@@ -186,7 +187,7 @@ final class SavesMais {
         }
         @Override long jogado() { return JogosMais.tempo(c, j); }
         @Override void jogado(long ms) { JogosMais.tempo(c, j, ms); }
-        @Override String versao() { return "psp"; }
+        @Override String versao() { return console; }
     }
 
     static String nucleo(Context c, JogosMais.Jogo j) { return j.console == Console.PSP ? Psp.NUCLEO : j.console == Console.N64 ? N64.NUCLEO : Snes.NUCLEOS[Snes.larga(Snes.valor(c, j.chave, Snes.PROPORCAO)) ? 1 : 0]; }

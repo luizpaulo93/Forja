@@ -30,7 +30,8 @@ import dev.peanuts.ui.PUi;
  */
 public final class Abertura extends FrameLayout {
     private final Tochas fundo;
-    private final String nome, linha;
+    private final String nome;
+    private String linha;
     private final Bitmap capa;
     private View meio;
     private TextView diz;
@@ -78,6 +79,9 @@ public final class Abertura extends FrameLayout {
     }
 
     @Override protected void onConfigurationChanged(Configuration n) { super.onConfigurationChanged(n); monta(); }
+
+    /** Troca a linha de baixo: o que está sendo preparado */
+    public void diz(String s) { linha = s; if (diz != null) diz.setText(s); }
 
     /** A imagem do jogo apareceu: a tela some e sai da janela, para não custar nada ao jogo */
     public void some() {

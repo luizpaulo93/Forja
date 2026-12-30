@@ -48,7 +48,7 @@ public final class Tutorial extends Activity {
     private static BiConsumer<Tutorial, View> pasta(java.io.File f) { return (t, v) -> Forja.abrePasta(t, f); }
     private static final BiConsumer<Tutorial, View> SISTEMA = (t, v) -> t.startActivity(new Intent(t, PaginaSistema.class));
 
-    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", SNES = "Super Nintendo", N64 = "Nintendo 64", WIIU = "Wii U", GC = "GameCube", WII = "Wii", PSP = "PSP", OS_DOIS = "Para todos";
+    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", SNES = "Super Nintendo", N64 = "Nintendo 64", WIIU = "Wii U", GC = "GameCube", WII = "Wii", PSP = "PSP", VITA = "PS Vita", OS_DOIS = "Para todos";
     private static final List<Capitulo> TUDO = new ArrayList<>();
     static {
         Pastas f = Forja.PASTAS;
@@ -60,7 +60,7 @@ public final class Tutorial extends Activity {
         c.p("Confira o espaço livre", "Um disco de PS2 ocupa até 8 GB. Um jogo de Switch montado ocupa mais ou menos o tamanho dele outra vez. Deixe pelo menos 20 GB livres.");
 
         c = novo("pastas", COMECO, "folder", "Onde vai cada arquivo", "A pasta Forja, parte por parte", false);
-        c.p("Forja/Sistema", "A BIOS do PS2, o prod.keys e o firmware do Switch. Pode soltar tudo junto: o app descobre o que é cada um.", "Abrir a pasta", pasta(f.sistema()));
+        c.p("Forja/Sistema", "A BIOS do PS2, o prod.keys e o firmware do Switch, e o firmware do PS Vita. Pode soltar tudo junto: o app descobre o que é cada um.", "Abrir a pasta", pasta(f.sistema()));
         c.p("Forja/PS2/Jogos", "Os seus discos de PS2: ISO, BIN com CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.PS2)));
         c.p("Forja/Switch/Jogos", "Os seus jogos de Switch: NSP, NSZ, XCI, XCZ, NUP ou a pasta do jogo.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.SWITCH)));
         c.p("Forja/Super Nintendo/Jogos", "Os seus jogos de Super Nintendo: SFC, SMC, FIG ou SWC, soltos ou em ZIP, 7Z e GZ.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.SNES)));
@@ -69,7 +69,8 @@ public final class Tutorial extends Activity {
         c.p("Forja/GameCube/Jogos", "Os seus jogos de GameCube: ISO, GCM, RVZ, WIA, GCZ, CISO, TGC, DOL ou ELF.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.GAMECUBE)));
         c.p("Forja/Wii/Jogos", "Os seus jogos de Wii: ISO, WBFS, RVZ, WIA, GCZ, CISO, WAD, DOL ou ELF.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.WII)));
         c.p("Forja/PSP/Jogos", "Os seus jogos de PSP: ISO, CSO, CHD, ZSO ou PBP, soltos ou em ZIP e 7Z.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.PSP)));
-        c.p("Por jogo", "Dentro de cada console há uma pasta Por jogo. Quando um jogo aparece na lista, ele ganha ali a pasta dele. No PS2: Saves, Mods, Texturas, Traducoes e Dublagem. No Switch e no Wii U: Updates, DLC, Saves, Mods, Traducoes e Dublagem. No Super Nintendo e no Nintendo 64: Saves, Mods, Traducoes e Dublagem. No GameCube e no Wii, também Texturas. No PSP: DLC, que leva também a atualização, Saves, Mods, Texturas, Traducoes e Dublagem.");
+        c.p("Forja/PS Vita/Jogos", "Os seus jogos de PS Vita, já sem a proteção da loja: VPK, ZIP ou a pasta do jogo com eboot.bin e sce_sys. O firmware dele, em arquivos .PUP, vai em Forja/Sistema.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.VITA)));
+        c.p("Por jogo", "Dentro de cada console há uma pasta Por jogo. Quando um jogo aparece na lista, ele ganha ali a pasta dele. No PS2: Saves, Mods, Texturas, Traducoes e Dublagem. No Switch e no Wii U: Updates, DLC, Saves, Mods, Traducoes e Dublagem. No Super Nintendo e no Nintendo 64: Saves, Mods, Traducoes e Dublagem. No GameCube e no Wii, também Texturas. No PSP: DLC, que leva também a atualização, Saves, Mods, Texturas, Traducoes e Dublagem. No PS Vita, as mesmas, com Updates e DLC separados.");
         c.p("Tudo numa pasta só", "Não precisa separar. Solte atualização, DLC, tradução, dublagem, mod e textura direto na pasta do jogo e toque em Atualizar, na tela inicial. O app vê o que é cada arquivo, põe na parte certa e mostra o que entrou e o que não entrou, com o motivo. ZIP também vale. Nada seu é apagado.");
         c.p("O código entre colchetes", "O nome da pasta termina com um código, como [SLUS-21376]. É ele que liga a pasta ao jogo. Você pode mudar o resto do nome, mas deixe o código.");
         c.p("Forja/DLL", "Opcional. O Lossless.dll do programa Lossless Scaling, se você tiver comprado, para a geração de quadros LSFG.", "Abrir a pasta", pasta(f.dll()));
@@ -170,6 +171,18 @@ public final class Tutorial extends Activity {
         c.p("Trazer um save do seu PSP", "Os saves ficam no cartão de memória, em PSP/SAVEDATA, uma pasta para cada um. Copie a pasta para dentro de Saves, na pasta do jogo. Ela entra na próxima vez que o jogo abrir.");
         c.p("Deixe a qualidade no Automático", "O app escolhe a resolução e a baixa sozinho se pesar, sem fechar o jogo. Se um jogo já era lento no PSP, abra Desempenho e aumente o Processador do console.");
 
+        c = novo("vita_jogos", VITA, "game", "Pôr jogos de PS Vita (experimental)", "O firmware, os jogos que valem e o que esperar", true);
+        c.p("O que esperar", "O PS Vita aqui é experimental. Muitos jogos abrem e rodam bem num aparelho forte, e outros falham no som, na imagem ou fecham sozinhos. Salve dentro do jogo com frequência: ele não guarda o ponto exato.");
+        c.p("O firmware", "É o arquivo de atualização do próprio console, que termina em .PUP. São dois: o do sistema e o do pacote de letras. Coloque os dois em Forja/Sistema, em pastas separadas se tiverem o mesmo nome. O app instala quando o primeiro jogo abrir. O Forja não traz nem indica onde baixar.", "Abrir a pasta", pasta(f.sistema()));
+        c.p("Que jogos valem", "Programas caseiros em VPK, e cópias dos seus jogos já sem a proteção da loja. Um arquivo .pkg, ou uma cópia que ainda tem a pasta sce_pfs dentro, continua protegido e não abre aqui: o app diz isso na hora.");
+        c.p("Copie para a pasta", "Coloque em Forja/PS Vita/Jogos. Vale VPK, ZIP ou a pasta do jogo, com eboot.bin e sce_sys dentro.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.VITA)));
+        c.p("A primeira vez demora", "Ao abrir, o app instala o jogo na memória do console, em Forja/PS Vita/Dados. Depois disso você pode apagar o arquivo da pasta Jogos para liberar espaço: o jogo continua na lista.");
+        c.p("As primeiras partidas engasgam um pouco", "O app prepara cada efeito quando ele aparece e guarda para sempre. Na segunda vez que você passa pelo mesmo lugar, já está liso.");
+        c.p("Fluidez primeiro", "Deixe a Qualidade no Automático. Os jogos mais pesados, como Gravity Rush, Uncharted e Killzone, começam na resolução do console, e se ainda faltar força o app baixa um degrau na próxima abertura.");
+        c.p("Atualização, DLC e tradução", "Solte tudo na pasta do jogo, em Por jogo, e toque em Atualizar. Uma tradução ou um mod entra por cima dos arquivos do jogo, e o app guarda os originais para devolver.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.VITA)));
+        c.p("Se um jogo falhar", "Na página do jogo, em Desempenho, troque o Driver de vídeo. Se faltarem partes da imagem, troque a Memória do jogo na placa de vídeo para Com cópia.");
+        c.p("O toque de trás", "O PS Vita tem um painel de toque atrás. O botão com a letra F ou B na tela escolhe se o seu dedo vale na frente ou atrás.");
+
         c = novo("mods", OS_DOIS, "mods", "Mods, trapaças e texturas", "Em que formato e em que pasta", false);
         c.p("PS2: mods e trapaças", "Arquivos .pnach na pasta Mods do jogo. Eles entram ligados na próxima vez que o jogo abrir. Tela larga, 60 quadros e outros códigos prontos ficam em Patches e trapaças, na página do jogo.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.PS2)));
         c.p("PS2: texturas", "Pacotes em .zip ou em pasta, com imagens PNG ou DDS, na pasta Texturas do jogo. O app instala e tira dali, para não ocupar o dobro.");
@@ -177,6 +190,7 @@ public final class Tutorial extends Activity {
         c.p("GameCube e Wii: mods", "A pasta do mod, solta ou em ZIP, na pasta Mods do jogo. Dentro dela há uma pasta riivolution. Depois, em Versão, na página do jogo, escolha o mod e o que ligar nele. O seu disco não muda.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.WII)));
         c.p("GameCube e Wii: códigos e texturas", "Trapaças e correções, na página do jogo, mostra os códigos dele. Um pacote de texturas feito para o Dolphin, em PNG ou DDS, vai na pasta Texturas e liga sozinho.");
         c.p("PSP: texturas e trapaças", "Um pacote de texturas feito para o PPSSPP vai inteiro na pasta Texturas do jogo, em pasta ou em ZIP. Os códigos CWCheat você digita no menu do jogo, em Trapaças.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.PSP)));
+        c.p("PS Vita: mods e texturas", "Um mod vai em Mods, em pasta ou em ZIP, com os arquivos nas mesmas pastas do jogo. A pasta rePatch também vale. Um pacote de texturas feito para o Vita3K, em PNG ou DDS, vai em Texturas.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.VITA)));
         c.p("Switch: ligar e desligar", "Na página do jogo, em Mods e trapaças, você vê o que foi instalado, liga, desliga e adiciona trapaças. Um mod feito para outra versão do jogo pode travar: desligue e teste de novo.");
 
         c = novo("traducoes", OS_DOIS, "language", "Traduções e dublagem", "Jogar em português", false);
@@ -185,10 +199,11 @@ public final class Tutorial extends Activity {
         c.p("Switch", "Traduções e dublagens de Switch são feitas como mods. Coloque a pasta ou o .zip em Traducoes ou Dublagem do jogo.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.SWITCH)));
         c.p("GameCube e Wii", "O jogo já traduzido, a pasta da tradução com riivolution dentro, ou um patch IPS, BPS ou xdelta quando o seu jogo está em ISO. Tudo na pasta Traducoes ou Dublagem do jogo, e a escolha é em Versão.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.GAMECUBE)));
         c.p("PSP", "O jogo já traduzido, ou o patch em xdelta, PPF, IPS ou BPS, na pasta Traducoes ou Dublagem do jogo. O app aplica o patch na primeira vez, mesmo com o seu jogo em CSO ou CHD, e a escolha é em Versão.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.PSP)));
+        c.p("PS Vita", "A pasta da tradução, ou o ZIP dela, em Traducoes. Os arquivos entram por cima dos do jogo quando ele abre, e saem se você tirar a tradução da pasta.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.VITA)));
         c.p("Idioma do próprio jogo", "Muitos jogos de Switch já têm português. Veja em Opções do jogo, Idioma do jogo.");
 
         c = novo("saves", OS_DOIS, "saves", "Saves", "Onde ficam e como passar para outro aparelho", false);
-        c.p("Onde ficam", "Na pasta Saves de cada jogo, dentro de Por jogo do console dele. No PS2 e no GameCube é o cartão de memória daquele jogo e os estados salvos. No Wii, o save do jogo fica em Forja/Wii/Dados, a memória do console.");
+        c.p("Onde ficam", "Na pasta Saves de cada jogo, dentro de Por jogo do console dele. No PS2 e no GameCube é o cartão de memória daquele jogo e os estados salvos. No Wii, o save do jogo fica em Forja/Wii/Dados, a memória do console, e no PS Vita, em Forja/PS Vita/Dados.");
         c.p("O app guarda todos", "Cada vez que você salva num jogo e fecha o jogo, o save entra numa lista, na página Saves dos Ajustes. Nenhum é apagado sozinho, e dá para voltar a qualquer um.");
         c.p("Passar para outro aparelho", "Em Ajustes, Saves, toque em Criar arquivo de saves e mande o arquivo savesforja para o outro aparelho. Lá, é só abrir o Forja: ele acha o arquivo em Download, sem descompactar, e coloca em cada jogo o save mais recente.");
         c.p("Sincronizar sozinho", "Em Saves, Sincronizar sozinho. No primeiro aparelho, crie o arquivo no Google Drive. No segundo, escolha esse mesmo arquivo. Depois disso, o app envia ao fechar o jogo e busca ao abrir o app. Feche o jogo e espere a página dizer que enviou antes de trocar de aparelho.");

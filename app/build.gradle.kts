@@ -48,5 +48,6 @@ dependencies {
     implementation(project(":retro"))
     implementation(project(":wiiu"))
     implementation(project(":dolphin"))
+    implementation(project(":vita"))
     implementation(libs.coil.compose)
 }

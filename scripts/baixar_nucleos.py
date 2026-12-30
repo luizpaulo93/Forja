@@ -233,6 +233,41 @@ def dolphin(pasta):
     print('Wii e GameCube: conferidos e postos no app', flush=True)
 
 
+# O do PS Vita sai de nucleo-vita.yml: o Vita3K+ 1.4 com o nativo/vita3k do Forja. O driver aberto das placas Adreno, de driver-adreno.yml (Mesa 26.3.3)
+VITA = {'vita-libs.zip': '', 'vita-dados.zip': ''}
+ADRENO = 'f8f06dd1fbe6b549c03299b024448e06bd0035e8d86da365ffd21302dddc2b62'
+TROCAS_VITA = {b'libhook_impl.so': b'libvthk_impl.so', b'libmain_hook.so': b'libvtmn_hook.so', b'libfile_redirect_hook.so': b'libvtfr_redirect_hook.so',
+               b'libgsl_alloc_hook.so': b'libvtg_alloc_hook.so'}
+
+
+def vita(pasta):
+    base = os.path.join(RAIZ, 'vita', 'src', 'main')
+    for d in ('jniLibs', 'assets'):
+        shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+    if not all(VITA.values()):
+        print('PS Vita: ainda não há um motor escolhido, o app sai sem ele', flush=True)
+        return
+    for nome, certo in {**VITA, 'driver-adreno.zip': ADRENO}.items():
+        p = os.path.join(pasta, nome)
+        if not os.path.isfile(p) or sha(p) != certo:
+            sys.exit(nome + ': falta, ou o SHA-256 não confere')
+    with zipfile.ZipFile(os.path.join(pasta, 'vita-libs.zip')) as z:
+        for nome in z.namelist():
+            if nome in ('libc++_shared.so', 'libandroidx.graphics.path.so', 'libdatastore_shared_counter.so'):   # já vêm de outro lado
+                continue
+            dados = z.read(nome)
+            for a, b in TROCAS_VITA.items():
+                assert len(a) == len(b)
+                dados = dados.replace(a, b)
+            gravar(os.path.join(base, 'jniLibs', 'arm64-v8a', TROCAS_VITA.get(nome.encode(), nome.encode()).decode()), dados)
+    with zipfile.ZipFile(os.path.join(pasta, 'vita-dados.zip')) as z:   # o motor lê estas duas pastas direto de dentro do app
+        for i in z.infolist():
+            if not i.is_dir() and '..' not in i.filename and i.filename.startswith(('data/image/', 'shaders-builtin/')):
+                gravar(os.path.join(base, 'assets', *i.filename.split('/')), z.read(i))
+    gravar(os.path.join(base, 'assets', 'forja', 'driver-adreno.zip'), open(os.path.join(pasta, 'driver-adreno.zip'), 'rb').read())
+    print('PS Vita e driver Adreno: conferidos e postos no app', flush=True)
+
+
 def tirar(lado, pasta):
     base = os.path.join(RAIZ, lado, 'src', 'main')
     for d in ('jniLibs', 'assets'):
@@ -269,6 +304,7 @@ if __name__ == '__main__':
     retro(pasta)
     wiiu(pasta)
     dolphin(pasta)
+    vita(pasta)
     movimento(pasta)
     kits(pasta)
     driver(pasta)

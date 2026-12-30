@@ -24,6 +24,7 @@ class ForjaApp : Application(), ImageLoaderFactory {
             "snes", "n64", "psp" -> NxApp.leve(this)   // só as peças de tela
             "wiiu", "wiiulib" -> Iniciador.inicia(this)
             "dolphin" -> app.forja.dolphin.Iniciador.inicia(this)   // Wii e GameCube
+            "vita" -> { NxApp.leve(this); app.forja.vita.Iniciador.inicia(this) }
             "restart" -> Unit                   // só espera o jogo de Wii U fechar e o abre de novo
             else -> NxApp.iniciar(this)
         }

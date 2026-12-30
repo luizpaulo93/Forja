@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application>
+        <!-- O jogo de PS Vita, num processo só dele: a primeira tela prepara e instala, a segunda é a do jogo -->
+        <activity
+            android:name="app.forja.vita.AbreVita"
+            android:exported="false"
+            android:process=":vita"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.vita"
+            android:screenOrientation="userLandscape"
+            android:theme="@style/Theme.ForjaJogo"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode|locale|layoutDirection" />
+        <activity
+            android:name="app.forja.vita.JogoVita"
+            android:exported="false"
+            android:process=":vita"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.vita"
+            android:alwaysRetainTaskState="true"
+            android:preferMinimalPostProcessing="true"
+            android:screenOrientation="userLandscape"
+            android:theme="@style/Theme.ForjaJogo"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode|locale|layoutDirection" />
+        <provider android:name="app.forja.vita.Tema" android:authorities="${applicationId}.theme.vita" android:exported="false" android:initOrder="100" android:process=":vita" />
+    </application>
+</manifest>

@@ -22,3 +22,6 @@ javac.*.args
 /scripts/prova-wiiu/saida/
 /scripts/prova-dolphin/saida/
 /scripts/prova-psp/saida/
+/vita/src/main/jniLibs/
+/vita/src/main/assets/
+/scripts/prova-vita/saida/

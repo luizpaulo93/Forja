@@ -44,11 +44,11 @@ import app.forja.core.Contrato;
 import app.forja.core.Pastas;
 import app.forja.core.Pastas.Console;
 
-/** Os jogos de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii e PSP no aparelho: o conteúdo diz de que console é, o banco diz o nome, e a capa vem sozinha */
+/** Os jogos de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii, PSP e PS Vita no aparelho: o conteúdo diz de que console é, o banco diz o nome, e a capa vem sozinha */
 public final class JogosMais {
     private JogosMais() {}
 
-    public static final Console[] CONSOLES = {Console.PSP, Console.WII, Console.GAMECUBE, Console.WIIU, Console.N64, Console.SNES};
+    public static final Console[] CONSOLES = {Console.PSP, Console.VITA, Console.WII, Console.GAMECUBE, Console.WIIU, Console.N64, Console.SNES};
 
     public static final class Jogo {
         public final Console console; public final File arquivo; public final String chave, nome, regiao, codigo; public final long tamanho; final String capa;
@@ -60,7 +60,7 @@ public final class JogosMais {
     static String id(Console c, String chave) { return c.name().toLowerCase(Locale.ROOT) + "-" + chave; }
 
     static String nome(Console c) { return c == Console.SNES ? "Super Nintendo" : c == Console.N64 ? "Nintendo 64" : c.pasta; }
-    static String curto(Console c) { return c == Console.SNES ? "SNES" : c == Console.N64 ? "N64" : c == Console.GAMECUBE ? "GC" : c.pasta; }
+    static String curto(Console c) { return c == Console.SNES ? "SNES" : c == Console.N64 ? "N64" : c == Console.GAMECUBE ? "GC" : c == Console.VITA ? "Vita" : c.pasta; }
 
     static volatile List<Jogo> lista = Collections.emptyList();
     static volatile boolean varrendo, varreu;
@@ -151,6 +151,7 @@ public final class JogosMais {
         wiiu(c, antes, agora, out, vistos);
         dolphin(c, antes, agora, out, vistos);
         psp(c, antes, agora, out, vistos);
+        vita(c, antes, agora, out, vistos);
         try { Files.write(guarda.toPath(), agora.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* lê de novo na próxima */ }
         out.sort((a, b) -> a.nome.compareToIgnoreCase(b.nome));
         return out;
@@ -342,6 +343,54 @@ public final class JogosMais {
             if (!v[TIPO].isEmpty()) ids.add(v[CHAVE]);
         }
         if (!ids.isEmpty()) lista(c, Console.PSP, "psp", ids, achado, out, vistos);
+    }
+
+    // ---- PS Vita ----
+
+    /** No lugar da região: a cópia ainda tem a proteção da loja, e o motor não a abre */
+    static final String PROTEGIDO = "Com proteção";
+    /** As atualizações e os conteúdos extras soltos na pasta de jogos, pelo código do jogo */
+    static final Map<String, List<File>> EXTRAS_VITA = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Um jogo é um pacote da pasta Jogos, ou um que já foi instalado na memória do console e cujo pacote a pessoa apagou */
+    private static void vita(Context c, JSONObject antes, JSONObject agora, List<Jogo> out, Set<String> vistos) {
+        List<File> l = new ArrayList<>();
+        for (File p : pastas(c, Console.VITA)) andaVita(p, 0, l);
+        File[] ja = Vita.instalados().listFiles(d -> new File(d, "eboot.bin").isFile());
+        if (ja != null) l.addAll(Arrays.asList(ja));
+        Map<File, String[]> achado = new java.util.LinkedHashMap<>(), presos = new java.util.LinkedHashMap<>();
+        Map<String, List<File>> extras = new HashMap<>();
+        Set<String> ids = new HashSet<>();
+        for (File f : l) {
+            String m = f.isDirectory() ? marca(new File(f, "sce_sys/param.sfo")) : marca(f);
+            String[] v = lido(antes, m);
+            if (v == null) try {
+                app.forja.core.PacoteVita d = app.forja.core.PacoteVita.ler(f);
+                v = d == null ? new String[] {"", "", "", "", ""} : new String[] {d.tipo.equals(app.forja.core.PacoteVita.JOGO) ? "VITA" : "EXTRA", d.chave, d.titulo, d.caseiro ? "" : d.chave, d.protegido ? PROTEGIDO : app.forja.core.PacoteVita.regiao(d.chave)};
+                if (d != null && d.icone != null) guardaIcone(c, d.chave, d.icone);
+            } catch (IOException | RuntimeException | OutOfMemoryError e) { Log.i(Forja.TAG, f.getName() + ": " + e); continue; }   // talvez ainda esteja sendo copiado
+            if (!v[TIPO].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) poe(agora, m, v);
+            if (v[TIPO].equals("EXTRA")) { if (!v[REGIAO].equals(PROTEGIDO)) extras.computeIfAbsent(v[CHAVE], k -> new ArrayList<>()).add(f); continue; }
+            if (v[TIPO].isEmpty()) continue;
+            (v[REGIAO].equals(PROTEGIDO) ? presos : achado).put(f, v);   // havendo uma cópia que abre, é ela que aparece
+            ids.add(v[CHAVE]);
+        }
+        achado.putAll(presos);
+        EXTRAS_VITA.keySet().retainAll(extras.keySet());
+        EXTRAS_VITA.putAll(extras);
+        if (!ids.isEmpty()) lista(c, Console.VITA, "vita", ids, achado, out, vistos);
+    }
+
+    private static void andaVita(File d, int fundo, List<File> out) {
+        if (app.forja.core.PacoteVita.pasta(d)) { out.add(d); return; }
+        File[] l = d.listFiles();
+        if (l == null) return;
+        Arrays.sort(l);
+        for (File f : l) {
+            if (f.getName().startsWith(".")) continue;
+            if (f.isDirectory()) { if (fundo < 5) andaVita(f, fundo + 1, out); }
+            else if (f.length() > 0 && app.forja.core.PacoteVita.parece(f.getName())) out.add(f);
+        }
     }
 
     /** Os consoles em que o código do jogo diz o nome e a capa (jogos-*.tsv), com o título de dentro do jogo para os que não estão no banco */

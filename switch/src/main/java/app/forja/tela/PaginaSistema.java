@@ -33,6 +33,7 @@ public final class PaginaSistema extends Activity {
                 PUi.button(this, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(this, Forja.PASTAS.sistema()))), 14);
         PUi.add(t, PUi.pair(this, PUi.button(this, "Tutorial da BIOS", PUi.Kind.QUIET, v -> Tutorial.abre(this, "bios")),
                 PUi.button(this, "Tutorial das chaves", PUi.Kind.QUIET, v -> Tutorial.abre(this, "chaves"))), 6);
+        PUi.add(t, PUi.button(this, "Tutorial do PS Vita", PUi.Kind.QUIET, v -> Tutorial.abre(this, "vita_jogos")), 6);
         PUi.add(c, t, 12);
         Sistema s = Forja.sistema;
         if (s == null) return;
@@ -63,6 +64,13 @@ public final class PaginaSistema extends Activity {
                 : e != null ? nome(s.firmware) + " foi encontrado, mas não abriu: " + Sistema.porQueNao(e, s.chavesAte) + varios
                 : s.firmware != null ? nome(s.firmware) + " encontrado. " + (chaves ? "Toque em Conferir para ler." : "Ele é lido depois das chaves.")
                 : "Nenhum encontrado. Vale a pasta com os arquivos .nca, o .zip dela ou os arquivos soltos.", null));
+        boolean vita = Vita.firmware("vs0"), letras = Vita.firmware("sa0");
+        console(c, "PS Vita (experimental)", vita || !s.pups.isEmpty(), vita ? "Pronto para jogar" : s.pups.isEmpty() ? "Falta o firmware" : "Entra no primeiro jogo");
+        LinearLayout pv = Tela.cartao(c, null);
+        List<String> nomes = new ArrayList<>();
+        for (File f : s.pups) nomes.add(f.getName());
+        inteira(Tela.linha(pv, "firmware", "Firmware (PUP)", (vita ? "Instalado" + (letras ? ", com o pacote de letras" : ". O pacote de letras ainda não: sem ele, alguns jogos não mostram os textos") : s.pups.isEmpty() ? "Nenhum encontrado. São dois arquivos .PUP, o do sistema e o das letras. Um programa caseiro abre sem eles." : "O app instala quando o primeiro jogo abrir.") + (nomes.isEmpty() ? "" : "\nNa pasta: " + String.join(", ", nomes)), null));
+        if (!s.zips.isEmpty()) p = Tela.cartao(c, null);
         for (File f : s.zips) Tela.linha(p, "warning", f.getName(), "Tem BIOS ou chaves dentro. Descompacte o arquivo nesta pasta.", null);
 
         LinearLayout d = Tela.cartao(c, "Opcional");

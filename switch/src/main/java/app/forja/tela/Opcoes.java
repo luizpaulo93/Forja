@@ -86,5 +86,5 @@ public final class Opcoes {
     /** Os ajustes deste jogo voltam a ser os gerais */
     public synchronized void esquece(String jogo, List<Opcao> l) { for (Opcao q : l) escreve(jogo, q.chave, null); }
 
-    static List<String> grupos(List<Opcao> l) { List<String> g = new ArrayList<>(); for (Opcao q : l) if (!g.contains(q.grupo)) g.add(q.grupo); return g; }
+    public static List<String> grupos(List<Opcao> l) { List<String> g = new ArrayList<>(); for (Opcao q : l) if (!g.contains(q.grupo)) g.add(q.grupo); return g; }
 }

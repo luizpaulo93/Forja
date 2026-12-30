@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Super Nintendo, Nintendo 64, Wii U, GameCube, Wii e PSP num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
+"""Super Nintendo, Nintendo 64, Wii U, GameCube, Wii, PSP e PS Vita num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
 joga, sai e vê se volta ao mesmo ponto. Uso: teste_consoles.py forja.apk saida/"""
 import gzip, io, os, sys, urllib.request, zipfile
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef le(b, o, v)")[0].replace("a[3] < 2150", "(a[1] + a[3]) // 2 < 2270"))   # um cartão no fim da página não sobe mais
@@ -347,6 +347,77 @@ def psp():
     registro_do_motor()
 
 
+VITA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-vita/saida")
+def vita():
+    """A biblioteca, a instalação, jogar, os botões, o save, o mod que entra e sai, a atualização, o que ainda tem proteção e o menu. Sem firmware: a prova é um programa caseiro"""
+    J, D = RAIZ + "/PS Vita/Jogos", RAIZ + "/PS Vita/Dados"
+    recomeca(); toca("PS Vita", False, 3); confere("vita-vazio", "PS Vita é experimental", "Coloque seus jogos de PS Vita")
+    if not os.path.isfile(VITA + "/prova.vpk"): falhas.append("vita: a prova não compilou"); return
+    def sfo(**v):
+        nomes = dados = indice = b""
+        for k in sorted(v):
+            x = v[k].encode() + b"\0"; m = (len(x) + 3) // 4 * 4; indice += struct.pack("<HHIII", len(nomes), 0x204, len(x), m, len(dados)); nomes += k.encode() + b"\0"; dados += x.ljust(m, b"\0")
+        nomes = nomes.ljust((len(nomes) + 3) // 4 * 4, b"\0"); o = 20 + len(indice); return b"\0PSF" + struct.pack("<IIII", 0x101, o, o + len(nomes), len(v)) + indice + nomes + dados
+    z = io.BytesIO()
+    with zipfile.ZipFile(z, "w") as f: f.writestr("PCSA00011/sce_sys/param.sfo", sfo(TITLE_ID="PCSA00011", TITLE="Gravity Rush", CATEGORY="gd", APP_VER="01.00")); f.writestr("PCSA00011/sce_pfs/files.db", b"x")   # só a ficha: prova o nome, a capa e o aviso
+    poe(J + "/protegido.zip", z.getvalue()); adb("push", VITA + "/prova.vpk", J + "/", t=300)
+    recomeca(); toca("PS Vita", False, 3); procura(12); confere("vita-lista", "Prova de PS Vita", "Gravity Rush", "2 jogos"); diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
+    motor = lambda: diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *:| F DEBUG|E AndroidRuntime| F libc|Vita3K", l)][-160:]) + "\n" + sh(f"tail -60 '{D}/vita3k.log'", ok=False))
+    toca("Gravity Rush, PS Vita", espera=4); toca("Jogar", False, 5); foto("vita-protegido"); diz(f"      protegido: {textos()[:20]}")
+    def entra(espera=25): recomeca(); toca("PS Vita", False, 3); return toca("Prova de PS Vita, PS Vita", espera=4) and toca("Jogar", False, espera)
+    recomeca(); toca("PS Vita", False, 3)
+    if not toca("Prova de PS Vita, PS Vita", espera=4): return
+    confere("vita-pagina", "Jogar", "Qualidade", "Tudo numa pasta só"); toca("Jogar", False, 3); foto("vita-abrindo"); time.sleep(25)
+    if not jogo_na_tela("vita"): motor(); return
+    fa = tira("vita-comeco"); a = conta(fa)
+    for _ in range(12):
+        if a >= 0: break
+        time.sleep(10); fa = tira("vita-comeco"); a = conta(fa)
+    time.sleep(10); fb = tira("vita-depois"); b = conta(fb); diz(f"vita: conta {a} depois {b}")
+    if not b > a >= 0: falhas.append("vita: a prova não anda"); motor(); return
+    from PIL import Image
+    im = Image.open(fb).convert("RGB"); W, H = im.size
+    def ponto(f, x, y): i = Image.open(f).convert("RGB"); w, h = i.size; l = min(w, h * 960 / 544); t = l * 544 / 960; return i.getpixel((min(w - 1, int((w - l) / 2 + x * l / 960)), min(h - 1, int((h - t) / 2 + y * t / 544))))
+    v, m = ponto(fb, 260, 290), ponto(fb, 700, 290); diz(f"vita: abriu {v}, mod {m}")
+    if not 15 < v[1] < 45: falhas.append(f"vita: o save do jogo não foi gravado, {v}")
+    if m[0] < 100 or m[2] < 100: falhas.append(f"vita: o arquivo do jogo não foi lido, {m}")
+    vistos = set()   # os lugares dos botões na tela, em milésimos, são os do próprio motor (vita_integers.xml)
+    q = {k: int(n) / 1000 for k, n in re.findall(r'name="vita_(\w+)">(\d+)<', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../vita/src/main/res/values/vita_integers.xml")).read())}
+    diz(f"      na tela: {W}x{H}, {q.get('BUTTON_CROSS_X')}, {q.get('BUTTON_CROSS_Y')}")
+    lado = min(W, H)
+    for nome, k in (("X", "BUTTON_CROSS"), ("círculo", "BUTTON_CIRCLE")):
+        x, y = int(q[k + "_X"] * W + lado * .05), int(q[k + "_Y"] * H + lado * .05); p = subprocess.Popen(["adb", "shell", f"input swipe {x} {y} {x + 4} {y} 4000"]); time.sleep(2.6); f = tira("vita-toque-" + nome.replace("í", "i")); p.wait()
+        r = [n for i, n in enumerate(("X", "círculo", "direita", "cima")) if min(ponto(f, 260 + i * 110, 170)) > 180]; vistos |= set(r); diz(f"      toque em {nome}: acesos {r}, dedo na tela {ponto(f, 700, 170)}")
+    if len(vistos) < 2: falhas.append(f"vita: só estes botões da tela chegaram ao jogo: {vistos}")
+    volta(); confere("vita-menu", "Voltar ao jogo", "Sair do jogo", "Ajustes deste jogo"); toca("Voltar ao jogo", espera=3); a = conta(tira("vita-voltou-1")); time.sleep(4); b = conta(tira("vita-voltou-2")); diz(f"vita: depois do menu, {a} e {b}")
+    if not b > a > 0: falhas.append("vita: não voltou do menu")
+    volta(); toca("Sair do jogo", espera=3); toca("Sair", espera=10); foto("vita-saiu"); diz(f"      saiu: {textos()[:40]}")
+    diz(sh(f"find '{D}' -type f | grep -v cache | head -60; cat '{D}/forja/PROVA0001.txt'", ok=False))
+    # um mod em pasta, a atualização e o save que continua
+    P = sh(f"ls -d '{RAIZ}/PS Vita/Por jogo/'*PROVA0001*", ok=False).strip(); sh(f"mkdir -p '{P}/Mods/Meu mod/PROVA0001/data'"); open("/tmp/m", "w").write("M"); adb("push", "/tmp/m", f"{P}/Mods/Meu mod/PROVA0001/data/mod.txt"); adb("push", VITA + "/novo.vpk", P + "/")
+    entra(); 
+    for _ in range(8):
+        if conta(tira("vita-mod")) >= 0: break
+        time.sleep(8)
+    f = tira("vita-mod"); v, m = ponto(f, 260, 290), ponto(f, 700, 290); diz(f"vita com mod: conta {conta(f)}, abriu {v}, mod {m}\n" + sh(f"ls -l '{D}/vita/ux0/app/PROVA0001/data'; find '{P}' -type f; find '{D}/forja' -type f", ok=False))
+    if not (m[0] > 150 and m[1] > 150 and m[2] < 90): falhas.append(f"vita: o mod não entrou, {m}")
+    if not 45 < v[1] < 75: falhas.append(f"vita: o save não continuou, {v}")
+    if "novo.txt" not in sh(f"ls '{D}/vita/ux0/app/PROVA0001/data'", ok=False): falhas.append("vita: a atualização não entrou")
+    volta(); toca("Sair do jogo", espera=3); toca("Sair", espera=10)
+    # o mod sai, e o pacote também: o jogo instalado continua na lista
+    sh(f"rm -r '{P}/Mods/Meu mod' '{J}/prova.vpk'"); entra()
+    for _ in range(8):
+        if conta(tira("vita-sem-mod")) >= 0: break
+        time.sleep(8)
+    f = tira("vita-sem-mod"); m = ponto(f, 700, 290); diz(f"vita sem o mod e sem o pacote: conta {conta(f)}, mod {m}")
+    if conta(f) < 0 or m[2] < 90: falhas.append(f"vita: o arquivo original não voltou, {m}")
+    volta(); toca("Qualidade", espera=2); toca("Economia: .*", espera=3); foto("vita-qualidade"); diz(f"      menu: {textos()[:30]}"); toca("Reabrir o jogo", False, 30); f = tira("vita-reabriu"); diz(f"vita reaberto: conta {conta(f)}")
+    if conta(f) < 0: falhas.append("vita: não reabriu com a resolução nova")
+    recomeca(); toca("PS Vita", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("vita-ajustes", "Ajustes do PS Vita", "Pasta de jogos", "Qualidade")
+    recomeca(); toca("PS Vita", False, 3); toca("Gravity Rush, PS Vita", espera=4); toca("Desempenho", espera=3); foto("vita-desempenho"); diz(f"      desempenho: {textos()[:40]}")
+    motor()
+
+
 DANCA = os.path.join(os.path.dirname(PROVA), "Prova Just Dance")
 def g_da_tela(nome):
     """O acelerômetro que o programa de teste pintou, em g"""
@@ -408,6 +479,7 @@ try:
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
     if P == "camera": camera()
     if P == "psp": psp()
+    if P == "vita": vita()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):

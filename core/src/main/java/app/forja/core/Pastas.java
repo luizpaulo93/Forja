@@ -43,7 +43,7 @@ public final class Pastas {
         WII("Wii", new String[] {SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM}),
         /** DLC leva também a atualização do jogo: no PSP as duas moram na mesma pasta */
         PSP("PSP", new String[] {DLC, SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM}),
-        VITA("PS Vita", new String[] {UPDATES, DLC, SAVES, MODS, TRADUCOES, DUBLAGEM});
+        VITA("PS Vita", new String[] {UPDATES, DLC, SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM});
 
         public final String pasta;
         private final String[] partes;
@@ -128,7 +128,8 @@ public final class Pastas {
     }
 
     static final String LEIAME = "FORJA: onde colocar cada coisa\n\n"
-            + "Sistema ............. a BIOS do seu PS2 (.bin), o prod.keys e o firmware do seu Switch (pasta ou .zip).\n"
+            + "Sistema ............. a BIOS do seu PS2 (.bin), o prod.keys e o firmware do seu Switch (pasta ou .zip),\n"
+            + "                      e o firmware do PS Vita (os dois arquivos .PUP).\n"
             + "                      Pode soltar tudo junto: o app acha cada um, confere e mostra o que falta\n"
             + "PS2/Jogos ........... ISO, BIN/CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U\n"
             + "PS2/Dados ........... pasta do emulador (cartoes de memoria, estados, texturas). Nao mexa sem copia\n"
@@ -152,7 +153,7 @@ public final class Pastas {
             + "Super Nintendo e Nintendo 64 ... Saves, Mods, Traducoes, Dublagem. No Nintendo 64, tambem Texturas\n"
             + "GameCube e Wii ... Saves, Mods, Texturas, Traducoes, Dublagem\n"
             + "PSP ... DLC (com as atualizacoes), Saves, Mods, Texturas, Traducoes, Dublagem\n"
-            + "PS Vita ... Updates, DLC, Saves, Mods, Traducoes, Dublagem\n"
+            + "PS Vita ... Updates, DLC, Saves, Mods, Texturas, Traducoes, Dublagem\n"
             + "Wii U em WUD ou WUX: a chave do disco, tirada do seu console, vai num keys.txt em Sistema\n\n"
             + "O codigo entre colchetes no fim do nome da pasta liga a pasta ao jogo. Pode mudar o nome, mas deixe o codigo.\n"
             + "O PS2 nao tem Updates nem DLC separados: nele, traducao, dublagem e correcoes vem como patch, textura ou disco alterado.\n\n"

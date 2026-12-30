@@ -32,7 +32,7 @@ import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 import dev.peanuts.ui.Toasts;
 
-/** A página de um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii ou PSP: jogar de onde parou, a qualidade, a versão que abre, a pasta dele e os ajustes só dele */
+/** A página de um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii, PSP ou PS Vita: jogar de onde parou, a qualidade, a versão que abre, a pasta dele e os ajustes só dele */
 public final class PaginaMais extends Activity implements Ajuda.DeConsole {
     private static final int ARQUIVO = 1, CAPA = 2;
     private JogosMais.Jogo j; private Mais m; private String parte;
@@ -67,7 +67,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         int y = antes == null ? 0 : antes.getScrollY();
         LinearLayout c = Tela.pagina(this, j.nome, null);
         File pasta = j.pasta();
-        boolean dolphin = Dolphin.meu(j.console), psp = j.console == Console.PSP, deitada = j.console == Console.SNES || j.console == Console.N64;   // as caixas do SNES e do N64 são deitadas
+        boolean dolphin = Dolphin.meu(j.console), psp = j.console == Console.PSP, vita = j.console == Console.VITA, deitada = j.console == Console.SNES || j.console == Console.N64;   // as caixas do SNES e do N64 são deitadas
 
         LinearLayout topo = PUi.card(this), r = PUi.row(this);
         r.setGravity(Gravity.TOP);
@@ -98,6 +98,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
             PUi.add(topo, PUi.small(this, "Ponto guardado " + Continuar.quando(AbreMais.quandoPonto(j))), 8);
         }
         if (j.console == Console.WIIU) PUi.add(c, WiiU.aviso(this), 12);
+        if (vita) PUi.add(c, Vita.aviso(this), 12);
         PUi.add(c, topo, 12);
 
         int n = m.nivel(this, j.chave);
@@ -118,18 +119,22 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         if (pasta != null) {
             LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
             boolean wiiu = j.console == Console.WIIU;
-            Tela.linha(p, "folder", "Tudo numa pasta só", wiiu ? "Solte aqui atualização, DLC, tradução, dublagem ou mod. O app separa sozinho" : dolphin ? "Solte aqui tradução, dublagem, mod ou texturas, até em ZIP. O app separa sozinho" : psp ? "Solte aqui atualização, DLC, tradução, dublagem ou texturas, até em ZIP. O app separa sozinho" : "Solte aqui tradução, dublagem, mod ou patch, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));
+            Tela.linha(p, "folder", "Tudo numa pasta só", vita ? "Solte aqui atualização, DLC, tradução, dublagem, mod ou texturas, até em ZIP. O app separa sozinho e junta com o jogo ao abrir" : wiiu ? "Solte aqui atualização, DLC, tradução, dublagem ou mod. O app separa sozinho" : dolphin ? "Solte aqui tradução, dublagem, mod ou texturas, até em ZIP. O app separa sozinho" : psp ? "Solte aqui atualização, DLC, tradução, dublagem ou texturas, até em ZIP. O app separa sozinho" : "Solte aqui tradução, dublagem, mod ou patch, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));
             if (wiiu) {
                 parte(p, pasta, "update", Pastas.UPDATES, "Updates", "A atualização do jogo, em pasta com code, content e meta, ou em WUA. O app junta com o jogo ao abrir.");
                 parte(p, pasta, "dlc", Pastas.DLC, "DLC", "O conteúdo extra do jogo, em pasta com code, content e meta.");
             }
+            if (vita) {
+                parte(p, pasta, "update", Pastas.UPDATES, "Updates", "A atualização do jogo, em VPK, ZIP ou pasta com sce_sys, já sem a proteção da loja. O app junta com o jogo ao abrir.");
+                parte(p, pasta, "dlc", Pastas.DLC, "DLC", "O conteúdo extra do jogo, em VPK, ZIP ou pasta com sce_sys, já sem a proteção da loja.");
+            }
             if (psp) parte(p, pasta, "dlc", Pastas.DLC, "Atualização e DLC", "A atualização (PBOOT.PBP) e o conteúdo extra do jogo, como vão em PSP/GAME no cartão de memória. O jogo os encontra ao abrir.");
             Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", j.console.name().toLowerCase(Locale.ROOT) + "/" + j.chave + "/").putExtra("nome", j.nome)));
-            parte(p, pasta, "saves", Pastas.SAVES, "Saves", j.console == Console.WII ? "O ponto de onde você parou. O save do próprio jogo fica na memória do Wii, em Forja/Wii/Dados." : "O save do próprio jogo e os pontos guardados, com o de onde você parou. O jogo lê e escreve direto aqui.");
-            parte(p, pasta, "mods", Pastas.MODS, "Mods", dolphin ? "Mods em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já modificado." : wiiu ? "Pacotes gráficos e mods, em pasta com rules.txt ou em .zip." : psp ? "Uma versão modificada do jogo, ou um patch em IPS, BPS, PPF ou xdelta." : "Uma versão modificada do jogo, ou um patch em IPS, BPS ou xdelta.");
-            if (j.console == Console.N64 || dolphin || psp) parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", dolphin ? "Pacotes de textura em alta resolução, em PNG ou DDS, com os nomes que o Dolphin usa." : psp ? "Pacotes de textura em alta resolução feitos para o PPSSPP, com o textures.ini. Pode ser a pasta inteira ou o ZIP." : "Pacotes de textura em alta resolução.");
-            parte(p, pasta, "language", Pastas.TRADUCOES, "Traduções", dolphin ? "A tradução em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já traduzido." : wiiu ? "Tradução do jogo, em pacote com rules.txt." : "O jogo já traduzido, ou o patch da tradução em IPS, BPS ou xdelta.");
-            parte(p, pasta, "sound", Pastas.DUBLAGEM, "Dublagem", dolphin ? "A dublagem em pasta com riivolution, ou o jogo já dublado." : wiiu ? "Dublagem do jogo, em pacote com rules.txt." : "O jogo já dublado, ou o patch dele.");
+            parte(p, pasta, "saves", Pastas.SAVES, "Saves", vita ? "Ponha aqui uma pasta de save trazida do seu PS Vita, já aberta por um programa de saves, se este jogo ainda não tem um save no app. Depois ele mora na memória do console, em Forja/PS Vita/Dados." : j.console == Console.WII ? "O ponto de onde você parou. O save do próprio jogo fica na memória do Wii, em Forja/Wii/Dados." : "O save do próprio jogo e os pontos guardados, com o de onde você parou. O jogo lê e escreve direto aqui.");
+            parte(p, pasta, "mods", Pastas.MODS, "Mods", dolphin ? "Mods em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já modificado." : vita ? "Mods em pasta ou em ZIP, com os arquivos nas mesmas pastas em que estão no jogo. Vale também a pasta rePatch. O app guarda os arquivos originais e os devolve quando o mod sai." : wiiu ? "Pacotes gráficos e mods, em pasta com rules.txt ou em .zip." : psp ? "Uma versão modificada do jogo, ou um patch em IPS, BPS, PPF ou xdelta." : "Uma versão modificada do jogo, ou um patch em IPS, BPS ou xdelta.");
+            if (j.console == Console.N64 || dolphin || psp || vita) parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", dolphin ? "Pacotes de textura em alta resolução, em PNG ou DDS, com os nomes que o Dolphin usa." : vita ? "Pacotes de textura em alta resolução feitos para o Vita3K, em PNG ou DDS." : psp ? "Pacotes de textura em alta resolução feitos para o PPSSPP, com o textures.ini. Pode ser a pasta inteira ou o ZIP." : "Pacotes de textura em alta resolução.");
+            parte(p, pasta, "language", Pastas.TRADUCOES, "Traduções", dolphin ? "A tradução em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já traduzido." : vita ? "A tradução, em pasta ou em ZIP, com os arquivos nas mesmas pastas em que estão no jogo." : wiiu ? "Tradução do jogo, em pacote com rules.txt." : "O jogo já traduzido, ou o patch da tradução em IPS, BPS ou xdelta.");
+            parte(p, pasta, "sound", Pastas.DUBLAGEM, "Dublagem", dolphin ? "A dublagem em pasta com riivolution, ou o jogo já dublado." : vita ? "A dublagem, em pasta ou em ZIP, com os arquivos nas mesmas pastas em que estão no jogo." : wiiu ? "Dublagem do jogo, em pacote com rules.txt." : "O jogo já dublado, ou o patch dele.");
         }
         LinearLayout s = Tela.cartao(c, "Ajustes só deste jogo");
         for (String g : Opcoes.grupos(m.lista())) if (!g.equals("Qualidade")) Tela.linha(s, AjustesMais.icone(g), g, AjustesMais.resumo(m, g), x -> startActivity(AjustesMais.intencao(this, j, g)));

@@ -1,6 +1,6 @@
 # Forja
 
-Um aplicativo Android que junta projetos livres num só: jogos de **PlayStation 2** (ARMSX2), **PSP** (PPSSPP), **Nintendo Switch** (Peanuts Native), **Wii U** (Fractal, do Cemu), **Wii** e **GameCube** (Dolphin), **Nintendo 64** (Joey64) e **Super Nintendo** (bsnes), com uma biblioteca, uma tela inicial e uma pasta por jogo.
+Um aplicativo Android que junta projetos livres num só: jogos de **PlayStation 2** (ARMSX2), **PSP** (PPSSPP), **PS Vita** (Vita3K+, experimental), **Nintendo Switch** (Peanuts Native), **Wii U** (Fractal, do Cemu), **Wii** e **GameCube** (Dolphin), **Nintendo 64** (Joey64) e **Super Nintendo** (bsnes), com uma biblioteca, uma tela inicial e uma pasta por jogo.
 
 **Não vem nada do console aqui.** O repositório e o APK não têm BIOS, chaves, firmware nem jogos, e não baixam nenhum deles. Cada pessoa usa os que tirou do próprio aparelho.
 
@@ -25,11 +25,11 @@ Um aplicativo Android que junta projetos livres num só: jogos de **PlayStation 
 | Formatos | ISO, GCM, RVZ, WIA, GCZ, CISO, TGC, DOL, ELF | ISO, WBFS, RVZ, WIA, GCZ, CISO, WAD, DOL, ELF |
 | Precisa | nada | nada |
 
-| | PSP |
-|---|---|
-| Base | PPSSPP 2.0.2 |
-| Formatos | ISO, CSO, CHD, ZSO e PBP, soltos ou em ZIP e 7Z |
-| Precisa | nada |
+| | PSP | PS Vita (experimental) |
+|---|---|---|
+| Base | PPSSPP 2.0.2 | Vita3K+ 1.4 |
+| Formatos | ISO, CSO, CHD, ZSO e PBP, soltos ou em ZIP e 7Z | VPK, ZIP ou pasta, já sem a proteção da loja. `.pkg` e cópias protegidas não abrem |
+| Precisa | nada | o firmware do seu PS Vita (`.PUP`), menos nos programas caseiros |
 
 Android 13 ou mais novo, arm64, e para o Switch um driver com Vulkan 1.3.
 
@@ -52,6 +52,7 @@ Precisa do JDK 17 ou mais novo e do Android SDK 37. O APK sai sem assinatura.
 - `switch/`: código do Peanuts Native, com as mudanças do Forja.
 - `ps2/`: código do ARMSX2 (parte Android), com as mudanças do Forja, sempre no processo `:ps2`.
 - `retro/`: a tela do Super Nintendo, do Nintendo 64 e do PSP, em Java e C++, nos processos `:snes`, `:n64` e `:psp`.
+- `vita/`: a tela de jogo do Vita3K+, com as mudanças do Forja, no processo `:vita`.
 - `wiiu/`: as telas do Fractal, com as mudanças do Forja, no processo `:wiiu`.
 - `dolphin/`: as telas do Dolphin, com as mudanças do Forja, no processo `:dolphin`.
 - `nativo/`: os patches dos núcleos que o próprio repositório compila (`.github/workflows/nucleo-*.yml`).

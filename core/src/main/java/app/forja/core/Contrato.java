@@ -15,7 +15,8 @@ public final class Contrato {
             /** Texture images were put in this game's folder: its replacements go on */ TEXTURAS = "forja.texturas";
     // ---- Super Nintendo, Nintendo 64, Wii U, GameCube, Wii, PSP e PS Vita: JOGO, PASTA, SERIAL (a chave do jogo) e NOME, como no PS2 ----
     public static final String ATIVIDADE_SNES = "app.forja.retro.JogoSnes", ATIVIDADE_N64 = "app.forja.retro.JogoN64", ATIVIDADE_WIIU = "app.forja.wiiu.JogoWiiU", LEITOR_WIIU = ".wiiulib", ATIVIDADE_DOLPHIN = "app.forja.dolphin.JogoDolphin",
-            ATIVIDADE_PSP = "app.forja.retro.JogoPsp", ATIVIDADE_VITA = "app.forja.vita.JogoVita", LEITOR_VITA = ".vitalib",
+            ATIVIDADE_PSP = "app.forja.retro.JogoPsp", ATIVIDADE_VITA = "app.forja.vita.AbreVita",
+            /** PS Vita: as atualizações e os extras deste jogo achados na pasta de jogos */ EXTRAS = "forja.extras",
             /** GameCube e Wii: qual dos dois, a pasta do mod com riivolution/, o segundo disco, e o número do disco e da revisão deste */
             CONSOLE = "forja.console", MODS = "forja.mods", DISCO2 = "forja.disco2", DISCO = "forja.disco", REVISAO = "forja.revisao",
             /** Começar do início, sem o ponto de onde parou */ RECOMECA = "forja.recomeca",

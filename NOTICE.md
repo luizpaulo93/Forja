@@ -29,15 +29,20 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 | As capas de GameCube e Wii, baixadas pelo app no aparelho | [GameTDB](https://www.gametdb.com) | Cada capa é de quem fez o jogo |
 | `libppsspp.so`: o PSP | [PPSSPP](https://github.com/hrydgard/ppsspp) 2.0.2 (commit facf1f4), de Henrik Rydgård e colaboradores, compilado por `.github/workflows/nucleo-psp.yml` com as mudanças de `nativo/ppsspp` | GPL-2.0-or-later. Traz o FFmpeg em LGPL-2.1-or-later e as partes listadas em `LICENSE.TXT` e na pasta `ext` do projeto dele |
 | `assets/psp-dados.zip`: letras, consertos por jogo, textos e efeitos que o motor de PSP lê | A pasta `assets` do PPSSPP 2.0.2. As letras são livres, feitas no lugar das do console | GPL-2.0-or-later, e a Roboto Condensed em Apache-2.0 |
+| `libVita3K.so`: o PS Vita | [Vita3K+](https://github.com/nckstwrt/Vita3K-Plus) 1.4 (commit 5581fb1), de nckstwrt, sobre o [Vita3K](https://github.com/Vita3K/Vita3K) da equipe do Vita3K, compilado por `.github/workflows/nucleo-vita.yml` com as mudanças de `nativo/vita3k`. Ficaram de fora o psvpfsparser e a libzrif, que não têm licença: o motor daqui só abre o que já não tem proteção | GPL-2.0-or-later. Traz o dynarmic em 0BSD, o FFmpeg em LGPL-2.1-or-later, o Boost em BSL-1.0 e as partes listadas na pasta `external` do projeto dele |
+| `vita/src/main/java/org/vita3k`: a tela, os controles e o teclado do PS Vita | A parte Android do Vita3K+ 1.4, sem a biblioteca e os ajustes dele. Os botões da tela vêm do Dolphin | GPL-2.0-or-later |
+| `vita/src/main/java/org/libsdl` | [SDL](https://github.com/libsdl-org/SDL) 3.2, só com o nome do pacote mudado para não se chocar com a do ARMSX2 | zlib |
+| `assets/data` e `assets/shaders-builtin`, do PS Vita | As pastas `data` e `shaders-builtin` do Vita3K+ 1.4 | GPL-2.0-or-later |
+| `assets/forja/driver-adreno.zip`: o driver de vídeo do PS Vita em GPUs Adreno | O Turnip do [Mesa](https://mesa3d.org) 26.3.3 (commit fdf425f6), compilado sem mudanças por `.github/workflows/driver-adreno.yml` | MIT, com as partes listadas na pasta `licenses` do Mesa |
 | `assets/forja/jogos-*.tsv`: os nomes dos jogos | [No-Intro](https://no-intro.org) e [Redump](http://redump.org), pela [libretro-database](https://github.com/libretro/libretro-database) | CC BY-SA 4.0 |
 | As capas, baixadas pelo app no aparelho | [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) | Cada capa é de quem fez o jogo |
 | Leitura de jogos em 7z | [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/) 1.28.0 | Apache-2.0 |
 | Leitura de patches xdelta e de discos CHD com LZMA | [XZ for Java](https://tukaani.org/xz/java.html) 1.10 | 0BSD |
 
-O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mudanças. A única diferença nos arquivos é o nome de duas bibliotecas do Peanuts (`libhook_impl.so` e `libmain_hook.so` viram `libnxhk_impl.so` e `libnxmn_hook.so`), feita por `scripts/baixar_nucleos.py`, para não se chocarem com as do ARMSX2. As do Super Nintendo, do PSP e do Wii U são compiladas com os patches da pasta `nativo`, e no Wii U quatro bibliotecas também mudam de nome pelo mesmo motivo.
+O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mudanças. A única diferença nos arquivos é o nome de duas bibliotecas do Peanuts (`libhook_impl.so` e `libmain_hook.so` viram `libnxhk_impl.so` e `libnxmn_hook.so`), feita por `scripts/baixar_nucleos.py`, para não se chocarem com as do ARMSX2. As do Super Nintendo, do PSP, do PS Vita e do Wii U são compiladas com os patches da pasta `nativo`, e no Wii U e no PS Vita quatro bibliotecas também mudam de nome pelo mesmo motivo.
 
 O que o Forja mudou no código dos dois projetos está no histórico deste repositório: o primeiro commit traz os arquivos como eram, e os seguintes trazem as mudanças. Ficaram de fora os atualizadores, o envio de relatórios aos servidores deles e o SDK do Discord, que é proprietário.
 
 Os kits trazem tabelas, perfis e correções para montar o jogo que a pessoa já tem. Não trazem arquivos de jogo, chaves nem firmware.
 
-"PlayStation" e "PSP" são marcas da Sony. "Nintendo Switch", "Wii U", "Wii", "GameCube", "Nintendo 64" e "Super Nintendo" são marcas da Nintendo.
+"PlayStation", "PS Vita" e "PSP" são marcas da Sony. "Nintendo Switch", "Wii U", "Wii", "GameCube", "Nintendo 64" e "Super Nintendo" são marcas da Nintendo.

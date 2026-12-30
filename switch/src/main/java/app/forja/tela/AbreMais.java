@@ -23,12 +23,12 @@ import app.forja.core.Pastas.Console;
 import app.forja.core.Patch;
 import dev.peanuts.ui.Toasts;
 
-/** Abrir um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii ou PSP: tira do pacote, aplica a tradução escolhida e chama a atividade do núcleo, no processo dela */
+/** Abrir um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii, PSP ou PS Vita: tira do pacote, aplica a tradução escolhida e chama a atividade do núcleo, no processo dela */
 final class AbreMais {
     private AbreMais() {}
 
-    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : c == Console.WIIU ? ":wiiu" : c == Console.PSP ? ":psp" : ":dolphin"; }
-    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : c == Console.WIIU ? Contrato.ATIVIDADE_WIIU : c == Console.PSP ? Contrato.ATIVIDADE_PSP : Contrato.ATIVIDADE_DOLPHIN; }
+    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : c == Console.WIIU ? ":wiiu" : c == Console.PSP ? ":psp" : c == Console.VITA ? ":vita" : ":dolphin"; }
+    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : c == Console.WIIU ? Contrato.ATIVIDADE_WIIU : c == Console.PSP ? Contrato.ATIVIDADE_PSP : c == Console.VITA ? Contrato.ATIVIDADE_VITA : Contrato.ATIVIDADE_DOLPHIN; }
 
     static boolean aberto(Context c, String processo) {
         List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
@@ -44,7 +44,7 @@ final class AbreMais {
         if (aberto(c, p)) { Forja.TELA.postDelayed(() -> olha(c, vez + 1), 1000); return; }
         Forja.prefs(c).edit().remove("mais_aberto").commit();
         if (p.equals(":wiiu")) WiiU.recupera();
-        if (caiu(c, p)) Toasts.makeText(c, (p.equals(":wiiu") ? "O Wii U fechou sozinho. Ele ainda é experimental" : "O jogo fechou sozinho") + ". Os saves já guardados continuam na lista", Toast.LENGTH_LONG).show();
+        if (caiu(c, p)) Toasts.makeText(c, (p.equals(":wiiu") ? "O Wii U fechou sozinho. Ele ainda é experimental" : p.equals(":vita") ? "O PS Vita fechou sozinho. Ele ainda é experimental" : "O jogo fechou sozinho") + ". Os saves já guardados continuam na lista", Toast.LENGTH_LONG).show();
         SavesForja.passa(c, true);
         Forja.mudou();
     }
@@ -69,7 +69,7 @@ final class AbreMais {
     static List<File> versoes(JogosMais.Jogo j) {
         List<File> l = new ArrayList<>();
         File d = j.pasta();
-        if (d == null || j.console == Console.WIIU) return l;
+        if (d == null || j.console == Console.WIIU || j.console == Console.VITA) return l;   // nos dois, tudo o que está na pasta entra junto
         boolean dolphin = Dolphin.meu(j.console);
         for (String p : new String[] {Pastas.TRADUCOES, Pastas.DUBLAGEM, Pastas.MODS}) {
             if (dolphin) riivolution(new File(d, p), 0, l);
@@ -123,7 +123,8 @@ final class AbreMais {
         File v = versao(a, j);
         Forja.FUNDO.execute(() -> {
             try {
-                File jogo = j.console == Console.WIIU || v != null && v.isDirectory() ? j.arquivo : Dolphin.meu(j.console) ? disco(c, j, v, e) : j.console == Console.PSP ? psp(c, j, v, e) : prepara(c, j, v, e);
+                if (j.console == Console.VITA) vita(c, j);
+                File jogo = j.console == Console.WIIU || j.console == Console.VITA || v != null && v.isDirectory() ? j.arquivo : Dolphin.meu(j.console) ? disco(c, j, v, e) : j.console == Console.PSP ? psp(c, j, v, e) : prepara(c, j, v, e);
                 File pasta = Forja.PASTAS.criarJogo(j.console, j.nome, j.chave);
                 Atualizar.arruma(j.console, pasta);
                 boolean mod = v != null && v.isDirectory();
@@ -137,6 +138,7 @@ final class AbreMais {
                     File d2 = JogosMais.DISCO2.get(j.chave);
                     if (d2 != null) i.putExtra(Contrato.DISCO2, d2.getPath());
                 }
+                if (j.console == Console.VITA) { ArrayList<String> x = new ArrayList<>(); for (File f : JogosMais.EXTRAS_VITA.getOrDefault(j.chave, java.util.Collections.emptyList())) x.add(f.getPath()); i.putExtra(Contrato.EXTRAS, x); }
                 Forja.TELA.post(() -> {
                     e.fecha();
                     if (a.isFinishing()) return;
@@ -151,6 +153,13 @@ final class AbreMais {
                 Forja.TELA.post(() -> { e.fecha(); Toasts.makeText(a, "Não deu para abrir " + j.nome + ": " + x.getMessage(), Toast.LENGTH_LONG).show(); });
             }
         });
+    }
+
+    /** O que já dá para saber antes de abrir um jogo de PS Vita */
+    private static void vita(Context c, JogosMais.Jogo j) throws IOException {
+        if (j.regiao.equals(JogosMais.PROTEGIDO)) throw new IOException(Cartucho.ext(j.arquivo.getName()).equals("pkg") ? "um .pkg ainda tem a proteção da loja, e o app não a tira" : "esta cópia ainda tem a proteção da loja (a pasta sce_pfs), e o app não a tira. Vale uma cópia já aberta do seu jogo");
+        if (app.forja.core.PacoteVita.doConsole(j.chave) && Forja.sistema != null && Forja.sistema.pups.isEmpty() && !Vita.firmware("vs0")) throw new IOException("falta o firmware do PS Vita em Forja/Sistema. Veja em Ajustes, BIOS, chaves e firmware");
+        Vita.anota(c, j.chave, j.nome);
     }
 
     /** Os extras que toda tela do Dolphin quer */

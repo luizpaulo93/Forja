@@ -34,6 +34,7 @@ jobs:
           gh release download nucleos-novos -p 'wiiu-*.zip' -D nucleos --clobber || true
           gh release download nucleos-novos -p 'dolphin-*.zip' -D nucleos --clobber || true
           gh release download nucleos-novos -p libppsspp.so -p psp-dados.zip -D nucleos --clobber
+          gh release download nucleos-novos -p 'vita-*.zip' -p driver-adreno.zip -D nucleos --clobber || true
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
@@ -131,6 +132,9 @@ jobs:
           docker run --rm -v $PWD/scripts/prova-psp:/p pspdev/pspdev sh /p/monta.sh || true
           sudo apt-get update -qq; sudo apt-get install -y -qq genisoimage mame-tools >/dev/null 2>&1 || true
           cd scripts/prova-psp/saida && sudo chown -R $USER . && genisoimage -quiet -sysid 'PSP GAME' -o prova.iso disco && chdman createdvd -i prova.iso -o prova.chd && zip -q prova.zip prova.iso; ls -l
+      - name: O programa de teste do PS Vita
+        if: matrix.parte == 'vita'
+        run: docker run --rm -v $PWD/scripts/prova-vita:/p vitasdk/vitasdk sh /p/monta.sh && sudo chown -R $USER scripts/prova-vita/saida
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
@@ -152,7 +156,7 @@ jobs:
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|psp|dolphin*) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|psp|vita|dolphin*) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()

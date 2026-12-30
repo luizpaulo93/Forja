@@ -42,6 +42,8 @@ public final class Sistema {
     /** The first of firmwares, null without one */
     public File firmware; public int firmwareArquivos;
     public File dll;
+    /** O firmware do PS Vita, um ou mais arquivos .PUP: o principal e o das letras */
+    public final List<File> pups = new ArrayList<>();
     /** A zip that holds a BIOS or keys: it has to be unpacked first */
     public final List<File> zips = new ArrayList<>();
 
@@ -70,6 +72,7 @@ public final class Sistema {
             if (n.endsWith(".nca")) { ncas++; continue; }   // also a folder: some dumps keep an NCA as name.nca/00
             if (n.startsWith(".")) continue;
             if (f.isDirectory()) { if (fundo < FUNDO) anda(f, fundo + 1); continue; }
+            if (n.endsWith(".pup")) { if (!n.startsWith("ps3") && comeca(f, 'S', 'C') && f.length() > 1 << 20) pups.add(f); continue; }   // o do PS3 tem o mesmo começo
             if (n.endsWith(".zip")) zip(f);
             else if (n.equals("lossless.dll")) { if (dll == null && comeca(f, 'M', 'Z')) dll = f; }
             else if (n.endsWith(".keys") || n.equals("prod.txt") || n.equals("keys.txt")) chaves(f, n);
