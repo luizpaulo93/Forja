@@ -90,7 +90,7 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         a.startActivity(i);
     }
 
-    static String icone(String grupo) {
+    public static String icone(String grupo) {
         switch (grupo) {
             case "Imagem": return "display";
             case "Desempenho": return "cpu";
