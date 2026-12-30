@@ -24,4 +24,5 @@ X
 }
 monta prova "Prova do Forja" A001 FRJA
 monta movimento "Prova Just Dance" A002 FRJB
+monta imagem "Prova de imagem" A003 FRJC
 chmod -R a+rX saida; find saida -type f | xargs -d '\n' ls -l
