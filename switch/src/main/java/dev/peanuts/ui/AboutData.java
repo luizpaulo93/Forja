@@ -13,7 +13,7 @@ final class AboutData {
             + "que é uma versão do Banana Native, de moceure, baseado no nxnative, de seedds.\n\n"
             + "O motor de PS2 é o ARMSX2, que vem do PCSX2 e das equipes dos dois projetos.\n\n"
             + "O Super Nintendo é o bsnes, de Near, e o bsnes-hd, de DerKoun. O Nintendo 64 é o Joey64, sobre o Mupen64Plus e o GLideN64. "
-            + "O Wii U é o Fractal, de DFD, sobre o Cemu e a versão Android dele, de SSimco. O GameCube e o Wii são o Dolphin, da equipe do Dolphin.";
+            + "O Wii U é o Fractal, de DFD, sobre o Cemu e a versão Android dele, de SSimco. O GameCube e o Wii são o Dolphin, da equipe do Dolphin. O PSP é o PPSSPP, de Henrik Rydgård e colaboradores.";
 
     /** Built on: name, what it is, its license, its page */
     static final String[][] BUILT_ON = {
@@ -24,6 +24,7 @@ final class AboutData {
             {"Motor de Nintendo 64", "Joey64, Mupen64Plus-Next e GLideN64", "GPL-3.0", "https://github.com/JoeysRetroHandhelds/Joey64"},
             {"Motor de Wii U", "Fractal e Cemu", "MPL-2.0 e GPL-3.0", "https://github.com/dfdx047/Fractal"},
             {"Motor de GameCube e Wii", "Dolphin", "GPL-2.0-or-later", "https://github.com/dolphin-emu/dolphin"},
+            {"Motor de PSP", "PPSSPP", "GPL-2.0-or-later", "https://github.com/hrydgard/ppsspp"},
             {"Todos os avisos", "O texto de cada licença", "Ler", AVISOS},
     };
 
@@ -37,7 +38,7 @@ final class AboutData {
             {"Kits de montagem", "De davdxpx e colaboradores", "GPL-3.0-only", "https://github.com/davdxpx/peanuts-kits"},
             {"FidelityFX FSR 1", "A ampliação FSR", "MIT", AVISOS},
             {"Pacotes gráficos do Cemu", "Resoluções e correções dos jogos de Wii U", "CC0", "https://github.com/cemu-project/cemu_graphic_packs"},
-            {"No-Intro e libretro", "Os nomes e as capas dos jogos de SNES e N64", "CC BY-SA 4.0", AVISOS},
+            {"No-Intro, Redump e libretro", "Os nomes e as capas dos jogos de SNES, N64 e PSP", "CC BY-SA 4.0", AVISOS},
             {"GameTDB", "Os nomes e as capas dos jogos de GameCube e Wii", "Dados da comunidade", "https://www.gametdb.com"},
             {"libadrenotools", "Carrega outro driver de vídeo", "BSD-2", AVISOS},
             {"Zstandard", "Descompacta os shaders", "BSD", AVISOS},

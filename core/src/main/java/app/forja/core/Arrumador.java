@@ -80,6 +80,7 @@ public final class Arrumador {
                 if (!alvo.getParentFile().isDirectory() && !alvo.getParentFile().mkdirs()) throw new IOException("não consegui criar a pasta " + q[0]);
                 if (!f.renameTo(alvo)) throw new IOException("o Android não deixou mover o arquivo");
                 if (c == Pastas.Console.N64 && alvo.isDirectory() && q[0].equals(Pastas.TEXTURAS)) sobeHd(alvo.getParentFile(), alvo);
+                if (c == Pastas.Console.PSP && alvo.isDirectory() && q[0].equals(Pastas.DLC)) sobeDlc(alvo.getParentFile(), alvo);
                 out.add(new Item(alvo, q[0], null));
             } catch (IOException | RuntimeException e) { out.add(new Item(f, null, motivo(e))); }
         }
@@ -122,6 +123,10 @@ public final class Arrumador {
             case GAMECUBE: case WII:
                 if (IMAGENS.contains(e)) return new String[] {Pastas.TEXTURAS, null};
                 return Patch.suporta(n) || DiscoNintendo.parece(n) ? new String[] {peloNome(n, Pastas.TRADUCOES), null} : nao;
+            case PSP:
+                if (e.equals("pbp") || e.equals("edat")) return new String[] {Pastas.DLC, null};
+                if (IMAGENS.contains(e)) return new String[] {Pastas.TEXTURAS, null};
+                return Patch.suporta(n) || e.matches("iso|cso|zso|chd") ? new String[] {peloNome(n, Pastas.TRADUCOES), null} : nao;
             case WIIU:
                 return e.equals("wua") || e.equals("wux") || e.equals("wud") ? new String[] {Pastas.UPDATES, null} : nao;
             default:
@@ -151,11 +156,12 @@ public final class Arrumador {
 
     /** A parte de um conjunto de arquivos (uma pasta, ou o que há num ZIP), pelo que ele tem; null quando não dá para dizer */
     static String conteudo(Pastas.Console c, String nome, Set<String> nomes) {
-        boolean patch = false, disco = false, pnach = false, imagem = false, hd = false, regra = false, mod = false, rom = false, riiv = false;
+        boolean patch = false, disco = false, pnach = false, imagem = false, hd = false, regra = false, mod = false, rom = false, riiv = false, extra = false;
         for (String n : nomes) {
             String e = SyncPs2.ext(n), b = n.substring(n.lastIndexOf('/') + 1);
             patch |= Patch.suporta(n); disco |= DISCOS.contains(e); pnach |= e.equals("pnach"); imagem |= IMAGENS.contains(e); hd |= HD64.contains(e); regra |= b.equals("rules.txt");
             rom |= Cartucho.parece(n) && !e.equals("bin") && !e.equals("zip") && !e.equals("gz");
+            extra |= e.equals("edat") || e.equals("pbp");
             riiv |= ("/" + n).matches(".*/riivolution/[^/]+\\.xml");
             mod |= ("/" + n).matches(".*/(romfs|exefs|atmosphere|contents|cheats)/.*") || e.equals("pchtxt");
         }
@@ -164,6 +170,7 @@ public final class Arrumador {
             case SNES: return patch || rom ? peloNome(nome, Pastas.TRADUCOES) : null;
             case N64: return patch || rom ? peloNome(nome, Pastas.TRADUCOES) : hd || imagem ? Pastas.TEXTURAS : null;
             case GAMECUBE: case WII: return riiv ? peloNome(nome, Pastas.MODS) : patch ? peloNome(nome, Pastas.TRADUCOES) : imagem ? Pastas.TEXTURAS : null;
+            case PSP: return extra ? Pastas.DLC : patch || disco ? peloNome(nome, Pastas.TRADUCOES) : imagem ? Pastas.TEXTURAS : null;
             case WIIU: return regra ? peloNome(nome, Pastas.MODS) : null;
             default: return mod ? peloNome(nome, Pastas.MODS) : null;
         }
@@ -180,7 +187,7 @@ public final class Arrumador {
             case SNES: return Patch.suporta(n);
             case N64: return Patch.suporta(n) || HD64.contains(e) || IMAGENS.contains(e);
             case SWITCH: return SWITCH.contains(e);
-            case GAMECUBE: case WII: return true;   // um mod com riivolution usa arquivos de qualquer tipo
+            case GAMECUBE: case WII: case PSP: return true;   // um mod com riivolution usa arquivos de qualquer tipo
             default: return false;
         }
     }
@@ -206,6 +213,7 @@ public final class Arrumador {
                 for (String n : nomes) riiv |= ("/" + n).matches(".*/riivolution/[^/]+\\.xml");
                 if (!riiv) l.removeIf(e -> !Patch.suporta(e.getName()) && !IMAGENS.contains(SyncPs2.ext(e.getName())));
             }
+            if (c == Pastas.Console.PSP && !Pastas.DLC.equals(conteudo(c, nome, nomes))) l.removeIf(e -> !Patch.suporta(e.getName()) && !IMAGENS.contains(SyncPs2.ext(e.getName())) && !DISCOS.contains(SyncPs2.ext(e.getName())) && !e.getName().toLowerCase(Locale.ROOT).endsWith("textures.ini"));
             boolean switchSolto = c == Pastas.Console.SWITCH && !l.isEmpty();
             String tem = switchSolto ? Pastas.UPDATES : conteudo(c, nome, nomes);
             if (tem == null) {
@@ -240,14 +248,34 @@ public final class Arrumador {
                 }
                 if (!area.renameTo(alvo)) throw new IOException("o Android não deixou abrir o ZIP aqui");
             } catch (IOException | RuntimeException e) { apaga(area); throw e; }
-            feito(pasta, z.getName() + "|" + marca, p + "/" + alvo.getName());
+            feito(pasta, z.getName() + "|" + marca, c == Pastas.Console.PSP && p.equals(Pastas.DLC) ? "." : p + "/" + alvo.getName());   // a pasta do ZIP de DLC se desfaz logo abaixo
             if (c == Pastas.Console.N64 && p.equals(Pastas.TEXTURAS)) sobeHd(base, alvo);
+            if (c == Pastas.Console.PSP && p.equals(Pastas.DLC)) sobeDlc(base, alvo);
             return new Item(alvo, p, null);
         }
     }
 
     /** O núcleo de N64 só vê um pacote .hts ou .htc na própria pasta Texturas, e não dentro de outra */
     private static void sobeHd(File base, File d) { for (File f : SyncPs2.dentro(d, 7)) if (HD64.contains(SyncPs2.ext(f)) && !f.getParentFile().equals(base)) f.renameTo(livre(base, f.getName())); }
+
+    /** O PSP lê o conteúdo extra direto na pasta DLC. De PSP/GAME/ULUS10041/x fica x; sem o código no caminho, sai a pasta que embrulha tudo. Um nome que já existe fica onde estava */
+    private static void sobeDlc(File base, File d) {
+        File de = d;
+        for (File[] l; (l = de.listFiles()) != null && l.length == 1 && l[0].isDirectory(); ) de = l[0];
+        for (File f : SyncPs2.dentro(d, 9)) {
+            File topo = de;
+            for (File p = f.getParentFile(); p != null && !p.equals(base); p = p.getParentFile()) if (p.getName().matches("(?i)[A-Z]{4}\\d{5}")) topo = p;
+            File x = base.toPath().resolve(topo.toPath().relativize(f.toPath())).toFile(), p = x.getParentFile();
+            if (!x.exists() && (p.isDirectory() || p.mkdirs())) f.renameTo(x);
+        }
+        vazia(d);
+    }
+    private static boolean vazia(File d) {
+        File[] l = d.listFiles();
+        boolean v = true;
+        if (l != null) for (File f : l) v &= f.isDirectory() && vazia(f);
+        return v && d.delete();
+    }
 
     private static Item muda(File pasta, File f, String parte) throws IOException {
         File alvo = livre(new File(pasta, parte), f.getName());

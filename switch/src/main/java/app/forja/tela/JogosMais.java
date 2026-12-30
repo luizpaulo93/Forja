@@ -44,11 +44,11 @@ import app.forja.core.Contrato;
 import app.forja.core.Pastas;
 import app.forja.core.Pastas.Console;
 
-/** Os jogos de Super Nintendo, Nintendo 64, Wii U, GameCube e Wii no aparelho: o conteúdo diz de que console é, o banco diz o nome, e a capa vem sozinha */
+/** Os jogos de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii e PSP no aparelho: o conteúdo diz de que console é, o banco diz o nome, e a capa vem sozinha */
 public final class JogosMais {
     private JogosMais() {}
 
-    public static final Console[] CONSOLES = {Console.WII, Console.GAMECUBE, Console.WIIU, Console.N64, Console.SNES};
+    public static final Console[] CONSOLES = {Console.PSP, Console.WII, Console.GAMECUBE, Console.WIIU, Console.N64, Console.SNES};
 
     public static final class Jogo {
         public final Console console; public final File arquivo; public final String chave, nome, regiao, codigo; public final long tamanho; final String capa;
@@ -150,6 +150,7 @@ public final class JogosMais {
         }
         wiiu(c, antes, agora, out, vistos);
         dolphin(c, antes, agora, out, vistos);
+        psp(c, antes, agora, out, vistos);
         try { Files.write(guarda.toPath(), agora.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* lê de novo na próxima */ }
         out.sort((a, b) -> a.nome.compareToIgnoreCase(b.nome));
         return out;
@@ -249,11 +250,12 @@ public final class JogosMais {
             String id = b == null ? null : b.getString("id");
             if (id == null || !id.matches("[0-9A-F]{16}")) return null;
             byte[] icone = b.getByteArray("icone");
-            if (icone != null) try { File d = icone(c, id); d.getParentFile().mkdirs(); Files.write(d.toPath(), icone); } catch (IOException e) { /* fica sem */ }
+            if (icone != null) guardaIcone(c, id, icone);
             return new String[] {"WIIU", id, b.getString("nome", ""), b.getString("codigo", ""), b.getString("regiao", "")};
         } catch (android.os.RemoteException e) { DERRUBOU.add(f.getPath()); Log.w(Forja.TAG, "leitor do Wii U fechou em " + f.getName() + ": " + e); return null; }
         catch (RuntimeException e) { Log.w(Forja.TAG, "leitor do Wii U: " + e); return null; }
     }
+    private static void guardaIcone(Context c, String id, byte[] b) { try { File d = icone(c, id); d.getParentFile().mkdirs(); Files.write(d.toPath(), b); } catch (IOException e) { /* fica sem */ } }
     /** O ícone de dentro do jogo, para quando não há capa */
     static File icone(Context c, String id) { return new File(c.getFilesDir(), "wiiu-icones/" + id + ".png"); }
 
@@ -309,6 +311,63 @@ public final class JogosMais {
             if (f.getName().startsWith(".")) continue;
             if (f.isDirectory()) { if (fundo < 5) andaDolphin(f, fundo + 1, out); }
             else if (f.length() > 0 && app.forja.core.DiscoNintendo.parece(f.getName())) out.add(f);
+        }
+    }
+
+    // ---- PSP ----
+
+    /** O disco ou o PBP diz o código e o nome. Um CHD que não dá para ler aqui ainda abre no motor: vale o código que está no nome do arquivo */
+    private static void psp(Context c, JSONObject antes, JSONObject agora, List<Jogo> out, Set<String> vistos) {
+        Map<File, String[]> achado = new java.util.LinkedHashMap<>();
+        Set<String> ids = new HashSet<>();
+        List<File> l = new ArrayList<>();
+        for (File p : pastas(c, Console.PSP)) andaPsp(p, 0, l);
+        for (File f : l) {
+            String m = marca(f);
+            String[] v = lido(antes, m);
+            if (v == null) try {
+                app.forja.core.DiscoPsp d = app.forja.core.DiscoPsp.ler(f);
+                v = d == null ? new String[] {"", "", "", "", ""} : new String[] {"PSP", d.chave, d.titulo, d.caseiro ? "" : d.chave, app.forja.core.DiscoPsp.regiao(d.chave)};
+                if (d != null && d.icone != null) guardaIcone(c, d.chave, d.icone);
+            } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                Log.i(Forja.TAG, f.getName() + ": " + e);
+                if (!Cartucho.ext(f.getName()).equals("chd")) continue;                     // talvez ainda esteja sendo copiado
+                Matcher x = Pattern.compile("(?i)(U[LC][A-Z]{2}|NP[A-Z]{2})[ _-]?(\\d{5})").matcher(f.getName());
+                boolean tem = x.find();
+                String id = tem ? (x.group(1) + x.group(2)).toUpperCase(Locale.ROOT) : soma(f);
+                v = new String[] {"PSP", id, "", tem ? id : "", app.forja.core.DiscoPsp.regiao(id)};
+            }
+            achado.put(f, v);
+            if (!v[TIPO].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) poe(agora, m, v);
+            if (!v[TIPO].isEmpty()) ids.add(v[CHAVE]);
+        }
+        if (!ids.isEmpty()) lista(c, Console.PSP, "psp", ids, achado, out, vistos);
+    }
+
+    /** Os consoles em que o código do jogo diz o nome e a capa (jogos-*.tsv), com o título de dentro do jogo para os que não estão no banco */
+    private static void lista(Context c, Console k, String banco, Set<String> ids, Map<File, String[]> achado, List<Jogo> out, Set<String> vistos) {
+        Map<String, BancoJogos.Ficha> fichas = Collections.emptyMap(); Map<String, String> capas = Collections.emptyMap();
+        try (BufferedReader r = abre(c, "forja/jogos-" + banco + ".tsv")) { fichas = BancoJogos.porCodigo(r, ids); } catch (IOException e) { Log.w(Forja.TAG, "banco: " + e); }
+        try (BufferedReader r = abre(c, "forja/capas-" + banco + ".txt")) { capas = BancoJogos.capas(r); } catch (IOException e) { Log.w(Forja.TAG, "capas: " + e); }
+        for (Map.Entry<File, String[]> x : achado.entrySet()) {
+            File f = x.getKey(); String[] v = x.getValue();
+            if (v[TIPO].isEmpty() || !vistos.add(id(k, v[CHAVE]))) continue;
+            BancoJogos.Ficha q = fichas.get(v[CHAVE]);
+            String arq = f.getName().equalsIgnoreCase("EBOOT.PBP") && f.getParentFile() != null ? f.getParentFile().getName() : JogosPs2.limpo(f.getName());
+            String nome = q != null ? BancoJogos.bonito(q.nome) : !v[TITULO].isEmpty() ? v[TITULO] : BancoJogos.bonito(arq);
+            String capa = q != null && !q.capa.isEmpty() ? q.capa : v[CODIGO].isEmpty() ? null : BancoJogos.capaDe(capas, nome);   // um programa caseiro não tem capa na coleção
+            junta(out, new Jogo(k, f, v[CHAVE], nome, v[REGIAO], v[CODIGO], f.isDirectory() ? 0 : f.length(), capa));
+        }
+    }
+
+    private static void andaPsp(File d, int fundo, List<File> out) {
+        File[] l = d.listFiles();
+        if (l == null) return;
+        Arrays.sort(l);
+        for (File f : l) {
+            if (f.getName().startsWith(".")) continue;
+            if (f.isDirectory()) { if (fundo < 5 && !f.getName().equalsIgnoreCase("SAVEDATA")) andaPsp(f, fundo + 1, out); }
+            else if (f.length() > 0 && app.forja.core.DiscoPsp.parece(f.getName())) out.add(f);
         }
     }
 
@@ -374,7 +433,7 @@ public final class JogosMais {
         return BitmapFactory.decodeFile(f.getPath(), o);
     }
 
-    private static String colecao(Console c) { return c == Console.SNES ? "Nintendo_-_Super_Nintendo_Entertainment_System" : c == Console.N64 ? "Nintendo_-_Nintendo_64" : "Nintendo_-_Wii_U"; }
+    private static String colecao(Console c) { return c == Console.SNES ? "Nintendo_-_Super_Nintendo_Entertainment_System" : c == Console.N64 ? "Nintendo_-_Nintendo_64" : c == Console.PSP ? "Sony_-_PlayStation_Portable" : c == Console.VITA ? "Sony_-_PlayStation_Vita" : "Nintendo_-_Wii_U"; }
 
     private static void baixa(Context c, Jogo j, File f) {
         SharedPreferences p = c.getSharedPreferences("forja_capas", Context.MODE_PRIVATE);

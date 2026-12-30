@@ -125,10 +125,25 @@ std::vector<uint32_t> TelaGL::foto(const Quadro& q, unsigned& larg, unsigned& al
     entraNoNucleo(larg, alt);
     GLint f = 0; glGetIntegerv(GL_FRAMEBUFFER_BINDING, &f);
     glBindFramebuffer(GL_FRAMEBUFFER, fboN);
+    // uma imagem muito maior que a da foto é diminuída na própria placa: ler 13 milhões de pontos de volta pararia o jogo um instante
+    GLuint fp = 0, tp = 0;
+    if (alt > 1000) {
+        unsigned w = larg * 540 / alt, h = 540;
+        GLint t = 0; glGetIntegerv(GL_TEXTURE_BINDING_2D, &t);
+        GLboolean corta = glIsEnabled(GL_SCISSOR_TEST); glDisable(GL_SCISSOR_TEST);
+        glGenTextures(1, &tp); glBindTexture(GL_TEXTURE_2D, tp); glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, (GLsizei) w, (GLsizei) h); glBindTexture(GL_TEXTURE_2D, (GLuint) t);
+        glGenFramebuffers(1, &fp); glBindFramebuffer(GL_FRAMEBUFFER, fp); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tp, 0);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, fboN);
+        glBlitFramebuffer(0, 0, (GLint) larg, (GLint) alt, 0, 0, (GLint) w, (GLint) h, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        glBindFramebuffer(GL_FRAMEBUFFER, fp);
+        if (corta) glEnable(GL_SCISSOR_TEST);
+        larg = w; alt = h;
+    }
     std::vector<uint32_t> b((size_t) larg * alt);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadPixels(0, 0, (GLsizei) larg, (GLsizei) alt, GL_RGBA, GL_UNSIGNED_BYTE, b.data());
     glBindFramebuffer(GL_FRAMEBUFFER, (GLuint) f);
+    if (fp) { glDeleteFramebuffers(1, &fp); glDeleteTextures(1, &tp); }
     if (!debaixo) return b;
     v.resize(b.size());
     for (unsigned y = 0; y < alt; y++) std::copy(b.begin() + (size_t) (alt - 1 - y) * larg, b.begin() + (size_t) (alt - y) * larg, v.begin() + (size_t) y * larg);

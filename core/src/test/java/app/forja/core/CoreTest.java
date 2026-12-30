@@ -399,4 +399,57 @@ public class CoreTest {
         assertEquals(m.toString(), "Mods", m.get("Mod novo")); assertEquals(m.toString(), "Traducoes", m.get("Traducao.xdelta")); assertTrue(m.toString(), m.containsValue("Dublagem")); assertTrue(m.toString(), m.containsValue("Texturas")); assertTrue(m.toString(), m.get("programa.exe").startsWith("ERRO"));
         assertTrue(new File(d, "Mods/Mod novo/novo/a.brres").isFile());
     }
+
+    // ---- PSP. Os discos de prova em src/test/resources/psp são feitos por nós: só têm uma ficha, um ícone sorteado e texto repetido ----
+
+    @Test public void discoDePspEmTodosOsFormatos() throws Exception {
+        byte[] iso;
+        try (InputStream i = new GZIPInputStream(getClass().getResourceAsStream("/psp/prova.iso.gz"))) { iso = i.readAllBytes(); }
+        List<File> l = new ArrayList<>(Arrays.asList(grava("p.iso", iso), grava("p.cso", cso(iso)), grava("p.zso", zso(iso))));
+        for (String c : new String[] {"lzma", "zlib", "huff", "zstd"}) {
+            File f = grava(c + ".chd", getClass().getResourceAsStream("/psp/prova-" + c + ".chd").readAllBytes());
+            l.add(f);
+            try (Setores s = Setores.abrirDvd(f)) { byte[] b = new byte[2048]; for (int i = 0; i < iso.length / 2048; i++) { s.ler(i, b, 0); assertArrayEquals(c + " " + i, Arrays.copyOfRange(iso, i * 2048, i * 2048 + 2048), b); } }
+        }
+        File z = tmp.newFile("p.zip"); try (ZipOutputStream o = new ZipOutputStream(new FileOutputStream(z))) { o.putNextEntry(new ZipEntry("dentro/p.iso")); o.write(iso); } l.add(z);
+        for (File f : l) { DiscoPsp d = DiscoPsp.ler(f); assertEquals(f.getName(), "ULUS99999", d.chave); assertEquals("Jogo de Prova", d.titulo); assertFalse(d.caseiro); assertEquals('P', d.icone[1]); }
+        for (String n : new String[] {"p.zip", "p.zso"}) { File s = DiscoPsp.solta(new File(tmp.getRoot(), n), tmp.newFolder(), (x, t) -> true); assertArrayEquals(n, iso, Files.readAllBytes(s.toPath())); }
+        assertNull(DiscoPsp.ler(grava("ps2.iso", iso("SCUS_974.81", elf())))); assertNull(DiscoPsp.ler(grava("lixo2.iso", new byte[100000])));
+        assertEquals("EUA", DiscoPsp.regiao("ULUS10041")); assertEquals("Japão", DiscoPsp.regiao("NPJH50001")); assertFalse(DiscoPsp.parece("PBOOT.PBP")); assertTrue(DiscoPsp.parece("EBOOT.PBP"));
+    }
+
+    private static byte[] sfo(String... kv) {
+        ByteArrayOutputStream n = new ByteArrayOutputStream(), d = new ByteArrayOutputStream(); byte[] x = new byte[kv.length / 2 * 16];
+        for (int i = 0; i < kv.length; i += 2) {
+            byte[] v = (kv[i + 1] + "\0").getBytes(StandardCharsets.UTF_8), k = (kv[i] + "\0").getBytes(); int e = i * 8;
+            x[e] = (byte) n.size(); x[e + 2] = 4; x[e + 3] = 2; le(x, e + 4, v.length); le(x, e + 8, v.length); le(x, e + 12, d.size());
+            n.write(k, 0, k.length); d.write(v, 0, v.length);
+        }
+        byte[] b = new byte[20 + x.length + n.size() + d.size()];
+        b[1] = 'P'; b[2] = 'S'; b[3] = 'F'; le(b, 8, 20 + x.length); le(b, 12, 20 + x.length + n.size()); le(b, 16, kv.length / 2);
+        System.arraycopy(x, 0, b, 20, x.length); System.arraycopy(n.toByteArray(), 0, b, 20 + x.length, n.size()); System.arraycopy(d.toByteArray(), 0, b, 20 + x.length + n.size(), d.size());
+        return b;
+    }
+    private static byte[] pbp(byte[] sfo) { byte[] b = new byte[40 + sfo.length + 64]; b[1] = 'P'; b[2] = 'B'; b[3] = 'P'; le(b, 8, 40); for (int i = 12; i < 40; i += 4) le(b, i, 40 + sfo.length); System.arraycopy(sfo, 0, b, 40, sfo.length); return b; }
+
+    @Test public void pbpDePsp() throws Exception {
+        DiscoPsp d = DiscoPsp.ler(grava("jogo.pbp", pbp(sfo("CATEGORY", "EG", "DISC_ID", "NPUH10001", "TITLE", "Jogo da loja"))));
+        assertEquals("NPUH10001", d.chave); assertNull(d.icone);
+        assertNull(DiscoPsp.ler(grava("ps1.pbp", pbp(sfo("CATEGORY", "ME", "DISC_ID", "SLUS00001", "TITLE", "PS1")))));
+        File p = tmp.newFolder("Meu programa"), f = new File(p, "EBOOT.PBP");
+        Files.write(f.toPath(), pbp(sfo("CATEGORY", "MG", "DISC_ID", "UCJS10041", "TITLE", "Caseiro")));
+        assertTrue(DiscoPsp.ler(f).caseiro); assertTrue(DiscoPsp.ler(f).chave.matches("[0-9A-F]{8}"));
+    }
+
+    @Test public void soltoNaPastaDoPsp() throws Exception {
+        File r = tmp.newFolder(), d = new Pastas(r).criarJogo(Pastas.Console.PSP, "Jogo", "ULUS10041");
+        poe(new File(d, "PBOOT.PBP"), new byte[9]); poe(new File(d, "traducao pt-br.xdelta"), new byte[9]); poe(new File(d, "00001.png"), new byte[9]);
+        poe(new File(d, "Pacote/PSP/GAME/ULUS10041/extra/a.edat"), new byte[9]); poe(new File(d, "Pacote/leia.dat"), new byte[9]);
+        poeZip(new File(d, "Fase.zip"), "ULUS10041/fase2/b.edat", "ULUS10041/fase2/c.bin");
+        poeZip(new File(d, "HD.zip"), "HD/textures.ini", "HD/x/1.png", "HD/leia.doc");
+        for (Arrumador.Item i : Arrumador.arruma(Pastas.Console.PSP, d)) assertNull(i.arquivo + ": " + i.erro, i.erro);
+        for (String x : new String[] {"DLC/PBOOT.PBP", "Traducoes/traducao pt-br.xdelta", "Texturas/00001.png", "DLC/extra/a.edat", "DLC/fase2/b.edat", "DLC/fase2/c.bin", "Texturas/HD/HD/textures.ini", "Texturas/HD/HD/x/1.png"}) assertTrue(x, new File(d, x).isFile());
+        assertFalse(new File(d, "DLC/Fase").exists()); assertFalse(new File(d, "Texturas/HD/HD/leia.doc").exists());
+        assertTrue(Arrumador.arruma(Pastas.Console.PSP, d).isEmpty());
+    }
 }

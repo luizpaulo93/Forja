@@ -13,7 +13,7 @@ import android.view.View;
 import java.util.function.IntConsumer;
 
 /**
- * O controle do Super Nintendo ou do Nintendo 64 na tela. O dedo desliza entre os botões, o direcional tem oito direções, e um toque entre dois botões de ação aperta os dois.
+ * O controle do Super Nintendo, do Nintendo 64 ou do PSP na tela. O dedo desliza entre os botões, o direcional tem oito direções, e um toque entre dois botões de ação aperta os dois.
  * Deitado, fica sobre as laterais; em pé, embaixo da imagem.
  */
 final class Toque extends View {
@@ -32,6 +32,9 @@ final class Toque extends View {
     static final Desenho N64 = new Desenho("Botões do Nintendo 64", 6, true, new int[] {JogoN64.A, JogoN64.B, JogoN64.C_CIMA, JogoN64.C_BAIXO, JogoN64.C_ESQ, JogoN64.C_DIR, JogoN64.L, JogoN64.R, JogoN64.Z, START, MENU, RAPIDO},
             new String[] {"A", "B", "▲", "▼", "◀", "▶", "L", "R", "Z", "Start", "", ""},
             new int[] {0xFF3F7BEA, 0xFF3FA866, 0xFFE8C04A, 0xFFE8C04A, 0xFFE8C04A, 0xFFE8C04A, 0, 0, 0, 0xFFD8434E, 0, 0});
+
+    static final Desenho PSP = new Desenho("Botões do PSP", 4, true, new int[] {A, B, X, Y, L, R, SELECT, START, MENU, RAPIDO}, new String[] {"○", "✕", "△", "□", "L", "R", "Select", "Start", "", ""},
+            new int[] {0xFFE0525C, 0xFF5E8BEA, 0xFF3FB08A, 0xFFD27BBE, 0, 0, 0, 0, 0, 0});
 
     interface Bastao { void anda(float x, float y); }
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), t = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -64,7 +67,7 @@ final class Toque extends View {
     void arruma() {
         float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight();
         if (w == 0) return;
-        if (g.bastao) { arruma64(d, w, h); return; }
+        if (g.bastao) { if (g == PSP) arrumaPsp(d, w, h); else arruma64(d, w, h); return; }
         boolean pe = h > w;
         float u = Math.min(d * 62 * tamanho, Math.min(w, h) * (pe ? .165f : .2f) * tamanho);     // um botão de ação
         float esq = Math.max(margemE, d * 14), dir = w - Math.max(margemD, d * 14), base = h - Math.max(margemB, d * 14);
@@ -106,6 +109,25 @@ final class Toque extends View {
         float mx = pe ? (onde[8].right + onde[7].left) / 2 : meio;
         onde[menuI].set(mx - q - d * 6, my, mx - d * 6, my + q);
         onde[rapidoI].set(mx + d * 6, my, mx + q + d * 6, my + q);
+        invalidate();
+    }
+    /** Direcional em cima e analógico embaixo, à esquerda, como no console; os de ação à direita, e L e R nos cantos do alto */
+    private void arrumaPsp(float d, float w, float h) {
+        boolean pe = h > w;
+        float u = Math.min(d * 60 * tamanho, Math.min(w, h) * (pe ? .15f : .185f) * tamanho);
+        float esq = Math.max(margemE, d * 14) + (pe ? 0 : d * 6), dir = w - Math.max(margemD, d * 14) - (pe ? 0 : d * 6), base = h - Math.max(margemB, d * 14), topo = Math.max(margemC, d * 10) + d * 4;
+        float ow = u * 1.7f, oh = u * .68f, rc = u * 1.22f, rb = u * .92f, mh = u * .5f;
+        float by = pe ? base - mh - u * .45f - rb : base - rb, cy = Math.max(pe ? 0 : topo + oh + u * .3f + rc, by - rb - rc - u * .12f);
+        bola.set(esq + rc * 2 - rb * 1.3f, by - rb, esq + rc * 2 + rb * .7f, by + rb);
+        cruz.set(esq, cy - rc, esq + rc * 2, cy + rc);
+        float ab = u * .98f, ax = dir - ab - u * .5f, ay = pe ? (cy + by) / 2 : Math.min(base - ab - u * .5f, h * .62f);
+        poe(0, ax + ab, ay, u * .5f); poe(1, ax, ay + ab, u * .5f); poe(2, ax, ay - ab, u * .5f); poe(3, ax - ab, ay, u * .5f);
+        float oy = pe ? cruz.top - oh - u * .45f : topo;
+        onde[4].set(esq, oy, esq + ow, oy + oh); onde[5].set(dir - ow, oy, dir, oy + oh);
+        float mw = u * 1.15f, meio = w / 2;
+        onde[6].set(meio - mw - d * 10, base - mh, meio - d * 10, base); onde[7].set(meio + d * 10, base - mh, meio + mw + d * 10, base);
+        float q = d * 40, my = pe ? oy : Math.max(margemC, d * 10);
+        onde[menuI].set(meio - q - d * 8, my, meio - d * 8, my + q); onde[rapidoI].set(meio + d * 8, my, meio + q + d * 8, my + q);
         invalidate();
     }
     private void poe(int i, float x, float y, float r) { onde[i].set(x - r, y - r, x + r, y + r); }

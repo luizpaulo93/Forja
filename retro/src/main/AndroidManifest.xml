@@ -24,5 +24,16 @@
             android:theme="@style/Theme.ForjaJogo"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode" />
         <provider android:name="app.forja.retro.Tema64" android:authorities="${applicationId}.theme.n64" android:exported="false" android:initOrder="100" android:process=":n64" />
+        <!-- O jogo de PSP, também só dele -->
+        <activity
+            android:name="app.forja.retro.JogoPsp"
+            android:exported="false"
+            android:process=":psp"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.psp"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.ForjaJogo"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode" />
+        <provider android:name="app.forja.retro.TemaPsp" android:authorities="${applicationId}.theme.psp" android:exported="false" android:initOrder="100" android:process=":psp" />
     </application>
 </manifest>

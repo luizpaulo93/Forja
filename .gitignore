@@ -18,5 +18,7 @@ javac.*.args
 /dolphin/src/main/jniLibs/
 /dolphin/src/main/assets/
 /retro/src/main/jniLibs/
+/retro/src/main/assets/
 /scripts/prova-wiiu/saida/
 /scripts/prova-dolphin/saida/
+/scripts/prova-psp/saida/

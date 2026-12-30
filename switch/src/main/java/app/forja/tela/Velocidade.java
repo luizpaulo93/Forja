@@ -16,7 +16,7 @@ import dev.peanuts.app.R;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 
-/** A velocidade de um jogo de Super Nintendo ou de Nintendo 64, em porcento, de 50 a 400. É sempre de um jogo só: não há um valor para todos, e quem nunca escolheu joga a 100% */
+/** A velocidade de um jogo de Super Nintendo, de Nintendo 64 ou de PSP, em porcento, de 50 a 400. É sempre de um jogo só: não há um valor para todos, e quem nunca escolheu joga a 100% */
 public final class Velocidade {
     private Velocidade() {}
 
@@ -24,7 +24,7 @@ public final class Velocidade {
     public static final String TITULO = "Velocidade do jogo";
     private static final String CHAVE = "rapidez";
 
-    static boolean tem(Console k) { return k == Console.SNES || k == Console.N64; }
+    static boolean tem(Console k) { return k == Console.SNES || k == Console.N64 || k == Console.PSP; }
 
     public static int de(Context c, Mais m, String jogo) {
         try { return certa(Integer.parseInt(m.opcoes(c).proprio(jogo, CHAVE))); } catch (NumberFormatException e) { return NORMAL; }   // null também cai aqui: nada escolhido

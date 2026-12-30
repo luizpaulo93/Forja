@@ -6,6 +6,7 @@ import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.util.Locale;
 import java.util.zip.DataFormatException;
@@ -25,9 +26,16 @@ public abstract class Setores implements Closeable {
         try (FileInputStream in = new FileInputStream(f)) { if (in.readNBytes(h, 0, 24) < 24) throw new EOFException("arquivo vazio: " + f.getName()); }
         if (h[0] == 'C' && h[1] == 'I' && h[2] == 'S' && h[3] == 'O') return new Cso(f, h, false);
         if (h[0] == 'Z' && h[1] == 'I' && h[2] == 'S' && h[3] == 'O') return new Cso(f, h, true);
-        if ((h[0] & 0xff) == 0x1f && (h[1] & 0xff) == 0x8b) return new Gz(f);
+        if ((h[0] & 0xff) == 0x1f && (h[1] & 0xff) == 0x8b) return new Corrido(() -> new GZIPInputStream(new FileInputStream(f), 1 << 16));
         if (h[0] == 'M' && h[1] == 'C' && h[2] == 'o' && h[3] == 'm') throw new IOException("CHD: " + n);
         return new Cru(f);
+    }
+
+    /** O mesmo, com CHD de DVD: os de PSP */
+    static Setores abrirDvd(File f) throws IOException {
+        byte[] h = new byte[8];
+        try (FileInputStream in = new FileInputStream(f)) { if (in.readNBytes(h, 0, 8) < 8) throw new EOFException("arquivo vazio: " + f.getName()); }
+        return new String(h, java.nio.charset.StandardCharsets.ISO_8859_1).equals("MComprHD") ? new Chd(f) : abrir(f);
     }
 
     /** An uncompressed image. The layout is found by where the ISO 9660 descriptor's "CD001" is: some images carry 150 lead-in sectors (NRG, MDF) */
@@ -106,13 +114,15 @@ public abstract class Setores implements Closeable {
         @Override public void close() throws IOException { f.close(); }
     }
 
-    /** A gzip image has no index: forward reads go on, a backward one starts over */
-    static final class Gz extends Setores {
-        private final File arq;
-        private GZIPInputStream in;
+    interface Fonte { InputStream abre() throws IOException; }
+
+    /** A gzip image, or one inside a package, has no index: forward reads go on, a backward one starts over */
+    static class Corrido extends Setores {
+        private final Fonte fonte;
+        private InputStream in;
         private long pos;
-        Gz(File f) throws IOException { arq = f; abre(); }
-        private void abre() throws IOException { if (in != null) in.close(); in = new GZIPInputStream(new FileInputStream(arq), 1 << 16); pos = 0; }
+        Corrido(Fonte f) throws IOException { fonte = f; abre(); }
+        private void abre() throws IOException { if (in != null) in.close(); in = fonte.abre(); pos = 0; }
         @Override public void ler(long lba, byte[] out, int off) throws IOException {
             long p = lba * TAM;
             if (p < pos) abre();

@@ -23,12 +23,12 @@ import app.forja.core.Pastas.Console;
 import app.forja.core.Patch;
 import dev.peanuts.ui.Toasts;
 
-/** Abrir um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube ou Wii: tira do pacote, aplica a tradução escolhida e chama a atividade do núcleo, no processo dela */
+/** Abrir um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube, Wii ou PSP: tira do pacote, aplica a tradução escolhida e chama a atividade do núcleo, no processo dela */
 final class AbreMais {
     private AbreMais() {}
 
-    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : c == Console.WIIU ? ":wiiu" : ":dolphin"; }
-    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : c == Console.WIIU ? Contrato.ATIVIDADE_WIIU : Contrato.ATIVIDADE_DOLPHIN; }
+    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : c == Console.WIIU ? ":wiiu" : c == Console.PSP ? ":psp" : ":dolphin"; }
+    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : c == Console.WIIU ? Contrato.ATIVIDADE_WIIU : c == Console.PSP ? Contrato.ATIVIDADE_PSP : Contrato.ATIVIDADE_DOLPHIN; }
 
     static boolean aberto(Context c, String processo) {
         List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
@@ -76,7 +76,7 @@ final class AbreMais {
             for (File x : Arrumador.dentro(new File(d, p), 3)) {
                 String n = x.getName();
                 if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && new File(x.getParentFile(), n.substring(0, n.length() - 4)).isDirectory()) continue;   // já aberto na pasta com o nome dele
-                if (Patch.suporta(n) || (dolphin ? app.forja.core.DiscoNintendo.parece(n) : Cartucho.parece(n))) l.add(x);
+                if (Patch.suporta(n) || (dolphin ? app.forja.core.DiscoNintendo.parece(n) : j.console == Console.PSP ? n.matches("(?i).*\\.(iso|cso|zso|chd)") : Cartucho.parece(n))) l.add(x);
             }
         }
         return l;
@@ -123,7 +123,7 @@ final class AbreMais {
         File v = versao(a, j);
         Forja.FUNDO.execute(() -> {
             try {
-                File jogo = j.console == Console.WIIU || v != null && v.isDirectory() ? j.arquivo : Dolphin.meu(j.console) ? disco(c, j, v, e) : prepara(c, j, v, e);
+                File jogo = j.console == Console.WIIU || v != null && v.isDirectory() ? j.arquivo : Dolphin.meu(j.console) ? disco(c, j, v, e) : j.console == Console.PSP ? psp(c, j, v, e) : prepara(c, j, v, e);
                 File pasta = Forja.PASTAS.criarJogo(j.console, j.nome, j.chave);
                 Atualizar.arruma(j.console, pasta);
                 boolean mod = v != null && v.isDirectory();
@@ -174,6 +174,35 @@ final class AbreMais {
         Patch.aplicar(j.arquivo, versao, t, (x, y) -> { e.anda("Aplicando " + versao.getName(), x, y); return !e.parou; });
         if (!t.renameTo(f)) throw new IOException("não consegui guardar o jogo pronto");
         return f;
+    }
+
+    /** O disco de PSP: o próprio arquivo, ou uma cópia em ISO quando ele está num pacote, em ZSO, ou vai levar um patch */
+    private static File psp(Context c, JogosMais.Jogo j, File versao, Partida.Espera e) throws IOException {
+        boolean patch = versao != null && Patch.suporta(versao.getName());
+        File fonte = versao != null && !patch ? versao : j.arquivo;
+        boolean iso = Cartucho.ext(fonte.getName()).equals("iso");
+        if (!patch && app.forja.core.DiscoPsp.direto(fonte.getName())) return fonte;
+        if (patch && Cartucho.ext(fonte.getName()).equals("pbp")) throw new IOException("um patch só entra no jogo em disco (ISO, CSO ou CHD), e o seu está em PBP");
+        long m = fonte.lastModified() ^ fonte.length() * 31 ^ (versao == null ? 0 : versao.lastModified() * 7 ^ versao.getPath().hashCode());
+        File d = new File(c.getFilesDir(), "mais-prontos/" + j.id() + "/" + Long.toHexString(m));
+        File[] pronto = new File(d, "certo").listFiles();
+        if (pronto != null && pronto.length == 1) return pronto[0];
+        e.diz("Preparando o jogo…");
+        apaga(d.getParentFile());
+        File area = new File(d, "area");
+        if (!area.mkdirs()) throw new IOException("não consegui criar a pasta do jogo pronto");
+        try {
+            File base = patch && iso ? fonte : app.forja.core.DiscoPsp.solta(fonte, area, (x, t) -> { e.anda("Abrindo " + fonte.getName(), x, t); return !e.parou; }), f = base;
+            if (patch) {
+                if (!iso && !Cartucho.ext(base.getName()).equals("iso")) { File w = base; base = app.forja.core.DiscoPsp.solta(w, area, (x, t) -> !e.parou); w.delete(); }
+                if (base.length() + (300L << 20) > d.getUsableSpace()) throw new IOException("falta espaço: o jogo com o patch ocupa " + Forja.tamanho(base.length()));
+                f = new File(area, "com-patch.iso");
+                Patch.aplicar(base, versao, f, (x, t) -> { e.anda("Aplicando " + versao.getName(), x, t); return !e.parou; });
+                if (!base.equals(fonte)) base.delete();
+            }
+            if (!area.renameTo(new File(d, "certo"))) throw new IOException("não consegui guardar o jogo pronto");
+            return new File(d, "certo/" + f.getName());
+        } catch (IOException | RuntimeException x) { apaga(d.getParentFile()); throw x; }
     }
 
     /** O arquivo que o núcleo lê: o original quando ele já serve, senão uma cópia pronta no app, refeita quando o original muda. O nome é o do jogo, e o save do cartucho o segue */

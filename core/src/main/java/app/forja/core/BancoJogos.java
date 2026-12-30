@@ -29,6 +29,17 @@ public final class BancoJogos {
         return m;
     }
 
+    /** O banco de PSP e de PS Vita, em que a chave é o código do jogo: só os códigos pedidos */
+    public static Map<String, Ficha> porCodigo(BufferedReader r, Set<String> codigos) throws IOException {
+        Map<String, Ficha> m = new HashMap<>();
+        for (String l; (l = r.readLine()) != null; ) {
+            if (l.length() < 11 || !codigos.contains(l.substring(0, 9))) continue;
+            String[] c = l.split("\t", -1);
+            if (c.length == 3) m.put(c[0], new Ficha(c[1], c[0], c[2].equals("=") ? c[1] : c[2]));
+        }
+        return m;
+    }
+
     /** A lista de capas, pelo nome sem região, artigo e pontuação */
     public static Map<String, String> capas(BufferedReader r) throws IOException {
         Map<String, String> m = new HashMap<>();

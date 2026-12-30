@@ -46,6 +46,7 @@ public:
     std::atomic<bool> acelerando{false};
     std::function<void(const int16_t*, size_t)> paraSom;
     std::function<void(int, const char*)> diario;
+    std::atomic<bool> desistiu{false};              // o núcleo abriu o arquivo, mas o jogo não ligou
     Quadro quadro;
 
     static bool ambiente(unsigned cmd, void* d);
