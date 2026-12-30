@@ -67,7 +67,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         int y = antes == null ? 0 : antes.getScrollY();
         LinearLayout c = Tela.pagina(this, j.nome, null);
         File pasta = j.pasta();
-        boolean dolphin = Dolphin.meu(j.console), deitada = j.console != Console.WIIU && !dolphin;   // as caixas do SNES e do N64 são deitadas
+        boolean dolphin = Dolphin.meu(j.console), ps3 = j.console == Console.PS3, deitada = j.console != Console.WIIU && !dolphin;   // as caixas do SNES e do N64 são deitadas
 
         LinearLayout topo = PUi.card(this), r = PUi.row(this);
         r.setGravity(Gravity.TOP);
@@ -98,6 +98,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
             PUi.add(topo, PUi.small(this, "Ponto guardado " + Continuar.quando(AbreMais.quandoPonto(j))), 8);
         }
         if (j.console == Console.WIIU) PUi.add(c, WiiU.aviso(this), 12);
+        if (j.console == Console.PS3) PUi.add(c, Ps3.aviso(this), 12);
         PUi.add(c, topo, 12);
 
         int n = m.nivel(this, j.chave);
@@ -115,7 +116,8 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
             if (e != null && e.isDirectory()) Tela.linha(vl, "settings", "O que ligar no mod", "As partes do mod, uma a uma", x -> AjustesMais.motor(this, j, Dolphin.MODS, e));
         }
 
-        if (pasta != null) {
+        if (pasta != null && ps3) parte(Tela.cartao(c, "Pastas deste jogo"), pasta, "saves", Pastas.SAVES, "Saves", "O disco do console para este programa. O que ele grava em /dev_hdd0 fica aqui.");
+        else if (pasta != null) {
             LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
             boolean wiiu = j.console == Console.WIIU;
             Tela.linha(p, "folder", "Tudo numa pasta só", wiiu ? "Solte aqui atualização, DLC, tradução, dublagem ou mod. O app separa sozinho" : dolphin ? "Solte aqui tradução, dublagem, mod ou texturas, até em ZIP. O app separa sozinho" : "Solte aqui tradução, dublagem, mod ou patch, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));

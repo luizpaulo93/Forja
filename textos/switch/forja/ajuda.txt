@@ -1270,3 +1270,36 @@ melhor: Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros, com o 
 # Mais: Mão que segura o controle
 faz: Diz qual das suas mãos a câmera acompanha.
 melhor: Direita, que é a mão que o Just Dance pede.
+
+# Ajustes do PS3
+faz: Os ajustes que valem para todos os programas de PS3: a resolução, a imagem, o som e os controles.
+quando: Para mudar algo em todos de uma vez. Para um programa só, abra a página dele.
+melhor: Deixe como vem.
+arquivos: Programas livres de PS3 (homebrew), em ELF ou SELF, ou a pasta com USRDIR/EBOOT.BIN. Jogos comerciais ainda não abrem.
+pasta: ps3_jogos
+capitulo: ps3_jogos
+
+# PS3: Qualidade
+faz: Escolhe a resolução em que o programa de PS3 desenha.
+quando: Quando está lento, baixe para Fluido. Quando sobra força, suba para Bonito ou Máximo.
+melhor: Automático. Um programa pesado passa sozinho para 480p na próxima vez que abrir.
+
+# PS3: Resolução
+faz: Diz ao programa o tamanho de imagem que a TV aceita. Ele escolhe entre os que conhece.
+quando: Quando o programa está lento, ou quando a imagem parece pequena demais.
+melhor: 720p. É o tamanho para o qual quase todo programa foi feito.
+
+# PS3: Proporção da tela
+faz: O formato da imagem. O PS3 desenha para uma TV de 16 por 9.
+quando: Para tirar as faixas pretas dos lados, sabendo que a imagem estica um pouco.
+melhor: Como na TV.
+
+# PS3: Controle
+faz: O tamanho e a força dos botões na tela, e quando eles aparecem.
+quando: Quando os botões tapam a imagem. Dois toques seguidos num analógico apertam L3 ou R3.
+melhor: Botões que somem com um controle ligado.
+
+# PS3: Saves
+faz: O disco do console para este programa. O que ele grava fica nesta pasta.
+quando: Para copiar o save para outro aparelho.
+pasta: ps3_porjogo

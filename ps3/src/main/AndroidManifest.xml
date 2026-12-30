@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application>
+        <!-- O programa de PS3, num processo só dele -->
+        <activity
+            android:name="app.forja.ps3.JogoPs3"
+            android:exported="false"
+            android:process=":ps3"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.ps3"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.ForjaJogo"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|touchscreen|colorMode" />
+        <provider android:name="app.forja.ps3.Tema" android:authorities="${applicationId}.theme.ps3" android:exported="false" android:initOrder="100" android:process=":ps3" />
+    </application>
+</manifest>

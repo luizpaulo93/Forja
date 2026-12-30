@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  *   DLL/                          the player's own Lossless.dll (frame generation, both consoles)
  *   PS2/Jogos  PS2/Dados          Dados is the core's own folder (cards, states, textures)
  *   PS2/Por jogo/&lt;name [SLUS-12345]&gt;/{Saves,Mods,Texturas,Traducoes,Dublagem}
- *   Super Nintendo, Nintendo 64, Wii U, GameCube, Wii: o mesmo, Jogos e Por jogo
+ *   Super Nintendo, Nintendo 64, Wii U, GameCube, Wii, PS3: o mesmo, Jogos e Por jogo
  *   Switch/Jogos
  *   Switch/Por jogo/&lt;name [0100...]&gt;/{Updates,DLC,Saves,Mods,Traducoes,Dublagem}
  * </pre>
@@ -40,7 +40,9 @@ public final class Pastas {
         WIIU("Wii U", new String[] {UPDATES, DLC, SAVES, MODS, TRADUCOES, DUBLAGEM}),
         GAMECUBE("GameCube", new String[] {SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM}),
         /** Forja/Wii/Dados e a memoria dos dois, do Wii e do GameCube */
-        WII("Wii", new String[] {SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM});
+        WII("Wii", new String[] {SAVES, MODS, TEXTURAS, TRADUCOES, DUBLAGEM}),
+        /** Saves e o disco do console para o programa (/dev_hdd0) */
+        PS3("PS3", new String[] {SAVES});
 
         public final String pasta;
         private final String[] partes;
@@ -67,7 +69,7 @@ public final class Pastas {
     public List<File> criarBase() {
         List<File> faltou = new ArrayList<>();
         List<File> novos = new ArrayList<>();
-        for (Console c : new Console[] {Console.SNES, Console.N64, Console.WIIU, Console.GAMECUBE, Console.WII}) { novos.add(jogos(c)); novos.add(porJogo(c)); }
+        for (Console c : new Console[] {Console.SNES, Console.N64, Console.WIIU, Console.GAMECUBE, Console.WII, Console.PS3}) { novos.add(jogos(c)); novos.add(porJogo(c)); }
         for (File d : novos) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
         for (File d : new File[] {raiz, sistema(), dll(), jogos(Console.PS2), dadosPs2(), porJogo(Console.PS2), jogos(Console.SWITCH),
                 porJogo(Console.SWITCH)}) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
@@ -137,6 +139,7 @@ public final class Pastas {
             + "GameCube/Jogos ...... ISO, GCM, RVZ, GCZ, CISO, TGC e WIA\n"
             + "Wii/Jogos ........... RVZ, ISO, WBFS, GCZ, CISO, WIA e WAD\n"
             + "Wii/Dados ........... memoria do Wii e pasta do emulador. Nao mexa sem copia\n"
+            + "PS3/Jogos ........... programas livres (homebrew) em ELF ou SELF. E experimental, e jogos comerciais ainda nao abrem\n"
             + "DLL ................. seu Lossless.dll, se quiser usar geracao de quadros LSFG\n\n"
             + "Cada jogo ganha a pasta dele em \"Por jogo\" quando aparece na lista.\n"
             + "Pode soltar tudo direto nela, sem separar, e tocar em Atualizar no app: ele poe cada coisa na parte certa.\n"
@@ -145,6 +148,7 @@ public final class Pastas {
             + "Switch e Wii U ... Updates, DLC, Saves, Mods, Traducoes, Dublagem\n"
             + "Super Nintendo e Nintendo 64 ... Saves, Mods, Traducoes, Dublagem. No Nintendo 64, tambem Texturas\n"
             + "GameCube e Wii ... Saves, Mods, Texturas, Traducoes, Dublagem\n"
+            + "PS3 ... Saves\n"
             + "Wii U em WUD ou WUX: a chave do disco, tirada do seu console, vai num keys.txt em Sistema\n\n"
             + "O codigo entre colchetes no fim do nome da pasta liga a pasta ao jogo. Pode mudar o nome, mas deixe o codigo.\n"
             + "O PS2 nao tem Updates nem DLC separados: nele, traducao, dublagem e correcoes vem como patch, textura ou disco alterado.\n\n"

@@ -48,7 +48,7 @@ import app.forja.core.Pastas.Console;
 public final class JogosMais {
     private JogosMais() {}
 
-    public static final Console[] CONSOLES = {Console.WII, Console.GAMECUBE, Console.WIIU, Console.N64, Console.SNES};
+    public static final Console[] CONSOLES = {Console.WII, Console.GAMECUBE, Console.WIIU, Console.PS3, Console.N64, Console.SNES};
 
     public static final class Jogo {
         public final Console console; public final File arquivo; public final String chave, nome, regiao, codigo; public final long tamanho; final String capa;
@@ -150,6 +150,7 @@ public final class JogosMais {
         }
         wiiu(c, antes, agora, out, vistos);
         dolphin(c, antes, agora, out, vistos);
+        ps3(c, out, vistos);
         try { Files.write(guarda.toPath(), agora.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* lê de novo na próxima */ }
         out.sort((a, b) -> a.nome.compareToIgnoreCase(b.nome));
         return out;
@@ -259,6 +260,37 @@ public final class JogosMais {
 
     private static String soma(File f) { java.util.zip.CRC32 x = new java.util.zip.CRC32(); x.update(f.getName().getBytes(StandardCharsets.UTF_8)); return String.format(Locale.ROOT, "%08X", x.getValue()); }
 
+    // ---- PS3 ----
+
+    /** Os programas livres da pasta, e a demonstração que vem no app. Uma pasta de jogo diz o nome e o ícone no PARAM.SFO */
+    private static void ps3(Context c, List<Jogo> out, Set<String> vistos) {
+        File demo = Ps3.demonstracao(c);
+        if (demo != null) junta(out, new Jogo(Console.PS3, demo, Ps3.DEMONSTRACAO, "Demonstração do Forja", "", "", demo.length(), null));
+        List<File> l = new ArrayList<>();
+        for (File p : pastas(c, Console.PS3)) andaPs3(p, 0, l);
+        for (File f : l) {
+            File d = f.getName().equalsIgnoreCase("EBOOT.BIN") && f.getParentFile() != null && f.getParentFile().getName().equals("USRDIR") ? f.getParentFile().getParentFile() : null;
+            String id = d == null ? "" : Ps3.sfo(new File(d, "PARAM.SFO"), "TITLE_ID"), nome = d == null ? "" : Ps3.sfo(new File(d, "PARAM.SFO"), "TITLE");
+            String k = id.matches("[A-Z0-9_-]{3,40}") ? id : soma(d == null ? f : d);
+            if (!vistos.add(id(Console.PS3, k))) continue;
+            if (d != null) { File i = new File(d, "ICON0.PNG"), g = icone(c, k); if (i.isFile() && !g.isFile()) try { g.getParentFile().mkdirs(); Files.copy(i.toPath(), g.toPath()); } catch (IOException e) { /* fica sem */ } }
+            if (nome.isEmpty()) nome = BancoJogos.bonito(JogosPs2.limpo(d != null ? d.getName() : f.getName()));
+            junta(out, new Jogo(Console.PS3, f, k, nome, "", "", f.length(), null));
+        }
+    }
+    private static void andaPs3(File d, int fundo, List<File> out) {
+        File p = Ps3.programa(d);
+        if (p != null) { out.add(p); return; }
+        File[] l = d.listFiles();
+        if (l == null) return;
+        Arrays.sort(l);
+        for (File f : l) {
+            if (f.getName().startsWith(".")) continue;
+            if (f.isDirectory()) { if (fundo < 4) andaPs3(f, fundo + 1, out); }
+            else if (Ps3.parece(f)) out.add(f);
+        }
+    }
+
     // ---- GameCube e Wii ----
 
     /** O segundo disco de cada jogo que tem dois, pelo código */
@@ -332,6 +364,7 @@ public final class JogosMais {
 
     static boolean baixaCapas(Context c, Console k) { return Forja.prefs(c).getBoolean("capas_" + k.name(), true); }
     static void esqueceCapa(Jogo j) { CAPAS.remove(j.id()); }
+    static void esqueceCapa(Console c, String chave) { CAPAS.remove(id(c, chave)); }
 
     /** A imagem capa.* da pasta do jogo, senão a da coleção libretro-thumbnails, senão o ícone do próprio jogo */
     /** O arquivo da capa que já está no aparelho, null sem uma */

@@ -12,3 +12,5 @@ extern std::function<void(const std::string&)> ao_avisar;                     //
 void pede_saida();                                                            // como o "Sair do jogo" do console
 extern std::atomic<u32> quadros_mostrados;
 void escolhe_resolucao(int altura);                                          // 480, 720 ou 1080: o que o console diz ao programa
+void pausa_motor(bool p);                                                 // para o vídeo, o relógio da tela e o som; o programa para junto
+extern std::atomic<bool> pausado;

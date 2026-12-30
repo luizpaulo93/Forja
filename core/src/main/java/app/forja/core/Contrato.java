@@ -14,7 +14,7 @@ public final class Contrato {
             /** O arquivo da capa, para a tela de abertura; sem ele, ela mostra só o nome */ CAPA = "forja.capa",
             /** Texture images were put in this game's folder: its replacements go on */ TEXTURAS = "forja.texturas";
     // ---- Super Nintendo, Nintendo 64, Wii U, GameCube e Wii: JOGO, PASTA, SERIAL (a chave do jogo) e NOME, como no PS2 ----
-    public static final String ATIVIDADE_SNES = "app.forja.retro.JogoSnes", ATIVIDADE_N64 = "app.forja.retro.JogoN64", ATIVIDADE_WIIU = "app.forja.wiiu.JogoWiiU", LEITOR_WIIU = ".wiiulib", ATIVIDADE_DOLPHIN = "app.forja.dolphin.JogoDolphin",
+    public static final String ATIVIDADE_SNES = "app.forja.retro.JogoSnes", ATIVIDADE_N64 = "app.forja.retro.JogoN64", ATIVIDADE_WIIU = "app.forja.wiiu.JogoWiiU", LEITOR_WIIU = ".wiiulib", ATIVIDADE_PS3 = "app.forja.ps3.JogoPs3", ATIVIDADE_DOLPHIN = "app.forja.dolphin.JogoDolphin",
             /** GameCube e Wii: qual dos dois, a pasta do mod com riivolution/, o segundo disco, e o número do disco e da revisão deste */
             CONSOLE = "forja.console", MODS = "forja.mods", DISCO2 = "forja.disco2", DISCO = "forja.disco", REVISAO = "forja.revisao",
             /** Começar do início, sem o ponto de onde parou */ RECOMECA = "forja.recomeca",

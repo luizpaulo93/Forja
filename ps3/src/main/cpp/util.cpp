@@ -22,7 +22,7 @@ static void toca() {
     u64 ini = agora_us(), n = 0; float mix[512];
     while (som_ligado && !parando) {
         u64 quando = ini + ++n * 256 * 1000000ull / 48000, a = agora_us(); if (a < quando) usleep(quando - a); else if (a > quando + 100000) { ini = a; n = 0; }
-        memset(mix, 0, sizeof mix); bool algo = false;
+        if (pausado) continue; memset(mix, 0, sizeof mix); bool algo = false;
         {
             Tranca k(K);
             for (auto& p : ps) if (p.aberta && p.toca) {

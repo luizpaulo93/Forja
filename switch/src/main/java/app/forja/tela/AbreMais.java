@@ -27,8 +27,8 @@ import dev.peanuts.ui.Toasts;
 final class AbreMais {
     private AbreMais() {}
 
-    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : c == Console.WIIU ? ":wiiu" : ":dolphin"; }
-    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : c == Console.WIIU ? Contrato.ATIVIDADE_WIIU : Contrato.ATIVIDADE_DOLPHIN; }
+    static String processo(Console c) { return c == Console.SNES ? ":snes" : c == Console.N64 ? ":n64" : c == Console.WIIU ? ":wiiu" : c == Console.PS3 ? ":ps3" : ":dolphin"; }
+    static String atividade(Console c) { return c == Console.SNES ? Contrato.ATIVIDADE_SNES : c == Console.N64 ? Contrato.ATIVIDADE_N64 : c == Console.WIIU ? Contrato.ATIVIDADE_WIIU : c == Console.PS3 ? Contrato.ATIVIDADE_PS3 : Contrato.ATIVIDADE_DOLPHIN; }
 
     static boolean aberto(Context c, String processo) {
         List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
@@ -44,7 +44,7 @@ final class AbreMais {
         if (aberto(c, p)) { Forja.TELA.postDelayed(() -> olha(c, vez + 1), 1000); return; }
         Forja.prefs(c).edit().remove("mais_aberto").commit();
         if (p.equals(":wiiu")) WiiU.recupera();
-        if (caiu(c, p)) Toasts.makeText(c, (p.equals(":wiiu") ? "O Wii U fechou sozinho. Ele ainda é experimental" : "O jogo fechou sozinho") + ". Os saves já guardados continuam na lista", Toast.LENGTH_LONG).show();
+        if (caiu(c, p)) Toasts.makeText(c, (p.equals(":wiiu") ? "O Wii U fechou sozinho. Ele ainda é experimental" : p.equals(":ps3") ? "O PS3 fechou sozinho. Ele ainda é experimental" : "O jogo fechou sozinho") + ". Os saves já guardados continuam na lista", Toast.LENGTH_LONG).show();
         SavesForja.passa(c, true);
         Forja.mudou();
     }
@@ -69,7 +69,7 @@ final class AbreMais {
     static List<File> versoes(JogosMais.Jogo j) {
         List<File> l = new ArrayList<>();
         File d = j.pasta();
-        if (d == null || j.console == Console.WIIU) return l;
+        if (d == null || j.console == Console.WIIU || j.console == Console.PS3) return l;
         boolean dolphin = Dolphin.meu(j.console);
         for (String p : new String[] {Pastas.TRADUCOES, Pastas.DUBLAGEM, Pastas.MODS}) {
             if (dolphin) riivolution(new File(d, p), 0, l);
@@ -123,7 +123,7 @@ final class AbreMais {
         File v = versao(a, j);
         Forja.FUNDO.execute(() -> {
             try {
-                File jogo = j.console == Console.WIIU || v != null && v.isDirectory() ? j.arquivo : Dolphin.meu(j.console) ? disco(c, j, v, e) : prepara(c, j, v, e);
+                File jogo = j.console == Console.WIIU || j.console == Console.PS3 || v != null && v.isDirectory() ? j.arquivo : Dolphin.meu(j.console) ? disco(c, j, v, e) : prepara(c, j, v, e);
                 File pasta = Forja.PASTAS.criarJogo(j.console, j.nome, j.chave);
                 Atualizar.arruma(j.console, pasta);
                 boolean mod = v != null && v.isDirectory();

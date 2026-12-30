@@ -6,6 +6,8 @@
 
 std::function<void(const u32*, u32, u32)> ao_mostrar;
 std::atomic<u32> quadros_mostrados{0};
+std::atomic<bool> pausado{false};
+void pausa_motor(bool p) { pausado = p; }
 struct Buf { u32 desl = 0, passo = 0, l = 0, a = 0; };
 static Buf bufs[8];
 static u32 io_ini = 0, io_tam = 0, cmd_tam = 0, ctx = 0, tab_ea = 0, tab_io = 0, conf = 0, infos = 0, seg = 0x8000;
@@ -35,6 +37,7 @@ static void mostra(u32 id) {
 static void acabou_troca(int id) { atual = id; flip_estado = 0; ultimo_flip = agora_us(); aw32(R.labels + 0x10, 0); }
 void rsx_flip(u32 id) {   // na thread do vídeo
     { std::unique_lock<std::mutex> l(mq); cq.wait(l, [] { return pendente < 0 || parando; }); if (parando) throw SaiThread{0}; }
+    while (pausado && !parando) usleep(10000);
     aw32(R.labels + 0x10, 0x80000000); mostra(id);
     { std::lock_guard<std::mutex> l(mq); pendente = id & 7; }
 }
@@ -43,7 +46,7 @@ static void bate_relogio() {
     auto chama = [&](u32 h, u64 v) { if (h) try { ppu_chama(t->c, h, {v}); } catch (SaiThread&) {} catch (FimProcesso&) { para_tudo(); } catch (Falha& f) { if (ultimo_erro.empty()) ultimo_erro = f.texto; para_tudo(); } };
     while (!parando) {
         prox = ini + ++n * 1001000000ull / 60000 ; u64 a = agora_us(); if (a < prox) usleep(prox - a); else if (a > prox + 200000) { ini = a; n = 0; }
-        if (parando) break; vblanks++; ultimo_vb = agora_us(); int p; { std::lock_guard<std::mutex> l(mq); p = pendente; if (p >= 0) { acabou_troca(p); pendente = -1; } } cq.notify_all();
+        if (parando) break; if (pausado) continue; vblanks++; ultimo_vb = agora_us(); int p; { std::lock_guard<std::mutex> l(mq); p = pendente; if (p >= 0) { acabou_troca(p); pendente = -1; } } cq.notify_all();
         if (p >= 0) chama(h_flip, 1); chama(h_vb, 1);
     }
     cq.notify_all();

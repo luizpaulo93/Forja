@@ -78,7 +78,7 @@ def acha(alvo, rola=True):
             time.sleep(1)
 
 
-ABAS = ("Todos", "Switch", "Wii U", "PS2", "Wii", "GameCube", "N64", "SNES")
+ABAS = ("Todos", "Switch", "Wii U", "PS3", "PS2", "Wii", "GameCube", "N64", "SNES")
 
 
 def toca(alvo, rola=True, espera=3):

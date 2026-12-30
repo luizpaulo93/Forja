@@ -48,6 +48,7 @@ Precisa do JDK 17 ou mais novo e do Android SDK 37. O APK sai sem assinatura.
 - `retro/`: a tela do Super Nintendo e do Nintendo 64, em Java e C++, nos processos `:snes` e `:n64`.
 - `wiiu/`: as telas do Fractal, com as mudanças do Forja, no processo `:wiiu`.
 - `dolphin/`: as telas do Dolphin, com as mudanças do Forja, no processo `:dolphin`.
+- `ps3/`: o motor de PS3 escrito para o Forja, no processo `:ps3`. Experimental: abre programas livres. `ps3/demo` é a demonstração, montada por `monta.sh` com o clang comum.
 - `nativo/`: os patches dos núcleos que o próprio repositório compila (`.github/workflows/nucleo-*.yml`).
 - `app/`: a cola entre eles, o ícone e o nome.
 

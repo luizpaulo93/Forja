@@ -28,6 +28,7 @@ final class SavesMais {
         for (JogosMais.Jogo j : JogosMais.lista) {
             File d = j.pasta();
             if (d == null || Mais.de(j.console) == null) continue;
+            if (j.console == Console.PS3) continue;   // o que um programa de PS3 grava fica na pasta Saves dele
             if (j.console == Console.WIIU) {
                 if (j.chave.length() != 16) continue;
                 out.add(new DeWiiU(c, j, false));

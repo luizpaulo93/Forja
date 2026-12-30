@@ -48,7 +48,7 @@ public final class Tutorial extends Activity {
     private static BiConsumer<Tutorial, View> pasta(java.io.File f) { return (t, v) -> Forja.abrePasta(t, f); }
     private static final BiConsumer<Tutorial, View> SISTEMA = (t, v) -> t.startActivity(new Intent(t, PaginaSistema.class));
 
-    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", SNES = "Super Nintendo", N64 = "Nintendo 64", WIIU = "Wii U", GC = "GameCube", WII = "Wii", OS_DOIS = "Para todos";
+    private static final String COMECO = "Começo", PS2 = "PlayStation 2", SWITCH = "Nintendo Switch", SNES = "Super Nintendo", N64 = "Nintendo 64", WIIU = "Wii U", GC = "GameCube", WII = "Wii", PS3 = "PlayStation 3", OS_DOIS = "Para todos";
     private static final List<Capitulo> TUDO = new ArrayList<>();
     static {
         Pastas f = Forja.PASTAS;
@@ -157,6 +157,13 @@ public final class Tutorial extends Activity {
         c.p("O ponteiro", "Toque na tela onde você quer apontar. Com um controle ligado, o analógico direito move o ponteiro. Em Controle, na página do jogo, dá para trocar pelo movimento do aparelho.");
         c.p("O movimento", "O app usa o giroscópio do controle, quando ele tem um, ou o do próprio aparelho. Assim, balançar o que está na sua mão balança o Wii Remote.");
         c.p("Se o jogo pedir outro controle", "O app escolhe entre Wii Remote com Nunchuk, só o Wii Remote, deitado ou Classic Controller. Se o jogo reclamar, abra a página dele, Controle, Controle do Wii, e troque.");
+
+        c = novo("ps3_jogos", PS3, "game", "Abrir programas de PS3", "O que o motor do Forja já abre, e o que ainda não", true);
+        c.p("O que ele abre hoje", "Programas livres de PS3, os homebrew, feitos por quem programa por gosto. O motor é nosso, escrito para o Forja, e está no começo. Jogos comerciais ainda não abrem.");
+        c.p("Veja funcionando", "Na aba PS3 há uma demonstração que já vem no app. Toque nela e em Jogar. O analógico gira a cena, e o botão X bate o martelo.");
+        c.p("Copie para a pasta", "Coloque em Forja/PS3/Jogos. Vale o programa em ELF ou SELF, ou a pasta dele com USRDIR/EBOOT.BIN. Um programa em PKG precisa ser aberto antes, no computador.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.PS3)));
+        c.p("Se não abrir", "O app diz o motivo. Um programa protegido não abre, e um que pede uma função que o motor ainda não tem para com o nome do que faltou.");
+        c.p("Se estiver lento", "Na página do programa, toque em Qualidade e escolha Fluido. A imagem ainda é feita pelo processador, então 480p corre bem mais solto que 1080p.");
 
         c = novo("mods", OS_DOIS, "mods", "Mods, trapaças e texturas", "Em que formato e em que pasta", false);
         c.p("PS2: mods e trapaças", "Arquivos .pnach na pasta Mods do jogo. Eles entram ligados na próxima vez que o jogo abrir. Tela larga, 60 quadros e outros códigos prontos ficam em Patches e trapaças, na página do jogo.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.PS2)));

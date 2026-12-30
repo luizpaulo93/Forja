@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(forjaps3 CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_library(forjaps3 SHARED android.cpp carrega.cpp desenho.cpp lv2.cpp ppu.cpp rsx.cpp spu.cpp spu_int.cpp util.cpp video.cpp)
+target_compile_options(forjaps3 PRIVATE -O3 -fexceptions -Wall -Wno-unused-value -Wno-vla-cxx-extension -Wno-unused-function)
+target_link_libraries(forjaps3 aaudio android nativewindow log)
+target_link_options(forjaps3 PRIVATE -Wl,-z,max-page-size=16384)
