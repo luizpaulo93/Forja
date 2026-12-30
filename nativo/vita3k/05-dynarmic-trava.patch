@@ -1,0 +1,15 @@
+--- a/external/dynarmic/src/dynarmic/common/spin_lock_arm64.cpp
++++ b/external/dynarmic/src/dynarmic/common/spin_lock_arm64.cpp
+@@ -21,9 +21,10 @@
+     oaknut::Label start, loop;
+ 
+     code.MOV(Wscratch1, 1);
+-    code.SEVL();
++    // Forja: no SEVL/WFE pair, which Android's ARM translator does not know. The lock is held for a few instructions only.
++    code.B(loop);
+     code.l(start);
+-    code.WFE();
++    code.YIELD();
+     code.l(loop);
+     code.LDAXR(Wscratch0, ptr);
+     code.CBNZ(Wscratch0, start);

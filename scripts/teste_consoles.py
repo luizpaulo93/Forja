@@ -353,10 +353,16 @@ def psp():
 
 
 VITA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-vita/saida")
+def aba_vita():
+    """A aba fica no fim da fila, que rola de lado"""
+    for _ in range(4):
+        if acha("PS Vita", False): return toca("PS Vita", False, 3)
+        sh("input swipe 900 390 200 390 300"); time.sleep(1)
+    return toca("PS Vita", False, 3)
 def vita():
     """A biblioteca, a instalação, jogar, os botões, o save, o mod que entra e sai, a atualização, o que ainda tem proteção e o menu. Sem firmware: a prova é um programa caseiro"""
     J, D = RAIZ + "/PS Vita/Jogos", RAIZ + "/PS Vita/Dados"
-    recomeca(); toca("PS Vita", False, 3); confere("vita-vazio", "PS Vita é experimental", "Coloque seus jogos de PS Vita")
+    recomeca(); aba_vita(); confere("vita-vazio", "PS Vita é experimental", "Coloque seus jogos de PS Vita")
     if not os.path.isfile(VITA + "/prova.vpk"): falhas.append("vita: a prova não compilou"); return
     def sfo(**v):
         nomes = dados = indice = b""
@@ -366,11 +372,11 @@ def vita():
     z = io.BytesIO()
     with zipfile.ZipFile(z, "w") as f: f.writestr("PCSA00011/sce_sys/param.sfo", sfo(TITLE_ID="PCSA00011", TITLE="Gravity Rush", CATEGORY="gd", APP_VER="01.00")); f.writestr("PCSA00011/sce_pfs/files.db", b"x")   # só a ficha: prova o nome, a capa e o aviso
     poe(J + "/protegido.zip", z.getvalue()); adb("push", VITA + "/prova.vpk", J + "/", t=300)
-    recomeca(); toca("PS Vita", False, 3); procura(12); confere("vita-lista", "Prova de PS Vita", "Gravity Rush", "2 jogos"); diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
+    recomeca(); aba_vita(); procura(12); confere("vita-lista", "Prova de PS Vita", "Gravity Rush", "2 jogos"); diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
     motor = lambda: diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *:| F DEBUG|E AndroidRuntime| F libc|Vita3K", l)][-160:]) + "\n" + sh(f"tail -60 '{D}/vita3k.log'", ok=False))
     toca("Gravity Rush, PS Vita", espera=4); toca("Jogar", False, 5); foto("vita-protegido"); diz(f"      protegido: {textos()[:20]}")
-    def entra(espera=25): recomeca(); toca("PS Vita", False, 3); return toca("Prova de PS Vita, PS Vita", espera=4) and toca("Jogar", False, espera)
-    recomeca(); toca("PS Vita", False, 3)
+    def entra(espera=25): recomeca(); aba_vita(); return toca("Prova de PS Vita, PS Vita", espera=4) and toca("Jogar", False, espera)
+    recomeca(); aba_vita()
     if not toca("Prova de PS Vita, PS Vita", espera=4): return
     confere("vita-pagina", "Jogar", "Qualidade", "Tudo numa pasta só"); toca("Jogar", False, 3); foto("vita-abrindo"); time.sleep(25)
     if not jogo_na_tela("vita"): motor(); return
@@ -418,8 +424,8 @@ def vita():
     if conta(f) < 0 or m[2] < 90: falhas.append(f"vita: o arquivo original não voltou, {m}")
     volta(); toca("Qualidade", espera=2); toca("Economia: .*", espera=3); foto("vita-qualidade"); diz(f"      menu: {textos()[:30]}"); toca("Reabrir o jogo", False, 30); f = tira("vita-reabriu"); diz(f"vita reaberto: conta {conta(f)}")
     if conta(f) < 0: falhas.append("vita: não reabriu com a resolução nova")
-    recomeca(); toca("PS Vita", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("vita-ajustes", "Ajustes do PS Vita", "Pasta de jogos", "Qualidade")
-    recomeca(); toca("PS Vita", False, 3); toca("Gravity Rush, PS Vita", espera=4); toca("Desempenho", espera=3); foto("vita-desempenho"); diz(f"      desempenho: {textos()[:40]}")
+    recomeca(); aba_vita(); toca(r"Ajustes \(X\)", False, 3); confere("vita-ajustes", "Ajustes do PS Vita", "Pasta de jogos", "Qualidade")
+    recomeca(); aba_vita(); toca("Gravity Rush, PS Vita", espera=4); toca("Desempenho", espera=3); foto("vita-desempenho"); diz(f"      desempenho: {textos()[:40]}")
     motor()
 
 
