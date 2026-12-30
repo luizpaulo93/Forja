@@ -158,7 +158,7 @@ static f4 amostra(const Amostra& s, float u, float v, bool linear, float w = 0) 
 // ---------------- programa de fragmento ----------------
 struct FSrc { u8 tipo, idx, q[4]; bool meio_, neg, abs_; };
 struct FIns { u8 op, dst, masc, ent, tex, cond, cq[4], esc, prec; bool dmeio, sat, cc, fim, fluxo, sem_dst, bx2; FSrc s[3]; float k[4]; u32 alvo1, alvo2; int n; };
-struct Fp { std::vector<FIns> ins; u32 le_ent = 0; int usa_r = 5, usa_h = 9; };   // quantos registradores o programa usa
+struct Fp { std::vector<FIns> ins; u32 le_ent = 0; int usa_r = 5, usa_h = 9; int facil = 0, tex = 0, ent_t = 0, ent_c = 0; bool meio_ = false; };   // facil: 1 só cor, 2 só textura, 3 textura vezes cor   // quantos registradores o programa usa
 static std::unordered_map<u64, Fp> fps;
 static const Fp& pega_fp() {
     u32 a = REG(0x8E4), ea = rsx_endereco((a & 3) - 1, a & ~3u), n = 0;
@@ -179,6 +179,13 @@ static const Fp& pega_fp() {
         p.ins.push_back(f);
     }
     for (auto& f : p.ins) if (f.fluxo) { u32 fim = p.ins.size(); f.alvo2 = onde.count(f.alvo2) ? onde[f.alvo2] : fim; if (f.op == 2) f.alvo1 = onde.count(f.alvo1) ? onde[f.alvo1] : fim; else if (f.op == 1) f.alvo1 = onde.count(f.alvo1 & 0xFFFFFF) ? onde[f.alvo1 & 0xFFFFFF] : fim; }
+    auto reta = [](const FIns& f, int s, int tipo) { const FSrc& r = f.s[s]; return r.tipo == tipo && !r.neg && !r.abs_ && r.q[0] == 0 && r.q[1] == 1 && r.q[2] == 2 && r.q[3] == 3; };
+    auto comum = [](const FIns& f) { return f.masc == 15 && f.cond == 7 && !f.esc && !f.cc && !f.sem_dst && !f.fluxo && !f.bx2 && f.prec != 2 && !f.sat && f.dst == 0; };
+    if (!p.ins.empty() && comum(p.ins[0]) && reta(p.ins[0], 0, 1)) {
+        const FIns &a = p.ins[0]; p.meio_ = a.dmeio;
+        if (p.ins.size() == 1 && a.op == 1) { p.facil = 1; p.ent_c = a.ent; } else if (p.ins.size() == 1 && a.op == 23) { p.facil = 2; p.ent_t = a.ent; p.tex = a.tex; }
+        else if (p.ins.size() == 2 && a.op == 23 && comum(p.ins[1]) && p.ins[1].op == 2 && p.ins[1].dmeio == a.dmeio) { const FIns& b = p.ins[1]; auto eh = [&](int s) { return reta(b, s, 0) && b.s[s].idx == 0 && b.s[s].meio_ == a.dmeio; }; if ((eh(0) && reta(b, 1, 1)) || (eh(1) && reta(b, 0, 1))) { p.facil = 3; p.ent_t = a.ent; p.tex = a.tex; p.ent_c = b.ent; } }
+    }
     return fps[h] = std::move(p);
 }
 struct Quadra { f4 ent[15][4]; f4 r[64][4], h[64][4], cc[4]; i4 viva; };
@@ -258,8 +265,14 @@ static f4 fator(u32 f, f4 s, f4 d, f4 k, bool alfa) {
     switch (f) { case 0: return 0; case 1: return 1; case 0x300: return s; case 0x301: return 1 - s; case 0x302: return (f4)s[3]; case 0x303: return (f4)(1 - s[3]); case 0x304: return (f4)d[3]; case 0x305: return (f4)(1 - d[3]); case 0x306: return d; case 0x307: return 1 - d; case 0x308: return alfa ? (f4)1.f : (f4)std::fmin(s[3], 1 - d[3]);
         case 0x8001: return k; case 0x8002: return 1 - k; case 0x8003: return (f4)k[3]; case 0x8004: return (f4)(1 - k[3]); default: return 1; }
 }
-static f4 mistura(f4 s, f4 d) {
-    u32 fs = REG(0x314), fd = REG(0x318), eq = REG(0x320), kc = REG(0x31C); f4 k = (f4){(float)(kc >> 16 & 255), (float)(kc >> 8 & 255), (float)(kc & 255), (float)(kc >> 24)} / 255.f;
+struct Mist { u32 fs, fd, eq; f4 k; int jeito; };   // jeito: 1 e 2, os dois casos mais comuns
+static Mist le_mist() {
+    Mist m; m.fs = REG(0x314); m.fd = REG(0x318); m.eq = REG(0x320); u32 kc = REG(0x31C); m.k = (f4){(float)(kc >> 16 & 255), (float)(kc >> 8 & 255), (float)(kc & 255), (float)(kc >> 24)} / 255.f;
+    m.jeito = m.eq != 0x80068006 || m.fs != 0x03020302 ? 0 : m.fd == 0x00010001 ? 1 : m.fd == 0x03030303 ? 2 : 0; return m;
+}
+static inline f4 mistura(const Mist& m, f4 s, f4 d) {
+    if (m.jeito == 1) return s * s[3] + d; if (m.jeito == 2) return s * s[3] + d * (1 - s[3]);
+    u32 fs = m.fs, fd = m.fd, eq = m.eq; f4 k = m.k;
     auto junta = [&](u32 e, f4 a, f4 b, f4 A, f4 B) -> f4 { switch (e) { case 0x8007: return mn(a, b); case 0x8008: return mx(a, b); case 0x800A: return A - B; case 0x800B: return B - A; default: return A + B; } };
     f4 c = junta(eq & 0xFFFF, s, d, s * fator(fs & 0xFFFF, s, d, k, false), d * fator(fd & 0xFFFF, s, d, k, false)), a = junta(eq >> 16, s, d, s * fator(fs >> 16, s, d, k, true), d * fator(fd >> 16, s, d, k, true)); c[3] = a[3]; return c;
 }
@@ -335,10 +348,18 @@ static void preenche(const Desenho& d, const Tri& t, int faixa, int faixas) {
     u32 sf = REG(0x350 - lado), sr = REG(0x354 - lado) & 255, sm = REG(0x358 - lado) & 255, o1 = REG(0x35C - lado), o2 = REG(0x360 - lado), o3 = REG(0x364 - lado), swm = REG(0x34C - lado) & 255; float desl = 0;
     if (REG(0xA68) & 1) desl = regf(0xA7C) / zmax;
     auto op = [&](u32 o, u32 v) -> u32 { switch (o) { case 0: return 0; case 0x150A: return ~v & 255; case 0x1E01: return sr; case 0x1E02: return v < 255 ? v + 1 : 255; case 0x1E03: return v ? v - 1 : 0; case 0x8507: return (v + 1) & 255; case 0x8508: return (v - 1) & 255; default: return v; } };
+    const Mist mi = le_mist(); const int facil = d.fp->facil;
     Quadra q; memset(q.r, 0, sizeof q.r); memset(q.h, 0, sizeof q.h);
     for (int y = y0; y < y1; y += 2) {
         if ((y >> 4) % faixas != faixa) continue;
-        for (int x = x0; x < x1; x += 2) {
+        // onde a linha de quadras entra e sai do triângulo
+        int xa = x0, xb = x1;
+        for (int i = 0; i < 3; i++) {
+            s64 e0 = std::max(B[i] * (y * 16 + 8), B[i] * (y * 16 + 24)) + C[i];   // o melhor dos dois
+            if (A[i] == 0) { if (e0 < 0) xb = xa; } else { double z = -(double)e0 / (double)A[i]; z = (z - 8) / 16; if (A[i] > 0) xa = std::max<s64>(xa, (s64)std::floor(z) - 1); else xb = std::min<s64>(xb, (s64)std::ceil(z) + 2); }
+        }
+        xa &= ~1;
+        for (int x = xa; x < xb; x += 2) {
             i4 m; f4 l[3];
             for (int i = 0; i < 3; i++) { s64 e = A[i] * (x * 16 + 8) + B[i] * (y * 16 + 8) + C[i], dx = A[i] * 16, dy = B[i] * 16; s64 v[4] = {e, e + dx, e + dy, e + dx + dy}; for (int n = 0; n < 4; n++) { if (!i) m[n] = -1; if (v[n] < 0) m[n] = 0; l[i][n] = v[n] * ia; } }
             for (int n = 0; n < 4; n++) { int px = x + (n & 1), py = y + (n >> 1); if (px < (int)s.x0 || px >= (int)s.x1 || py < (int)s.y0 || py >= (int)s.y1) m[n] = 0; }
@@ -353,15 +374,22 @@ static void preenche(const Desenho& d, const Tri& t, int faixa, int faixas) {
             };
             if (!sai_z) testa(); if (!(m[0] | m[1] | m[2] | m[3])) continue;
             f4 iw = l[0] * p[0].iw + l[1] * p[1].iw + l[2] * p[2].iw, w = 1.f / iw; u32 le = d.fp->le_ent;
+            if (facil && !plano) {
+                auto va = [&](int i, f4* o) { for (int k = 0; k < 4; k++) o[k] = (l[0] * p[0].v[i][k] + l[1] * p[1].v[i][k] + l[2] * p[2].v[i][k]) * w; }; f4* c = d.fp->meio_ ? q.h[0] : q.r[0];
+                if (facil == 1) va(d.fp->ent_c, c);
+                else { f4 t[4]; va(d.fp->ent_t, t); const Amostra& a = d.tx[d.fp->tex]; float du = std::fmax(std::fabs(t[0][1] - t[0][0]), std::fabs(t[0][2] - t[0][0])) * (a.sem_norma ? 1 : a.fl), dv = std::fmax(std::fabs(t[1][1] - t[1][0]), std::fabs(t[1][2] - t[1][0])) * (a.sem_norma ? 1 : a.fa); bool li = std::fmax(du, dv) > 1 ? a.linear_min : a.linear_mag;
+                    for (int n = 0; n < 4; n++) if (m[n]) { f4 x_ = amostra(a, t[0][n], t[1][n], li, t[2][n]); for (int k = 0; k < 4; k++) c[k][n] = x_[k]; } if (facil == 3) { va(d.fp->ent_c, t); for (int k = 0; k < 4; k++) c[k] *= t[k]; } }
+            } else {
             q.ent[0][0] = (f4){0, 1, 0, 1} + x + .5f; q.ent[0][1] = (f4){0, 0, 1, 1} + y + .5f; q.ent[0][2] = z; q.ent[0][3] = iw; for (int k = 0; k < 4; k++) q.ent[14][k] = t.frente ? 1.f : -1.f;
             for (int i = 1; i < 14; i++) if (le >> i & 1) for (int k = 0; k < 4; k++) q.ent[i][k] = plano && i < 3 ? (f4)(p[2].v[i][k] / p[2].iw) : (l[0] * p[0].v[i][k] + l[1] * p[1].v[i][k] + l[2] * p[2].v[i][k]) * w;
             memset(q.r, 0, d.fp->usa_r * sizeof q.r[0]); memset(q.h, 0, d.fp->usa_h * sizeof q.h[0]); for (auto& c : q.cc) c = 0; q.viva = -1; roda_fp(*d.fp, d.tx, q, 0, d.fp->ins.size(), (i4)-1, nullptr); m &= q.viva;
+            }
             if (sai_z) { z = mn(mx(q.r[1][2], (f4)0.f), (f4)1.f); testa(); }
             for (int n = 0; n < 4; n++) {
                 if (!m[n]) continue; f4* c = r32_ ? q.r[0] : q.h[0]; f4 cor = (f4){c[0][n], c[1][n], c[2][n], c[3][n]}; if (alfa && !compara(REG(0x308), cor[3], ref)) continue;
                 if (s.z_ && (ze || st)) { if (s.zf == 1) { if (ze) w16(zp_[n], zi[n]); } else { u32 v = za[n]; if (ze) v = (v & 255) | zi[n] << 8; if (st) v = (v & ~swm) | (op(o3, za[n] & 255) & swm); w32(zp_[n], v); } }
                 if (!cm) continue;
-                for (int i = 0; i < s.n; i++) { static const u8 rr[4] = {0, 2, 3, 4}, hh[4] = {0, 4, 6, 8}; if (i) { f4* e = r32_ ? q.r[rr[i]] : q.h[hh[i]]; cor = (f4){e[0][n], e[1][n], e[2][n], e[3][n]}; } u32 a = onde_cor(s, s.c[i], x + (n & 1), y + (n >> 1)); f4 f = mist_ ? mistura(s.cf < 11 || s.cf > 13 ? mn(mx(cor, (f4)0.f), (f4)1.f) : cor, le_cor(s, a)) : cor; es_cor(s, a, f, cm); }
+                for (int i = 0; i < s.n; i++) { static const u8 rr[4] = {0, 2, 3, 4}, hh[4] = {0, 4, 6, 8}; if (i) { f4* e = r32_ ? q.r[rr[i]] : q.h[hh[i]]; cor = (f4){e[0][n], e[1][n], e[2][n], e[3][n]}; } u32 a = onde_cor(s, s.c[i], x + (n & 1), y + (n >> 1)); f4 f = mist_ ? mistura(mi, s.cf < 11 || s.cf > 13 ? mn(mx(cor, (f4)0.f), (f4)1.f) : cor, le_cor(s, a)) : cor; es_cor(s, a, f, cm); }
             }
         }
     }
