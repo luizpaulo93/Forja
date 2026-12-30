@@ -1,3 +1,12 @@
+## Forja 0.1.8
+
+- Dois consoles novos: Wii e GameCube, cada um com a aba, os ajustes e a pasta por jogo dele. Não precisam de BIOS nem de chaves.
+- O app olha dentro do disco, em ISO, RVZ, WBFS e outros formatos, descobre o jogo e põe a capa sozinho. Jogos de dois discos aparecem como um só.
+- A qualidade começa pelo que o aparelho aguenta, de 2 a 4 vezes a resolução do console, e vai até 6 vezes. Cada ajuste também muda à mão.
+- O jogo volta no ponto exato em que você parou, e os saves entram no arquivo único de saves.
+- No Wii, toque na tela para apontar. O movimento vem do giroscópio do controle ou do próprio aparelho.
+- Mods, traduções, texturas e códigos de cada jogo, na pasta e na página dele. O ajuste de um jogo nunca passa para outro.
+
 ## Forja 0.1.7
 
 - Nos Just Dance de Wii U, a câmera da frente pode fazer o papel do Wii Remote: a sua mão dança, e o jogo sente o movimento. Fica na página do jogo, em Jogar com a câmera, e vem desligada.

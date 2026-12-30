@@ -1,0 +1,102 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Um programa de teste para o GameCube e o Wii, feito para o Forja: conta os quadros e pinta a tela com a conta, um dígito hexadecimal em cada cor. A foto da tela diz
+ * então em que quadro ele está, e se voltou ao mesmo ponto depois de fechado. No meio, uma fila de quadrados acende com os botões A, B, direita e cima. Embaixo dela,
+ * no GameCube, um quadrado conta quantas vezes o programa já abriu, pelo cartão de memória; no Wii, três quadrados mostram a força em cada eixo do Wii Remote, e um
+ * quadrado azul fica onde o ponteiro está. Desenha pela placa de vídeo (GX), como os jogos. */
+#include <gccore.h>
+#include <malloc.h>
+#include <ogcsys.h>
+#include <string.h>
+#ifdef HW_RVL
+#include <wiiuse/wpad.h>
+#else
+#include <ogc/card.h>
+#endif
+
+#if !defined HW_RVL && !defined CARD_WORKAREA_SIZE
+#define CARD_WORKAREA_SIZE CARD_WORKAREA   /* o nome na libogc antiga */
+#endif
+
+static void *tela[2];
+static GXRModeObj *modo;
+
+static void quadrado(float x, float y, float l, u8 r, u8 g, u8 b) {
+    GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
+    GX_Position3f32(x - l, y - l, 0); GX_Color4u8(r, g, b, 255);
+    GX_Position3f32(x + l, y - l, 0); GX_Color4u8(r, g, b, 255);
+    GX_Position3f32(x + l, y + l, 0); GX_Color4u8(r, g, b, 255);
+    GX_Position3f32(x - l, y + l, 0); GX_Color4u8(r, g, b, 255);
+    GX_End();
+}
+static void liga(int n, int aceso) { quadrado(200 + n * 80, 200, 28, aceso ? 255 : 0, aceso ? 255 : 0, aceso ? 255 : 0); }
+
+#ifndef HW_RVL
+/* Quantas vezes o programa já abriu, num arquivo do cartão da entrada A. 0: o cartão falhou */
+static int vezes(void) {
+    static u8 area[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
+    static u8 setor[8192] ATTRIBUTE_ALIGN(32);
+    card_file f;
+    int n = 0;
+    CARD_Init("GFRJ", "01");
+    s32 e = -1;
+    for (int i = 0; i < 60 && e < 0; i++) { e = CARD_Mount(CARD_SLOTA, area, NULL); VIDEO_WaitVSync(); }
+    if (e < 0) return 0;
+    if (CARD_Open(CARD_SLOTA, "prova", &f) < 0) { if (CARD_Create(CARD_SLOTA, "prova", sizeof setor, &f) < 0) return 0; }
+    else if (CARD_Read(&f, setor, sizeof setor, 0) >= 0) n = setor[0];
+    memset(setor, 0, sizeof setor); setor[0] = ++n;
+    e = CARD_Write(&f, setor, sizeof setor, 0);
+    CARD_Close(&f); CARD_Unmount(CARD_SLOTA);
+    return e < 0 ? 0 : n;
+}
+#endif
+
+int main(void) {
+    VIDEO_Init();
+    PAD_Init();
+    modo = VIDEO_GetPreferredMode(NULL);
+    tela[0] = MEM_K0_TO_K1(SYS_AllocateFramebuffer(modo));
+    tela[1] = MEM_K0_TO_K1(SYS_AllocateFramebuffer(modo));
+    VIDEO_Configure(modo); VIDEO_SetNextFramebuffer(tela[0]); VIDEO_SetBlack(FALSE); VIDEO_Flush(); VIDEO_WaitVSync();
+    void *fila = memalign(32, 256 * 1024); memset(fila, 0, 256 * 1024);
+    GX_Init(fila, 256 * 1024);
+    GX_SetViewport(0, 0, modo->fbWidth, modo->efbHeight, 0, 1); GX_SetScissor(0, 0, modo->fbWidth, modo->efbHeight);
+    GX_SetDispCopyYScale(GX_GetYScaleFactor(modo->efbHeight, modo->xfbHeight)); GX_SetDispCopySrc(0, 0, modo->fbWidth, modo->efbHeight); GX_SetDispCopyDst(modo->fbWidth, modo->xfbHeight);
+    GX_SetCopyFilter(modo->aa, modo->sample_pattern, GX_TRUE, modo->vfilter); GX_SetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR); GX_SetCullMode(GX_CULL_NONE);
+    GX_ClearVtxDesc(); GX_SetVtxDesc(GX_VA_POS, GX_DIRECT); GX_SetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0); GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GX_SetNumChans(1); GX_SetNumTexGens(0); GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0); GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GX_SetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    Mtx44 p; guOrtho(p, 0, 480, 0, 640, 0, 10); GX_LoadProjectionMtx(p, GX_ORTHOGRAPHIC);
+    Mtx m; guMtxIdentity(m); GX_LoadPosMtxImm(m, GX_PNMTX0);
+#ifdef HW_RVL
+    WPAD_Init(); WPAD_SetDataFormat(0, WPAD_FMT_BTNS_ACC_IR); WPAD_SetVRes(0, 640, 480);
+#else
+    int abriu = vezes();
+#endif
+    u32 quadro = 0; int qual = 0;
+    while (1) {
+        u32 c = quadro / 4 & 4095;
+        GXColor f = {(c >> 8 & 15) * 16 + 8, (c >> 4 & 15) * 16 + 8, (c & 15) * 16 + 8, 255};
+        GX_SetCopyClear(f, GX_MAX_Z24); GX_InvVtxCache();
+        GX_ClearVtxDesc(); GX_SetVtxDesc(GX_VA_POS, GX_DIRECT); GX_SetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+        quadrado(320, 240, 400, f.r, f.g, f.b);
+        PAD_ScanPads();
+        u16 b = PAD_ButtonsHeld(0); s8 x = PAD_StickX(0), y = PAD_StickY(0);
+        int a = b & PAD_BUTTON_A, bb = b & PAD_BUTTON_B, dir = b & PAD_BUTTON_RIGHT || x > 40, cima = b & PAD_BUTTON_UP || y > 40;
+#ifdef HW_RVL
+        WPAD_ScanPads();
+        WPADData *w = WPAD_Data(0); u32 h = WPAD_ButtonsHeld(0);
+        a = a || h & WPAD_BUTTON_A; bb = bb || h & WPAD_BUTTON_B; dir = dir || h & WPAD_BUTTON_RIGHT; cima = cima || h & WPAD_BUTTON_UP;
+        if (w->exp.type == WPAD_EXP_NUNCHUK) { dir = dir || w->exp.nunchuk.js.pos.x > 170; cima = cima || w->exp.nunchuk.js.pos.y > 170; }
+        float g[3] = {w->gforce.x, w->gforce.y, w->gforce.z};
+        for (int i = 0; i < 3; i++) { float v = 128 + g[i] * 60; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(240 + i * 80, 290, 28, t, t, t); }
+        if (w->ir.valid) quadrado(w->ir.x, w->ir.y, 16, 0, 200, 255);
+#else
+        { u8 t = abriu * 40 > 255 ? 255 : abriu * 40; quadrado(320, 290, 28, t, t, t); }
+#endif
+        liga(0, a); liga(1, bb); liga(2, dir); liga(3, cima);
+        GX_DrawDone(); GX_SetColorUpdate(GX_TRUE); GX_CopyDisp(tela[qual], GX_TRUE); GX_DrawDone();
+        VIDEO_SetNextFramebuffer(tela[qual]); VIDEO_Flush(); VIDEO_WaitVSync();
+        qual ^= 1; quadro++;
+    }
+}

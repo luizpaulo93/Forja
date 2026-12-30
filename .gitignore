@@ -15,5 +15,8 @@ __pycache__/
 javac.*.args
 /wiiu/src/main/jniLibs/
 /wiiu/src/main/assets/
+/dolphin/src/main/jniLibs/
+/dolphin/src/main/assets/
 /retro/src/main/jniLibs/
 /scripts/prova-wiiu/saida/
+/scripts/prova-dolphin/saida/

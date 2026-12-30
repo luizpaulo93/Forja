@@ -1,0 +1,859 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Title of the app -->
+
+    <string name="none">Nenhum</string>
+
+    <string name="controller_0">Controle de GameCube 1</string>
+    <string name="controller_1">Controle de GameCube 2</string>
+    <string name="controller_2">Controle de GameCube 3</string>
+    <string name="controller_3">Controle de GameCube 4</string>
+
+    <string name="wiimote_0">Wii Remote 1</string>
+    <string name="wiimote_1">Wii Remote 2</string>
+    <string name="wiimote_2">Wii Remote 3</string>
+    <string name="wiimote_3">Wii Remote 4</string>
+
+    <string name="wiimote_extension_0">Extensão do Wii Remote 1</string>
+    <string name="wiimote_extension_1">Extensão do Wii Remote 2</string>
+    <string name="wiimote_extension_2">Extensão do Wii Remote 3</string>
+    <string name="wiimote_extension_3">Extensão do Wii Remote 4</string>
+
+    <string name="real_balance_board">Balance Board de verdade</string>
+
+    <string name="wiimote">Wii Remote</string>
+    <string name="wiimote_general">Botões</string>
+    <string name="wiimote_motion_simulation">Movimento feito por botões</string>
+    <string name="wiimote_motion_input">Sensores de movimento</string>
+    <string name="wiimote_extensions">Extensão</string>
+
+    <string name="input_device">Aparelho ou controle</string>
+    <string name="input_device_all_devices">Aceitar botões de qualquer controle</string>
+    <string name="input_device_all_devices_description">Ao escolher um botão, ouve todos os controles, e não só o selecionado.</string>
+    <string name="input_profile">Perfil</string>
+    <string name="input_profiles_empty">Você ainda não criou nenhum perfil.</string>
+    <string name="input_profiles">Perfis</string>
+    <string name="input_profile_new">(Perfil novo)</string>
+    <string name="input_profile_load">Carregar</string>
+    <string name="input_profile_save">Salvar</string>
+    <string name="input_profile_delete">Apagar</string>
+    <string name="input_profile_confirm_load">Trocar os botões de agora pelos do perfil \"%1$s\"?</string>
+    <string name="input_profile_confirm_save">Salvar por cima do perfil \"%1$s\"?</string>
+    <string name="input_profile_confirm_delete">Apagar o perfil \"%1$s\"?</string>
+    <string name="input_reset_to_default">Padrão</string>
+    <string name="input_reset_to_default_description">Volta os botões deste controle ao padrão do motor.</string>
+    <string name="input_clear">Limpar</string>
+    <string name="input_clear_description">Tira todos os botões deste controle.</string>
+    <string name="input_reset_warning">Tem certeza? Os botões que você escolheu neste controle serão apagados.</string>
+    <string name="keyboard_controller_warning">Este é o controle com teclado, usado só em Phantasy Star Online Episode I &amp; II. Para os outros jogos, escolha o controle comum.</string>
+    <string name="old_controller_settings">Estes botões são de uma versão antiga e não servem mais. Toque em \"Padrão\" para começar de novo.</string>
+
+    <string name="input_binding">Escolher o botão</string>
+    <string name="input_binding_description">Aperte ou mova o que você quer usar para %1$s.</string>
+    <string name="input_binding_no_device">Escolha antes o aparelho ou controle.</string>
+    <string name="input_binding_disconnected_device">O controle escolhido está desligado.\n\nLigue de novo ou escolha outro.</string>
+    <string name="input_configure_input">Configurar o botão</string>
+    <string name="input_configure_output">Configurar a vibração</string>
+    <string name="input_expression">Fórmula</string>
+
+    <!-- Main Preference Fragment -->
+    <string name="settings">Ajustes</string>
+    <string name="search_settings">Procurar um ajuste</string>
+    <string name="search_settings_back">Voltar aos ajustes</string>
+    <string name="search_settings_no_results">Nenhum ajuste com “%1$s”</string>
+    <string name="search_settings_category_path">%1$s › %2$s</string>
+    <string name="game_settings">Ajustes do jogo: %1$s</string>
+    <string name="config">Geral</string>
+    <string name="graphics_settings">Gráficos</string>
+    <string name="gcpad_settings">Controles de GameCube</string>
+    <string name="wiimote_settings">Controles de Wii</string>
+    <string name="hotkey_settings">Atalhos</string>
+
+    <!-- General Preference Fragment -->
+    <string name="general_submenu">Básico</string>
+    <string name="dual_core">Processador e vídeo separados</string>
+    <string name="dual_core_description">Divide o trabalho entre dois núcleos do aparelho. Deixa o jogo mais rápido.</string>
+    <string name="enable_cheats">Usar os códigos do jogo</string>
+    <string name="speed_limit">Velocidade (0% é sem limite)</string>
+    <string name="achievements_submenu">RetroAchievements</string>
+    <string name="gamecube_submenu">GameCube</string>
+    <string name="ipl_settings">Tela inicial do console</string>
+    <string name="skip_main_menu">Pular a tela inicial do GameCube</string>
+    <string name="skip_main_menu_description">Para ver essa tela, é preciso o arquivo IPL do seu console, em Dados/GC/&lt;região&gt;</string>
+    <string name="device_settings">Aparelhos ligados</string>
+    <string name="system_language">Idioma do console</string>
+    <string name="slot_a_device">O que está na entrada A</string>
+    <string name="slot_b_device">O que está na entrada B</string>
+    <string name="serial_port_1_device">O que está na porta serial 1</string>
+    <string name="gba_settings">Game Boy Advance</string>
+    <string name="gba_bios_path">BIOS</string>
+    <string name="gb_player_rom">Disco do Game Boy Player</string>
+    <string name="gba_saves_path">Saves</string>
+    <string name="wii_submenu">Wii</string>
+    <string name="wii_misc_settings">Vários</string>
+    <string name="wii_sd_card_settings">Cartão SD</string>
+    <string name="wii_wiimote_settings">Wii Remote</string>
+    <string name="wii_widescreen">Tela larga</string>
+    <string name="wii_widescreen_description">Troca a proporção de 4:3 para 16:9 nos jogos que têm essa opção.</string>
+    <string name="wii_pal60">PAL a 60 Hz</string>
+    <string name="wii_pal60_description">Passa de 50 Hz para 60 Hz nos jogos europeus que têm essa opção.</string>
+    <string name="wii_screensaver">Proteção de tela</string>
+    <string name="wii_screensaver_description">Escurece a tela depois de cinco minutos sem uso.</string>
+    <string name="wii_enable_wiilink">Canais da internet pelo WiiLink</string>
+    <string name="wii_enable_wiilink_description">Usa o serviço WiiLink, feito por fãs, no lugar do WiiConnect24. Os termos dele estão em wiilink24.com</string>
+    <string name="sound_mode">Som</string>
+    <string name="insert_sd_card">Colocar o cartão SD</string>
+    <string name="insert_sd_card_description">Aceita SD e SDHC. O tamanho comum é 128 MB.</string>
+    <string name="wii_sd_card_allow_writes">Deixar gravar no cartão SD</string>
+    <string name="wii_sd_card_sync">Manter igual a uma pasta</string>
+    <string name="wii_sd_card_sync_description">Copia entre o cartão SD e a pasta dele quando o jogo abre e quando fecha.</string>
+    <string name="wii_sd_card_path">Arquivo do cartão SD</string>
+    <string name="wii_sd_sync_folder">Pasta do cartão SD</string>
+    <string name="wii_sd_card_folder_to_file">Passar da pasta para o cartão agora</string>
+    <string name="wii_sd_card_folder_to_file_confirmation">O conteúdo da pasta vai para o arquivo do cartão SD, e tudo o que está no cartão agora será apagado. Continuar?</string>
+    <string name="wii_sd_card_file_to_folder">Passar do cartão para a pasta agora</string>
+    <string name="wii_sd_card_file_to_folder_confirmation">O conteúdo do cartão SD vai para a pasta, e tudo o que está na pasta agora será apagado. Continuar?</string>
+    <string name="wii_converting">Copiando…</string>
+    <string name="wii_convert_success">Pronto.</string>
+    <string name="wii_convert_failure">Não deu certo.</string>
+    <string name="wiimote_rumble">Vibração do Wii Remote</string>
+    <string name="wiimote_volume">Volume do alto-falante do Wii Remote</string>
+    <string name="sensor_bar_sensitivity">Sensibilidade do ponteiro</string>
+    <string name="sensor_bar_position">Lugar da barra de sensores</string>
+    <string name="wiimote_scanning">Procurar um Wii Remote o tempo todo</string>
+    <string name="wiimote_scanning_description">Deixe ligado se você usa uma DolphinBar com um Wii Remote de verdade.</string>
+    <string name="wiimote_speaker">Alto-falante do Wii Remote</string>
+    <string name="wiimote_speaker_description">Toca o som no alto-falante de um Wii Remote de verdade. Precisa da DolphinBar.</string>
+    <string name="override_region_settings">Aceitar um idioma de outra região</string>
+    <string name="auto_disc_change">Trocar de disco sozinho</string>
+    <string name="fallback_region">Região quando o jogo não diz qual</string>
+    <string name="enable_save_states">Estados salvos</string>
+    <string name="enable_save_states_description">Guarda o ponto exato do jogo. Um estado pode não abrir depois de uma versão nova do app, então salve também dentro do jogo.</string>
+
+    <!-- SerialPort1 Subsetting Fragment -->
+    <string name="serialport1_submenu">Porta serial 1</string>
+    <string name="xlink_kai_guide_header">O endereço do computador que tem o XLink Kai.</string>
+    <string name="xlink_kai_bba_ip">Endereço do XLink Kai</string>
+    <string name="xlink_kai_bba_ip_description">IP ou nome do computador que está com o XLink Kai aberto</string>
+    <string name="bba_tapserver_destination">Destino do tapserver</string>
+    <string name="bba_tapserver_destination_description">O caminho ou o endereço com a porta do tapserver</string>
+    <string name="modem_tapserver_destination">Destino do tapserver</string>
+    <string name="modem_tapserver_destination_description">O caminho ou o endereço com a porta do tapserver</string>
+    <string name="bba_builtin_dns">Servidor DNS</string>
+    <string name="bba_builtin_dns_description">Use 8.8.8.8 para o comum, ou escreva o seu</string>
+    <string name="triforce_ip_redirections">Troca de endereços IP</string>
+
+    <!-- Interface Preference Fragment -->
+    <string name="interface_submenu">Tela</string>
+    <string name="emulation_screen_orientation">Posição da tela durante o jogo</string>
+    <string name="expand_to_cutout_area">Usar a área da câmera</string>
+    <string name="expand_to_cutout_area_description">A imagem ocupa também a parte da tela em volta da câmera.</string>
+    <string name="panic_handlers">Avisar quando algo falha</string>
+    <string name="panic_handlers_description">Mostra uma mensagem quando o motor encontra um erro que pode ser sério. Sem isso, um jogo pode fechar sem explicação.</string>
+    <string name="osd_messages">Mensagens do motor por cima do jogo</string>
+    <string name="osd_messages_description">Mostra avisos em inglês sobre o cartão de memória, o vídeo e o processador.</string>
+    <string name="time_tracking">Contar o tempo de jogo no motor</string>
+    <string name="time_tracking_description">O Forja já conta o tempo de cada jogo por conta própria.</string>
+
+    <!-- Online Update Region Select Fragment -->
+
+    <!-- Online Update Progress Bar Fragment -->
+
+    <!-- Audio Settings -->
+    <string name="audio_submenu">Som</string>
+    <string name="dsp_emulation_engine">Como o som é feito</string>
+    <string name="audio_buffer_size">Folga do som</string>
+    <string name="audio_buffer_size_description">Menor, o som responde mais rápido e pode estalar. Na dúvida, deixe em 80 ms.</string>
+    <string name="audio_fill_gaps">Tapar falhas do som</string>
+    <string name="audio_fill_gaps_description">Repete um pedaço do som quando o jogo engasga. Na dúvida, deixe ligado.</string>
+    <string name="audio_preserve_pitch">Manter o tom do som</string>
+    <string name="audio_preserve_pitch_description">O som não fica fino nem grosso quando a velocidade muda. Na dúvida, deixe desligado.</string>
+    <string name="audio_volume">Volume</string>
+
+    <!-- Path Settings -->
+    <string name="paths_submenu">Pastas</string>
+    <string name="search_subfolders">Procurar nas subpastas</string>
+    <string name="default_ISO">Disco de sempre</string>
+    <string name="wii_NAND_root">Memória do Wii</string>
+    <string name="dump_path">Pasta do que é extraído</string>
+    <string name="load_path">Pasta do que é carregado</string>
+    <string name="resource_pack_path">Pasta dos pacotes de recursos</string>
+    <string name="wfs_path">Pasta WFS</string>
+
+    <!-- Graphics Settings -->
+    <string name="graphics_general">Básico</string>
+    <string name="graphics_more_settings">Mais</string>
+
+    <!-- Video Preference Fragment -->
+    <string name="video_backend">Sistema de vídeo</string>
+    <string name="enhancements_submenu">Melhorias da imagem</string>
+    <string name="internal_resolution">Resolução</string>
+    <string name="internal_resolution_description">O tamanho em que o jogo é desenhado. Mais alta, muito mais nítida e mais pesada.</string>
+    <string name="FSAA">Bordas lisas (MSAA)</string>
+    <string name="FSAA_description">Tira o serrilhado dos contornos. Pesa bastante e às vezes causa defeitos.</string>
+    <string name="anisotropic_filtering">Nitidez do chão ao longe</string>
+    <string name="anisotropic_filtering_description">Melhora as texturas vistas de lado. Em poucos jogos causa defeitos.</string>
+    <string name="texture_filtering">Filtro das texturas</string>
+    <string name="texture_filtering_description">Troca o filtro que o jogo escolheu. Fora do padrão, as texturas mudam de cara, e em poucos jogos aparecem defeitos.</string>
+    <string name="post_processing_shader">Efeito por cima da imagem</string>
+    <string name="scaled_efb_copy">Efeitos em alta resolução</string>
+    <string name="scaled_efb_copy_description">Os efeitos feitos a partir da própria imagem acompanham a resolução escolhida. Na dúvida, deixe ligado.</string>
+    <string name="per_pixel_lighting">Luz ponto a ponto</string>
+    <string name="per_pixel_lighting_description">Calcula a luz em cada ponto da imagem. Pesa um pouco e quase nunca causa defeitos.</string>
+    <string name="force_24bit_color">Cores em 24 bits</string>
+    <string name="force_24bit_color_description">Diminui as faixas nas passagens de cor. Não pesa. Na dúvida, deixe ligado.</string>
+    <string name="disable_fog">Tirar a neblina</string>
+    <string name="disable_fog_description">Mostra o que está longe. Alguns jogos dependem da neblina e ficam errados sem ela.</string>
+    <string name="disable_copy_filter">Imagem sem o borrado do console</string>
+    <string name="disable_copy_filter_description">Tira a mistura entre as linhas que o console fazia. A imagem fica mais nítida.</string>
+    <string name="arbitrary_mipmap_detection">Efeitos de distância nas texturas</string>
+    <string name="arbitrary_mipmap_detection_description">Acha as texturas que alguns jogos usam para mudar com a distância. Pode errar e deixar uma textura borrada. Na dúvida, deixe desligado.</string>
+    <string name="color_correction_submenu">Correção das cores</string>
+    <string name="color_space">Espaço de cor</string>
+    <string name="correct_color_space">Corrigir o espaço de cor</string>
+    <string name="correct_color_space_description">Converte as cores das TVs da época para as das telas de hoje.</string>
+    <string name="game_color_space">Espaço de cor do jogo</string>
+    <string name="ntscm_space">NTSC-M (SMPTE 170M)</string>
+    <string name="ntscj_space">NTSC-J (ARUB TR-89)</string>
+    <string name="pal_space">PAL (EBU)</string>
+    <string name="gamma">Gamma</string>
+    <string name="game_gamma">Gama do jogo</string>
+    <string name="game_gamma_description">O claro e escuro para o qual o jogo foi feito. 2,35 serve para quase todos. Se o jogo deixa escolher, ponha aqui o mesmo valor.</string>
+    <string name="correct_sdr_gamma">Corrigir o gama</string>
+    <string name="stereoscopy_submenu">Imagem em 3D</string>
+    <string name="wide_screen_hack">Visão larga</string>
+    <string name="wide_screen_hack_description">Faz um jogo 4:3 mostrar mais do cenário em 16:9. Em muitos jogos algo aparece ou some nas bordas. Não use junto com um código de tela larga.</string>
+    <string name="stereoscopy_mode">Tipo de 3D</string>
+    <string name="stereoscopy_depth">Profundidade</string>
+    <string name="stereoscopy_depth_description">A distância entre as duas câmeras. Mais alta, mais profundo. Mais baixa, mais confortável.</string>
+    <string name="stereoscopy_convergence">Ponto de encontro</string>
+    <string name="stereoscopy_convergence_description">A distância em que as coisas parecem sair da tela. Mais baixa, mais confortável.</string>
+    <string name="stereoscopy_swap_eyes">Trocar os olhos</string>
+    <string name="stereoscopy_swap_eyes_description">Troca a imagem do olho esquerdo com a do direito.</string>
+
+    <string name="hacks_submenu">Atalhos de velocidade</string>
+    <string name="embedded_frame_buffer">Leitura da imagem pelo jogo (EFB)</string>
+    <string name="skip_efb_access">Pular a leitura da imagem</string>
+    <string name="skip_efb_access_description">Ignora quando o jogo lê a imagem já desenhada. Mais rápido, e quebra alguns efeitos.</string>
+    <string name="ignore_format_changes">Ignorar trocas de formato</string>
+    <string name="ignore_format_changes_description">Ignora quando o jogo troca o formato da imagem.</string>
+    <string name="efb_copy_method">Guardar as cópias só na placa de vídeo</string>
+    <string name="efb_copy_method_description">Bem mais rápido. Em poucos jogos falta algum efeito. Na dúvida, deixe ligado.</string>
+    <string name="defer_efb_copies">Adiar as cópias para a memória</string>
+    <string name="defer_efb_copies_description">Pode deixar mais rápido. Na dúvida, deixe desligado.</string>
+    <string name="texture_cache">Texturas guardadas</string>
+    <string name="texture_cache_accuracy">Cuidado com as texturas</string>
+    <string name="texture_cache_accuracy_description">Quanto mais seguro, menos chance de uma textura ficar velha na tela, e mais pesado.</string>
+    <string name="gpu_texture_decoding">Abrir as texturas na placa de vídeo</string>
+    <string name="gpu_texture_decoding_description">Pode deixar alguns jogos mais rápidos.</string>
+    <string name="external_frame_buffer">A imagem que vai para a TV (XFB)</string>
+    <string name="xfb_copy_method">Guardar a imagem só na placa de vídeo</string>
+    <string name="xfb_copy_method_description">Bem mais rápido. Poucos jogos precisam dela na memória. Na dúvida, deixe ligado.</string>
+    <string name="immediate_xfb">Mostrar a imagem na hora</string>
+    <string name="immediate_xfb_description">Responde mais rápido ao controle. Alguns jogos piscam. Na dúvida, deixe desligado.</string>
+    <string name="skip_duplicate_xfbs">Pular quadros repetidos</string>
+    <string name="skip_duplicate_xfbs_description">Alivia o aparelho. O ritmo dos quadros pode variar. Na dúvida, deixe ligado.</string>
+    <string name="fast_depth_calculation">Profundidade rápida</string>
+    <string name="fast_depth_calculation_description">Conta menos exata, e mais rápida. Poucos jogos mostram defeitos. Na dúvida, deixe ligado.</string>
+    <string name="disable_bbox">Sem a caixa de contorno</string>
+    <string name="disable_bbox_description">Bem mais rápido. Poucos jogos, como os Paper Mario, precisam dela. Na dúvida, deixe ligado.</string>
+    <string name="vertex_rounding">Arredondar os contornos</string>
+    <string name="vertex_rounding_description">Conserta linhas estranhas em alguns jogos quando a resolução é alta. Na dúvida, deixe desligado.</string>
+    <string name="vi_skip">Pular telas quando atrasa</string>
+    <string name="vi_skip_description">Mantém o som liso quando o aparelho não dá conta. Pode travar alguns jogos.</string>
+    <string name="texture_cache_to_state">Pôr as texturas nos estados salvos</string>
+    <string name="texture_cache_to_state_description">Evita textura faltando ao voltar a um ponto. O estado fica maior e demora mais.</string>
+    <string name="aspect_ratio">Proporção da tela</string>
+    <string name="shader_compilation_mode">Efeitos novos</string>
+    <string name="wait_for_shaders">Preparar os efeitos antes de começar</string>
+    <string name="wait_for_shaders_description">O jogo demora mais para abrir e engasga menos no começo.</string>
+
+    <string name="statistics_submenu">Medições na tela</string>
+    <string name="show_fps">Quadros por segundo</string>
+    <string name="show_fps_description">Quantos quadros diferentes o jogo mostra por segundo.</string>
+    <string name="show_ftimes">Tempo de cada quadro</string>
+    <string name="show_ftimes_description">O tempo médio entre os quadros, em milésimos de segundo.</string>
+    <string name="show_vps">Telas por segundo</string>
+    <string name="show_vps_description">Quantas telas o console manda por segundo. Mede a velocidade do jogo.</string>
+    <string name="show_vtimes">Tempo de cada tela</string>
+    <string name="show_vtimes_description">O tempo médio entre as telas, em milésimos de segundo.</string>
+    <string name="show_graphs">Gráfico do desempenho</string>
+    <string name="show_graphs_description">Mostra o tempo dos quadros numa linha que se move.</string>
+    <string name="performance_sample_window">Tempo de cada medição</string>
+    <string name="performance_sample_window_description">Mais longo, o número fica mais firme e demora mais para mudar.</string>
+    <string name="show_speed">Velocidade em %</string>
+    <string name="show_speed_description">A velocidade do jogo comparada com a do console.</string>
+    <string name="show_speed_colors">Cor conforme a velocidade</string>
+    <string name="show_speed_colors_description">O número muda de cor quando o jogo fica lento.</string>
+    <string name="log_render_time_to_file">Gravar os tempos num arquivo</string>
+    <string name="log_render_time_to_file_description">Grava o tempo de cada quadro em Dados/Logs.</string>
+
+    <string name="advanced_graphics_submenu">Avançado</string>
+    <string name="gfx_mods_and_custom_textures">Mods gráficos e texturas</string>
+    <string name="gfx_mods">Mods gráficos</string>
+    <string name="gfx_mods_description">Usa os mods gráficos que estão em Dados/Load/GraphicsMods.</string>
+    <string name="load_custom_texture">Usar o pacote de texturas</string>
+    <string name="load_custom_texture_description">Usa as imagens da pasta Texturas do jogo.</string>
+    <string name="cache_custom_texture">Carregar as texturas de uma vez</string>
+    <string name="cache_custom_texture_description">Evita engasgos e gasta muita memória. Num pacote grande, o jogo pode fechar.</string>
+    <string name="dump_texture">Extrair as texturas do jogo</string>
+    <string name="dump_texture_description">Grava as texturas em Dados/Dump/Textures, para quem faz pacotes. Na dúvida, deixe desligado.</string>
+    <string name="dump_base_texture">Extrair as texturas principais</string>
+    <string name="dump_base_texture_description">Grava a versão maior de cada textura.</string>
+    <string name="dump_mip_texture">Extrair as versões menores</string>
+    <string name="dump_mip_texture_description">Grava também as versões de longe de cada textura.</string>
+    <string name="misc">Vários</string>
+    <string name="crop">Cortar a imagem</string>
+    <string name="crop_to_aspect_ratio">Cortar até a proporção</string>
+    <string name="crop_to_aspect_ratio_description">Corta a imagem até ficar em 4:3 ou 16:9 exatos. Na dúvida, deixe desligado.</string>
+    <string name="crop_custom">Cortar do meu jeito</string>
+    <string name="crop_custom_description">Escolha quantos pontos tirar de cada lado, para sumir com faixas pretas. Na dúvida, deixe desligado.</string>
+    <string name="crop_custom_top">Cortar em cima</string>
+    <string name="crop_custom_top_description">Quantos pontos do console tirar em cima.</string>
+    <string name="crop_custom_bottom">Cortar embaixo</string>
+    <string name="crop_custom_bottom_description">Quantos pontos do console tirar embaixo.</string>
+    <string name="crop_custom_left">Cortar à esquerda</string>
+    <string name="crop_custom_left_description">Quantos pontos do console tirar à esquerda.</string>
+    <string name="crop_custom_right">Cortar à direita</string>
+    <string name="crop_custom_right_description">Quantos pontos do console tirar à direita.</string>
+    <string name="progressive_scan">Imagem progressiva (480p)</string>
+    <string name="vsync">Sincronia com a tela</string>
+    <string name="vsync_description">Na maioria dos aparelhos o Android já faz isso. Na dúvida, deixe desligado.</string>
+    <string name="backend_multithreading">Vídeo em mais de um núcleo</string>
+    <string name="backend_multithreading_description">Só no Vulkan. Na dúvida, deixe ligado.</string>
+    <string name="prefer_vs_for_point_line_expansion">Outro jeito de desenhar pontos e linhas</string>
+    <string name="prefer_vs_for_point_line_expansion_description">Usa outra parte da placa de vídeo. Pode deixar mais rápido ou mais lento.</string>
+    <string name="cpu_cull">Tirar no processador o que não aparece</string>
+    <string name="cpu_cull_description">Manda menos trabalho para a placa de vídeo. Na dúvida, deixe desligado.</string>
+    <string name="defer_efb_invalidation">Adiar a releitura da imagem</string>
+    <string name="defer_efb_invalidation_description">Pode deixar alguns jogos mais rápidos e menos estáveis. Na dúvida, deixe desligado.</string>
+    <string name="manual_texture_sampling">Filtro de texturas exato</string>
+    <string name="manual_texture_sampling_description">Imita o filtro do console em vez de usar o da placa. É mais pesado.</string>
+    <string name="internal_resolution_dumps">Fotos na resolução do jogo</string>
+    <string name="frame_dumping">Fotos e quadros</string>
+    <string name="internal_resolution_dumps_description">As fotos da tela saem na resolução escolhida, e não na da tela do aparelho.</string>
+    <string name="png_compression_level">Compressão das fotos em PNG</string>
+    <string name="debugging">Para quem faz mods</string>
+    <string name="wireframe">Só os contornos</string>
+    <string name="show_stats">Mostrar estatísticas</string>
+    <string name="show_proj_stats">Mostrar dados da câmera</string>
+    <string name="show_internal_resolution">Mostrar a resolução da imagem</string>
+    <string name="texture_format">Mostrar o formato das texturas</string>
+    <string name="validation_layer">Conferir as chamadas de vídeo</string>
+    <string name="dump_efb">Gravar a imagem interna</string>
+    <string name="dump_xfb">Gravar a imagem final</string>
+    <string name="disable_vram_copies">Sem cópias na placa de vídeo</string>
+    <string name="leave_this_unchecked">Na dúvida, deixe desligado.</string>
+
+    <!-- Advanced Settings -->
+    <string name="advanced_submenu">Avançado</string>
+    <string name="cpu_options">Processador</string>
+    <string name="cpu_core">Como o processador é imitado</string>
+    <string name="mmu_enable">Memória completa (MMU)</string>
+    <string name="mmu_enable_description">Alguns jogos precisam disto. Deixa mais lento.</string>
+    <string name="pause_on_panic">Parar quando o jogo falha</string>
+    <string name="pause_on_panic_description">Para o jogo quando ele lê um lugar errado da memória. Pesa como a memória completa.</string>
+    <string name="enable_cpu_cache">Memória rápida exata (lento)</string>
+    <string name="enable_cpu_cache_description">Deixa muito mais lento. Só ligue se um jogo precisar.</string>
+    <string name="clock_override">Velocidade do processador</string>
+    <string name="overclock_enable">Mudar a velocidade do processador</string>
+    <string name="overclock_enable_description">Mais alta, tira lentidões que o jogo já tinha e pesa mais. Mais baixa, alivia o aparelho.</string>
+    <string name="overclock_title">Velocidade do processador</string>
+    <string name="overclock_title_description">Só vale com a opção de cima ligada.</string>
+    <string name="memory_override">Memória do console</string>
+    <string name="enable_memory_size_override">Mudar o tamanho da memória</string>
+    <string name="enable_memory_size_override_description">Atenção: isto quebra muitos jogos. Sem isto, o motor usa o tamanho certo de cada jogo.</string>
+    <string name="main_mem1_size">Tamanho da MEM1</string>
+    <string name="main_mem2_size">Tamanho da MEM2</string>
+    <string name="gpu_options">Vídeo</string>
+    <string name="vi_overclock_enable">Mudar as telas por segundo</string>
+    <string name="vi_overclock_enable_description">Mais baixo, alivia o aparelho. Mais alto, o movimento fica mais liso. Em muitos jogos a velocidade muda junto.</string>
+    <string name="vi_overclock_title">Telas por segundo</string>
+    <string name="vi_overclock_title_description">Só vale com a opção de cima ligada. O processador do console acompanha.</string>
+    <string name="synchronize_gpu_thread">Processador espera o vídeo</string>
+    <string name="synchronize_gpu_thread_description">Diminui o risco de um jogo travar com processador e vídeo separados. Na dúvida, use Quando o jogo descansa.</string>
+    <string name="custom_rtc_options">Relógio do console</string>
+    <string name="custom_rtc_enable">Usar outra data e hora</string>
+    <string name="custom_rtc_description">O console mostra a data que você escolher, e não a do aparelho.</string>
+    <string name="set_custom_rtc">Escolher a data e a hora</string>
+    <string name="select_rtc_date">Escolha a data</string>
+    <string name="select_rtc_time">Escolha a hora</string>
+    <string name="misc_settings">Vários</string>
+    <string name="emulate_disc_speed">Velocidade do leitor de discos</string>
+    <string name="emulate_disc_speed_description">Lê o disco no tempo do console. Sem isto, alguns jogos travam.</string>
+
+    <!-- Log Configuration -->
+    <string name="log_submenu">Log</string>
+    <string name="log_to_file">Write Logs to File</string>
+    <string name="log_to_file_description">Log messages from enabled log types to the Logs folder. Will decrease performance.</string>
+    <string name="log_verbosity">Verbosity</string>
+    <string name="log_enable_all">Enable all Log Types</string>
+    <string name="log_enable_all_confirmation">Are you sure you want to enable all log types?</string>
+    <string name="log_disable_all">Disable all Log Types</string>
+    <string name="log_disable_all_confirmation">Are you sure you want to disable all log types?</string>
+    <string name="log_clear">Clear Log file</string>
+    <string name="log_clear_confirmation">Are you sure you want to clear the log file?</string>
+    <string name="log_types">Log Types</string>
+
+    <!-- Debug -->
+    <string name="debug_submenu">Debug</string>
+    <string name="debug_warning">Warning: Debug settings will slow emulation</string>
+    <string name="debug_fastmem">Disable Fastmem</string>
+    <string name="debug_page_table_fastmem">Disable Page Table Fastmem</string>
+    <string name="debug_fastmem_arena">Disable Fastmem Arena</string>
+    <string name="debug_large_entry_points_map">Disable Large Entry Points Map</string>
+    <string name="debug_jit_profiling_header">Jit Profiling</string>
+    <string name="debug_jit_enable_block_profiling">Enable Jit Block Profiling</string>
+    <string name="debug_jit_wipe_block_profiling_data">Wipe Jit Block Profiling Data</string>
+    <string name="debug_jit_wipe_block_profiling_data_alert">Re-initialize JIT block profiling data?</string>
+    <string name="debug_jit_write_block_log_dump">Write Jit Block Log Dump</string>
+    <string name="debug_jit_header">Jit</string>
+    <string name="debug_jitoff">Jit Disabled</string>
+    <string name="debug_jitloadstoreoff">Jit Load Store Disabled</string>
+    <string name="debug_jitloadstorefloatingoff">Jit Load Store Floating Point Disabled</string>
+    <string name="debug_jitloadstorepairedoff">Jit Load Store Paired Disabled</string>
+    <string name="debug_jitfloatingpointoff">Jit Floating Point Disabled</string>
+    <string name="debug_jitintegeroff">Jit Integer Disabled</string>
+    <string name="debug_jitpairedoff">Jit Paired Disabled</string>
+    <string name="debug_jitsystemregistersoff">Jit System Registers Disabled</string>
+    <string name="debug_jitbranchoff">Jit Branch Disabled</string>
+    <string name="debug_jitregistercacheoff">Jit Register Cache Disabled</string>
+
+    <!-- User Data -->
+    <!-- Android 10 and up support android:hasFragileUserData -->
+
+
+    <!-- Miscellaneous -->
+    <string name="yes">Sim</string>
+    <string name="no">Não</string>
+    <string name="ok">OK</string>
+    <string name="off">Desligado</string>
+    <string name="cancel">Cancelar</string>
+    <string name="clear">Limpar</string>
+    <string name="other">Outro</string>
+    <string name="continue_anyway">Continuar assim mesmo</string>
+    <string name="more_settings">Mais ajustes</string>
+    <string name="advanced_settings">Ajustes avançados</string>
+
+    <!-- Game Grid Screen-->
+    <string name="grid_menu_settings">Ajustes</string>
+
+    <!-- Game Properties Screen -->
+    <string name="game_ini_junk_title">Ajustes velhos neste jogo</string>
+    <string name="game_ini_junk_question">O arquivo de ajustes deste jogo tem dados de uma versão antiga do motor.\n\nApagar esse arquivo? Os códigos que você adicionou neste jogo também saem, e não dá para desfazer.</string>
+
+    <!-- Game Details Screen -->
+
+    <!-- Cheats Screen -->
+    <string name="cheats_with_game_id">Trapaças e correções: %1$s</string>
+    <string name="cheats_header_ar">Códigos Action Replay</string>
+    <string name="cheats_header_gecko">Códigos Gecko</string>
+    <string name="cheats_header_patch">Correções</string>
+    <string name="cheats_header_graphics_mod">Mods gráficos</string>
+    <string name="cheats_add_ar">Adicionar código Action Replay</string>
+    <string name="cheats_add_gecko">Adicionar código Gecko</string>
+    <string name="cheats_add_patch">Adicionar correção</string>
+    <string name="cheats_download_gecko">Baixar os códigos Gecko deste jogo</string>
+    <string name="cheats_name">Nome</string>
+    <string name="cheats_creator">Autor</string>
+    <string name="cheats_notes">Notas</string>
+    <string name="cheats_code">Código</string>
+    <string name="cheats_edit">Editar</string>
+    <string name="cheats_delete">Apagar</string>
+    <string name="cheats_delete_confirmation">Apagar "%1$s"?</string>
+    <string name="cheats_error_no_name">Escreva um nome</string>
+    <string name="cheats_error_no_code_lines">Escreva o código</string>
+    <string name="cheats_error_on_line">Erro na linha %1$d</string>
+    <string name="cheats_error_mixed_encryption">As linhas têm que ser todas cifradas ou todas abertas</string>
+    <string name="cheats_downloading">Baixando…</string>
+    <string name="cheats_download_failed">Não deu para baixar os códigos.</string>
+    <string name="cheats_download_empty">Não há códigos para este jogo.</string>
+    <string name="cheats_download_succeeded">%1$d códigos baixados, %2$d novos.</string>
+    <string name="cheats_disabled_warning">Os códigos estão desligados nos ajustes.</string>
+    <string name="gfx_mods_disabled_warning">Os mods gráficos estão desligados nos ajustes.</string>
+    <string name="cheats_open_settings">Ajustes</string>
+
+    <!-- Convert Screen -->
+
+    <!-- Riivolution Boot Screen -->
+    <string name="riivolution_riivolution">O que ligar no mod</string>
+    <string name="riivolution_sd_root">%1$s</string>
+    <string name="riivolution_disabled">Desligado</string>
+    <string name="riivolution_start">Guardar</string>
+
+    <!-- Emulation Menu -->
+    <string name="pause_emulation">Pausar</string>
+    <string name="unpause_emulation">Continuar</string>
+    <string name="emulation_screenshot">Tirar uma foto da tela</string>
+    <string name="emulation_savestate">Salvar um estado</string>
+    <string name="emulation_loadstate">Abrir um estado</string>
+    <string name="emulation_reset">Reiniciar o jogo</string>
+    <string name="emulation_exit">Sair do jogo</string>
+    <string name="emulation_state_slot">Posição %1$d\n\n%2$s</string>
+    <string name="emulation_state_slot_empty">Posição %1$d\n\nVazia</string>
+    <string name="emulation_quicksave">Salvar rápido</string>
+    <string name="emulation_quickload">Abrir rápido</string>
+    <string name="emulation_refresh_wiimotes">Procurar Wii Remote de verdade</string>
+    <string name="emulation_overlay_controls">Botões na tela</string>
+    <string name="emulation_edit_layout">Mudar o lugar dos botões</string>
+    <string name="emulation_done">Pronto</string>
+    <string name="emulation_toggle_controls">Escolher quais aparecem</string>
+    <string name="emulation_latching_controls">Botões que ficam presos</string>
+    <string name="emulation_toggle_all">Mostrar ou esconder todos</string>
+    <string name="emulation_control_scale">Tamanho</string>
+    <string name="emulation_control_opacity">Transparência</string>
+    <string name="emulation_control_adjustments">Tamanho e transparência</string>
+    <string name="emulation_control_joystick_rel_center">Analógico começa onde o dedo toca</string>
+    <string name="emulation_choose_controller">Trocar de controle</string>
+    <string name="emulation_more_controller_settings">Mais ajustes</string>
+    <string name="emulation_touch_overlay_reset">Voltar os botões ao lugar</string>
+    <string name="emulation_ir_group">Ponteiro pelo toque</string>
+    <string name="emulation_ir_recenter">Sempre voltar ao centro</string>
+    <string name="emulation_ir_mode">Jeito do ponteiro</string>
+    <string name="emulation_choose_doubletap">Botão do toque duplo</string>
+
+    <!-- GC Adapter Menu-->
+    <string name="gc_adapter_rumble">Vibração</string>
+    <string name="gc_adapter_rumble_description">Liga a vibração deste controle de GameCube.</string>
+    <string name="gc_adapter_bongos">Bongôs</string>
+    <string name="gc_adapter_bongos_description">Ligue se há bongôs nesta entrada.</string>
+
+    <string name="path_not_changeable_scoped_storage">Ligue a permissão de todos os arquivos do Forja para trocar esta pasta.</string>
+    <string name="load_settings">Lendo os ajustes…</string>
+    <string name="setting_not_runtime_editable">Este ajuste só muda com o jogo fechado.</string>
+    <string name="ipl_not_found">O arquivo IPL não está na pasta</string>
+    <string name="setting_clear_info">Segure o dedo num ajuste para voltar ao padrão.</string>
+    <string name="setting_clear_confirm">Voltar este ajuste ao padrão?</string>
+    <string name="setting_cleared">Ajuste de volta ao padrão</string>
+    <string name="emulation_change_disc">Trocar de disco</string>
+
+    <string name="external_storage_not_mounted">A memória do aparelho não está disponível, e o jogo não pode abrir</string>
+
+    <!-- Extra Leanback Homescreen Channels-->
+
+
+    <!-- File Pickers -->
+    <string name="no_file_extension">O nome do arquivo não tem um final, como .iso.\n\nContinuar assim mesmo?</string>
+    <string name="wrong_file_extension_single">O arquivo termina em \"%1$s\", mas aqui vai um \"%2$s\".\n\nContinuar assim mesmo?</string>
+    <string name="wrong_file_extension_multiple">O arquivo termina em \"%1$s\", mas aqui vai um destes: %2$s\n\nContinuar assim mesmo?</string>
+    <string name="unavailable_paths">O app não consegue ler uma das pastas escolhidas. Quer ver isso antes de começar?</string>
+
+    <!-- Misc -->
+    <string name="enabled">Ligado</string>
+    <string name="default_values">Valores padrão</string>
+    <string name="slider_setting_value">%.0f%2$s</string>
+    <string name="slider_setting_float_value">%.2f%2$s</string>
+    <string name="replug_gc_adapter">O adaptador de GameCube não abriu. Tire e ligue de novo.</string>
+    <string name="disabled_gc_overlay_notice">Não há controle nesta entrada de GameCube</string>
+    <string name="ignore_warning_alert_messages">Não avisar mais até sair</string>
+
+    <!-- UI CPU Core selection -->
+    <string name="jit_recompiler_x86">Tradutor para x86 (recomendado)</string>
+    <string name="jit_recompiler_arm64">Tradutor para ARM (recomendado)</string>
+    <string name="cached_interpreter_slower">Interpretador com memória (mais lento)</string>
+    <string name="cached_interpreter">Interpretador com memória</string>
+    <string name="interpreter_slowest">Interpretador (o mais lento)</string>
+    <string name="interpreter">Interpretador</string>
+
+    <!-- DSP Emulation Engine -->
+    <string name="dsp_hle">Rápido, HLE (recomendado)</string>
+    <string name="dsp_lle_recompiler">Exato, LLE (lento)</string>
+    <string name="dsp_lle_interpreter">Exato, LLE interpretado (muito lento)</string>
+
+    <!-- System Languages -->
+    <string name="language_english">Inglês</string>
+    <string name="language_german">Alemão</string>
+    <string name="language_french">Francês</string>
+    <string name="language_spanish">Espanhol</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_dutch">Holandês</string>
+    <string name="language_japanese">Japonês</string>
+    <string name="language_simplified_chinese">Chinês simplificado</string>
+    <string name="language_traditional_chinese">Chinês tradicional</string>
+    <string name="language_korean">Coreano</string>
+
+    <!-- Device selection -->
+    <string name="device_nothing">Nada</string>
+    <string name="device_dummy">De mentira</string>
+    <string name="device_memory_card">Cartão de memória</string>
+    <string name="device_gci_folder">Pasta de saves (GCI)</string>
+
+    <!-- Slot SP1 Device selection -->
+    <string name="broadband_adapter_xlink">Adaptador de rede (XLink Kai)</string>
+    <string name="broadband_adapter_hle">Adaptador de rede (simples)</string>
+    <string name="broadband_adapter_tapserver">Adaptador de rede (tapserver)</string>
+    <string name="modem_adapter_tapserver">Modem (tapserver)</string>
+    <string name="sp1_am_baseboard">Placa da Triforce</string>
+
+    <!-- Sound Mode -->
+    <string name="sound_mode_mono">Mono</string>
+    <string name="sound_mode_stereo">Estéreo</string>
+    <string name="sound_mode_surround">Surround</string>
+
+    <!-- Sensor Bar Position -->
+    <string name="sensor_position_top">Em cima</string>
+    <string name="sensor_position_bottom">Embaixo</string>
+
+    <!-- Log Verbosity selection based on LogLevel in Common/Logging/Log.h -->
+    <string name="log_notice">Notice</string>
+    <string name="log_error">Error</string>
+    <string name="log_warning">Warning</string>
+    <string name="log_info">Info</string>
+    <string name="log_debug">Debug</string>
+
+    <!-- Video backend selection -->
+    <string name="backend_opengl">OpenGL</string>
+    <string name="backend_vulkan">Vulkan</string>
+    <string name="backend_software">Só o processador (muito lento)</string>
+    <string name="backend_null">Sem imagem</string>
+
+    <!-- Wii Remote extensions -->
+    <string name="extension_none">Nenhuma</string>
+    <string name="extension_nunchuk">Nunchuk</string>
+    <string name="extension_classic">Classic Controller</string>
+    <string name="extension_guitar">Guitarra</string>
+    <string name="extension_drums">Bateria</string>
+    <string name="extension_turntable">Toca-discos</string>
+
+    <!-- Accuracy Preference -->
+    <string name="accuracy_fast">Rápido</string>
+    <string name="accuracy_medium">Médio</string>
+    <string name="accuracy_safe">Seguro</string>
+
+    <!-- Shader Compilation Mode Preference -->
+    <string name="shader_compilation_specialized">Esperar cada um (padrão)</string>
+    <string name="shader_compilation_exclusive_ubershaders">Sempre o modelo pesado</string>
+    <string name="shader_compilation_hybrid_ubershaders">Modelo pesado enquanto prepara</string>
+    <string name="shader_compilation_skip_drawing">Pular até ficar pronto</string>
+
+    <!-- Shader Compilation Mode Dynamic Descriptions -->
+    <string name="shader_compilation_specialized_description">Esperar cada um: o jogo para um instante na primeira vez de cada efeito, e pesa pouco. Na dúvida, use este.</string>
+    <string name="shader_compilation_exclusive_ubershaders_description">Sempre o modelo pesado: quase sem travadinhas, e pesa muito. Só para placas de vídeo muito fortes.</string>
+    <string name="shader_compilation_hybrid_ubershaders_description">Modelo pesado enquanto prepara: usa o pesado só até o efeito ficar pronto. O resultado depende do driver de vídeo.</string>
+    <string name="shader_compilation_skip_drawing_description">Pular até ficar pronto: sem travadinhas, mas objetos demoram um instante para surgir e efeitos podem falhar.</string>
+
+    <!-- Internal Resolution Preference -->
+    <string name="resolution_one_native">Do console (640x528)</string>
+    <string name="resolution_two_native">2 vezes (1280x1056), para 720p</string>
+    <string name="resolution_three_native">3 vezes (1920x1584), para 1080p</string>
+    <string name="resolution_four_native">4 vezes (2560x2112), para 1440p</string>
+    <string name="resolution_five_native">5 vezes (3200x2640)</string>
+    <string name="resolution_six_native">6 vezes (3840x3168), para 4K</string>
+
+    <!-- Multiple preference -->
+    <string name="multiple_off">Desligado</string>
+    <string name="multiple_two">2x</string>
+    <string name="multiple_four">4x</string>
+    <string name="multiple_eight">8x</string>
+    <string name="multiple_sixteen">16x</string>
+
+    <!-- Texture Filtering Preference -->
+    <string name="filtering_default">O do jogo</string>
+    <string name="filtering_nearest">Sempre em blocos</string>
+    <string name="filtering_linear">Sempre suave</string>
+
+    <!-- Stereoscopy Preference -->
+    <string name="stereoscopy_off">Desligado</string>
+    <string name="stereoscopy_side_by_side">Lado a lado</string>
+    <string name="stereoscopy_top_and_bottom">Uma em cima da outra</string>
+    <string name="stereoscopy_anaglyph">Óculos vermelho e azul</string>
+
+    <!-- Aspect Ratio Preference -->
+    <string name="aspect_ratio_auto">A do jogo</string>
+    <string name="aspect_ratio_force_sixteen_by_nine">Sempre 16:9</string>
+    <string name="aspect_ratio_force_four_by_three">Sempre 4:3</string>
+    <string name="aspect_ratio_stretch">Preencher a tela</string>
+
+    <!-- Country Names -->
+    <string name="country_europe">Europa</string>
+    <string name="country_japan">Japão</string>
+    <string name="country_usa">Estados Unidos</string>
+    <string name="country_australia">Austrália</string>
+    <string name="country_france">França</string>
+    <string name="country_germany">Alemanha</string>
+    <string name="country_italy">Itália</string>
+    <string name="country_korea">Coreia</string>
+    <string name="country_netherlands">Holanda</string>
+    <string name="country_russia">Rússia</string>
+    <string name="country_spain">Espanha</string>
+    <string name="country_taiwan">Taiwan</string>
+    <string name="country_world">Mundo</string>
+    <string name="country_unknown">Desconhecido</string>
+
+    <!-- GameCube Gamepad Types -->
+    <string name="gcpad_disabled">Nada</string>
+    <string name="gcpad_emulated">Controle comum</string>
+    <string name="gcpad_keyboard">Controle com teclado</string>
+    <string name="gcpad_steering_wheel">Volante</string>
+    <string name="gcpad_dance_mat">Tapete de dança</string>
+    <string name="gcpad_taru_konga">Bongôs do DK</string>
+    <string name="gcpad_am_baseboard">Placa da Triforce</string>
+    <string name="gcpad_gc_adapter">Adaptador de GameCube</string>
+
+    <!-- Wiimote Types -->
+    <string name="wiimote_disabled">Nada</string>
+    <string name="wiimote_emulated">Wii Remote pelo app</string>
+    <string name="wiimote_real">Wii Remote de verdade (precisa da DolphinBar)</string>
+
+    <!-- Gamepad Controls -->
+    <string name="gamepad_start">Start</string>
+    <string name="gamepad_d_pad">Direcional</string>
+    <string name="gamepad_main_stick">Analógico</string>
+    <string name="gamepad_c_stick">Analógico C</string>
+    <string name="gamepad_home">Home</string>
+    <string name="gamepad_nunchuk_stick">Analógico do Nunchuk</string>
+    <string name="gamepad_left_stick">Analógico esquerdo</string>
+    <string name="gamepad_right_stick">Analógico direito</string>
+
+    <!-- IR Modes -->
+    <string name="ir_disabled">Desligado</string>
+    <string name="ir_follow">Vai para onde o dedo toca</string>
+    <string name="ir_drag">Arrasta como um mouse</string>
+
+    <!-- Double Tap Buttons -->
+    <string name="double_tap_a">Botão A</string>
+    <string name="double_tap_b">Botão B</string>
+    <string name="double_tap_2">Botão 2</string>
+    <string name="double_tap_classic_a">A do Classic Controller</string>
+
+    <!-- Orientations -->
+    <string name="orientation_landscape">Deitada</string>
+    <string name="orientation_landscape_reverse">Deitada, ao contrário</string>
+    <string name="orientation_portrait">Em pé</string>
+    <string name="orientation_auto">Automática</string>
+
+    <!-- Themes -->
+    <string name="theme_default">Default</string>
+    <string name="theme_material_you">Material You</string>
+    <string name="theme_material_default">Material Default</string>
+    <string name="theme_green">Green</string>
+    <string name="theme_pink">Pink</string>
+
+    <!-- Theme Modes -->
+    <string name="theme_mode_follow_system">Follow System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+
+    <!-- Synchronize GPU Thread Options -->
+    <string name="sync_gpu_never">Nunca</string>
+    <string name="sync_gpu_idle">Quando o jogo descansa</string>
+    <string name="sync_gpu_always">Sempre</string>
+
+    <!-- Motion Control Options -->
+    <string name="motion_device_with_pointer">Sensores do aparelho, também no ponteiro</string>
+    <string name="motion_device_without_pointer">Sensores do aparelho, menos no ponteiro</string>
+    <string name="motion_no_device">Sem os sensores do aparelho</string>
+
+    <!-- Block sizes -->
+    <string name="block_size_32_kib">32 KiB</string>
+    <string name="block_size_64_kib">64 KiB</string>
+    <string name="block_size_128_kib">128 KiB</string>
+    <string name="block_size_256_kib">256 KiB</string>
+    <string name="block_size_512_kib">512 KiB</string>
+    <string name="block_size_1_mib">1 MiB</string>
+    <string name="block_size_2_mib">2 MiB</string>
+
+    <!-- Compression Options -->
+    <string name="compression_none">No Compression</string>
+    <string name="compression_purge">Purge</string>
+    <string name="compression_deflate">Deflate</string>
+    <string name="compression_bzip2">bzip2 (slow)</string>
+    <string name="compression_lzma">LZMA (slow)</string>
+    <string name="compression_lzma2">LZMA2 (slow)</string>
+    <string name="compression_zstandard">Zstandard (recommended)</string>
+
+    <!-- About dialog -->
+    <string name="system_driver">Driver do aparelho</string>
+    <string name="system_driver_desc">O driver de vídeo que veio no Android.</string>
+
+    <!-- Custom GPU drivers -->
+    <string name="gpu_driver_dialog_title">Driver de vídeo do Wii e do GameCube</string>
+    <string name="gpu_driver_dialog_system">O do aparelho</string>
+    <string name="gpu_driver_dialog_install">Instalar um driver</string>
+    <string name="gpu_driver_dialog_uninstall_done">Voltou ao driver do aparelho</string>
+    <string name="gpu_driver_submenu">Driver de vídeo</string>
+    <string name="gpu_driver_install_success">Driver instalado</string>
+    <string name="gpu_driver_install_invalid_archive">Não deu para abrir o pacote do driver</string>
+    <string name="gpu_driver_install_missing_metadata">O pacote não diz que driver é (falta o meta.json).</string>
+    <string name="gpu_driver_install_invalid_metadata">O pacote do driver parece estragado.</string>
+    <string name="gpu_driver_install_unsupported_android_version">Este driver pede um Android mais novo.</string>
+    <string name="gpu_driver_install_already_installed">Este driver já está instalado.</string>
+    <string name="gpu_driver_install_file_not_found">O arquivo não foi encontrado.</string>
+
+    <!-- Emulated USB Devices -->
+    <string name="emulated_usb_devices">Aparelhos USB do Wii</string>
+    <string name="emulate_skylander_portal">Portal dos Skylanders</string>
+    <string name="skylanders_manager">Figuras do Skylanders</string>
+    <string name="create_skylander_title">Criar um Skylander</string>
+    <string name="skylander_label">Skylander</string>
+    <string name="skylander_slot">Posição %1$d</string>
+    <string name="skylander_id">ID</string>
+    <string name="skylander_variant">Variante</string>
+    <string name="invalid_skylander">Este Skylander não existe</string>
+    <string name="skylander_load_failed">A figura não abriu</string>
+
+    <string name="emulate_infinity_base">Base do Disney Infinity</string>
+    <string name="infinity_manager">Figuras do Disney Infinity</string>
+    <string name="load_figure">Pôr</string>
+    <string name="remove_figure">Tirar</string>
+    <string name="create_figure">Criar</string>
+    <string name="create_figure_title">Criar uma figura</string>
+    <string name="infinity_label">Figura do Disney Infinity</string>
+    <string name="infinity_number">Número da figura</string>
+    <string name="invalid_infinity_figure">Esta figura não existe</string>
+    <string name="infinity_hexagon_label">Disco de poder ou mundo</string>
+    <string name="infinity_power_hex_two_label">Segundo disco de poder</string>
+    <string name="infinity_power_hex_three_label">Terceiro disco de poder</string>
+    <string name="infinity_p1_label">Jogador 1</string>
+    <string name="infinity_p2_label">Jogador 2</string>
+    <string name="infinity_p1a1_label">Jogador 1, poder 1</string>
+    <string name="infinity_p2a1_label">Jogador 2, poder 1</string>
+    <string name="infinity_p1a2_label">Jogador 1, poder 2</string>
+    <string name="infinity_p2a2_label">Jogador 2, poder 2</string>
+    <string name="incompatible_figure_selected">Esta figura não serve</string>
+    <string name="select_compatible_figure">Escolha um arquivo de figura do Disney Infinity</string>
+
+    <string name="emulate_wii_speak">Wii Speak</string>
+    <string name="mute_wii_speak">Deixar o Wii Speak mudo</string>
+    <string name="wii_speak_permission_warning">Falta a permissão do microfone</string>
+    <string name="wii_speak_permission_warning_description">O Wii Speak precisa do microfone, e o Forja não pede essa permissão. O jogo segue sem ele.</string>
+
+    <!-- Achievements -->
+    <string name="achievements_enabled">Enable Achievements</string>
+    <string name="achievements_hardcore_enabled">Enable Hardcore Mode</string>
+    <string name="achievements_unofficial_enabled">Enable Unofficial Achievements</string>
+    <string name="achievements_encore_enabled">Enable Encore Mode</string>
+    <string name="achievements_spectator_enabled">Enable Spectator Mode</string>
+    <string name="achievements_leaderboard_tracker_enabled">Show Leaderboard Tracker</string>
+    <string name="achievements_challenge_indicators_enabled">Show Challenge Indicators</string>
+    <string name="achievements_progress_enabled">Enable Progress Notifications</string>
+    <string name="achievements_sound_enabled">Play Sounds for Notifications</string>
+    <string name="achievements_username">Username</string>
+    <string name="achievements_password">Password</string>
+    <string name="achievements_login">Log In</string>
+    <string name="achievements_logout">Log Out</string>
+    <string name="achievements_login_in_progress">Logging In</string>
+    <string name="achievements_login_failed">Login Failed</string>
+
+    <!-- Netplay -->
+    <string name="netplay_connection_type_direct_connection">Direct connection</string>
+    <string name="netplay_connection_type_traversal_server">Traversal server</string>
+    <string name="netplay_connection_role_connect">Connect</string>
+    <string name="netplay_connection_role_connect_loading">Connecting…</string>
+    <string name="netplay_connection_role_host">Host</string>
+    <string name="netplay_connection_role_host_loading">Starting…</string>
+    <string name="netplay_message_game_changed">Game changed to %1$s</string>
+    <string name="netplay_message_buffer_changed">Buffer size changed to %1$d</string>
+    <string name="netplay_message_host_input_authority_changed">"Host input authority %1$s"</string>
+    <string name="netplay_message_desync">Possible desync detected: %1$s might have desynced at frame %2$d</string>
+    <string name="netplay_network_mode_fair_input_delay">Fair Input Delay</string>
+    <string name="netplay_network_mode_host_input_authority">Host Input Authority</string>
+    <string name="netplay_network_mode_golf">Golf Mode</string>
+    <string name="netplay_address_type_room_id">Room</string>
+    <string name="netplay_address_type_external">External</string>
+    <string name="netplay_address_type_local">Local</string>
+    <string name="netplay_traversal_error_bad_host">Couldn\'t look up central server</string>
+    <string name="netplay_traversal_error_version_too_old">Dolphin is too old for traversal server</string>
+    <string name="forja_ajustes_jogo">Ajustes deste jogo</string>
+</resources>

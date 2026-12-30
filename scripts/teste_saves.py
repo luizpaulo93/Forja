@@ -32,7 +32,7 @@ class Celular:
             if x.strip().startswith("<?xml"):
                 r = ET.fromstring(x[x.index("<?xml"):].strip()); fora = False
                 for e in r.iter("node"):
-                    if e.get("text") in ("Depois", "Agora não"): s.toque(e); time.sleep(3); fora = True; break
+                    if e.get("text") in ("Depois", "Agora não", "Wait"): s.toque(e); time.sleep(3); fora = True; break   # Wait: o próprio Android virtual demorou a responder
                 if not fora and any(e.get("text") == "Do APK até o jogo aberto" for e in r.iter("node")): s.sh("input keyevent 4"); time.sleep(3); fora = True
                 if not fora: return r
             time.sleep(2)

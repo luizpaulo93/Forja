@@ -119,6 +119,9 @@ public final class Arrumador {
             case SNES: case N64:
                 if (c == Pastas.Console.N64 && (HD64.contains(e) || IMAGENS.contains(e))) return new String[] {Pastas.TEXTURAS, null};
                 return Patch.suporta(n) || Cartucho.parece(n) ? new String[] {peloNome(n, Pastas.TRADUCOES), null} : nao;
+            case GAMECUBE: case WII:
+                if (IMAGENS.contains(e)) return new String[] {Pastas.TEXTURAS, null};
+                return Patch.suporta(n) || DiscoNintendo.parece(n) ? new String[] {peloNome(n, Pastas.TRADUCOES), null} : nao;
             case WIIU:
                 return e.equals("wua") || e.equals("wux") || e.equals("wud") ? new String[] {Pastas.UPDATES, null} : nao;
             default:
@@ -148,17 +151,19 @@ public final class Arrumador {
 
     /** A parte de um conjunto de arquivos (uma pasta, ou o que há num ZIP), pelo que ele tem; null quando não dá para dizer */
     static String conteudo(Pastas.Console c, String nome, Set<String> nomes) {
-        boolean patch = false, disco = false, pnach = false, imagem = false, hd = false, regra = false, mod = false, rom = false;
+        boolean patch = false, disco = false, pnach = false, imagem = false, hd = false, regra = false, mod = false, rom = false, riiv = false;
         for (String n : nomes) {
             String e = SyncPs2.ext(n), b = n.substring(n.lastIndexOf('/') + 1);
             patch |= Patch.suporta(n); disco |= DISCOS.contains(e); pnach |= e.equals("pnach"); imagem |= IMAGENS.contains(e); hd |= HD64.contains(e); regra |= b.equals("rules.txt");
             rom |= Cartucho.parece(n) && !e.equals("bin") && !e.equals("zip") && !e.equals("gz");
+            riiv |= ("/" + n).matches(".*/riivolution/[^/]+\\.xml");
             mod |= ("/" + n).matches(".*/(romfs|exefs|atmosphere|contents|cheats)/.*") || e.equals("pchtxt");
         }
         switch (c) {
             case PS2: return patch || disco ? peloNome(nome, Pastas.TRADUCOES) : pnach ? peloNome(nome, Pastas.MODS) : imagem ? Pastas.TEXTURAS : null;
             case SNES: return patch || rom ? peloNome(nome, Pastas.TRADUCOES) : null;
             case N64: return patch || rom ? peloNome(nome, Pastas.TRADUCOES) : hd || imagem ? Pastas.TEXTURAS : null;
+            case GAMECUBE: case WII: return riiv ? peloNome(nome, Pastas.MODS) : patch ? peloNome(nome, Pastas.TRADUCOES) : imagem ? Pastas.TEXTURAS : null;
             case WIIU: return regra ? peloNome(nome, Pastas.MODS) : null;
             default: return mod ? peloNome(nome, Pastas.MODS) : null;
         }
@@ -175,6 +180,7 @@ public final class Arrumador {
             case SNES: return Patch.suporta(n);
             case N64: return Patch.suporta(n) || HD64.contains(e) || IMAGENS.contains(e);
             case SWITCH: return SWITCH.contains(e);
+            case GAMECUBE: case WII: return true;   // um mod com riivolution usa arquivos de qualquer tipo
             default: return false;
         }
     }
@@ -194,6 +200,11 @@ public final class Arrumador {
                 if (e.isDirectory() || n.endsWith("/")) continue;
                 nomes.add(n.toLowerCase(Locale.ROOT));
                 if (serve(c, n)) { l.add(e); soma += Math.max(0, e.getSize()); }
+            }
+            if (c == Pastas.Console.GAMECUBE || c == Pastas.Console.WII) {   // só um mod entra inteiro; de um patch ou de um pacote de texturas entra o que serve
+                boolean riiv = false;
+                for (String n : nomes) riiv |= ("/" + n).matches(".*/riivolution/[^/]+\\.xml");
+                if (!riiv) l.removeIf(e -> !Patch.suporta(e.getName()) && !IMAGENS.contains(SyncPs2.ext(e.getName())));
             }
             boolean switchSolto = c == Pastas.Console.SWITCH && !l.isEmpty();
             String tem = switchSolto ? Pastas.UPDATES : conteudo(c, nome, nomes);

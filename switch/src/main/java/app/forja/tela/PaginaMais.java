@@ -32,7 +32,7 @@ import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 import dev.peanuts.ui.Toasts;
 
-/** A página de um jogo de Super Nintendo, Nintendo 64 ou Wii U: jogar de onde parou, a qualidade, a versão que abre, a pasta dele e os ajustes só dele */
+/** A página de um jogo de Super Nintendo, Nintendo 64, Wii U, GameCube ou Wii: jogar de onde parou, a qualidade, a versão que abre, a pasta dele e os ajustes só dele */
 public final class PaginaMais extends Activity implements Ajuda.DeConsole {
     private static final int ARQUIVO = 1, CAPA = 2;
     private JogosMais.Jogo j; private Mais m; private String parte;
@@ -67,7 +67,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         int y = antes == null ? 0 : antes.getScrollY();
         LinearLayout c = Tela.pagina(this, j.nome, null);
         File pasta = j.pasta();
-        boolean deitada = j.console != Console.WIIU;   // as caixas do SNES e do N64 são deitadas
+        boolean dolphin = Dolphin.meu(j.console), deitada = j.console != Console.WIIU && !dolphin;   // as caixas do SNES e do N64 são deitadas
 
         LinearLayout topo = PUi.card(this), r = PUi.row(this);
         r.setGravity(Gravity.TOP);
@@ -110,27 +110,34 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         List<File> vs = AbreMais.versoes(j);
         if (!vs.isEmpty()) {
             File e = AbreMais.versao(this, j);
-            Tela.linha(Tela.cartao(c, "Versão"), "language", "O que abre no Jogar", e == null ? "Original" : AbreMais.nome(e) + (app.forja.core.Patch.suporta(e.getName()) ? ". O patch é aplicado na hora, sem mudar o seu arquivo" : ""), x -> versoes(vs, e));
+            LinearLayout vl = Tela.cartao(c, "Versão");
+            Tela.linha(vl, "language", "O que abre no Jogar", e == null ? "Original" : AbreMais.nome(e) + (e.isDirectory() ? ". Entra por cima do disco, sem mudar o seu arquivo" : app.forja.core.Patch.suporta(e.getName()) ? ". O patch é aplicado na hora, sem mudar o seu arquivo" : ""), x -> versoes(vs, e));
+            if (e != null && e.isDirectory()) Tela.linha(vl, "settings", "O que ligar no mod", "As partes do mod, uma a uma", x -> AjustesMais.motor(this, j, Dolphin.MODS, e));
         }
 
         if (pasta != null) {
             LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
             boolean wiiu = j.console == Console.WIIU;
-            Tela.linha(p, "folder", "Tudo numa pasta só", wiiu ? "Solte aqui atualização, DLC, tradução, dublagem ou mod. O app separa sozinho" : "Solte aqui tradução, dublagem, mod ou patch, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));
+            Tela.linha(p, "folder", "Tudo numa pasta só", wiiu ? "Solte aqui atualização, DLC, tradução, dublagem ou mod. O app separa sozinho" : dolphin ? "Solte aqui tradução, dublagem, mod ou texturas, até em ZIP. O app separa sozinho" : "Solte aqui tradução, dublagem, mod ou patch, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));
             if (wiiu) {
                 parte(p, pasta, "update", Pastas.UPDATES, "Updates", "A atualização do jogo, em pasta com code, content e meta, ou em WUA. O app junta com o jogo ao abrir.");
                 parte(p, pasta, "dlc", Pastas.DLC, "DLC", "O conteúdo extra do jogo, em pasta com code, content e meta.");
             }
             Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", j.console.name().toLowerCase(Locale.ROOT) + "/" + j.chave + "/").putExtra("nome", j.nome)));
-            parte(p, pasta, "saves", Pastas.SAVES, "Saves", "O save do próprio jogo e os pontos guardados, com o de onde você parou. O jogo lê e escreve direto aqui.");
-            parte(p, pasta, "mods", Pastas.MODS, "Mods", wiiu ? "Pacotes gráficos e mods, em pasta com rules.txt ou em .zip." : "Uma versão modificada do jogo, ou um patch em IPS, BPS ou xdelta.");
-            if (j.console == Console.N64) parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", "Pacotes de textura em alta resolução.");
-            parte(p, pasta, "language", Pastas.TRADUCOES, "Traduções", wiiu ? "Tradução do jogo, em pacote com rules.txt." : "O jogo já traduzido, ou o patch da tradução em IPS, BPS ou xdelta.");
-            parte(p, pasta, "sound", Pastas.DUBLAGEM, "Dublagem", wiiu ? "Dublagem do jogo, em pacote com rules.txt." : "O jogo já dublado, ou o patch dele.");
+            parte(p, pasta, "saves", Pastas.SAVES, "Saves", j.console == Console.WII ? "O ponto de onde você parou. O save do próprio jogo fica na memória do Wii, em Forja/Wii/Dados." : "O save do próprio jogo e os pontos guardados, com o de onde você parou. O jogo lê e escreve direto aqui.");
+            parte(p, pasta, "mods", Pastas.MODS, "Mods", dolphin ? "Mods em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já modificado." : wiiu ? "Pacotes gráficos e mods, em pasta com rules.txt ou em .zip." : "Uma versão modificada do jogo, ou um patch em IPS, BPS ou xdelta.");
+            if (j.console == Console.N64 || dolphin) parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", dolphin ? "Pacotes de textura em alta resolução, em PNG ou DDS, com os nomes que o Dolphin usa." : "Pacotes de textura em alta resolução.");
+            parte(p, pasta, "language", Pastas.TRADUCOES, "Traduções", dolphin ? "A tradução em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já traduzido." : wiiu ? "Tradução do jogo, em pacote com rules.txt." : "O jogo já traduzido, ou o patch da tradução em IPS, BPS ou xdelta.");
+            parte(p, pasta, "sound", Pastas.DUBLAGEM, "Dublagem", dolphin ? "A dublagem em pasta com riivolution, ou o jogo já dublado." : wiiu ? "Dublagem do jogo, em pacote com rules.txt." : "O jogo já dublado, ou o patch dele.");
         }
         LinearLayout s = Tela.cartao(c, "Ajustes só deste jogo");
         for (String g : Opcoes.grupos(m.lista())) if (!g.equals("Qualidade")) Tela.linha(s, AjustesMais.icone(g), g, AjustesMais.resumo(m, g), x -> startActivity(AjustesMais.intencao(this, j, g)));
         if (j.console == Console.WIIU) AjustesMais.tudo(this, Tela.cartao(c, null));
+        if (dolphin) {
+            LinearLayout t = Tela.cartao(c, null);
+            Tela.linha(t, "settings", "Trapaças e correções", "Os códigos deste jogo, e os que o app já traz para consertar defeitos dele", x -> AjustesMais.motor(this, j, Dolphin.CODIGOS, null));
+            Tela.linha(t, "controller", "Todos os ajustes deste jogo", "Cada botão do controle, o vídeo, o som e o resto. O que você mudar vale só para este jogo", x -> AjustesMais.motor(this, j, Dolphin.TUDO, null));
+        }
         if (y > 0) { ScrollView sv = rola(findViewById(android.R.id.content)); if (sv != null) sv.post(() -> sv.scrollTo(0, y)); }
     }
 

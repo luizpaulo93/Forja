@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <application>
+        <!-- O jogo de Wii ou de GameCube e as telas do motor, num processo só deles -->
+        <activity
+            android:name="app.forja.dolphin.JogoDolphin"
+            android:exported="false"
+            android:process=":dolphin"
+            android:launchMode="singleTop"
+            android:taskAffinity="app.forja.dolphin"
+            android:screenOrientation="userLandscape"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|fontScale|touchscreen|colorMode"
+            tools:ignore="DiscouragedApi" />
+        <activity
+            android:name="app.forja.dolphin.AjustesDolphin"
+            android:exported="false"
+            android:process=":dolphin"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|fontScale|touchscreen|colorMode"
+            tools:ignore="DiscouragedApi" />
+        <activity
+            android:name="app.forja.dolphin.CodigosDolphin"
+            android:exported="false"
+            android:process=":dolphin"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|fontScale|touchscreen|colorMode"
+            tools:ignore="DiscouragedApi" />
+        <activity
+            android:name="app.forja.dolphin.ModsDolphin"
+            android:exported="false"
+            android:process=":dolphin"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|fontScale|touchscreen|colorMode"
+            tools:ignore="DiscouragedApi" />
+        <activity
+            android:name="org.dolphinemu.dolphinemu.features.settings.ui.SettingsActivity"
+            android:exported="false"
+            android:process=":dolphin"
+            android:theme="@style/Theme.Dolphin.Main"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation|fontScale|touchscreen|colorMode"
+            tools:ignore="DiscouragedApi" />
+        <service android:name="org.dolphinemu.dolphinemu.services.USBPermService" android:exported="false" android:process=":dolphin" />
+    </application>
+</manifest>

@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       partes: { description: "Só estas partes do teste, em JSON; vazio, todas", default: "" }
+      saves: { description: "sim: também o teste dos saves entre dois aparelhos, quando partes não está vazio", default: "" }
 concurrency:
   group: apk-${{ github.ref_name }}
   cancel-in-progress: true
@@ -31,6 +32,7 @@ jobs:
           mkdir -p nucleos && gh release download compilacao -p driver-xclipse.zip -D nucleos --clobber || true
           gh release download nucleos-novos -p 'libbsnes*.so' -D nucleos --clobber
           gh release download nucleos-novos -p 'wiiu-*.zip' -D nucleos --clobber || true
+          gh release download nucleos-novos -p 'dolphin-*.zip' -D nucleos --clobber || true
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
@@ -80,7 +82,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"abertura\",\"pastas\",\"velocidade\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"velocidade\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -119,6 +121,9 @@ jobs:
       - name: O programa de teste do Wii U
         if: matrix.parte == 'wiiu' || matrix.parte == 'camera'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
+      - name: Os programas de teste do GameCube e do Wii
+        if: startsWith(matrix.parte, 'dolphin')
+        run: docker run --rm -v $PWD/scripts/prova-dolphin:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
@@ -140,7 +145,7 @@ jobs:
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|dolphin*) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()
@@ -152,7 +157,7 @@ jobs:
 
   saves:
     needs: apk
-    if: github.ref_name != 'novos-consoles' && !inputs.partes
+    if: github.ref_name != 'novos-consoles' && (!inputs.partes || inputs.saves == 'sim')
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:

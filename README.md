@@ -1,6 +1,6 @@
 # Forja
 
-Um aplicativo Android que junta projetos livres num só: jogos de **PlayStation 2** (ARMSX2), **Nintendo Switch** (Peanuts Native), **Wii U** (Fractal, do Cemu), **Nintendo 64** (Joey64) e **Super Nintendo** (bsnes), com uma biblioteca, uma tela inicial e uma pasta por jogo.
+Um aplicativo Android que junta projetos livres num só: jogos de **PlayStation 2** (ARMSX2), **Nintendo Switch** (Peanuts Native), **Wii U** (Fractal, do Cemu), **Wii** e **GameCube** (Dolphin), **Nintendo 64** (Joey64) e **Super Nintendo** (bsnes), com uma biblioteca, uma tela inicial e uma pasta por jogo.
 
 **Não vem nada do console aqui.** O repositório e o APK não têm BIOS, chaves, firmware nem jogos, e não baixam nenhum deles. Cada pessoa usa os que tirou do próprio aparelho.
 
@@ -18,6 +18,12 @@ Um aplicativo Android que junta projetos livres num só: jogos de **PlayStation 
 | Base | Fractal 0.4-beta | Joey64 0.2.19 | bsnes e bsnes-hd |
 | Formatos | pasta com code, content e meta, WUA, WUHB, RPX, WUX, WUD | Z64, N64, V64, soltos ou em ZIP, 7Z e GZ | SFC, SMC, FIG, SWC, soltos ou em ZIP, 7Z e GZ |
 | Precisa | nada, menos nos discos WUX e WUD: a chave do seu disco, no `keys.txt` | nada | nada |
+
+| | GameCube | Wii |
+|---|---|---|
+| Base | Dolphin 2612 | Dolphin 2612 |
+| Formatos | ISO, GCM, RVZ, WIA, GCZ, CISO, TGC, DOL, ELF | ISO, WBFS, RVZ, WIA, GCZ, CISO, WAD, DOL, ELF |
+| Precisa | nada | nada |
 
 Android 13 ou mais novo, arm64, e para o Switch um driver com Vulkan 1.3.
 
@@ -41,6 +47,7 @@ Precisa do JDK 17 ou mais novo e do Android SDK 37. O APK sai sem assinatura.
 - `ps2/`: código do ARMSX2 (parte Android), com as mudanças do Forja, sempre no processo `:ps2`.
 - `retro/`: a tela do Super Nintendo e do Nintendo 64, em Java e C++, nos processos `:snes` e `:n64`.
 - `wiiu/`: as telas do Fractal, com as mudanças do Forja, no processo `:wiiu`.
+- `dolphin/`: as telas do Dolphin, com as mudanças do Forja, no processo `:dolphin`.
 - `nativo/`: os patches dos núcleos que o próprio repositório compila (`.github/workflows/nucleo-*.yml`).
 - `app/`: a cola entre eles, o ícone e o nome.
 

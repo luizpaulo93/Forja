@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Super Nintendo, Nintendo 64 e Wii U num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
+"""Super Nintendo, Nintendo 64, Wii U, GameCube e Wii num emulador de Android, com programas de teste livres (github.com/PeterLemon), nenhum jogo de verdade. Abre cada um,
 joga, sai e vê se volta ao mesmo ponto. Uso: teste_consoles.py forja.apk saida/"""
 import gzip, io, os, sys, urllib.request, zipfile
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef le(b, o, v)")[0].replace("a[3] < 2150", "(a[1] + a[3]) // 2 < 2270"))   # um cartão no fim da página não sobe mais
@@ -17,6 +17,7 @@ def poe(caminho, dados):
 def volta(): sh("input keyevent 4"); time.sleep(2)
 def procura(espera):
     """A lista se atualiza sozinha; com ela vazia há o botão Procurar"""
+    time.sleep(8)   # a lista pode surgir sozinha entre achar o botão e tocar nele
     if acha("Procurar", False): toca("Procurar", False, espera)
     else: time.sleep(espera)
 def fecha_menu():
@@ -161,6 +162,97 @@ def wiiu():
     recomeca(); toca("Wii U", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wiiu-ajustes", "Ajustes do Wii U"); toca("Todos os ajustes do Wii U", espera=6); foto("wiiu-tudo"); diz(f"      tudo: {textos()[:60]}"); recomeca()
 
 
+PROVAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-dolphin/saida")
+def quadro(f):
+    """Onde a imagem do jogo está na tela: o motor muda a proporção sozinho, então vale o que não é preto na linha do alto"""
+    from PIL import Image
+    im = Image.open(f).convert("RGB"); w, h = im.size; c = [x for x in range(0, w, 2) if max(im.getpixel((x, h // 60))) > 6]
+    return im, (c[0], 0, c[-1], h) if c else (0, 0, w, h)
+def ponto(f, x, y):
+    """A cor de um lugar da prova de GameCube e de Wii, na medida dela (640 por 480)"""
+    im, (a, b, c, d) = quadro(f); return im.getpixel((min(int(a + x * (c - a) / 640), im.width - 1), int(b + y * (d - b) / 480)))
+def azul(f):
+    """O meio do quadrado que a prova de Wii põe onde o ponteiro está, de 0 a 1 na imagem"""
+    im, (a, b, c, d) = quadro(f); p = [(x, y) for x in range(a, c, 6) for y in range(b, d, 6) if (lambda q: q[0] < 40 and q[1] > 170 and q[2] > 225)(im.getpixel((x, y)))]
+    return p and (round((sum(x for x, _ in p) / len(p) - a) / (c - a), 2), round(sum(y for _, y in p) / len(p) / d, 2))
+def acesos(f): return "".join(l for i, l in enumerate("ABDC") if min(ponto(f, 200 + i * 80, 200)) > 180)
+def meta(p): return f"/data/data/{PAC}/files/{p}"
+def do_app(c): return sh(f"su 0 sh -c '{c}'", ok=False) or sh(f"run-as {PAC} sh -c '{c}'", ok=False)
+
+
+def cabeca(id_, nome, wii):
+    b = bytearray(0x10000); b[:6] = id_.encode(); struct.pack_into(">I", b, 0x18 if wii else 0x1C, 0x5D1C9EA3 if wii else 0xC2339F3D); b[0x20:0x20 + len(nome)] = nome.encode(); return bytes(b)
+
+
+def dolphin(parte):
+    """dolphin: a biblioteca e as telas; dolphin-gc e dolphin-wii: jogar em cada console"""
+    if not os.path.isfile(PROVAS + "/Prova de Wii.dol"): falhas.append("dolphin: a prova não compilou"); return
+    G, W = RAIZ + "/GameCube/Jogos", RAIZ + "/Wii/Jogos"
+    recomeca(); toca("GameCube", False, 3); confere("gc-vazio", "Copie os jogos para Forja/GameCube/Jogos.*")
+    adb("push", PROVAS + "/Prova de GameCube.dol", G + "/", t=300); adb("push", PROVAS + "/Prova de Wii.dol", W + "/", t=300)
+    # só o começo do disco, sem jogo nenhum dentro: prova o nome e a capa
+    r = bytearray(0x58); struct.pack_into(">I", r, 0, 0x52565A01); poe(G + "/a.rvz", bytes(r) + cabeca("GALE01", "SMASH", False)); w = bytearray(512); struct.pack_into(">I", w, 0, 0x57424653); w[8] = 9; poe(W + "/b.wbfs", bytes(w) + cabeca("RMCP01", "KART", True))
+    recomeca(); toca("GameCube", False, 3); procura(15); confere("gc-lista", "Prova de GameCube", "Super Smash Bros. Melee", "2 jogos")
+    toca("Wii", False, 3); time.sleep(5); confere("wii-lista", "Prova de Wii", "Mario Kart Wii", "2 jogos"); foto("wii-capas")
+    diz("capas: " + do_app(f"ls -l {meta('capas-mais')}"))
+    for nome, aba, jogo in (("gc", "GameCube", "Prova de GameCube, GameCube"), ("wii", "Wii", "Prova de Wii, Wii")):
+        if parte != "dolphin-" + nome: continue
+        recomeca(); toca(aba, False, 3)
+        if not toca(jogo, espera=4): continue
+        confere(nome + "-pagina", "Jogar", "Qualidade", "Tudo numa pasta só")
+        toca("Jogar", False, 6); foto(nome + "-abrindo"); time.sleep(25)
+        if not jogo_na_tela("dolphin"): diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *:|Dolphin *:| F DEBUG|E AndroidRuntime| F libc", l)][-120:])); continue
+        fa = tira(nome + "-comeco"); a = conta(fa)
+        for _ in range(6):   # o aparelho virtual às vezes demora para mostrar a primeira imagem
+            if a >= 0: break
+            time.sleep(10); fa = tira(nome + "-comeco"); a = conta(fa)
+        time.sleep(12); fb = tira(nome + "-depois"); b = conta(fb)
+        diz(f"{nome}: conta {a} depois {b}; acesos {acesos(fb)!r}; embaixo {[ponto(fb, x, 290) for x in (240, 320, 400)]}")
+        if not b > a >= 0: falhas.append(nome + ": a prova não anda"); 
+        # os botões da tela: aperta cada canto e vê o que a prova recebeu
+        from PIL import Image
+        L, H = Image.open(fb).size; letras = set()
+        for x, y in ((.914, .77 if nome == "gc" else .79), (.822, .55) if nome == "gc" else (.90, .52)):
+            p = subprocess.Popen(["adb", "shell", f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 6} {int(H * y)} 4000"]); time.sleep(2.8); f = tira(f"{nome}-toque-{int(x * 100)}-{int(y * 100)}"); p.wait()
+            r = acesos(f); letras |= set(r); diz(f"      toque em {x:.2f} {y:.2f}: acesos {r!r}")
+        if not {"A", "B"} <= letras: falhas.append(f"{nome}: os botões da tela não chegaram ao jogo, só {letras}")
+        if nome == "wii":
+            adb("emu", "sensor", "set", "acceleration", "0:0:9.81"); time.sleep(4); im, (e, _, d, _) = quadro(fb); v = []   # o aparelho deitado, como um Wii Remote parado
+            for x in (.30, .65):
+                X = int(e + x * (d - e)); p = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(7.5); f = tira(f"wii-ponteiro-{int(x * 100)}"); p.wait(); v.append(azul(f)); diz(f"      ponteiro em {x} 0.5: a prova o vê em {v[-1]}")
+            if not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("wii: o ponteiro não segue o dedo")
+            adb("emu", "sensor", "set", "acceleration", "0:9.81:0")   # em pé de novo
+        volta(); foto(nome + "-menu"); diz(f"      menu: {textos()[:60]}")
+        toca("Ajustes deste jogo", False, 5); confere(nome + "-ajustes-no-jogo", "Qualidade", "Imagem", "Controle"); volta(); time.sleep(3)
+        for vez in ("inicio", "botao"):
+            b = conta(tira(f"{nome}-antes-{vez}"))
+            if vez == "inicio":
+                sh("input keyevent 3"); time.sleep(20); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:dolphin)", ok=False)
+            else: volta(); toca("Sair do jogo", False, 14); foto(nome + "-saiu")
+            diz(sh(f"find '{RAIZ}/GameCube/Por jogo' '{RAIZ}/Wii/Por jogo' -type f | xargs -d '\\n' ls -l", ok=False))
+            sh("input keyevent 3; wm user-rotation lock 0", ok=False); time.sleep(2)   # deitado, a página não cabe no jeito de rolar do teste
+            recomeca(); toca(aba, False, 3); toca(jogo, espera=4); confere(f"{nome}-pagina-{vez}", "Continuar de onde parou")
+            toca("Continuar de onde parou", False, 8); serie = []
+            for k in range(8): serie.append(conta(tira(f"{nome}-{vez}-{k}"))); time.sleep(4)
+            jogo_na_tela("dolphin"); diz(f"{nome}, saindo por {vez}: conta antes {b}, ao voltar {serie}")
+            if not (serie[-1] > serie[-2] >= b > 0): falhas.append(f"{nome}, saindo por {vez}: não voltou ao mesmo ponto")
+        recomeca()
+    if parte != "dolphin":
+        diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: dolphin", l)][-80:])); return
+    # recomeçar pelo save: a segunda abertura do zero lê o cartão de memória que a primeira gravou
+    recomeca(); toca("GameCube", False, 3); toca("Prova de GameCube, GameCube", espera=4); foto("gc-pagina-save"); diz(f"      página: {textos()[:60]}")
+    # um ajuste num jogo só fica nele
+    toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca("Preencher a tela", espera=2); foto("gc-so-deste"); diz(do_app(f"cat {meta('mais/gamecube.json')} {meta('mais/wii.json')}"))
+    recomeca(); toca("GameCube", False, 3); toca("Super Smash Bros. Melee, GameCube", espera=4); toca("Imagem", espera=3); foto("gc-outro-jogo"); l = textos(); diz(f"      outro jogo: {l[:30]}")
+    if "Preencher a tela" in " ".join(l): falhas.append("dolphin: o ajuste de um jogo passou para outro")
+    # as telas do motor
+    recomeca(); toca("Wii", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wii-ajustes", "Ajustes do Wii"); toca("Todos os ajustes do motor", espera=7); foto("motor-tudo"); diz(f"      motor: {textos()[:60]}")
+    for x in ("Gráficos", "Controles de GameCube", "Controles de Wii", "Geral"): 
+        if toca(x, espera=3): foto("motor-" + x.replace(" ", "-")); diz(f"      {x}: {textos()[:40]}"); volta()
+    recomeca(); toca("Wii", False, 3); toca("Prova de Wii, Wii", espera=4); toca("Todos os ajustes deste jogo", espera=6); foto("wii-motor-do-jogo"); diz(f"      do jogo: {textos()[:40]}"); volta(); toca("Trapaças e correções", espera=6); foto("wii-codigos"); diz(f"      códigos: {textos()[:40]}")
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: dolphin", l)][-80:])); recomeca()
+
+
 DANCA = os.path.join(os.path.dirname(PROVA), "Prova Just Dance")
 def g_da_tela(nome):
     """O acelerômetro que o programa de teste pintou, em g"""
@@ -218,6 +310,7 @@ try:
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
+    if P.startswith("dolphin"): dolphin(P)
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
     if P == "camera": camera()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")

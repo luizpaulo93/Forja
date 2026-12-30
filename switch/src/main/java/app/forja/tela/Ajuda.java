@@ -41,7 +41,7 @@ import dev.peanuts.ui.Sheet;
 public final class Ajuda {
     private Ajuda() {}
 
-    /** Uma tela de Super Nintendo, Nintendo 64 ou Wii U: os textos dela são os "SNES: título", senão os "Mais: título", comuns aos três */
+    /** Uma tela de Super Nintendo, Nintendo 64, Wii U, GameCube ou Wii: os textos dela são os "SNES: título", senão os "Mais: título", comuns a todos */
     public interface DeConsole { String console(); }
 
     private static final class Texto {
