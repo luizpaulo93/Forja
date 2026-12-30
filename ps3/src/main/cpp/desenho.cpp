@@ -151,7 +151,17 @@ static f4 amostra(const Amostra& s, float u, float v, bool linear, float w = 0) 
         bool ok = s.prof == 7 || (s.prof == 1 && b < a) || (s.prof == 2 && a == b) || (s.prof == 3 && b <= a) || (s.prof == 4 && b > a) || (s.prof == 5 && a != b) || (s.prof == 6 && b >= a); return (f4)(ok ? 1.f : 0.f);
     }
     if (!linear) return texel(s, (int)std::floor(u), (int)std::floor(v));
-    u -= .5f; v -= .5f; float x = std::floor(u), y = std::floor(v), fx = u - x, fy = v - y; int X = (int)x, Y = (int)y;
+    u -= .5f; v -= .5f;
+    {   // o caso comum: os quatro pontos dentro da textura
+        int X = (int)u - (u < 0), Y = (int)v - (v < 0); unsigned l = s.t->l, h = s.t->a;
+        if ((unsigned)X < l - 1 && (unsigned)Y < h - 1) {
+            const u32 *q = &s.t->px[(size_t)Y * l + X], *b = q + l; typedef unsigned char c4 __attribute__((ext_vector_type(4)));
+            auto un = [](u32 c) { c4 k; memcpy(&k, &c, 4); return __builtin_convertvector(k, f4).zyxw; };
+            if (q[0] == q[1] && b[0] == b[1] && q[0] == b[0]) return un(q[0]) * (1 / 255.f);
+            float fx = u - X, fy = v - Y; f4 a0 = un(q[0]), b0 = un(b[0]); a0 += (un(q[1]) - a0) * fx; b0 += (un(b[1]) - b0) * fx; return (a0 + (b0 - a0) * fy) * (1 / 255.f);
+        }
+    }
+    float x = std::floor(u), y = std::floor(v), fx = u - x, fy = v - y; int X = (int)x, Y = (int)y;
     return (texel(s, X, Y) * (1 - fx) + texel(s, X + 1, Y) * fx) * (1 - fy) + (texel(s, X, Y + 1) * (1 - fx) + texel(s, X + 1, Y + 1) * fx) * fy;
 }
 

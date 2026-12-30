@@ -161,7 +161,7 @@ public final class Tutorial extends Activity {
         c = novo("ps3_jogos", PS3, "game", "Abrir programas de PS3", "O que o motor do Forja já abre, e o que ainda não", true);
         c.p("O que ele abre hoje", "Programas livres de PS3, os homebrew, feitos por quem programa por gosto. O motor é nosso, escrito para o Forja, e está no começo. Jogos comerciais ainda não abrem.");
         c.p("Veja funcionando", "Na aba PS3 há uma demonstração que já vem no app. Toque nela e em Jogar. O analógico gira a cena, e o botão X bate o martelo.");
-        c.p("Copie para a pasta", "Coloque em Forja/PS3/Jogos. Vale o programa em ELF ou SELF, ou a pasta dele com USRDIR/EBOOT.BIN. Um programa em PKG precisa ser aberto antes, no computador.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.PS3)));
+        c.p("Copie para a pasta", "Coloque em Forja/PS3/Jogos. Vale o programa em ELF ou SELF, ou a pasta dele com USRDIR/EBOOT.BIN. Muitos vêm em PKG, protegido para o console, e esse formato ainda não abre: procure o ELF ou o SELF que o autor publica junto.", "Abrir a pasta", pasta(f.jogos(Pastas.Console.PS3)));
         c.p("Se não abrir", "O app diz o motivo. Um programa protegido não abre, e um que pede uma função que o motor ainda não tem para com o nome do que faltou.");
         c.p("Se estiver lento", "Na página do programa, toque em Qualidade e escolha Fluido. A imagem ainda é feita pelo processador, então 480p corre bem mais solto que 1080p.");
 
