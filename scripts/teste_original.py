@@ -54,7 +54,7 @@ try:
         if vez == 0:   # a pergunta de quando a montagem acaba, uma vez só
             a.sh(f"am force-stop {PAC}"); P = f"/data/data/{PAC}/shared_prefs/forja-montado.xml"; u = a.sh(f"stat -c %u /data/data/{PAC}").strip()
             a.sh(f"printf '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?>\\n<map><set name=\"montados_novos\"><string>{W}</string></set></map>\\n' > {P}; chown {u}:{u} {P}; restorecon {P}")
-            switch(); certo("ao acabar: pergunta o que fica", ate("está montado", "Só o montado", "Deixar os dois", t=30)); a.foto("ao-acabar"); a.toca("Deixar os dois", False, 3); switch(); certo("a pergunta não volta", not any("está montado" in x for x in a.textos()))
+            switch(); certo("ao acabar: pergunta o que fica", ate("está montado", "Só o montado", "Deixar os dois", t=30)); a.foto("ao-acabar"); diz("      " + a.sh(f"cat {P}; logcat -d | grep 'montado: ' | tail -3", ok=False)); a.toca("Deixar os dois", False, 3); switch(); certo("a pergunta não volta", not any("está montado" in x for x in a.textos()))
         switch(); pagina_do_jogo(); a.confere(nome + "-pronto", "Já pode tirar o original", "Abrir a pasta", "Apagar")
         if vez == 0: a.toca("Apagar", False, 3); a.confere("confirma", "Apagar o original", "guarde uma antes"); a.toca("Apagar", False, 8); certo("solto: o original saiu pelo app", not any(n in a.sh(f"ls {J}") for n in nomes if n.endswith(".xci") or "base" in n.lower() or len(nomes) == 1)); a.sh(f"cd {J}; rm -f " + " ".join(f"'{n}'" for n in nomes))
         else: a.sh(f"rm -r '{pasta}'")   # a pessoa apaga a pasta inteira

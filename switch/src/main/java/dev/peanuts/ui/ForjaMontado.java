@@ -126,7 +126,7 @@ public final class ForjaMontado {
         if (q.length() == 0 && t.base != null) q.append(t.base.file.getName());
         PUi.add(c, PUi.small(a, (montado ? "A cópia montada (" + q + ") não está mais na pasta dela. Ponha o XCI ou NSP do jogo em Forja/Jogos e toque em Atualizar: o app monta de novo."
                 : "O jogo usa " + q + ", que saiu do lugar. Ponha o arquivo de volta em Forja/Jogos e toque em Atualizar.") + " Os saves continuam guardados."), 6);
-        PUi.add(c, PUi.pair(a, PUi.button(a, "Abrir a pasta Jogos", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.tudo())), PUi.button(a, "Tirar da lista", PUi.Kind.QUIET, v -> new Sheet(a).setTitle("Tirar da lista?")
+        PUi.add(c, PUi.pair(a, PUi.button(a, "Abrir Jogos", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.tudo())), PUi.button(a, "Tirar da lista", PUi.Kind.QUIET, v -> new Sheet(a).setTitle("Tirar da lista?")
                 .setMessage("Só o nome sai da lista. Os saves ficam, e o jogo volta quando o arquivo dele voltar.").setPositiveButton("Tirar", (d, w) -> tira.run()).setNegativeButton("Cancelar", null).show())), 12);
         PUi.add(box, c, gap);
     }
@@ -157,14 +157,18 @@ public final class ForjaMontado {
         Set<String> s = new HashSet<>(prefs(c).getStringSet(NOVOS, new HashSet<>()));
         if (s.add(titleId)) prefs(c).edit().putStringSet(NOVOS, s).commit();
     }
-    static void pergunta(Activity a, List<LibraryScanner.Title> titulos) {
+    static void pergunta(Activity a, List<LibraryScanner.Title> titulos) { pergunta(a, titulos, 0); }
+    private static void pergunta(Activity a, List<LibraryScanner.Title> titulos, int vez) {
         Set<String> s = new HashSet<>(prefs(a).getStringSet(NOVOS, new HashSet<>()));
-        if (s.isEmpty() || a.isFinishing() || a.isDestroyed() || !a.hasWindowFocus()) return;
+        if (s.isEmpty() || a.isFinishing() || a.isDestroyed()) return;
+        // ao abrir o app a lista pode ficar pronta antes da janela, ou há outra pergunta na frente
+        if (!a.hasWindowFocus()) { if (vez < 60) new Handler(Looper.getMainLooper()).postDelayed(() -> pergunta(a, titulos, vez + 1), 1000); return; }
         for (LibraryScanner.Title t : titulos) {
             if (!s.contains(t.titleId) || t.status != LibraryScanner.Status.READY) continue;
             s.remove(t.titleId);
             prefs(a).edit().putStringSet(NOVOS, s).apply();
             List<File> l = originais(t);
+            android.util.Log.i("Forja", "montado: " + t.titleId + ", originais " + l);
             if (l.isEmpty()) continue;   // lê o original direto, ou ele já não está aqui
             new Sheet(a).setTitle(nome(t) + " está montado").setMessage("Ele já roda sem o arquivo original, " + nomes(l) + ". Quer ficar só com o montado?\n\nPara guardar o original em outro lugar, abra a pasta e mova o arquivo. "
                     + "Uma atualização futura precisa dele." + juntos(t, l))

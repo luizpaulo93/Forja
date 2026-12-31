@@ -319,7 +319,7 @@ try:
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
         toca("PS2", False); toca(r"Ajustes \(X\)", False); toca("Ajustes do PS2", espera=4); confere("ajustes-ps2", "Ajustes do PS2")
         for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
-        volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
+        volta(); volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
         toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
         if "Biblioteca" not in textos(): toca("Avançado", espera=3)   # as seções ficam guardadas ali
         explica("Gráficos", "Quando mexer", "Recomendado")
