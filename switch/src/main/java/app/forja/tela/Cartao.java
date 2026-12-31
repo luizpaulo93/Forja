@@ -137,7 +137,7 @@ public final class Cartao {
     static void troca(Activity a, File apontada) {
         File de = Lugar.raiz(), para = Lugar.acha(apontada);
         String nao = para.equals(de) && Lugar.pronto() ? "O Forja já está nesta pasta." : para.toPath().startsWith(de.toPath()) || de.toPath().startsWith(para.toPath()) && !para.equals(de) ? "Esta pasta está dentro da que o Forja usa agora, ou em volta dela. Escolha outra."
-                : ForjaSwitch.montando() ? "Espere a montagem do jogo de Switch terminar e tente de novo." : Vigia.aberto(a) ? "Feche o jogo que está aberto e tente de novo." : null;
+                : ForjaSwitch.montando() ? "Espere a montagem do jogo de Switch terminar e tente de novo." : Vigia.aberto(a) ? "Feche o jogo que está aberto e tente de novo. Se não houver nenhum na tela, procure nos apps recentes." : null;
         if (nao != null) { new Sheet(a).setTitle("Ainda não").setMessage(nao).setPositiveButton("OK", null).show(); return; }
         if (!Lugar.pronto()) { semOutro(a, para); return; }
         Partida.Espera e = new Partida.Espera(a, "Vendo os dois lugares");
@@ -225,7 +225,7 @@ public final class Cartao {
 
     /** O cartão não está aqui e a pessoa quer usar outra pasta: não há o que juntar */
     private static void semOutro(Activity a, File para) {
-        new Sheet(a).setTitle("Usar esta pasta?").setMessage(caminho(para) + ".\n\nOs jogos e os saves que só estão no cartão SD não aparecem até você voltar para ele. Nada é apagado. Quando o cartão voltar, troque de novo aqui, e o app junta os saves dos dois lugares.")
+        new Sheet(a).setTitle("Usar esta pasta?").setMessage(caminho(para) + (Lugar.cartao(para) != null && Lugar.cartao(para).equals(Lugar.cartao(Lugar.raiz())) ? "." : ".\n\nOs jogos e os saves que só estão no cartão SD não aparecem até você voltar para ele. Nada é apagado. Quando o cartão voltar, troque de novo aqui, e o app junta os saves dos dois lugares."))
                 .setPositiveButton("Usar", (d, w) -> {
                     Context c = a.getApplicationContext();
                     try {

@@ -36,7 +36,7 @@ public final class PaginaLugar extends Activity {
         boolean algum = false;
         for (StorageVolume v : l) {
             File d = v.getDirectory(), f = Lugar.acha(d);
-            if (r.toPath().startsWith(d.toPath())) continue;
+            if (Lugar.pronto() && r.toPath().startsWith(d.toPath())) continue;
             algum = true;
             boolean tem = f.isDirectory();
             Tela.linha(t, "storage", "Cartão SD", (tem ? (f.getParentFile().equals(d) && f.getName().equals("Forja") ? "Já tem uma pasta Forja" : "Já tem a pasta " + d.toPath().relativize(f.toPath())) + ". O app passa a usá-la" : "O app cria a pasta Forja nele e leva tudo") + ". Livres: " + Forja.tamanho(d.getUsableSpace()), x -> Cartao.troca(this, d));
