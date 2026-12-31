@@ -85,7 +85,7 @@ def console(proc, titulo, um, dois, filtros):
     pagina(titulo, dois); quer(c + "-dois-fim", "Velocidade do jogo", "50%")
     x = sh(f"cat /data/data/{PAC}/files/mais/{proc}.json", ok=False); diz(f"{c}: guardado: {x}")
     # os ajustes do console não têm a velocidade: ela é sempre de um jogo
-    aba(titulo); toca(r"Ajustes \(X\)", False, 3); toca("Desempenho", espera=3); t = textos(); foto(c + "-geral")
+    aba(titulo); toca(r"Ajustes \(X\)", False, 3); toca("Ajustes do (Super Nintendo|Nintendo 64)", espera=3); toca("Desempenho", espera=3); t = textos(); foto(c + "-geral")
     if "Velocidade do jogo" in t: falhas.append(f"{c}: a velocidade apareceu nos ajustes de todos os jogos")
 
 

@@ -317,7 +317,7 @@ try:
             if "ROTATION_0" in sh("dumpsys window displays | grep -m1 -o 'mCurrentRotation=[A-Z0-9_]*'", ok=False): break
             sh("settings put system user_rotation 1", ok=False); time.sleep(2); sh("settings put system user_rotation 0", ok=False); time.sleep(3)
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
-        toca("PS2", False); toca(r"Ajustes \(X\)", False); confere("ajustes-ps2", "Ajustes do PS2")
+        toca("PS2", False); toca(r"Ajustes \(X\)", False); toca("Ajustes do PS2", espera=4); confere("ajustes-ps2", "Ajustes do PS2")
         for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
         volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
         toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")

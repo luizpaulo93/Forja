@@ -23,8 +23,17 @@ def passa(console, para, nome, apaga):
     certo(f"{nome}: terminou", ate("Pronto: ")); a.foto(nome + "-pronto"); diz(f"      {a.textos()[:12]}"); a.toca("Apagar as cópias" if apaga else "Deixar nos dois", False, 6)
     if apaga: certo(f"{nome}: diz quanto liberou", ate("livres")); a.toca("OK", False, 4)
 tem = lambda f: "s" in a.sh(f"[ -f '{f}' ] && echo s", ok=False)
+def vai(n):
+    """A barra dos consoles desliza quando eles não cabem"""
+    for lado in (0, 1, 1, -1, -1, -1):
+        r = a.telas(); e = next((e for e in r.iter("node") if e.get("text") in ("Todos", "Switch", "Wii U", "PS2", "Wii", "GameCube", "N64", "SNES") and "[" in e.get("bounds")), None)
+        if lado and e is not None: y = int(re.findall(r"\d+", e.get("bounds"))[1]) + 20; a.sh(f"input swipe {a.w * 4 // 5 if lado > 0 else a.w // 5} {y} {a.w // 5 if lado > 0 else a.w * 4 // 5} {y} 300"); time.sleep(1); r = a.telas()
+        for e in r.iter("node"):
+            b = list(map(int, re.findall(r"\d+", e.get("bounds") or "")))
+            if e.get("text") == n and len(b) == 4 and b[2] - b[0] > 30 and b[2] <= a.w: a.toque(e); time.sleep(5); return True
+    return a.toca(n, False, 5)
 def aba(n, *alvos, falta=()):
-    a.abre(22); a.toca(n, False, 5); a.confere("lista-" + n.lower(), *alvos); t = "\n".join(a.textos())
+    a.abre(22); vai(n); a.confere("lista-" + n.lower(), *alvos); t = "\n".join(a.textos())
     for x in falta: certo(f"lista {n}: sem {x}", re.search(x, t) is None)
     return t
 
@@ -37,7 +46,7 @@ try:
     v = re.search(r"(public:\S+) mounted (\S+)", a.sh("sm list-volumes all")); VOL, SD = v[1], "/storage/" + v[2]; F = SD + "/Forja"; K = F + "/Jogos"
 
     # 1. as pastas no cartão
-    pagina("vazio-no-cartao", "Tudo está no aparelho", "Passar tudo para o cartão SD", "Só criar as pastas no cartão", "Sistema e Saves", "PlayStation 2", "Super Nintendo"); a.toca("Só criar as pastas no cartão", True, 6); a.confere("criadas", "Pastas criadas no cartão"); a.toca("OK", False, 3)
+    pagina("vazio-no-cartao", "Tudo está no aparelho", "Passar tudo para o cartão SD", "Só criar as pastas no cartão", "Sistema e Saves", "Nintendo Switch"); a.toca("Só criar as pastas no cartão", True, 6); a.confere("criadas", "Pastas criadas no cartão"); a.toca("OK", False, 3)
     certo("no cartão, à vista só as três pastas", sorted(a.sh(f"ls {F}", ok=False).split()) == ["Jogos", "Saves", "Sistema"]); certo("nada mudou no aparelho", a.sha(J + "/Jogo A.iso") == sha(gow) and "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False))
     # 2. jogos nos dois lugares
     a.poe(K + "/Jogo B.iso", nfs); t = aba("PS2", "2 jogos", "God of War", "Need for Speed"); pagina("nos-dois", "Parte no aparelho, parte no cartão", "1 no aparelho e 1 no cartão SD")
@@ -56,7 +65,7 @@ try:
         ate("Nintendo 64 no", "Vão agora"); a.toca("Passar", False, 6); certo("só leitura: diz o motivo", ate("Não deu para passar", "só para leitura")); a.foto("so-leitura"); diz(f"      {a.textos()[:8]}"); a.toca("OK", False, 3)
     certo("só leitura: o jogo continua no aparelho", a.sha(J + "/coordenadas.n64") == sha(n64)); a.sh(f"mount -o remount,rw /mnt/media_rw/{v[2]}", ok=False); time.sleep(2)
     # 6. o cartão sai: os jogos de lá somem da lista, os daqui ficam, e tudo volta com ele
-    a.sh(f"sm unmount {VOL}", t=60); time.sleep(15); aba("SNES", "1 jogo"); a.toca("PS2", False, 5); a.confere("ps2-sem-cartao", "cartão"); certo("sem o cartão, os de PS2 não aparecem", "God of War" not in "\n".join(a.textos()))
+    a.sh(f"sm unmount {VOL}", t=60); time.sleep(15); aba("SNES", "1 jogo"); vai("PS2"); a.confere("ps2-sem-cartao", "cartão"); certo("sem o cartão, os de PS2 não aparecem", "God of War" not in "\n".join(a.textos()))
     a.sh(f"sm mount {VOL}", t=60); time.sleep(20); aba("PS2", "2 jogos")
     # 7. de volta, e depois tudo de uma vez
     pagina("volta", "PlayStation 2"); passa("PlayStation 2", "Aparelho", "ps2-de-volta", False); certo("deixar nos dois não apagou nada", tem(J + "/Jogo A.iso") and tem(K + "/Jogo A.iso")); aba("PS2", "2 jogos")

@@ -101,14 +101,6 @@ public final class Inicio {
     /** MainActivity.onResume */
     public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { Passagem.retoma(a); AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
-    /** The bar's Settings button on the PS2 tab */
-    public static boolean ajustes(Activity a) {
-        int k = console(a);
-        if (k == TODOS || k == SWITCH) return false;
-        a.startActivity(k == PS2 ? new Intent(a, AjustesPs2.class) : AjustesMais.intencao(a, de(k)));
-        return true;
-    }
-
     /** O alto de Ajustes: o que se usa no dia a dia, em poucas linhas. O resto fica em Avançado (SettingsPage) */
     public static void linhaSistema(Activity a, LinearLayout content) {
         LinearLayout c = PUi.listCard(a);
@@ -118,7 +110,10 @@ public final class Inicio {
                 v -> a.startActivity(new Intent(a, PaginaSistema.class)));
         Tela.linha(c, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
         Tela.linha(c, "controller", "Controles", PaginaControles.linha(a), v -> a.startActivity(new Intent(a, PaginaControles.class)));
-        Tela.linha(c, "quality", "Imagem e som de cada console", "Já vem no automático. Toque para mudar um deles", v -> consoles(a));
+        int k = console(a);   // na aba de um console, os ajustes dele ficam a um toque
+        if (k == PS2) Tela.linha(c, "quality", "Ajustes do PS2", "Imagem, som e controle dos jogos sem ajuste próprio", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
+        else if (k > SWITCH && Mais.de(de(k)) != null) Tela.linha(c, "quality", "Ajustes do " + JogosMais.nome(de(k)), "Imagem, som e controle dos jogos sem ajuste próprio", v -> a.startActivity(AjustesMais.intencao(a, de(k))));
+        else Tela.linha(c, "quality", "Imagem e som de cada console", "Já vem no automático. Toque para mudar um deles", v -> consoles(a));
         PUi.add(content, c, 12);
     }
     /** Os ajustes de cada console, numa lista só */

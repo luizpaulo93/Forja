@@ -304,7 +304,7 @@ public final class MainActivity extends Activity {
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "Tutorial",
                 "Tutorial: como usar o Forja", null, v -> app.forja.tela.Tutorial.abre(this, null)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Ajustes",
-                "Ajustes (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> { if (!app.forja.tela.Inicio.ajustes(this)) page(true); }));   // Forja: na aba PS2, os ajustes do PS2
+                "Ajustes (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> page(true)));   // Forja: sempre o mesmo lugar, em qualquer aba
         bar.addView(dev.peanuts.users.ProfileButton.make(this, () -> page(true)));   // the user playing now, with two users or more: Profile and switching (dev.peanuts.users)
     }
 
