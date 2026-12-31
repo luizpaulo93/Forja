@@ -77,7 +77,7 @@ public final class Celulares implements Fonte {
             if (t == 0) return null;
             if (t < 0) return t == -PROCURA || t == -PEDE ? pronto(novo(NAO).put((byte) OUTRA_VERSAO)) : null;
             ByteBuffer b = ByteBuffer.wrap(p, 0, n);
-            b.position(5);
+            ((java.nio.Buffer) b).position(5);   // no Android 13, o do ByteBuffer não existe
             switch (t) {
                 case PROCURA: { ByteBuffer r = novo(ACHEI).put(sorteado); poe(r, aparelho); poe(r, jogo); return pronto(r); }
                 case PEDE: return pede(p, n, b, de, nanos);

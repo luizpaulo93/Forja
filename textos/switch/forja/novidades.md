@@ -1,3 +1,10 @@
+## Forja 0.1.23
+
+- Jogar com o celular: ele vira o controle dos jogos de Wii e dos jogos de movimento de Wii U e de Switch, com giroscópio e botões na tela. Fica na página do jogo. No celular, use o Forja Controle, um app pequeno só para isso, ou o próprio Forja, em Ajustes, Controles.
+- Câmera mais rápida: na primeira vez, o app mede no seu aparelho se a leitura do corpo é mais rápida no processador, na placa de vídeo ou no chip de IA, e usa a melhor. O cartão da câmera mostra qual é.
+- Wii com a câmera: um toque na tela mostra os botões e leva o ponteiro para o dedo. Três segundos depois do último toque eles somem, e a mão volta a mandar.
+- Jogos de esporte com a câmera: ficou mais fácil apertar o A e o B com a outra mão, e o alto da tela mostra como e acende na hora.
+
 ## Forja 0.1.22
 
 - Jogar com a câmera: a mira acompanha a mão mais de perto e anda sem degraus, e o giro e a força chegam mais lisos ao jogo.

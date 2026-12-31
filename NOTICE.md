@@ -20,7 +20,7 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 | `assets/wiiu/dados.zip`, `graphicPacks`: resoluções, quadros e correções dos jogos de Wii U | [cemu_graphic_packs](https://github.com/cemu-project/cemu_graphic_packs) (commit 496df203), da comunidade do Cemu, sem mudanças | CC0 1.0 |
 | `libnxhost_movimento.so`: o motor de Switch com Joy-Con, usado só com a câmera | [Peanuts Native](https://github.com/igawa6/peanuts-native) 0.2.3-1 (commit cd676cc), compilado por `.github/workflows/nucleo-switch.yml` com o patch de `nativo/switch` | GPL-3.0-or-later |
 | `assets/movimento`: os modelos que acham a mão na imagem da câmera | [BlazePose GHUM Lite](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker), do Google, no pacote do [MediaPipe](https://github.com/google-ai-edge/mediapipe) | Apache-2.0 |
-| `libtensorflowlite_jni.so`: o que roda esses modelos | [TensorFlow Lite](https://github.com/tensorflow/tensorflow) 2.16.1, do Google | Apache-2.0 |
+| `libtensorflowlite_jni.so` e `libtensorflowlite_gpu_jni.so`: o que roda esses modelos | [TensorFlow Lite](https://github.com/tensorflow/tensorflow) 2.16.1, do Google | Apache-2.0 |
 | As letras Space Grotesk e Inter, na tela do Wii U | [Space Grotesk](https://github.com/floriankarsten/space-grotesk) e [Inter](https://github.com/rsms/inter) | OFL-1.1 (`wiiu/src/main/res/raw`) |
 | `retro/src/main/cpp/xbrz`: o filtro que redesenha os contornos no Super Nintendo | [xBRZ](https://sourceforge.net/projects/xbrz/), de Zenju | GPL-3.0 (`xbrz-license.txt`) |
 | `retro/src/main/cpp/libretro.h` | [libretro](https://github.com/libretro/RetroArch) | MIT |

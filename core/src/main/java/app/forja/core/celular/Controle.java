@@ -39,7 +39,7 @@ public final class Controle {
         try {
             if (tipo(p, n) != ACHEI) return null;
             ByteBuffer b = ByteBuffer.wrap(p, 0, n);
-            b.position(5);
+            ((java.nio.Buffer) b).position(5);   // no Android 13, o do ByteBuffer não existe
             byte[] s = bytes(b, 8);
             String a = texto(b), j = texto(b);
             return new Achado(de, a.isEmpty() ? "Forja" : a, j, s);
@@ -78,7 +78,7 @@ public final class Controle {
             ByteBuffer b = ByteBuffer.wrap(p, 0, n);
             int t = tipo(p, n);
             if (t == 0) return false;
-            b.position(5);
+            ((java.nio.Buffer) b).position(5);   // no Android 13, o do ByteBuffer não existe
             if (t == NAO && estado == Estado.PEDINDO) { int q = b.get(); estado = q == CHEIO ? Estado.CHEIO : q == RECUSADO ? Estado.RECUSADO : Estado.OUTRA_VERSAO; }
             else if (t == ACEITO && estado == Estado.PEDINDO) {
                 int j = b.get(), qual = b.get();
