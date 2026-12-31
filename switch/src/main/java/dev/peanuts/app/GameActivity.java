@@ -1703,15 +1703,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         inputManager.registerInputDeviceListener(this, ui);
         padMotion = new PadMotion();
         order = new PadOrder(new PadOrder.Host() {
-            @Override public int add(PadOrder.Pad p) { if (MovimentoSwitch.ajuda()) return 0; padSetup(p.id); int pl = Native.deviceAdded(p.id, p.name, false); if (pl >= 0) padConnected(p.id); return pl; }
+            @Override public int add(PadOrder.Pad p) { if (MovimentoSwitch.ajuda(p.id)) return Math.max(0, Native.devicePlayer(MovimentoSwitch.de(p.id))); padSetup(p.id); int pl = Native.deviceAdded(p.id, p.name, false); if (pl >= 0) padConnected(p.id); return pl; }
             @Override public int first(PadOrder.Pad p) {
-                if (MovimentoSwitch.ativo()) return MovimentoSwitch.ajuda() ? 0 : Native.devicePlayer(p.id);   // Forja: quem está na câmera continua o primeiro
+                if (MovimentoSwitch.ativo()) return Native.devicePlayer(MovimentoSwitch.de(p.id));   // Forja: quem está na câmera continua o primeiro
                 int pl = Native.deviceFirst(p.id, p.name);
                 if (pl == 0 && rumble != null) rumble.reroute(pads);   // two players traded devices: each gets its device's vibrator
                 return pl;
             }
             @Override public int player(int id) { return Native.devicePlayer(MovimentoSwitch.de(id)); }
-            @Override public void release(int id) { Native.deviceRemoved(id); Native.note("input: device " + id + " lets its player go: the game is on a TV or monitor with a controller"); }
+            @Override public void release(int id) { MovimentoSwitch.saiu(id); Native.deviceRemoved(id); Native.note("input: device " + id + " lets its player go: the game is on a TV or monitor with a controller"); }
         }, Prefs.padFirst(this), onTv());
         rotationWatch.displaysChanged = () -> { if (order != null) order.tv(onTv()); };   // docking, a TV or monitor connected or gone
         ui.postDelayed(padPlayers, 1000);
@@ -2128,6 +2128,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Native.deviceRemoved(id); deviceAxes.remove(id);
         if (padMotion != null) padMotion.detach(id);
         if (order != null) order.removed(id);
+        MovimentoSwitch.saiu(id);
         if (pads.remove(id)) {   // reroute rumble when a gamepad disconnects
             if (pads.isEmpty()) controls.setGamepad(false);   // the last one gone: Auto shows the on-screen controls again
             if (rumble != null) rumble.reroute(pads);

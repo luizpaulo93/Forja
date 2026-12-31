@@ -242,7 +242,7 @@ public final class Tutorial extends Activity {
         c.p("Botões na tela", "Aparecem quando não há controle. Tamanho, lugar e transparência mudam no menu dentro do jogo.");
         c.p("Menu dentro do jogo", "Deslize a partir da borda da tela ou use Voltar do Android. Dali você salva, muda ajustes e sai.");
         c.p("Movimento no Wii", "O app usa o giroscópio do controle, ou o do próprio aparelho. Para apontar, toque na tela ou use o analógico direito.");
-        c.p("Jogar com a câmera", "Nos jogos de movimento de Wii, Wii U e Switch, a página do jogo tem Jogar com a câmera: a sua mão vira o controle, e até duas pessoas jogam ao mesmo tempo. Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros. A imagem não é gravada nem enviada, e a câmera desliga ao sair do jogo.");
+        c.p("Jogar com a câmera", "Nos jogos de movimento de Wii, Wii U e Switch, a página do jogo tem Jogar com a câmera: a sua mão vira o controle, e até duas pessoas jogam ao mesmo tempo. Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros. Os controles ligados continuam valendo nos menus e nos botões: o primeiro é da primeira pessoa, o segundo da segunda. A imagem não é gravada nem enviada, e a câmera desliga ao sair do jogo.");
         c.p("Botões com o corpo", "Nos jogos de esporte, o braço livre erguido acima da cabeça é o A, e aberto para o lado é o B. No boliche do Wii Sports, deixe o braço aberto, balance a outra mão e feche o braço na hora de soltar a bola.");
 
         c = novo("problemas", PROBLEMAS, "question", "Quando algo dá errado", "Os problemas mais comuns e a saída", false);

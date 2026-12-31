@@ -3,6 +3,8 @@ package app.forja.dolphin
 
 import android.os.SystemClock
 import android.util.Log
+import android.view.InputDevice
+import android.view.MotionEvent
 import app.forja.core.Pastas.Console
 import app.forja.core.movimento.Jogadores
 import app.forja.movimento.CartaoMovimento.Botao
@@ -11,6 +13,7 @@ import app.forja.tela.Camera
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
 import org.dolphinemu.dolphinemu.features.input.model.InputOverrider
 import org.dolphinemu.dolphinemu.features.input.model.InputOverrider.ControlId
+import kotlin.math.abs
 
 /**
  * Jogar com o corpo nos jogos de Wii: cada pessoa na frente da câmera segura um Wii Remote com o MotionPlus, ou um com o Nunchuk na outra mão. O movimento entra por
@@ -34,6 +37,8 @@ object Movimento : CenaMovimento.Console {
     private val mirando = BooleanArray(2)
     /** O dedo na tela aponta no lugar da mão, até um pouco depois de sair dela */
     @Volatile private var dedo = 0L
+    /** O direcional direito do controle de cada um também, para escolher nos menus */
+    private val alavanca = LongArray(2)
 
     /** Antes de o motor ligar, para os controles já nascerem certos */
     fun prepara(a: JogoDolphin, nome: String) {
@@ -56,6 +61,17 @@ object Movimento : CenaMovimento.Console {
     fun volta() { cena?.volta() }
     fun para() { cena?.para() }
     fun tocou() { dedo = SystemClock.elapsedRealtime() }
+    /** Um controle de verdade mexeu: se foi o direcional direito, a mira é dele por um instante */
+    fun mexeu(e: MotionEvent) {
+        val x = escolha ?: return
+        if (!x.ajuda || e.source and InputDevice.SOURCE_JOYSTICK != InputDevice.SOURCE_JOYSTICK) return
+        val d = e.device ?: return
+        val eixos = if (d.getMotionRange(MotionEvent.AXIS_Z) != null && d.getMotionRange(MotionEvent.AXIS_RZ) != null) intArrayOf(MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ) else intArrayOf(MotionEvent.AXIS_RX, MotionEvent.AXIS_RY)
+        if (eixos.none { abs(e.getAxisValue(it)) > .15f }) return
+        val agora = SystemClock.elapsedRealtime()
+        // dois controles com o mesmo nome não se distinguem aqui: a mira espera nos dois
+        for (j in 0 until x.pessoas) if (Controles.nomeDe(j) == d.name) alavanca[j] = agora
+    }
 
     override fun manda(j: Jogadores, nanos: Long) {
         for (i in 0 until j.quantos()) {
@@ -64,8 +80,9 @@ object Movimento : CenaMovimento.Console {
             j.sensores(i, nanos, m)
             for (v in m) par(v)
             if (escolha?.nunchuk == true) { j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
-            if (i == 0 && SystemClock.elapsedRealtime() - dedo < 1500) continue
-            val mira = j.aponta(i, p)
+            val agora = SystemClock.elapsedRealtime()
+            if (i == 0 && agora - dedo < 1500) continue
+            val mira = agora - alavanca[i] >= 1500 && j.aponta(i, p)
             if (mira) {
                 InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_X, p[0].toDouble())
                 InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_Y, p[1].toDouble())

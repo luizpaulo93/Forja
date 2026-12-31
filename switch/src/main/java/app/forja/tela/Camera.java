@@ -27,7 +27,7 @@ public final class Camera {
         /** Um ou dois jogadores na frente da câmera */
         public final int pessoas;
         public final boolean[] direita;
-        /** O controle ligado aperta os botões do jogador da câmera, em vez de ser outro jogador. Só com uma pessoa nela */
+        /** O controle ligado aperta os botões do jogador da câmera, em vez de ser outro jogador. Com duas pessoas, cada uma tem o seu, e quem sobra é outro jogador */
         public final boolean ajuda;
         /** O braço livre faz o A e o B; ou a outra mão segura o Nunchuk */
         public final boolean gestos, nunchuk;
@@ -54,7 +54,7 @@ public final class Camera {
         boolean[] d = new boolean[n];
         for (int i = 0; i < n; i++) d[i] = !"esquerda".equals(o.proprio(chave, i == 0 ? MAO : MAO2));
         boolean nunchuk = k == Console.WII && nunchuk(o, chave, p);
-        return new Escolha(n, d, n == 1 && !"outro".equals(o.proprio(chave, CONTROLE)), p.gestos && !nunchuk, nunchuk);
+        return new Escolha(n, d, !"outro".equals(o.proprio(chave, CONTROLE)), p.gestos && !nunchuk, nunchuk);
     }
     private static boolean nunchuk(Opcoes o, String chave, JogosDeMovimento.Perfil p) { String v = o.proprio(chave, LIVRE); return v == null ? p.nunchuk : v.equals("nunchuk"); }
 
@@ -76,7 +76,7 @@ public final class Camera {
             escolhe(a, c, "controller", e.pessoas == 1 ? "Mão que segura o controle" : "Mão do jogador " + (i + 1), new String[] {"Direita", "Esquerda"}, e.direita[i] ? 0 : 1, w -> opcoes(a, k).escreve(chave, q, w == 0 ? null : "esquerda"), refaz);
         }
         if (k == Console.WII && p.gestos) escolhe(a, c, "motion", "Outra mão", new String[] {"Faz o A e o B", "Segura o Nunchuk"}, e.nunchuk ? 1 : 0, w -> opcoes(a, k).escreve(chave, LIVRE, w == 1 ? "nunchuk" : "botoes"), refaz);
-        if (e.pessoas == 1) escolhe(a, c, "buttons", "Controle ligado", new String[] {"Ajuda quem está na câmera", "É outro jogador"}, e.ajuda ? 0 : 1, w -> opcoes(a, k).escreve(chave, CONTROLE, w == 0 ? null : "outro"), refaz);
+        escolhe(a, c, "buttons", "Controle ligado", new String[] {"Ajuda quem está na câmera", "É outro jogador"}, e.ajuda ? 0 : 1, w -> opcoes(a, k).escreve(chave, CONTROLE, w == 0 ? null : "outro"), refaz);
     }
 
     private interface Poe { void poe(int qual); }

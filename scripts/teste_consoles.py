@@ -294,6 +294,22 @@ def g_da_tela(nome):
     im = Image.open(tira(nome)).convert("RGB"); w, h = im.size
     return [v / 255 * 4 - 2 for v in im.getpixel((w // 4, h // 5))]
 def cameras(): return re.findall(r"Client Package Name: ([\w.]+)", sh("dumpsys media.camera", ok=False))
+class Controle:
+    """Um controle de mentira, com botões e direcionais, ligado pelo próprio Android (uinput)"""
+    def __init__(self, n):
+        import json
+        self.n = n; self.p = subprocess.Popen(["adb", "shell", "uinput", "-"], stdin=subprocess.PIPE)
+        eixo = lambda c, v: {"code": c, "info": {"value": 0, "minimum": -v, "maximum": v, "fuzz": 0, "flat": 0, "resolution": 0}}
+        self.manda({"id": n, "command": "register", "name": f"Controle {n}", "vid": 1118, "pid": 736 + n, "bus": "bluetooth",
+            "configuration": [{"type": 100, "data": [1, 3]}, {"type": 101, "data": [304, 305, 307, 308, 310, 311, 314, 315, 316, 317, 318]}, {"type": 103, "data": [0, 1, 2, 5, 16, 17]}],
+            "abs_info": [eixo(c, 32767) for c in (0, 1, 2, 5)] + [eixo(16, 1), eixo(17, 1)]})
+    def manda(self, x):
+        import json
+        self.p.stdin.write((json.dumps(x) + "\n").encode()); self.p.stdin.flush()
+    def botoes(self, baixo, *k): self.manda({"id": self.n, "command": "inject", "events": [v for c in k for v in (1, c, int(baixo))] + [0, 0, 0]})
+    def sai(self): self.p.stdin.close(); self.p.wait(20)
+
+
 def camera():
     """A câmera no lugar do Wii Remote: só no jogo da lista, desligada de fábrica, com a permissão pedida só ao ligar, e o movimento de uma pessoa chegando ao jogo"""
     import statistics
@@ -326,6 +342,10 @@ def camera():
         seg = subprocess.Popen(["adb", "shell", f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 9000"]); time.sleep(3); a = g_da_tela("camera-botao-a"); diz(f"com o A apertado: {a}")
         if min(a) < 1.9: falhas.append("camera: o botão A não chegou ao jogo")
         seg.wait()
+    # um controle de verdade continua a apertar os botões do jogo, com a câmera ligada
+    c = Controle(1); time.sleep(6); c.botoes(True, 304, 305); time.sleep(3); a = g_da_tela("camera-controle"); c.botoes(False, 304, 305); diz(f"com o A do controle: {a}")
+    if min(a) < 1.9: falhas.append("camera: o botão do controle de verdade não chegou ao jogo")
+    c.sai()
     volta(); time.sleep(2); foto("camera-menu"); volta(); time.sleep(3)
     sh("input keyevent 3"); time.sleep(6); diz(f"câmera em uso depois de sair: {cameras()}")
     if PAC in cameras(): falhas.append("camera: continuou ligada fora do jogo")
@@ -371,6 +391,13 @@ def camera_wii():
             seg = subprocess.Popen(["adb", "shell", f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 9000"]); time.sleep(3.5); im = quadro(tira(f"camera-wii-a-{j}")); seg.wait(); r = [min(cor(im, 460, y)[:2]) for y in (350, 410)]
             diz(f"A do jogador {j}: {r}")
             if r[j - 1] < 180: falhas.append(f"camera-wii: o A do jogador {j} não chegou")
+    # dois controles de verdade, um para cada pessoa na câmera, e nenhum aperta pelo outro
+    cs = [Controle(1), Controle(2)]; time.sleep(8); m = []
+    for k, c in enumerate(cs):
+        c.botoes(True, 304); time.sleep(2.5); im = quadro(tira(f"camera-wii-controle-{k + 1}")); c.botoes(False, 304); time.sleep(1); m.append([min(cor(im, 460, y)[:2]) >= 180 for y in (350, 410)])
+    diz(f"A dos controles, por jogador: {m}")
+    if sorted(m) != [[False, True], [True, False]]: falhas.append("camera-wii: os dois controles não ficaram um para cada jogador")
+    for c in cs: c.sai()
     volta(); time.sleep(2); foto("camera-wii-menu"); volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(6)
     if PAC in cameras(): falhas.append("camera-wii: continuou ligada fora do jogo")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-60:]))

@@ -48,11 +48,14 @@ object Movimento : CenaMovimento.Console {
     fun mapeia(c: Context) {
         val x = e
         if (!ativo || x == null) return
-        for ((i, d) in AutoControllerMapping.listAutoMappableControllers().withIndex()) {
-            val vaga = if (x.ajuda) VAGA else VAGA + x.pessoas + i
-            if (vaga >= NativeInput.MAX_CONTROLLERS) return
-            if (d.descriptor in NativeInput.getMappedControllerDescriptors(vaga)) continue
-            if (!x.ajuda && !(NativeInput.saveControllerTypeProfile(PRO, NativeInput.EmulatedControllerType.PRO) && NativeInput.useControllerProfileInRunningGame(vaga, PRO))) continue
+        val l = AutoControllerMapping.listAutoMappableControllers()
+        val donos = (VAGA until NativeInput.MAX_CONTROLLERS).associateWithTo(HashMap<Int, Set<String>>()) { NativeInput.getMappedControllerDescriptors(it).toSet() }
+        for (d in l) {
+            if (donos.values.any { d.descriptor in it }) continue   // já tem a sua vaga, e não muda dela quando outro controle sai
+            // o primeiro controle é do primeiro na câmera, o segundo do segundo; quem sobra é outro jogador
+            val vaga = ((if (x.ajuda) VAGA else VAGA + x.pessoas) until NativeInput.MAX_CONTROLLERS).firstOrNull { v -> l.none { it.descriptor in donos.getValue(v) } } ?: return
+            donos[vaga] = donos.getValue(vaga) + d.descriptor
+            if (vaga >= VAGA + x.pessoas && !(NativeInput.saveControllerTypeProfile(PRO, NativeInput.EmulatedControllerType.PRO) && NativeInput.useControllerProfileInRunningGame(vaga, PRO))) continue
             InputMapper.mapAllInputs(d.id, vaga, AutoControllerMapping.defaultLayout(c))
         }
     }

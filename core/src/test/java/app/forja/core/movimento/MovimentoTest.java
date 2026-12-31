@@ -236,4 +236,13 @@ public class MovimentoTest {
         assertNotNull(JogosDeMovimento.daSwitch("0100965017338000", null)); assertNotNull(JogosDeMovimento.daSwitch("0000000000000000", "Nintendo Switch Sports"));
         assertNull(JogosDeMovimento.daSwitch("0100C49025D3E000", "EA SPORTS FC 27")); assertNull(JogosDeMovimento.daSwitch("010000000000F000", "Super Mario Bros. Wonder"));
     }
+
+    @Test public void cadaControleTemOSeuJogador() {
+        Ajudantes a = new Ajudantes(2);
+        assertEquals(0, a.entra(9)); assertEquals(1, a.entra(4)); assertEquals(-1, a.entra(7));   // o terceiro é outro jogador
+        assertEquals(0, a.entra(9));
+        a.sai(9);
+        assertEquals(1, a.de(4)); assertEquals(-1, a.de(9));   // o do jogador 2 não muda quando o do 1 sai
+        assertEquals(0, a.entra(7));
+    }
 }

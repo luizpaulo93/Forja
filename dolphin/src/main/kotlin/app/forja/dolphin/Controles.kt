@@ -133,7 +133,11 @@ object Controles {
             poe("Nunchuk/Buttons/C", p.usa("Button L1", "Button B")); poe("Nunchuk/Buttons/Z", p.l2Botao())
             for (i in 0..3) poe("Nunchuk/Stick/${DIRECOES[i]}", p.esquerdo(i))
             for (e in listOf("X", "Y", "Z")) poe("Nunchuk/Shake/$e", p.usa("Button R3"))
-        } else for (i in 0..3) if (p.cruz(i).isEmpty()) poe("D-Pad/${DIRECOES[i]}", p.esquerdo(i))
+        } else for (i in 0..3) {
+            // na câmera, com o Wii Remote sozinho, o direcional esquerdo também anda nos menus
+            if (camera > 0) { removeAll { it.startsWith("D-Pad/${DIRECOES[i]} ") }; poe("D-Pad/${DIRECOES[i]}", listOf(p.cruz(i), "(" + p.esquerdo(i) + " > 0.5)").filter { it.isNotEmpty() }.joinToString(" | ")) }
+            else if (p.cruz(i).isEmpty()) poe("D-Pad/${DIRECOES[i]}", p.esquerdo(i))
+        }
     }.joinToString("\n", postfix = "\n")
 
     // ---- Pôr e guardar ----
@@ -156,11 +160,15 @@ object Controles {
     /** Quantos controles de verdade há agora */
     var quantos = 0
         private set
+    @Volatile private var nomes: List<String> = emptyList()
+    /** O nome, como o Android o dá, do controle que está com o jogador i */
+    fun nomeDe(i: Int): String? = nomes.getOrNull(i)
 
     @Synchronized
     fun aplica() {
         val ps = pads()
         quantos = ps.size
+        nomes = ps.map { it.nome.split('/', limit = 3).last() }   // "Android/0/nome"
         val noWii = SoDoJogo.console == Console.WII
         val tipo = if (noWii) tipo() else "gc"
         val l = ArrayList<Um>()

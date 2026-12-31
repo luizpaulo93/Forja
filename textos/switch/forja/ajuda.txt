@@ -1339,8 +1339,8 @@ faz: Diz com qual mão o jogador 2, à direita na imagem do cartão, segura o co
 
 # Mais: Controle ligado
 faz: Diz o que um controle comum, por Bluetooth ou cabo, faz enquanto você joga pela câmera.
-quando: Ajuda quem está na câmera: os botões dele são os seus, bom para os menus. É outro jogador: um joga pela câmera e o outro no controle.
-melhor: Ajuda, se você joga só. Com duas pessoas na câmera, os controles são sempre os jogadores seguintes.
+quando: Ajuda quem está na câmera: o controle segue nos menus, nas escolhas e nos botões, e a câmera dá só o movimento. É outro jogador: um joga pela câmera e o outro no controle.
+melhor: Ajuda. Com duas pessoas na câmera, o primeiro controle é da primeira e o segundo da segunda. Os que sobrarem são os jogadores seguintes.
 
 # Mais: Outra mão
 faz: Diz o que a mão livre faz. Com o Nunchuk, ela também manda força para o jogo, como no boxe do Wii Sports.
@@ -1368,5 +1368,5 @@ faz: Diz com qual mão o jogador 2, à direita na imagem do cartão, segura o co
 
 # Controle ligado
 faz: Diz o que um controle comum, por Bluetooth ou cabo, faz enquanto você joga pela câmera.
-quando: Ajuda quem está na câmera: os botões dele são os seus, bom para os menus. É outro jogador: um joga pela câmera e o outro no controle.
-melhor: Ajuda, se você joga só. Com duas pessoas na câmera, os controles são sempre os jogadores seguintes.
+quando: Ajuda quem está na câmera: o controle segue nos menus, nas escolhas e nos botões, e a câmera dá só o movimento. É outro jogador: um joga pela câmera e o outro no controle.
+melhor: Ajuda. Com duas pessoas na câmera, o primeiro controle é da primeira e o segundo da segunda. Os que sobrarem são os jogadores seguintes.
