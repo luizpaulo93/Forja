@@ -50,14 +50,14 @@ final class Botoes extends View {
         float w = getWidth(), h = getHeight(), m = w / 2, g = d(14);
         if (w == 0 || desenho < 0) return;
         if (desenho == SWITCH) {
-            barra("L", C, g, h * .02f, m - g / 2, h * .11f); barra("R", Z, m + g / 2, h * .02f, w - g, h * .11f);
+            barra("L", C, g, h * .02f, m - g / 2, h * .11f); barra("R", app.forja.core.celular.Recado.Z, m + g / 2, h * .02f, w - g, h * .11f);
             ax = m; ay = h * .27f; raio = Math.min(w * .22f, h * .12f);
             bola("−", MENOS, w * .14f, h * .45f, d(26)); bola("Centro", CENTRALIZA, m, h * .45f, d(30)); bola("+", MAIS, w * .86f, h * .45f, d(26));
             float r = Math.min(w * .14f, h * .075f), cy = h * .7f, k = r * 1.75f;
             bola("X", UM, m, cy - k, r); bola("Y", DOIS, m - k, cy, r); bola("A", A, m + k, cy, r); bola("B", B, m, cy + k, r);
         } else if (desenho == WII_NUNCHUK) {
             ax = w * .3f; ay = h * .14f; raio = Math.min(w * .22f, h * .11f);
-            bola("C", C, w * .76f, h * .07f, d(32)); barra("Z", Z, w * .58f, h * .15f, w - g, h * .25f);
+            bola("C", C, w * .76f, h * .07f, d(32)); barra("Z", app.forja.core.celular.Recado.Z, w * .58f, h * .15f, w - g, h * .25f);
             cruz(w * .27f, h * .42f, Math.min(w * .08f, h * .04f));
             bola("A", A, w * .74f, h * .42f, Math.min(w * .19f, h * .1f));
             bola("−", MENOS, w * .2f, h * .6f, d(24)); bola("Home", CASA, m, h * .6f, d(26)); bola("+", MAIS, w * .8f, h * .6f, d(24));
