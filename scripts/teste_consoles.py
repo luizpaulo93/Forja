@@ -425,7 +425,9 @@ def camera_wii(parte):
         v = []
         for lado in (-1, 1):
             for c in cs: c.manda({"id": c.n, "command": "inject", "events": [3, 2, lado * 20000, 0, 0, 0]})
-            time.sleep(9); v.append(azul(tira(f"camera-wii-direcional-{lado}"))); diz(f"      direcional direito em {lado}: a prova vê a mira em {v[-1]}")
+            o = []
+            for q in range(6): time.sleep(4); o.append(azul(tira(f"camera-wii-direcional-{lado}-{q}")))
+            v.append(o[-1]); diz(f"      direcional direito em {lado}: a prova vê a mira em {o}")
         for c in cs: c.manda({"id": c.n, "command": "inject", "events": [3, 2, 0, 0, 0, 0]})
         if not all(v) or v[1][0] - v[0][0] < .2: falhas.append("camera-wii: o direcional direito não leva a mira com a câmera ligada")
     if parte != "camera-wii": diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-30:])); return
