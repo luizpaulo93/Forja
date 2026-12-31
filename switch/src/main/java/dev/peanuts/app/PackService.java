@@ -1463,6 +1463,21 @@ public final class PackService extends Service {
         // Forja: a conversão ao lado ainda pode estar escrevendo o arquivo; o decodificador espera por ela antes de ligar (rewrite_wait.py)
         if (hasPnkOnlyProfile && s.equals("split")) PackEngine.setenv("DM_PROFILE_PATH", new File(pack, "profile.bin").getPath());
         PackEngine.setenv("DM_UE_MODULES", pack.getPath());
+        // Forja: uma versão que o kit não conhece (Tentar assim mesmo). As tabelas de shaders do kit são de outra versão, então não servem para conferir o decodificador livre
+        // nem para dizer o que traduzir: vale a saída dele, sem o decodificador do jogo para comparar, e a separação da própria versão entra no lugar das tabelas. Se ele
+        // parar no meio, a separação roda de novo com o do jogo
+        final boolean outra = outraVersao(j);
+        final File soOoz = new File(od, "so-ooz");
+        final boolean livre = outra && !checking && pyLib != null && s.equals("split") && !soOoz.exists() && new File(PackNative.repo(), "games/" + j.titleId() + "/shader_map.tsv").isFile();
+        if (livre) {
+            Files.deleteIfExists(new File(getNoBackupFilesDir(), "reuse/" + j.titleId() + "/ooz.refused").toPath());
+            PackEngine.setenv("DM_UE_HOST_LIB", "");
+            stepLog(j, "split: versão " + j.version() + " fora do kit, com o decodificador livre e sem comparar com as tabelas do kit");
+        }
+        boolean daqui = new File(split, "shader_map.tsv").isFile(), tabelas = outra && (s.equals("shaders") || s.equals("pack")) && (daqui || new File(od, "jogo/" + j.titleId() + "/game.tsv").isFile());
+        if (tabelas && daqui) OutraVersao.tabelas(new File(PackNative.repo(), "games/" + j.titleId()), split, new File(od, "jogo/" + j.titleId()));
+        PackEngine.setenv("DM_GAMES_DIR", tabelas ? new File(od, "jogo").getPath() : "");
+        PackEngine.setenv("DM_GAMES_FIRST", tabelas ? "1" : "");
         PackEngine.setenv("PN_REWRITE_BESIDE_DONE", beside != null ? RewriteBeside.doneFile(besidePid(j)).getPath() : "");   // the split waits on it before the game's own decoder needs the rewritten modules (rewrite_wait.py, #120)
         // the split decodes Oodle streams with the open-source ooz decoder (libunoodle.so from third_party/ooz, GPL-3.0-or-later, in a worker process of
         // DM_UE_HOST's command, as the game's decoder is), which needs no rewritten modules, so it does not wait for the rewrite beside it. Its output counts only when the
@@ -1570,6 +1585,13 @@ public final class PackService extends Service {
         stepLog(j, s + ": the tool ended with code " + code + " after " + sec / 60 + " min " + sec % 60 + " s");   // the logs had a time only where a step began
         if (code == PackEngine.INTERRUPTED) return "interrupted";
         if (checking && code == 3) return null;   // shader_reuse.py full_check's DIFFER: the check is done (it replaced the library where the pack held it), no tool failure
+        if (livre && code != 0 && code != 137 && !String.valueOf(tail.reason()).contains("emory")) {   // sem memória, o aviso é outro
+            Files.write(soOoz.toPath(), new byte[0]);
+            stepLog(j, "split: o decodificador livre não bastou (" + tail.reason() + "); de novo com o do jogo");
+            Outputs.delete(split);
+            j.stepState("split", "pending");
+            return "interrupted";   // work() volta à primeira etapa que falta
+        }
         if (code != 0) {
             String why = tail.reason();   // the last [RED] line, or a traceback's last line after it (PrepareText.StopReason)
             failure = outraVersao(j, PrepareText.toolStopped(Job.STEP_TEXT[i], code, why, log.getPath()));
@@ -1592,12 +1614,27 @@ public final class PackService extends Service {
 
     /** Forja: a montagem de uma versão que o kit não conhece, feita com Tentar assim mesmo, parou: o cartão diz qual versão falta, e não que o erro é inesperado */
     private PrepareText.Failure outraVersao(Job j, PrepareText.Failure f) {
-        if (!j.tryAnyway()) return f;
+        if (!outraVersao(j)) return f;
         try {
             Profile p = Profile.of(j.titleId());
-            if (p == null || p.buildMap().isEmpty() || !DumpCheck.check(j.dump(), false, true).untested) return f;
             return PrepareText.outraVersao(f, p.name, DumpLayout.shownVersion(j.dump(), j.version()), p.supportedShort(), p.buildMap().size() == 1 && java.util.Collections.max(p.buildMap().keySet()) > j.version());
         } catch (RuntimeException e) { Log.w(TAG, "outra versão", e); return f; }
+    }
+
+    private String outraDe;
+    private boolean outraSim;
+    /** Os arquivos são de uma versão que o kit não conhece, e a pessoa quis montar assim mesmo. Lido dos arquivos uma vez por montagem */
+    private boolean outraVersao(Job j) {
+        if (!j.tryAnyway() || engine.simulated() || j.program() > 0) return false;
+        String de = j.titleId() + " " + j.version() + " " + j.dump();
+        if (!de.equals(outraDe)) {
+            try {
+                Profile p = Profile.of(j.titleId());
+                outraSim = p != null && !p.buildMap().isEmpty() && DumpCheck.check(j.dump(), false, true).untested;
+                outraDe = de;
+            } catch (RuntimeException e) { Log.w(TAG, "outra versão", e); return false; }
+        }
+        return outraSim;
     }
 
     /** The steps that finished in this run of the job (work()): a step whose outputs are already gone again is not run a third time */
