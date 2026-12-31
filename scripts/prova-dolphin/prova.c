@@ -1,3 +1,4 @@
+#include <stdlib.h>
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Um programa de teste para o GameCube e o Wii, feito para o Forja: conta os quadros e pinta a tela com a conta, um dígito hexadecimal em cada cor. A foto da tela diz
  * então em que quadro ele está, e se voltou ao mesmo ponto depois de fechado. No meio, uma fila de quadrados acende com os botões A, B, direita e cima. Embaixo dela,
@@ -129,6 +130,14 @@ int main(void) {
 #endif
             float y = 350 + j * 60, a[3] = {q->gforce.x, q->gforce.y, q->gforce.z}; int mp = ha && q->exp.type == EXP_MOTION_PLUS;
             int r[3] = {mp ? q->exp.mp.rx : 0, mp ? q->exp.mp.ry : 0, mp ? q->exp.mp.rz : 0};
+#ifdef GIRO   /* o giro é um pulso de poucos quadros entre duas leituras da câmera: o quadrado guarda o maior por 60 quadros, para a foto da tela pegar */
+            static int pico[2][3], desde[2][3], tem[2];
+            tem[j] = mp ? tem[j] + 1 : 0;
+            for (int i = 0; i < 3; i++) {
+                if (tem[j] < 30 || quadro - desde[j][i] > 60 || abs(r[i] - 8063) > abs(pico[j][i] - 8063)) { pico[j][i] = r[i]; desde[j][i] = quadro; }
+                r[i] = pico[j][i];
+            }
+#endif
             for (int i = 0; i < 3; i++) { float v = 128 + a[i] * 40; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(60 + i * 60, y, 24, t, ha ? t : 0, ha ? t : 0); }
             for (int i = 0; i < 3; i++) { float v = 128 + (r[i] - 8063) / 24.f; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(260 + i * 60, y, 24, mp ? t : 255, mp ? t : 0, t); }
             quadrado(460, y, 24, q->btns_h & WPAD_BUTTON_A ? 255 : 0, q->btns_h & WPAD_BUTTON_A ? 255 : 0, 0); quadrado(520, y, 24, q->btns_h & WPAD_BUTTON_B ? 255 : 0, q->btns_h & WPAD_BUTTON_B ? 255 : 0, 0);
