@@ -42,8 +42,7 @@ def terminou(nome, *arqs):
 
 try:
     a = Celular("emulator-5554", "tablet"); a.adb("root", ok=False); time.sleep(5); a.adb("wait-for-device"); a.instala(); a.abre(14)
-    a.sh("sm set-virtual-disk true"); time.sleep(8); disco = re.search(r"disk:\S+", a.sh("sm list-disks")); a.sh(f"sm partition {disco[0]} public", t=120); time.sleep(12)
-    v = re.search(r"(public:\S+) mounted (\S+)", a.sh("sm list-volumes all")); SD = "/storage/" + v[2]; F, J = SD + "/Forja", RAIZ + "/Jogos"; K = F + "/Jogos"; nome = "Jogo Grande.iso"; parte = f"{K}/.{nome}.parte"
+    v = ("",) + a.cartao_virtual(); SD = "/storage/" + v[2]; F, J = SD + "/Forja", RAIZ + "/Jogos"; K = F + "/Jogos"; nome = "Jogo Grande.iso"; parte = f"{K}/.{nome}.parte"
     a.poe(J + "/A pequeno.iso", iso("SLUS_214.94")); p1 = a.sha(J + "/A pequeno.iso"); h = grande(nome, "SCUS_974.81", 230)
 
     # 1. o app é fechado à força no meio do arquivo grande, duas vezes

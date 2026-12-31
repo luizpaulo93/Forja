@@ -42,8 +42,7 @@ try:
     a = Celular("emulator-5554", "tablet"); a.adb("root", ok=False); time.sleep(5); a.adb("wait-for-device"); a.instala(); a.abre(14)
     J = RAIZ + "/Jogos"; gow, nfs = iso("SCUS_974.81"), iso("SLUS_214.94"); rom = baixa("SNES/master/PPU/Mode7/Perspective/Perspective.sfc"); n64 = baixa("N64/master/RDP/TextureCoordinates/TextureCoordinates.N64")
     a.poe(J + "/Jogo A.iso", gow); a.poe(J + "/perspectiva.sfc", rom); a.abre(24)
-    a.sh("sm set-virtual-disk true"); time.sleep(8); disco = re.search(r"disk:\S+", a.sh("sm list-disks")); a.sh(f"sm partition {disco[0]} public", t=120); time.sleep(12)
-    v = re.search(r"(public:\S+) mounted (\S+)", a.sh("sm list-volumes all")); VOL, SD = v[1], "/storage/" + v[2]; F = SD + "/Forja"; K = F + "/Jogos"
+    v = ("",) + a.cartao_virtual(); VOL, SD = v[1], "/storage/" + v[2]; F = SD + "/Forja"; K = F + "/Jogos"
 
     # 1. as pastas no cartão
     pagina("vazio-no-cartao", "Tudo está no aparelho", "Passar tudo para o cartão SD", "Só criar as pastas no cartão", "Sistema e Saves", "Nintendo Switch"); a.toca("Só criar as pastas no cartão", True, 6); a.confere("criadas", "Pastas criadas no cartão"); a.toca("OK", False, 3)

@@ -60,8 +60,7 @@ try:
     M = "/packs/0100ABCDABCD0000"; a.poe(APP + M + "/pack.tsv", b"format\t1\n"); a.poe(APP + M + "/shaders/v-1/a.bin", os.urandom(70000)); a.sh(f"chown -R $(stat -c %u {APP}) {APP}/packs", ok=False)
 
     # o cartão, em FAT32
-    a.sh("sm set-virtual-disk true"); time.sleep(8); disco = re.search(r"disk:\S+", a.sh("sm list-disks")); diz("disco: " + str(disco and disco[0]))
-    a.sh(f"sm partition {disco[0]} public", t=120); time.sleep(12); v = re.search(r"(public:\S+) mounted (\S+)", a.sh("sm list-volumes all")); diz(a.sh("sm list-volumes all"))
+    v = ("",) + a.cartao_virtual(); diz(a.sh("sm list-volumes all"))
     VOL, SD = v[1], "/storage/" + v[2]; F = SD + "/Forja"; diz(a.sh(f"mount | grep {v[2]}", ok=False))
     # a pessoa copia a pasta inteira pelo gerenciador de arquivos
     diz(a.sh(f"cp -r {RAIZ} {SD}/ 2>&1; ls -la {F}", ok=False))

@@ -66,6 +66,18 @@ class Celular:
         s.sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; cmd uimode night yes; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed", ok=False)
         s.sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
         s.sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
+    def cartao_virtual(s):
+        """Um cartão SD virtual, formatado em FAT32. Devolve o volume e a pasta dele. O Android às vezes demora a criá-lo"""
+        s.sh("sm set-virtual-disk true"); disco = v = None
+        for _ in range(30):
+            time.sleep(4); disco = re.search(r"disk:\S+", s.sh("sm list-disks", ok=False))
+            if disco: break
+        for _ in range(3):
+            s.sh(f"sm partition {disco[0]} public", t=120, ok=False)
+            for _ in range(10):
+                time.sleep(4); v = re.search(r"(public:\S+) mounted (\S+)", s.sh("sm list-volumes all", ok=False))
+                if v: return v[1], v[2]
+        raise RuntimeError("o cartão virtual não apareceu")
     def saves(s): return s.toca(r"Ajustes \(X\)", False, 4) and s.toca("Saves", True, 6)
     def zips(s, d=RAIZ + "/Saves"): return [x for x in s.sh(f"ls {d}", ok=False).split("\n") if x.strip().startswith("savesforja")]
 
