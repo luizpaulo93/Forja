@@ -56,6 +56,9 @@ public final class Pastas {
     public final File raiz;
 
     public Pastas(File armazenamento) { this.raiz = new File(armazenamento, RAIZ); }
+    private Pastas(File raiz, boolean inteira) { this.raiz = raiz; }
+    /** A do app: no aparelho, ou onde a pessoa escolheu */
+    public static Pastas daqui() { return new Pastas(Lugar.raiz(), true); }
 
     public File console(Console c) { return new File(raiz, c.pasta); }
     public File porJogo(Console c) { return new File(console(c), POR_JOGO); }

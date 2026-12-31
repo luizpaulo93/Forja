@@ -26,9 +26,15 @@ public final class PastasDeJogos {
     /** As que a pessoa acrescentou nos ajustes deste console */
     static List<File> extras(Context c, Console k) {
         List<File> l = new ArrayList<>();
-        if (k == Console.SWITCH) { File minha = Forja.PASTAS.jogos(k); for (String s : PeanutsPrefs.gameDirs(c)) if (!new File(s).equals(minha)) l.add(new File(s)); return l; }
-        try { JSONArray a = new JSONArray(Forja.prefs(c).getString(nome(k), "[]")); for (int i = 0; i < a.length(); i++) l.add(new File(a.getString(i))); } catch (JSONException e) { /* nenhuma */ }
+        if (k == Console.SWITCH) { File minha = Forja.PASTAS.jogos(k); for (String s : PeanutsPrefs.gameDirs(c)) if (!new File(s).equals(minha) && !doForja(new File(s))) l.add(new File(s)); return l; }
+        try { JSONArray a = new JSONArray(Forja.prefs(c).getString(nome(k), "[]")); for (int i = 0; i < a.length(); i++) if (!doForja(new File(a.getString(i)))) l.add(new File(a.getString(i))); } catch (JSONException e) { /* nenhuma */ }
         return l;
+    }
+    /** Uma pasta do cartão que a pessoa tinha acrescentado passa a ser do próprio Forja quando ele muda para lá */
+    private static boolean doForja(File f) {
+        if (f.equals(Forja.PASTAS.tudo())) return true;
+        for (Console k : Console.values()) if (f.equals(Forja.PASTAS.jogos(k))) return true;
+        return false;
     }
     private static void extras(Context c, Console k, List<File> l) {
         if (k == Console.SWITCH) { List<String> s = new ArrayList<>(); s.add(Forja.PASTAS.jogos(k).getPath()); for (File f : l) s.add(f.getPath()); PeanutsPrefs.gameDirs(c, s); return; }

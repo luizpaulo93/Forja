@@ -29,7 +29,8 @@ import dev.peanuts.ui.ForjaSwitch;
 public final class Forja {
     private Forja() {}
     static final String TAG = "Forja";
-    public static final Pastas PASTAS = new Pastas(Environment.getExternalStorageDirectory());
+    /** No aparelho ou no cartão, como a pessoa escolheu (Lugar). A troca recomeça o app, então ela não muda com ele aberto */
+    public static final Pastas PASTAS = Pastas.daqui();
     static final Handler TELA = new Handler(Looper.getMainLooper());
     static final ExecutorService FUNDO = Executors.newSingleThreadExecutor(r -> new Thread(r, "forja"));
 
@@ -40,7 +41,9 @@ public final class Forja {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("forja", Context.MODE_PRIVATE); }
 
-    public static boolean acesso() { return Environment.isExternalStorageManager(); }
+    public static boolean permissao() { return Environment.isExternalStorageManager(); }
+    /** A permissão foi dada e a pasta Forja está ao alcance. Com o cartão SD fora, nada é lido, criado nem guardado noutro lugar */
+    public static boolean acesso() { return permissao() && app.forja.core.Lugar.pronto(); }
 
     static void ouve(Runnable r) { if (!OUVINTES.contains(r)) OUVINTES.add(r); }
     static void deixa(Runnable r) { OUVINTES.remove(r); }
@@ -51,6 +54,7 @@ public final class Forja {
 
     /** Home is built (MainActivity): with the access to files, the tree is made once a process and the files in it are read. Returns whether the access is there */
     public static boolean inicio(Activity a) {
+        Cartao.vigia(a);
         if (!acesso()) return false;
         ForjaSwitch.prepara(a, PASTAS);
         if (!pronto) {
@@ -110,9 +114,10 @@ public final class Forja {
 
     /** A folder of the phone in Android's own file manager */
     static void abrePasta(Activity a, File d) {
-        String raiz = Environment.getExternalStorageDirectory().getPath(), p = d.getPath();
+        File cartao = app.forja.core.Lugar.cartao(d);
+        String raiz = cartao != null ? cartao.getPath() : Environment.getExternalStorageDirectory().getPath(), p = d.getPath();
         if (p.startsWith(raiz + "/")) {
-            Uri u = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + p.substring(raiz.length() + 1));
+            Uri u = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", (cartao != null ? cartao.getName() : "primary") + ":" + p.substring(raiz.length() + 1));
             try {
                 a.startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, DocumentsContract.Document.MIME_TYPE_DIR).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
                 return;

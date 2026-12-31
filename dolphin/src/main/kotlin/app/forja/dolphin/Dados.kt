@@ -10,11 +10,11 @@ import java.util.zip.ZipInputStream
 
 /** Onde ficam os arquivos do Wii e do GameCube: Forja/Wii/Dados é a memória dos dois consoles, e dentro do app fica o que vem com o motor */
 object Dados {
-    private val PASTAS = Pastas(Environment.getExternalStorageDirectory())
+    private val PASTAS = Pastas.daqui()
 
     fun pasta(c: Context): File {
         val d = File(PASTAS.console(Pastas.Console.WII), Pastas.DADOS)
-        if (Environment.isExternalStorageManager() && (d.isDirectory || d.mkdirs())) {
+        if (Environment.isExternalStorageManager() && app.forja.core.Lugar.pronto() && (d.isDirectory || d.mkdirs())) {
             runCatching { File(d, ".nomedia").createNewFile() }
             return d
         }

@@ -17,6 +17,12 @@ class ForjaApp : Application(), ImageLoaderFactory {
     private val ps2: Pasx2Application by lazy { Pasx2Application(this) }
     private val processoPs2 get() = getProcessName().endsWith(":ps2")
 
+    /** Antes de qualquer outra peça, em todos os processos: onde está a pasta Forja */
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(base)
+        app.forja.tela.Cartao.abre(this, ':' !in getProcessName())
+    }
+
     override fun onCreate() {
         super.onCreate()
         when (getProcessName().substringAfter(':', "")) {

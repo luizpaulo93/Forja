@@ -10,11 +10,11 @@ import java.util.zip.ZipInputStream
 
 /** Onde ficam os arquivos do Wii U: Forja/Wii U/Dados é o console (saves, sombreadores, pacotes), e dentro do app fica o que vem com o motor */
 object Dados {
-    val PASTAS = Pastas(Environment.getExternalStorageDirectory())
+    val PASTAS = Pastas.daqui()
 
     fun pasta(c: Context): File {
         val d = File(PASTAS.console(Pastas.Console.WIIU), Pastas.DADOS)
-        if (Environment.isExternalStorageManager() && (d.isDirectory || d.mkdirs())) {
+        if (Environment.isExternalStorageManager() && app.forja.core.Lugar.pronto() && (d.isDirectory || d.mkdirs())) {
             runCatching { File(d, ".nomedia").createNewFile() }
             return d
         }

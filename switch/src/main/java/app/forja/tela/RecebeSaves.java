@@ -16,7 +16,8 @@ public final class RecebeSaves extends Activity {
         super.onCreate(b);
         Uri u = Intent.ACTION_SEND.equals(getIntent().getAction()) ? getIntent().getParcelableExtra(Intent.EXTRA_STREAM) : getIntent().getData();
         if (u == null || !"content".equals(u.getScheme())) { finish(); return; }
-        if (!Forja.acesso()) { fim("Falta uma permissão", "Abra o Forja, ligue o acesso aos arquivos e tente de novo."); return; }
+        if (!Forja.permissao()) { fim("Falta uma permissão", "Abra o Forja, ligue o acesso aos arquivos e tente de novo."); return; }
+        if (!Forja.acesso()) { fim("O cartão SD não está no aparelho", "O Forja está nele. Coloque o cartão e tente de novo."); return; }
         if (b != null) return;
         Partida.Espera e = new Partida.Espera(this, "Trazendo os saves");
         JogosPs2.varre(this);

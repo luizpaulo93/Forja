@@ -44,7 +44,7 @@ public final class Inicio {
     /** Adds the bar and what goes over the Switch library. false: there is nothing under it to draw (no access to files yet, or the PS2 tab) */
     public static boolean monta(Activity a, LinearLayout content, Runnable denovo) {
         Tutorial.naPrimeiraVez(a);
-        if (!Forja.inicio(a)) { acesso(a, content); return false; }
+        if (!Forja.inicio(a)) { if (Forja.permissao()) Cartao.fora(a, content); else acesso(a, content); return false; }
         int k = console(a);
         PUi.add(content, tutorial(a), 12);
         PUi.add(content, abas(a, k, denovo), 12);
@@ -55,6 +55,7 @@ public final class Inicio {
         x.desenha();
         Partida.voltou(a);
         SavesForja.passa(a, false);
+        Cartao.recado(a);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
         return k == TODOS || k == SWITCH;
     }
@@ -97,7 +98,7 @@ public final class Inicio {
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); Vigia.comeca(a); } }
+    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
@@ -121,6 +122,7 @@ public final class Inicio {
         PUi.add(content, d, 8);
         LinearLayout e = PUi.listCard(a);
         Tela.linha(e, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
+        Tela.linha(e, "storage", "Onde fica o Forja", Cartao.linha(a), v -> a.startActivity(new Intent(a, PaginaLugar.class)));
         if (LevaJogos.tem()) Tela.linha(e, "folder_games", "Levar os jogos para Forja/Jogos", "Juntar numa pasta só o que está nas pastas antigas de cada console. Você vê antes o que muda", v -> LevaJogos.toca(a));
         PUi.add(content, e, 8);
     }

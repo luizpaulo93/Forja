@@ -47,6 +47,7 @@ final class Partida {
 
     /** retoma: no ponto exato em que parou, quando há um; senão, o jogo abre do começo, com os saves dele */
     static void joga(Activity a, JogosPs2.Jogo j, boolean retoma) {
+        if (Cartao.falta(a)) return;
         if (Forja.sistema == null) { Toasts.makeText(a, "Conferindo a pasta Sistema, tente de novo em um instante", Toast.LENGTH_SHORT).show(); return; }
         Sistema.Bios bios = Forja.bios(a);
         if (bios == null) {

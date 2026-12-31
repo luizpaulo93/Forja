@@ -118,6 +118,7 @@ final class AbreMais {
     }
 
     static void joga(Activity a, JogosMais.Jogo j, boolean doInicio) {
+        if (Cartao.falta(a)) return;
         Partida.Espera e = new Partida.Espera(a, j.nome);
         Context c = a.getApplicationContext();
         File v = versao(a, j);

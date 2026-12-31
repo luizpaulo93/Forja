@@ -209,6 +209,17 @@ final class SavesForja {
 
     private static void diz(String s) { fazendo = s; Forja.mudou(); }
 
+    /** Antes de trocar a pasta de lugar, nesta mesma fila: o que há em cada jogo entra no histórico. Com um save que não deu para guardar, a troca não começa */
+    static void guardaTudo(Context c) throws IOException, InterruptedException {
+        for (int i = 0; i < 300 && !(JogosPs2.varreu && JogosMais.varreu); i++) Thread.sleep(100);
+        ForjaSwitch.leSemTela(c);
+        erro = null;
+        arruma(c);
+        guarda(c);
+        String e = erro;
+        if (e != null) throw new IOException(e.endsWith(".") ? e.substring(0, e.length() - 1) : e);
+    }
+
     private static void uma(Context c) {
         try {
             for (int i = 0; i < 100 && !(JogosPs2.varreu && JogosMais.varreu); i++) Thread.sleep(100);   // a lista de jogos de PS2 ainda está sendo lida

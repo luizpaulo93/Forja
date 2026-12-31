@@ -1193,7 +1193,7 @@ public final class GameSheet {
         String root = PeanutsPrefs.chosenBuildDir(a, titleId);
         File buildGameDir = root == null ? PeanutsPrefs.buildGameDir(a, titleId) : PeanutsPrefs.buildGameDir(root, titleId);
         File importDest = buildGameDir != null ? buildGameDir : PeanutsPrefs.homeFor(a, title.base == null ? null : title.base.file);
-        File packVolume = buildGameDir != null ? new File(buildGameDir, "pack") : a.getExternalFilesDir(null);
+        File packVolume = buildGameDir != null ? new File(buildGameDir, "pack") : dev.peanuts.app.AppStorage.root(a);
         String warn = SpaceEstimate.warning(copyBytes, packBasis, needsImport, importDest, packVolume);
         long need = SpaceEstimate.totalNeeded(copyBytes, packBasis, needsImport);
         long free = SpaceEstimate.freeBytes(packVolume);

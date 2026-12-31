@@ -28,7 +28,7 @@ import app.forja.core.Pastas.Console;
  * pode fechar no meio e continuar de onde parou.
  */
 public final class Mudanca {
-    public static final class Passo { public final File de, para; Passo(File de, File para) { this.de = de; this.para = para; } }
+    public static final class Passo { public final File de, para; public Passo(File de, File para) { this.de = de; this.para = para; } }
     public static final class Fica { public final Console console; public final File arquivo; public final String motivo; Fica(Console c, File a, String m) { console = c; arquivo = a; motivo = m; } }
 
     /** Diz por que uma coisa da pasta antiga não pode mudar; null: pode */

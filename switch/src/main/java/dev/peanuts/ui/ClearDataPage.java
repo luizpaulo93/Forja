@@ -21,7 +21,7 @@ import java.io.File;
 public final class ClearDataPage extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        File ext = getExternalFilesDir(null), root = ext != null ? ext : getFilesDir();   // AppStorage.root
+        File root = dev.peanuts.app.AppStorage.root(this);
         AlertDialog counting = counting();
         new Thread(() -> {
             long saves = size(new File(root, "saves")) + size(new File(getFilesDir(), "save"));   // the first versions' private saves (GameActivity.saveDir)

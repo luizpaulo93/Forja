@@ -162,7 +162,7 @@ final class LevaJogos {
     }
 
     /** O que o app tinha guardado com o caminho antigo: a versão escolhida de um jogo, por exemplo */
-    private static void guardados(Context c, List<Mudanca.Passo> feitos) {
+    static void guardados(Context c, List<Mudanca.Passo> feitos) {
         String[] l = new File(c.getDataDir(), "shared_prefs").list((d, n) -> n.endsWith(".xml"));
         if (l == null || feitos.isEmpty()) return;
         for (String n : l) {

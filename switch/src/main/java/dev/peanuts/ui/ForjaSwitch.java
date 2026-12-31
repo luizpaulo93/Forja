@@ -28,7 +28,9 @@ public final class ForjaSwitch {
 
     /** The library's folders are Forja's from the start, so Peanuts' own first-run setup has nothing left to ask */
     public static void prepara(Context c, Pastas p) {
-        List<String> g = new ArrayList<>(PeanutsPrefs.gameDirs(c)), e = new ArrayList<>(PeanutsPrefs.addonDirs(c));
+        List<String> g = new ArrayList<>(new java.util.LinkedHashSet<>(PeanutsPrefs.gameDirs(c))), e = new ArrayList<>(new java.util.LinkedHashSet<>(PeanutsPrefs.addonDirs(c)));
+        if (g.size() != PeanutsPrefs.gameDirs(c).size()) PeanutsPrefs.gameDirs(c, g);
+        if (e.size() != PeanutsPrefs.addonDirs(c).size()) PeanutsPrefs.addonDirs(c, e);
         String jogos = p.jogos(Pastas.Console.SWITCH).getPath(), extras = p.porJogo(Pastas.Console.SWITCH).getPath();
         if (!g.contains(jogos)) { g.add(0, jogos); PeanutsPrefs.gameDirs(c, g); }
         if (!e.contains(extras)) { e.add(0, extras); PeanutsPrefs.addonDirs(c, e); }
@@ -211,7 +213,7 @@ public final class ForjaSwitch {
         naBiblioteca = n;
         anota(c, lista);
         app.forja.tela.Atualizar.depoisDeLer(c);
-        if (!android.os.Environment.isExternalStorageManager()) return;
+        if (!app.forja.tela.Forja.acesso()) return;
         Pastas p = app.forja.tela.Forja.PASTAS;
         for (LibraryScanner.Title t : lista) {
             if (t.titleId == null || !t.titleId.matches("[0-9A-Fa-f]{16}")) continue;
@@ -227,7 +229,7 @@ public final class ForjaSwitch {
 
     /** What an entry of the game's folder came to, for its page: null not tried yet, "" installed, else why not */
     public static String resultado(Context c, File f) { return c.getSharedPreferences("forja_mods", Context.MODE_PRIVATE).getString(marcaMod(f), null); }
-    private static String marcaMod(File f) { return f.getPath() + "|" + f.length() + "|" + f.lastModified(); }
+    public static String marcaMod(File f) { return f.getPath() + "|" + f.length() + "|" + f.lastModified(); }
 
     private static void mods(Context c, LibraryScanner.Title t, File pasta) {
         SharedPreferences feitos = c.getSharedPreferences("forja_mods", Context.MODE_PRIVATE);

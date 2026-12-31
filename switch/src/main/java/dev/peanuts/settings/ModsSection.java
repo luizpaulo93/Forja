@@ -590,7 +590,7 @@ public final class ModsSection {
         try {
             if (!ModRuntime.modsRoot(home).isDirectory()) return;
             java.util.Set<String> keep = ModStore.reachableVariantIds(titleId, ModRuntime.mods(home, titleId));
-            File files = c.getExternalFilesDir(null);   // the app's packs/<id>, as dev.peanuts.app.AppStorage.pack (its root and packs are not public)
+            File files = dev.peanuts.app.AppStorage.root(c);   // the app's packs/<id>, as dev.peanuts.app.AppStorage.pack
             int n = ModdedBuild.sweepVariants(titleId, keep, new File(files != null ? files : c.getFilesDir(), "packs"), dev.peanuts.PeanutsPrefs.buildGameDir(c, titleId), home);
             if (n > 0) android.util.Log.i("peanuts", "mods: " + titleId + ": " + n + " build(s) with mods of a deleted mod removed");
         } catch (RuntimeException e) {

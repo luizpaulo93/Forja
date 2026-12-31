@@ -22,10 +22,21 @@ import java.io.File;
 public final class AppStorage {
     private AppStorage() {}
 
-    static File root(Context c) {
+    public static File root(Context c) { return root(c, app.forja.core.Lugar.raiz()); }
+    static File inDevice(Context c) {
         File f = c.getExternalFilesDir(null);
         return f != null ? f : c.getFilesDir();
     }
+    /** Forja: with the Forja folder on an SD card, what the app builds and saves for the Switch is on that card too, in the folder Android gives the app there. While the
+     *  card is out it is still that folder, never the phone's: nothing is made in the wrong place */
+    public static File root(Context c, File forja) {
+        File card = app.forja.core.Lugar.cartao(forja);
+        if (card == null) return inDevice(c);
+        for (File f : c.getExternalFilesDirs(null)) if (f != null && f.toPath().startsWith(card.toPath())) return f;
+        return new File(card, "Android/data/" + c.getPackageName() + "/files");
+    }
+    /** What of it goes along when the Forja folder changes place; the rest (logs, temporary files) stays */
+    public static final String[] MOVES = {"packs", "saves", "saves-folder", "save-backups", "games", "picked"};
 
     /** A game's save in app storage, whatever Settings › Library › Saves folder says */
     static File appSave(Context c, String titleId) { return new File(root(c), "saves/" + titleId); }
@@ -75,6 +86,7 @@ public final class AppStorage {
         if (!new File(p, "pack.tsv").isFile()) {   // no pack in app storage yet; a build folder, if set, is where a NEW one goes (PeanutsPrefs.buildPackDir)
             File build = dev.peanuts.PeanutsPrefs.buildPackDir(c, titleId);
             if (build != null) p = build;
+            else if (!root(c).equals(inDevice(c)) && new File(inDevice(c), "packs/" + titleId + "/pack.tsv").isFile()) p = new File(inDevice(c), "packs/" + titleId);   // not on the card yet: it plays from the phone
         }
         PackZip.recover(p);
         return p;

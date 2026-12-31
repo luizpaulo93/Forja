@@ -76,6 +76,7 @@ def de_antes():
     toca("[Pp]erspectiva, Super Nintendo", espera=4); confere("levado-pagina", "Continuar de onde parou"); toca("Imagem", espera=3); confere("levado-ajuste", "Preencher a tela"); volta(); volta()
     abre(10); vai("SNES"); toca("[Pp]erspectiva, Super Nintendo", espera=4); toca("Continuar de onde parou", False, 14); foto("levado-jogo"); certo("o jogo abre da pasta nova", bool(sh(f"pidof {PAC}:snes", ok=False).strip())); volta(); toca("Sair do jogo", espera=6)
     abre(10); vai("PS2"); ate("levado-ps2", "^2 jogos$"); toca("God of War II, PlayStation 2", espera=4); confere("levado-ps2-pagina", "Versão"); toca("O que abre no Jogar", espera=3); confere("levado-ps2-versao", "Original", "Dublado"); diz(f"      {textos()[:40]}"); volta()
+    abre(10)
     for aba, n in (("N64", "[Cc]oordenadas|Texture"), ("Wii U", "Prova de pasta"), ("GameCube", "Smash"), ("Wii", "Mario Kart")): vai(aba); ate("levado-" + aba.lower().replace(" ", ""), n)
     if os.path.isdir("mentira/jogo"): vai("Switch"); ate("levado-switch", "Super Mario Bros")
     sh(f"cd {J}; rm -f nota*.txt")

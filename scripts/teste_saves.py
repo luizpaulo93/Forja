@@ -31,7 +31,7 @@ class Celular:
             x = s.sh("cat /sdcard/ui.xml 2>/dev/null", ok=False)
             if x.strip().startswith("<?xml"):
                 r = ET.fromstring(x[x.index("<?xml"):].strip()); fora = False
-                if any(re.match("Escolher a conta$|De qual aparelho continuar .*\\?$", e.get("text") or "") for e in r.iter("node")) and any(e.get("text") == "Agora não" for e in r.iter("node")): return r   # estas perguntas são do teste
+                if any(re.match("Escolher a conta$|(De qual aparelho continuar|Passar o Forja para|Trazer o Forja para|Usar esta pasta).*\\?$", e.get("text") or "") for e in r.iter("node")) and any(e.get("text") == "Agora não" for e in r.iter("node")): return r   # estas perguntas são do teste
                 for e in r.iter("node"):
                     if e.get("text") in ("Depois", "Agora não", "Wait"): s.toque(e); time.sleep(3); fora = True; break   # Wait: o próprio Android virtual demorou a responder
                 if not fora and any(e.get("text") == "O que o Forja precisa, onde pôr os jogos e como fazer cada coisa" for e in r.iter("node")): s.sh("input keyevent 4"); time.sleep(3); fora = True
