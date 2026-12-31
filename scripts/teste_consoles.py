@@ -366,7 +366,7 @@ def camera_wii(parte):
     import statistics
     if not os.path.isfile(f"{PROVAS}/{J}.dol"): falhas.append("camera-wii: a prova não compilou"); return
     sh(f"mkdir -p '{D}/Wii/Jogos'")
-    for n in ("Prova de Wii", "refaz/" + J if "refaz" in parte else J): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
+    for n in ("Prova de Wii", J): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
     sh(f"pm grant {PAC} android.permission.CAMERA", ok=False)
     recomeca(); toca("Wii", False, 3); procura(12); toca("Prova de Wii, Wii", espera=4); acha("Tudo numa pasta só")
     if any("Jogar com a câmera" in t for t in textos()): falhas.append("camera-wii: a opção apareceu num jogo fora da lista")
@@ -376,11 +376,17 @@ def camera_wii(parte):
     recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
     if not jogo_na_tela("dolphin"): return
     diz("deitar: " + adb("emu", "sensor", "set", "acceleration", "9.81:0:0").decode().strip()); time.sleep(25)
+    # os dois ligam ao mesmo tempo, e o programa de teste precisa ligar cada um de novo (prova.c); a pessoa da foto está sempre com o braço no B, que é o que liga
+    for k in range(20):
+        im = quadro(tira(f"camera-wii-liga-{k:02d}")); w = [cor(im, x, 455)[0] > 128 for x in ((60,) if "uma" in parte else (60, 120))]
+        if all(w): break
+        time.sleep(12)
+    diz(f"força nos pacotes: {w}, depois de {k} olhadas")
     v = []
     for k in range(18):
         im = quadro(tira(f"camera-wii-anda-{k:02d}")); v.append([[cor(im, x, y) for x in (60, 120, 180, 260, 320, 380)] for y in (350, 410)])
-    diz(f"      na tela: {textos()[:40]}; câmera em uso: {cameras()}"); diz(f"últimos pacotes: {[cor(im, 580, y) for y in (350, 410)]}")
-    for j in (0, 1):
+    diz(f"      na tela: {textos()[:40]}; câmera em uso: {cameras()}")
+    for j in ((0,) if "uma" in parte else (0, 1)):
         s = [[q[j][i] for q in v] for i in range(6)]; diz(f"jogador {j + 1}: força {[[c[0] for c in x] for x in s[:3]]}")
         if all(c[1] == 0 and c[0] > 60 for c in s[0]): falhas.append(f"camera-wii: o jogo não achou o Wii Remote {j + 1}"); continue
         if max(statistics.pstdev(c[0] for c in x) for x in s[:3]) < 3: falhas.append(f"camera-wii: a força do jogador {j + 1} não chegou")

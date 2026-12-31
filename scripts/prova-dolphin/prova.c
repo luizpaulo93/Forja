@@ -101,14 +101,13 @@ int main(void) {
         for (int i = 0; i < 3; i++) { float v = 128 + g[i] * 60; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(240 + i * 80, 290, 28, t, t, t); }
 #ifdef DOIS
         for (int j = 0; j < 2; j++) {
-            WPADData *q = WPAD_Data(j); u32 tipo; float y0 = 350 + j * 60; int ha = WPAD_Probe(j, &tipo) == WPAD_ERR_NONE;
+            WPADData *q = WPAD_Data(j); u32 tipo; int ha = WPAD_Probe(j, &tipo) == WPAD_ERR_NONE;
             /* o que veio no último pacote: força em vermelho, câmera em verde, extensão em azul */
-            quadrado(580, y0, 24, q->data_present & WPAD_DATA_ACCEL ? 255 : 0, q->data_present & WPAD_DATA_IR ? 255 : 0, q->data_present & WPAD_DATA_EXPANSION ? 255 : 0);
-#ifdef REFAZ
-            if (quadro % 240 == 90) { WPAD_SetDataFormat(j, WPAD_FMT_BTNS); WPAD_SetDataFormat(j, WPAD_FMT_BTNS_ACC_IR); }
-#endif
+            quadrado(60 + j * 60, 455, 22, q->data_present & WPAD_DATA_ACCEL ? 255 : 0, q->data_present & WPAD_DATA_IR ? 255 : 0, q->data_present & WPAD_DATA_EXPANSION ? 255 : 0);
+            /* a biblioteca deste programa se perde quando dois Wii Remotes ligam no mesmo instante, e fica só nos botões: desliga cada um na sua vez, e o próximo botão o liga de novo */
+            if (quadro % 240 == 90 + 120 * j && ha && !(q->data_present & WPAD_DATA_ACCEL)) WPAD_Disconnect(j);
 #ifdef GIRO
-            if (quadro % 400 == 120 && ha && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
+            if (quadro % 400 == 120 + 200 * j && ha && q->data_present & WPAD_DATA_ACCEL && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
 #endif
             float y = 350 + j * 60, a[3] = {q->gforce.x, q->gforce.y, q->gforce.z}; int mp = ha && q->exp.type == EXP_MOTION_PLUS;
             int r[3] = {mp ? q->exp.mp.rx : 0, mp ? q->exp.mp.ry : 0, mp ? q->exp.mp.rz : 0};
