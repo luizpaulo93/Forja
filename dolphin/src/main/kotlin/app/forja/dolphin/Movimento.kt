@@ -62,8 +62,9 @@ object Movimento : CenaMovimento.Console {
     }
     fun menu(aberto: Boolean) { cena?.menu(aberto) }
     fun volta() { cena?.volta() }
-    fun para() { cena?.para() }
-    fun tocou() { dedo = SystemClock.elapsedRealtime() }
+    fun para() { dedo = 0; cena?.para() }
+    /** Um dedo parado não manda nada, então vale do toque até ele sair, e mais um pouco */
+    fun tocou(e: MotionEvent) { dedo = if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) SystemClock.elapsedRealtime() else Long.MAX_VALUE }
     /** Um controle de verdade mexeu: se foi o direcional direito, a mira é dele por um instante */
     fun mexeu(e: MotionEvent) {
         val x = escolha ?: return

@@ -6,6 +6,7 @@
 - A câmera entrega ao jogo a força e o giro, como o controle da Nintendo. Nos esportes, o braço livre faz o A e o B.
 - Os controles ligados continuam valendo nos menus, nas escolhas e nos botões, um para cada pessoa na câmera. Se preferir, eles são outros jogadores.
 - Wii: a mão que segue o dedo fica firme com o tablet na horizontal, apoiado em pé ou no colo. Nos menus do Wii, toque no que quer escolher e depois em A.
+- Switch: a montagem vai para onde você escolheu guardar o Switch, a memória do aparelho ou o cartão SD. Se o cartão não está no lugar, a página do jogo diz, e a montagem vai para a memória do aparelho.
 
 ## Forja 0.1.20
 

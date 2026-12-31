@@ -203,7 +203,7 @@ class JogoDolphin : EmulationActivity() {
     override fun menuMudou(aberto: Boolean) = Movimento.menu(aberto)
     override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { Movimento.mexeu(event); return super.dispatchGenericMotionEvent(event) }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
-        if (event.getToolType(0) != android.view.MotionEvent.TOOL_TYPE_MOUSE) Movimento.tocou()
+        if (event.getToolType(0) != android.view.MotionEvent.TOOL_TYPE_MOUSE) Movimento.tocou(event)
         return super.dispatchTouchEvent(event)
     }
 

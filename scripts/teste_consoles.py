@@ -425,7 +425,11 @@ def camera_wii(parte):
     for j in (1, 2):
         if j == 2: toca("Botões do 1|De quem são os botões do cartão", False, 2)
         if p:
-            seg = subprocess.Popen(["adb", "shell", f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 9000"]); time.sleep(3.5); im = quadro(tira(f"camera-wii-a-{j}")); seg.wait(); r = [min(cor(im, 460, y)[:2]) for y in (350, 410)]
+            seg = subprocess.Popen(["adb", "shell", f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 16000"])
+            for q in range(4):   # aqui um quadro leva uns 3 segundos
+                time.sleep(3); im = quadro(tira(f"camera-wii-a-{j}-{q}")); r = [min(cor(im, 460, y)[:2]) for y in (350, 410)]
+                if r[j - 1] >= 180 or seg.poll() is not None: break
+            seg.wait()
             diz(f"A do jogador {j}: {r}")
             if r[j - 1] < 180: falhas.append(f"camera-wii: o A do jogador {j} não chegou")
     # dois controles de verdade, um para cada pessoa na câmera, e nenhum aperta pelo outro
