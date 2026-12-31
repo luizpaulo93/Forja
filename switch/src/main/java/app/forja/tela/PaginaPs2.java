@@ -126,6 +126,7 @@ public final class PaginaPs2 extends Activity {
         LinearLayout s = Tela.cartao(c, "Ajustes só deste jogo");
         rota(s, "gpu", "Imagem", "Resolução, renderizador, proporção, filtros e correções", "Graphics");
         rota(s, "gauge", "Desempenho", "Velocidade, limite de quadros e geração de quadros", "Performance");
+        Tela.driver(this, s, Pastas.Console.PS2, j.chave(), j.nome);
         rota(s, "audio", "Som", "Volume, sincronia e atraso", "Audio");
         rota(s, "controller", "Controle", "Botões, toque, vibração e analógicos", "Controls");
         rota(s, "text", "Informações na tela", "Quadros por segundo e uso do aparelho", "OnScreen");

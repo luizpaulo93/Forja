@@ -48,7 +48,8 @@ import java.io.File
 object Ponte {
     private const val TAG = "Forja"
 
-    private var ativa by mutableStateOf(false)
+    var ativa by mutableStateOf(false)
+        private set
     private var jogo by mutableStateOf<String?>(null)
     private var nome by mutableStateOf("")
     private var capa: String? = null
@@ -63,6 +64,10 @@ object Ponte {
     private var qualidade: String? = null
     private var avisos: File? = null
     private var serial: String? = null
+    /** A pasta do driver de vídeo escolhido no Forja; null: o do aparelho */
+    var driver: String? = null
+        private set
+    private var arquivos: File? = null
     private var dados: File? = null
 
     /** Antes do onCreate do ARMSX2, que lê as preferências dele: o núcleo já nasce apontado para as pastas do Forja */
@@ -84,6 +89,9 @@ object Ponte {
         serial = i.getStringExtra(SERIAL)
         qualidade = i.getStringExtra(QUALIDADE)
         avisos = File(a.filesDir, "ps2-qualidade")
+        arquivos = a.filesDir
+        driver = i.getStringExtra(Contrato.DRIVER)?.takeIf { it.isNotEmpty() }?.let { File(it).name }
+        i.getStringExtra(Contrato.DRIVER_ENV)?.split('=', limit = 2)?.takeIf { it.size == 2 }?.let { (n, v) -> runCatching { android.system.Os.setenv(n, v, true) } }
         texturas = i.getBooleanExtra(TEXTURAS, false)
         dados = File(raiz, app.forja.core.Pastas.DADOS).apply { mkdirs() }
         val bios = i.getStringExtra(BIOS)?.let(::File)?.let { trazBios(a, it) }
@@ -232,6 +240,15 @@ object Ponte {
         Log.i(TAG, "$s: qualidade $pedido, ${vezes}x")
     }
 
+    /** A tela de driver do Forja, a mesma de todos os consoles, para este jogo ou para o PS2 inteiro */
+    @JvmStatic
+    fun telaDoDriver(c: Context) {
+        runCatching {
+            c.startActivity(Intent().setClassName(c.packageName, "dev.peanuts.ui.DriverActivity").putExtra(Contrato.CONSOLE, "PS2")
+                .putExtra(SERIAL, serial ?: jogoDaPagina?.let { File(it).name }).putExtra(NOME, nome))
+        }.onFailure { Log.w(TAG, "driver: $it") }
+    }
+
     /** A tarefa do Forja na frente, na tela em que ela ficou */
     @JvmStatic
     fun volta(a: Activity) {
@@ -274,6 +291,8 @@ object Ponte {
                 a.finish()
             }
         }
+        // Oito segundos de jogo: o driver de vídeo desta abertura serve
+        LaunchedEffect(estado) { if (estado == EmuState.RUNNING) { delay(8000); arquivos?.let { app.forja.core.DriverDeVideo.andou(it, Contrato.PROCESSO_PS2) } } }
         // A tela de abertura fica até a imagem do jogo tomar o lugar da biblioteca do núcleo, que não é para aparecer; parado depois de rodar, só o azul, até fechar
         var cobre by androidx.compose.runtime.remember { mutableStateOf(true) }
         LaunchedEffect(estado) { if (estado == EmuState.RUNNING && cobre) { delay(700); cobre = false } }

@@ -60,6 +60,7 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         int n = m.nivel(this, null);
         Tela.linha(g, "gauge", "Qualidade", Qualidade.NOMES[n] + ". Para os jogos em que você não escolheu outra", v -> qualidade(this, m, null, null, this::monta));
         for (String x : Opcoes.grupos(m.lista())) if (!x.equals("Qualidade")) Tela.linha(g, icone(x), x, resumo(m, x), v -> startActivity(intencao(this, k).putExtra("grupo", x)));
+        if (dev.peanuts.app.Drivers.tem(k)) Tela.driver(this, g, k, null, null);
         if (k == Console.WIIU) tudo(this, Tela.cartao(c, "Mais do Wii U"));
         if (Dolphin.meu(k)) Tela.linha(Tela.cartao(c, "Mais do " + JogosMais.nome(k)), "controller", "Todos os ajustes do motor", "Cada botão do controle, o vídeo, o som e o resto. O motor é o mesmo no GameCube e no Wii", v -> motor(this, null, Dolphin.TUDO, null));
         LinearLayout o = Tela.cartao(c, null);
@@ -72,11 +73,12 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         int n = m.nivel(this, jogo);
         Tela.linha(g, "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], v -> qualidade(this, m, jogo, nome, this::monta));
         for (String x : Opcoes.grupos(m.lista())) if (!x.equals("Qualidade")) Tela.linha(g, icone(x), x, resumo(m, x), v -> startActivity(intencao(this, k).putExtra("jogo", jogo).putExtra("nome", nome).putExtra("grupo", x)));
+        if (dev.peanuts.app.Drivers.tem(k)) Tela.driver(this, g, k, jogo, nome);
     }
 
     /** A tela do próprio motor, com o que não cabe nos ajustes do Forja */
     static void tudo(Activity a, LinearLayout s) {
-        Tela.linha(s, "controller", "Todos os ajustes do Wii U", "Controles e botões na tela, pacotes gráficos, drivers de vídeo, atualizações instaladas, contas e aparelhos USB", v -> {
+        Tela.linha(s, "controller", "Todos os ajustes do Wii U", "Controles e botões na tela, pacotes gráficos, atualizações instaladas, contas e aparelhos USB", v -> {
             if (AbreMais.aberto(a, ":wiiu")) { Toasts.makeText(a, "Saia do jogo de Wii U antes. Dentro dele, os mesmos ajustes estão no menu", Toast.LENGTH_LONG).show(); return; }
             a.startActivity(new Intent().setClassName(a.getPackageName(), WiiU.TUDO));
         });

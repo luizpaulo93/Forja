@@ -1,0 +1,675 @@
+diff --git a/src/Cafe/HW/Latte/Core/LatteTexture.cpp b/src/Cafe/HW/Latte/Core/LatteTexture.cpp
+index 1ef853b8..c854fdd9 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTexture.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteTexture.cpp
+@@ -321,6 +321,25 @@ void LatteTexture_copyData(LatteTexture* srcTexture, LatteTexture* dstTexture, s
+ 	}
+ 	else
+ 	{
++		// Forja: with dynamic resolution, a texture that grows (more mips or slices) leaves the scaled size: stretch it
++		if (LatteDRS::IsEnabled() && !srcTexture->Is3DTexture() && !dstTexture->Is3DTexture())
++		{
++			bool copiou = true;
++			for (sint32 mip = 0; mip < mipCount && copiou; mip++)
++			{
++				sint32 deW, deH, paraW, paraH;
++				srcTexture->GetEffectiveSize(deW, deH, mip);
++				dstTexture->GetEffectiveSize(paraW, paraH, mip);
++				for (sint32 slice = 0; slice < sliceCount && copiou; slice++)
++				{
++					copiou = g_renderer->texture_blitScaledSlice(srcTexture, mip, 0, 0, deW, deH, slice, dstTexture, mip, 0, 0, paraW, paraH, slice);
++					if (copiou)
++						dstTexture->sliceMipInfo[dstTexture->GetSliceMipArrayIndex(slice, mip)].lastDynamicUpdate = srcTexture->sliceMipInfo[srcTexture->GetSliceMipArrayIndex(slice, mip)].lastDynamicUpdate;
++				}
++			}
++			if (copiou)
++				return;
++		}
+ 		sint32 effectiveWidth_dst, effectiveHeight_dst;
+ 		srcTexture->GetEffectiveSize(effectiveWidth_dst, effectiveHeight_dst, 0);
+ 		sint32 effectiveWidth_src, effectiveHeight_src;
+diff --git a/src/Cafe/HW/Latte/Core/LatteTexture.h b/src/Cafe/HW/Latte/Core/LatteTexture.h
+index 67278bcf..40cae072 100644
+--- a/src/Cafe/HW/Latte/Core/LatteTexture.h
++++ b/src/Cafe/HW/Latte/Core/LatteTexture.h
+@@ -352,6 +352,8 @@ void LatteTexture_MarkConnectedTexturesForReloadFromDynamicTextures(LatteTexture
+ void LatteTexture_TrackTextureGPUWrite(LatteTexture* texture, uint32 slice, uint32 mip, uint64 eventCounter);
+ 
+ void LatteTexture_InitSliceAndMipInfo(LatteTexture* texture);
++void LatteTexture_GatherTextureRelations(LatteTexture* texture);
++bool LatteTC_IsTextureDataOverwritten(LatteTexture* texture);
+ void LatteTexture_RegisterTextureMemoryOccupancy(LatteTexture* texture);
+ void LatteTexture_UnregisterTextureMemoryOccupancy(LatteTexture* texture);
+ 
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.cpp
+index 0b023480..07701eb8 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.cpp
+@@ -283,8 +283,11 @@ bool LatteTextureVk::SwitchDrsScale(uint32 scalePercent)
+ 	}
+ 
+ 	// Swap active image and update effective resolution metadata
++	VKRObjectTexture* const antes = vkObjTex;
++	const std::vector<VkImageLayout> layoutsAntes = m_layouts;
+ 	vkObjTex = targetSlot->obj;
+-	m_layouts = targetSlot->layouts;
++	// what the other image held is from the last time this size was used, or nothing at all: it is written again below
++	std::fill(m_layouts.begin(), m_layouts.end(), VK_IMAGE_LAYOUT_UNDEFINED);
+ 	drsCurrentScale = scalePercent;
+ 	if (scalePercent < 100 || drsBaseHasOverwrite)
+ 	{
+@@ -300,9 +303,320 @@ bool LatteTextureVk::SwitchDrsScale(uint32 scalePercent)
+ 		overwriteInfo.width = width;
+ 		overwriteInfo.height = height;
+ 	}
++	// Forja: the game may have drawn this once and only read it from now on (shadows, a map, an icon). Without its contents
++	// whatever is drawn with it disappears until the game draws it again
++	if (!ForjaCopiaDe(antes, layoutsAntes, (uint32)curW, (uint32)curH))
++		ForjaLimpa();
+ 	return true;
+ }
+ 
++void LatteTextureVk::ForjaBarreira(VkCommandBuffer cmd, VKRObjectTexture* obj, uint32 mip, uint32 camada, VkImageLayout de, VkImageLayout para, bool antes) const
++{
++	VkImageMemoryBarrier b{};
++	b.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
++	b.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++	b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++	const VkAccessFlags transferencia = VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT;
++	const VkAccessFlags tudo = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
++	b.srcAccessMask = antes ? tudo : transferencia;
++	b.dstAccessMask = antes ? transferencia : tudo;
++	b.oldLayout = de;
++	b.newLayout = para;
++	b.image = obj->m_image;
++	b.subresourceRange = { obj->m_imageAspect, mip, 1, camada, 1 };
++	vkCmdPipelineBarrier(cmd, antes ? VK_PIPELINE_STAGE_ALL_COMMANDS_BIT : VK_PIPELINE_STAGE_TRANSFER_BIT, antes ? VK_PIPELINE_STAGE_TRANSFER_BIT : VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
++		0, 0, nullptr, 0, nullptr, 1, &b);
++}
++
++// copies what another image of the same format holds into the current one, stretching it to its size
++bool LatteTextureVk::ForjaCopiaDe(VKRObjectTexture* de, const std::vector<VkImageLayout>& layoutsDe, uint32 deLargura, uint32 deAltura)
++{
++	if (de->m_format != vkObjTex->m_format || layoutsDe.size() != m_layouts.size())
++		return false;
++	sint32 paraLargura = 0, paraAltura = 0;
++	GetEffectiveSize(paraLargura, paraAltura, 0);
++	const bool mesmoTamanho = (uint32)paraLargura == deLargura && (uint32)paraAltura == deAltura;
++	VkFormatProperties prop{};
++	vkGetPhysicalDeviceFormatProperties(m_vkr->GetPhysicalDevice(), de->m_format, &prop);
++	const VkFormatFeatureFlags precisa = VK_FORMAT_FEATURE_BLIT_SRC_BIT | VK_FORMAT_FEATURE_BLIT_DST_BIT;
++	if (!mesmoTamanho && (Is3DTexture() || (prop.optimalTilingFeatures & precisa) != precisa))
++		return false;
++	const bool suave = !isDepth && (prop.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) != 0;
++
++	const VkCommandBuffer cmd = m_vkr->getCurrentCommandBuffer();
++	MarkUsedInCurrentCommandBuffer();
++	de->flagForCurrentCommandBuffer();
++	vkObjTex->flagForCurrentCommandBuffer();
++	const uint32 camadas = ForjaCamadas();
++	const uint32 fundo = Is3DTexture() ? m_baseImageCreateInfo.extent.depth : 1;
++	for (uint32 mip = 0; mip < m_baseImageCreateInfo.mipLevels && mip < m_layoutsMips; mip++)
++	{
++		for (uint32 camada = 0; camada < camadas; camada++)
++		{
++			const size_t i = ForjaIndice(mip, camada);
++			const VkImageLayout layoutDe = layoutsDe[i];
++			ForjaBarreira(cmd, vkObjTex, mip, camada, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL, true);
++			if (layoutDe != VK_IMAGE_LAYOUT_UNDEFINED)
++			{
++				ForjaBarreira(cmd, de, mip, camada, layoutDe, VK_IMAGE_LAYOUT_GENERAL, true);
++				const VkImageSubresourceLayers parte{ de->m_imageAspect, mip, camada, 1 };
++				const VkOffset3D fimDe{ (sint32)std::max(deLargura >> mip, 1u), (sint32)std::max(deAltura >> mip, 1u), (sint32)std::max(fundo >> mip, 1u) };
++				if (mesmoTamanho)
++				{
++					VkImageCopy r{};
++					r.srcSubresource = parte;
++					r.dstSubresource = parte;
++					r.extent = { (uint32)fimDe.x, (uint32)fimDe.y, (uint32)fimDe.z };
++					vkCmdCopyImage(cmd, de->m_image, VK_IMAGE_LAYOUT_GENERAL, vkObjTex->m_image, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
++				}
++				else
++				{
++					VkImageBlit r{};
++					r.srcSubresource = parte;
++					r.srcOffsets[1] = fimDe;
++					r.dstSubresource = parte;
++					r.dstOffsets[1] = { std::max(paraLargura >> mip, 1), std::max(paraAltura >> mip, 1), 1 };
++					vkCmdBlitImage(cmd, de->m_image, VK_IMAGE_LAYOUT_GENERAL, vkObjTex->m_image, VK_IMAGE_LAYOUT_GENERAL, 1, &r, suave ? VK_FILTER_LINEAR : VK_FILTER_NEAREST);
++				}
++				ForjaBarreira(cmd, de, mip, camada, VK_IMAGE_LAYOUT_GENERAL, layoutDe, false);
++			}
++			ForjaBarreira(cmd, vkObjTex, mip, camada, VK_IMAGE_LAYOUT_GENERAL, m_defaultLayout, false);
++			m_layouts[i] = m_defaultLayout;
++		}
++	}
++	return true;
++}
++
++// known contents for an image that can't take the ones of the other size
++void LatteTextureVk::ForjaLimpa()
++{
++	const VkCommandBuffer cmd = m_vkr->getCurrentCommandBuffer();
++	MarkUsedInCurrentCommandBuffer();
++	vkObjTex->flagForCurrentCommandBuffer();
++	const bool cor = (vkObjTex->m_imageAspect & VK_IMAGE_ASPECT_COLOR_BIT) != 0;
++	if (cor && (m_baseImageCreateInfo.usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) == 0)
++		return;
++	for (uint32 mip = 0; mip < m_baseImageCreateInfo.mipLevels && mip < m_layoutsMips; mip++)
++	{
++		for (uint32 camada = 0; camada < ForjaCamadas(); camada++)
++		{
++			ForjaBarreira(cmd, vkObjTex, mip, camada, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL, true);
++			const VkImageSubresourceRange parte{ vkObjTex->m_imageAspect, mip, 1, camada, 1 };
++			if (cor)
++			{
++				const VkClearColorValue zero{};
++				vkCmdClearColorImage(cmd, vkObjTex->m_image, VK_IMAGE_LAYOUT_GENERAL, &zero, 1, &parte);
++			}
++			else
++			{
++				const VkClearDepthStencilValue longe{ 1.0f, 0 };
++				vkCmdClearDepthStencilImage(cmd, vkObjTex->m_image, VK_IMAGE_LAYOUT_GENERAL, &longe, 1, &parte);
++			}
++			ForjaBarreira(cmd, vkObjTex, mip, camada, VK_IMAGE_LAYOUT_GENERAL, m_defaultLayout, false);
++			m_layouts[ForjaIndice(mip, camada)] = m_defaultLayout;
++		}
++	}
++}
++
++// bytes of a texel, or of a block of 4x4; 0 for the formats that are not kept
++static uint32 ForjaBytes(VkFormat formato, bool& blocos)
++{
++	const sint32 f = (sint32)formato;
++	blocos = false;
++	if (f == VK_FORMAT_R4G4_UNORM_PACK8 || (f >= VK_FORMAT_R8_UNORM && f <= VK_FORMAT_R8_SRGB)) return 1;
++	if ((f >= VK_FORMAT_R4G4B4A4_UNORM_PACK16 && f <= VK_FORMAT_A1R5G5B5_UNORM_PACK16) || (f >= VK_FORMAT_R8G8_UNORM && f <= VK_FORMAT_R8G8_SRGB) || (f >= VK_FORMAT_R16_UNORM && f <= VK_FORMAT_R16_SFLOAT)) return 2;
++	if ((f >= VK_FORMAT_R8G8B8A8_UNORM && f <= VK_FORMAT_A2B10G10R10_SINT_PACK32) || (f >= VK_FORMAT_R16G16_UNORM && f <= VK_FORMAT_R16G16_SFLOAT) ||
++		(f >= VK_FORMAT_R32_UINT && f <= VK_FORMAT_R32_SFLOAT) || f == VK_FORMAT_B10G11R11_UFLOAT_PACK32 || f == VK_FORMAT_E5B9G9R9_UFLOAT_PACK32) return 4;
++	if ((f >= VK_FORMAT_R16G16B16A16_UNORM && f <= VK_FORMAT_R16G16B16A16_SFLOAT) || (f >= VK_FORMAT_R32G32_UINT && f <= VK_FORMAT_R32G32_SFLOAT)) return 8;
++	if (f >= VK_FORMAT_R32G32B32A32_UINT && f <= VK_FORMAT_R32G32B32A32_SFLOAT) return 16;
++	blocos = true;
++	if ((f >= VK_FORMAT_BC1_RGB_UNORM_BLOCK && f <= VK_FORMAT_BC1_RGBA_SRGB_BLOCK) || f == VK_FORMAT_BC4_UNORM_BLOCK || f == VK_FORMAT_BC4_SNORM_BLOCK) return 8;
++	if ((f >= VK_FORMAT_BC2_UNORM_BLOCK && f <= VK_FORMAT_BC3_SRGB_BLOCK) || f == VK_FORMAT_BC5_UNORM_BLOCK || f == VK_FORMAT_BC5_SNORM_BLOCK) return 16;
++	if (f == VK_FORMAT_ASTC_4x4_UNORM_BLOCK || f == VK_FORMAT_ASTC_4x4_SRGB_BLOCK) return 16;
++	return 0;
++}
++
++// where each mip, layer and aspect goes in a tightly packed buffer
++bool LatteTextureVk::ForjaRegioes(uint32 largura, uint32 altura, uint32 fundo, std::vector<VkBufferImageCopy>& regioes, VkDeviceSize& total) const
++{
++	total = 0;
++	struct Aspecto { VkImageAspectFlags qual; uint32 bytes; };
++	std::vector<Aspecto> aspectos;
++	bool blocos = false;
++	const VkImageAspectFlags todos = vkObjTex->m_imageAspect;
++	if (todos & VK_IMAGE_ASPECT_COLOR_BIT)
++		aspectos.push_back({ VK_IMAGE_ASPECT_COLOR_BIT, ForjaBytes(vkObjTex->m_format, blocos) });
++	if (todos & VK_IMAGE_ASPECT_DEPTH_BIT)
++		aspectos.push_back({ VK_IMAGE_ASPECT_DEPTH_BIT, (vkObjTex->m_format == VK_FORMAT_D16_UNORM || vkObjTex->m_format == VK_FORMAT_D16_UNORM_S8_UINT) ? 2u : 4u });
++	if (todos & VK_IMAGE_ASPECT_STENCIL_BIT)
++		aspectos.push_back({ VK_IMAGE_ASPECT_STENCIL_BIT, 1 });
++	for (uint32 mip = 0; mip < m_baseImageCreateInfo.mipLevels && mip < m_layoutsMips; mip++)
++	{
++		const VkExtent3D tamanho{ std::max(largura >> mip, 1u), std::max(altura >> mip, 1u), Is3DTexture() ? std::max(fundo >> mip, 1u) : 1u };
++		const VkDeviceSize colunas = blocos ? (tamanho.width + 3) / 4 : tamanho.width;
++		const VkDeviceSize linhas = blocos ? (tamanho.height + 3) / 4 : tamanho.height;
++		for (uint32 camada = 0; camada < ForjaCamadas(); camada++)
++		{
++			for (auto& a : aspectos)
++			{
++				if (a.bytes == 0)
++					return false;
++				total = (total + 15) & ~(VkDeviceSize)15;
++				VkBufferImageCopy r{};
++				r.bufferOffset = total;
++				r.imageSubresource = { a.qual, mip, camada, 1 };
++				r.imageExtent = tamanho;
++				regioes.push_back(r);
++				total += colunas * linhas * tamanho.depth * a.bytes;
++			}
++		}
++	}
++	return !regioes.empty() && total <= 256ull * 1024 * 1024;
++}
++
++namespace
++{
++	// a buffer the CPU reads and writes, mapped while it exists
++	struct ForjaBuffer
++	{
++		VulkanRenderer* vkr;
++		VkBuffer buffer{ VK_NULL_HANDLE };
++		VkDeviceMemory memoria{ VK_NULL_HANDLE };
++		uint8* dados{};
++
++		ForjaBuffer(VulkanRenderer* vkr, VkDeviceSize tamanho) : vkr(vkr)
++		{
++			const VkBufferUsageFlags uso = VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
++			const VkMemoryPropertyFlags coerente = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
++			auto* mm = vkr->GetMemoryManager();
++			if (!mm->CreateBuffer(tamanho, uso, coerente | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, buffer, memoria) && !mm->CreateBuffer(tamanho, uso, coerente, buffer, memoria))
++			{
++				buffer = VK_NULL_HANDLE;
++				memoria = VK_NULL_HANDLE;
++				return;
++			}
++			void* p = nullptr;
++			if (vkMapMemory(vkr->GetLogicalDevice(), memoria, 0, VK_WHOLE_SIZE, 0, &p) == VK_SUCCESS)
++				dados = (uint8*)p;
++		}
++		~ForjaBuffer()
++		{
++			if (dados)
++				vkUnmapMemory(vkr->GetLogicalDevice(), memoria);
++			if (buffer != VK_NULL_HANDLE)
++				vkr->GetMemoryManager()->DeleteBuffer(buffer, memoria);
++		}
++	};
++}
++
++bool LatteTextureVk::ForjaLeImagem(std::vector<uint8>& dados)
++{
++	dados.clear();
++	if (!vkObjTex || vkObjTex->m_image == VK_NULL_HANDLE)
++		return false;
++	for (uint32 mip = 0; mip < m_baseImageCreateInfo.mipLevels && mip < m_layoutsMips; mip++)
++		for (uint32 camada = 0; camada < ForjaCamadas(); camada++)
++			if (m_layouts[ForjaIndice(mip, camada)] == VK_IMAGE_LAYOUT_UNDEFINED)
++				return false; // part of it was never written
++	sint32 largura = 0, altura = 0;
++	GetEffectiveSize(largura, altura, 0);
++	std::vector<VkBufferImageCopy> regioes;
++	VkDeviceSize total = 0;
++	if (!ForjaRegioes((uint32)largura, (uint32)altura, m_baseImageCreateInfo.extent.depth, regioes, total))
++		return false;
++	ForjaBuffer b(m_vkr, total);
++	if (!b.dados)
++		return false;
++	m_vkr->draw_endRenderPass();
++	const VkCommandBuffer cmd = m_vkr->getCurrentCommandBuffer();
++	MarkUsedInCurrentCommandBuffer();
++	vkObjTex->flagForCurrentCommandBuffer();
++	auto barreiras = [&](bool antes) {
++		for (uint32 mip = 0; mip < m_baseImageCreateInfo.mipLevels && mip < m_layoutsMips; mip++)
++			for (uint32 camada = 0; camada < ForjaCamadas(); camada++)
++			{
++				const VkImageLayout l = m_layouts[ForjaIndice(mip, camada)];
++				ForjaBarreira(cmd, vkObjTex, mip, camada, antes ? l : VK_IMAGE_LAYOUT_GENERAL, antes ? VK_IMAGE_LAYOUT_GENERAL : l, antes);
++			}
++	};
++	barreiras(true);
++	vkCmdCopyImageToBuffer(cmd, vkObjTex->m_image, VK_IMAGE_LAYOUT_GENERAL, b.buffer, (uint32)regioes.size(), regioes.data());
++	VkMemoryBarrier paraCpu{ VK_STRUCTURE_TYPE_MEMORY_BARRIER };
++	paraCpu.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
++	paraCpu.dstAccessMask = VK_ACCESS_HOST_READ_BIT;
++	vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &paraCpu, 0, nullptr, 0, nullptr);
++	barreiras(false);
++	m_vkr->SubmitCommandBuffer();
++	m_vkr->WaitDeviceIdle();
++	dados.assign(b.dados, b.dados + total);
++	return true;
++}
++
++bool LatteTextureVk::ForjaPoeImagem(VkFormat formato, uint32 largura, uint32 altura, uint32 fundo, const uint8* dados, size_t tamanho)
++{
++	if (!vkObjTex || vkObjTex->m_format != formato || largura == 0 || altura == 0 || largura > 16384 || altura > 16384 || fundo != m_baseImageCreateInfo.extent.depth)
++		return false;
++	std::vector<VkBufferImageCopy> regioes;
++	VkDeviceSize total = 0;
++	if (!ForjaRegioes(largura, altura, fundo, regioes, total) || total != tamanho)
++		return false;
++	sint32 minhaLargura = 0, minhaAltura = 0;
++	GetEffectiveSize(minhaLargura, minhaAltura, 0);
++	const bool mesmoTamanho = (uint32)minhaLargura == largura && (uint32)minhaAltura == altura;
++	ForjaBuffer b(m_vkr, total);
++	if (!b.dados)
++		return false;
++	memcpy(b.dados, dados, total);
++
++	VKRObjectTexture* alvo = vkObjTex;
++	if (!mesmoTamanho)
++	{
++		VkImageCreateInfo ci = m_baseImageCreateInfo;
++		ci.extent.width = largura;
++		ci.extent.height = altura;
++		alvo = new VKRObjectTexture();
++		alvo->m_imageAspect = vkObjTex->m_imageAspect;
++		alvo->m_flags = ci.flags;
++		alvo->m_format = ci.format;
++		if (vkCreateImage(m_vkr->GetLogicalDevice(), &ci, nullptr, &alvo->m_image) != VK_SUCCESS)
++		{
++			alvo->m_image = VK_NULL_HANDLE;
++			delete alvo;
++			return false;
++		}
++		alvo->m_allocation = m_vkr->GetMemoryManager()->imageMemoryAllocate(alvo->m_image);
++		if (!alvo->m_allocation)
++		{
++			delete alvo;
++			return false;
++		}
++	}
++	m_vkr->draw_endRenderPass();
++	const VkCommandBuffer cmd = m_vkr->getCurrentCommandBuffer();
++	MarkUsedInCurrentCommandBuffer();
++	alvo->flagForCurrentCommandBuffer();
++	const uint32 mips = std::min(m_baseImageCreateInfo.mipLevels, m_layoutsMips);
++	for (uint32 mip = 0; mip < mips; mip++)
++		for (uint32 camada = 0; camada < ForjaCamadas(); camada++)
++			ForjaBarreira(cmd, alvo, mip, camada, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL, true);
++	vkCmdCopyBufferToImage(cmd, b.buffer, alvo->m_image, VK_IMAGE_LAYOUT_GENERAL, (uint32)regioes.size(), regioes.data());
++	for (uint32 mip = 0; mip < mips; mip++)
++		for (uint32 camada = 0; camada < ForjaCamadas(); camada++)
++		{
++			ForjaBarreira(cmd, alvo, mip, camada, VK_IMAGE_LAYOUT_GENERAL, mesmoTamanho ? m_defaultLayout : VK_IMAGE_LAYOUT_GENERAL, false);
++			if (mesmoTamanho)
++				m_layouts[ForjaIndice(mip, camada)] = m_defaultLayout;
++		}
++	bool ok = true;
++	if (!mesmoTamanho)
++		ok = ForjaCopiaDe(alvo, std::vector<VkImageLayout>(m_layouts.size(), VK_IMAGE_LAYOUT_GENERAL), largura, altura);
++	m_vkr->SubmitCommandBuffer();
++	m_vkr->WaitDeviceIdle();
++	if (!mesmoTamanho)
++		m_vkr->ReleaseDestructibleObject(alvo);
++	return ok;
++}
++
+ LatteTextureView* LatteTextureVk::CreateView(Latte::E_DIM dim, Latte::E_GX2SURFFMT format, sint32 firstMip, sint32 mipCount, sint32 firstSlice, sint32 sliceCount)
+ {
+ 	cemu_assert_debug(mipCount > 0);
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h b/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h
+index a1dc1b2b..66926b7a 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h
+@@ -26,6 +26,12 @@ public:
+ 
+ 	// Dynamic Resolution Scaling (DRS): switch active VkImage to a cached discrete tier (zero churn on revisit)
+ 	bool SwitchDrsScale(uint32 scalePercent);
++
++	// Forja: everything the image holds, as raw host texels (every mip, layer and aspect), for a save state. Both wait for the GPU.
++	// Writing takes an image of another size too and stretches it
++	uint32 ForjaFundo() const { return m_baseImageCreateInfo.extent.depth; }
++	bool ForjaLeImagem(std::vector<uint8>& dados);
++	bool ForjaPoeImagem(VkFormat formato, uint32 largura, uint32 altura, uint32 fundo, const uint8* dados, size_t tamanho);
+ 	
+ 	VkFormat GetFormat() const { return vkObjTex->m_format; }
+ 	VkImageAspectFlags GetImageAspect() const { return vkObjTex->m_imageAspect; }
+@@ -114,6 +120,13 @@ private:
+ 	uint32 m_layoutsMips;
+ 	uint32 m_layoutsDepth;
+ private:
++	bool ForjaCopiaDe(VKRObjectTexture* de, const std::vector<VkImageLayout>& layoutsDe, uint32 deLargura, uint32 deAltura);
++	void ForjaLimpa();
++	void ForjaBarreira(VkCommandBuffer cmd, VKRObjectTexture* obj, uint32 mip, uint32 camada, VkImageLayout de, VkImageLayout para, bool antes) const;
++	bool ForjaRegioes(uint32 largura, uint32 altura, uint32 fundo, std::vector<VkBufferImageCopy>& regioes, VkDeviceSize& total) const;
++	uint32 ForjaCamadas() const { return Is3DTexture() ? 1u : std::min(m_layoutsDepth, m_baseImageCreateInfo.arrayLayers); }
++	size_t ForjaIndice(uint32 mip, uint32 camada) const { return Is3DTexture() ? mip : mip * m_layoutsDepth + camada; }
++
+ 	struct DrsImageSlot
+ 	{
+ 		uint32 width{0};
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+index 690b6db1..3c7a863d 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.cpp
+@@ -4217,11 +4217,13 @@ void VulkanRenderer::ApplyDrsScale(uint32 scalePercent)
+ 	ProcessDestructionQueue();
+ 
+ 	uint32 switched = 0;
+-	auto& allTextures = LatteTexture::GetAllTextures();
++	// Forja: over a copy of the list, because a switch deletes the texture's own host copy and the list changes with it
++	std::vector<LatteTexture*> allTextures;
++	for (LatteTexture* tex : LatteTexture::GetAllTextures())
++		if (tex && tex->isDrsEligible && !tex->isHostOnlyCopy)
++			allTextures.emplace_back(tex);
+ 	for (LatteTexture* tex : allTextures)
+ 	{
+-		if (!tex || !tex->isDrsEligible || tex->isHostOnlyCopy)
+-			continue;
+ 		// Only rescale GPU-rendered 3D targets (color RTs & depth buffers); keep static CPU-uploaded 2D HUD/UI untouched
+ 		if (!tex->isUpdatedOnGPU && !tex->isDepth)
+ 			continue;
+diff --git a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+index 792cf08d..13acdc7e 100644
+--- a/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
++++ b/src/Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h
+@@ -169,6 +169,7 @@ class VulkanRenderer : public Renderer
+ {
+ 	friend class LatteQueryObjectVk;
+ 	friend class LatteTextureReadbackInfoVk;
++	friend class LatteTextureVk;
+ 	friend class PipelineCompiler;
+ 
+ 	using VSync = SwapchainInfoVk::VSync;
+diff --git a/src/Cafe/SaveState/SaveState.cpp b/src/Cafe/SaveState/SaveState.cpp
+index e0f1a9ac..36ff51e3 100644
+--- a/src/Cafe/SaveState/SaveState.cpp
++++ b/src/Cafe/SaveState/SaveState.cpp
+@@ -13,11 +13,13 @@
+ #include "Cafe/HW/Latte/Core/LatteBufferCache.h"
+ #include "Cafe/HW/Latte/Core/LatteOverlay.h"
+ #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h"
++#include "Cafe/HW/Latte/Renderer/Vulkan/LatteTextureVk.h"
+ #include "Cafe/OS/libs/snd_core/ax_internal.h"
+ #include "config/ActiveSettings.h"
+ 
+ #include <zstd.h>
+ 
++#include <algorithm>
+ #include <atomic>
+ #include <chrono>
+ #include <condition_variable>
+@@ -611,6 +613,187 @@ namespace
+ 		}
+ 	}
+ 
++	/* Forja: the images only the GPU holds (shadows, a map, icons: drawn once by the game and only read from then on). They are
++	 * not in the guest RAM, and a state without them comes back with holes where they were used. They follow the RAM in the
++	 * file, compressed on their own; the header's reserved0 holds their size, 0 in a state without them, so both formats open. */
++	constexpr uint32 kImagensMagic = 0x314D4946u; // "FIM1"
++	constexpr uint64 kImagensMax = 384ull * 1024 * 1024;
++
++	struct ImagemHdr
++	{
++		uint32 physAddress, physMipAddress, dim, format, width, height, depth, pitch, mipLevels, swizzle, tileMode, isDepth;
++		uint32 hostFormat, hostWidth, hostHeight, hostDepth;
++		uint32 partes; // how many uint64 follow: when each slice and mip was last written
++		uint32 bytes;  // then the raw texels
++	};
++
++	uint32 ImagemPartes(const ImagemHdr& h)
++	{
++		return h.depth * h.mipLevels;
++	}
++
++	bool GuardaImagens(std::ofstream& ofs, uint32& tamanho, uint32& quantas)
++	{
++		tamanho = 0;
++		quantas = 0;
++		if (!VulkanRenderer::GetInstance())
++			return true;
++		std::vector<LatteTextureVk*> todas;
++		for (LatteTexture* t : LatteTexture::GetAllTextures())
++		{
++			if (!t || t->isHostOnlyCopy || !t->isUpdatedOnGPU || !t->sliceMipInfo || t->physAddress == MPTR_NULL || t->overwriteInfo.hasFormatOverwrite)
++				continue;
++			if (LatteTC_IsTextureDataOverwritten(t))
++				continue;
++			// the game's CPU wrote over it and it wasn't used since: the RAM has the newer data (same exception as LatteTC_HasTextureChanged)
++			if (t->width != 1280 && LatteTexture_CalculateTextureDataHash(t) != t->texDataHash2)
++				continue;
++			todas.emplace_back(static_cast<LatteTextureVk*>(t));
++		}
++		// the ones written long ago come first: if they don't all fit, the ones the game draws every frame are left out
++		std::sort(todas.begin(), todas.end(), [](const LatteTexture* a, const LatteTexture* b) { return a->lastWriteEventCounter < b->lastWriteEventCounter; });
++
++		ZSTD_CCtx* cctx = ZSTD_createCCtx();
++		if (!cctx)
++			return false;
++		ZSTD_CCtx_setParameter(cctx, ZSTD_c_compressionLevel, 1);
++		ZSTD_CCtx_setParameter(cctx, ZSTD_c_checksumFlag, 1);
++		std::vector<uint8> saida(1024 * 1024);
++		uint64 escritos = 0;
++		auto poe = [&](const void* de, size_t n, ZSTD_EndDirective modo) -> bool {
++			ZSTD_inBuffer entrada{de, n, 0};
++			while (true)
++			{
++				ZSTD_outBuffer s{saida.data(), saida.size(), 0};
++				const size_t r = ZSTD_compressStream2(cctx, &s, &entrada, modo);
++				if (ZSTD_isError(r))
++					return false;
++				ofs.write(reinterpret_cast<const char*>(saida.data()), static_cast<std::streamsize>(s.pos));
++				escritos += s.pos;
++				if (!ofs.good())
++					return false;
++				if (modo == ZSTD_e_continue ? entrada.pos >= entrada.size : r == 0)
++					return true;
++			}
++		};
++		bool ok = poe(&kImagensMagic, sizeof(kImagensMagic), ZSTD_e_continue);
++		std::vector<uint8> dados;
++		uint64 total = 0;
++		for (LatteTextureVk* t : todas)
++		{
++			if (!ok || total >= kImagensMax)
++				break;
++			if (!t->ForjaLeImagem(dados) || total + dados.size() > kImagensMax)
++				continue;
++			total += dados.size();
++			sint32 w = 0, h = 0;
++			t->GetEffectiveSize(w, h, 0);
++			ImagemHdr hdr{t->physAddress, t->physMipAddress, (uint32)t->dim, (uint32)t->format, (uint32)t->width, (uint32)t->height, (uint32)t->depth, (uint32)t->pitch,
++				(uint32)t->mipLevels, t->swizzle, (uint32)t->tileMode, t->isDepth ? 1u : 0u, (uint32)t->GetFormat(), (uint32)w, (uint32)h, t->ForjaFundo(), 0, (uint32)dados.size()};
++			hdr.partes = ImagemPartes(hdr);
++			std::vector<uint64> quando(hdr.partes);
++			for (uint32 i = 0; i < hdr.partes; i++)
++				quando[i] = t->sliceMipInfo[i].lastDynamicUpdate;
++			ok = poe(&hdr, sizeof(hdr), ZSTD_e_continue) && poe(quando.data(), quando.size() * sizeof(uint64), ZSTD_e_continue) && poe(dados.data(), dados.size(), ZSTD_e_continue);
++			quantas++;
++		}
++		const ImagemHdr fim{};
++		ok = ok && poe(&fim, sizeof(fim), ZSTD_e_end) && escritos < 0xFFFFFFFFull;
++		ZSTD_freeCCtx(cctx);
++		tamanho = ok ? static_cast<uint32>(escritos) : 0;
++		cemuLog_log(LogType::Force, "SaveState: {} of {} GPU images kept ({:.1f} MB raw -> {:.1f} MB zstd), ok {}", quantas, todas.size(), total / (1024.0 * 1024.0), escritos / (1024.0 * 1024.0), ok);
++		return ok;
++	}
++
++	// after the RAM is back and before the game runs. What can't be read is left as the RAM has it
++	void DevolveImagens(std::ifstream& ifs, uint32 tamanho)
++	{
++		if (tamanho == 0 || !VulkanRenderer::GetInstance())
++			return;
++		ZSTD_DCtx* dctx = ZSTD_createDCtx();
++		if (!dctx)
++			return;
++		std::vector<uint8> entrada(1024 * 1024);
++		ZSTD_inBuffer in{entrada.data(), 0, 0};
++		uint64 falta = tamanho;
++		auto le = [&](void* para, size_t n) -> bool {
++			ZSTD_outBuffer out{para, n, 0};
++			while (out.pos < out.size)
++			{
++				if (in.pos >= in.size && falta > 0)
++				{
++					const size_t k = static_cast<size_t>(std::min<uint64>(falta, entrada.size()));
++					ifs.read(reinterpret_cast<char*>(entrada.data()), static_cast<std::streamsize>(k));
++					if (!ifs.good())
++						return false;
++					falta -= k;
++					in = {entrada.data(), k, 0};
++				}
++				const size_t antesIn = in.pos, antesOut = out.pos;
++				const size_t r = ZSTD_decompressStream(dctx, &out, &in);
++				if (ZSTD_isError(r) || (r == 0 && out.pos < out.size) || (in.pos == antesIn && out.pos == antesOut && falta == 0))
++					return false;
++			}
++			return true;
++		};
++		uint32 magic = 0, quantas = 0, puladas = 0;
++		std::vector<std::pair<LatteTexture*, std::vector<uint64>>> voltaram;
++		std::vector<uint64> ordem;
++		bool ok = le(&magic, sizeof(magic)) && magic == kImagensMagic;
++		while (ok)
++		{
++			ImagemHdr h{};
++			ok = le(&h, sizeof(h));
++			if (!ok || h.physAddress == MPTR_NULL)
++				break;
++			if (h.width == 0 || h.width > 16384 || h.height == 0 || h.height > 16384 || h.depth == 0 || h.depth > 4096 || h.mipLevels == 0 || h.mipLevels > 16 ||
++				h.partes != ImagemPartes(h) || h.bytes > 256u * 1024 * 1024)
++			{
++				ok = false;
++				break;
++			}
++			std::vector<uint64> quando(h.partes);
++			std::vector<uint8> dados(h.bytes);
++			ok = le(quando.data(), quando.size() * sizeof(uint64)) && le(dados.data(), dados.size());
++			if (!ok)
++				break;
++			LatteTextureView* vista = LatteTexture_CreateTexture((Latte::E_DIM)h.dim, h.physAddress, h.physMipAddress, (Latte::E_GX2SURFFMT)h.format, h.width, h.height, h.depth, h.pitch,
++				h.mipLevels, h.swizzle, (Latte::E_HWTILEMODE)h.tileMode, h.isDepth != 0);
++			auto* t = static_cast<LatteTextureVk*>(vista->baseTexture);
++			LatteTexture_GatherTextureRelations(t);
++			if (!t->ForjaPoeImagem((VkFormat)h.hostFormat, h.hostWidth, h.hostHeight, h.hostDepth, dados.data(), dados.size()))
++			{
++				LatteTexture_Delete(t);
++				puladas++;
++				continue;
++			}
++			LatteTC_FlagSliceAsGPUUpdated(t, 0, 0);
++			ordem.insert(ordem.end(), quando.begin(), quando.end());
++			voltaram.emplace_back(t, std::move(quando));
++			quantas++;
++		}
++		ZSTD_freeDCtx(dctx);
++		// textures that share memory are kept in step by which one was written last: the same order, with this process's counter
++		std::sort(ordem.begin(), ordem.end());
++		ordem.erase(std::unique(ordem.begin(), ordem.end()), ordem.end());
++		std::vector<uint64> agora;
++		for (uint64 v : ordem)
++			agora.emplace_back(v == 0 ? 0 : LatteTexture_getNextUpdateEventCounter());
++		for (auto& [t, quando] : voltaram)
++		{
++			uint64 ultima = 0;
++			for (size_t i = 0; i < quando.size(); i++)
++			{
++				const uint64 v = agora[std::lower_bound(ordem.begin(), ordem.end(), quando[i]) - ordem.begin()];
++				t->sliceMipInfo[i].lastDynamicUpdate = v;
++				ultima = std::max(ultima, v);
++			}
++			t->lastWriteEventCounter = std::max(ultima, (uint64)1);
++			t->reloadFromDynamicTextures = !t->list_compatibleRelations.empty();
++		}
++		cemuLog_log(LogType::Force, "SaveState: {} GPU images back, {} left out, ok {}", quantas, puladas, ok);
++	}
++
+ 	Result ExecuteSaveLocked(int slot, const std::vector<uint8>& thumbPng, bool notifyUser)
+ 	{
+ 		const auto t0 = std::chrono::steady_clock::now();
+@@ -678,6 +861,10 @@ namespace
+ 					streamOk = StreamCaptureGuestMemoryToZstd(ofs, hdr.memCompressedSize, hdr.memUncompressedSize, hdr.memCrc32);
+ 					if (streamOk)
+ 					{
++						uint32 imagens = 0, quantas = 0;
++						if (GuardaImagens(ofs, imagens, quantas) && quantas > 0)
++							hdr.reserved0 = imagens;
++						ofs.clear(); // a state without them is still a whole one
+ 						ofs.seekp(0, std::ios::beg);
+ 						ofs.write(reinterpret_cast<const char*>(&hdr), sizeof(hdr));
+ 						ofs.flush();
+@@ -825,6 +1012,12 @@ namespace
+ 			}
+ 		}
+ 		const bool stateOk = memOk && DeserializeStateBlob(stateBlob);
++		if (stateOk)
++		{
++			ifs.clear();
++			ifs.seekg(memStreamPos + static_cast<std::streamoff>(hdr.memCompressedSize), std::ios::beg);
++			DevolveImagens(ifs, hdr.reserved0);
++		}
+ 		if (stateOk)
+ 			snd_core::SaveState_OnPostLoad();
+ 		if (stateOk && coreinit::SaveState_IsMenuPaused())

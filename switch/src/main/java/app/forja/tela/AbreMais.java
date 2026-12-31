@@ -142,6 +142,7 @@ final class AbreMais {
                 Forja.TELA.post(() -> {
                     e.fecha();
                     if (a.isFinishing()) return;
+                    if (!aberto(a, processo(j.console)) || !j.chave.equals(AbertoMais.qual(a, processo(j.console).substring(1)))) driver(a, i, j.console, j.chave, processo(j.console));
                     JogosMais.jogou(a, j);
                     Forja.prefs(a).edit().putString("mais_aberto", processo(j.console)).commit();
                     if (!aberto(a, processo(j.console)) || !doInicio && j.chave.equals(AbertoMais.qual(a, processo(j.console).substring(1)))) { a.startActivity(i); return; }   // fechado, ou aberto neste mesmo jogo: volta para ele
@@ -160,6 +161,14 @@ final class AbreMais {
         if (j.regiao.equals(JogosMais.PROTEGIDO)) throw new IOException(Cartucho.ext(j.arquivo.getName()).equals("pkg") ? "um .pkg ainda tem a proteção da loja, e o app não a tira" : "esta cópia ainda tem a proteção da loja (a pasta sce_pfs), e o app não a tira. Vale uma cópia já aberta do seu jogo");
         if (app.forja.core.PacoteVita.doConsole(j.chave) && Forja.sistema != null && Forja.sistema.pups.isEmpty() && !Vita.firmware("vs0")) throw new IOException("falta o firmware do PS Vita em Forja/Sistema. Veja em Ajustes, BIOS, chaves e firmware");
         Vita.anota(c, j.chave, j.nome);
+    }
+
+    /** O driver de vídeo que vale para este jogo vai no pedido. O motor abre só esse */
+    static void driver(Context c, Intent i, Console k, String jogo, String processo) {
+        if (!dev.peanuts.app.Drivers.tem(k)) return;
+        dev.peanuts.app.Drivers.Abrir d = dev.peanuts.app.Drivers.paraAbrir(c, k, jogo, processo);
+        i.putExtra(Contrato.DRIVER, d.pasta).putExtra(Contrato.DRIVER_ENV, d.ambiente);
+        if (d.aviso != null) Toasts.makeText(c, d.aviso, Toast.LENGTH_LONG).show();
     }
 
     /** Os extras que toda tela do Dolphin quer */

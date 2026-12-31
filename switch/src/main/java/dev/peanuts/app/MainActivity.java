@@ -538,8 +538,7 @@ public final class MainActivity extends Activity {
         drsRow.value(Prefs.DRS_NAMES[Prefs.drs(this)]);
         lsfgRow.value(!BuildConfig.NX_LSFG ? "Não há nesta versão" : Lsfg.summary(this, null));   // Lsfg.summary: the generator with its multiplier or target, or that LSFG needs the DLL
         fgOptionsRow.view.setVisibility(BuildConfig.NX_LSFG && Lsfg.on(this) ? View.VISIBLE : View.GONE);   // as FSR sharpness under the Upscaler: only while a generator is chosen
-        GpuDriver.Info d = GpuDriver.selected(this);
-        gpuRow.value(d == null ? "Sistema" : d.label());
+        gpuRow.value(Drivers.resumo(this, null, null));
         timeRow.value(TimeOfDay.label(this));
     }
 
@@ -1212,7 +1211,7 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (dev.peanuts.ui.LibrarySettings.result(this, request, result, data)) return;   // the library's pickers (keys, folders, the sheet's files)
         if (Ondevice.activityResult(this, request, result, data)) return;
-        if (request == ReadinessActivity.REQUEST) { if (result == ReadinessActivity.FIX_DRIVER) dev.peanuts.ui.DriverActivity.open(this); return; }   // its "Pick a GPU driver"; the GPU driver page
+        if (request == ReadinessActivity.REQUEST) { if (result == ReadinessActivity.FIX_DRIVER) dev.peanuts.ui.DriverActivity.open(this, app.forja.core.Pastas.Console.SWITCH); return; }   // its "Pick a GPU driver"; the GPU driver page
         if (request == dev.peanuts.ui.DriverActivity.REQUEST_GAME) {   // refresh the driver label after returning from the game's driver page
             if (settingsGame != null) gameSettingsAgain();
             return;

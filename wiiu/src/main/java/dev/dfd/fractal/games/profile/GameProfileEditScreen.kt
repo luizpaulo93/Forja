@@ -214,7 +214,7 @@ fun GameProfileEditScreen(
                 }
 
                 SectionTitle(tr("Driver"))
-                if (supportsLoadingCustomDrivers) {
+                if (supportsLoadingCustomDrivers && !NO_FORJA) {
                     ChoiceRow(
                         title = tr("Custom driver"),
                         description = tr("Vulkan driver used for this game"),
@@ -407,6 +407,9 @@ private fun GameHeader(game: Game, onPlay: ((Game) -> Unit)?) {
         }
     }
 }
+
+/** Forja: the driver of a game is picked on its page (dev.peanuts.ui.DriverActivity), as in every console */
+private const val NO_FORJA = true
 
 private fun customDriverSettingChoiceToString(driverSettingChoice: DriverSettingChoice): String =
     when (driverSettingChoice.mode) {

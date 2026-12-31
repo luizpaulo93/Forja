@@ -1,3 +1,11 @@
+## Forja 0.1.9
+
+- O app ficou menor para baixar: os motores e o código agora vão comprimidos.
+- Driver de vídeo numa tela só, para o PS2, o Switch, o Wii U, o GameCube e o Wii. Há uma escolha para todos, uma para cada console e uma para cada jogo. O que você já tinha escolhido continua valendo.
+- Se um jogo fechar ao abrir com um driver, ele volta sozinho para o do aparelho.
+- Wii U: imagens que o jogo desenha na placa de vídeo não se perdem mais quando a resolução muda no meio da partida, nem ao continuar de onde você parou. É a correção feita para o que sumia no Mario Kart 8.
+- No Wii U, o ponto exato guardado na versão anterior não abre nesta. Na primeira vez, o jogo abre pelo save dele, e daí em diante volta no ponto exato de novo.
+
 ## Forja 0.1.8
 
 - Dois consoles novos: Wii e GameCube, cada um com a aba, os ajustes e a pasta por jogo dele. Não precisam de BIOS nem de chaves.

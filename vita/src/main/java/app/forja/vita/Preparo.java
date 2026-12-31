@@ -3,7 +3,6 @@ package app.forja.vita;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.vita3k.emulator.NativeLib;
@@ -57,7 +56,9 @@ final class Preparo {
         mods();
         texturas();
         save();
-        ajustes(c, chave, true);
+        String e = i.getStringExtra(Contrato.DRIVER_ENV);
+        if (e != null && e.indexOf('=') > 0) try { android.system.Os.setenv(e.substring(0, e.indexOf('=')), e.substring(e.indexOf('=') + 1), true); } catch (android.system.ErrnoException x) { Log.w(TAG, "vita: " + x); }
+        ajustes(c, chave, i);
     }
 
     // ---- Firmware ----
@@ -282,9 +283,9 @@ final class Preparo {
 
     // ---- Os ajustes ----
 
-    /** abrindo: também o que só vale antes de o jogo ligar, como o driver */
-    static void ajustes(Context c, String chave, boolean abrindo) {
-        EmulatorConfig g = abrindo ? NativeLib.INSTANCE.getDefaultConfig() : NativeLib.INSTANCE.getCustomConfig(chave);
+    /** abrindo: o pedido de abrir, com o que só vale antes de o jogo ligar, como o driver; null com o jogo andando */
+    static void ajustes(Context c, String chave, Intent abrindo) {
+        EmulatorConfig g = abrindo != null ? NativeLib.INSTANCE.getDefaultConfig() : NativeLib.INSTANCE.getCustomConfig(chave);
         if (g == null) g = NativeLib.INSTANCE.getGlobalConfig();
         if (g == null) return;
         g.resolutionMultiplier = Float.parseFloat(v(c, chave, Vita.RESOLUCAO));
@@ -311,9 +312,9 @@ final class Preparo {
         g.showCompileShaders = true;
         g.checkForUpdates = false;
         g.performanceOverlay = false;
-        if (abrindo) {
+        if (abrindo != null) {
             String m = v(c, chave, Vita.MEMORIA);
-            g.customDriverName = Driver.escolhe(c, chave);
+            g.customDriverName = driver(c, abrindo.getStringExtra(Contrato.DRIVER));
             if (!m.equals("auto")) g.memoryMapping = m;
             NativeLib.INSTANCE.setFastCores(Integer.parseInt(v(c, chave, Vita.NUCLEOS)));
             Log.i(TAG, "vita: " + chave + " em " + g.resolutionMultiplier + "x, driver " + (g.customDriverName.isEmpty() ? "do aparelho" : g.customDriverName) + ", memória " + g.memoryMapping);
@@ -333,47 +334,19 @@ final class Preparo {
     private static List<String> linhas(File f) { try { return Files.readAllLines(f.toPath(), StandardCharsets.UTF_8); } catch (IOException e) { return new ArrayList<>(); } }
     private static void grava(File f, List<String> l) throws IOException { pastaDe(f); Files.write(f.toPath(), l, StandardCharsets.UTF_8); }
 
-    /** O driver de vídeo que vem no app: o da Mesa para as placas Adreno, e o da Xclipse. Um que não chega à primeira imagem não é tentado de novo sozinho */
-    static final class Driver {
-        private static SharedPreferences p(Context c) { return c.getSharedPreferences("vita", Context.MODE_PRIVATE); }
-
-        static String escolhe(Context c, String chave) {
-            String q = v(c, chave, Vita.DRIVER);
-            boolean adreno = NativeLib.INSTANCE.shouldShowTurboModeOption();
-            String arq = adreno ? "driver-adreno.zip" : "driver-xclipse.zip";
-            if (p(c).getBoolean("tentando", false)) { falhou(c, chave, arq); if (!q.equals("aberto")) return ""; }
-            if (q.equals("sistema") || q.equals("auto") && (!adreno || p(c).getString("ruim", "").equals(versao(c, arq)))) return "";
-            if (!adreno && !android.os.Build.HARDWARE.toLowerCase(Locale.ROOT).matches(".*(exynos|s5e).*")) return "";   // não há um aberto para as outras placas
-            try {
-                String nome = instala(c, arq);
-                int[] r = NativeLib.INSTANCE.getCustomDriverSupportInfo(nome);
-                Log.i(TAG, "vita: driver " + nome + ", estado " + r[1] + ", memória " + Integer.toBinaryString(r[0]));
-                if (r[1] != 1) return "";
-                p(c).edit().putBoolean("tentando", true).commit();
-                return nome;
-            } catch (IOException e) { Log.w(TAG, "vita: driver: " + e); return ""; }
-        }
-        private static void falhou(Context c, String chave, String arq) {
-            Log.w(TAG, "vita: o driver aberto não chegou à primeira imagem da última vez");
-            p(c).edit().putBoolean("tentando", false).putString("ruim", versao(c, arq)).commit();
-        }
-        /** A primeira imagem veio, ou a pessoa saiu antes dela */
-        static void deuCerto(Context c) { if (p(c).getBoolean("tentando", false)) p(c).edit().putBoolean("tentando", false).commit(); }
-
-        private static String versao(Context c, String arq) { try { return arq + " " + c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return arq; } }
-
-        /** O motor guarda cada driver com o nome do arquivo, e não troca um que já existe: a versão do app vai no nome */
-        private static String instala(Context c, String arq) throws IOException {
-            String nome = "forja-" + Long.toHexString(versao(c, arq).hashCode() & 0xffffffffL), base = arq.replace(".zip", "");
-            nome = base + "-" + nome;
-            File raiz = new File(c.getFilesDir(), "driver");
-            if (new File(raiz, nome + "/driver_name.txt").isFile()) return nome;
-            File[] velhos = raiz.listFiles((d, n) -> n.startsWith("driver-"));
-            if (velhos != null) for (File f : velhos) apaga(f);
-            File z = new File(c.getCacheDir(), nome + ".zip");
-            try (InputStream in = c.getAssets().open("forja/" + arq)) { Files.copy(in, z.toPath(), StandardCopyOption.REPLACE_EXISTING); }
-            try { if (NativeLib.INSTANCE.installCustomDriver(z.getPath()).isEmpty()) throw new IOException("o motor não aceitou o driver"); } finally { z.delete(); }
-            return nome;
-        }
+    /** O driver que a biblioteca mandou (dev.peanuts.app.Drivers). O motor o procura em files/driver: lá fica só um atalho para a cópia que todos os consoles usam. "": o do aparelho */
+    private static String driver(Context c, String caminho) {
+        File raiz = new File(c.getFilesDir(), "driver");
+        try {
+            raiz.mkdirs();
+            File[] l = raiz.listFiles();
+            if (l != null) for (File f : l) if (Files.isSymbolicLink(f.toPath())) f.delete(); else apaga(f);   // um atalho sai sem levar junto o driver para onde ele aponta
+            if (caminho == null || caminho.isEmpty() || !new File(caminho, "meta.json").isFile()) return "";
+            String nome = new File(caminho).getName();
+            android.system.Os.symlink(caminho, new File(raiz, nome).getPath());
+            int[] r = NativeLib.INSTANCE.getCustomDriverSupportInfo(nome);
+            Log.i(TAG, "vita: driver " + nome + ", estado " + r[1] + ", memória " + Integer.toBinaryString(r[0]));
+            return r[1] == 1 ? nome : "";
+        } catch (android.system.ErrnoException | RuntimeException e) { Log.w(TAG, "vita: driver: " + e); return ""; }
     }
 }

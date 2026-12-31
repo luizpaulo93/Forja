@@ -113,6 +113,33 @@ def efeitos_wiiu():
     if pagina("Prova do Forja"): motor("outro-jogo-depois", "true")
 
 
+def imagem_wiiu():
+    """Uma imagem que o jogo pinta uma vez só (prova-wiiu/imagem.c): fica na tela quando a resolução muda sozinha e quando o jogo volta de onde parou"""
+    from PIL import Image
+    d = os.path.join(os.path.dirname(PROVA), "Prova de imagem")
+    if not os.path.isdir(d): falhas.append("wiiu-imagem: a prova não compilou"); return
+    adb("push", d, RAIZ + "/Wii U/Jogos/", t=300)
+    def cores(nome):
+        im = Image.open(tira(nome)).convert("RGB").resize((200, 200), Image.NEAREST); t = im.getcolors(40000)
+        perto = lambda *q: round(sum(n for n, c in t if all(abs(a - b) < 26 for a, b in zip(c, q))) / 40000, 2)
+        return perto(255, 128, 0), perto(255, 255, 0)
+    le = lambda r: [l.split("): ")[-1].strip() for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r, l)]
+    recomeca(); toca("Wii U", False, 3); procura(12)
+    if not toca("Prova de imagem, Wii U", espera=4): return
+    n = len(le("DRS: switched")); toca("Jogar|Continuar de onde parou", False, 30); serie = []
+    if not jogo_na_tela("wiiu"): return
+    for k in range(9): serie.append(cores(f"wiiu-imagem-{k}")); time.sleep(4)
+    trocas = le("DRS: switched")[n:]; diz(f"wiiu-imagem: parte laranja e parte amarela da tela {serie}; trocas de resolução {trocas}")
+    if not trocas: falhas.append("wiiu-imagem: a resolução não mudou, essa parte do teste não vale")
+    if serie[-1][0] < .1: falhas.append("wiiu-imagem: a imagem sumiu com a resolução que muda sozinha")
+    n = len(le("GPU images kept")); volta(); time.sleep(1); toca("Sair", False, 2); toca("Sim", False, 25)
+    recomeca(); toca("Wii U", False, 3); toca("Prova de imagem, Wii U", espera=4); toca("Continuar de onde parou", False, 5); serie = []
+    for k in range(12): serie.append(cores(f"wiiu-imagem-volta-{k}")); time.sleep(4)
+    jogo_na_tela("wiiu"); diz(f"wiiu-imagem, ao voltar: {serie}; {le('GPU images kept')[n:]} {le('GPU images back')} {le('SaveState: loaded slot')[-1:]}")
+    if serie[-1][0] < .1: falhas.append("wiiu-imagem: a imagem sumiu ao voltar de onde parou")
+    recomeca()
+
+
 def queda_wiiu():
     """O Wii U é experimental: ele cai no meio do jogo, e o Forja, os outros consoles e os saves ficam como estavam"""
     p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"); poe(RAIZ + "/Super Nintendo/Jogos/perspectiva.sfc", p)
@@ -251,7 +278,14 @@ def dolphin(parte):
     for x in ("Gráficos", "Controles de GameCube", "Controles de Wii", "Geral"): 
         if toca(x, espera=3): foto("motor-" + x.replace(" ", "-")); diz(f"      {x}: {textos()[:40]}"); volta()
     recomeca(); toca("Wii", False, 3); toca("Prova de Wii, Wii", espera=4); toca("Todos os ajustes deste jogo", espera=6); foto("wii-motor-do-jogo"); diz(f"      do jogo: {textos()[:40]}"); volta(); toca("Trapaças e correções", espera=6); foto("wii-codigos"); diz(f"      códigos: {textos()[:40]}")
+    saves_guardados("wii")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: dolphin", l)][-80:])); recomeca()
+
+
+def saves_guardados(console):
+    """O histórico, que é o que vai para o arquivo único, tem um registro do save deste console"""
+    recomeca(); time.sleep(15); l = sh(f"find '{RAIZ}/Saves/registros' | head -40", ok=False); diz("histórico de saves: " + l)
+    if f"/{console}~" not in l: falhas.append(f"{console}: o save não entrou no histórico")
 
 
 PSP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-psp/saida")
@@ -345,6 +379,7 @@ def psp():
     # os saves entraram no histórico, que é o que vai para o arquivo único
     g = do_app("ls -R files/saves 2>/dev/null | grep -i psp; ls files"); diz("saves guardados: " + g)
     if "O save de" in open(f"{SAIDA}/logcat.txt", errors="replace").read(): falhas.append("psp: um save não foi guardado no histórico")
+    saves_guardados("psp")
     # um ajuste num jogo só fica nele
     recomeca(); toca("PSP", False, 3); toca("Prova em PBP, PSP", espera=4); toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca("Preencher a tela", espera=2); diz(do_app(f"cat {meta('mais/psp.json')}"))
     recomeca(); toca("PSP", False, 3); toca("Grand Theft Auto.*, PSP", espera=4); toca("Imagem", espera=3); foto("psp-outro-jogo")
@@ -488,7 +523,7 @@ try:
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
     if P.startswith("dolphin"): dolphin(P)
-    if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
+    if P == "wiiu": wiiu(); imagem_wiiu(); efeitos_wiiu(); queda_wiiu()
     if P == "camera": camera()
     if P == "psp": psp()
     if P == "vita": vita()

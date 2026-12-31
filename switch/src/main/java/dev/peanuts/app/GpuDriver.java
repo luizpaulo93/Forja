@@ -64,13 +64,8 @@ final class GpuDriver {
         return out;
     }
 
-    /** The picked driver, null = the system's (also when the picked one was removed) */
-    static Info selected(Context c) {
-        String s = Prefs.of(c).getString("gpu_driver", "");
-        if (s.isEmpty()) return null;
-        for (Info i : installed(c)) if (i.dir.getName().equals(s)) return i;
-        return null;
-    }
+    /** The driver of the games without a pick of their own: the Switch's, else the one for every console (Drivers); null = the system's */
+    static Info selected(Context c) { return Drivers.vale(c, app.forja.core.Pastas.Console.SWITCH, null); }
 
     static void select(Context c, Info i) { Prefs.of(c).edit().putString("gpu_driver", i == null ? "" : i.dir.getName()).commit(); }   // commit: the game runs in its own process (:game), which reads the file at start
 
@@ -86,14 +81,13 @@ final class GpuDriver {
     }
 
     /** The driver a game starts with: its own pick, else the recommended one for this phone (Prefs.recommendedDriver: only one installed here), else the default; null = the
-     *  system's (also when the picked one was removed) */
+     *  system's */
     static Info selected(Context c, String titleId) {
         String s = choice(c, titleId);
+        if (s != null && !s.equals(SYSTEM)) { Info i = Drivers.dePasta(c, s); if (i != null && Drivers.serve(c, i)) return i; s = null; }   // a removed one: the default again
         if (s == null) s = Prefs.recommendedDriver(c, titleId);
         if (s == null) return selected(c);
-        if (s.equals(SYSTEM)) return null;
-        for (Info i : installed(c)) if (i.dir.getName().equals(s)) return i;
-        return null;
+        return s.equals(SYSTEM) ? null : Drivers.dePasta(c, s);
     }
 
     /** The host's switch for a run of a game (before env.txt, whose lines win) and a line for the log */

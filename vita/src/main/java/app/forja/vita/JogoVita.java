@@ -119,7 +119,7 @@ public final class JogoVita extends Emulator implements Ajuda.DeConsole {
     private void apareceu() {
         apareceu = true;
         abertura.some();
-        Preparo.Driver.deuCerto(this);
+        app.forja.core.DriverDeVideo.andou(getFilesDir(), ":vita");
         Log.i(TAG, "vita: " + chave + " mostrou a primeira imagem");
         botoesDaTela();
     }
@@ -166,7 +166,7 @@ public final class JogoVita extends Emulator implements Ajuda.DeConsole {
     // ---- Os ajustes ----
 
     String v(Opcoes.Opcao q) { return Vita.valor(this, chave, q); }
-    void aplica() { Preparo.ajustes(getApplicationContext(), chave, false); botoesDaTela(); }
+    void aplica() { Preparo.ajustes(getApplicationContext(), chave, null); botoesDaTela(); }
 
     @Override protected void botoesDaTela() {
         InputOverlay o = getmOverlay();
@@ -258,7 +258,7 @@ public final class JogoVita extends Emulator implements Ajuda.DeConsole {
         saindo = true;
         if (menu != null) { menu.tira(); menu = null; }
         AbertoMais.fechou(this, "vita");
-        Preparo.Driver.deuCerto(this);                  // sair antes da primeira imagem não é culpa do driver
+        app.forja.core.DriverDeVideo.andou(getFilesDir(), ":vita");                  // sair antes da primeira imagem não é culpa do driver
         try {
             NativeLib.INSTANCE.setPauseReasonEnabled(NativeLib.PAUSE_REASON_MENU, false);
             NativeLib.INSTANCE.requestAppQuit();

@@ -34,8 +34,6 @@ public final class Vita {
         CHAO = new Opcoes.Opcao("chao", "Qualidade", "gauge", "Nitidez do chão ao longe", "O filtro anisotrópico. Pesa pouco", "4", "1", "Como no console", "2", "2x", "4", "4x", "8", "8x", "16", "16x").nivel(),
         PRECISAO = new Opcoes.Opcao("precisao", "Qualidade", "picture", "Desenho mais fiel", "Segue o console de perto. Desligado é mais leve, e pode falhar em sombras e reflexos", "1", "0", "Não", "1", "Sim").reabre(),
         TEXTURAS = new Opcoes.Opcao("texturas", "Qualidade", "picture", "Usar o pacote de texturas", "O pacote que está na pasta Texturas do jogo", "1", "0", "Não", "1", "Sim").reabre(),
-        DRIVER = new Opcoes.Opcao("driver", "Desempenho", "cpu", "Driver de vídeo", "O programa que conversa com a placa de vídeo. O automático usa o aberto em placas Adreno, como a do Tab S9, e o do aparelho nas outras. Se um driver falhar ao abrir, o jogo volta ao do aparelho", "auto",
-            "auto", "Automático", "sistema", "O do aparelho", "aberto", "O aberto que vem no app").reabre(),
         MEMORIA = new Opcoes.Opcao("memoria", "Desempenho", "cpu", "Memória do jogo na placa de vídeo", "Como a placa enxerga a memória do console. Troque se faltarem partes da imagem ou se o jogo fechar", "auto",
             "auto", "Automático", "native-buffer", "Direta, pelo Android", "page-table", "Tabela de páginas", "double-buffer", "Com cópia (mais compatível)", "disabled", "Desligada").reabre(),
         EFEITOS = new Opcoes.Opcao("efeitos", "Desempenho", "cpu", "Preparar os efeitos em segundo plano", "Evita travadas na primeira vez que cada coisa aparece. Um objeto pode demorar um instante para surgir", "1", "0", "Não", "1", "Sim"),
@@ -56,7 +54,7 @@ public final class Vita {
         IDIOMA = new Opcoes.Opcao("idioma", "Geral", "language", "Idioma do console", "Os jogos que têm esse idioma o usam", "17", "17", "Português do Brasil", "7", "Português de Portugal", "1", "Inglês", "3", "Espanhol", "2", "Francês", "4", "Alemão", "5", "Italiano", "0", "Japonês").reabre(),
         MEDIDOR = new Opcoes.Opcao("medidor", "Geral", "text", "Mostrar quadros por segundo", "", "0", "0", "Não", "1", "Sim");
 
-    public static final List<Opcoes.Opcao> LISTA = Arrays.asList(PROPORCAO, FILTRO, RESOLUCAO, CHAO, PRECISAO, TEXTURAS, DRIVER, MEMORIA, EFEITOS, LEITURA, CPU, NUCLEOS, TURBO, SESSENTA, VOLUME, NGS,
+    public static final List<Opcoes.Opcao> LISTA = Arrays.asList(PROPORCAO, FILTRO, RESOLUCAO, CHAO, PRECISAO, TEXTURAS, MEMORIA, EFEITOS, LEITURA, CPU, NUCLEOS, TURBO, SESSENTA, VOLUME, NGS,
             TOQUE, TAMANHO, FORCA, TRASEIRO, MOVIMENTO, EXTRAS, CONFIRMA, IDIOMA, MEDIDOR);
 
     public static final String NUCLEO = "vita3k+ 1.4+forja1";
