@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """O jogo de Switch montado sem o arquivo original, com o original solto em Forja/Jogos, numa pasta de lá e na pasta antiga do Switch. O jogo e as chaves são de mentira: a cópia montada é
 feita de verdade; o pacote que viria depois é só marcado, porque um jogo de mentira não tem o que converter. Uso: teste_original.py forja.apk saida/"""
-import os, sys
+import json, os, sys
 _s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_saves.py"), encoding="utf-8").read()
 exec(_s[:_s.index("def dois_aparelhos")])
 JOGO, W = r"Super Mario Bros\. Wonder.*", "010015100B514000"
@@ -29,6 +29,15 @@ def marca_pronto(nup):
     """Como fica quando a montagem acaba bem: o pacote no lugar, e nada parado na fila"""
     a.sh(f"am force-stop {PAC}"); d = os.path.dirname(nup); X = f"/data/data/{PAC}"; fila = [x for x in a.sh(f"grep -rl {W} {X}/files {X}/shared_prefs /storage/emulated/0/Android/data/{PAC}/files 2>/dev/null", ok=False).split() if re.search("queue|fila|ondevice|histor", x)]
     diz(f"      fila e histórico: {fila}"); [a.sh(f"rm '{x}'") for x in fila]; a.sh(f"rm -f {X}/shared_prefs/ondevice.xml; mkdir -p '{d}/{W}-work'; rm -r '{d}/{W}-work'; mkdir -p '{d}/{W}-work/pacote' && printf 'format\\t1\\ntitle_id\\t{W}\\n' > '{d}/{W}-work/pacote/pack.tsv'")
+    k = json.loads(a.sh(f"cat {X}/files/peanuts/pnk/{W}/.installed.json 2>/dev/null", ok=False) or "{}")   # com que kit foi montado, como o app anota no fim
+    if k: a.sh(f"printf 'kit\\t{k.get('id')} {k.get('version')} {k.get('content_sha256') or 'unknown'}\\n' > '{d}/{W}-work/pacote/pnk.tsv'")
+def pagina_do_jogo():
+    """Segurar a capa abre a página do jogo; um toque só abre o jogo"""
+    for e in a.telas().iter("node"):
+        if any(re.fullmatch(JOGO, t or "", re.S) for t in (e.get("text"), e.get("content-desc"))):
+            b = list(map(int, re.findall(r"\d+", e.get("bounds")))); x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+            a.sh(f"input swipe {x} {y} {x} {y} 1200"); time.sleep(6); return True
+    return certo("achei a capa do jogo", False)
 def solta(d): a.sh(f"mkdir -p '{d}'"); [a.adb("push", "mentira/jogo/" + f, d + "/") for f in sorted(os.listdir("mentira/jogo"))]
 
 
@@ -46,15 +55,15 @@ try:
             a.sh(f"am force-stop {PAC}"); P = f"/data/data/{PAC}/shared_prefs/forja-montado.xml"; u = a.sh(f"stat -c %u /data/data/{PAC}").strip()
             a.sh(f"printf '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?>\\n<map><set name=\"montados_novos\"><string>{W}</string></set></map>\\n' > {P}; chown {u}:{u} {P}; restorecon {P}")
             switch(); certo("ao acabar: pergunta o que fica", ate("está montado", "Só o montado", "Deixar os dois", t=30)); a.foto("ao-acabar"); a.toca("Deixar os dois", False, 3); switch(); certo("a pergunta não volta", not any("está montado" in x for x in a.textos()))
-        switch(); a.toca(JOGO, False, 6); a.confere(nome + "-pronto", "Já pode tirar o original", "Abrir a pasta", "Apagar")
+        switch(); pagina_do_jogo(); a.confere(nome + "-pronto", "Já pode tirar o original", "Abrir a pasta", "Apagar")
         if vez == 0: a.toca("Apagar", False, 3); a.confere("confirma", "Apagar o original", "guarde uma antes"); a.toca("Apagar", False, 8); certo("solto: o original saiu pelo app", not any(n in a.sh(f"ls {J}") for n in nomes if n.endswith(".xci") or "base" in n.lower() or len(nomes) == 1)); a.sh(f"cd {J}; rm -f " + " ".join(f"'{n}'" for n in nomes))
         else: a.sh(f"rm -r '{pasta}'")   # a pessoa apaga a pasta inteira
-        switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); a.toca(JOGO, False, 6); a.confere(nome + "-sozinho", "Este jogo roda sozinho")
+        switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); pagina_do_jogo(); a.confere(nome + "-sozinho", "Jogar"); certo(f"{nome}: a página não sente falta de nada", not any("Falta um arquivo" in x or "original" in x for x in a.textos()))
         if vez < 2: a.sh(f"rm -r '{os.path.dirname(nup)}'"); a.abre(20); a.adb("shell", f"am force-stop {PAC}"); a.sh(f"pm clear {PAC}"); time.sleep(4); a.instala()
     # some também a cópia: o jogo continua na lista e diz o que falta
     d = os.path.dirname(nup); switch(); a.sh(f"rm '{nup}'"); time.sleep(110); a.foto("sem-a-copia"); t = a.textos(); diz(f"      {t[:30]}"); certo("sem a cópia: o jogo continua na lista", any(re.match(JOGO, x) for x in t)); certo("e diz que o arquivo sumiu", any("Arquivo sumiu" in x for x in t))
-    if a.toca(JOGO, False, 6): a.confere("falta", "Falta um arquivo deste jogo", re.escape(os.path.basename(nup)), "Forja/Jogos", "Tirar da lista")
-    solta(J); switch(40); a.toca(JOGO, False, 6); a.confere("original-de-volta", "Montar", "Depois de montar, o que fica")
+    if pagina_do_jogo(): a.confere("falta", "Falta um arquivo deste jogo", re.escape(os.path.basename(nup)), "Forja/Jogos", "Tirar da lista")
+    solta(J); switch(40); pagina_do_jogo(); a.confere("original-de-volta", "Montar", "Depois de montar, o que fica")
 except Exception as e:
     import traceback; diz(traceback.format_exc()); falhas.append("o teste parou: " + str(e)[:200])
     try: a.foto("parou")

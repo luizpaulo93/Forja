@@ -79,7 +79,7 @@ try:
     diz(f"{len(antes)} arquivos de jogos")
     if troca("Passar tudo para o cartão SD", "cartao"):
         a.confere("resumo", r"Passar tudo para o cartão SD\?", "Já está lá", "Vai junto", "falta no cartão|faltam no cartão", "não é apagada")
-        a.toca("Trocar", False, 0); a.sh(f"am force-stop {PAC}"); time.sleep(1)
+        a.toca("Trocar", False, 1.2); a.sh(f"am force-stop {PAC}"); time.sleep(1)
         diz(a.sh(f"ls -la {F}/PS2/Jogos", ok=False)); certo("fechado no meio: nenhum arquivo pela metade com o nome certo", a.sh(f"stat -c %s {F}/PS2/Jogos/grande.bin 2>/dev/null", ok=False).strip() in ("", str(200 << 20)))
         a.abre(20); a.foto("continua-sozinho")
         for _ in range(40):   # ao abrir, a passagem continua sozinha até o fim

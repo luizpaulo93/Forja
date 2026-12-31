@@ -60,7 +60,8 @@ def rom():
 
 def cor(nome):
     from PIL import Image
-    im = Image.open(tira(nome)).convert("RGB"); r, g, b = im.getpixel((im.width // 2, im.height // 2)); t = tuple(v > 100 for v in (r, g, b))
+    im = Image.open(tira(nome)).convert("RGB")   # em pé, o jogo fica no alto da tela
+    r, g, b = im.getpixel((im.width // 2, im.height // 2 if im.width > im.height else im.height * 23 // 100)); t = tuple(v > 100 for v in (r, g, b))
     return {(1, 0, 0): 1, (0, 1, 0): 2, (0, 0, 1): 3, (1, 0, 1): 4}.get(tuple(map(int, t)), 0), (r, g, b)
 def quem(nome, pad, quer, ve=cor, b=A, espera=1.2):
     pad.segura(b); time.sleep(espera); v = ve(nome); pad.larga(b); time.sleep(.5)
@@ -121,7 +122,7 @@ def snes(p):
 
 
 def dolphin(p):
-    for nome, aba, jogo in (("gc", "GameCube", "Quatro jogadores de GameCube, GameCube"), ("wii", "Wii", "Quatro jogadores de Wii, Wii")):
+    for nome, aba, jogo in (("gc", "GameCube", "Quatro jogadores de GameCube, GameCube"), ("wii", "Wii", "Quatro jogadores de Wii, Wii"), ("wii-botoes", "Wii", "Quatro jogadores so com botoes, Wii")):
         if not abre_jogo(aba, jogo, "dolphin", 35): continue
         time.sleep(10)
         for i in range(4): quem(f"{nome}-jogador-{i + 1}", p[i], i + 1, lambda n: acesos(tira(n)))
@@ -162,6 +163,7 @@ try:
         f = f"{PROVAS}/Quatro jogadores de {c}.dol"
         if os.path.isfile(f): sh(f"mkdir -p '{D}/{c}/Jogos'"); adb("push", f, f"{D}/{c}/Jogos/")
         else: falhas.append(f"{c}: a prova não compilou")
+    if os.path.isfile(f"{PROVAS}/Quatro jogadores so com botoes.dol"): adb("push", f"{PROVAS}/Quatro jogadores so com botoes.dol", f"{D}/Wii/Jogos/")
     if os.path.isdir(AQUI + "/prova-wiiu/saida/Quatro jogadores"): sh(f"mkdir -p '{D}/Wii U/Jogos'"); adb("push", AQUI + "/prova-wiiu/saida/Quatro jogadores", D + "/Wii U/Jogos/", t=300)
     p = pagina(); snes(p)
     for x in p: x.tira()

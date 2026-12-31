@@ -201,9 +201,12 @@ public final class GamePage {
         paneLast = null;
         boolean wide = wide(a);
         play = null;
+        boolean falta = ForjaMontado.falta(f.gameDir);
+        if (falta) f.play = null;   // Forja: sem o arquivo do jogo não há o que abrir
         if (wide) panel(a, content, f);
         if (area == null) {
             if (!wide) phoneTop(a, p, f);
+            ForjaMontado.naPagina(a, p, f, falta);
             hub(a, p, got, f, wide);
             app.forja.tela.Camera.cartao(a, p, app.forja.core.Pastas.Console.SWITCH, f.titleId, f.name, f.again);   // Forja: só nos jogos de movimento
         } else areaPage(a, p, got, f, area, wide);

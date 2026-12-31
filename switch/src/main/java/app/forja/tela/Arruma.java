@@ -80,13 +80,17 @@ final class Arruma {
         String v = Forja.prefs(c).getString("raiz_antes", null);
         if (v != null && !velhas.contains(new File(v))) velhas.add(new File(v));
         Pastas p = Forja.PASTAS;
+        List<Mudanca.Passo> g = new ArrayList<>();
         for (File o : velhas) if (!o.equals(raiz)) {
-            for (Console k : Console.values()) t.add(new Mudanca.Passo(new File(o, k.pasta), p.console(k)));
+            for (Console k : Console.values()) { Mudanca.Passo x = new Mudanca.Passo(new File(o, k.pasta), p.console(k)); t.add(x); g.add(x); }
+            g.add(new Mudanca.Passo(new File(o, Pastas.SISTEMA), new File(raiz, Pastas.SISTEMA)));
             t.add(new Mudanca.Passo(new File(o, Pastas.DLL), p.sistema()));
             t.add(new Mudanca.Passo(o, raiz));
             File x = AppStorage.root(c, o), y = AppStorage.root(c);
             if (!x.equals(y)) for (String n : AppStorage.MOVES) t.add(new Mudanca.Passo(new File(x, n), new File(y, n)));
         }
+        // um cartão que ainda estava com as pastas do 0.1.9: na troca, os ajustes só mudam para o que já existe lá, e as pastas novas só existem desde agora
+        if (!foram.isEmpty()) LevaJogos.guardados(c, g, true);
         if (!t.isEmpty()) {
             int n = Arrumacao.textos(c.getFilesDir(), 2, Arrumacao.AJUSTES, t) + Arrumacao.textos(new File(AppStorage.root(c), "packs"), 2, Arrumacao.AJUSTES, t) + Arrumacao.textos(p.tudo(), 4, Arrumacao.LISTAS, t);
             for (Console k : Console.values()) n += Arrumacao.textos(p.jogos(k), 5, Arrumacao.LISTAS, t);

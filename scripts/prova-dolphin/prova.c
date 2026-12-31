@@ -50,6 +50,16 @@ static int vezes(void) {
 }
 #endif
 
+#ifdef FILA
+/* A libogc 3.1.0 separa 64 KB para as filas dos Wii Remotes, e elas pedem seis de 18 KB: a quarta não cabe, e um dos quatro não funciona nem num Wii de verdade
+ * (devkitPro/libogc, 273). Aqui cada fila vem da memória comum; os jogos não usam esta biblioteca */
+void *__real___lwp_heap_allocate(void *h, u32 n);
+void *__wrap___lwp_heap_allocate(void *h, u32 n) {
+    if (n < 18000 || n > 19000) return __real___lwp_heap_allocate(h, n);
+    void *p = memalign(32, n); if (p) memset(p, 0, n); return p;
+}
+#endif
+
 int main(void) {
     VIDEO_Init();
     PAD_Init();
@@ -70,7 +80,8 @@ int main(void) {
     Mtx m; guMtxIdentity(m); GX_LoadPosMtxImm(m, GX_PNMTX0);
 #ifdef HW_RVL
     WPAD_Init(); 
-#if defined JOGADORES || defined DOIS
+#if defined SO_BOTOES
+#elif defined JOGADORES || defined DOIS
     WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS_ACC_IR);
 #else
     WPAD_SetDataFormat(0, WPAD_FMT_BTNS_ACC_IR);
