@@ -47,6 +47,9 @@ try:
     J, S = RAIZ + "/Jogos", D + "/Switch/Jogos"; nomes = sorted(os.listdir("mentira/jogo")); diz(f"o jogo de mentira: {nomes}")
     for vez, (nome, pasta) in enumerate((("solto", J), ("numa-pasta", J + "/Super Mario Wonder"), ("pasta-antiga", S + "/Super Mario Bros. Wonder"))):
         solta(pasta); a.abre(24)
+        if vez == 0:   # uma pasta de montagem apontada antes para um cartão que agora não está no aparelho: a montagem vai para a memória do aparelho, e a página diz
+            a.sh(f"am force-stop {PAC}"); P = f"/data/data/{PAC}/shared_prefs/peanuts.xml"; a.sh(f"sed -i 's#</map>#<string name=\"build_dir\">/storage/26E2-CC6D/Forja</string></map>#' {P}"); diz("      " + a.sh(f"grep build_dir {P}", ok=False))
+            switch(); a.toca(JOGO, False, 6); a.confere("destino-sem-cartao", "O cartão SD não está no aparelho.*")
         if not certo(f"{nome}: montou a cópia", monta()): continue
         nup = acha_nup()[0]; diz(f"      a cópia: {nup}"); a.foto(nome + "-montando")
         if pasta != J: certo(f"{nome}: a cópia não fica na pasta do original", not nup.startswith(pasta + "/"))
