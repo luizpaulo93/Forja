@@ -56,10 +56,12 @@ object Movimento : CenaMovimento.Console {
         val a = tela ?: return
         val x = escolha ?: return
         if (cena != null) return
-        for (j in 0 until x.pessoas) InputOverrider.registerWii(j)
+        registra()
         Log.i("Forja", "movimento: Wii, ${x.pessoas} na câmera, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, ${if (x.nunchuk) "com Nunchuk" else "sem Nunchuk"}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
         cena = CenaMovimento(a, x, BOTOES, this).also { it.menu(menu); if (naFrente) it.volta() }
     }
+    /** Os botões da tela, ao sumirem ou voltarem, levam junto a mira e os botões do primeiro jogador da câmera */
+    fun registra() { for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
     fun menu(aberto: Boolean) { cena?.menu(aberto) }
     fun volta() { cena?.volta() }
     fun para() { dedo = 0; cena?.para() }

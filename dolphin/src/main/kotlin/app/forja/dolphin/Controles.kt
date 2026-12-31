@@ -189,11 +189,15 @@ object Controles {
     /** Quantos controles de verdade há agora */
     var quantos = 0
         private set
+    /** Quem é cada jogador agora */
+    var quem: List<String?> = emptyList()
+        private set
 
     @Synchronized
     fun aplica() {
         val ps = jogadores()
         quantos = ps.count { it != null }
+        quem = ps.map { it?.nome }
         val noWii = SoDoJogo.console == Console.WII
         val tipo = if (noWii) tipo() else "gc"
         val l = ArrayList<Um>()

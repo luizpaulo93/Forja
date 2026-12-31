@@ -95,9 +95,10 @@ class JogoDolphin : EmulationActivity() {
 
     private val ligou = Runnable {
         if (isDestroyed || saindo) return@Runnable
-        val antes = Controles.quantos
+        val antes = Controles.quantos; val quem = Controles.quem
         Controles.aplica()
-        fragmento()?.refreshInputOverlay()
+        // o Android avisa também quando a tela gira ou uma caneta chega perto. Os botões da tela, feitos de novo, soltariam o que está apertado e a mira
+        if (Controles.quem != quem) { fragmento()?.refreshInputOverlay(); Movimento.registra() }
         if (Controles.quantos > antes) avisa(if (Controles.quantos == 1) "Controle ligado" else "Controle ligado. Agora são ${Controles.quantos} jogadores")
     }
 
@@ -195,7 +196,7 @@ class JogoDolphin : EmulationActivity() {
     override fun onResume() {
         if (pronto) runCatching { Preparo.leva(); Controles.aplica() }.onFailure { Log.w("Forja", "dolphin: ajustes", it) }
         super.onResume()
-        if (pronto && NativeLibrary.IsGameMetadataValid()) fragmento()?.refreshInputOverlay()
+        if (pronto && NativeLibrary.IsGameMetadataValid()) { fragmento()?.refreshInputOverlay(); Movimento.registra() }
         naFrente = true
         Movimento.volta()
     }
