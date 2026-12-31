@@ -378,11 +378,20 @@ def camera_wii():
         im = quadro(tira(f"camera-wii-anda-{k:02d}")); v.append([[cor(im, x, y) for x in (60, 120, 180, 260, 320, 380)] for y in (350, 410)])
     diz(f"      na tela: {textos()[:40]}; câmera em uso: {cameras()}")
     for j in (0, 1):
-        s = [[q[j][i] for q in v] for i in range(6)]; diz(f"jogador {j + 1}: força {[[c[0] for c in x] for x in s[:3]]} giro {[[c[0] for c in x] for x in s[3:]]}")
+        s = [[q[j][i] for q in v] for i in range(6)]; diz(f"jogador {j + 1}: força {[[c[0] for c in x] for x in s[:3]]}")
         if all(c[1] == 0 and c[0] > 60 for c in s[0]): falhas.append(f"camera-wii: o jogo não achou o Wii Remote {j + 1}"); continue
         if max(statistics.pstdev(c[0] for c in x) for x in s[:3]) < 3: falhas.append(f"camera-wii: a força do jogador {j + 1} não chegou")
-        if all(c[1] == 0 and c[0] > 200 for c in s[3]): falhas.append(f"camera-wii: o jogador {j + 1} ficou sem o MotionPlus")
-        elif max(statistics.pstdev(c[0] for c in x) for x in s[3:]) < 2: falhas.append(f"camera-wii: o giro do jogador {j + 1} não chegou")
+    # o MotionPlus só é pedido depois, para a força ser vista antes e sem ele; no Android virtual o console anda a menos de um décimo da velocidade
+    g = lambda im, j: [cor(im, x, (350, 410)[j]) for x in (260, 320, 380)]; sem = lambda c: c[1] == 0 and c[0] > 200
+    for k in range(16):
+        im = quadro(tira(f"camera-wii-giro-{k:02d}"))
+        if not any(sem(g(im, j)[0]) for j in (0, 1)): break
+        time.sleep(12)
+    v = [im] + [(time.sleep(3), quadro(tira(f"camera-wii-gira-{k:02d}")))[1] for k in range(10)]
+    for j in (0, 1):
+        s = [g(im, j) for im in v]; diz(f"giro do jogador {j + 1}: {[[c[0] for c in x] for x in s]}")
+        if all(sem(x[0]) for x in s): falhas.append(f"camera-wii: o jogador {j + 1} ficou sem o MotionPlus")
+        elif max(statistics.pstdev(x[i][0] for x in s) for i in range(3)) < 2: falhas.append(f"camera-wii: o giro do jogador {j + 1} não chegou")
     if acha("Vejo vocês dois", False) is None: falhas.append("camera-wii: não viu as duas pessoas")
     if not any(t == "A" for t in textos()): toca("Vejo vocês dois", False, 2)
     p = acha("A|Controle da câmera, A", False)

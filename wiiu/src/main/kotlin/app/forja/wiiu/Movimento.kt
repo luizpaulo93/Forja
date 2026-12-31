@@ -51,6 +51,7 @@ object Movimento : CenaMovimento.Console {
         val x = e
         if (!ativo || x == null) return
         fun tem(vaga: Int, d: InputDevice) = d.descriptor in NativeInput.getMappedControllerDescriptors(vaga)
+        var mudou = false
         for (d in AutoControllerMapping.listAutoMappableControllers()) {
             val j = Controles.vaga(d.id)
             if (j < 0) continue
@@ -59,8 +60,9 @@ object Movimento : CenaMovimento.Console {
             // um controle é de um jogador só; a vaga 0 é o GamePad, com a tela de toque
             for (v in VAGA until NativeInput.MAX_CONTROLLERS) if (tem(v, d)) for (b in NativeInput.getControllerMappings(v).keys.toList()) NativeInput.clearControllerMapping(v, b)
             if (vaga >= VAGA + x.pessoas && !(NativeInput.saveControllerTypeProfile(PRO, NativeInput.EmulatedControllerType.PRO) && NativeInput.useControllerProfileInRunningGame(vaga, PRO))) continue
-            InputMapper.mapAllInputs(d.id, vaga, AutoControllerMapping.defaultLayout(c))
+            if (InputMapper.mapAllInputs(d.id, vaga, AutoControllerMapping.defaultLayout(c)) > 0) mudou = true
         }
+        if (mudou) NativeInput.setControllers(controles())   // só assim o motor passa a ouvir um controle que ligou no meio do jogo
     }
 
     /** O jogo ligou */

@@ -73,7 +73,15 @@ object Movimento : CenaMovimento.Console {
         if (j in 0 until x.pessoas) alavanca[j] = SystemClock.elapsedRealtime()
     }
 
+    /** Uma vez, no registro: o que saiu daqui e o que o motor lê nos mesmos eixos */
+    private fun confere() = runCatching {
+        val l = ControllerInterface.getDevice(APARELHO)?.getInputs()?.filter { it.getName().startsWith("Cam1") || it.getName().startsWith("Cam2 Accel") }?.take(18)
+        Log.i("Forja", "movimento: mando ${m.joinToString { "%.2f".format(it) }}, o motor lê ${l?.joinToString { "%.2f".format(it.getState()) }}")
+    }
+    private var primeira = 0L
+
     override fun manda(j: Jogadores, nanos: Long) {
+        if (primeira == 0L) primeira = nanos else if (primeira > 0 && nanos - primeira > 20_000_000_000L) { primeira = -1; confere() }
         for (i in 0 until j.quantos()) {
             var e = i * 18
             fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
