@@ -60,6 +60,13 @@ void *__wrap___lwp_heap_allocate(void *h, u32 n) {
 }
 #endif
 
+#ifdef GIRO
+/* O MotionPlus leva um instante para acordar, no console e no Dolphin. A libogc pergunta cedo demais quem é, e quando ele acorda começa a preparar uma extensão comum, o que o
+ * desliga outra vez. Aqui, sem outra extensão, a pergunta é refeita nessa hora. Os jogos não usam esta biblioteca */
+void wiiuse_motion_plus_check(void *wm, u8 *dados, u16 n);
+void __wrap_wiiuse_handshake_expansion_start(void *wm) { wiiuse_motion_plus_check(wm, NULL, 0); }
+#endif
+
 int main(void) {
     VIDEO_Init();
     PAD_Init();
@@ -118,7 +125,7 @@ int main(void) {
             /* a biblioteca deste programa se perde quando dois Wii Remotes ligam no mesmo instante, e fica só nos botões: desliga cada um na sua vez, e o próximo botão o liga de novo */
             if (quadro % 240 == 90 + 120 * j && ha && !(q->data_present & WPAD_DATA_ACCEL)) WPAD_Disconnect(j);
 #ifdef GIRO
-            if (quadro % 400 == 120 + 200 * j && ha && q->data_present & WPAD_DATA_ACCEL && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
+            if (quadro % 240 == 30 + 120 * j && ha && q->data_present & WPAD_DATA_ACCEL && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
 #endif
             float y = 350 + j * 60, a[3] = {q->gforce.x, q->gforce.y, q->gforce.z}; int mp = ha && q->exp.type == EXP_MOTION_PLUS;
             int r[3] = {mp ? q->exp.mp.rx : 0, mp ? q->exp.mp.ry : 0, mp ? q->exp.mp.rz : 0};

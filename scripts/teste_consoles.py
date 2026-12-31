@@ -393,7 +393,8 @@ def camera_wii(parte):
     for j in quais:
         s = [[q[j][i] for q in v] for i in range(6)]; diz(f"jogador {j + 1}: força {[[c[0] for c in x] for x in s[:3]]}")
         if all(c[1] == 0 and c[0] > 60 for c in s[0]): falhas.append(f"camera-wii: o jogo não achou o Wii Remote {j + 1}"); continue
-        if max(statistics.pstdev(c[0] for c in x) for x in s[:3]) < 3: falhas.append(f"camera-wii: a força do jogador {j + 1} não chegou")
+        if max(statistics.pstdev(c[0] for c in x) for x in s[:3]) < .5:   # a pessoa da foto só balança um pouco
+            falhas.append(f"camera-wii: a força do jogador {j + 1} não chegou")
     if "giro" in parte:
         g = lambda im, j: [cor(im, x, (350, 410)[j]) for x in (260, 320, 380)]; sem = lambda c: c[1] == 0 and c[0] > 200
         for k in range(16):
