@@ -133,7 +133,7 @@ def retro(pasta):
 
 # O do Wii U sai de nucleo-wiiu.yml: o Fractal 921aafb com os patches de nativo/fractal, e os arquivos que ele lê (perfis, fontes e pacotes gráficos).
 # Os dois SHA-256 são os de wiiu.sha256, que aquele fluxo escreve no fim
-WIIU = {'wiiu-libs-2.zip': '00eae25f942ffc22c254144b8fd3694e2680a2006324c5b86682db28079f4bf9',
+WIIU = {'wiiu-libs.zip': 'b5a76e99abbdcf51ef7672db43d7287be309066c1dd671889d9aa0bd3d6f8cda',
         'wiiu-dados.zip': 'c35f26a44cb1f15e9652df21963cee3d9f9ff445ae69a0cb9e2fafdc3b900b76'}
 # A libadrenotools dele também tem os nomes da do ARMSX2
 TROCAS_WIIU = {b'libhook_impl.so': b'libwuhk_impl.so', b'libmain_hook.so': b'libwumn_hook.so', b'libfile_redirect_hook.so': b'libwufr_redirect_hook.so',
@@ -176,7 +176,7 @@ def wiiu(pasta):
         p = os.path.join(pasta, nome)
         if not os.path.isfile(p) or sha(p) != certo:
             sys.exit(nome + ': falta, ou o SHA-256 não confere')
-    with zipfile.ZipFile(os.path.join(pasta, 'wiiu-libs-2.zip')) as z:
+    with zipfile.ZipFile(os.path.join(pasta, 'wiiu-libs.zip')) as z:
         for nome in z.namelist():
             if nome in ('libandroidx.graphics.path.so', 'libdatastore_shared_counter.so'):   # o Gradle já traz
                 continue
