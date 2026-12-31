@@ -27,10 +27,10 @@ public final class AjustesPs2 extends Activity {
         LinearLayout s = Tela.cartao(c, "Biblioteca");
         Sistema.Bios b = Forja.bios(this);
         Tela.linha(s, "memory", "BIOS", b != null ? b.texto() : "Falta colocar", v -> startActivity(new Intent(this, PaginaSistema.class)));
-        List<File> p = JogosPs2.pastas(this);
+        List<File> p = PastasDeJogos.todas(this, app.forja.core.Pastas.Console.PS2);
         for (int i = 0; i < p.size(); i++) {
-            File f = p.get(i); boolean fixa = i == 0;
-            Tela.linha(s, "folder_games", fixa ? "Pasta de jogos" : "Mais uma pasta de jogos", f.getPath(), v -> { if (fixa) Forja.abrePasta(this, f); else tira(f); });
+            File f = p.get(i); boolean fixa = i < 2;
+            Tela.linha(s, "folder_games", i == 0 ? "Pasta de jogos" : fixa ? "Pasta antiga deste console" : "Mais uma pasta de jogos", f.getPath(), v -> { if (fixa) Forja.abrePasta(this, f); else tira(f); });
         }
         Tela.linha(s, "add", "Adicionar pasta de jogos", "Outra pasta da memória ou do cartão SD", v -> {
             try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 1); } catch (RuntimeException e) { Toasts.makeText(this, "Este aparelho não tem um seletor de pastas", Toast.LENGTH_LONG).show(); }
@@ -67,11 +67,8 @@ public final class AjustesPs2 extends Activity {
 
     private void tira(File f) {
         PUi.confirmDanger(this, "Tirar esta pasta da lista?", f.getPath() + "\n\nNenhum arquivo é apagado.", "Tirar", () -> {
-            List<File> l = new ArrayList<>(JogosPs2.pastas(this));
-            l.remove(0);
-            l.remove(f);
-            JogosPs2.pastas(this, l);
-            JogosPs2.varre(this);
+            PastasDeJogos.tira(this, f);
+            Forja.releJogos(this);
             monta();
         });
     }
@@ -81,12 +78,8 @@ public final class AjustesPs2 extends Activity {
         if (r != RESULT_OK || d == null || d.getData() == null) return;
         File f = caminho(d.getData());
         if (f == null || !f.isDirectory()) { Toasts.makeText(this, "Escolha uma pasta da memória do aparelho ou do cartão SD", Toast.LENGTH_LONG).show(); return; }
-        List<File> l = new ArrayList<>(JogosPs2.pastas(this));
-        if (l.contains(f)) return;
-        l.remove(0);
-        l.add(f);
-        JogosPs2.pastas(this, l);
-        JogosPs2.varre(this);
+        if (!PastasDeJogos.poe(this, app.forja.core.Pastas.Console.PS2, f)) return;
+        Forja.releJogos(this);
         monta();
     }
 

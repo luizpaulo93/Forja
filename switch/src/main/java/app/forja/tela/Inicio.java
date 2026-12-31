@@ -46,6 +46,7 @@ public final class Inicio {
         Tutorial.naPrimeiraVez(a);
         if (!Forja.inicio(a)) { acesso(a, content); return false; }
         int k = console(a);
+        PUi.add(content, tutorial(a), 12);
         PUi.add(content, abas(a, k, denovo), 12);
         Inicio x = new Inicio(a, content, k);
         if (atual != null) Forja.deixa(atual.ouvinte);
@@ -56,6 +57,13 @@ public final class Inicio {
         SavesForja.passa(a, false);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
         return k == TODOS || k == SWITCH;
+    }
+
+    /** O botão do tutorial, no alto da tela: o que o app precisa e onde pôr os jogos, a um toque */
+    private static View tutorial(Activity a) {
+        LinearLayout c = PUi.listCard(a);
+        Tela.linha(c, "question", "Tutorial", "O que cada console precisa, onde pôr os jogos e como fazer cada coisa", v -> Tutorial.abre(a, null));
+        return c;
     }
 
     /** ABAS e NOMES andam juntos, na mesma ordem */
@@ -113,6 +121,7 @@ public final class Inicio {
         PUi.add(content, d, 8);
         LinearLayout e = PUi.listCard(a);
         Tela.linha(e, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
+        if (LevaJogos.tem()) Tela.linha(e, "folder_games", "Levar os jogos para Forja/Jogos", "Juntar numa pasta só o que está nas pastas antigas de cada console. Você vê antes o que muda", v -> LevaJogos.toca(a));
         PUi.add(content, e, 8);
     }
 
@@ -163,7 +172,7 @@ public final class Inicio {
         boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
         conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
         String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
-                + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + a.getResources().getConfiguration().screenWidthDp;
+                + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
         avisos.removeAllViews();
@@ -186,7 +195,9 @@ public final class Inicio {
             Tela.linha(c, "question", "Como conseguir", "O passo a passo no tutorial", v -> Tutorial.abre(a, falta.get(0).startsWith("BIOS") ? "bios" : "chaves"));
             avisos.addView(c);
         }
-        avisos.setVisibility(falta.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!Separa.pendentes.isEmpty()) { LinearLayout c = PUi.listCard(a); Separa.linhas(a, c, 3, null); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
+        for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout c = PUi.listCard(a); PaginaSaves.linha(a, c, x, () -> { }); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
+        avisos.setVisibility(avisos.getChildCount() == 0 ? View.GONE : View.VISIBLE);
         if (ps2 != null) { if (k == PS2) grade(); else fileira(); }
         if (mais != null) { mais.removeAllViews(); if (k == TODOS) for (Pastas.Console x : JogosMais.CONSOLES) fileira(x); else grade(de(k)); mais.setVisibility(mais.getChildCount() == 0 ? View.GONE : View.VISIBLE); }
     }
@@ -254,8 +265,8 @@ public final class Inicio {
             String n = JogosMais.nome(k);
             LinearLayout c = PUi.card(a);
             PUi.add(c, PUi.heading(a, "Coloque seus jogos de " + n), 0);
-            PUi.add(c, PUi.body(a, "Copie os jogos para Forja/" + k.pasta + "/Jogos e toque em Procurar. " + (k == Pastas.Console.WIIU ? "Valem WUA, WUX, WUD, WUHB, RPX e a pasta do jogo com code, content e meta." : k == Pastas.Console.WII ? "Valem RVZ, ISO, WBFS, GCZ, CISO, WIA e WAD. O app descobre o jogo e põe a capa." : k == Pastas.Console.GAMECUBE ? "Valem RVZ, ISO, GCM, GCZ, CISO, TGC e WIA. O app descobre o jogo e põe a capa." : "Vale qualquer formato, solto ou em ZIP, 7Z ou GZ: o app olha dentro do arquivo, descobre o jogo e põe a capa.")), 8);
-            PUi.add(c, PUi.pair(a, PUi.button(a, "Procurar", PUi.Kind.PRIMARY, v -> Forja.confere(a, null)), PUi.button(a, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.jogos(k)))), 16);
+            PUi.add(c, PUi.body(a, "Copie os jogos para Forja/Jogos e toque em Procurar. " + (k == Pastas.Console.WIIU ? "Valem WUA, WUX, WUD, WUHB, RPX e a pasta do jogo com code, content e meta." : k == Pastas.Console.WII ? "Valem RVZ, ISO, WBFS, GCZ, CISO, WIA e WAD. O app descobre o jogo e põe a capa." : k == Pastas.Console.GAMECUBE ? "Valem RVZ, ISO, GCM, GCZ, CISO, TGC e WIA. O app descobre o jogo e põe a capa." : "Vale qualquer formato, solto ou em ZIP, 7Z ou GZ: o app olha dentro do arquivo, descobre o jogo e põe a capa.")), 8);
+            PUi.add(c, PUi.pair(a, PUi.button(a, "Procurar", PUi.Kind.PRIMARY, v -> Forja.confere(a, null)), PUi.button(a, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.tudo()))), 16);
             PUi.add(c, PUi.button(a, "Ver no tutorial como fazer", PUi.Kind.QUIET, v -> Tutorial.abre(a, k.name().toLowerCase(java.util.Locale.ROOT) + "_jogos")), 6);
             PUi.add(mais, c, 10);
             return;
@@ -308,9 +319,9 @@ public final class Inicio {
             if (JogosPs2.varrendo) return;
             LinearLayout c = PUi.card(a);
             PUi.add(c, PUi.heading(a, "Coloque seus jogos de PS2"), 0);
-            PUi.add(c, PUi.body(a, "Copie os discos para Forja/PS2/Jogos e toque em Procurar. Valem ISO, BIN, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U."), 8);
+            PUi.add(c, PUi.body(a, "Copie os discos para Forja/Jogos e toque em Procurar. Valem ISO, BIN, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U."), 8);
             PUi.add(c, PUi.pair(a, PUi.button(a, "Procurar", PUi.Kind.PRIMARY, v -> Forja.confere(a, null)),
-                    PUi.button(a, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.jogos(Pastas.Console.PS2)))), 16);
+                    PUi.button(a, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(a, Forja.PASTAS.tudo()))), 16);
             PUi.add(c, PUi.button(a, "Ver no tutorial como fazer", PUi.Kind.QUIET, v -> Tutorial.abre(a, "ps2_jogos")), 6);
             PUi.add(ps2, c, 10);
             return;

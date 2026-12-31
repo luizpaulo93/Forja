@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Passa saves de mentira entre dois celulares virtuais ligados ao mesmo tempo. Uso: teste_saves.py forja.apk saida/ serial1 serial2"""
-import hashlib, os, re, struct, subprocess, sys, tempfile, time
+import hashlib, os, re, struct, subprocess, sys, tempfile, time, urllib.request
 import xml.etree.ElementTree as ET
 
 APK, SAIDA = sys.argv[1], sys.argv[2]
@@ -33,7 +33,7 @@ class Celular:
                 r = ET.fromstring(x[x.index("<?xml"):].strip()); fora = False
                 for e in r.iter("node"):
                     if e.get("text") in ("Depois", "Agora não", "Wait"): s.toque(e); time.sleep(3); fora = True; break   # Wait: o próprio Android virtual demorou a responder
-                if not fora and any(e.get("text") == "Do APK até o jogo aberto" for e in r.iter("node")): s.sh("input keyevent 4"); time.sleep(3); fora = True
+                if not fora and any(e.get("text") == "O que o Forja precisa, onde pôr os jogos e como fazer cada coisa" for e in r.iter("node")): s.sh("input keyevent 4"); time.sleep(3); fora = True
                 if not fora: return r
             time.sleep(2)
         return ET.Element("vazio")
@@ -100,6 +100,73 @@ def cartao(saves, texto):
 def sha(b): return hashlib.sha256(b).hexdigest()
 
 
+ITENS = {   # um save de mentira de cada console: o jogo, onde o motor o guarda
+    "Super Nintendo": "Super Nintendo/Por jogo/*/Saves/perspectiva.srm", "Nintendo 64": "Nintendo 64/Por jogo/*/Saves/coordenadas.srm", "GameCube": "GameCube/Por jogo/*GALE01*/Saves/01-GALE-prova.gci",
+    "Wii": "Wii/Dados/Wii/title/00010000/524d4350/data/save.bin", "Wii U": "Wii U/Dados/mlc01/usr/save/00050000/f0f0f0f0/user/80000001/save.bin", "Switch": "Switch/Por*/*" + WONDER + "*/Saves/dados/progresso.sav", "PS2": "PS2/Dados/memcards/SCUS-97481.ps2"}
+
+
+def dois_aparelhos():
+    """A pasta Forja/Saves copiada de um para o outro, nos dois sentidos, em todos os consoles; um relógio errado; e a conta Google, com um Drive de mentira"""
+    baixa = lambda u: urllib.request.urlopen("https://raw.githubusercontent.com/PeterLemon/" + u, timeout=60).read()
+    snes, n64 = baixa("SNES/master/PPU/Mode7/Perspective/Perspective.sfc"), baixa("N64/master/RDP/TextureCoordinates/TextureCoordinates.N64")
+    r = bytearray(0x58); struct.pack_into(">I", r, 0, 0x52565A01); w = bytearray(512); struct.pack_into(">I", w, 0, 0x57424653); w[8] = 9
+    def cabeca(i, n, wii): b = bytearray(0x10000); b[:6] = i; struct.pack_into(">I", b, 0x18 if wii else 0x1C, 0x5D1C9EA3 if wii else 0xC2339F3D); b[0x20:0x20 + len(n)] = n; return bytes(b)
+    for x in (a, b):
+        J = RAIZ + "/Jogos"
+        x.poe(J + "/perspectiva.sfc", snes); x.poe(J + "/coordenadas.n64", n64); x.poe(J + "/a.rvz", bytes(r) + cabeca(b"GALE01", b"SMASH", False)); x.poe(J + "/b.wbfs", bytes(w) + cabeca(b"RMCP01", b"KART", True))
+        x.poe(J + "/Prova/code/app.rpx", b"nada" * 200); x.poe(J + "/Prova/content/x", b"x")
+        x.poe(J + "/Prova/meta/meta.xml", b'<?xml version="1.0"?><menu><title_id type="hexBinary" length="8">00050000F0F0F0F0</title_id><longname_en type="string" length="512">Prova de pasta</longname_en><region type="hexBinary" length="4">00000002</region></menu>')
+        x.abre(30); x.abre(20)
+    def onde(x, k):
+        c = ITENS[k]
+        if "*" not in c: return f"{RAIZ}/{c}"
+        d = x.sh(f"cd {RAIZ}; ls -d {c[:c.index('/Saves')].replace(' ', chr(92) + ' ')} 2>/dev/null | head -1", ok=False).strip()
+        return f"{RAIZ}/{d}{c[c.index('/Saves'):]}" if d else None
+    def dado(k, n): return cartao(2 + n, f"partida {n}") if k == "PS2" else (f"{k} partida {n} " * 60).encode()
+    def joga(x, ks, n, hora=None):
+        for k in ks:
+            f = onde(x, k)
+            if certo(f"{x.nome}: {k} tem lugar para o save", bool(f)): x.poe(f, dado(k, n), hora)
+        x.abre(24); x.abre(16)
+    def confere_(x, ks, n, nome):
+        for k in ks: f = onde(x, k); certo(f"{nome}, {k}: está com a partida {n}", bool(f) and x.sha(f) == sha(dado(k, n)))
+    def copia(de, para, nome):
+        subprocess.run(["rm", "-rf", "levada"]); os.mkdir("levada"); de.adb("pull", RAIZ + "/Saves", "levada/")
+        para.adb("push", "levada/Saves/.", RAIZ + "/Saves/"); para.abre(30); para.abre(16); para.foto(nome)
+    TODOS = list(ITENS)
+    joga(a, TODOS, 11); diz(a.sh(f"find {RAIZ}/Saves | sort", ok=False)); n = a.sh(f"find {RAIZ}/Saves -name '*.forjasave' | wc -l").strip()
+    for k in TODOS: certo(f"celular: a pasta do jogo de {k} está em Saves", re.search(r"/[^/]+ \(" + re.escape(k) + r"\) \[[^\]]+\]\n", a.sh(f"find {RAIZ}/Saves -type d") + "\n") is not None)
+    copia(a, b, "pasta-copiada"); confere_(b, TODOS, 11, "do celular para o tablet pela pasta")
+    joga(b, TODOS, 12); copia(b, a, "pasta-de-volta"); confere_(a, TODOS, 12, "do tablet para o celular pela pasta")
+    # a cópia velha por cima não desfaz nada
+    copia(a, b, "pasta-de-novo"); confere_(b, TODOS, 12, "copiar de novo"); certo("nenhum save se perdeu", int(b.sh(f"find {RAIZ}/Saves -name '*.forjasave' | wc -l")) >= int(n) + len(TODOS))
+    # o ponto exato do PS2 vai junto
+    a.poe(f"{RAIZ}/PS2/Dados/sstates/SCUS-97481 (2F123FD8).autosave.p2s", b"ponto do celular" * 700, int(time.time())); a.abre(20); a.abre(14); copia(a, b, "ponto-copiado"); b.toca("God of War II, PlayStation 2", True, 4); b.confere("ponto-do-outro", "Continuar de onde parou")
+    # os dois jogam separados, e o relógio do tablet está três dias adiantado
+    b.adb("root", ok=False); time.sleep(6); b.adb("wait-for-device"); b.sh("settings put global auto_time 0; date $(date -d @$(($(date +%s) + 259200)) +%m%d%H%M%Y.%S)", ok=False); diz("relógio do tablet: " + b.sh("date").strip())
+    S = ["Super Nintendo", "Wii"]
+    joga(b, S, 21); joga(a, S, 22); copia(b, a, "relogio-errado")
+    a.confere("pergunta", "De qual aparelho continuar"); confere_(a, S, 22, "relógio errado, antes de escolher")
+    if a.toca("De qual aparelho continuar .*Perspectiv.*|De qual aparelho continuar .*", True, 4):
+        a.confere("pergunta-aberta", "relógio"); l = [t for t in a.textos() if re.search(r": .*\d{4}|: ", t)]; diz(str(l)); a.toca(".*relógio.*", False, 12)
+        certo("escolhido o save do tablet, ele entra", any(a.sha(onde(a, k)) == sha(dado(k, 21)) for k in S)); a.foto("escolhido")
+    certo("os dois lados continuam guardados", int(a.sh(f"find {RAIZ}/Saves -name '*.forjasave' | wc -l")) >= int(n) + len(TODOS) + 4)
+    b.sh("settings put global auto_time 1; date $(date -d @$(($(date +%s) - 259200)) +%m%d%H%M%Y.%S)", ok=False); b.adb("unroot", ok=False); time.sleep(5); b.adb("wait-for-device")
+    # a conta Google: cada aparelho escolhe a conta uma vez, e abrir o app basta
+    log = open(f"{SAIDA}/drive.txt", "w"); d = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "drive_de_mentira.py"), "8123"], stdout=log, stderr=log)
+    try:
+        for x in (a, b):
+            x.adb("reverse", "tcp:8123", "tcp:8123"); x.abre(20); x.saves(); x.confere("conta-desligada", "Conta Google", "Escolha a conta uma vez")
+            if x.toca("Conta Google", True, 3): x.confere("conta-explica", "não vê a sua senha"); x.toca("Escolher a conta", False, 40); x.confere("conta-ligada", "teste@exemplo.com", "Última vez")
+        K = ["Nintendo 64", "GameCube", "PS2", "Switch", "Wii U"]
+        joga(a, K, 31); b.abre(30); confere_(b, K, 31, "conta Google, celular para o tablet"); joga(b, K, 32); a.abre(30); confere_(a, K, 32, "conta Google, tablet para o celular")
+        # sem internet, nada quebra; ao voltar, segue
+        a.adb("reverse", "--remove", "tcp:8123"); joga(a, ["PS2"], 33); a.saves(); a.confere("conta-sem-internet", "Os saves daqui estão guardados"); a.adb("reverse", "tcp:8123", "tcp:8123"); a.abre(30); b.abre(30); confere_(b, ["PS2"], 33, "conta Google, depois de ficar sem internet")
+        # um aparelho novo, sem nada, traz tudo da conta
+        b.adb("uninstall", PAC); b.sh(f"rm -rf {RAIZ}/Saves {RAIZ}/PS2 '{RAIZ}/Super Nintendo'"); b.instala(); b.abre(25); b.saves(); b.toca("Conta Google", True, 3); b.toca("Escolher a conta", False, 45); b.abre(25); confere_(b, ["PS2"], 33, "conta Google, aparelho novo")
+    finally: d.kill(); log.close()
+
+
 try:
     a, b = Celular(sys.argv[3], "celular"), Celular(sys.argv[4], "tablet")
     agora = int(time.time())
@@ -107,10 +174,10 @@ try:
     for x in (a, b):
         x.instala()
         x.abre(10)
-        x.poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
+        x.poe(f"{RAIZ}/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
         x.sh(f"mkdir -p {RAIZ}/Sistema {RAIZ}/Switch/Jogos"); x.adb("push", "mentira/novas.keys", RAIZ + "/Sistema/prod.keys"); x.adb("push", "mentira/fw", RAIZ + "/Sistema/Firmware.23.6.0")
         for f in sorted(os.listdir("mentira/jogo")): x.adb("push", "mentira/jogo/" + f, RAIZ + "/Switch/Jogos/")
-    a.poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05"))   # só no celular
+    a.poe(f"{RAIZ}/Jogos/Outro.iso", iso("SLUS_212.05"))   # só no celular
     b.poe(CARTAO, branco, agora)   # um cartão em branco, mais novo que qualquer save: não pode ganhar
     a.poe(CARTAO, c1, agora - 7200); a.poe(CARTAO.replace("SCUS-97481", "SLUS-21205"), cartao(1, "outro jogo"), agora - 7000)
     a.abre(30); a.abre(20)
@@ -121,6 +188,7 @@ try:
     a.abre(20); a.saves(); a.confere("saves", "Criar arquivo de saves", "Sincronizar sozinho", "God of War", "1 save guardado")
     a.poe(CARTAO, c2, agora - 600)
     a.abre(20); a.saves(); a.confere("saves-2", "2 saves guardados")
+    diz(a.sh(f"find {RAIZ}/Saves | sort", ok=False)); certo("celular: a pasta Saves tem uma pasta por jogo, com a data no nome", len(re.findall(r"God of War II \(PS2\) \[SCUS-97481\]/\d{4}-\d\d-\d\d \d\dh\d\dm\d\d, cartão, .*\.forjasave", a.sh(f"find {RAIZ}/Saves"))) == 2)
     if a.toca("God of War.*", True, 5): a.confere("historia", "no jogo agora", "Cartão de memória")
     a.sh("input keyevent 4"); time.sleep(2)
     # o ponto exato: um mais novo que o cartão aparece na página do jogo e no cartão Continuar; um mais velho não
@@ -182,6 +250,7 @@ try:
     certo("tablet: a lista de kits veio do GitHub", re.search(r'last_feed_serial" value="[1-9]', f) is not None)
     # desinstalar e instalar: a história volta da pasta Forja
     a.adb("uninstall", PAC); a.instala(); a.abre(30); a.abre(20); a.saves(); a.confere("reinstalado", "God of War", "saves guardados")
+    dois_aparelhos()
 except Exception as e:
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}")
     for x in (a, b):

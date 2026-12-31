@@ -91,11 +91,11 @@ public class HistoricoTest {
         for (int i = 0; i < 5; i++) c.guarda(GOW, T0 + i * MIN);
         assertEquals(1, c.h.lista(GOW).size());
         c.joga(ZELDA, "x".repeat(5000), T0); c.guarda(ZELDA, T0);
-        assertEquals(1, objetos(c));
+        assertEquals(2, saves(c));
         c.base.clear(); c.guarda(GOW, T0 + 9 * MIN);   // o app foi reinstalado
         assertEquals(1, c.h.lista(GOW).size());
     }
-    private int objetos(Celular c) { int n = 0; File[] l = new File(c.h.raiz(), "objetos").listFiles(); if (l != null) for (File d : l) n += d.list().length; return n; }
+    private int saves(Celular c) throws IOException { try (java.util.stream.Stream<Path> w = Files.walk(c.h.raiz().toPath())) { return (int) w.filter(x -> x.toString().endsWith(Historico.FIM)).count(); } }
 
     @Test public void reinstaladoVoltaOSaveMasApagadoNoJogoNaoVolta() throws IOException {
         Celular c = new Celular("S26", "aaaa1111");
@@ -112,7 +112,7 @@ public class HistoricoTest {
         File z = c.zip(T0 + 3 * MIN);
         t.h.junta(z); t.entra(GOW, T0 + 3 * MIN);
         c.h.apaga(c.h.lista(GOW).get(1));
-        assertEquals(2, objetos(c));
+        assertEquals(2, saves(c));
         assertEquals(0, c.h.junta(z).size());
         assertEquals(2, c.h.lista(GOW).size());
         assertEquals("3", texto(c, c.h.vale(GOW)));
@@ -199,5 +199,173 @@ public class HistoricoTest {
         File f = tmp.newFile(); assertTrue(CartaoPs2.vazio(f));
         byte[] b = new byte[8650752]; Arrays.fill(b, (byte) 0xFF); Files.write(f.toPath(), b); assertTrue(CartaoPs2.vazio(f));
         b[5000] = 7; Files.write(f.toPath(), b); assertFalse(CartaoPs2.vazio(f));
+    }
+
+    // ---- A pasta Saves copiada de um aparelho para o outro ----
+
+    /** Copia uma pasta por cima da outra, como um cabo ou um gerenciador de arquivos: troca os de mesmo nome, e a data de tudo passa a ser a de agora */
+    private void copia(File de, File para) throws IOException {
+        File[] l = de.listFiles();
+        para.mkdirs();
+        if (l != null) for (File f : l) if (f.isDirectory()) copia(f, new File(para, f.getName())); else { File x = new File(para, f.getName()); Files.copy(f.toPath(), x.toPath(), StandardCopyOption.REPLACE_EXISTING); x.setLastModified(1_900_000_000_000L); }
+    }
+    private void chega(Celular de, Celular para) throws IOException { copia(de.h.raiz(), para.h.raiz()); para.h.arruma(); }
+
+    @Test public void aPastaCopiadaBasta() throws IOException {
+        Celular s26 = new Celular("Galaxy S26 FE", "aaaa1111"), tab = new Celular("Galaxy Tab S9", "bbbb2222");
+        String[] jogos = {GOW, ZELDA, "snes/A1B2C3D4/cartucho", "n64/NSME/cartucho", "n64/NSME/estado ponto.autosave", "wiiu/000500001010EC00/save", "gamecube/GALE01/save", "wii/RMCE01/save"};
+        for (String j : jogos) { s26.joga(j, "1 " + j, T0); s26.guarda(j, T0 + MIN); }
+        chega(s26, tab);
+        for (String j : jogos) { tab.entra(j, T0 + 2 * MIN); assertEquals("1 " + j, tab.le(j)); }
+        // joga nos dois sem copiar no meio: copiar por cima não perde nenhum, e vale o último
+        for (String j : jogos) { s26.joga(j, "2 " + j, T0 + 10 * MIN); s26.guarda(j, T0 + 11 * MIN); tab.joga(j, "3 " + j, T0 + 20 * MIN); tab.guarda(j, T0 + 21 * MIN); }
+        chega(tab, s26); chega(s26, tab);
+        for (String j : jogos) {
+            s26.entra(j, T0 + 30 * MIN); tab.entra(j, T0 + 30 * MIN);
+            assertEquals("3 " + j, s26.le(j)); assertEquals("3 " + j, tab.le(j));
+            assertEquals(3, s26.h.lista(j).size()); assertEquals(3, tab.h.lista(j).size());
+            assertEquals(0, tab.h.duvida(j, T0 + 30 * MIN).size());
+        }
+        // copiar outra vez não cria nada
+        int n = saves(tab); chega(s26, tab); assertEquals(n, saves(tab));
+        // três aparelhos: o do meio leva o que recebeu
+        Celular outro = new Celular("Antigo", "cccc3333");
+        chega(tab, outro); outro.entra(GOW, T0 + 31 * MIN); assertEquals("3 " + GOW, outro.le(GOW));
+    }
+
+    @Test public void umaPastaPorJogoComNomeDataEHora() throws IOException {
+        Celular c = new Celular("Galaxy Tab S9", "bbbb2222");
+        Historico.Aparelho a = new Historico.Aparelho("Galaxy Tab S9", "bbbb2222", true, -180);
+        File f = tmp.newFile(); Files.write(f.toPath(), "x".getBytes()); f.setLastModified(T0);
+        c.h.guarda(GOW, "God of War II: \"teste\"", null, Collections.singletonMap("m", f), null, a, 0, "", "jogo", T0);
+        c.h.guarda("ps2/SCUS-97481/estado (2F123FD8).autosave", "God of War II", null, Collections.singletonMap("m", f), null, a, 0, "", "jogo", T0);
+        String[] d = c.h.raiz().list();
+        assertEquals(Arrays.toString(d), 1, d.length);
+        assertEquals("God of War II teste (PS2) [SCUS-97481]", d[0]);
+        String[] l = new File(c.h.raiz(), d[0]).list(); Arrays.sort(l);
+        assertTrue(l[0], l[0].matches("2026-12-23 01h26m40, cartão, Galaxy Tab S9 \\([0-9a-f]{12} bbbb2222\\)\\.forjasave"));
+        assertTrue(l[1], l[1].contains(", ponto, "));
+        // o nome da pasta e o do arquivo podem mudar: o que vale é o que está dentro
+        assertTrue(new File(c.h.raiz(), d[0]).renameTo(new File(c.h.raiz(), "qualquer nome")));
+        new File(c.h.raiz(), "qualquer nome/" + l[0]).renameTo(new File(c.h.raiz(), "solto.forjasave (1)"));
+        c.h.arruma();
+        assertEquals(1, c.h.lista(GOW).size()); assertEquals(1, c.h.raiz().list().length);
+    }
+
+    @Test public void copiaPelaMetadeNaoVale() throws IOException {
+        Celular s26 = new Celular("S26", "aaaa1111"), tab = new Celular("Tab", "bbbb2222");
+        tab.joga(GOW, "do tablet", T0); tab.guarda(GOW, T0);
+        s26.joga(GOW, "x".repeat(200_000) + new Random(1).nextLong(), T0 + 60 * MIN); s26.guarda(GOW, T0 + 61 * MIN);
+        File f = Files.walk(s26.h.raiz().toPath()).filter(x -> x.toString().endsWith(Historico.FIM)).findFirst().get().toFile(), d = new File(tab.h.raiz(), "Jogo (PS2) [SCUS-97481]/" + f.getName());
+        byte[] b = Files.readAllBytes(f.toPath());
+        // cortado, e do tamanho certo com um pedaço que ainda não chegou
+        Files.write(d.toPath(), Arrays.copyOf(b, b.length / 2)); tab.h.arruma(); tab.entra(GOW, T0 + 70 * MIN);
+        assertEquals("do tablet", tab.le(GOW)); assertEquals(1, tab.h.semValor().size());
+        byte[] z = b.clone(); int o = new String(b, StandardCharsets.ISO_8859_1).lastIndexOf("objetos/", b.length / 2 + 200); if (o < 0) o = b.length / 2; Arrays.fill(z, o + 90, Math.min(o + 130, b.length - 300), (byte) 0);
+        Files.write(d.toPath(), z); d.setLastModified(T0 + 71 * MIN); tab.h.arruma(); tab.entra(GOW, T0 + 72 * MIN);
+        assertEquals("do tablet", tab.le(GOW));
+        assertEquals(0, tab.h.duvida(GOW, T0 + 72 * MIN).size());
+        // chegou inteiro
+        Files.write(d.toPath(), b); d.setLastModified(T0 + 73 * MIN); tab.h.arruma(); tab.entra(GOW, T0 + 74 * MIN);
+        assertEquals(s26.le(GOW), tab.le(GOW));
+    }
+
+    @Test public void aCopiaQueEstragouOSaveDaquiNaoCortaAHistoria() throws IOException {
+        Celular c = new Celular("S26", "aaaa1111"), t = new Celular("Tab", "bbbb2222");
+        c.joga(GOW, "1", T0); c.guarda(GOW, T0); chega(c, t);
+        File f = Files.walk(c.h.raiz().toPath()).filter(x -> x.toString().endsWith(Historico.FIM)).findFirst().get().toFile();
+        Files.write(f.toPath(), new byte[9]); c.h.arruma();
+        // o relógio andou para trás: a ligação com o save estragado é que diz que este veio depois
+        c.joga(GOW, "2", T0 - 90 * MIN); c.guarda(GOW, T0 - 89 * MIN);
+        chega(c, t); assertEquals("2", texto(t, t.h.vale(GOW)));
+    }
+
+    private void guardaCom(Celular c, String item, String texto, long hora, Boolean certo) throws IOException {
+        c.joga(item, texto, hora);
+        Historico.Registro r = c.h.guarda(item, "Jogo", null, Collections.singletonMap("main/progresso.sav", new File(c.save(item), "main/progresso.sav")), c.base.get(item), new Historico.Aparelho(c.a.nome, c.a.id, certo, 0), 0, "", "jogo", hora);
+        c.base.put(item, r.chave);
+    }
+    @Test public void relogioErradoPergunta() throws IOException {
+        for (int caso = 0; caso < 4; caso++) {
+            Celular s26 = new Celular("S26", "aaaa111" + caso), tab = new Celular("Tab", "bbbb222" + caso);
+            guardaCom(s26, GOW, "comum", T0, true); chega(s26, tab); tab.entra(GOW, T0);
+            // 0: relógio sem hora automática; 1: perto demais; 2: no futuro; 3: dá para saber
+            guardaCom(s26, GOW, "s26", T0 + 60 * MIN, caso != 0);
+            long ht = caso == 1 ? T0 + 61 * MIN : caso == 2 ? T0 + 900 * MIN : T0 + 30 * MIN;
+            guardaCom(tab, GOW, "tab", ht, true);
+            chega(tab, s26); chega(s26, tab);
+            long agora = T0 + 70 * MIN;
+            List<Historico.Registro> d = s26.h.duvida(GOW, agora);
+            if (caso == 3) { assertEquals(0, d.size()); assertEquals("s26", texto(tab, tab.h.vale(GOW))); continue; }
+            assertEquals("caso " + caso, 2, d.size()); assertEquals(2, tab.h.duvida(GOW, agora).size());
+            // a pessoa escolhe o do tablet, no celular: vale nos dois, sem perguntar de novo, e os dois continuam na lista
+            Historico.Registro r = d.get(0).aparelhoId.startsWith("bbbb") ? d.get(0) : d.get(1);
+            s26.h.volta(r, s26.base.get(GOW), s26.a, agora);
+            chega(s26, tab);
+            assertEquals(0, s26.h.duvida(GOW, agora).size()); assertEquals(0, tab.h.duvida(GOW, agora).size());
+            assertEquals("tab", texto(tab, tab.h.vale(GOW))); assertEquals("tab", texto(s26, s26.h.vale(GOW)));
+            assertEquals(4, tab.h.lista(GOW).size());
+        }
+    }
+
+    @Test public void apagadoNaoVoltaDaPastaCopiada() throws IOException {
+        Celular c = new Celular("S26", "aaaa1111"), t = new Celular("Tab", "bbbb2222");
+        for (int i = 0; i < 3; i++) { c.joga(GOW, "" + i, T0 + i * MIN); c.guarda(GOW, T0 + i * MIN); }
+        chega(c, t);
+        c.h.apaga(c.h.lista(GOW).get(1));
+        chega(t, c); assertEquals(2, c.h.lista(GOW).size()); assertEquals(2, saves(c));
+        chega(c, t); assertEquals(2, t.h.lista(GOW).size()); assertEquals("2", texto(t, t.h.vale(GOW)));
+    }
+
+    @Test public void duasPastasDoMesmoJogoViramUma() throws IOException {
+        Celular c = new Celular("S26", "aaaa1111"), t = new Celular("Tab", "bbbb2222");
+        File f = tmp.newFile(); Files.write(f.toPath(), "a".getBytes()); f.setLastModified(T0);
+        c.h.guarda(GOW, "Zeta", null, Collections.singletonMap("m", f), null, c.a, 0, "", "jogo", T0);
+        Files.write(f.toPath(), "b".getBytes()); f.setLastModified(T0 + 9 * MIN);
+        t.h.guarda(GOW, "Alfa", null, Collections.singletonMap("m", f), null, t.a, 0, "", "jogo", T0 + 9 * MIN);
+        chega(c, t); chega(t, c);
+        for (Celular x : new Celular[] {c, t}) { assertArrayEquals(new String[] {"Alfa (PS2) [SCUS-97481]"}, x.h.raiz().list()); assertEquals(2, x.h.lista(GOW).size()); }
+    }
+
+    /** Forja/Saves como o 0.1.8 a deixou */
+    private void velho(File saves, File zip) throws IOException {
+        try (ZipFile in = new ZipFile(zip)) { for (Enumeration<? extends ZipEntry> e = in.entries(); e.hasMoreElements(); ) { ZipEntry n = e.nextElement(); if (n.getName().equals(Historico.INDICE)) continue; File f = new File(saves, n.getName()); f.getParentFile().mkdirs(); Files.copy(in.getInputStream(n), f.toPath(), StandardCopyOption.REPLACE_EXISTING); } }
+    }
+    @Test public void aPastaDo018VemInteiraEFicaACopia() throws IOException {
+        Celular c = new Celular("S26", "aaaa1111"), n = new Celular("S26", "aaaa1112");
+        for (int i = 0; i < 4; i++) { c.joga(GOW, "" + i, T0 + i * MIN); c.guarda(GOW, T0 + i * MIN); c.joga(ZELDA, "z" + i, T0 + i * MIN); c.guarda(ZELDA, T0 + i * MIN); }
+        c.h.apaga(c.h.lista(GOW).get(2));
+        File z = c.zip(T0 + 9 * MIN), copia = new File(n.dir, "copia");
+        velho(n.h.raiz(), z);
+        n.base.putAll(c.base); n.joga(GOW, "3", T0 + 3 * MIN);
+        assertEquals(7, n.h.converte(copia));
+        assertEquals(3, n.h.lista(GOW).size()); assertEquals(4, n.h.lista(ZELDA).size());
+        n.entra(GOW, T0 + 10 * MIN); assertEquals("nada mudou", 3, n.h.lista(GOW).size());
+        assertEquals(new HashSet<>(Arrays.asList("registros", "objetos", "apagados.txt")), new HashSet<>(Arrays.asList(copia.list())));
+        assertFalse(new File(n.h.raiz(), "registros").exists());
+        assertEquals(0, n.h.converte(copia));
+        // a pasta de um aparelho que ainda está no 0.1.8, copiada por cima: entra só o que falta, e a cópia soma
+        c.joga(GOW, "4", T0 + 20 * MIN); c.guarda(GOW, T0 + 20 * MIN);
+        velho(n.h.raiz(), c.zip(T0 + 21 * MIN));
+        assertEquals(1, n.h.converte(copia)); assertEquals("4", texto(n, n.h.vale(GOW)));
+        // fechou no meio: um registro já passou, o resto continua
+        Celular m = new Celular("S26", "aaaa1113");
+        velho(m.h.raiz(), z); m.h.converte(new File(m.dir, "x")); velho(m.h.raiz(), z);
+        assertEquals(0, m.h.converte(new File(m.dir, "x"))); assertEquals(7, m.h.lista(GOW).size() + m.h.lista(ZELDA).size());
+    }
+
+    @Test public void oArquivoDoDriveQuePerdeuUmAparelho() throws IOException {
+        Celular a = new Celular("A", "aaaa1111"), b = new Celular("B", "bbbb2222");
+        a.joga(GOW, "a", T0); a.guarda(GOW, T0); b.joga(ZELDA, "b", T0); b.guarda(ZELDA, T0);
+        File z = b.zip(T0);
+        assertTrue("o de B entrou por cima do de A", a.h.falta(z, (r, u) -> true));
+        a.h.junta(z); assertFalse(a.h.falta(a.zip(T0 + MIN), (r, u) -> true));
+        // um save sozinho também se abre como arquivo de saves
+        File f = Files.walk(b.h.raiz().toPath()).filter(x -> x.toString().endsWith(Historico.FIM)).findFirst().get().toFile();
+        Celular c = new Celular("C", "cccc3333"); assertTrue(Historico.parece(f)); assertEquals(1, c.h.junta(f).size());
+    }
+
+    @Test public void todoConsoleTemSaveGuardado() throws IOException {
+        for (Pastas.Console c : Pastas.Console.values()) Historico.item(c.name().toLowerCase(Locale.ROOT) + "/ABCD12345/save");
     }
 }

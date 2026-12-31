@@ -71,29 +71,47 @@ public final class Arrumador {
             String n = f.getName();
             if (calado(n) || f.isDirectory() && partes.contains(n.toLowerCase(Locale.ROOT))) continue;
             if (c == Pastas.Console.SWITCH && (n.endsWith("-work") || SWITCH.contains(SyncPs2.ext(n)))) continue;   // a biblioteca do Switch os acha aqui mesmo
-            try {
-                if (!assentado(f)) { out.add(new Item(f, null, "ainda está sendo copiado. Espere terminar e toque em Atualizar")); continue; }
-                if (!f.isDirectory() && SyncPs2.ext(n).equals("zip")) { Item i = zip(c, pasta, f, null); if (i != null) out.add(i); continue; }
-                String[] q = f.isDirectory() ? daPasta(c, f) : doArquivo(c, n, f.length());
-                if (q[0] == null) { if (q[1] != null) out.add(new Item(f, null, q[1])); continue; }
-                File alvo = livre(new File(pasta, q[0]), n);
-                if (!alvo.getParentFile().isDirectory() && !alvo.getParentFile().mkdirs()) throw new IOException("não consegui criar a pasta " + q[0]);
-                if (!f.renameTo(alvo)) throw new IOException("o Android não deixou mover o arquivo");
-                if (c == Pastas.Console.N64 && alvo.isDirectory() && q[0].equals(Pastas.TEXTURAS)) sobeHd(alvo.getParentFile(), alvo);
-                out.add(new Item(alvo, q[0], null));
-            } catch (IOException | RuntimeException e) { out.add(new Item(f, null, motivo(e))); }
+            Item i = um(c, pasta, f);
+            if (i != null) out.add(i);
         }
         // os ZIP postos já na parte certa
         for (String p : c == Pastas.Console.WIIU ? new String[0]   // os mods de Wii U e de Switch em ZIP o próprio console abre
                 : c == Pastas.Console.SWITCH ? new String[] {Pastas.UPDATES, Pastas.DLC} : new String[] {Pastas.MODS, Pastas.TRADUCOES, Pastas.DUBLAGEM}) {
             File[] z = new File(pasta, p).listFiles((d, n) -> n.toLowerCase(Locale.ROOT).endsWith(".zip") && !n.startsWith("."));
             if (z != null) for (File f : z) try {
-                if (!assentado(f)) { out.add(new Item(f, null, "ainda está sendo copiado. Espere terminar e toque em Atualizar")); continue; }
-                Item i = zip(c, pasta, f, p);
+                if (!assentado(f)) { out.add(new Item(f, null, COPIANDO)); continue; }
+                Item i = zip(c, pasta, f, p, false);
                 if (i != null) out.add(i);
             } catch (IOException | RuntimeException e) { out.add(new Item(f, null, motivo(e))); }
         }
         return out;
+    }
+
+    static final String COPIANDO = "ainda está sendo copiado. Espere terminar e toque em Atualizar";
+
+    /** Põe na parte certa da pasta do jogo um arquivo, uma pasta ou um ZIP. null: não há o que dizer dele */
+    static Item um(Pastas.Console c, File pasta, File f) {
+        String n = f.getName();
+        try {
+            if (!assentado(f)) return new Item(f, null, COPIANDO);
+            if (!f.isDirectory() && SyncPs2.ext(n).equals("zip")) return zip(c, pasta, f, null, false);
+            String[] q = f.isDirectory() ? daPasta(c, f) : doArquivo(c, n, f.length());
+            if (q[0] == null) return q[1] == null ? null : new Item(f, null, q[1]);
+            File alvo = livre(new File(pasta, q[0]), n);
+            if (!alvo.getParentFile().isDirectory() && !alvo.getParentFile().mkdirs()) throw new IOException("não consegui criar a pasta " + q[0]);
+            if (!f.renameTo(alvo)) throw new IOException("o Android não deixou mover o arquivo");
+            if (c == Pastas.Console.N64 && alvo.isDirectory() && q[0].equals(Pastas.TEXTURAS)) sobeHd(alvo.getParentFile(), alvo);
+            return new Item(alvo, q[0], null);
+        } catch (IOException | RuntimeException e) { return new Item(f, null, motivo(e)); }
+    }
+
+    /** O mesmo olhar, sem mexer em nada: a parte em que ele entraria, ou por que não serve. null: não há o que dizer dele */
+    static Item veja(Pastas.Console c, File f) {
+        try {
+            if (!f.isDirectory() && SyncPs2.ext(f.getName()).equals("zip")) return zip(c, null, f, null, true);
+            String[] q = f.isDirectory() ? daPasta(c, f) : doArquivo(c, f.getName(), f.length());
+            return q[0] == null && q[1] == null ? null : new Item(f, q[0], q[1]);
+        } catch (IOException | RuntimeException e) { return new Item(f, null, motivo(e)); }
     }
 
     private static String motivo(Exception e) {
@@ -140,7 +158,7 @@ public final class Arrumador {
             try { x = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).toUpperCase(Locale.ROOT); } catch (IOException e) { /* fica sem saber */ }
             if (x.contains("0005000E")) return new String[] {Pastas.UPDATES, null};
             if (x.contains("0005000C")) return new String[] {Pastas.DLC, null};
-            return new String[] {null, "é um jogo inteiro. Ponha em Forja/Wii U/Jogos"};
+            return new String[] {null, "é um jogo de Wii U, mas falta a pasta code dele"};
         }
         if (c == Pastas.Console.SWITCH) {
             for (String n : nomes) if (SWITCH.contains(SyncPs2.ext(n)) || n.endsWith("exefs/main") && !nomes.contains("exefs/main")) return new String[] {null, null};   // a biblioteca lê
@@ -185,11 +203,10 @@ public final class Arrumador {
         }
     }
 
-    /** parte: a em que o ZIP já está; null, solto na pasta do jogo. null de volta: já tinha sido aberto, ou não há o que dizer */
-    private static Item zip(Pastas.Console c, File pasta, File z, String parte) throws IOException {
+    /** parte: a em que o ZIP já está; null, solto na pasta do jogo. null de volta: já tinha sido aberto, ou não há o que dizer. soOlha: só diz a parte, sem abrir nem mover */
+    private static Item zip(Pastas.Console c, File pasta, File z, String parte, boolean soOlha) throws IOException {
         String nome = z.getName().substring(0, z.getName().length() - 4), marca = z.length() + "|" + z.lastModified();
-        Map<String, String> feitos = feitos(pasta);
-        String onde = feitos.get(z.getName() + "|" + marca);
+        String onde = soOlha ? null : feitos(pasta).get(z.getName() + "|" + marca);
         if (onde != null && new File(pasta, onde).exists()) return null;
         try (ZipFile f = new ZipFile(z)) {
             List<ZipEntry> l = new ArrayList<>();
@@ -210,9 +227,10 @@ public final class Arrumador {
             String tem = switchSolto ? Pastas.UPDATES : conteudo(c, nome, nomes);
             if (tem == null) {
                 if (parte != null && (c == Pastas.Console.SNES || c == Pastas.Console.N64)) return null;   // o ZIP de um jogo de SNES ou N64, que o app abre direto
-                if (parte == null && (c == Pastas.Console.SNES || c == Pastas.Console.N64) && Cartucho.ler(z) != null) return muda(pasta, z, peloNome(nome, Pastas.TRADUCOES));
+                if (parte == null && (c == Pastas.Console.SNES || c == Pastas.Console.N64) && Cartucho.ler(z) != null) return soOlha ? new Item(z, peloNome(nome, Pastas.TRADUCOES), null) : muda(pasta, z, peloNome(nome, Pastas.TRADUCOES));
                 return new Item(z, null, c == Pastas.Console.WIIU ? "o ZIP não tem um pacote com rules.txt. Uma atualização ou DLC entra em pasta, com code, content e meta" : "não achei nada que sirva para este jogo dentro do ZIP");
             }
+            if (soOlha) return new Item(z, tem, null);
             if (l.isEmpty()) return parte == null ? muda(pasta, z, tem) : null;   // mods de Switch, pacotes de Wii U e jogos de cartucho: o ZIP inteiro é que entra
             // imagens de PS2 são texturas, seja qual for a parte do ZIP; o resto segue a parte escolhida pela pessoa
             String p = parte != null && !tem.equals(Pastas.TEXTURAS) ? parte : tem;
@@ -267,7 +285,7 @@ public final class Arrumador {
         Files.write(new File(pasta, LISTA).toPath(), (z + "\t" + onde + "\n").getBytes(StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
     }
 
-    private static File livre(File d, String n) {
+    static File livre(File d, String n) {
         File f = new File(d, n);
         int i = n.lastIndexOf('.');
         String a = i > 0 ? n.substring(0, i) : n, e = i > 0 ? n.substring(i) : "";

@@ -44,7 +44,7 @@ import dev.peanuts.app.SavesSwitch;
 import dev.peanuts.ui.Toasts;
 
 /**
- * Os saves de todos os jogos, dos dois consoles, entre aparelhos. Uma passada, ao abrir o app e ao voltar de um jogo: guarda no histórico (Forja/Saves) o que
+ * Os saves de todos os jogos, de todos os consoles, entre aparelhos. Uma passada, ao abrir o app e ao voltar de um jogo: guarda no histórico (Forja/Saves) o que
  * mudou, junta os arquivos savesforja-*.zip que achar, põe em cada jogo daqui o save mais recente e atualiza o arquivo do lugar de sincronização. Nada é feito
  * com o jogo aberto, e nenhum save sai do histórico sem a pessoa mandar.
  */
@@ -64,7 +64,9 @@ final class SavesForja {
 
     private static SharedPreferences p(Context c) { return c.getSharedPreferences("forja_saves", Context.MODE_PRIVATE); }
     static File pasta() { return new File(Forja.PASTAS.raiz, Pastas.SAVES); }
-    static Historico historico() { return new Historico(pasta()); }
+    private static Historico meu;
+    /** Um só: ele guarda o que leu da pasta, e cada passada lê de novo */
+    static synchronized Historico historico() { if (meu == null || !meu.raiz().equals(pasta())) meu = new Historico(pasta()); return meu; }
 
     static synchronized Historico.Aparelho aparelho(Context c) {
         String id = p(c).getString("aparelho", null);
@@ -74,7 +76,13 @@ final class SavesForja {
             p(c).edit().putString("aparelho", id).commit();
         }
         String nome = android.provider.Settings.Global.getString(c.getContentResolver(), android.provider.Settings.Global.DEVICE_NAME);
-        return new Historico.Aparelho(nome == null || nome.trim().isEmpty() ? Build.MANUFACTURER + " " + Build.MODEL : nome, id);
+        return new Historico.Aparelho(nome == null || nome.trim().isEmpty() ? Build.MANUFACTURER + " " + Build.MODEL : nome, id, relogioCerto(c), java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000);
+    }
+
+    /** Dois aparelhos só se comparam pela hora quando os dois a acertam sozinhos */
+    private static boolean relogioCerto(Context c) {
+        try { return Math.abs(android.os.SystemClock.currentNetworkTimeClock().millis() - System.currentTimeMillis()) < 60_000; } catch (RuntimeException e) { /* sem internet desde que ligou */ }
+        return android.provider.Settings.Global.getInt(c.getContentResolver(), android.provider.Settings.Global.AUTO_TIME, 1) == 1;
     }
 
     // ---- O que há neste aparelho ----
@@ -204,12 +212,14 @@ final class SavesForja {
         try {
             for (int i = 0; i < 100 && !(JogosPs2.varreu && JogosMais.varreu); i++) Thread.sleep(100);   // a lista de jogos de PS2 ainda está sendo lida
             erro = null;
+            arruma(c);
             diz("Guardando os saves…");
             guarda(c);
             Set<Registro> novos = new LinkedHashSet<>();
             diz("Procurando arquivos de saves…");
             novos.addAll(procura(c));
             novos.addAll(remoto(c));
+            conta(c);
             List<String> jogos = recebe(c);
             if (!jogos.isEmpty()) avisa(c, jogos.size() == 1 ? "Save mais recente de " + jogos.get(0) + " pronto para jogar" : "Saves mais recentes prontos: " + String.join(", ", jogos));
             else if (!novos.isEmpty()) Log.i(Forja.TAG, novos.size() + " save(s) novos no histórico");
@@ -217,6 +227,21 @@ final class SavesForja {
         } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         catch (IOException | RuntimeException e) { falhou("Saves: " + e.getMessage(), e); }
     }
+
+    /** O que chegou na pasta Saves desde a última vez, copiado de outro aparelho ou deixado por um Forja até o 0.1.8 */
+    private static void arruma(Context c) throws IOException {
+        Historico h = historico();
+        diz("Lendo a pasta Saves…");
+        File velhos = new File(Forja.PASTAS.raiz, ANTIGOS);
+        try { int n = h.converte(velhos); if (n > 0) Log.i(Forja.TAG, n + " save(s) na pasta de cada jogo; a cópia de antes está em " + velhos); }
+        catch (IOException | RuntimeException e) { falhou("Os saves guardados ainda não foram para a pasta nova: " + e.getMessage() + ". Nenhum foi perdido; o app tenta de novo depois.", e); }
+        h.arruma();
+        int n = 0;
+        for (String i : h.itens()) n += h.lista(i).size();
+        if (n != p(c).getInt("total", 0)) p(c).edit().putInt("total", n).putBoolean("mudou", true).commit();
+        for (File f : h.semValor()) Log.w(Forja.TAG, "save que não chegou inteiro: " + f);
+    }
+    static final String ANTIGOS = "Saves antigos";
 
     private static void falhou(String m, Exception e) { Log.w(Forja.TAG, m, e); erro = m; Forja.mudou(); }
     private static void avisa(Context c, String s) { Forja.TELA.post(() -> Toasts.makeText(c, s, Toast.LENGTH_LONG).show()); }
@@ -236,7 +261,8 @@ final class SavesForja {
                 Map<String, File> m = l.arquivos();
                 if (m.isEmpty()) continue;
                 String base = p(c).getString("base " + l.item, null), antes = p(c).getString("marca " + l.item, null), agora = marca(m);
-                if (base != null && agora.equals(antes)) continue;
+                // com o arquivo do save de agora perdido ou estragado numa cópia, ele é guardado outra vez
+                if (base != null && agora.equals(antes) && !h.sumiu(l.item, base)) continue;
                 if (l.aberto()) continue;
                 Registro r = h.guarda(l.item, l.jogo, l.quem, m, base, aparelho(c), l.jogado(), l.versao(), "jogo", System.currentTimeMillis());
                 SharedPreferences.Editor e = p(c).edit().putString("marca " + l.item, agora);
@@ -250,8 +276,16 @@ final class SavesForja {
     private static List<String> recebe(Context c) throws IOException {
         Historico h = historico();
         List<String> out = new ArrayList<>();
+        Map<String, Duvida> ds = new TreeMap<>();
         for (Local l : locais(c)) {
-            if (!l.aqui || l.aberto()) continue;
+            if (!l.aqui) continue;
+            List<Registro> d = h.duvida(l.item, System.currentTimeMillis());
+            if (!d.isEmpty()) {   // a hora não diz qual é o último: ninguém entra até a pessoa escolher
+                Duvida x = ds.computeIfAbsent(l.item.substring(0, l.item.lastIndexOf('/') + 1), k -> new Duvida(k, l.jogo));
+                for (Registro r : d) { Registro y = x.de.get(r.aparelhoId); if (y == null || estado(y.item) && !estado(r.item)) x.de.put(r.aparelhoId, r); }
+                continue;
+            }
+            if (l.aberto()) continue;
             File trabalho = new File(l instanceof DeSwitch ? c.getExternalFilesDir(null) : c.getCacheDir(), "forja-save");
             try {
                 Map<String, File> m = l.arquivos();
@@ -259,7 +293,10 @@ final class SavesForja {
                 if (!m.isEmpty() && (base == null || !marca(m).equals(p(c).getString("marca " + l.item, null)))) continue;   // mudou depois de guardado: na próxima passada
                 Registro r = h.entra(l.item, base, m.isEmpty());
                 if (r == null) continue;
-                if (estado(l.item) && !r.versao.equals(l.versao())) continue;   // um estado de outra versão do núcleo pode não abrir: fica na lista
+                if (estado(l.item) && !r.versao.equals(l.versao())) {   // um estado de outra versão do núcleo pode não abrir: fica na lista, e o jogo abre pelo save
+                    if (!r.chave.equals(p(c).getString("outra " + l.item, null))) { p(c).edit().putString("outra " + l.item, r.chave).commit(); avisa(c, "O ponto exato de " + l.jogo + " veio de outra versão do Forja. O jogo continua pelo save dele"); }
+                    continue;
+                }
                 diz("Colocando o save de " + l.jogo + "…");
                 SavesSwitch.apaga(trabalho);
                 File de = new File(trabalho, "de");
@@ -274,7 +311,28 @@ final class SavesForja {
             } catch (IOException | RuntimeException e) { falhou("O save de " + l.jogo + " não entrou: " + e.getMessage() + ". O que estava no jogo continua lá.", e); }
             finally { SavesSwitch.apaga(trabalho); }
         }
+        duvidas = ds;
         return out;
+    }
+
+    /** Dois aparelhos com saves separados do mesmo jogo, e um relógio em que não dá para confiar */
+    static final class Duvida { final String jogo, nome; final Map<String, Registro> de = new TreeMap<>(); Duvida(String jogo, String nome) { this.jogo = jogo; this.nome = nome; } }
+    static volatile Map<String, Duvida> duvidas = Collections.emptyMap();
+
+    /** A pessoa disse de qual aparelho continuar: vale para o save e para o ponto exato do jogo, e os outros continuam na lista. Devolve por que não, ou null */
+    static String escolhe(Context c, Duvida d, Registro escolhido) throws IOException {
+        for (Local l : locais(c)) if (l.item.startsWith(d.jogo) && l.aberto()) return "O jogo está aberto. Feche o jogo e tente de novo.";
+        guarda(c);
+        Historico h = historico();
+        for (String i : h.itens()) if (i.startsWith(d.jogo)) {
+            List<Registro> l = h.duvida(i, System.currentTimeMillis());
+            for (Registro r : l) if (r.aparelhoId.equals(escolhido.aparelhoId)) { h.volta(r, noJogo(c, i), aparelho(c), System.currentTimeMillis()); break; }
+        }
+        mudou(c);
+        erro = null;
+        recebe(c);
+        if (erro == null) Partida.voltouA(c, escolhido.item);
+        return erro;
     }
 
     /** O registro com que o jogo daqui está, para a lista marcar */
@@ -297,7 +355,7 @@ final class SavesForja {
 
     private static List<File> lugares() {
         List<File> l = new ArrayList<>();
-        l.add(Forja.PASTAS.raiz); l.add(Forja.PASTAS.sistema());
+        l.add(Forja.PASTAS.raiz); l.add(Forja.PASTAS.sistema()); l.add(pasta());
         l.add(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS));
         l.add(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS));
         return l;
@@ -331,9 +389,10 @@ final class SavesForja {
     /** Todos os saves num arquivo só. Os estados salvos do PS2 são grandes: no arquivo vai o mais novo de cada posição, e o histórico deles fica neste aparelho */
     static File escreve(Context c, File dir) throws IOException {
         File z = new File(dir, Historico.nomeDoArquivo(new Date()));
-        historico().escreve(z, aparelho(c), System.currentTimeMillis(), (r, ultimo) -> ultimo || !estado(r.item));
+        historico().escreve(z, aparelho(c), System.currentTimeMillis(), SavesForja::vaiNoArquivo);
         return z;
     }
+    private static boolean vaiNoArquivo(Registro r, boolean ultimo) { return ultimo || !estado(r.item); }
 
     /** O arquivo para levar, na pasta Forja: um só, então o anterior sai depois de o novo ser conferido e só se tudo dele já está no histórico */
     static File cria(Context c) throws IOException {
@@ -383,6 +442,13 @@ final class SavesForja {
 
     private static final Set<String> juntados = new HashSet<>();   // o que há no lugar e já está no histórico, por documento
 
+    private static void conta(Context c) {
+        if (ContaGoogle.conta(c) == null) return;
+        diz("Vendo a conta Google…");
+        try { if (ContaGoogle.sincroniza(c, historico(), SavesForja::vaiNoArquivo, SavesForja::diz)) p(c).edit().putBoolean("mudou", true).commit(); }
+        catch (IOException | RuntimeException e) { falhou("Conta Google: " + (e.getMessage() == null ? "sem resposta" : e instanceof java.net.UnknownHostException ? "sem internet" : e.getMessage()) + ". Os saves daqui estão guardados; o app tenta de novo depois.", e); }
+    }
+
     /** Lê o que o outro aparelho deixou no lugar de sincronização. Sem internet ou com o arquivo pela metade, nada muda e fica para a próxima */
     private static List<Registro> remoto(Context c) {
         List<Registro> out = new ArrayList<>();
@@ -393,7 +459,15 @@ final class SavesForja {
                 String k = d.uri + "|" + d.tamanho + "|" + d.hora;
                 if (d.tamanho == 0 || d.hora > 0 && juntados.contains(k)) continue;
                 File t = File.createTempFile("sync", ".zip", c.getCacheDir());
-                try { baixa(c, d.uri, t); if (t.length() > 0) out.addAll(junta(c, t)); juntados.add(k); }
+                try {
+                    baixa(c, d.uri, t);
+                    if (t.length() > 0) {
+                        out.addAll(junta(c, t));
+                        // dois aparelhos que mandam ao mesmo tempo: o que ficou de fora volta a ir
+                        if (historico().falta(t, SavesForja::vaiNoArquivo)) p(c).edit().putBoolean("mudou", true).commit();
+                    }
+                    juntados.add(k);
+                }
                 catch (Historico.Outro e) { falhou(d.nome + ", no lugar de sincronização, não é um arquivo de saves do Forja e não foi tocado.", e); if (!emPasta(c)) return out; }
                 finally { t.delete(); }
             }

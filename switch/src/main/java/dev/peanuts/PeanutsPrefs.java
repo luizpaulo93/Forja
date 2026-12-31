@@ -383,6 +383,7 @@ public final class PeanutsPrefs {
      *  {@code <title ID>/<name>.nup} entries are found); a folder in two lists once */
     public static List<File> roots(Context c) {
         List<String> all = new ArrayList<>(gameDirs(c));
+        all.addAll(app.forja.tela.PastasDeJogos.paraSwitch(c));   // Forja: the folder of all consoles, and the ones the player added in another one's settings
         all.addAll(addonDirs(c));
         all.addAll(buildDirs(c));
         List<File> out = new ArrayList<>();

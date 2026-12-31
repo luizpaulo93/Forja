@@ -32,6 +32,9 @@ def foto(nome):
     open(f"{SAIDA}/{n:02d}-{nome}.png", "wb").write(adb("exec-out", "screencap", "-p"))
 
 
+ALTO = 740   # até onde as abas vão, embaixo do botão do tutorial
+PERGUNTA = False   # deixa na tela a pergunta de levar os jogos para a pasta nova
+TUTORIAL = "O que o Forja precisa, onde pôr os jogos e como fazer cada coisa"
 VISTOS, NO_TUTORIAL = {}, False   # todos os textos vistos, com a primeira foto; e se o tutorial está aberto de propósito
 
 
@@ -42,11 +45,11 @@ def telas():
         if x.strip().startswith("<?xml"):
             r = ET.fromstring(x[x.index("<?xml"):].strip())
             for e in r.iter("node"):   # as perguntas do primeiro uso ficam para depois
-                if e.get("text") in ("Depois", "Agora não") and not any(x.get("text") == "Trocar" for x in r.iter("node")):   # a da tela larga é do teste
+                if e.get("text") in ("Depois", "Agora não") and not any(x.get("text") in ("Trocar", "Levar agora" if PERGUNTA else "") for x in r.iter("node")):   # a da tela larga é do teste
                     a = list(map(int, re.findall(r"\d+", e.get("bounds")))); foto("pergunta")
                     sh(f"input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}"); time.sleep(3); r = None
                     break
-            if r is not None and not NO_TUTORIAL and any(e.get("text") == "Do APK até o jogo aberto" for e in r.iter("node")):   # a primeira abertura
+            if r is not None and not NO_TUTORIAL and any(e.get("text") == TUTORIAL for e in r.iter("node")):   # a primeira abertura
                 foto("tutorial-sozinho"); sh("input keyevent 4"); time.sleep(3); r = None
             if r is not None:
                 for e in r.iter("node"):
@@ -81,16 +84,19 @@ def acha(alvo, rola=True):
 ABAS = ("Todos", "Switch", "Wii U", "PS2", "Wii", "GameCube", "N64", "SNES")
 
 
+SETORES = ("Começar", "O que cada console precisa", "Pôr jogos", "Atualizações, DLC, traduções e mods", "Saves e jogar em dois aparelhos", "Qualidade e desempenho", "Controles e câmera", "Resolver problemas")
+
+
 def toca(alvo, rola=True, espera=3):
     aba = alvo in ABAS and not rola; p = acha(alvo, rola)
-    if aba and p and p[1] > 480: p = None   # é a etiqueta do cartão Continuar, não a aba
+    if aba and p and p[1] > ALTO: p = None   # é a etiqueta do cartão Continuar, não a aba
     if not p and aba:   # a fila de abas anda para os lados
         for vez in range(5):
-            y = next((q[1] for q in (acha(x, False) for x in ABAS) if q and q[1] <= 480), None)
+            y = next((q[1] for q in (acha(x, False) for x in ABAS) if q and q[1] <= ALTO), None)
             if y is None: sh("input swipe 540 900 540 1900 200"); time.sleep(1); continue   # a página desceu, e as abas ficaram para cima
             de, ate = (900, 250) if vez < 3 else (250, 1000)
             sh(f"input swipe {de} {y} {ate} {y} 500"); time.sleep(2.5); p = acha(alvo, rola)   # espera a fila parar
-            if p and p[1] > 480: p = None
+            if p and p[1] > ALTO: p = None
             if p: break
     if not p:
         falhas.append(f"não achei '{alvo}'")
@@ -237,20 +243,26 @@ try:
     sh(f"am force-stop {PAC}"); diz(sh(abre, ok=False).strip()); time.sleep(12)
     confere("inicio", "Todos", "Switch", "PS2")
     arv = sh(f"find {RAIZ} | sort"); diz(arv)
-    for p in ("Sistema", "DLL", "PS2/Jogos", "PS2/Por jogo", "Switch/Jogos", "Switch/Por jogo", "LEIA-ME.txt"):
+    for p in ("Sistema", "Jogos", "Saves", "DLL", "PS2/Por jogo", "Switch/Jogos", "Switch/Por jogo", "LEIA-ME.txt"):
         if f"{RAIZ}/{p}" not in arv: falhas.append("pasta " + p)
     NO_TUTORIAL = True
-    toca("Tutorial: como usar o Forja", False, 4); confere("tutorial", "Instalar e dar as permissões", "Pronto: o app já lê")
-    for c in ("Onde vai cada arquivo", "Pôr as chaves e o firmware", "Atualizações, DLC e versões", "Quando algo dá errado"):
-        if toca(c, espera=4): confere("tutorial-" + c.split()[0].lower(), "."); sh("input swipe 540 1700 540 500 300"); time.sleep(1); foto("tutorial-mais"); volta()
-        for _ in range(4): sh("input swipe 540 700 540 1900 200")
+    toca("Tutorial", False, 4); confere("tutorial", "Começar", "O que cada console precisa", "Forja/Sistema", "Forja/Jogos", "Forja/Saves")
+    for c in SETORES:
+        if not toca(c, espera=4): continue
+        confere("tutorial-" + c.split()[0].lower().strip(","), "."); caps = [x.get("text") for x in telas().iter("node") if x.get("text")]
+        sh("input swipe 540 1700 540 500 300"); time.sleep(1); foto("tutorial-mais"); volta()
+        for _ in range(5): sh("input swipe 540 700 540 1900 200")
+    for setor, cap in (("Começar", "As três pastas"), ("Saves e jogar em dois aparelhos", "Copiar a pasta Saves"), ("Atualizações, DLC, traduções e mods", "Tudo numa pasta só")):
+        if toca(setor, espera=4) and toca(cap, espera=4): confere("tutorial-cap-" + cap.split()[-1].lower(), "."); sh("input swipe 540 1700 540 500 300"); time.sleep(1); foto("tutorial-cap-mais"); volta()
+        volta()
+        for _ in range(5): sh("input swipe 540 700 540 1900 200")
     volta(); NO_TUTORIAL = False
     if PARTE == "base":
-        poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81")); poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05")); poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
+        poe(f"{RAIZ}/Jogos/Jogo de teste.iso", iso("SCUS_974.81")); poe(f"{RAIZ}/Jogos/Outro.iso", iso("SLUS_212.05")); poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
     else:
         toca("PS2", False); confere("ps2-vazio", "Coloque seus jogos")
-        poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
-        poe(f"{RAIZ}/PS2/Jogos/Outro.iso", iso("SLUS_212.05"))
+        poe(f"{RAIZ}/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
+        poe(f"{RAIZ}/Jogos/Outro.iso", iso("SLUS_212.05"))
         time.sleep(12); (toca("Procurar", False, 10) if acha("Procurar", False) else None); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
         arv = sh(f"find '{RAIZ}/PS2/Por jogo' | sort"); diz(arv)
         for p in ("Saves", "Mods", "Texturas", "Traducoes", "Dublagem"):

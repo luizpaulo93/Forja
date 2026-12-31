@@ -46,10 +46,10 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         if (jogo != null) { doJogo(c); return; }
         if (k == Console.WIIU) PUi.add(c, WiiU.aviso(this), 12);
         LinearLayout s = Tela.cartao(c, "Biblioteca");
-        List<File> p = JogosMais.pastas(this, k);
+        List<File> p = PastasDeJogos.todas(this, k);
         for (int i = 0; i < p.size(); i++) {
-            File f = p.get(i); boolean fixa = i == 0;
-            Tela.linha(s, "folder_games", fixa ? "Pasta de jogos" : "Mais uma pasta de jogos", f.getPath(), v -> { if (fixa) Forja.abrePasta(this, f); else tira(f); });
+            File f = p.get(i); boolean fixa = i < 2;
+            Tela.linha(s, "folder_games", i == 0 ? "Pasta de jogos" : fixa ? "Pasta antiga deste console" : "Mais uma pasta de jogos", f.getPath(), v -> { if (fixa) Forja.abrePasta(this, f); else tira(f); });
         }
         Tela.linha(s, "add", "Adicionar pasta de jogos", "Outra pasta da memória ou do cartão SD", v -> {
             try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 1); } catch (RuntimeException e) { Toasts.makeText(this, "Este aparelho não tem um seletor de pastas", Toast.LENGTH_LONG).show(); }
@@ -139,11 +139,8 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
     }
     private static String nomeDe(Mais m) { for (Console k : JogosMais.CONSOLES) if (Mais.de(k) == m) return k.name(); return Console.SNES.name(); }
 
-    private List<File> extras() { List<File> l = new ArrayList<>(JogosMais.pastas(this, k)); l.remove(0); return l; }
-    private void troca(List<File> l) { JogosMais.pastas(this, k, l); JogosMais.varre(this); monta(); }
-
     private void tira(File f) {
-        PUi.confirmDanger(this, "Tirar esta pasta da lista?", f.getPath() + "\n\nNenhum arquivo é apagado.", "Tirar", () -> { List<File> l = extras(); l.remove(f); troca(l); });
+        PUi.confirmDanger(this, "Tirar esta pasta da lista?", f.getPath() + "\n\nNenhum arquivo é apagado.", "Tirar", () -> { PastasDeJogos.tira(this, f); Forja.releJogos(this); monta(); });
     }
 
     @Override protected void onActivityResult(int q, int r, Intent d) {
@@ -151,9 +148,8 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         if (r != RESULT_OK || d == null || d.getData() == null) return;
         File f = AjustesPs2.caminho(d.getData());
         if (f == null || !f.isDirectory()) { Toasts.makeText(this, "Escolha uma pasta da memória do aparelho ou do cartão SD", Toast.LENGTH_LONG).show(); return; }
-        if (JogosMais.pastas(this, k).contains(f)) return;
-        List<File> l = extras();
-        l.add(f);
-        troca(l);
+        if (!PastasDeJogos.poe(this, k, f)) return;
+        Forja.releJogos(this);
+        monta();
     }
 }

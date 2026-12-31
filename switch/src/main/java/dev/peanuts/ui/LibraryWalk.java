@@ -33,7 +33,7 @@ final class LibraryWalk {
             String n = f.getName();
             if (n.startsWith(".") || n.endsWith("-work")) continue;
             if (f.isDirectory()) {
-                if (MOD_FOLDERS.contains(n.toLowerCase(Locale.ROOT))) continue;
+                if (MOD_FOLDERS.contains(n.toLowerCase(Locale.ROOT)) || new File(f, "code").isDirectory() && new File(f, "content").isDirectory()) continue;   // Forja: a Wii U game holds nothing of the Switch's
                 if (isDump(f)) out.dump(f);
                 else if (depth < 4) walk(f, depth + 1, out);   // Forja: Por jogo/<game>/Updates/<a folder of the player's, or a zip's>/
             } else out.file(f);

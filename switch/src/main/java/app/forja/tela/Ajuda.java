@@ -127,12 +127,12 @@ public final class Ajuda {
         switch (qual) {
             case "sistema": return f.sistema();
             case "dll": return f.dll();
-            case "ps2_jogos": return f.jogos(Pastas.Console.PS2);
-            case "switch_jogos": return f.jogos(Pastas.Console.SWITCH);
+            case "jogos": return f.tudo();
+            case "saves": return f.saves();
             case "ps2_porjogo": return f.porJogo(Pastas.Console.PS2);
             case "switch_porjogo": return f.porJogo(Pastas.Console.SWITCH);
             default:
-                for (Pastas.Console k : JogosMais.CONSOLES) { String n = k.name().toLowerCase(java.util.Locale.ROOT); if (qual.equals(n + "_jogos")) return f.jogos(k); if (qual.equals(n + "_porjogo")) return f.porJogo(k); }
+                for (Pastas.Console k : JogosMais.CONSOLES) { String n = k.name().toLowerCase(java.util.Locale.ROOT); if (qual.equals(n + "_porjogo")) return f.porJogo(k); }
                 return null;
         }
     }

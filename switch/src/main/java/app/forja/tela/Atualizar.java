@@ -50,6 +50,12 @@ public final class Atualizar {
         return parte.equals(Pastas.UPDATES) ? UPDATE : parte.equals(Pastas.DLC) ? DLC : parte.equals(Pastas.TRADUCOES) ? TRADUCAO : parte.equals(Pastas.DUBLAGEM) ? DUBLAGEM : parte.equals(Pastas.TEXTURAS) ? TEXTURA : MOD;
     }
 
+    static String nomeDaParte(String parte) {
+        switch (tipo(parte)) { case UPDATE: return "Atualização"; case DLC: return "DLC"; case TRADUCAO: return "Tradução"; case DUBLAGEM: return "Dublagem"; case TEXTURA: return "Texturas"; default: return "Mod"; }
+    }
+    /** A biblioteca do Switch foi lida (ForjaSwitch.titulos) */
+    public static void depoisDeLer(android.content.Context c) { Separa.depois(c); }
+
     /** Separa o que foi solto na pasta de um jogo. Um de cada vez, venha do botão, da página do jogo ou da hora de abrir */
     public static synchronized List<Arrumador.Item> arruma(Pastas.Console c, File pasta) {
         if (pasta == null || !Forja.acesso()) return Collections.emptyList();
@@ -75,6 +81,19 @@ public final class Atualizar {
             List<Linha> l = new ArrayList<>();
             try {
                 for (int i = 0; i < 1200 && (JogosPs2.varrendo || JogosMais.varrendo) && !e.parou; i++) Thread.sleep(100);
+                for (int i = 0; i < 300 && ForjaSwitch.paraSeparar == null && !e.parou; i++) Thread.sleep(100);
+                if (!e.parou) {
+                    e.diz("Vendo de que jogo é cada arquivo…");
+                    boolean mudou = false;
+                    for (app.forja.core.Separador.Solto s : Separa.passa(a, true, null)) {
+                        mudou |= s.jogo != null;
+                        if (s.jogo == null && !s.escolher) l.add(new Linha(MOD, marca(s.arquivo), s.arquivo.getName(), s.arquivo.getParentFile().getName()).erro(s.erro));
+                    }
+                    if (mudou) {   // um disco traduzido saiu da lista, e foi para a pasta do jogo dele
+                        JogosPs2.varre(a); JogosMais.varre(a);
+                        for (int i = 0; i < 1200 && (JogosPs2.varrendo || JogosMais.varrendo) && !e.parou; i++) Thread.sleep(100);
+                    }
+                }
                 for (JogosPs2.Jogo j : JogosPs2.lista) { if (e.parou) break; e.diz(j.nome); ps2(j, l); }
                 for (JogosMais.Jogo j : JogosMais.lista) { if (e.parou) break; e.diz(j.nome); mais(j, l); }
                 if (!e.parou) { e.diz("Lendo os jogos de Switch…"); ForjaSwitch.atualiza(a, l, e::diz); }
@@ -200,16 +219,29 @@ public final class Atualizar {
         }
         LinearLayout c = new LinearLayout(a);
         c.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout falta = new LinearLayout(a);
+        falta.setOrientation(LinearLayout.VERTICAL);
+        PUi.add(c, falta, 0);
+        pendentes(a, falta);
+        boolean pergunta = falta.getChildCount() > 0;
         parte(a, c, antes == null ? "O que há nas suas pastas" : "Entrou agora", novas);
         parte(a, c, "Falta montar", montar);
         parte(a, c, "Não entrou", nao);
-        if (novas.isEmpty() && nao.isEmpty()) PUi.add(c, PUi.body(a, "Solte o arquivo na pasta do jogo, em Por jogo, dentro da pasta do console. Pode ser tudo junto: o app separa atualização, DLC, tradução, dublagem, mod e textura."), c.getChildCount() == 0 ? 0 : 16);
+        if (novas.isEmpty() && nao.isEmpty() && !pergunta) PUi.add(c, PUi.body(a, "Solte em Forja/Jogos o jogo e tudo dele, de qualquer console: atualização, DLC, tradução, dublagem, mod e textura. O app descobre de que jogo é cada arquivo."), c.getChildCount() == 1 ? 0 : 16);
         int extras = n[MOD] + n[TRADUCAO] + n[DUBLAGEM] + n[TEXTURA];
         PUi.add(c, PUi.small(a, "No total: " + conta(n[JOGO], "jogo", "jogos") + ", " + conta(n[UPDATE], "atualização", "atualizações") + ", " + n[DLC] + " DLC, " + conta(extras, "mod, tradução ou textura", "mods, traduções e texturas") + "."), 16);
         String t = antes == null ? "Tudo conferido" : novas.isEmpty() ? nao.isEmpty() ? "Nada novo nas pastas" : "Nada novo entrou" : novas.size() == 1 ? "Entrou 1 novidade" : "Entraram " + novas.size() + " novidades";
-        int k = Inicio.console(a);
         new Sheet(a).setTitle(t).setView(c).setPositiveButton("Fechar", null)
-                .setNeutralButton("Abrir a pasta", (d, w) -> Forja.abrePasta(a, k == Inicio.TODOS ? Forja.PASTAS.raiz : Forja.PASTAS.porJogo(Inicio.de(k)))).show();
+                .setNeutralButton("Abrir a pasta", (d, w) -> Forja.abrePasta(a, Forja.PASTAS.tudo())).show();
+    }
+    /** O que falta a pessoa dizer de que jogo é. Redesenhado a cada escolha */
+    private static void pendentes(Activity a, LinearLayout c) {
+        c.removeAllViews();
+        if (Separa.pendentes.isEmpty()) return;
+        PUi.add(c, PUi.section(a, "De que jogo é?"), 0);
+        LinearLayout q = PUi.listCard(a);
+        Separa.linhas(a, q, 20, () -> pendentes(a, c));
+        PUi.add(c, q, 8);
     }
     private static String conta(int n, String um, String varios) { return n + " " + (n == 1 ? um : varios); }
 

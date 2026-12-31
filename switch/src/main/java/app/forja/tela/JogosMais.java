@@ -41,6 +41,7 @@ import java.util.regex.Pattern;
 import app.forja.core.BancoJogos;
 import app.forja.core.Cartucho;
 import app.forja.core.Contrato;
+import app.forja.core.Mistura;
 import app.forja.core.Pastas;
 import app.forja.core.Pastas.Console;
 
@@ -52,6 +53,7 @@ public final class JogosMais {
 
     public static final class Jogo {
         public final Console console; public final File arquivo; public final String chave, nome, regiao, codigo; public final long tamanho; final String capa;
+        /** O nome gravado no cartucho, ou "" */ String titulo = "";
         Jogo(Console c, File a, String k, String n, String r, String cod, long t, String capa) { console = c; arquivo = a; chave = k; nome = n; regiao = r; codigo = cod; tamanho = t; this.capa = capa; }
         String id() { return JogosMais.id(console, chave); }
         File pasta() { return Forja.PASTAS.achar(console, chave); }
@@ -67,17 +69,8 @@ public final class JogosMais {
 
     static List<Jogo> de(Console c) { List<Jogo> l = new ArrayList<>(); for (Jogo j : lista) if (j.console == c) l.add(j); return l; }
 
-    static List<File> pastas(Context c, Console k) {
-        List<File> l = new ArrayList<>();
-        l.add(Forja.PASTAS.jogos(k));
-        try { JSONArray a = new JSONArray(Forja.prefs(c).getString("pastas_" + k.name(), "[]")); for (int i = 0; i < a.length(); i++) l.add(new File(a.getString(i))); } catch (JSONException e) { /* nenhuma */ }
-        return l;
-    }
-    static void pastas(Context c, Console k, List<File> extras) {
-        JSONArray a = new JSONArray();
-        for (File f : extras) a.put(f.getPath());
-        Forja.prefs(c).edit().putString("pastas_" + k.name(), a.toString()).apply();
-    }
+    /** Outra cópia de um jogo que já está na lista, por exemplo a traduzida */
+    static volatile List<Jogo> repetidos = Collections.emptyList();
 
     private static final ExecutorService LEITURA = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "forja-mais"); t.setPriority(Thread.MIN_PRIORITY + 1); return t; });
 
@@ -97,6 +90,7 @@ public final class JogosMais {
                     if (!quieto || !mesma(l, lista)) lista = l;
                     varreu = true;
                     Vigia.leu(Vigia.MAIS, m);
+                    Separa.depois(app);
                 } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos: ", e); }
                 synchronized (LEITURA) { mais = denovo; denovo = false; if (!mais) { lendo = false; varrendo = false; } }
             }
@@ -117,7 +111,11 @@ public final class JogosMais {
 
     private static List<Jogo> le(Context c) {
         Map<String, File> fs = new java.util.LinkedHashMap<>();
-        for (Console k : new Console[] {Console.SNES, Console.N64}) for (File p : pastas(c, k)) anda(p, 0, fs);
+        for (Console k : new Console[] {Console.SNES, Console.N64}) {
+            for (File p : PastasDeJogos.proprias(c, k)) anda(p, 0, fs, false);
+            for (File p : PastasDeJogos.mistas(c, k)) anda(p, 0, fs, true);
+        }
+        List<Jogo> outras = new ArrayList<>();
         File guarda = new File(c.getFilesDir(), "mais-jogos.json");
         JSONObject antes = new JSONObject(), agora = new JSONObject();
         try { antes = new JSONObject(new String(Files.readAllBytes(guarda.toPath()), StandardCharsets.UTF_8)); } catch (IOException | JSONException e) { /* a primeira vez */ }
@@ -140,16 +138,20 @@ public final class JogosMais {
             try (BufferedReader r = abre(c, "forja/capas-" + b + ".txt")) { capas = BancoJogos.capas(r); } catch (IOException e) { Log.w(Forja.TAG, "capas: " + e); }
             for (Map.Entry<File, String[]> x : achado.entrySet()) {
                 String[] v = x.getValue();
-                if (!v[TIPO].equals(k.name()) || !vistos.add(id(k, v[CHAVE]))) continue;   // a mesma cópia em dois lugares aparece uma vez
+                if (!v[TIPO].equals(k.name())) continue;
+                if (!vistos.add(id(k, v[CHAVE]))) { outras.add(new Jogo(k, x.getKey(), v[CHAVE], "", "", "", 0, null)); continue; }   // a mesma cópia em dois lugares aparece uma vez
                 BancoJogos.Ficha f = fichas.get(v[CHAVE]);
                 String arq = JogosPs2.limpo(x.getKey().getName().replaceAll("(?i)\\.gz$", "")), nome = f != null ? BancoJogos.bonito(f.nome) : BancoJogos.bonito(arq);
                 String capa = f != null && !f.capa.isEmpty() ? f.capa : BancoJogos.capaDe(capas, arq);
                 if (capa == null && !v[TITULO].isEmpty()) capa = BancoJogos.capaDe(capas, v[TITULO]);
-                junta(out, new Jogo(k, x.getKey(), v[CHAVE], nome, f != null ? BancoJogos.regiao(f.nome) : v[REGIAO], v[CODIGO].isEmpty() && f != null ? f.codigo : v[CODIGO], x.getKey().length(), capa));
+                Jogo j = new Jogo(k, x.getKey(), v[CHAVE], nome, f != null ? BancoJogos.regiao(f.nome) : v[REGIAO], v[CODIGO].isEmpty() && f != null ? f.codigo : v[CODIGO], x.getKey().length(), capa);
+                j.titulo = v[TITULO];
+                junta(out, j);
             }
         }
-        wiiu(c, antes, agora, out, vistos);
-        dolphin(c, antes, agora, out, vistos);
+        wiiu(c, antes, agora, out, vistos, outras);
+        dolphin(c, antes, agora, out, vistos, outras);
+        repetidos = outras;
         try { Files.write(guarda.toPath(), agora.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* lê de novo na próxima */ }
         out.sort((a, b) -> a.nome.compareToIgnoreCase(b.nome));
         return out;
@@ -178,13 +180,13 @@ public final class JogosMais {
         } catch (IOException | RuntimeException | OutOfMemoryError e) { Log.i(Forja.TAG, f.getName() + ": " + e); return null; }   // null: talvez ainda esteja sendo copiado, olha de novo depois
     }
 
-    private static void anda(File d, int fundo, Map<String, File> out) {
+    private static void anda(File d, int fundo, Map<String, File> out, boolean mista) {
         File[] l = d.listFiles();
         if (l == null) return;
         Arrays.sort(l);
         for (File f : l) {
             if (f.getName().startsWith(".")) continue;
-            if (f.isDirectory()) { if (fundo < 5) anda(f, fundo + 1, out); }
+            if (f.isDirectory()) { if (fundo < 5 && (!mista || Mistura.entra(Console.SNES, f))) anda(f, fundo + 1, out, mista); }
             else if (f.length() > 0 && Cartucho.parece(f.getName())) out.put(f.getPath(), f);
         }
     }
@@ -193,9 +195,11 @@ public final class JogosMais {
 
     private static final Set<String> DISCOS_WIIU = new HashSet<>(Arrays.asList("wua", "wud", "wux", "wuhb", "iso", "rpx"));
 
-    private static void wiiu(Context c, JSONObject antes, JSONObject agora, List<Jogo> out, Set<String> vistos) {
+    private static void wiiu(Context c, JSONObject antes, JSONObject agora, List<Jogo> out, Set<String> vistos, List<Jogo> outras) {
         List<File> l = new ArrayList<>();
-        for (File p : pastas(c, Console.WIIU)) andaWiiu(p, 0, l);
+        for (File p : PastasDeJogos.proprias(c, Console.WIIU)) andaWiiu(p, 0, l, false);
+        for (File p : PastasDeJogos.mistas(c, Console.WIIU)) andaWiiu(p, 0, l, true);
+        l = new ArrayList<>(new java.util.LinkedHashSet<>(l));
         if (l.isEmpty()) return;
         Map<String, String> capas = Collections.emptyMap();
         try (BufferedReader r = abre(c, "forja/capas-wiiu.txt")) { capas = BancoJogos.capas(r); } catch (IOException e) { Log.w(Forja.TAG, "capas: " + e); }
@@ -205,21 +209,22 @@ public final class JogosMais {
             boolean guarda = true;
             if (v == null) { v = f.isDirectory() ? meta(new File(f, "meta/meta.xml")) : pergunta(c, f); if (v == null) { guarda = false; v = new String[] {"WIIU", soma(f), "", "", ""}; } }
             if (guarda) poe(agora, k, v);
-            if (!v[TIPO].equals("WIIU") || !vistos.add(id(Console.WIIU, v[CHAVE]))) continue;
+            if (!v[TIPO].equals("WIIU")) continue;
+            if (!vistos.add(id(Console.WIIU, v[CHAVE]))) { outras.add(new Jogo(Console.WIIU, f, v[CHAVE], "", "", "", 0, null)); continue; }
             String nome = v[TITULO].isEmpty() ? BancoJogos.bonito(JogosPs2.limpo(f.getName())) : v[TITULO], capa = BancoJogos.capaDe(capas, nome);
             junta(out, new Jogo(Console.WIIU, f, v[CHAVE], nome, v[REGIAO], v[CODIGO], f.isDirectory() ? 0 : f.length(), capa));
         }
     }
 
-    private static void andaWiiu(File d, int fundo, List<File> out) {
+    private static void andaWiiu(File d, int fundo, List<File> out, boolean mista) {
         if (new File(d, "code").isDirectory() && new File(d, "meta/meta.xml").isFile()) { out.add(d); return; }
         File[] l = d.listFiles();
         if (l == null) return;
         Arrays.sort(l);
         for (File f : l) {
             if (f.getName().startsWith(".")) continue;
-            if (f.isDirectory()) { if (fundo < 4) andaWiiu(f, fundo + 1, out); }
-            else if (DISCOS_WIIU.contains(Cartucho.ext(f.getName())) && f.length() > 0) out.add(f);
+            if (f.isDirectory()) { if (fundo < 4 && (!mista || Mistura.entra(Console.WIIU, f))) andaWiiu(f, fundo + 1, out, mista); }
+            else if (DISCOS_WIIU.contains(Cartucho.ext(f.getName())) && f.length() > 0 && (!mista || !Cartucho.ext(f.getName()).equals("iso") || Mistura.discoWiiU(f))) out.add(f);
         }
     }
 
@@ -265,19 +270,24 @@ public final class JogosMais {
     static final Map<String, File> DISCO2 = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** O disco diz de que console é, em qualquer das duas pastas. Um programa caseiro não diz, e vale a pasta em que está */
-    private static void dolphin(Context c, JSONObject antes, JSONObject agora, List<Jogo> out, Set<String> vistos) {
+    private static void dolphin(Context c, JSONObject antes, JSONObject agora, List<Jogo> out, Set<String> vistos, List<Jogo> outras) {
         Map<File, String[]> achado = new java.util.LinkedHashMap<>();
         Set<String> ids = new HashSet<>();
-        for (Console k : new Console[] {Console.GAMECUBE, Console.WII}) for (File p : pastas(c, k)) {
-            List<File> l = new ArrayList<>();
-            andaDolphin(p, 0, l);
-            for (File f : l) {
-                String m = marca(f);
+        Map<File, Console> todos = new java.util.LinkedHashMap<>();   // o console da pasta; nenhum, quando ela é de todos
+        List<File> l = new ArrayList<>();
+        for (Console k : new Console[] {Console.GAMECUBE, Console.WII}) { l.clear(); for (File p : PastasDeJogos.proprias(c, k)) andaDolphin(p, 0, l, false); for (File f : l) todos.putIfAbsent(f, k); }
+        l.clear();
+        for (File p : PastasDeJogos.mistas(c, Console.WII)) andaDolphin(p, 0, l, true);
+        for (File f : l) if (!todos.containsKey(f)) todos.put(f, null);
+        {
+            for (Map.Entry<File, Console> e : todos.entrySet()) {
+                File f = e.getKey(); Console k = e.getValue();
+                String m = (k == null ? "misto|" : "") + marca(f);
                 String[] v = lido(antes, m);
                 if (v == null) try {
                     app.forja.core.DiscoNintendo d = app.forja.core.DiscoNintendo.ler(f, k);
                     v = d == null ? new String[] {"", "", "", "", ""} : new String[] {d.console.name(), d.chave, d.titulo, d.disco + "|" + d.revisao, d.caseiro ? "" : app.forja.core.DiscoNintendo.regiao(d.chave)};
-                } catch (IOException | RuntimeException e) { Log.i(Forja.TAG, f.getName() + ": " + e); continue; }
+                } catch (IOException | RuntimeException x) { Log.i(Forja.TAG, f.getName() + ": " + x); continue; }
                 achado.put(f, v);
                 if (!v[TIPO].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) poe(agora, m, v);
                 if (!v[TIPO].isEmpty()) ids.add(v[CHAVE]);
@@ -294,20 +304,26 @@ public final class JogosMais {
             if (v[TIPO].isEmpty() || v[CODIGO].startsWith("0") == (volta == 1)) continue;   // primeiro os discos 1
             Console k = Console.valueOf(v[TIPO]);
             if (volta == 1 && vistos.contains(id(k, v[CHAVE]))) { DISCO2.put(v[CHAVE], f); continue; }
-            if (!vistos.add(id(k, v[CHAVE]))) continue;
+            if (!vistos.add(id(k, v[CHAVE]))) { outras.add(new Jogo(k, f, v[CHAVE], "", "", "", 0, null)); continue; }
             String n = nomes.get(v[CHAVE]);
             if (n == null) n = BancoJogos.bonito(JogosPs2.limpo(f.getName()));
             junta(out, new Jogo(k, f, v[CHAVE], n, v[REGIAO], v[CODIGO], f.length(), v[REGIAO].isEmpty() ? null : v[CHAVE]));
         }
     }
 
-    private static void andaDolphin(File d, int fundo, List<File> out) {
+    /** Se este jogo seria o mesmo numa pasta de todos os consoles */
+    static boolean igual(Context c, Jogo j) {
+        if (Dolphin.meu(j.console)) try { app.forja.core.DiscoNintendo d = app.forja.core.DiscoNintendo.ler(j.arquivo, null); return d != null && d.console == j.console && d.chave.equals(j.chave); } catch (IOException | RuntimeException e) { return false; }
+        return j.console != Console.WIIU || !Cartucho.ext(j.arquivo.getName()).equals("iso") || Mistura.discoWiiU(j.arquivo);   // o cartucho e o jogo de Wii U dizem sozinhos o que são
+    }
+
+    private static void andaDolphin(File d, int fundo, List<File> out, boolean mista) {
         File[] l = d.listFiles();
         if (l == null) return;
         Arrays.sort(l);
         for (File f : l) {
             if (f.getName().startsWith(".")) continue;
-            if (f.isDirectory()) { if (fundo < 5) andaDolphin(f, fundo + 1, out); }
+            if (f.isDirectory()) { if (fundo < 5 && (!mista || Mistura.entra(Console.WII, f))) andaDolphin(f, fundo + 1, out, mista); }
             else if (f.length() > 0 && app.forja.core.DiscoNintendo.parece(f.getName())) out.add(f);
         }
     }

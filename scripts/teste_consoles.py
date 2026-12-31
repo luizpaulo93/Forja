@@ -7,6 +7,10 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulad
 from subprocess import run
 
 BASE = {"snes": "https://raw.githubusercontent.com/PeterLemon/SNES/master/", "n64": "https://raw.githubusercontent.com/PeterLemon/N64/master/"}
+def mesmo(nome, a, b):
+    """No outro aparelho a tela é a de quando parou, e não a do começo do programa"""
+    c = f"{SAIDA}/{sorted(f for f in os.listdir(SAIDA) if f.endswith(f'-{nome}-comeco.png'))[0]}"; k = (0, .06, 1, .4); ab, cb = igual(a, b, k), igual(c, b, k); diz(f"{nome}, outro aparelho: onde parou x lá {ab:.1f}, começo x lá {cb:.1f}")
+    if not ab < cb * .5: falhas.append(f"{nome}: no outro aparelho não continuou do mesmo ponto")
 def baixa(c, p):
     for vez in range(8):   # o GitHub às vezes responde 503 a muitos pedidos juntos
         try: return urllib.request.urlopen(BASE[c] + p, timeout=60).read()
@@ -76,6 +80,17 @@ def anda(nome, arquivo, proc, teclas, corte):
     sh("input keyevent 3"); time.sleep(3)
     sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:{proc})", ok=False); recomeca()
     return b
+
+
+def outro_aparelho(nome, aba, jogo, proc, rom, mostra):
+    """Copia Forja/Saves e o jogo para um aparelho que nunca viu nenhum dos dois, e continua lá. Aqui o mesmo Android virtual, com o app e a pasta apagados e outro nome. mostra(foto) devolve como a tela está"""
+    recomeca(); time.sleep(14); recomeca(); toca(aba, False, 3); toca(jogo, espera=4); toca("Continuar de onde parou", False, 25); a = mostra(tira(nome + "-aqui")); volta(); time.sleep(2); toca("Sair do jogo|Sair", False, 6)
+    if proc == "wiiu": toca("Sim", False, 25)
+    recomeca(); time.sleep(20); recomeca(); time.sleep(10); run(["rm", "-rf", "levada"]); os.mkdir("levada"); adb("pull", RAIZ + "/Saves", "levada/", t=600); diz(sh(f"find {RAIZ}/Saves -type f | xargs -d '\\n' ls -l", ok=False))
+    adb("pull", RAIZ + "/" + rom, "levada/jogo", t=300); adb("uninstall", PAC); sh(f"rm -rf {RAIZ}; settings put global device_name 'Outro aparelho'", ok=False); adb("install", "-r", APK, t=600)
+    sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False); recomeca(); textos(); recomeca()
+    adb("push", "levada/jogo", RAIZ + "/Jogos/" + rom.rsplit("/", 1)[1], t=300); adb("push", "levada/Saves/.", RAIZ + "/Saves/", t=600); recomeca(); time.sleep(20); recomeca(); time.sleep(10)
+    toca(aba, False, 3); toca(jogo, espera=4); confere(nome + "-outro-aparelho", "Continuar de onde parou"); toca("Continuar de onde parou", False, 25); jogo_na_tela(proc); b = mostra(tira(nome + "-la")); return a, b
 
 
 PROVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-wiiu/saida/Prova do Forja")
@@ -188,7 +203,7 @@ def dolphin(parte):
     """dolphin: a biblioteca e as telas; dolphin-gc e dolphin-wii: jogar em cada console"""
     if not os.path.isfile(PROVAS + "/Prova de Wii.dol"): falhas.append("dolphin: a prova não compilou"); return
     G, W = RAIZ + "/GameCube/Jogos", RAIZ + "/Wii/Jogos"
-    recomeca(); toca("GameCube", False, 3); confere("gc-vazio", "Copie os jogos para Forja/GameCube/Jogos.*")
+    recomeca(); toca("GameCube", False, 3); confere("gc-vazio", "Copie os jogos para Forja/Jogos.*")
     adb("push", PROVAS + "/Prova de GameCube.dol", G + "/", t=300); adb("push", PROVAS + "/Prova de Wii.dol", W + "/", t=300)
     # só o começo do disco, sem jogo nenhum dentro: prova o nome e a capa
     r = bytearray(0x58); struct.pack_into(">I", r, 0, 0x52565A01); poe(G + "/a.rvz", bytes(r) + cabeca("GALE01", "SMASH", False)); w = bytearray(512); struct.pack_into(">I", w, 0, 0x57424653); w[8] = 9; poe(W + "/b.wbfs", bytes(w) + cabeca("RMCP01", "KART", True))
@@ -236,7 +251,8 @@ def dolphin(parte):
             for k in range(8): serie.append(conta(tira(f"{nome}-{vez}-{k}"))); time.sleep(4)
             jogo_na_tela("dolphin"); diz(f"{nome}, saindo por {vez}: conta antes {b}, ao voltar {serie}")
             if not (serie[-1] > serie[-2] >= b > 0): falhas.append(f"{nome}, saindo por {vez}: não voltou ao mesmo ponto")
-        recomeca()
+        recomeca(); x = "GameCube" if nome == "gc" else "Wii"; a, b = outro_aparelho(nome, aba, jogo, "dolphin", f"{x}/Jogos/Prova de {x}.dol", conta); time.sleep(8); c = conta(tira(nome + "-la-depois")); diz(f"{nome}, outro aparelho: conta onde parou {a}, lá {b} e depois {c}")
+        if not (c > b >= a > 0): falhas.append(f"{nome}: no outro aparelho não continuou do mesmo ponto")
     if parte != "dolphin":
         diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: dolphin", l)][-80:])); return
     # recomeçar pelo save: a segunda abertura do zero lê o cartão de memória que a primeira gravou
@@ -354,6 +370,7 @@ try:
         recomeca(); toca("Todos", False, 3); confere("todos", "Super Nintendo", "Nintendo 64"); toca("SNES", False, 3)
         toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
         toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
+        a, b = outro_aparelho("snes", "SNES", "[Pp]erspectiva, Super Nintendo", "snes", "Super Nintendo/Jogos/perspectiva.sfc", lambda f: f); mesmo("snes", a, b)
     if P == "n64":
         toca("N64", False, 3); procura(15); confere("n64-lista", "6 jogos", "Super Mario 64")
         arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
@@ -366,6 +383,7 @@ try:
             jogo_na_tela("n64"); foto(f"n64-{nome}-fim"); volta(); toca("Sair do jogo", espera=5)
         for j in ("[Cc]oordenadas, Nintendo 64", "Super Mario 64, Nintendo 64", "[Aa]lfa, Nintendo 64"):
             recomeca(); toca("N64", False, 3); toca(j, espera=3); toca("Jogar", False, 14); jogo_na_tela("n64"); foto("n64-jogo"); volta(); foto("n64-menu"); toca("Sair do jogo", espera=5)
+        a, b = outro_aparelho("n64", "N64", "[Cc]ontrole, Nintendo 64", "n64", "Nintendo 64/Jogos/controle.z64.gz", lambda f: f); mesmo("n64", a, b)
 except Exception as e:
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}")
     try: foto("parou")

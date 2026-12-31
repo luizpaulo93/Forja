@@ -290,7 +290,7 @@ public class CoreTest {
     }
     @Test public void pastasDosConsolesNovos() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); assertTrue(p.criarBase().isEmpty());
-        for (String x : new String[] {"Super Nintendo/Jogos", "Nintendo 64/Por jogo", "Wii U/Jogos", "Wii/Jogos", "GameCube/Por jogo"}) assertTrue(x, new File(p.raiz, x).isDirectory());
+        for (String x : new String[] {"Sistema", "Jogos", "Saves", "Super Nintendo/Por jogo", "Nintendo 64/Por jogo", "Wii U/Por jogo", "Wii/Por jogo", "GameCube/Por jogo"}) assertTrue(x, new File(p.raiz, x).isDirectory());
         File d = p.criarJogo(Pastas.Console.SNES, "Jogo: um", "0011AABB"); assertEquals(d, p.achar(Pastas.Console.SNES, "0011aabb")); assertTrue(new File(d, "Saves").isDirectory());
     }
 

@@ -20,10 +20,12 @@ import java.util.regex.Pattern;
  *   LEIA-ME.txt
  *   Sistema/                      one place for the player's own PS2 BIOS, prod.keys, firmware (and Lossless.dll): the app finds and checks them (Sistema)
  *   DLL/                          the player's own Lossless.dll (frame generation, both consoles)
- *   PS2/Jogos  PS2/Dados          Dados is the core's own folder (cards, states, textures)
+ *   Jogos/                        the games of every console and everything of theirs, together: the app tells which file is of which game (Mistura, Separador)
+ *   Saves/                        every save of every game, a folder each (Historico)
+ *   PS2/Dados                     the core's own folder (cards, states, textures)
  *   PS2/Por jogo/&lt;name [SLUS-12345]&gt;/{Saves,Mods,Texturas,Traducoes,Dublagem}
- *   Super Nintendo, Nintendo 64, Wii U, GameCube, Wii: o mesmo, Jogos e Por jogo
- *   Switch/Jogos
+ *   Super Nintendo, Nintendo 64, Wii U, GameCube, Wii: o mesmo Por jogo
+ *   Switch/Jogos                  where the built games are. The other consoles' own Jogos, made until 0.1.8, still work and are not made anymore
  *   Switch/Por jogo/&lt;name [0100...]&gt;/{Updates,DLC,Saves,Mods,Traducoes,Dublagem}
  * </pre>
  * The key in brackets is what ties a folder to its game: the player may rename the rest. Nothing here ever deletes or renames a folder.
@@ -58,6 +60,9 @@ public final class Pastas {
     public File console(Console c) { return new File(raiz, c.pasta); }
     public File porJogo(Console c) { return new File(console(c), POR_JOGO); }
     public File jogos(Console c) { return new File(console(c), JOGOS); }
+    /** Uma pasta para os jogos de todos os consoles e tudo deles: atualizações, DLC, patches, traduções, dublagens, mods e texturas. O app descobre de que é cada arquivo */
+    public File tudo() { return new File(raiz, JOGOS); }
+    public File saves() { return new File(raiz, SAVES); }
     /** BIOS, keys and firmware of both consoles, dropped here once */
     public File sistema() { return new File(raiz, SISTEMA); }
     public File dadosPs2() { return new File(console(Console.PS2), DADOS); }
@@ -67,12 +72,18 @@ public final class Pastas {
     public List<File> criarBase() {
         List<File> faltou = new ArrayList<>();
         List<File> novos = new ArrayList<>();
-        for (Console c : new Console[] {Console.SNES, Console.N64, Console.WIIU, Console.GAMECUBE, Console.WII}) { novos.add(jogos(c)); novos.add(porJogo(c)); }
+        for (Console c : new Console[] {Console.SNES, Console.N64, Console.WIIU, Console.GAMECUBE, Console.WII}) novos.add(porJogo(c));
         for (File d : novos) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
-        for (File d : new File[] {raiz, sistema(), dll(), jogos(Console.PS2), dadosPs2(), porJogo(Console.PS2), jogos(Console.SWITCH),
+        // as pastas Jogos de cada console são de até o 0.1.8: quem as tem continua com elas. A do Switch é também onde os jogos montados ficam
+        for (File d : new File[] {raiz, sistema(), tudo(), saves(), dll(), dadosPs2(), porJogo(Console.PS2), jogos(Console.SWITCH),
                 porJogo(Console.SWITCH)}) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
         if (faltou.isEmpty()) {
-            escrever(new File(raiz, "LEIA-ME.txt"), LEIAME);
+            File leia = new File(raiz, "LEIA-ME.txt");
+            // o texto é do app: o de uma versão anterior dele dá lugar ao de agora
+            try { if (leia.isFile() && leia.length() < 1 << 16) { String t = new String(Files.readAllBytes(leia.toPath()), StandardCharsets.UTF_8); if (!t.equals(LEIAME) && t.startsWith("FORJA: onde colocar cada coisa") && t.endsWith(LEIAME.substring(LEIAME.indexOf("O app nao traz jogos")))) Files.delete(leia.toPath()); } } catch (IOException e) { /* fica o antigo */ }
+            escrever(leia, LEIAME);
+            escrever(new File(saves(), ".nomedia"), "");
+            escrever(new File(tudo(), ".nomedia"), "");
             // the emulator's own files (textures, covers, screenshots of its interface) stay out of the phone's gallery
             escrever(new File(dadosPs2(), ".nomedia"), "");
             for (Console c : Console.values()) escrever(new File(porJogo(c), ".nomedia"), "");
@@ -125,28 +136,25 @@ public final class Pastas {
     }
 
     static final String LEIAME = "FORJA: onde colocar cada coisa\n\n"
-            + "Sistema ............. a BIOS do seu PS2 (.bin), o prod.keys e o firmware do seu Switch (pasta ou .zip).\n"
-            + "                      Pode soltar tudo junto: o app acha cada um, confere e mostra o que falta\n"
-            + "PS2/Jogos ........... ISO, BIN/CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U\n"
-            + "PS2/Dados ........... pasta do emulador (cartoes de memoria, estados, texturas). Nao mexa sem copia\n"
-            + "Switch/Jogos ........ NSP, NSZ, XCI, XCZ, NUP ou pasta do jogo\n"
-            + "Super Nintendo/Jogos  SFC, SMC, FIG, SWC, soltos ou em ZIP, 7Z e GZ\n"
-            + "Nintendo 64/Jogos ... Z64, N64, V64, soltos ou em ZIP, 7Z e GZ\n"
-            + "Wii U/Jogos ......... WUA, WUX, WUD, WUHB, RPX ou pasta com code, content e meta\n"
-            + "Wii U/Dados ......... pasta do emulador (saves, pontos guardados, pacotes graficos). Nao mexa sem copia\n"
-            + "GameCube/Jogos ...... ISO, GCM, RVZ, GCZ, CISO, TGC e WIA\n"
-            + "Wii/Jogos ........... RVZ, ISO, WBFS, GCZ, CISO, WIA e WAD\n"
-            + "Wii/Dados ........... memoria do Wii e pasta do emulador. Nao mexa sem copia\n"
-            + "DLL ................. seu Lossless.dll, se quiser usar geracao de quadros LSFG\n\n"
-            + "Cada jogo ganha a pasta dele em \"Por jogo\" quando aparece na lista.\n"
-            + "Pode soltar tudo direto nela, sem separar, e tocar em Atualizar no app: ele poe cada coisa na parte certa.\n"
-            + "As partes de cada console:\n"
-            + "PS2 ... Saves, Mods, Texturas, Traducoes, Dublagem\n"
-            + "Switch e Wii U ... Updates, DLC, Saves, Mods, Traducoes, Dublagem\n"
-            + "Super Nintendo e Nintendo 64 ... Saves, Mods, Traducoes, Dublagem. No Nintendo 64, tambem Texturas\n"
-            + "GameCube e Wii ... Saves, Mods, Texturas, Traducoes, Dublagem\n"
-            + "Wii U em WUD ou WUX: a chave do disco, tirada do seu console, vai num keys.txt em Sistema\n\n"
-            + "O codigo entre colchetes no fim do nome da pasta liga a pasta ao jogo. Pode mudar o nome, mas deixe o codigo.\n"
-            + "O PS2 nao tem Updates nem DLC separados: nele, traducao, dublagem e correcoes vem como patch, textura ou disco alterado.\n\n"
+            + "Sao tres pastas:\n\n"
+            + "Sistema ... a BIOS do seu PS2 (.bin), o prod.keys e o firmware do seu Switch (pasta ou .zip).\n"
+            + "            Pode soltar tudo junto: o app acha cada um, confere e mostra o que falta.\n"
+            + "            Wii U em WUD ou WUX: a chave do disco, tirada do seu console, vai num keys.txt aqui\n"
+            + "Jogos ..... os jogos de todos os consoles e tudo deles, junto: atualizacao, DLC, patch, traducao,\n"
+            + "            legenda, dublagem, mod e textura. O app descobre o console e o jogo de cada arquivo.\n"
+            + "            Quando nao da para ter certeza, ele pergunta na tela inicial\n"
+            + "Saves ..... os saves de todos os jogos, uma pasta para cada um, com data e hora no nome de cada save.\n"
+            + "            Copie esta pasta para dentro da pasta Forja de outro aparelho e abra o app la\n\n"
+            + "Formatos em Jogos:\n"
+            + "PS2 ............ ISO, BIN/CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U\n"
+            + "Switch ......... NSP, NSZ, XCI, XCZ, NUP ou pasta do jogo\n"
+            + "Super Nintendo . SFC, SMC, FIG, SWC, soltos ou em ZIP, 7Z e GZ\n"
+            + "Nintendo 64 .... Z64, N64, V64, soltos ou em ZIP, 7Z e GZ\n"
+            + "Wii U .......... WUA, WUX, WUD, WUHB, RPX ou pasta com code, content e meta\n"
+            + "GameCube ....... ISO, GCM, RVZ, GCZ, CISO, TGC e WIA\n"
+            + "Wii ............ RVZ, ISO, WBFS, GCZ, CISO, WIA e WAD\n\n"
+            + "As pastas com nome de console sao do app: em \"Por jogo\" fica, ja separado, o que e de cada jogo, e em\n"
+            + "\"Dados\", a memoria do console. Quem ja usava uma pasta Jogos por console pode continuar com ela.\n"
+            + "DLL ....... seu Lossless.dll, se quiser usar geracao de quadros LSFG\n\n"
             + "O app nao traz jogos, BIOS, chaves nem firmware. Use so o que voce tirou dos seus aparelhos.\n";
 }

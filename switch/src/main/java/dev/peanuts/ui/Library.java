@@ -523,6 +523,7 @@ public final class Library {
     static void rescan(Activity a) { rescan(a, null); }
 
     /** Forja (app.forja.tela.Vigia): the folders changed while the app was open. Without the library on screen (another console's tab) it is read when it is next shown */
+    static boolean montando() { return build != null && !build.failed; }
     static void relida(Activity a) {
         if (build != null && !build.failed) return;   // its end scans
         if (current == null || current.a != a) { everScanned = false; return; }
@@ -1593,9 +1594,7 @@ public final class Library {
             int n = PeanutsPrefs.roots(a).size();
             note = PUi.add(box, PUi.small(a, "Procurando em " + n + (n == 1 ? " pasta…" : " pastas…")), 8);
         } else if (rows.isEmpty() && pc == null) {
-            List<String> dirs = PeanutsPrefs.gameDirs(a);
-            note = PUi.add(box, PUi.small(a, (dirs.size() == 1 ? "Nenhum jogo em " + dirs.get(0).replace("/storage/emulated/0/", "") + ". Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo lá"
-                    : "Nenhum jogo nas suas " + dirs.size() + " pastas. Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo numa delas") + " e volte para cá. Se não aparecer, toque em Atualizar."), 8);
+            note = PUi.add(box, PUi.small(a, "Nenhum jogo de Switch ainda. Coloque NSP, NSZ, XCI, XCZ, .nup ou pastas de jogo em Forja/Jogos" + " e volte para cá. Se não aparecer, toque em Atualizar."), 8);
         }
         if (note != null && !hadNote) Motion.fadeIn(note);
         hadNote = note != null;

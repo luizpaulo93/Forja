@@ -14,9 +14,9 @@ melhor: Deixe como vem. O padrão já serve para a maioria dos jogos.
 # sec:library
 faz: As pastas onde o app procura jogos, atualizações e DLC de Switch, o espaço que os jogos ocupam e o tempo que você jogou.
 quando: Quando os seus jogos ficam em outra pasta, ou quando falta espaço.
-melhor: Use a pasta Forja, que já vem pronta. Os jogos de Switch vão em Forja/Switch/Jogos.
+melhor: Use a pasta Forja, que já vem pronta. Os jogos de todos os consoles vão em Forja/Jogos.
 arquivos: Jogos de Switch em NSP, NSZ, XCI, XCZ ou NUP. Atualizações e DLC em NSP ou NSZ.
-pasta: switch_jogos
+pasta: jogos
 conferir: O jogo aparece sozinho na tela inicial, na aba Switch.
 tirar: O programa caseiro nxdumptool copia o cartucho ou o jogo baixado do seu console para o cartão SD.
 capitulo: switch_jogos
@@ -68,8 +68,9 @@ faz: A versão do app, os jogos que ele monta e as licenças dos programas livre
 # Saves
 faz: Guarda todos os saves de todos os consoles e leva para outro aparelho. O mais recente é o que vale em cada jogo.
 quando: Para continuar em outro aparelho de onde parou, ou para voltar a um save antigo.
-melhor: Ligue Sincronizar sozinho nos dois aparelhos e feche o jogo antes de trocar.
-arquivos: Um arquivo só, com o nome savesforja e a data. Não precisa descompactar.
+melhor: Ligue Sincronizar sozinho em todos os aparelhos e feche o jogo antes de trocar.
+arquivos: Forja/Saves tem uma pasta para cada jogo, e cada save leva a data, a hora e o aparelho no nome.
+pasta: saves
 capitulo: saves
 
 # Continuar de onde parou
@@ -78,6 +79,19 @@ quando: Deixe ligado. O ponto é guardado ao sair do jogo, ao trocar de app e a 
 melhor: Continue salvando também dentro do jogo. O ponto exato depende da versão do núcleo e pode não abrir em outro aparelho. O save do jogo abre sempre.
 conferir: Na página do jogo aparece Continuar de onde parou, com a hora do ponto. Para começar pelo save normal, toque em Abrir pelo save do jogo.
 capitulo: saves
+
+# Copiar a pasta Saves
+faz: Leva todos os saves para outro aparelho sem internet: copie a pasta Forja/Saves deste para a pasta Forja do outro.
+quando: Com cabo USB, cartão ou outro app de arquivos. Pode copiar por cima e escolher juntar: nenhum save apaga outro.
+melhor: Antes de copiar, feche o jogo e volte ao Forja, para o último save entrar na pasta.
+pasta: saves
+conferir: Ao abrir o Forja no outro aparelho, o save mais recente já está em cada jogo.
+capitulo: saves_pasta
+
+# Levar os jogos para Forja/Jogos
+faz: Junta numa pasta só os jogos que estão nas pastas antigas, uma para cada console. Saves, ajustes e capas continuam nos jogos.
+quando: Quando quiser. As pastas antigas continuam funcionando se você não levar.
+melhor: O app mostra antes o que vai e o que fica. Nada é copiado nem apagado. Jogos de Switch já montados ficam onde estão.
 
 # Criar arquivo de saves
 faz: Junta os saves de todos os jogos, de todos os consoles, num arquivo na pasta Forja. BIOS, chaves, firmware e jogos não vão nele.
@@ -92,9 +106,9 @@ capitulo: saves
 # Sincronizar sozinho
 faz: O app grava os saves num lugar que os seus aparelhos veem, ao fechar o jogo, e busca os mais novos ao abrir.
 quando: Quando você joga em mais de um aparelho.
-melhor: No primeiro aparelho, crie o arquivo no Google Drive. No segundo, escolha esse mesmo arquivo. O Forja não vê a sua conta nem a sua senha.
+melhor: No primeiro aparelho, crie o arquivo no Google Drive. Nos outros, escolha esse mesmo arquivo. O Forja não vê a sua conta nem a sua senha.
 conferir: Esta linha mostra quando foi o último envio.
-capitulo: saves
+capitulo: saves_sync
 
 # Saves guardados
 faz: A lista de todos os saves de um jogo, com a data, o aparelho e o tempo de jogo.
@@ -164,19 +178,24 @@ capitulo: bios
 link: Página do biosdrain | https://github.com/F0bes/biosdrain
 
 # PS2: Pasta de jogos
-faz: A pasta onde o app procura os seus discos de PS2.
+faz: As pastas onde o app procura os seus discos de PS2. Forja/Jogos serve a todos os consoles, e a pasta antiga do PS2 continua valendo.
 arquivos: ISO, BIN com CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U.
-pasta: ps2_jogos
+pasta: jogos
 conferir: O jogo aparece na aba PS2 da tela inicial, com a capa.
 tirar: Um leitor de DVD no computador cria a ISO do seu disco. O chdman, que vem com o MAME, diminui o arquivo.
 capitulo: ps2_jogos
 link: Página do MAME | https://www.mamedev.org/release.html
 
 # PS2: Mais uma pasta de jogos
-faz: Outra pasta sua onde o app também procura discos de PS2. Toque para tirar da lista. Os arquivos ficam onde estão.
+faz: Outra pasta sua, onde o app procura jogos de todos os consoles e tudo deles. Traduções e mods são copiados de lá para o jogo quando você toca em Atualizar. Toque para tirar da lista. Os arquivos ficam onde estão.
+
+# PS2: Pasta antiga deste console
+faz: Até a versão 0.1.8, os jogos de PS2 ficavam aqui. O que ainda está nela continua funcionando. O que você puser de novo pode ir em Forja/Jogos.
+quando: Se quiser juntar tudo, toque em Levar os jogos para Forja/Jogos, nos Ajustes.
+capitulo: pastas
 
 # PS2: Adicionar pasta de jogos
-faz: Faz o app procurar discos de PS2 em outra pasta, por exemplo no cartão SD.
+faz: Faz o app procurar jogos em outra pasta, por exemplo no cartão SD. Vale para todos os consoles, e pode ter de tudo misturado.
 quando: Quando os seus jogos já estão em outro lugar e você não quer copiar.
 
 # PS2: Baixar capas
@@ -284,14 +303,14 @@ pasta: ps2_porjogo
 capitulo: saves
 
 # PS2: Tudo numa pasta só
-faz: Abre a pasta deste jogo. Solte nela o que tiver, sem separar: o app olha cada arquivo e põe na parte certa. Um ZIP é aberto e continua guardado.
-quando: Depois de copiar, toque em Atualizar na tela inicial para ver o que entrou e o que não entrou, com o motivo.
+faz: Abre a pasta deste jogo. O que você soltar aqui é deste jogo com certeza: o app olha cada arquivo e põe na parte certa. Um ZIP é aberto e continua guardado.
+quando: Só se preferir. Também pode soltar tudo em Forja/Jogos, que o app descobre de que jogo é. Depois de copiar, toque em Atualizar na tela inicial para ver o que entrou e o que não entrou, com o motivo.
 arquivos: Patches em xdelta, IPS, BPS ou PPF, o disco já traduzido ou dublado, .pnach e texturas em PNG ou DDS. Saves vão na pasta Saves.
 pasta: ps2_porjogo
 
 # Mais: Tudo numa pasta só
-faz: Abre a pasta deste jogo. Solte nela o que tiver, sem separar: o app olha cada arquivo e põe na parte certa.
-quando: Depois de copiar, toque em Atualizar na tela inicial para ver o que entrou e o que não entrou, com o motivo.
+faz: Abre a pasta deste jogo. O que você soltar aqui é deste jogo com certeza: o app olha cada arquivo e põe na parte certa.
+quando: Só se preferir. Também pode soltar tudo em Forja/Jogos, que o app descobre de que jogo é. Depois de copiar, toque em Atualizar na tela inicial para ver o que entrou e o que não entrou, com o motivo.
 arquivos: Patches em IPS, BPS ou xdelta e o jogo já traduzido, soltos ou em ZIP. No Nintendo 64, texturas em HTS, HTC ou PNG. No Wii U, a atualização e o DLC em pasta com code, content e meta, e pacotes com rules.txt. No GameCube e no Wii, mods em pasta com riivolution e texturas em PNG ou DDS.
 
 # PS2: Mods
@@ -389,7 +408,7 @@ link: Página do nxdumptool | https://github.com/DarkMatterCore/nxdumptool
 
 # Pasta de jogos
 arquivos: NSP, NSZ, XCI, XCZ, .nup ou a pasta do jogo.
-pasta: switch_jogos
+pasta: jogos
 capitulo: switch_jogos
 
 # Driver de vídeo
@@ -619,7 +638,7 @@ faz: Os ajustes que valem para todos os jogos de Super Nintendo: qualidade, prop
 quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
 melhor: Deixe em Automático. O app mede o jogo e escolhe por você.
 arquivos: Só os jogos. O Super Nintendo não precisa de BIOS.
-pasta: snes_jogos
+pasta: jogos
 capitulo: snes_jogos
 
 # Ajustes do Nintendo 64
@@ -627,7 +646,7 @@ faz: Os ajustes que valem para todos os jogos de Nintendo 64: qualidade, resolu�
 quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
 melhor: Deixe em Automático. O app mede o jogo e escolhe a resolução.
 arquivos: Só os jogos. O Nintendo 64 não precisa de BIOS.
-pasta: n64_jogos
+pasta: jogos
 capitulo: n64_jogos
 
 # Ajustes do Wii U
@@ -635,7 +654,7 @@ faz: Os ajustes que valem para todos os jogos de Wii U: qualidade, resolução, 
 quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele.
 melhor: Deixe em Automático. O jogo usa a resolução do console e alivia sozinho nos momentos pesados.
 arquivos: Os jogos. Os que já saíram do console abertos não precisam de chave. Só os discos em WUD ou WUX precisam do keys.txt, em Forja/Sistema.
-pasta: wiiu_jogos
+pasta: jogos
 capitulo: wiiu_jogos
 
 # Ajustes do GameCube
@@ -643,7 +662,7 @@ faz: Os ajustes que valem para todos os jogos de GameCube: qualidade, resoluçã
 quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele. O ajuste de um jogo nunca passa para outro.
 melhor: Deixe em Automático. O app começa pelo que a placa aguenta e baixa sozinho se pesar.
 arquivos: Só os jogos. O GameCube não precisa de BIOS.
-pasta: gamecube_jogos
+pasta: jogos
 capitulo: gamecube_jogos
 
 # Ajustes do Wii
@@ -651,7 +670,7 @@ faz: Os ajustes que valem para todos os jogos de Wii: qualidade, resolução, im
 quando: Para mudar algo em todos os jogos de uma vez. Para um jogo só, abra a página dele. O ajuste de um jogo nunca passa para outro.
 melhor: Deixe em Automático. O app começa pelo que a placa aguenta e baixa sozinho se pesar.
 arquivos: Só os jogos. O Wii não precisa de BIOS, chaves nem firmware.
-pasta: wii_jogos
+pasta: jogos
 capitulo: wii_jogos
 
 # Mais: Qualidade
@@ -660,12 +679,21 @@ quando: Quando o jogo está lento, escolha Fluido. Quando sobra força, escolha 
 melhor: Automático. Se você mudar um ajuste à mão, ele fica como você deixou.
 
 # Mais: Pasta de jogos
-faz: O lugar onde o app procura os jogos deste console.
-arquivos: Os seus jogos, em qualquer formato que o console tenha, soltos ou dentro de um ZIP.
+faz: O lugar onde o app procura os jogos. Forja/Jogos serve a todos os consoles ao mesmo tempo, e o app descobre de qual é cada arquivo.
+arquivos: Os seus jogos, em qualquer formato que o console tenha, soltos ou dentro de um ZIP, com as atualizações, DLC, traduções e mods deles.
+pasta: jogos
 conferir: Volte à tela inicial. O jogo aparece sozinho, com a capa. Se não aparecer, toque em Atualizar.
 
+# Mais: Pasta antiga deste console
+faz: Até a versão 0.1.8, os jogos deste console ficavam aqui. O que ainda está nela continua funcionando. O que você puser de novo pode ir em Forja/Jogos.
+quando: Se quiser juntar tudo, toque em Levar os jogos para Forja/Jogos, nos Ajustes.
+capitulo: pastas
+
+# Mais: Mais uma pasta de jogos
+faz: Outra pasta sua, onde o app procura jogos de todos os consoles e tudo deles. Traduções e mods são copiados de lá para o jogo quando você toca em Atualizar. Toque para tirar da lista. Os arquivos ficam onde estão.
+
 # Mais: Adicionar pasta de jogos
-faz: Faz o app procurar jogos também em outra pasta, na memória do aparelho ou no cartão SD.
+faz: Faz o app procurar jogos também em outra pasta, na memória do aparelho ou no cartão SD. Vale para todos os consoles, e pode ter de tudo misturado.
 quando: Quando os seus jogos já estão guardados em outro lugar e você não quer copiar.
 
 # Mais: Baixar capas

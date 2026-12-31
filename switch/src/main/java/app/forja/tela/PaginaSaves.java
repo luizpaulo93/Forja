@@ -103,9 +103,12 @@ public final class PaginaSaves extends Activity {
     // ---- A página geral ----
 
     private void geral(LinearLayout c, Dados d) {
+        for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout q = Tela.cartao(c, null); linha(this, q, x, this::pede); }
         LinearLayout l = Tela.cartao(c, "Passar para outro aparelho");
+        Tela.linha(l, "folder", "Copiar a pasta Saves", "Copie a pasta Forja/Saves deste aparelho por cima da do outro. O app descobre de que jogo é cada save", v -> Tutorial.abre(this, "saves_pasta"));
         Tela.linha(l, "save_up", "Criar arquivo de saves", "Um arquivo só, com os saves de todos os jogos, de todos os consoles", v -> cria());
         Tela.linha(l, "save_down", "Trazer um arquivo de saves", "O app já acha sozinho um savesforja na pasta Forja ou em Download. Aqui você escolhe um de outro lugar", v -> escolhe(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), TRAZER));
+        if (ContaGoogle.existe(this)) Tela.linha(l, "sync", "Conta Google", ContaGoogle.linha(this), v -> ContaGoogle.toca(this));
         long quando = SavesForja.ultimaVez(this);
         Tela.linha(l, "sync", "Sincronizar sozinho", SavesForja.lugar(this) == null ? "Desligado. Escolha um lugar que os dois aparelhos veem, como o Google Drive"
                 : "Em " + SavesForja.nomeDoLugar(this) + (quando > 0 ? ". Última vez: " + ha(quando) : ". Ainda não enviou"), v -> sincronizar());
@@ -119,9 +122,30 @@ public final class PaginaSaves extends Activity {
                     ha(x.vale.gravado) + ", em " + x.vale.aparelho + ". " + (x.quantos == 1 ? "1 save guardado" : x.quantos + " saves guardados"),
                     v -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", x.jogo).putExtra("nome", x.nome)));
         }
-        String fim = d.total == 0 ? "" : "Ocupam " + Forja.tamanho(d.espaco) + " na pasta Forja/Saves, que fica mesmo se você desinstalar o app. Nenhum save é apagado sozinho.";
+        String fim = d.total == 0 ? "" : "Ocupam " + Forja.tamanho(d.espaco) + " na pasta Forja/Saves, com uma pasta para cada jogo e a data e a hora no nome de cada save. Ela fica mesmo se você desinstalar o app. Nenhum save é apagado sozinho.";
         if (d.outros > 0) fim += " Também estão guardados saves de jogos que não estão neste aparelho. Eles entram quando você colocar o jogo aqui.";
         if (!fim.isEmpty()) PUi.add(c, PUi.small(this, fim), 14);
+    }
+
+    /** Dois aparelhos seguiram separados e a hora não diz qual é o último: a pessoa escolhe de qual continuar */
+    static void linha(Activity a, LinearLayout l, SavesForja.Duvida x, Runnable depois) {
+        Tela.linha(l, "question", "De qual aparelho continuar " + x.nome + "?", "Há saves separados e a hora de um dos aparelhos não é certa. Toque para escolher; os dois ficam guardados", v -> pergunta(a, x, depois));
+    }
+    private static void pergunta(Activity a, SavesForja.Duvida x, Runnable depois) {
+        List<Registro> l = new ArrayList<>(x.de.values());
+        l.sort((p, q) -> Long.compare(q.gravado, p.gravado));
+        String[] n = new String[l.size()];
+        for (int i = 0; i < n.length; i++) { Registro r = l.get(i); n[i] = r.aparelho + ": " + data(r.gravado) + (r.jogado >= 60_000 ? ", com " + tempo(r.jogado) + " de jogo" : "") + (Boolean.FALSE.equals(r.certo) ? " (relógio sem hora automática)" : ""); }
+        new Sheet(a).setTitle("De qual aparelho continuar " + x.nome + "?").setItems(n, (d, w) -> {
+            Partida.Espera e = new Partida.Espera(a, "Colocando o save");
+            android.content.Context c = a.getApplicationContext();
+            SavesForja.depois(() -> {
+                String m;
+                try { m = SavesForja.escolhe(c, x, l.get(w)); } catch (IOException | RuntimeException f) { m = RecebeSaves.primeira(f.getMessage()) + ". Nada mudou no jogo."; }
+                String t = m;
+                Forja.TELA.post(() -> { e.fecha(); if (a.isFinishing() || a.isDestroyed()) return; if (t != null) new Sheet(a).setTitle("Não deu certo").setMessage(t).setPositiveButton("OK", null).show(); Forja.mudou(); depois.run(); });
+            });
+        }).setNegativeButton("Agora não", null).show();
     }
 
     private void cria() {
@@ -169,6 +193,7 @@ public final class PaginaSaves extends Activity {
 
     @Override protected void onActivityResult(int q, int r, Intent d) {
         super.onActivityResult(q, r, d);
+        if (q == ContaGoogle.PEDIDO) { ContaGoogle.escolhida(this, r, d); return; }
         if (r != RESULT_OK || d == null || d.getData() == null) return;
         Uri u = d.getData();
         if (q == TRAZER) { startActivity(new Intent(this, RecebeSaves.class).setAction(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); return; }
@@ -234,7 +259,7 @@ public final class PaginaSaves extends Activity {
 
     // ---- Palavras ----
 
-    private static String ha(long t) {
+    static String ha(long t) {
         long d = System.currentTimeMillis() - t;
         return d < 60_000 ? "Agora há pouco" : String.valueOf(DateUtils.getRelativeTimeSpanString(t, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
     }

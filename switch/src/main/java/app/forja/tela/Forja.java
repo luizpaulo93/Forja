@@ -55,6 +55,7 @@ public final class Forja {
         ForjaSwitch.prepara(a, PASTAS);
         if (!pronto) {
             pronto = true;
+            LevaJogos.continua(a.getApplicationContext());
             for (File f : PASTAS.criarBase()) Log.w(TAG, "não consegui criar " + f);
             confere(a, null);
         }
@@ -81,6 +82,10 @@ public final class Forja {
         JogosPs2.varre(app);
         JogosMais.varre(app);
     }
+
+    /** As pastas de jogos mudaram: todos os consoles leem de novo, porque uma pasta pode ter jogos de todos */
+    static void releJogos(Activity a) { releJogos(a, a.getApplicationContext()); }
+    static void releJogos(Activity a, Context c) { JogosPs2.varre(c); JogosMais.varre(c); if (a != null) ForjaSwitch.releQuieto(a); }
 
     static void pedeAcesso(Activity a) {
         try { a.startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + a.getPackageName()))); }

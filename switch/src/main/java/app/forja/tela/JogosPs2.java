@@ -38,6 +38,7 @@ import java.util.regex.Pattern;
 
 import app.forja.core.Contrato;
 import app.forja.core.DiscoPs2;
+import app.forja.core.Mistura;
 import app.forja.core.Pastas;
 import app.forja.core.TitulosPs2;
 
@@ -71,19 +72,8 @@ final class JogosPs2 {
 
     private static final Set<String> DISCOS = new HashSet<>(Arrays.asList("iso", "chd", "cso", "zso", "gz", "bin", "img", "mdf", "nrg", "dump", "elf", "m3u"));
 
-    static List<File> pastas(Context c) {
-        List<File> l = new ArrayList<>();
-        l.add(Forja.PASTAS.jogos(Pastas.Console.PS2));
-        try { JSONArray a = new JSONArray(Forja.prefs(c).getString("ps2_pastas", "[]")); for (int i = 0; i < a.length(); i++) l.add(new File(a.getString(i))); }
-        catch (JSONException e) { /* none */ }
-        return l;
-    }
-
-    static void pastas(Context c, List<File> extras) {
-        JSONArray a = new JSONArray();
-        for (File f : extras) a.put(f.getPath());
-        Forja.prefs(c).edit().putString("ps2_pastas", a.toString()).apply();
-    }
+    /** Arquivos de jogos que não estão na lista com o nome deles: as faixas de um CUE e os discos de um M3U */
+    static volatile Set<File> pedacos = Collections.emptySet();
 
     private static boolean lendo, denovo;
     static void varre(Context c) { varre(c, false); }
@@ -101,6 +91,7 @@ final class JogosPs2 {
                     if (!quieto || !mesma(l, lista)) lista = l;
                     varreu = true;
                     Vigia.leu(Vigia.PS2, m);
+                    Separa.depois(app);
                 } catch (RuntimeException e) { Log.w(Forja.TAG, "jogos de PS2: " + e); }
                 synchronized (DISCOS) { mais = denovo; denovo = false; if (!mais) { lendo = false; varrendo = false; } }
             }
@@ -115,10 +106,15 @@ final class JogosPs2 {
     }
 
     private static List<Jogo> le(Context c) {
-        List<File> fs = new ArrayList<>();
+        List<File> fs = new ArrayList<>(), ms = new ArrayList<>();
         Set<File> fora = new HashSet<>();
-        for (File p : pastas(c)) anda(p, 0, fs, fora);
+        for (File p : PastasDeJogos.proprias(c, Pastas.Console.PS2)) anda(p, 0, fs, fora, false);
+        for (File p : PastasDeJogos.mistas(c, Pastas.Console.PS2)) anda(p, 0, ms, fora, true);
+        Set<File> unicos = new java.util.LinkedHashSet<>(fs), mistos = new HashSet<>();   // numa pasta de todos os consoles, só vale o disco que diz que é de PS2
+        for (File f : ms) if (unicos.add(f)) mistos.add(f);
+        fs = new ArrayList<>(unicos);
         fs.removeIf(fora::contains);
+        pedacos = fora;
         // what is known of a disc is kept by its path, size and time: only new ones are opened
         File guarda = new File(c.getFilesDir(), "ps2-jogos.json");
         JSONObject antes = new JSONObject(), agora = new JSONObject();
@@ -126,9 +122,10 @@ final class JogosPs2 {
         Map<File, String[]> achado = new HashMap<>();   // serial or "", "1" for PS1, name or ""
         Set<String> semNome = new HashSet<>();
         for (File f : fs) {
-            String k = f.getPath() + "|" + f.length() + "|" + f.lastModified();
+            boolean misto = mistos.contains(f);
+            String k = (misto ? "misto|" : "") + f.getPath() + "|" + f.length() + "|" + f.lastModified();
             JSONArray a = antes.optJSONArray(k);
-            String[] v = a != null && a.length() == 3 ? new String[] {a.optString(0), a.optString(1), a.optString(2)} : serial(c, f);
+            String[] v = a != null && a.length() == 3 ? new String[] {a.optString(0), a.optString(1), a.optString(2)} : misto ? misto(c, f) : serial(c, f);
             achado.put(f, v);
             if (!v[0].isEmpty() && v[2].isEmpty()) semNome.add(v[0]);
         }
@@ -141,7 +138,8 @@ final class JogosPs2 {
             String[] v = achado.get(f);
             String n = v[2].isEmpty() ? nomes.getOrDefault(v[0], "") : v[2];
             // sem código e mexido há pouco: talvez ainda esteja sendo copiado, então é aberto de novo na próxima leitura
-            if (!v[0].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) try { agora.put(f.getPath() + "|" + f.length() + "|" + f.lastModified(), new JSONArray(Arrays.asList(v[0], v[1], n))); } catch (JSONException e) { /* not kept */ }
+            if (!v[0].isEmpty() || System.currentTimeMillis() - f.lastModified() > 60_000) try { agora.put((mistos.contains(f) ? "misto|" : "") + f.getPath() + "|" + f.length() + "|" + f.lastModified(), new JSONArray(Arrays.asList(v[0], v[1], n))); } catch (JSONException e) { /* not kept */ }
+            if (v[1].equals(NAO)) continue;
             String s = v[0].isEmpty() ? null : v[0];
             Jogo j = new Jogo(f, s, n.isEmpty() ? limpo(f.getName()) : n, f.length(), v[1].equals("1"));
             out.add(j);
@@ -159,14 +157,14 @@ final class JogosPs2 {
         return n.isEmpty() ? arquivo : n;
     }
 
-    private static void anda(File d, int fundo, List<File> out, Set<File> fora) {
+    private static void anda(File d, int fundo, List<File> out, Set<File> fora, boolean mista) {
         File[] l = d.listFiles();
         if (l == null) return;
         Arrays.sort(l);
         for (File f : l) {
             String n = f.getName();
             if (n.startsWith(".")) continue;
-            if (f.isDirectory()) { if (fundo < 4) anda(f, fundo + 1, out, fora); continue; }
+            if (f.isDirectory()) { if (fundo < 4 && (!mista || Mistura.entra(Pastas.Console.PS2, f))) anda(f, fundo + 1, out, fora, mista); continue; }
             int p = n.lastIndexOf('.');
             String e = p < 0 ? "" : n.substring(p + 1).toLowerCase(Locale.ROOT);
             if (e.equals("cue")) faixas(f, fora);
@@ -201,6 +199,28 @@ final class JogosPs2 {
         } catch (IOException e) { /* none */ }
         return out;
     }
+
+    /** No lugar do sinal de PS1: o arquivo não é um jogo de PS2 */
+    private static final String NAO = "x";
+
+    /** O mesmo, numa pasta de todos os consoles: na dúvida, não é daqui */
+    private static String[] misto(Context c, File f) {
+        String n = f.getName().toLowerCase(Locale.ROOT);
+        String[] nao = {"", NAO, ""};
+        if (n.endsWith(".elf")) return Mistura.programaPs2(f) ? new String[] {"", "", ""} : nao;
+        if (n.endsWith(".m3u")) { List<File> l = discos(f); return l.isEmpty() ? nao : misto(c, l.get(0)); }
+        if (!n.endsWith(".chd") && !n.endsWith(".nrg")) try {
+            DiscoPs2 d = DiscoPs2.ler(f, false);
+            return new String[] {d.serial == null ? "" : d.serial, d.ps1 ? "1" : "", ""};
+        } catch (IOException | RuntimeException e) { /* o leitor do núcleo abre mais formatos */ }
+        // um arquivo pequeno ou de outro console não é perguntado a ele
+        if (f.length() < 8 << 20 || !n.matches(".*\\.(chd|nrg|mdf|iso|bin|img|cso|zso)") || Mistura.discoDeOutro(f)) return nao;
+        String[] v = serial(c, f);
+        return v[0].isEmpty() || !v[0].matches("S[CL].*|PBPX.*|PAPX.*|PCPX.*|TCPS.*|ALCH.*|GUST.*|CPCS.*|HSN.*|ROSE.*|TCES.*|TLES.*|TCUS.*|TLUS.*") ? nao : v;
+    }
+
+    /** Se este jogo seria o mesmo numa pasta de todos os consoles */
+    static boolean igual(Context c, Jogo j) { String[] v = misto(c, j.arquivo); return !v[1].equals(NAO) && v[0].equals(j.serial == null ? "" : j.serial); }
 
     private static String[] serial(Context c, File f) {
         String n = f.getName().toLowerCase(Locale.ROOT);

@@ -33,7 +33,7 @@ public final class DiscoNintendo {
     private static final Set<String> TIPOS = new HashSet<>(Arrays.asList("iso", "gcm", "tgc", "ciso", "cso", "gcz", "wbfs", "wia", "rvz", "wad", "dol", "elf"));
     public static boolean parece(String nome) { return TIPOS.contains(SyncPs2.ext(nome)); }
 
-    /** null: não é um jogo destes. padrao é o console da pasta em que ele está, para um programa caseiro, que não diz qual é */
+    /** null: não é um jogo destes. padrao é o console da pasta em que ele está, para um programa caseiro, que não diz qual é; null, quando a pasta é de todos */
     public static DiscoNintendo ler(File f, Pastas.Console padrao) throws IOException {
         try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
             if (r.length() < 0x100) return null;
@@ -49,7 +49,7 @@ public final class DiscoNintendo {
             if (d != null) return d;
             boolean elf = m == 0x7F45_4C46 && b[5] == 2 && b[18] == 0 && b[19] == 20;                // PowerPC de 32 bits, big endian
             boolean dol = be(b, 0) == 0x100 && memoria(be(b, 0xE0)) && memoria(be(b, 0x48));
-            return elf || dol ? new DiscoNintendo(padrao, soma(f.getName()), "", 0, 0, true) : null;
+            return elf || dol ? new DiscoNintendo(padrao != null ? padrao : Mistura.programa(r), soma(f.getName()), "", 0, 0, true) : null;
         } catch (EOFException e) { return null; }
     }
 

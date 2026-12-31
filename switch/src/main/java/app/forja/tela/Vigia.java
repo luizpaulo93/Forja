@@ -24,7 +24,8 @@ import dev.peanuts.ui.ForjaSwitch;
 public final class Vigia {
     private Vigia() {}
 
-    public static final int PS2 = 0, MAIS = 1, SWITCH = 2;
+    public static final int PS2 = 0, MAIS = 1, SWITCH = 2, /** Forja/Jogos inteira, sem lista própria */ TUDO = 3;
+    static Activity tela() { return tela; }
     private static final int TETO = 6000;   // arquivos por grupo: além disso, a conta para
     private static final long LOGO = 3_000, DEPOIS = 12_000, ASSENTA = 5_000;
     private static final String[] feita = new String[3];
@@ -63,10 +64,17 @@ public final class Vigia {
     }
 
     /** Um jogo está na tela (em janela dividida, por exemplo); um jogo parado no fundo não conta */
-    private static boolean jogando(Context c) {
+    static boolean jogando(Context c) {
         List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
         if (l != null) for (ActivityManager.RunningAppProcessInfo p : l)
             if (p.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND && p.processName.matches(".*:(ps2|snes|n64|wiiu|dolphin|game)")) return true;
+        return false;
+    }
+
+    /** O processo de um jogo está vivo, na tela ou não */
+    static boolean aberto(Context c) {
+        List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
+        if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName.matches(".*:(ps2|snes|n64|wiiu|dolphin|game)")) return true;
         return false;
     }
 
@@ -76,8 +84,9 @@ public final class Vigia {
 
     private static String olha(Context c, int g, long[] ultima) {
         Conta x = new Conta(g);
-        if (g == PS2) for (File p : JogosPs2.pastas(c)) x.anda(p, 0);
-        else if (g == MAIS) for (Pastas.Console k : JogosMais.CONSOLES) for (File p : JogosMais.pastas(c, k)) x.anda(p, 0);
+        if (g == PS2) for (File p : app.forja.core.Mistura.juntas(PastasDeJogos.proprias(c, Pastas.Console.PS2), PastasDeJogos.mistas(c, Pastas.Console.PS2))) x.anda(p, 0);
+        else if (g == MAIS) { List<File> l = PastasDeJogos.mistas(c, Pastas.Console.WII); for (Pastas.Console k : JogosMais.CONSOLES) l = app.forja.core.Mistura.juntas(l, PastasDeJogos.proprias(c, k)); for (File p : l) x.anda(p, 0); }
+        else if (g == TUDO) x.anda(Forja.PASTAS.tudo(), 0);
         else for (File p : ForjaSwitch.raizes(c)) x.anda(p, 0);
         ultima[0] = x.ultima;
         return x.n + "|" + x.soma;
@@ -90,13 +99,14 @@ public final class Vigia {
         void anda(File d, int fundo) {
             File[] l = d.listFiles();
             if (l == null) return;
-            boolean extraido = g == MAIS && new File(d, "code").isDirectory() && new File(d, "meta").isDirectory();   // um jogo de Wii U em pasta: milhares de arquivos, o meta.xml basta
+            boolean extraido = g != SWITCH && new File(d, "code").isDirectory() && new File(d, "meta").isDirectory();   // um jogo de Wii U em pasta: milhares de arquivos, o meta.xml basta
             for (File f : l) {
                 if (n >= TETO) return;
                 String nome = f.getName().toLowerCase(Locale.ROOT);
                 if (nome.startsWith(".")) continue;
                 if (f.isDirectory()) {
                     if (extraido) { if (nome.equals("meta")) poe(new File(f, "meta.xml")); else data(f.lastModified()); continue; }
+                    if (g != SWITCH && app.forja.core.Mistura.dona(f).contains(Pastas.Console.SWITCH)) { n++; soma += f.getPath().hashCode() * 31L; data(f.lastModified()); continue; }   // um mod ou uma cópia de Switch, com milhares de arquivos
                     if (fundo < 5 && !(g == SWITCH && pula(nome))) anda(f, fundo + 1);
                 } else if (g != SWITCH || nome.matches(".*\\.(nsp|nsz|xci|xcz|nup)") || nome.equals("main")) poe(f);
             }

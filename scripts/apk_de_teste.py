@@ -15,5 +15,6 @@ with zipfile.ZipFile('legado.apk') as v, zipfile.ZipFile(sys.argv[1]) as e, zipf
     for i in e.infolist():
         s.writestr(i, v.read(i.filename) if i.filename in LIBS else e.read(i.filename), i.compress_type)
         LIBS.discard(i.filename)
+    s.writestr('assets/forja-teste.txt', 'http://127.0.0.1:8123')   # onde o teste dos saves põe um Drive de mentira; só o APK do teste tem este arquivo
 if LIBS:
     sys.exit(f'não achei {LIBS}')
