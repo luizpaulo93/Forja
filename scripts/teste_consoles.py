@@ -155,6 +155,13 @@ def queda_wiiu():
     recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); toca("Jogar|Continuar de onde parou", False, 30); jogo_na_tela("wiiu"); foto("wiiu-queda-de-novo"); recomeca()
 
 
+def leva_wiiu():
+    """O ponto exato do Wii U só passa quando a pessoa liga isso num jogo, em um dos aparelhos"""
+    recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); toca("Geral", espera=3); toca("Levar o ponto exato para o outro aparelho", espera=3); foto("wiiu-leva"); diz(f"      {textos()[:40]}")
+    a, b = outro_aparelho("wiiu", "Wii U", "Prova do Forja, Wii U", "wiiu", "Wii U/Jogos/Prova do Forja", conta); time.sleep(8); c = conta(tira("wiiu-la-depois")); diz(f"wiiu, outro aparelho: conta onde parou {a}, lá {b} e depois {c}")
+    if not (c > b >= a > 0): falhas.append("wiiu: no outro aparelho não continuou do mesmo ponto")
+
+
 def wiiu():
     if not os.path.isdir(PROVA): falhas.append("wiiu: a prova não compilou"); return
     sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", PROVA, RAIZ + "/Wii U/Jogos/", t=300)
@@ -332,7 +339,7 @@ try:
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
     if P.startswith("dolphin"): dolphin(P)
-    if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu()
+    if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu(); leva_wiiu()
     if P == "camera": camera()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"

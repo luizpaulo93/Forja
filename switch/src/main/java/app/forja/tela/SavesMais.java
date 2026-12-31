@@ -31,7 +31,9 @@ final class SavesMais {
             if (j.console == Console.WIIU) {
                 if (j.chave.length() != 16) continue;
                 out.add(new DeWiiU(c, j, false));
-                if (WiiU.valor(c, j.chave, WiiU.LEVA).equals("1")) out.add(new DeWiiU(c, j, true));
+                // ligado aqui, ou num outro aparelho que já mandou um: quem recebe não precisa ligar também
+                DeWiiU w = new DeWiiU(c, j, true);
+                if (WiiU.valor(c, j.chave, WiiU.LEVA).equals("1") || WiiU.opcoes(c).le(j.chave, WiiU.LEVA.chave, null) == null && SavesForja.historico().vale(w.item) != null) out.add(w);
                 continue;
             }
             if (Dolphin.meu(j.console)) {
