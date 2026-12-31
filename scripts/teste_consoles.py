@@ -404,9 +404,9 @@ def camera_wii():
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-60:]))
 def motor_da_switch():
     """O motor de Switch com Joy-Con abre no lugar do oficial, conhece dois jogadores da câmera e aceita o movimento deles. Sem jogo: nenhum roda aqui"""
-    recomeca(); diz(sh(f"am start -W -n {PAC}/dev.peanuts.app.GameActivity --es forja.ver movimento --es title_id 0100000000010000", ok=False)); time.sleep(25); foto("camera-switch")
+    recomeca(); diz(sh(f"su 0 am start -W -n {PAC}/dev.peanuts.app.GameActivity --es forja.ver movimento --es title_id 0100000000010000", ok=False)); time.sleep(25); foto("camera-switch")
     l = [x for x in open(f"{SAIDA}/logcat.txt", errors="replace") if "movimento: " in x and ("Switch" in x or "prova do motor" in x)]; diz("".join(l[-4:]))
-    if not any("vagas 0 e 1, movimento true true, botão true" in x for x in l): falhas.append("camera: o motor de Switch com Joy-Con não abriu"); diz("\n".join(x for x in open(f"{SAIDA}/logcat.txt", errors="replace").read().split("\n") if re.search(r"UnsatisfiedLink|AndroidRuntime|F DEBUG|nxhost", x))[-6000:])
+    if not any("vagas 0 e 1, movimento true true, botão true" in x for x in l): falhas.append("camera: o motor de Switch com Joy-Con não abriu"); diz("\n".join(x for x in open(f"{SAIDA}/logcat.txt", errors="replace").read().split("\n") if re.search(r"UnsatisfiedLink|E AndroidRuntime|F DEBUG|nxhost", x))[-6000:])
 
 
 import subprocess   # o registro vai sendo escrito aqui fora: se o Android virtual cair, o motivo fica
