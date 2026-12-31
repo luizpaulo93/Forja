@@ -5,7 +5,8 @@ duas regiões do mesmo jogo, o mesmo jogo em dois consoles e arquivos sem dono. 
 import gzip, hashlib, os, re, shlex, struct, subprocess, sys, urllib.request, zipfile
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef dados()")[0])
 VELHO, J = sys.argv[3], f"{RAIZ}/Jogos"
-P2, SN, N6, WU, GC, WI, SW = (f"{RAIZ}/{c}/Jogos" for c in ("PS2", "Super Nintendo", "Nintendo 64", "Wii U", "GameCube", "Wii", "Switch"))
+CONSOLES = ("PS2", "Super Nintendo", "Nintendo 64", "Wii U", "GameCube", "Wii", "Switch")
+P2, SN, N6, WU, GC, WI, SW = (f"{RAIZ}/{c}/Jogos" for c in CONSOLES)   # onde o 0.1.8 as tem
 def abre(espera=12): sh(f"am force-stop {PAC}"); sh(f"am start -W -n {PAC}/dev.peanuts.app.MainActivity", ok=False); time.sleep(espera)
 def certo(o, bom):
     diz(f"{'ok   ' if bom else 'FALHA'} {o}")
@@ -18,7 +19,7 @@ def baixa(u):
 def conteudos(fora=()):
     """O que há em cada arquivo da pasta, sem os nomes: mudar de lugar não pode mudar nada disto"""
     t = sh(f"cd {RAIZ}; find . -type f -exec sha256sum {{}} +", ok=False).splitlines()
-    return sorted(l.split(" ")[0] for l in t if len(l) > 64 and not re.search(r"  \./(Saves|LEIA-ME|\S*\.nomedia)|/\.nomedia$|\.log$", l) and not any(x in l for x in fora))
+    return sorted(l.split(" ")[0] for l in t if len(l) > 64 and not re.search(r"  \./(Saves/|LEIA-ME|\S*\.nomedia)|/(LEIA-ME\.txt|nsp-direct\.tsv)$|/\.nomedia$|\.log$", l) and not any(x in l for x in fora))
 def lista(d): return [x for x in sh(f"ls {shlex.quote(d)} 2>/dev/null", ok=False).splitlines() if x]
 def cabeca(i, n, wii):
     b = bytearray(0x10000); b[:6] = i; struct.pack_into(">I", b, 0x18 if wii else 0x1C, 0x5D1C9EA3 if wii else 0xC2339F3D); b[0x20:0x20 + len(n)] = n; return bytes(b)
@@ -33,7 +34,7 @@ def ate(nome, *alvos, t=40):
 
 
 def de_antes():
-    global PERGUNTA
+    global PERGUNTA, P2, SN, N6, WU, GC, WI, SW
     diz("instalar o 0.1.8: " + adb("install", "-r", VELHO, t=600).decode().strip())
     sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; settings put system accelerometer_rotation 0", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
@@ -48,6 +49,9 @@ def de_antes():
     poe(GC + "/smash.rvz", rvz(b"GALE01", b"SMASH")); poe(WI + "/kart.wbfs", wbfs(b"RMCP01", b"KART"))
     poe(WU + "/Prova/code/app.rpx", b"nada" * 200); poe(WU + "/Prova/content/x", b"x"); poe(WU + "/Prova/meta/meta.xml", (META % ("00050000F0F0F0F0", "Prova de pasta")).encode())
     poe(f"{RAIZ}/PS2/Dados/memcards/SCUS-97481.ps2", b"Sony PS2 Memory Card Format 1.2.0.0" + os.urandom(8 << 20))
+    # um jogo de Switch montado sem copiar o NSP: a lista dele guarda o caminho inteiro do arquivo. E uma lista de discos com o caminho inteiro
+    poe(SW + "/Montado/nsp-direct.tsv", f"format\t1\ntitle_id\t0100ABCDABCD0000\nversion\t0\nbase\t{SW}/montado-base.nsp\n".encode()); poe(SW + "/montado-base.nsp", b"PFS0" + os.urandom(3000))
+    poe(f"{RAIZ}/PS2/Dados/inis/prova.ini", f"Pasta = {P2}\nOutra = /storage/emulated/0/Download\n".encode()); poe(f"{RAIZ}/DLL/Lossless.dll", b"MZ" + bytes(3000))
     abre(25); abre(20); vai("PS2"); ate("velho-ps2", "God of War II", "Need for Speed")
     # joga um pouco e muda um ajuste só de um jogo, no 0.1.8
     vai("SNES"); toca("[Pp]erspectiva, Super Nintendo", espera=4)
@@ -55,23 +59,29 @@ def de_antes():
     foto("velho-ajuste"); volta(); volta(); abre(10); vai("SNES"); toca("[Pp]erspectiva, Super Nintendo", espera=4); toca("Jogar", False, 14); foto("velho-jogo"); volta(); toca("Sair do jogo", espera=6)
     abre(20); poe([x for x in sh(f"ls -d '{RAIZ}/PS2/Por jogo/'*SCUS-97481*").splitlines()][0] + "/Traducoes/legenda.xdelta", b"x" * 50); abre(15)
     sh(f"cd '{P2}'; i=0; while [ $i -lt 900 ]; do echo $i > nota$i.txt; i=$((i+1)); done"); abre(15)
-    antes = conteudos(); diz(f"no 0.1.8: {len(antes)} arquivos"); diz(sh(f"find {RAIZ} -type f | grep -v 'nota[0-9]' | sort"))
+    antes = conteudos(("prova.ini",)); diz(f"no 0.1.8: {len(antes)} arquivos"); diz(sh(f"find {RAIZ} -type f | grep -v 'nota[0-9]' | sort"))
 
     PERGUNTA = True
-    diz("instalar o novo por cima: " + adb("install", "-r", APK, t=600).decode().strip()); abre(30)
+    diz("instalar o novo por cima: " + adb("install", "-r", APK, t=600).decode().strip()); sh(f"am start -W -n {PAC}/dev.peanuts.app.MainActivity", ok=False); time.sleep(2); foto("arrumando"); time.sleep(26)
+    diz(sh("logcat -d -s Forja | grep -i arruma", ok=False)); v = sorted(sh(f"ls {RAIZ}").split()); certo(f"à vista em Forja só as três: {v}", v == ["Jogos", "Saves", "Sistema"])
+    P2, SN, N6, WU, GC, WI, SW = (f"{D}/{c}/Jogos" for c in CONSOLES)
+    x = sh(f"cat '{SW}/Montado/nsp-direct.tsv'", ok=False); certo("o jogo montado acha o arquivo dele no lugar novo", f"base\t{SW}/montado-base.nsp" in x); certo("o ajuste do motor fala do lugar novo", sh(f"cat '{D}/PS2/Dados/inis/prova.ini'", ok=False) == f"Pasta = {P2}\nOutra = /storage/emulated/0/Download\n")
+    certo("a DLL foi para Sistema", "Lossless.dll" in lista(RAIZ + "/Sistema"))
+    adb("root", ok=False); time.sleep(5); adb("wait-for-device"); x = sh(f"cd /data/data/{PAC}; grep -rlE 'Forja.{{1,2}}(PS2|Switch|Wii|GameCube|Nintendo 64|Super Nintendo|DLL)' shared_prefs files 2>/dev/null | head -20", ok=False).strip(); certo(f"nada guardado no app fala do lugar antigo: {x}", not x); adb("unroot", ok=False); time.sleep(5); adb("wait-for-device")
     ate("oferta", "Juntar os jogos numa pasta só", "Levar agora", "Vai para Forja/Jogos", "Nada é copiado nem apagado", "PS2: \\d+ itens")
     sh("input swipe 540 1700 540 900 300"); time.sleep(1); foto("oferta-mais"); diz(f"      {textos()}")
-    toca("Agora não", False, 4); certo("Agora não: nada mudou de lugar", not lista(J) and conteudos(("Saves antigos",)) == antes)
+    toca("Agora não", False, 4); certo("Agora não: nada mudou de lugar", not lista(J)); certo("nada se perdeu na arrumação", conteudos(("Saves antigos", "prova.ini")) == antes)
     abre(20); certo("a pergunta não volta sozinha", not any("Juntar os jogos" in t for t in textos())); vai("PS2"); ate("sem-levar", "God of War II", "Need for Speed"); vai("SNES")
     # pelos ajustes, e o app fechado no meio
     vai("Switch"); toca(r"Ajustes \(X\)", False, 5)
+    toca("Avançado", espera=3)
     if toca("Levar os jogos para Forja/Jogos", espera=6):
         ate("pelos-ajustes", "Levar agora"); toca("Levar agora", False, 1); sh(f"am force-stop {PAC}"); m = len(lista(J)); diz(f"fechado no meio: {m} em Jogos, {len(lista(P2))} ainda em PS2/Jogos"); foto("no-meio")
-        certo("fechado no meio: todos os arquivos continuam em algum lugar", conteudos(("Saves antigos",)) == antes)
+        certo("fechado no meio: todos os arquivos continuam em algum lugar", conteudos(("Saves antigos", "prova.ini")) == antes)
         abre(45)
     sobra = {c: lista(d) for c, d in (("PS2", P2), ("SNES", SN), ("N64", N6), ("Wii U", WU), ("GameCube", GC), ("Wii", WI), ("Switch", SW))}; diz(f"nas pastas antigas: {sobra}"); diz(sh(f"find {J} -maxdepth 2 | grep -v 'nota[0-9]' | sort"))
-    certo("levado: nenhum arquivo se perdeu nem mudou", conteudos(("Saves antigos",)) == antes)
-    certo("levado: as pastas antigas ficaram vazias", not any(v for k, v in sobra.items()))
+    certo("levado: nenhum arquivo se perdeu nem mudou", conteudos(("Saves antigos", "prova.ini")) == antes)
+    certo("levado: as pastas antigas ficaram vazias", not any(v for k, v in sobra.items() if k != "Switch") and set(sobra["Switch"]) <= {"Montado", "montado-base.nsp"})
     PERGUNTA = False; vai("Todos"); ate("levado-todos", "God of War II"); vai("SNES"); ate("levado-snes", "^1 jogo$", "[Pp]erspectiva")
     toca("[Pp]erspectiva, Super Nintendo", espera=4); confere("levado-pagina", "Continuar de onde parou"); toca("Imagem", espera=3); confere("levado-ajuste", "Preencher a tela"); volta(); volta()
     abre(10); vai("SNES"); toca("[Pp]erspectiva, Super Nintendo", espera=4); toca("Continuar de onde parou", False, 14); foto("levado-jogo"); certo("o jogo abre da pasta nova", bool(sh(f"pidof {PAC}:snes", ok=False).strip())); volta(); toca("Sair do jogo", espera=6)
@@ -105,7 +115,7 @@ def misturado():
     PERGUNTA = True
     if toca("Okami legendado.xdelta", espera=4):
         confere("escolher", "De que jogo é Okami legendado.xdelta", "Okami · PS2 · americano, SLUS-21115 · parecido", "Okami · PS2 · europeu, SLES-54439", "Não perguntar mais"); toca(r"Okami · PS2 · europeu.*", False, 8); foto("escolhido")
-        certo("escolhido: foi para o jogo", "SLES-54439" in sh(f"find '{RAIZ}/PS2/Por jogo' -name 'Okami leg*'"))
+        certo("escolhido: foi para o jogo", "SLES-54439" in sh(f"find '{D}/PS2/Por jogo' -name 'Okami leg*'"))
     if toca("patch.ips", espera=4): toca("Não perguntar mais", False, 4); abre(20); vai("Todos"); foto("calado"); certo("Não perguntar mais: não volta a perguntar", not any(t == "patch.ips" for t in textos()) and "patch.ips" in lista(J))
     PERGUNTA = False; toca("Atualizar", False, 12); foto("atualizar"); diz(f"      {textos()[:80]}"); t = list(textos())
     for _ in range(4): sh("input swipe 540 1500 540 800 300"); time.sleep(1); t += textos()

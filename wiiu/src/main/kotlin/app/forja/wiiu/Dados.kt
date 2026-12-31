@@ -8,7 +8,7 @@ import app.forja.core.Pastas
 import java.io.File
 import java.util.zip.ZipInputStream
 
-/** Onde ficam os arquivos do Wii U: Forja/Wii U/Dados é o console (saves, sombreadores, pacotes), e dentro do app fica o que vem com o motor */
+/** Onde ficam os arquivos do Wii U: Sistema/Dados do app/Wii U/Dados é o console (saves, sombreadores, pacotes), e dentro do app fica o que vem com o motor */
 object Dados {
     val PASTAS = Pastas.daqui()
 
@@ -56,7 +56,7 @@ object Dados {
         }
     }
 
-    /** O que é do console da pessoa e está em Forja/Sistema ou Forja/DLL */
+    /** O que é do console da pessoa e está em Forja/Sistema */
     fun daPessoa(dados: File): Boolean {
         var mudou = false
         val s = PASTAS.sistema()
@@ -72,7 +72,7 @@ object Dados {
     fun acha(d: File, nome: String, fundo: Int): File? {
         val l = d.listFiles() ?: return null
         l.firstOrNull { it.isFile && it.name.equals(nome, true) }?.let { return it }
-        if (fundo < 2) for (x in l) if (x.isDirectory) acha(x, nome, fundo + 1)?.let { return it }
+        if (fundo < 2) for (x in l) if (x.isDirectory && x.name != Pastas.APP) acha(x, nome, fundo + 1)?.let { return it }
         return null
     }
 }

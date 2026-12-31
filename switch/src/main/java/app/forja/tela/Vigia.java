@@ -86,7 +86,7 @@ public final class Vigia {
         Conta x = new Conta(g);
         if (g == PS2) for (File p : app.forja.core.Mistura.juntas(PastasDeJogos.proprias(c, Pastas.Console.PS2), PastasDeJogos.mistas(c, Pastas.Console.PS2))) x.anda(p, 0);
         else if (g == MAIS) { List<File> l = PastasDeJogos.mistas(c, Pastas.Console.WII); for (Pastas.Console k : JogosMais.CONSOLES) l = app.forja.core.Mistura.juntas(l, PastasDeJogos.proprias(c, k)); for (File p : l) x.anda(p, 0); }
-        else if (g == TUDO) x.anda(Forja.PASTAS.tudo(), 0);
+        else if (g == TUDO) for (Pastas p : PastasDeJogos.lugares()) x.anda(p.tudo(), 0);
         else for (File p : ForjaSwitch.raizes(c)) x.anda(p, 0);
         ultima[0] = x.ultima;
         return x.n + "|" + x.soma;

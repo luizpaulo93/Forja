@@ -171,7 +171,7 @@ object BugReportFlow {
     private object Forja { val SEM_RELATORIOS = true }
     private fun semEnvio() {
         val a = MainActivityRuntime.instance ?: return
-        a.runOnUiThread { android.widget.Toast.makeText(a, "O Forja não envia relatórios. O registro fica em Forja/PS2/Dados/logs.", android.widget.Toast.LENGTH_LONG).show() }
+        a.runOnUiThread { android.widget.Toast.makeText(a, "O Forja não envia relatórios. O registro fica em Forja/Sistema/Dados do app/PS2/Dados/logs.", android.widget.Toast.LENGTH_LONG).show() }
     }
 
     private fun start(origin: ReportOrigin, kind: ReportKind, keepDump: Boolean = false): Boolean {

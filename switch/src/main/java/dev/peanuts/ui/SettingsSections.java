@@ -57,7 +57,7 @@ public final class SettingsSections {
                             r("Pastas", "folder"), r("Procurar de novo", "search")),
                     new Group("Montagens", r("Só carregando", "battery"), r("Durante a noite", "sleep")),
                     new Group("PC", r("Ignorar computadores", "link")),
-                    new Group("Espaço", r("Ler NSP / XCI direto", "storage"), r("Liberar espaço", "trash"), r("Armazenamento", "storage")),
+                    new Group("Espaço", r("Ficar só com o arquivo original", "storage"), r("Liberar espaço", "trash"), r("Armazenamento", "storage")),
                     new Group("Tempo de jogo", r("Jogado", "clock"))),
             new Section("console", "Console", "console", "O que os jogos encontram num console de verdade: chaves, firmware, idioma e relógio.",
                     new Group("Chaves e firmware", r("Chaves", "key"), r("Firmware", "firmware")),

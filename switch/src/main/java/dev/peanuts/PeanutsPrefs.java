@@ -99,7 +99,7 @@ public final class PeanutsPrefs {
 
     /** The game folder an import of this game file writes its .nup into when no build folder is set: the game folder that holds it, else the first; null without one */
     public static File homeFor(Context c, File gameFile) {
-        return dev.peanuts.folders.FolderList.home(gameDirs(c), gameFile == null ? null : gameFile.getAbsolutePath());
+        return app.forja.tela.PastasDeJogos.montados(c);   // Forja: never beside the original, which the player may delete with its folder
     }
 
     /** Settings › Library › Space › Load NSP / XCI directly: false (default in 0.1.10) = import to .nup; true = build and play uncompressed NSP/XCI directly without a .nup copy */

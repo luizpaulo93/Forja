@@ -96,7 +96,7 @@ public final class Dolphin {
 
     // ---- O que está no disco ----
 
-    /** A memória dos dois consoles, à vista da pessoa: Forja/Wii/Dados */
+    /** A memória dos dois consoles, em Forja/Sistema/Dados do app/Wii/Dados */
     public static File dados() { return new File(Forja.PASTAS.console(Console.WII), Pastas.DADOS); }
 
     /** Os cinco ou seis ajustes que a pessoa mudou só para um jogo nas telas do motor, e os botões que ela trocou nele */

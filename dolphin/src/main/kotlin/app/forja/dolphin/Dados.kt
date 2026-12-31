@@ -8,7 +8,7 @@ import app.forja.core.Pastas
 import java.io.File
 import java.util.zip.ZipInputStream
 
-/** Onde ficam os arquivos do Wii e do GameCube: Forja/Wii/Dados é a memória dos dois consoles, e dentro do app fica o que vem com o motor */
+/** Onde ficam os arquivos do Wii e do GameCube: Sistema/Dados do app/Wii/Dados é a memória dos dois consoles, e dentro do app fica o que vem com o motor */
 object Dados {
     private val PASTAS = Pastas.daqui()
 

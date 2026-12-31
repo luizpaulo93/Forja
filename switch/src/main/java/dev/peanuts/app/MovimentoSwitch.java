@@ -9,7 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import app.forja.core.Pastas.Console;
-import app.forja.core.movimento.Ajudantes;
+import app.forja.core.controle.Controles;
 import app.forja.core.movimento.Jogadores;
 import app.forja.movimento.CartaoMovimento.Botao;
 import app.forja.movimento.CenaMovimento;
@@ -33,19 +33,18 @@ final class MovimentoSwitch implements CenaMovimento.Console {
         return true;
     }
     static boolean ativo() { return este != null; }
-    /** O controle de verdade passa a apertar os botões de quem está na câmera, se houver alguém sem controle */
-    static boolean ajuda(int device) { return este != null && este.ajudantes != null && este.ajudantes.entra(device) >= 0; }
+    /** O jogador da câmera que este controle ajuda, nos menus e no jogo: o de mesmo número, na ordem que vale em todos os consoles. -1: ele é outro jogador */
+    private static int quem(int device) { int j = este == null || !este.e.ajuda ? -1 : Controles.vaga(device); return j < (este == null ? 0 : este.e.pessoas) ? j : -1; }
+    static boolean ajuda(int device) { return quem(device) >= 0; }
     /** O aparelho com que os botões de um controle de verdade chegam ao motor: o de quem ele ajuda, ou ele mesmo */
-    static int de(int device) { int j = este == null || este.ajudantes == null ? -1 : este.ajudantes.de(device); return j < 0 ? device : este.aparelho(j); }
-    static void saiu(int device) { if (este != null && este.ajudantes != null) este.ajudantes.sai(device); }
+    static int de(int device) { int j = quem(device); return j < 0 ? device : este.aparelho(j); }
 
     private final Camera.Escolha e;
-    private final Ajudantes ajudantes;
     private final float[] m = new float[6];
     private CenaMovimento cena;
     private long olhei;
 
-    private MovimentoSwitch(Camera.Escolha e) { this.e = e; ajudantes = e.ajuda ? new Ajudantes(e.pessoas) : null; }
+    private MovimentoSwitch(Camera.Escolha e) { this.e = e; }
     private int aparelho(int j) { return CAMERA | j << 2 | (e.direita[j] ? 2 : 0); }
 
     /** O motor já roda: os jogadores da câmera entram antes dos controles, para serem os primeiros */

@@ -76,7 +76,7 @@ public final class Mudanca {
     private static final Pattern FAIXA = Pattern.compile("(?im)^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))");
 
     /** Junta o que depende um do outro */
-    private static List<List<File>> grupos(File[] l) {
+    static List<List<File>> grupos(File[] l) {
         Map<String, Integer> por = new HashMap<>();
         int[] pai = new int[l.length];
         for (int i = 0; i < l.length; i++) { pai[i] = i; por.put(l[i].getName().toLowerCase(Locale.ROOT), i); }

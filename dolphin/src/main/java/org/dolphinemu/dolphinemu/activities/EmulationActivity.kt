@@ -585,6 +585,7 @@ open class EmulationActivity : AppCompatActivity(), ThemeProvider {
     // Gets button presses
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (!menuVisible) {
+            if (app.forja.core.controle.Controles.troca(event, { dispatchKeyEvent(it) }, { dispatchGenericMotionEvent(it) })) return true   // Forja: os botões que a pessoa corrigiu
             if (ControllerInterface.dispatchKeyEvent(event)) {
                 return true
             }
@@ -1022,6 +1023,7 @@ open class EmulationActivity : AppCompatActivity(), ThemeProvider {
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
         if (!menuVisible) {
+            if (app.forja.core.controle.Controles.troca(event, { dispatchKeyEvent(it) }, { dispatchGenericMotionEvent(it) })) return true
             if (ControllerInterface.dispatchGenericMotionEvent(event)) {
                 return true
             }

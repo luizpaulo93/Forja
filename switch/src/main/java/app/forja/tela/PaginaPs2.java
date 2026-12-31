@@ -156,7 +156,7 @@ public final class PaginaPs2 extends Activity {
         int n = conta(d);
         String v = n == 0 ? "Vazia" : n == 1 ? "1 arquivo" : n + " arquivos";
         if (nome.equals(Pastas.TEXTURAS) && Forja.prefs(this).getBoolean("ps2_texturas_" + j.chave(), false)) v = n == 0 ? "Instaladas no jogo" : v + ", mais as já instaladas";
-        Tela.linha(c, icone, titulo, v, x -> new Sheet(this).setTitle(titulo).setMessage(oque + "\n\nForja/PS2/Por jogo/" + pasta.getName() + "/" + nome)
+        Tela.linha(c, icone, titulo, v, x -> new Sheet(this).setTitle(titulo).setMessage(oque + "\n\n" + Forja.onde(d))
                 .setPositiveButton("Adicionar arquivo", (q, w) -> escolhe(nome)).setNeutralButton("Abrir a pasta", (q, w) -> Forja.abrePasta(this, d)).setNegativeButton("Fechar", null).show());
     }
 

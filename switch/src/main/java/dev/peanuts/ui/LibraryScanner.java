@@ -361,9 +361,9 @@ final class LibraryScanner {
     /** A root's dump folders and game files (LibraryWalk: two levels deep, mods left out); seen: the paths a root before took, which this one leaves */
     private void walk(File root, List<Source> out, java.util.Set<String> seen) {
         LibraryWalk.walk(root, 0, new LibraryWalk.Sink() {
-            @Override public void dump(File d) { if (seen.add(d.getAbsolutePath())) out.addAll(LibraryScanner.this.dump(d)); }
+            @Override public void dump(File d) { if (!app.forja.tela.PastasDeJogos.repetido(ctx, app.forja.core.Pastas.Console.SWITCH, d) && seen.add(d.getAbsolutePath())) out.addAll(LibraryScanner.this.dump(d)); }
             @Override public void file(File f) {
-                if (!seen.add(f.getAbsolutePath())) return;
+                if (app.forja.tela.PastasDeJogos.repetido(ctx, app.forja.core.Pastas.Console.SWITCH, f) || !seen.add(f.getAbsolutePath())) return;   // Forja: the same file in the other place
                 String l = f.getName().toLowerCase(Locale.ROOT);
                 int dot = l.lastIndexOf('.');
                 if (dot > 0 && EXT.contains(l.substring(dot))) out.addAll(probe(f));

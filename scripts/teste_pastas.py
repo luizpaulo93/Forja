@@ -4,7 +4,7 @@
 pela metade espera, com um jogo na tela nada é lido, e parado o app não relê à toa. Só arquivos de mentira. Uso: teste_pastas.py forja.apk saida/"""
 import os, shlex, subprocess, sys, urllib.request, zipfile
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_emulador.py"), encoding="utf8").read().split("\ndef dados()")[0])
-P2, SN, WU, SW = f"{RAIZ}/PS2/Jogos", f"{RAIZ}/Super Nintendo/Jogos", f"{RAIZ}/Wii U/Jogos", f"{RAIZ}/Switch/Jogos"
+P2, SN, WU, SW = f"{D}/PS2/Jogos", f"{D}/Super Nintendo/Jogos", f"{D}/Wii U/Jogos", f"{D}/Switch/Jogos"
 ABRE = f"am start -W -n {PAC}/dev.peanuts.app.MainActivity"
 def sai(): sh("input keyevent 3"); time.sleep(2)
 def entra(): sh(ABRE, ok=False); time.sleep(3)
@@ -20,10 +20,20 @@ def espera(nome, tem=(), falta=(), ate=30):
 
 
 try:
-    diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip())
+    de_antes = len(sys.argv) > 3 and os.path.isfile(sys.argv[3])   # quem acabou de instalar o 0.1.9: as pastas dos consoles ao lado das três, vazias
+    diz("instalar: " + adb("install", "-r", sys.argv[3] if de_antes else APK, t=600).decode().strip())
     sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; settings put system accelerometer_rotation 0", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     sh(ABRE, ok=False); time.sleep(12); textos()
+    if de_antes:
+        v = sh(f"ls {RAIZ}").splitlines(); diz(f"no 0.1.9, à vista: {v}")
+        if len(v) < 10: falhas.append("o 0.1.9 não criou as pastas dos consoles: o teste não vale")
+        poe(f"{RAIZ}/DLL/Lossless.dll", b"MZ" + bytes(5000)); sh(f"am force-stop {PAC}")
+        diz("instalar por cima: " + adb("install", "-r", APK, t=600).decode().strip()); sh(ABRE, ok=False); time.sleep(3); foto("arrumando"); time.sleep(12); textos(); foto("arrumado")
+        diz(sh("logcat -d -s Forja | grep arruma", ok=False))
+        if "Lossless.dll" not in sh(f"ls {RAIZ}/Sistema"): falhas.append("a DLL não foi para Sistema")
+    v = sorted(sh(f"ls {RAIZ}").split()); diz(f"à vista em Forja: {v}")
+    if v != ["Jogos", "Saves", "Sistema"]: falhas.append(f"à vista em Forja: {v}")
     if os.path.isfile("mentira/novas.keys"): adb("push", "mentira/novas.keys", f"{RAIZ}/Sistema/prod.keys")   # chaves inventadas, só para os arquivos de mentira
     poe(f"{RAIZ}/Sistema/scph-teste.bin", bios()); poe(f"{P2}/Jogo de teste.iso", iso("SCUS_974.81"))
     sh(f"am force-stop {PAC}"); entra(); time.sleep(8); textos(); toca("PS2", False, 3); espera("ps2-um", ["^1 jogo$", "God of War II"])
@@ -92,14 +102,14 @@ try:
         adb("push", "x.zip", nome)
     toca("Todos", False, 4); atualiza("atualizar-primeira", ["Tudo conferido", "O que há nas suas pastas", "No total: "] + (["Wonder", "Atualização 1.2.1"] if os.path.isdir("mentira/jogo") else []))
     atualiza("atualizar-nada", ["Nada novo nas pastas"], ["Entrou agora", "Não entrou"])
-    pj = {c: sh(f"ls -d '{RAIZ}/{c}/Por jogo/'*", ok=False).strip().splitlines() for c in ("PS2", "Super Nintendo", "Wii U", "Switch")}; diz(str(pj))
+    pj = {c: sh(f"ls -d '{D}/{c}/Por jogo/'*", ok=False).strip().splitlines() for c in ("PS2", "Super Nintendo", "Wii U", "Switch")}; diz(str(pj))
     d = [x for x in pj["PS2"] if "SLUS-21494" in x][0]
     zipa(d + "/Traducao PT-BR.zip", d={"t/patch.xdelta": b"x" * 99, "t/leia-me.txt": b"x"}); poe(d + "/60 quadros.pnach", b"gametitle=x\n"); poe(d + "/programa.exe", b"x"); zipa(d + "/Mods/varios.zip", d={"a.pnach": b"x"})
     if pj["Super Nintendo"]: poe(pj["Super Nintendo"][0] + "/Perspectiva dublado.ips", b"PATCHEOF")
     if pj["Wii U"]: zipa(pj["Wii U"][0] + "/Legendas.zip", d={"p/rules.txt": b"[Definition]\n"})
     if pj["Switch"]: zipa(pj["Switch"][0] + "/Mod de cores.zip", d={"Mod/romfs/a.bin": b"x"}); poe(pj["Switch"][0] + "/solto.ips", b"x")
     atualiza("atualizar-varios", ["Entraram \\d+ novidades", "Entrou agora", "Tradução: Traducao PT-BR, patch", "60 quadros.pnach", "Não entrou", "programa.exe", "não serve para o PS2"] + (["Legendas.zip"] if pj["Wii U"] else []) + (["Mod de cores", "solto.ips"] if pj["Switch"] else []))
-    arv = sh(f"find '{RAIZ}'/*/'Por jogo' -type f | sort"); diz(arv)
+    arv = sh(f"find '{D}'/*/'Por jogo' -type f | sort"); diz(arv)
     for x in ("Traducoes/Traducao PT-BR/t/patch.xdelta", "Traducao PT-BR.zip", "Mods/60 quadros.pnach", "Mods/varios/a.pnach", "Mods/varios.zip", "programa.exe", "Dublagem/Perspectiva dublado.ips"):
         if x not in arv: falhas.append("pasta única: não achei " + x)
     if pj["Switch"] and not re.search(r"Mods/Mod de cores", sh(f"find '{SW}' -name '*cores*' -o -path '*mods*' | head -20", ok=False) + arv): falhas.append("os mods que o app instalou saíram do lugar")

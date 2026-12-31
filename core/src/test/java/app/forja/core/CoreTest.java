@@ -84,7 +84,7 @@ public class CoreTest {
     @Test public void pastas() throws Exception {
         Pastas p = new Pastas(tmp.getRoot());
         assertTrue(p.criarBase().isEmpty()); assertTrue(p.criarBase().isEmpty());
-        assertTrue(new File(p.raiz, "LEIA-ME.txt").isFile());
+        assertTrue(new File(p.sistema(), "LEIA-ME.txt").isFile());
         File g = p.criarJogo(Pastas.Console.PS2, "Fate/unlimited: codes? [x]", "SLPM-55108");
         assertEquals("Fate unlimited codes x [SLPM-55108]", g.getName());
         for (String s : Pastas.Console.PS2.partes()) assertTrue(new File(g, s).isDirectory());
@@ -290,7 +290,8 @@ public class CoreTest {
     }
     @Test public void pastasDosConsolesNovos() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); assertTrue(p.criarBase().isEmpty());
-        for (String x : new String[] {"Sistema", "Jogos", "Saves", "Super Nintendo/Por jogo", "Nintendo 64/Por jogo", "Wii U/Por jogo", "Wii/Por jogo", "GameCube/Por jogo"}) assertTrue(x, new File(p.raiz, x).isDirectory());
+        for (String x : new String[] {"Sistema", "Jogos", "Saves", "Sistema/Dados do app/Super Nintendo/Por jogo", "Sistema/Dados do app/Nintendo 64/Por jogo", "Sistema/Dados do app/Wii U/Por jogo", "Sistema/Dados do app/Wii/Por jogo", "Sistema/Dados do app/GameCube/Por jogo", "Sistema/Dados do app/PS2/Dados", "Sistema/Dados do app/Switch/Jogos"}) assertTrue(x, new File(p.raiz, x).isDirectory());
+        assertEquals("à vista, só as três", java.util.Set.of("Sistema", "Jogos", "Saves"), new java.util.HashSet<>(java.util.Arrays.asList(p.raiz.list()))); assertTrue(new File(p.sistema(), "LEIA-ME.txt").isFile());
         File d = p.criarJogo(Pastas.Console.SNES, "Jogo: um", "0011AABB"); assertEquals(d, p.achar(Pastas.Console.SNES, "0011aabb")); assertTrue(new File(d, "Saves").isDirectory());
     }
 
@@ -342,7 +343,7 @@ public class CoreTest {
     @Test public void zipNaoSaiDaPasta() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); File d = p.criarJogo(Pastas.Console.PS2, "Corrida", "SLUS-21494");
         poeZip(new File(d, "mau.zip"), "../../../fora.xdelta");
-        assertTrue(arruma(Pastas.Console.PS2, d).get("mau.zip").contains("fora da pasta")); assertFalse(new File(tmp.getRoot(), "Forja/PS2/fora.xdelta").exists()); assertEquals(0, new File(d, "Traducoes").list().length);
+        assertTrue(arruma(Pastas.Console.PS2, d).get("mau.zip").contains("fora da pasta")); assertFalse(new File(tmp.getRoot(), "Forja/Sistema/Dados do app/PS2/fora.xdelta").exists()); assertEquals(0, new File(d, "Traducoes").list().length);
     }
     @Test public void soltoNosOutrosConsoles() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); byte[] b = {1, 2, 3};

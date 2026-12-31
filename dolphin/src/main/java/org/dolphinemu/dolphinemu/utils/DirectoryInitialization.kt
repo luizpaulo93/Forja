@@ -83,7 +83,7 @@ object DirectoryInitialization {
         directoryState.setValue(DirectoryInitializationState.DOLPHIN_DIRECTORIES_INITIALIZED)
     }
 
-    /** Forja: Forja/Wii/Dados, à vista da pessoa, para o Wii e o GameCube */
+    /** Forja: Forja/Sistema/Dados do app/Wii/Dados, para o Wii e o GameCube */
     @JvmStatic
     fun getUserDirectoryPath(context: Context?): File? = context?.let { app.forja.dolphin.Dados.pasta(it) }
 

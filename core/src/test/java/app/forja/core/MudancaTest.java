@@ -32,7 +32,7 @@ public class MudancaTest {
         Mudanca m = Mudanca.plano(p, (c, f) -> f.getName().equals("montado") ? "já está montado" : f.getName().equals("FF d2.chd") ? "não abre" : f.getName().equals("ruim.chd") ? "não reconheci" : null);
         String antes = tudo();
         Map<String, String> vai = new TreeMap<>(), fica = new TreeMap<>();
-        for (Mudanca.Passo x : m.passos) vai.put(p.raiz.toPath().relativize(x.de.toPath()).toString(), p.raiz.toPath().relativize(x.para.toPath()).toString());
+        for (Mudanca.Passo x : m.passos) vai.put(p.app().toPath().relativize(x.de.toPath()).toString(), p.raiz.toPath().relativize(x.para.toPath()).toString());
         for (Mudanca.Fica x : m.ficam) fica.put(x.arquivo.getName(), x.motivo);
         assertEquals("{GameCube/Jogos/PS2=Jogos/GameCube/PS2, PS2/Jogos/Ape (Track 1).bin=Jogos/Ape (Track 1).bin, PS2/Jogos/Ape (Track 2).bin=Jogos/Ape (Track 2).bin, PS2/Jogos/Ape.cue=Jogos/Ape.cue, PS2/Jogos/gow.iso=Jogos/gow.iso, Switch/Jogos/zelda.xci=Jogos/Switch/zelda.xci, Wii/Jogos/gow.iso=Jogos/Wii/gow.iso}", vai.toString());
         assertEquals("[FF d1.chd, FF d2.chd, FF.m3u, abs, montado, ruim.chd]", fica.keySet().toString()); assertEquals("não abre", fica.get("FF.m3u"));

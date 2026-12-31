@@ -218,10 +218,12 @@
         <service android:name="dev.peanuts.build.ModBuildService" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- the modded-variant build (DESIGN-MODS.md "Code injection"), the Mods section's "Build with mods" -->
         <service android:name="dev.peanuts.mods.ModImportHold" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- holds the process while a mod is added (Add mod, Install mod) -->
         <!-- Forja -->
+        <service android:name="app.forja.tela.Passagem" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- a cópia entre o aparelho e o cartão SD, com a tela apagada -->
         <activity android:name="app.forja.tela.PaginaSistema" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.Tutorial" android:label="Tutorial" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.PaginaPs2" android:exported="false" android:theme="@style/Theme.Peanuts" />
-        <activity android:name="app.forja.tela.PaginaLugar" android:label="Onde fica o Forja" android:exported="false" android:theme="@style/Theme.Peanuts" />
+        <activity android:name="app.forja.tela.PaginaControles" android:label="Controles" android:exported="false" android:configChanges="keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|orientation|screenLayout" android:theme="@style/Theme.Peanuts" />
+        <activity android:name="app.forja.tela.PaginaLugar" android:label="Aparelho ou cartão SD" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <!-- Encerra o app e o abre de novo, limpo, depois de trocar a pasta Forja de lugar -->
         <activity android:name="app.forja.tela.Renasce" android:exported="false" android:process=":restart" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name="app.forja.tela.PedeCamera" android:exported="false" android:excludeFromRecents="true" android:noHistory="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />

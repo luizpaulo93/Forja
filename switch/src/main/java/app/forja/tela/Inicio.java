@@ -44,7 +44,7 @@ public final class Inicio {
     /** Adds the bar and what goes over the Switch library. false: there is nothing under it to draw (no access to files yet, or the PS2 tab) */
     public static boolean monta(Activity a, LinearLayout content, Runnable denovo) {
         Tutorial.naPrimeiraVez(a);
-        if (!Forja.inicio(a)) { if (Forja.permissao()) Cartao.fora(a, content); else acesso(a, content); return false; }
+        if (!Forja.inicio(a)) { if (Arruma.andando) Arruma.mostra(a, content, denovo); else if (Forja.permissao()) Cartao.fora(a, content); else acesso(a, content); return false; }
         int k = console(a);
         PUi.add(content, tutorial(a), 12);
         PUi.add(content, abas(a, k, denovo), 12);
@@ -56,6 +56,7 @@ public final class Inicio {
         Partida.voltou(a);
         SavesForja.passa(a, false);
         Cartao.recado(a);
+        Passagem.retoma(a);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
         return k == TODOS || k == SWITCH;
     }
@@ -98,7 +99,7 @@ public final class Inicio {
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
+    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { Passagem.retoma(a); AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
@@ -108,23 +109,32 @@ public final class Inicio {
         return true;
     }
 
-    /** The first card of the Switch's Settings: what Forja/Sistema holds, for both consoles */
+    /** O alto de Ajustes: o que se usa no dia a dia, em poucas linhas. O resto fica em Avançado (SettingsPage) */
     public static void linhaSistema(Activity a, LinearLayout content) {
         LinearLayout c = PUi.listCard(a);
         boolean ps2 = Forja.bios(a) != null, sw = ForjaSwitch.temChaves(a) && ForjaSwitch.temFirmware(a);
+        Tela.linha(c, "storage", "Aparelho ou cartão SD", Cartao.linha(a), v -> a.startActivity(new Intent(a, PaginaLugar.class)));
         Tela.linha(c, ps2 && sw ? "key" : "warning", "BIOS, chaves e firmware", "PS2: " + (ps2 ? "pronto" : "falta a BIOS") + " · Switch: " + (sw ? "pronto" : "falta arquivo"),
                 v -> a.startActivity(new Intent(a, PaginaSistema.class)));
+        Tela.linha(c, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
+        Tela.linha(c, "controller", "Controles", PaginaControles.linha(a), v -> a.startActivity(new Intent(a, PaginaControles.class)));
+        Tela.linha(c, "quality", "Imagem e som de cada console", "Já vem no automático. Toque para mudar um deles", v -> consoles(a));
         PUi.add(content, c, 12);
-        LinearLayout d = PUi.listCard(a);
-        Tela.linha(d, "controller", "Ajustes do PS2", "Imagem, som, controles, cartões de memória e pastas", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
-        for (Pastas.Console k : JogosMais.CONSOLES) if (Mais.de(k) != null)
-            Tela.linha(d, "controller", "Ajustes do " + JogosMais.nome(k), "Qualidade, imagem, som, controles e pastas", v -> a.startActivity(AjustesMais.intencao(a, k)));
-        PUi.add(content, d, 8);
+    }
+    /** Os ajustes de cada console, numa lista só */
+    private static void consoles(Activity a) {
+        List<String> n = new ArrayList<>(); List<Runnable> l = new ArrayList<>();
+        n.add("Nintendo Switch"); l.add(() -> ForjaSwitch.ajustes(a));
+        n.add("PlayStation 2"); l.add(() -> a.startActivity(new Intent(a, AjustesPs2.class)));
+        for (Pastas.Console k : JogosMais.CONSOLES) if (Mais.de(k) != null) { n.add(JogosMais.nome(k)); l.add(() -> a.startActivity(AjustesMais.intencao(a, k))); }
+        new dev.peanuts.ui.Sheet(a).setTitle("De qual console?").setItems(n.toArray(new String[0]), (d, w) -> l.get(w).run()).setNegativeButton("Fechar", null).show();
+    }
+    /** O que só aparece com Avançado aberto, além das seções do Switch */
+    public static void linhasAvancadas(Activity a, LinearLayout content) {
+        if (!Forja.acesso() || !LevaJogos.tem()) return;
         LinearLayout e = PUi.listCard(a);
-        Tela.linha(e, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
-        Tela.linha(e, "storage", "Onde fica o Forja", Cartao.linha(a), v -> a.startActivity(new Intent(a, PaginaLugar.class)));
-        if (LevaJogos.tem()) Tela.linha(e, "folder_games", "Levar os jogos para Forja/Jogos", "Juntar numa pasta só o que está nas pastas antigas de cada console. Você vê antes o que muda", v -> LevaJogos.toca(a));
-        PUi.add(content, e, 8);
+        Tela.linha(e, "folder_games", "Levar os jogos para Forja/Jogos", "Juntar numa pasta só o que está nas pastas antigas de cada console. Você vê antes o que muda", v -> LevaJogos.toca(a));
+        PUi.add(content, e, 12);
     }
 
     private Inicio(Activity a, LinearLayout content, int k) {
@@ -157,7 +167,7 @@ public final class Inicio {
         TextView t = PUi.heading(a, "Falta uma permissão para começar");
         t.setGravity(Gravity.CENTER);
         PUi.add(c, t, 12);
-        TextView s = PUi.body(a, "O Forja cria a pasta Forja na memória interna, com um lugar para a BIOS, as chaves, os jogos e uma pasta para cada jogo. Para isso, ligue o acesso a todos os arquivos.");
+        TextView s = PUi.body(a, "O Forja cria a pasta Forja na memória interna, com três pastas: Sistema, para a BIOS e as chaves, Jogos e Saves. Para isso, ligue o acesso a todos os arquivos.");
         s.setGravity(Gravity.CENTER);
         PUi.add(c, s, 8);
         PUi.add(c, PUi.button(a, "Abrir a permissão", PUi.Kind.PRIMARY, v -> Forja.pedeAcesso(a)), 18);
@@ -173,11 +183,13 @@ public final class Inicio {
         int n = k == PS2 ? JogosPs2.lista.size() : k >= SNES ? JogosMais.de(de(k)).size() : (sw == null ? 0 : sw.size()) + (k == TODOS ? JogosPs2.lista.size() + JogosMais.lista.size() : 0);
         boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
         conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
-        String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
+        String agora = k + "|" + Passagem.marca(a) + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
                 + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
         avisos.removeAllViews();
+        View parada = Passagem.cartao(a);
+        if (parada != null) avisos.addView(parada);
         List<String> falta = new ArrayList<>();
         if (Forja.sistema != null && !Forja.conferindo) {
             if ((k == PS2 || k == TODOS && !JogosPs2.lista.isEmpty()) && Forja.bios(a) == null) falta.add("BIOS do PS2");
@@ -189,13 +201,13 @@ public final class Inicio {
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", "O firmware do Switch não abriu", (Sistema.revisaoQueFalta(erro) >= 0 ? "As suas chaves são mais antigas do que ele." : "Ele foi encontrado, mas algo impediu a leitura.") + " Toque para ver o que fazer.",
                     v -> a.startActivity(new Intent(a, PaginaSistema.class)));
-            avisos.addView(c);
+            PUi.add(avisos, c, parada == null ? 0 : 8);
         } else if (!falta.isEmpty()) {
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", falta.size() == 1 ? "Falta: " + falta.get(0) : "Faltam " + falta.size() + " arquivos seus",
                     (falta.size() == 1 ? "" : String.join(", ", falta) + ". ") + "Coloque em Forja/Sistema e toque aqui para conferir.", v -> a.startActivity(new Intent(a, PaginaSistema.class)));
             Tela.linha(c, "question", "Como conseguir", "O passo a passo no tutorial", v -> Tutorial.abre(a, falta.get(0).startsWith("BIOS") ? "bios" : "chaves"));
-            avisos.addView(c);
+            PUi.add(avisos, c, parada == null ? 0 : 8);
         }
         if (!Separa.pendentes.isEmpty()) { LinearLayout c = PUi.listCard(a); Separa.linhas(a, c, 3, null); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
         for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout c = PUi.listCard(a); PaginaSaves.linha(a, c, x, () -> { }); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }

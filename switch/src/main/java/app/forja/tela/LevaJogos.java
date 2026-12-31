@@ -98,7 +98,7 @@ final class LevaJogos {
         c.setOrientation(LinearLayout.VERTICAL);
         if (m.passos.isEmpty()) PUi.add(c, PUi.body(a, m.ficam.isEmpty() ? "Não há nada nas pastas antigas." : "Não há nada para levar. O que está nas pastas antigas continua funcionando lá."), 0);
         else {
-            PUi.add(c, PUi.body(a, "Agora os jogos de todos os consoles ficam juntos em Forja/Jogos, com as atualizações, DLC, traduções e mods. O app pode levar os seus para lá. Nada é copiado nem apagado, e saves, ajustes e capas continuam nos jogos. Se preferir, as pastas antigas continuam valendo."), 0);
+            PUi.add(c, PUi.body(a, "Agora os jogos de todos os consoles ficam juntos em Forja/Jogos, com as atualizações, DLC, traduções e mods. O app pode levar os seus para lá. Nada é copiado nem apagado, e saves, ajustes e capas continuam nos jogos. Se preferir deixar como está, eles continuam funcionando em Forja/Sistema/Dados do app, na pasta de cada console."), 0);
             PUi.add(c, PUi.section(a, "Vai para Forja/Jogos"), 18);
             LinearLayout q = PUi.listCard(a);
             for (Map.Entry<Console, List<String>> e : m.vao.entrySet()) Tela.linha(q, "folder_games", e.getKey().pasta + ": " + (e.getValue().size() == 1 ? "1 item" : e.getValue().size() + " itens"), lista(e.getValue(), 12), (View.OnClickListener) null).value.setMaxLines(20);
@@ -162,17 +162,19 @@ final class LevaJogos {
     }
 
     /** O que o app tinha guardado com o caminho antigo: a versão escolhida de um jogo, por exemplo */
-    static void guardados(Context c, List<Mudanca.Passo> feitos) {
+    static void guardados(Context c, List<Mudanca.Passo> feitos) { guardados(c, feitos, false); }
+    /** soSeHa: um caminho só muda quando no lugar novo há o arquivo ou a pasta; o que ficou no outro lugar continua valendo lá */
+    static void guardados(Context c, List<Mudanca.Passo> feitos, boolean soSeHa) {
         String[] l = new File(c.getDataDir(), "shared_prefs").list((d, n) -> n.endsWith(".xml"));
         if (l == null || feitos.isEmpty()) return;
         for (String n : l) {
             SharedPreferences p = c.getSharedPreferences(n.substring(0, n.length() - 4), Context.MODE_PRIVATE);
             SharedPreferences.Editor e = null;
             for (Map.Entry<String, ?> x : p.getAll().entrySet()) {
-                if (x.getValue() instanceof String) { String v = (String) x.getValue(), q = Mudanca.novo(v, feitos); if (!q.equals(v)) { if (e == null) e = p.edit(); e.putString(x.getKey(), q); } }
+                if (x.getValue() instanceof String) { String v = (String) x.getValue(), q = soSeHa ? app.forja.core.Arrumacao.troca(v, feitos) : Mudanca.novo(v, feitos); if (!q.equals(v)) { if (e == null) e = p.edit(); e.putString(x.getKey(), q); } }
                 else if (x.getValue() instanceof Set) {
                     Set<String> v = new HashSet<>(), q = new HashSet<>();
-                    for (Object o : (Set<?>) x.getValue()) { v.add((String) o); q.add(Mudanca.novo((String) o, feitos)); }
+                    for (Object o : (Set<?>) x.getValue()) { v.add((String) o); q.add(soSeHa ? app.forja.core.Arrumacao.troca((String) o, feitos) : Mudanca.novo((String) o, feitos)); }
                     if (!q.equals(v)) { if (e == null) e = p.edit(); e.putStringSet(x.getKey(), q); }
                 }
             }

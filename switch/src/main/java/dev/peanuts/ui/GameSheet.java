@@ -480,6 +480,12 @@ public final class GameSheet {
         boolean needKeys = !PeanutsPrefs.hasKeys(a), needFonts = !PeanutsPrefs.hasFonts(a);
         if (!building && (needKeys || needFonts)) setup(needKeys, needFonts);
         if (title.base == null) PUi.add(box, info("Nenhum jogo base encontrado. A pasta só tem atualização ou DLC."), gap());
+        // Forja: o que falta, o que fica depois de montar, e se o original já pode sair
+        if (!building && queued == null && title.base != null) {
+            if (!title.base.file.exists() || !directMissing().isEmpty()) ForjaMontado.sumiu(a, box, gap(), title, directMissing(), () -> { Library.removeEntry(a, title.base.file.getPath()); a.finish(); });
+            else if (ready) ForjaMontado.pronto(a, box, gap(), title, this::refresh, this::startBuild);
+            else if (title.base.needsImport()) ForjaMontado.escolha(a, box, gap(), !PeanutsPrefs.directNsp(a) || isDirectBuild() ? null : "Este arquivo não pode ser lido direto: é compactado, tem outros jogos dentro, ou a atualização e a DLC escolhidas pedem a cópia. O app vai fazer a cópia montada.", this::refresh);
+        }
         // a built game: what changed since
         if (ready && !building) {
             UpdateFound.Found f = found();
@@ -709,7 +715,7 @@ public final class GameSheet {
         PUi.add(c, built, 4);
         boolean direct = title.base != null && title.base.isDirect();
         PUi.add(c, PUi.small(a, "Refaz o que não serve mais para esta versão do app e atualiza o app da segunda tela. "
-                + (direct ? "Lê os seus arquivos NSP/XCI originais direto, sem cópia .nup, e é rápido quando pouca coisa mudou."
+                + (direct && !PeanutsPrefs.directNsp(a) ? "Faz a cópia montada, e o jogo passa a rodar sem o original." : direct ? "Lê os seus arquivos NSP/XCI originais direto, sem cópia .nup, e é rápido quando pouca coisa mudou."
                 + (nupForPrograms() != null ? " Ele tem outros jogos dentro, que precisam de um .nup: Montar de novo faz um com os seus arquivos antes (" + nupForPrograms()
                         + ") e apaga a pasta direta quando a montagem fica pronta."
                 : directChoiceOk() ? "" : " A atualização ou DLC escolhida aqui precisa de um .nup: Montar de novo faz um com os seus arquivos antes e apaga a pasta direta quando a montagem fica pronta.")
@@ -777,7 +783,7 @@ public final class GameSheet {
                 : baseGone ? b.file.getName() + " não está mais onde o app encontrou. Toque em Procurar de novo ou escolha a pasta dos jogos outra vez em Ajustes › Biblioteca."
                 : (b.isDirect() ? "NSP/XCI direto: o jogo lê os seus arquivos NSP/XCI originais, sem cópia .nup. Deixe os arquivos onde estão."
                 : b.isDump() ? "Uma pasta de cópia: a montagem usa como está." : b.plainNsp ? "A montagem usa este NSP sem criptografia no próprio lugar." : b.isNup() ? "Um .nup feito com os seus arquivos do jogo: Montar e Montar de novo usam como está. Importar de novo refaz o arquivo."
-                : directNew ? "Um NSP ou XCI: a montagem lê direto, sem cópia .nup (Ajustes › Biblioteca › Ler NSP / XCI direto). Deixe os arquivos originais onde estão."
+                : directNew ? "Um NSP ou XCI: a montagem lê direto, sem cópia .nup (Ajustes › Biblioteca › Ficar só com o arquivo original). Deixe os arquivos originais onde estão."
                 : "Um NSP ou XCI: a montagem importa antes para um arquivo .nup.") , baseName), keys(new String[] {"B", "Voltar"})));
         if (b != null && b.plainNsp) {
             plaintextAddOns(row, list, wide, b);

@@ -66,7 +66,7 @@ public final class PaginaSistema extends Activity {
         for (File f : s.zips) Tela.linha(p, "warning", f.getName(), "Tem BIOS ou chaves dentro. Descompacte o arquivo nesta pasta.", null);
 
         LinearLayout d = Tela.cartao(c, "Opcional");
-        Tela.linha(d, "frame_gen", "Lossless.dll", s.dll != null ? "Encontrado em " + s.dll.getParentFile().getName() : "Só para a geração de quadros LSFG. Coloque o seu em Forja/DLL.", null);
+        Tela.linha(d, "frame_gen", "Lossless.dll", s.dll != null ? "Encontrado em " + s.dll.getParentFile().getName() : "Só para a geração de quadros LSFG. Coloque o seu em Forja/Sistema.", null);
         PUi.add(c, PUi.small(this, "Desinstalar o app não apaga a pasta Forja. Depois de reinstalar, ligue a permissão de arquivos de novo e o app relê tudo sozinho."), 16);
     }
 

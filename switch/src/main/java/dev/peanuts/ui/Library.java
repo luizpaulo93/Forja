@@ -126,6 +126,9 @@ public final class Library {
     private static final Set<String> hiddenUnmounted = Collections.synchronizedSet(new HashSet<>());
     /** gameDir → the wall-clock time {@link #staleGames} first got positive proof it was gone (the review's "two scans at least 60 s apart"
      *  gate); removed the moment any check stops confirming "gone", or the entry leaves upstream's list some other way */
+    /** Forja: os jogos cujo arquivo sumiu de vez, com a pasta dele ainda lá: ficam na lista, marcados */
+    private static final Set<String> goneFiles = Collections.synchronizedSet(new HashSet<>());
+    static boolean gone(String gameDir) { return gameDir != null && goneFiles.contains(gameDir) && !new File(gameDir).exists(); }
     private static final Map<String, Long> missingSince = new java.util.concurrent.ConcurrentHashMap<>();
     private static Build build;   // the running (or stopped) build, kept across activity recreation (the service runs on)
     private static final Handler UI = new Handler(Looper.getMainLooper());
@@ -641,6 +644,7 @@ public final class Library {
             UI.post(() -> {
                 lastTitles = t; everScanned = true;
                 handToRooms(t);
+                ForjaMontado.pergunta(a, t);
                 dev.peanuts.ctl.Ctl.libraryChanged();
                 dev.peanuts.launch.FrontendFolder.changed(a);   // a Rescan brings the Frontend folder up to date too
                 if (current != this) { drainAfterScan(); return; }
@@ -758,7 +762,7 @@ public final class Library {
      */
     private static boolean staleGames(List<Upstream.Entry> list, Activity act) {
         if (act == null) return false;   // nothing to ask the StorageManager/reflection with right now: leave every record exactly as it is, try again next scan
-        Set<String> hiddenNow = new HashSet<>();
+        Set<String> hiddenNow = new HashSet<>(), goneNow = new HashSet<>();
         Set<String> seenThisPass = new HashSet<>();
         int candidates = 0;
         for (Upstream.Entry e : list) {
@@ -776,7 +780,8 @@ public final class Library {
             if (!confirmedAbsent(act, gameDir)) { missingSince.remove(gameDir); continue; }
             long now = System.currentTimeMillis();
             Long since = missingSince.putIfAbsent(gameDir, now);
-            if (since != null && now - since >= 60_000L) { missingSince.remove(gameDir); removeEntry(act, gameDir); }   // confirmed absent on two scans at least 60 s apart: its list entry goes (owner's choice, 2026-11-13)
+            if (since != null && now - since >= 60_000L) goneNow.add(gameDir);   // Forja: o jogo continua na lista e diz o arquivo que falta; tirar é com a pessoa
+            //   // confirmed absent on two scans at least 60 s apart: its list entry goes (owner's choice, 2026-11-13)
         }
         missingSince.keySet().retainAll(seenThisPass);   // an entry gone from upstream's list some other way (the user removed it themselves, etc.) drops its bookkeeping too
         boolean changed;
@@ -785,6 +790,7 @@ public final class Library {
             hiddenUnmounted.clear();
             hiddenUnmounted.addAll(hiddenNow);
         }
+        synchronized (goneFiles) { if (!goneFiles.equals(goneNow)) { changed = true; goneFiles.clear(); goneFiles.addAll(goneNow); } }
         if (changed || candidates > 0) Log.i("peanuts", "[library] stale check: " + candidates + " candidates, " + hiddenNow.size() + " hidden (volume not mounted)");
         return changed;   // a removed entry redraws on its own (removeEntry → rescan)
     }
@@ -794,7 +800,7 @@ public final class Library {
      * goes; the dump, its pack and the saves stay (Add game brings it back). On the UI thread, where upstream itself loads and saves the list, so the two
      * never write it at once. Reached by reflection (Game is package-private upstream). Any failure leaves the entry as it is.
      */
-    private static void removeEntry(Activity act, String gameDir) {
+    static void removeEntry(Activity act, String gameDir) {
         act.runOnUiThread(() -> {
             try {
                 Class<?> g = Class.forName("dev.peanuts.app.Game");
@@ -941,7 +947,7 @@ public final class Library {
             t.home = dev.peanuts.build.NspDirect.gameHome(game);
             t.launch = game;
             t.packDir = e.packDir.isEmpty() ? null : new File(e.packDir);
-            boolean directMissing = t.base.isDirect() && !dev.peanuts.build.NspDirect.missingFiles(game).isEmpty();
+            boolean directMissing = gone(e.gameDir) || t.base.isDirect() && !dev.peanuts.build.NspDirect.missingFiles(game).isEmpty();
             t.status = !Upstream.hasProfile(e.titleId) ? LibraryScanner.Status.NO_PROFILE
                     : directMissing ? LibraryScanner.Status.BUILD : LibraryScanner.Status.READY;
             if (directMissing) t.versionState = LibraryScanner.VersionState.FILE_GONE;
@@ -998,6 +1004,7 @@ public final class Library {
         String id() { return title != null ? title.titleId : entry.titleId; }
         String name() { return title != null ? title.name : entry.name; }
         boolean directMissing() {
+            if (title == null && entry != null && gone(entry.gameDir)) return true;
             if (title != null && title.base != null && title.base.isDirect())
                 return !dev.peanuts.build.NspDirect.missingFiles(title.base.file).isEmpty();
             if (entry != null && entry.gameDir != null) {
@@ -1011,6 +1018,7 @@ public final class Library {
                 if (!Upstream.hasProfile(entry.titleId)) return NO_PROFILE;
                 if (title != null && title.versionState == LibraryScanner.VersionState.FILE_GONE) return BUILD;
                 if (title == null && directMissing()) return BUILD;
+                if (gone(entry.gameDir) && title != null && title.status != LibraryScanner.Status.READY) return BUILD;   // o montado sumiu e o original está aqui: é só montar
                 return READY;
             }
             return title.status == LibraryScanner.Status.READY ? READY : title.status == LibraryScanner.Status.BUILD ? BUILD : NO_PROFILE;

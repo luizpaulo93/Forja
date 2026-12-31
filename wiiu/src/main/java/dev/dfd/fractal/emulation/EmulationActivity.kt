@@ -107,6 +107,7 @@ abstract class EmulationActivity : AppCompatActivity() {
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (processInputEvents && app.forja.core.controle.Controles.troca(event, { dispatchKeyEvent(it) }, { onGenericMotionEvent(it) })) return true   // Forja: os botões que a pessoa corrigiu
         if (processInputEvents) {
             PhysicalMacroEngine.onMotionEvent(event)
         }
@@ -118,6 +119,7 @@ abstract class EmulationActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (processInputEvents && app.forja.core.controle.Controles.troca(event, { dispatchKeyEvent(it) }, { onGenericMotionEvent(it) })) return true
         HotkeyManager.onKeyEvent(event)
 
         // handhelds whose built-in controller reports the back button as part of the gamepad (AYN Odin 3: KEYCODE_BACK

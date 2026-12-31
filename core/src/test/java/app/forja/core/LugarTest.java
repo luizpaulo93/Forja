@@ -65,9 +65,9 @@ public class LugarTest {
         assertEquals(new java.util.TreeSet<>(List.of("pasta", "tres.wua")), j.jogos);
         assertEquals(0, j.faltaEspaco(b, true));
         assertTrue(j.copia(b, "2026-12-31 02h00", true, (f, n, x) -> true));
-        assertEquals("dois!", le(b, "Jogos/pasta/dois.iso")); assertEquals("tres", le(b, "Wii U/Jogos/tres.wua"));
+        assertEquals("dois!", le(b, "Jogos/pasta/dois.iso")); assertEquals("tres", le(b, "Sistema/Dados do app/Wii U/Jogos/tres.wua"));
         assertEquals("um jogo que já está lá não é trocado", "de la", le(b, "Jogos/trocado.iso"));
-        assertEquals("mais novo", le(b, "PS2/Dados/inis/PCSX2.ini")); assertEquals("velho", le(b, "Antes da troca/2026-12-31 02h00/PS2/Dados/inis/PCSX2.ini"));
+        assertEquals("mais novo", le(b, "PS2/Dados/inis/PCSX2.ini")); assertEquals("velho", le(b, "Sistema/Dados do app/Antes da troca/2026-12-31 02h00/PS2/Dados/inis/PCSX2.ini"));
         assertEquals("mais novo", le(b, "PS2/Dados/inis/b.ini"));
         assertEquals("s0", le(b, "Saves/X (PS2) [SLUS-1]/s0.forjasave")); assertEquals("s1", le(b, "Saves/X (PS2) [SLUS-1]/s1.forjasave"));
         assertEquals("m", le(b, "GameCube/Por jogo/Outro nome [gale01]/Mods/m.txt")); assertFalse(new File(b, "GameCube/Por jogo/Nome [GALE01]").exists());
@@ -89,6 +89,32 @@ public class LugarTest {
         assertEquals(java.util.Set.of(), new java.util.HashSet<>(Juncao.plano(b, a, Collections.emptyList(), () -> true).jogos).stream().filter(n -> !n.equals("z.iso")).collect(java.util.stream.Collectors.toSet()));
     }
 
+    /** Um lado já tem as pastas dos consoles dentro de Sistema, o outro ainda não */
+    @Test public void umLadoArrumadoEOutroNao() throws Exception {
+        File a = new File(t.newFolder("a"), "Forja"), b = new File(t.newFolder("b"), "Forja"); String D = "Sistema/Dados do app/";
+        poe(a, D + "PS2/Dados/inis/x.ini", "novo", H + 9_000_000); poe(b, "PS2/Dados/inis/x.ini", "velho", H); poe(a, D + "PS2/Dados/inis/y.ini", "y", H); poe(b, "PS2/Dados/inis/y.ini", "y", H);
+        poe(a, D + "GameCube/Por jogo/Nome [GALE01]/Mods/m.txt", "m", H); poe(b, "GameCube/Por jogo/Outro [gale01]/Mods/n.txt", "n", H);
+        poe(a, D + "Switch/Jogos/Z/z.nup", "zz", H); poe(a, D + "Wii/Dados/w", "w", H); poe(a, "Sistema/prod.keys", "k", H); poe(a, D + "Antes da troca/q/x", "x", H);
+        Juncao j = Juncao.plano(a, b, Collections.emptyList(), () -> true);
+        assertEquals(java.util.Set.of("Z"), j.jogos);
+        assertTrue(j.copia(b, "q", true, (f, x, y) -> true));
+        assertEquals("onde o outro lado as tem", "novo", le(b, "PS2/Dados/inis/x.ini")); assertEquals("velho", le(b, D + "Antes da troca/q/PS2/Dados/inis/x.ini")); assertFalse(new File(b, D + "PS2").exists());
+        assertEquals("m", le(b, "GameCube/Por jogo/Outro [gale01]/Mods/m.txt")); assertEquals("zz", le(b, D + "Switch/Jogos/Z/z.nup")); assertEquals("k", le(b, "Sistema/prod.keys")); assertNull(le(b, D + "Antes da troca/q/x"));
+        assertTrue(Juncao.plano(a, b, Collections.emptyList(), () -> true).itens.isEmpty());
+        // e de volta: do antigo para o arrumado
+        poe(b, "PS2/Dados/inis/so-la.ini", "s", H); poe(b, "DLL/Lossless.dll", "MZ", H);
+        assertTrue(Juncao.plano(b, a, Collections.emptyList(), () -> true).copia(a, "q", true, (f, x, y) -> true));
+        assertEquals("s", le(a, D + "PS2/Dados/inis/so-la.ini")); assertEquals("MZ", le(a, "Sistema/Lossless.dll")); assertFalse(new File(a, "PS2").exists());
+        assertEquals("apontar uma de dentro ainda acha a Forja", a, Lugar.acha(new File(a, D + "PS2/Dados")));
+    }
+
+    @Test public void cartaoComDefeito() throws Exception {
+        File d = t.newFolder("cartao"); Juncao.prova(new File(d, "Forja")); assertEquals(0, d.list().length);
+        assertTrue(Juncao.porque(new IOException("write failed: EROFS (Read-only file system)")).contains("só para leitura")); assertTrue(Juncao.porque(new IOException("write failed: EIO (I/O error)")).contains("deu erro"));
+        assertEquals("acabou o espaço", Juncao.porque(new IOException("ENOSPC"))); assertEquals("outra coisa", Juncao.porque(new IOException("outra coisa")));
+        try { Juncao.prova(new File("/proc/forja")); fail(); } catch (IOException e) { assertTrue(e.getMessage(), e.getMessage().startsWith("não consegui gravar lá: ")); }
+    }
+
     @Test public void pararNoMeioEContinuar() throws Exception {
         File a = new File(t.newFolder("a"), "Forja"), b = new File(t.newFolder("b"), "Forja");
         for (int i = 0; i < 9; i++) poe(a, "Jogos/" + i + ".iso", "jogo " + i, H);
@@ -103,6 +129,6 @@ public class LugarTest {
         // sem os jogos, vão só os dados
         poe(a, "Jogos/novo.iso", "n", H); poe(a, "PS2/Dados/x.ini", "x", H);
         assertTrue(Juncao.plano(a, b, Collections.emptyList(), () -> true).copia(b, "x", false, (f, x, y) -> true));
-        assertNull(le(b, "Jogos/novo.iso")); assertEquals("x", le(b, "PS2/Dados/x.ini"));
+        assertNull(le(b, "Jogos/novo.iso")); assertEquals("x", le(b, "Sistema/Dados do app/PS2/Dados/x.ini"));
     }
 }

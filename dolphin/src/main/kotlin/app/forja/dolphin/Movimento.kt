@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
 import app.forja.core.Pastas.Console
+import app.forja.core.controle.Controles as Ordem
 import app.forja.core.movimento.Jogadores
 import app.forja.movimento.CartaoMovimento.Botao
 import app.forja.movimento.CenaMovimento
@@ -68,9 +69,8 @@ object Movimento : CenaMovimento.Console {
         val d = e.device ?: return
         val eixos = if (d.getMotionRange(MotionEvent.AXIS_Z) != null && d.getMotionRange(MotionEvent.AXIS_RZ) != null) intArrayOf(MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ) else intArrayOf(MotionEvent.AXIS_RX, MotionEvent.AXIS_RY)
         if (eixos.none { abs(e.getAxisValue(it)) > .15f }) return
-        val agora = SystemClock.elapsedRealtime()
-        // dois controles com o mesmo nome não se distinguem aqui: a mira espera nos dois
-        for (j in 0 until x.pessoas) if (Controles.nomeDe(j) == d.name) alavanca[j] = agora
+        val j = Ordem.vaga(d.id)
+        if (j in 0 until x.pessoas) alavanca[j] = SystemClock.elapsedRealtime()
     }
 
     override fun manda(j: Jogadores, nanos: Long) {

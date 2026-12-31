@@ -51,6 +51,7 @@ class JogoWiiU : EmulationActivity() {
         Ponto.tela = this
         Iniciador.erro?.let { avisa("O motor do Wii U não abriu neste aparelho: $it") }
         if (podeAbrir) AbertoMais.abriu(this, "wiiu", chave)
+        app.forja.core.controle.Controles.comeca(this, 8)
         super.onCreate(savedInstanceState)
         if (!podeAbrir) return
         window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }

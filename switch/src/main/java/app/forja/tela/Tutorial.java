@@ -70,23 +70,26 @@ public final class Tutorial extends Activity {
         c.p("Confira o espaço livre", "Um disco de PS2 ocupa até 8 GB. Um jogo de Switch montado ocupa mais ou menos o tamanho dele outra vez. Deixe pelo menos 20 GB livres.");
 
         c = novo("pastas", COMECAR, "folder", "As três pastas", "Sistema, Jogos e Saves, dentro da pasta Forja", false);
-        c.p("Forja/Sistema", "Só o que faz os consoles ligarem: a BIOS do PS2, o prod.keys e o firmware do Switch. Pode soltar tudo junto: o app descobre o que é cada um.", "Abrir a pasta", pasta(f.sistema()));
+        c.p("Forja/Sistema", "Só o que faz os consoles ligarem: a BIOS do PS2, o prod.keys e o firmware do Switch. O Lossless.dll do programa Lossless Scaling, se você o comprou, também vai aqui. Pode soltar tudo junto: o app descobre o que é cada um.", "Abrir a pasta", pasta(f.sistema()));
         c.p("Forja/Jogos", "Todo o resto, de todos os consoles, junto: os jogos e também atualizações, DLC, patches, traduções, legendas, dublagens, mods e texturas. O app olha dentro de cada arquivo e descobre o console e o jogo.", "Abrir a pasta", pasta(f.tudo()));
         c.p("Forja/Saves", "Os saves de todos os jogos, com uma pasta para cada um e a data e a hora no nome de cada save. O app cuida dela. Para levar os saves a outro aparelho, copie esta pasta para lá.", "Abrir a pasta", pasta(f.saves()));
         c.p("Pode ter pastas dentro de Jogos", "Se quiser organizar, crie as pastas que preferir dentro de Forja/Jogos. O nome não importa. Jogos em BIN precisam do CUE junto, e o jogo de Wii U em pasta fica como está, com code, content e meta.");
-        c.p("Jogos em outra pasta", "Se quiser deixar só alguns jogos em outro lugar, toque em Adicionar pasta de jogos, nos Ajustes de qualquer console. Ela também aceita tudo misturado, e o app não tira nada dela. Para passar o Forja inteiro para o cartão SD, veja o próximo capítulo.");
-        c.p("Quem já usava o Forja", "As pastas antigas, uma para cada console, continuam funcionando. Em Ajustes, toque em Levar os jogos para Forja/Jogos para juntar tudo. O app mostra antes o que vai mudar de lugar, e nada é apagado.");
-        c.p("As outras pastas", "As pastas com o nome de cada console são do app: em Por jogo ele guarda, já separado, o que é de cada jogo, e em Dados fica a memória do console. Você não precisa mexer nelas. Em Forja/DLL vai o Lossless.dll do programa Lossless Scaling, se você tiver comprado, para a geração de quadros LSFG.");
+        c.p("Jogos em outra pasta", "Se quiser deixar só alguns jogos em outro lugar, toque em Adicionar pasta de jogos, nos Ajustes de qualquer console. Ela também aceita tudo misturado, e o app não tira nada dela. Para usar o cartão SD, veja o próximo capítulo.");
+        c.p("Quem já usava o Forja", "As pastas antigas, uma para cada console, vão sozinhas para Forja/Sistema, em Dados do app, e o que há nelas continua funcionando. Os jogos podem ir para Forja/Jogos: em Ajustes, toque em Avançado e em Levar os jogos para Forja/Jogos. O app mostra antes o que vai mudar de lugar, e nada é apagado.");
+        c.p("A pasta Dados do app", "Fica dentro de Sistema e é do próprio app: a memória de cada console, os jogos de Switch montados e, já separado, o que é de cada jogo. Você não precisa mexer nela, e não a apague.");
         c.p("Copiar do computador", "Ligue o aparelho pelo cabo USB, toque na notificação de USB do Android e escolha Transferir arquivos. No computador, abra a memória interna e a pasta Forja.");
 
-        c = novo("cartao", COMECAR, "storage", "O Forja no cartão SD", "Jogos, saves, BIOS e dados, tudo no cartão", true);
-        c.p("Copie a pasta, se quiser", "Pelo gerenciador de arquivos, copie a pasta Forja do aparelho para o cartão SD. Não é obrigatório: na troca, o app leva o que faltar.");
-        c.p("Abra Onde fica o Forja", "Em Ajustes, toque em Onde fica o Forja e depois em Cartão SD. Se a pasta estiver com outro nome ou dentro de outra, toque em Escolher a pasta e aponte para ela.", "Abrir agora", (t, v) -> t.startActivity(new Intent(t, PaginaLugar.class)));
-        c.p("Veja o que muda e toque em Trocar", "O app compara as duas pastas e mostra o que já está no cartão e o que falta. Se um save for diferente nos dois lugares, vale o mais recente, e os dois ficam guardados. Depois ele fecha e abre de novo, já usando o cartão.");
+        c = novo("cartao", COMECAR, "storage", "Aparelho ou cartão SD", "Tudo no cartão, ou cada console num lugar", false);
+        c.p("Os dois ao mesmo tempo", "O app abre os jogos da pasta Forja do aparelho e da pasta Forja do cartão SD, juntos na mesma lista. Um jogo que está nos dois lugares aparece uma vez só.");
+        c.p("Tudo para o cartão, com um toque", "Em Ajustes, Aparelho ou cartão SD, toque em Passar tudo para o cartão SD. O app cria as pastas no cartão, mostra antes o que vai, copia e confere. Vão os jogos, os saves, a BIOS, as chaves e os jogos de Switch montados.", "Abrir agora", (t, v) -> t.startActivity(new Intent(t, PaginaLugar.class)));
+        c.p("Se parar no meio", "Pode ser o app fechado, a bateria que acabou ou o cartão que saiu: ao abrir o Forja, a passagem continua de onde parou, também no meio de um arquivo grande. Um jogo só ganha o lugar novo depois de inteiro e conferido, e o de antes continua funcionando. Com a tela apagada ela segue. Se foi você que cancelou, toque em Continuar, na tela inicial.");
+        c.p("Ou um console por vez", "Na mesma página, cada console tem dois botões: Aparelho e Cartão SD. Toque no lugar que quer e pronto. Sistema e Saves têm uma linha só para eles.");
+        c.p("Só as pastas", "Toque em Só criar as pastas no cartão para copiar os jogos você mesmo, pelo gerenciador de arquivos ou pelo computador. Eles vão em Forja/Jogos, no cartão.");
+        c.p("Ter o espaço de volta", "Depois de passar, o app pergunta se você quer apagar as cópias que ficaram. Ele só apaga o que está igual no outro lugar. Para decidir depois, toque em Avançado e em Liberar espaço.");
+        c.p("Saves diferentes nos dois lugares", "Vale o mais recente, e os dois ficam guardados.");
         c.p("O que fica no aparelho", "Só o app, os ajustes, as capas e os sombreadores prontos do Wii e do GameCube, que ele lê o tempo todo.");
-        c.p("A pasta de antes", "O app não a apaga. Abra alguns jogos e veja se está tudo certo. Depois, se quiser o espaço de volta, apague a pasta Forja do aparelho no gerenciador de arquivos.");
-        c.p("Se o cartão sair", "O app avisa e espera. Nada é criado em outro lugar, e ao voltar o cartão tudo continua. Não tire o cartão com um jogo aberto.");
-        c.p("Voltar para o aparelho", "Na mesma página, toque em Memória do aparelho. O app traz os saves mais recentes e o que faltar.");
+        c.p("Se o cartão sair ou falhar", "Os jogos dele somem da lista e voltam com ele. Se Sistema também está no cartão, o app avisa e espera. Um cartão com defeito, ou que não aceita gravar, para a cópia: o app diz o motivo e nada muda. Não tire o cartão com um jogo aberto.");
+        c.p("Voltar para o aparelho", "Na mesma página, toque em Trazer tudo para o aparelho.");
 
         c = novo("bios", PRECISA, "memory", "A BIOS do PS2", "Tirada do seu console, uma vez só", true);
         c.p("O que é", "A BIOS é o programa que liga o PlayStation 2. Sem ela nenhum jogo abre. O Forja não traz uma: ela pertence à Sony, e a sua sai do seu próprio console.");
@@ -120,14 +123,14 @@ public final class Tutorial extends Activity {
         c.p("Copie do seu console", "Com o programa caseiro nxdumptool, copie o cartucho em XCI ou o jogo baixado em NSP para o cartão SD. O mesmo programa copia as atualizações e as DLC.");
         c.p("Formatos aceitos", "NSP, NSZ, XCI, XCZ e NUP. Também vale a pasta do jogo já aberta.");
         c.p("Copie para a pasta", "O jogo, a atualização e a DLC vão juntos em Forja/Jogos.", "Abrir a pasta", pasta(f.tudo()));
-        c.p("Procure", "Volte para a tela inicial, aba Switch. O jogo aparece sozinho. Se não aparecer, toque em Procurar de novo nos Ajustes, em Biblioteca.");
+        c.p("Procure", "Volte para a tela inicial, aba Switch. O jogo aparece sozinho. Se não aparecer, toque em Atualizar.");
         c.p("Veja se o jogo está na lista", "No Switch, o Forja transforma cada jogo em um programa para o seu aparelho, e isso precisa de um kit feito para ele. O capítulo Atualizações, DLC e versões mostra os jogos e as versões.", "Ver a lista", (t, v) -> abre(t, "versoes"));
 
         c = novo("versoes", JOGOS, "update", "Atualizações, DLC e versões", "Que versão cada jogo aceita", false);
         c.p("Por que a versão importa", "Cada kit é feito para versões exatas do jogo. Se o seu jogo está em outra versão, o botão Montar fica apagado e a tela diz qual versão falta.");
         c.p("Onde pôr a atualização", "Copie a atualização do seu console com o nxdumptool e coloque em Forja/Jogos, junto do jogo. Não é preciso instalar: o app junta a base e a atualização ao montar.", "Abrir a pasta", pasta(f.tudo()));
         c.p("DLC", "Coloque em Forja/Jogos antes de montar. Se puser depois, monte de novo para ela entrar.");
-        c.p("Kits novos", "Os kits já vêm no app e funcionam sem internet. Com internet, o app procura os mais novos sozinho e confere a assinatura de cada um. Você pode desligar isso em Ajustes, App, Kits de montagem.");
+        c.p("Kits novos", "Os kits já vêm no app e funcionam sem internet. Com internet, o app procura os mais novos sozinho e confere a assinatura de cada um. Você pode desligar isso em Ajustes, Avançado, App, Kits de montagem.");
 
         c = novo("montar", JOGOS, "build", "Montar o jogo", "Uma vez por jogo, e depois é só jogar", true);
         c.p("Toque em Montar", "Abra o jogo na tela inicial e toque em Montar. É preciso ter antes as chaves, o firmware e a versão certa do jogo. Se faltar algo, a própria tela diz o quê.");
@@ -135,6 +138,9 @@ public final class Tutorial extends Activity {
         c.p("Se parar", "Nada se perde. Toque em Retomar e ela continua de onde estava.");
         c.p("O driver de vídeo", "Em aparelhos com GPU Xclipse, como o Galaxy S26 FE, o driver da Samsung deixa a tela preta. O app oferece um driver próprio, que ainda é experimental: aceite para ver a imagem e salve seus outros trabalhos antes. Em aparelhos com GPU Adreno, como o Galaxy Tab S9, o driver do próprio aparelho já serve para muitos jogos. Se a imagem falhar, troque pelo Turnip na tela do driver, em Baixar. Dá para voltar ao driver do sistema com um toque.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
         c.p("Jogue", "O botão vira Jogar. Montar de novo só é preciso quando você muda a versão ou a DLC do jogo.");
+        c.p("Depois, pode tirar o original", "O jogo montado roda sozinho, sem o XCI ou o NSP. Quando já dá para tirar, a página do jogo diz. Apague por ali, ou mova o arquivo para o computador ou para a nuvem. Guarde uma cópia: uma atualização futura precisa dele. Para atualizar, ponha o original de volta em Forja/Jogos com a atualização e monte de novo; o jogo e os saves continuam os mesmos.");
+        c.p("Ou ficar só com o original", "Antes de montar, a página pergunta o que fica. Em Só o original, o app não faz a cópia e gasta menos espaço, mas esse arquivo precisa continuar onde está.");
+        c.p("Se desinstalar o app", "A parte preparada para o seu aparelho sai junto com ele. A cópia montada continua em Forja/Sistema, e basta tocar em Montar outra vez, sem o original.");
 
         c = novo("snes_jogos", JOGOS, "cartridge", "Pôr jogos de Super Nintendo", "Dos seus cartuchos para o aparelho", true);
         c.p("Copie o cartucho", "Um leitor de cartuchos ligado ao computador por USB copia o jogo e o save. Há um de projeto aberto, o Cartridge Reader do sanni, que lê Super Nintendo e Nintendo 64.");
@@ -238,7 +244,10 @@ public final class Tutorial extends Activity {
         c.p("O driver de vídeo do Switch", "Quando a imagem de um jogo de Switch falha, trocar o driver costuma resolver. Dá para voltar ao do sistema com um toque.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
 
         c = novo("controles", CONTROLES, "controller", "Controles", "Na tela, por Bluetooth, por cabo ou pela câmera", false);
-        c.p("Controle físico", "Ligue o controle no Android, por Bluetooth ou USB, antes de abrir o jogo. Ele funciona sozinho em todos os consoles.");
+        c.p("Ligue e jogue", "Ligue o controle no Android, por Bluetooth ou por cabo. Ele já funciona em todos os consoles, com os botões no lugar.");
+        c.p("Vários controles", "Cada um é um jogador, na ordem em que foram ligados, mesmo que sejam iguais. Se um desligar no meio do jogo, ligue de novo: ele volta para o mesmo jogador. Quantos jogam juntos depende do jogo.");
+        c.p("Mudar a ordem ou um botão", "Em Ajustes, Controles, aperte um botão para ver qual controle é qual. Toque nele para mudar o jogador ou corrigir um botão errado. A correção vale para aquele controle em todos os consoles.", "Abrir Controles", (t, v) -> t.startActivity(new Intent(t, PaginaControles.class)));
+        c.p("Três ou quatro no PS2", "Ligue todos os controles antes de abrir o jogo. O app põe sozinho o adaptador de quatro jogadores do PS2, e só os jogos feitos para ele aceitam mais de dois.");
         c.p("Botões na tela", "Aparecem quando não há controle. Tamanho, lugar e transparência mudam no menu dentro do jogo.");
         c.p("Menu dentro do jogo", "Deslize a partir da borda da tela ou use Voltar do Android. Dali você salva, muda ajustes e sai.");
         c.p("Movimento no Wii", "O app usa o giroscópio do controle, ou o do próprio aparelho. Para apontar, toque na tela ou use o analógico direito.");
@@ -246,14 +255,15 @@ public final class Tutorial extends Activity {
         c.p("Botões com o corpo", "Nos jogos de esporte, o braço livre erguido acima da cabeça é o A, e aberto para o lado é o B. No boliche do Wii Sports, deixe o braço aberto, balance a outra mão e feche o braço na hora de soltar a bola.");
 
         c = novo("problemas", PROBLEMAS, "question", "Quando algo dá errado", "Os problemas mais comuns e a saída", false);
-        c.p("Jogo de Switch com som e tela preta", "É o driver de vídeo. Em Ajustes, Gráficos, Driver de vídeo, escolha o RADV, que vem no Forja para GPU Xclipse, ou o Turnip, em GPU Adreno.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
+        c.p("Jogo de Switch com som e tela preta", "É o driver de vídeo. Em Ajustes, Avançado, Gráficos, Driver de vídeo, escolha o RADV, que vem no Forja para GPU Xclipse, ou o Turnip, em GPU Adreno.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
         c.p("O jogo ou o aparelho reiniciou com o driver", "Volte ao driver do sistema. O app também pergunta isso na próxima vez que abrir.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
         c.p("O firmware não abre", "Quase sempre as chaves são mais antigas do que ele. Tire chaves novas do seu console, ou use o firmware da mesma época das chaves.", "Conferir", SISTEMA);
         c.p("O botão Montar está apagado", "Leia a linha embaixo dele. Os motivos são: faltam chaves ou firmware, o jogo está em uma versão que o kit não aceita, ou falta espaço.", "Versões aceitas", (t, v) -> abre(t, "versoes"));
         c.p("O jogo não aparece", "Confira se está em Forja/Jogos e toque em Atualizar: o app diz o que não reconheceu e por quê. Arquivos .rar precisam ser descompactados, e os .7z também, no PS2 e no Switch. Se ainda está copiando, espere terminar.");
+        c.p("Diz que falta um arquivo", "O jogo continua na lista quando o arquivo dele some. A página diz qual é. Ponha de volta em Forja/Jogos e toque em Atualizar.");
         c.p("Está lento", "Abaixe a Resolução na página do jogo, feche outros apps e tire o aparelho do sol: quente, ele fica mais lento. Em aparelhos Samsung, ligue o modo de desempenho nas Configurações.");
         c.p("O jogo de PS2 trava em um ponto", "Tente trocar o renderizador em Imagem, na página do jogo, ou desligar patches e texturas.");
-        c.p("Quero contar um problema", "Em Ajustes, Ajuda, toque em Teste do aparelho ou em Compartilhar relatório. O texto diz qual é o aparelho, o driver e o que falhou. Nada é enviado sozinho.");
+        c.p("Quero contar um problema", "Em Ajustes, Avançado, Ajuda, toque em Teste do aparelho ou em Compartilhar relatório. O texto diz qual é o aparelho, o driver e o que falhou. Nada é enviado sozinho.");
     }
 
     private static Capitulo novo(String chave, String grupo, String icone, String titulo, String linha, boolean numerado) {

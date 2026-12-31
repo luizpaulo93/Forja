@@ -5,6 +5,19 @@
 - A câmera entrega ao jogo a força e o giro, como o controle da Nintendo. Nos esportes, o braço livre faz o A e o B.
 - Os controles ligados continuam valendo nos menus, nas escolhas e nos botões, um para cada pessoa na câmera. Se preferir, eles são outros jogadores.
 
+## Forja 0.1.20
+
+- Na pasta Forja ficam à vista só três pastas: Sistema, Jogos e Saves. As de cada console, que são do próprio app, foram para dentro de Sistema, em Dados do app. O app faz isso sozinho ao abrir, sem perder saves, mods, texturas nem jogos de Switch montados.
+- Aparelho ou cartão SD: passe tudo com um toque, ou escolha um lugar para cada console. O app abre os jogos dos dois ao mesmo tempo e não repete o que está nos dois.
+- Nada é apagado sem o seu toque, e só depois de conferir a cópia. Um cartão que falha ou não aceita gravar para tudo, com o motivo.
+- Se a passagem para o cartão parar no meio, até com o aparelho desligado, ela continua de onde estava quando você abre o Forja.
+- Ajustes mais simples: o que se usa no dia a dia fica à vista, e o resto em Avançado.
+- O jogo de Switch montado roda sem o arquivo original. A página do jogo diz quando ele já pode sair, e antes de montar você escolhe se fica só o montado ou só o original.
+- Quando o arquivo de um jogo de Switch some, o jogo continua na lista e diz o que falta.
+- Controles: ligue por Bluetooth ou cabo e jogue, em todos os consoles, com até quatro ao mesmo tempo, mesmo iguais. Um que cai volta para o mesmo jogador. Uma tela só mostra quem é quem e corrige um botão errado em todos os consoles.
+- O Lossless.dll agora vai em Forja/Sistema, e o arquivo único de saves é criado em Forja/Saves.
+- A pasta de cada save de PS2 sai sempre com o nome do jogo; uma que tenha ficado só com o código ganha o nome.
+
 ## Forja 0.1.9
 
 - Três pastas para o app inteiro: Sistema, para a BIOS, as chaves e o firmware; Jogos, para todo o resto, de todos os consoles junto; e Saves.

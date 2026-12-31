@@ -3,8 +3,10 @@ package app.forja.wiiu
 
 import android.content.Context
 import android.util.Log
+import android.view.InputDevice
 import app.forja.core.Contrato
 import app.forja.core.Pastas.Console
+import app.forja.core.controle.Controles
 import app.forja.core.movimento.Jogadores
 import app.forja.movimento.CartaoMovimento.Botao
 import app.forja.movimento.CenaMovimento
@@ -43,18 +45,19 @@ object Movimento : CenaMovimento.Console {
         return (if (ativo) l + (0 until e!!.pessoas).map { NativeInput.ControllerInfo(-77 - it, nome(it), "Câmera ${it + 1}", hasRumble = false, hasMotion = true) } else l).toTypedArray()
     }
 
-    /** Os botões dos controles de verdade vão para o Wii Remote da câmera, ou cada um para uma vaga depois das dela. Nada disto fica guardado */
+    /** O controle de cada jogador aperta os botões do Wii Remote dele na câmera, nos menus e no jogo; os que sobram são os jogadores seguintes. Nada disto fica guardado */
     @JvmStatic
     fun mapeia(c: Context) {
         val x = e
         if (!ativo || x == null) return
-        val l = AutoControllerMapping.listAutoMappableControllers()
-        val donos = (VAGA until NativeInput.MAX_CONTROLLERS).associateWithTo(HashMap<Int, Set<String>>()) { NativeInput.getMappedControllerDescriptors(it).toSet() }
-        for (d in l) {
-            if (donos.values.any { d.descriptor in it }) continue   // já tem a sua vaga, e não muda dela quando outro controle sai
-            // o primeiro controle é do primeiro na câmera, o segundo do segundo; quem sobra é outro jogador
-            val vaga = ((if (x.ajuda) VAGA else VAGA + x.pessoas) until NativeInput.MAX_CONTROLLERS).firstOrNull { v -> l.none { it.descriptor in donos.getValue(v) } } ?: return
-            donos[vaga] = donos.getValue(vaga) + d.descriptor
+        fun tem(vaga: Int, d: InputDevice) = d.descriptor in NativeInput.getMappedControllerDescriptors(vaga)
+        for (d in AutoControllerMapping.listAutoMappableControllers()) {
+            val j = Controles.vaga(d.id)
+            if (j < 0) continue
+            val vaga = VAGA + if (x.ajuda) j else x.pessoas + j
+            if (vaga >= NativeInput.MAX_CONTROLLERS || tem(vaga, d)) continue
+            // um controle é de um jogador só; a vaga 0 é o GamePad, com a tela de toque
+            for (v in VAGA until NativeInput.MAX_CONTROLLERS) if (tem(v, d)) for (b in NativeInput.getControllerMappings(v).keys.toList()) NativeInput.clearControllerMapping(v, b)
             if (vaga >= VAGA + x.pessoas && !(NativeInput.saveControllerTypeProfile(PRO, NativeInput.EmulatedControllerType.PRO) && NativeInput.useControllerProfileInRunningGame(vaga, PRO))) continue
             InputMapper.mapAllInputs(d.id, vaga, AutoControllerMapping.defaultLayout(c))
         }

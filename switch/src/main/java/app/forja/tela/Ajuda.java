@@ -126,7 +126,6 @@ public final class Ajuda {
         Pastas f = Forja.PASTAS;
         switch (qual) {
             case "sistema": return f.sistema();
-            case "dll": return f.dll();
             case "jogos": return f.tudo();
             case "saves": return f.saves();
             case "ps2_porjogo": return f.porJogo(Pastas.Console.PS2);

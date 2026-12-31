@@ -468,6 +468,8 @@ object ControllerMappings {
     private const val KEY_MULTITAP = "pad.multitap.enabled"
     /** Runtime (per-game aware): the running game's own value, else global. Read at boot. */
     fun multitapEnabled(): Boolean = resolveBoolean(KEY_MULTITAP, false)
+    /** Forja: a pessoa já mexeu nisto, neste jogo ou em todos; sem isso o app decide pelo número de controles */
+    fun multitapEscolhido(): Boolean = MainActivityRuntime.prefs.contains(KEY_MULTITAP) || runtimeSerial()?.let { MainActivityRuntime.prefs.contains(gameKey(it, KEY_MULTITAP)) } == true
     /** Scope-explicit, for the Controls tab. */
     fun multitapEnabledScope(serial: String?): Boolean = scopedBoolean(KEY_MULTITAP, serial, false)
     fun setMultitapEnabled(on: Boolean, serial: String? = null) {

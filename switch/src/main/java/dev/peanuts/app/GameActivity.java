@@ -1,5 +1,6 @@
 package dev.peanuts.app;
 
+import app.forja.core.controle.Controles;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -1711,13 +1712,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 return pl;
             }
             @Override public int player(int id) { return Native.devicePlayer(MovimentoSwitch.de(id)); }
-            @Override public void release(int id) { MovimentoSwitch.saiu(id); Native.deviceRemoved(id); Native.note("input: device " + id + " lets its player go: the game is on a TV or monitor with a controller"); }
+            @Override public void release(int id) { Native.deviceRemoved(id); Native.note("input: device " + id + " lets its player go: the game is on a TV or monitor with a controller"); }
         }, Prefs.padFirst(this), onTv());
         rotationWatch.displaysChanged = () -> { if (order != null) order.tv(onTv()); };   // docking, a TV or monitor connected or gone
         ui.postDelayed(padPlayers, 1000);
         MovimentoSwitch.comecou(this, resumedNow, paused);   // Forja
         java.util.List<PadOrder.Pad> now = new java.util.ArrayList<>();
+        Controles.comeca(this, 8);   // Forja: quem é cada jogador, igual em todos os consoles
         for (int id : inputManager.getInputDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (gamepadLike(d)) now.add(pad(d)); }
+        now.sort(java.util.Comparator.comparingInt(p -> { int v = Controles.vaga(p.id); return v < 0 ? Integer.MAX_VALUE : v; }));
         order.start(now);   // best first: an external controller is player 1 before a phone's own gamepad-like device (PadOrder)
         usbPads = new UsbPad(this, ui, new UsbPad.Host() {   // after the order: a USB controller connected now joins as one plugged in during the game
             @Override public void connected(PadOrder.Pad p) { if (order != null) order.connected(p); }
@@ -2121,14 +2124,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     @Override public void onInputDeviceAdded(int id) {
         InputDevice d = InputDevice.getDevice(id);
-        if (order != null && gamepadLike(d)) order.connected(pad(d));
+        int v = Controles.entrou(id);
+        if (order != null && gamepadLike(d)) {
+            int before = order.known().size();
+            if (order.connected(pad(d))) order.inPlace(Controles::vaga);
+            if (v > 0 && before > 0) dev.peanuts.ui.Toasts.makeText(this, "Jogador " + (Native.devicePlayer(MovimentoSwitch.de(id)) + 1) + ": " + d.getName(), android.widget.Toast.LENGTH_SHORT).show();
+        }
         deviceAxes.remove(id);
     }
     @Override public void onInputDeviceRemoved(int id) {
-        Native.deviceRemoved(id); deviceAxes.remove(id);
+        Native.deviceRemoved(id); deviceAxes.remove(id); Controles.saiu(id);
         if (padMotion != null) padMotion.detach(id);
         if (order != null) order.removed(id);
-        MovimentoSwitch.saiu(id);
         if (pads.remove(id)) {   // reroute rumble when a gamepad disconnects
             if (pads.isEmpty()) controls.setGamepad(false);   // the last one gone: Auto shows the on-screen controls again
             if (rumble != null) rumble.reroute(pads);
@@ -2148,6 +2155,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (prewarmCover != null && gamepad(e.getSource())) return super.dispatchKeyEvent(e);   // Preparing shaders: the pad moves over its buttons; nothing goes to the game or the panel under it
         if (dev.peanuts.ui.StartCover.takesPad() && gamepad(e.getSource())) return super.dispatchKeyEvent(e);   // the start screen's failure card: the pad moves over Share log and Close
         if (panel == null) return super.dispatchKeyEvent(e);   // no host for this game (onCreate): only the message is shown
+        if (Controles.troca(e, this::dispatchKeyEvent, this::dispatchGenericMotionEvent)) return true;   // Forja: os botões que a pessoa corrigiu para este controle
         e = InGamePanel.minusKey(this, e, prewarmCover != null || paused || !input || dev.peanuts.ui.StartCover.takesPad());   // a controller without a Select button has its − on Back (#2983)
         // A controller opens and closes the in-game panel (PadPanel.Combo: Home, or − and + held; Settings › Controller: in-game panel); while it is open the pad moves
         // through it and the game gets no pad keys. A key the panel took a press of stays the panel's until it comes up
@@ -2210,6 +2218,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     @Override public boolean onGenericMotionEvent(MotionEvent e) {
         if (dev.peanuts.build.ShaderCapture.active(this)) return true;   // no gameplay input during preparation
+        if (Controles.troca(e, this::dispatchKeyEvent, this::dispatchGenericMotionEvent)) return true;
         if (InGamePanel.menuMotion(this, e)) return true;   // the stick moves the game menu's selection
         if (panel != null && panel.isOpen() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) return panel.padMotion(e);   // the panel's, never the game's
         PadOrder.Pad usb = usbPads == null ? null : usbPads.pad(e.getDeviceId());   // a controller Peanuts reads over USB (UsbPad): no Android device, its axes are its reports'

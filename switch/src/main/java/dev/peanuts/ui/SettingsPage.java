@@ -238,8 +238,25 @@ public final class SettingsPage {
         h.addView(title, PUi.weight());
         h.addView(iconButton(a, "search", R.drawable.ic_search, "Buscar nos ajustes", v -> openSearch(a)));
         col.addView(h);
-        app.forja.tela.Inicio.linhaSistema(a, col);   // Forja: a pasta Sistema dos dois consoles e os ajustes do PS2
-        if (!tablet) { overview(a, col); return col; }
+        app.forja.tela.Inicio.linhaSistema(a, col);   // Forja: o essencial de todos os consoles; as seções só aparecem com Avançado aberto
+        LinearLayout more = new LinearLayout(a);
+        more.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout list = PUi.add(col, PUi.listCard(a), 14);
+        PUi.Setting adv = new PUi.Setting(a, "", "Avançado", null).value("Todos os outros ajustes, em " + SettingsSections.ALL.size() + " grupos. Quase ninguém precisa mudar");
+        tileIcon(adv.view, "settings");
+        adv.toggle(a, advanced, (b, on) -> { advanced = on; more.setVisibility(on ? View.VISIBLE : View.GONE); });
+        adv.view.setOnClickListener(v -> adv.toggle.toggle());
+        list.addView(adv.view);
+        more.setVisibility(advanced ? View.VISIBLE : View.GONE);
+        app.forja.tela.Inicio.linhasAvancadas(a, more);
+        sections(a, more);
+        PUi.add(col, more, 0);
+        return col;
+    }
+    private static boolean advanced;   // Forja: fechado cada vez que o app abre
+
+    private static void sections(Activity a, LinearLayout col) {
+        if (!tablet) { overview(a, col); return; }
         int avail = Math.min(a.getResources().getConfiguration().screenWidthDp, PAGE_DP) - 40;
         int cols = Math.max(3, Math.min(5, avail / 160));
         LinearLayout row = null;
@@ -256,7 +273,6 @@ public final class SettingsPage {
             lp.setMarginStart(PUi.dp(a, 12));
             row.addView(new android.widget.Space(a), lp);
         }
-        return col;
     }
 
     /** One section's tile: a card with its icon, its name and its line; a tap or A opens the section */
@@ -498,6 +514,9 @@ public final class SettingsPage {
     }
 
     /** A section's tile, card or row of the sections was pressed: its page shows */
+    /** Forja: a section's page, from the list of all consoles */
+    static void abre(String key) { direct = false; show(key, true); }
+
     private static void open(View v, String key) {
         Haptics.play(v, Haptics.Word.CLICK);
         direct = false;

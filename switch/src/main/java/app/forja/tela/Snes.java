@@ -44,7 +44,7 @@ public final class Snes {
         FORCA = new Opcoes.Opcao("forca", "Controle", "touch_controls", "Transparência dos botões", "", "45", "15", "Quase invisíveis", "30", "Leves", "45", "Médios", "70", "Fortes"),
         VIBRA = new Opcoes.Opcao("vibra", "Controle", "touch_controls", "Vibrar ao tocar", "", "1", "0", "Não", "1", "Sim"),
         TROCA = new Opcoes.Opcao("troca", "Controle", "controller", "Botões do controle", "Pelo lugar, o botão de baixo é sempre o B do Super Nintendo", "lugar", "lugar", "Pelo lugar", "letra", "Pela letra"),
-        PORTA2 = new Opcoes.Opcao("porta2", "Controle", "controller", "Segunda entrada", "", "1", "1", "Controle", "257", "Adaptador para até 5 jogadores", "2", "Mouse, pelo toque na tela").reabre(),
+        PORTA2 = new Opcoes.Opcao("porta2", "Controle", "controller", "Segunda entrada", "", "auto", "auto", "Automático: um controle, ou o adaptador com três ou mais", "1", "Controle", "257", "Adaptador para até 5 jogadores", "2", "Mouse, pelo toque na tela").reabre(),
         RETOMA = new Opcoes.Opcao("retoma", "Geral", "saves", "Abrir de onde parou", "O jogo volta no ponto exato em que você saiu", "1", "0", "Não", "1", "Sim"),
         MEDIDOR = new Opcoes.Opcao("medidor", "Geral", "text", "Mostrar quadros por segundo", "", "0", "0", "Não", "1", "Sim");
 

@@ -185,7 +185,7 @@ object Preparo {
 
     /** Lossless.dll da pessoa, da pasta DLL do Forja: com ela, os quadros criados podem usar o motor do Lossless Scaling */
     private fun dll() {
-        val f = Dados.acha(Dados.PASTAS.dll(), "Lossless.dll", 1) ?: return
+        val f = Dados.acha(Dados.PASTAS.sistema(), "Lossless.dll", 1) ?: return
         runCatching {
             val alvo = File(NativeFrameGen.getLosslessDllPath())
             if (alvo.isFile && alvo.length() == f.length()) return
