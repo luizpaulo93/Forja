@@ -18,8 +18,9 @@ def volta(): sh("input keyevent 4"); time.sleep(2)
 def procura(espera):
     """A lista se atualiza sozinha; com ela vazia há o botão Procurar"""
     time.sleep(8)   # a lista pode surgir sozinha entre achar o botão e tocar nele
-    if acha("Procurar", False): toca("Procurar", False, espera)
-    else: time.sleep(espera)
+    p = acha("Procurar", False)
+    if p: sh(f"input tap {p[0]} {p[1]}")
+    time.sleep(espera)
 def fecha_menu():
     """Volta até o painel claro do menu sair de cima do jogo: com o jogo andando, o Android às vezes não entrega os textos dele"""
     from PIL import Image, ImageStat
