@@ -54,6 +54,11 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun DriverManagerSection() {
+    // Forja: o driver é escolhido numa tela só, para todos os consoles. Aqui ficam o caminho até ela e as opções do Turnip, que são do PS2
+    if (app.forja.ps2.Ponte.ativa) {
+        DriverDoForja()
+        return
+    }
     // PS2 Mode: the driver manager as one of its lists.
     com.armsx2.ui.ps2.LocalPs2Collector.current?.let { c ->
         Ps2DriverSection(c)
@@ -265,6 +270,53 @@ fun DriverManagerSection() {
 
         // Only an installed driver reads these, so they appear once there is one.
         if (installed.isNotEmpty()) TurnipOptions()
+    }
+}
+
+@Composable
+private fun DriverDoForja() {
+    val context = LocalContext.current
+    val titulo = "Driver de vídeo"
+    val linha = "Numa tela só para todos os consoles, com uma escolha para cada jogo. Vale na próxima vez que o jogo abrir"
+    val temDriver = remember { CustomDriver.listInstalled(context).isNotEmpty() }
+    val turnip = str("backend.turnip.label")
+    val turnipDesc = str("backend.turnip.description")
+    val ubwc = str("backend.turnip.ubwcHint")
+    val ubwcDesc = str("backend.turnip.ubwcHint.desc")
+    val env = str("backend.turnip.env")
+    val envDesc = str("backend.turnip.env.desc")
+    val (on, off) = com.armsx2.ui.ps2.ps2OnOff()
+    com.armsx2.ui.ps2.LocalPs2Collector.current?.let { c ->
+        com.armsx2.ui.ps2.Ps2Collected(c, com.armsx2.ui.ps2.Ps2Node.Action("driver.manager", titulo, sub = linha) { app.forja.ps2.Ponte.telaDoDriver(context) })
+        if (temDriver) com.armsx2.ui.ps2.Ps2Collected(
+            c,
+            com.armsx2.ui.ps2.Ps2Node.Folder("driver.turnip", turnip, sub = turnipDesc) {
+                listOf(
+                    com.armsx2.ui.ps2.Ps2Node.Setting(
+                        "driver.ubwc", ubwc,
+                        com.armsx2.ui.ps2.Ps2Editor.Toggle({ CustomDriver.ubwcFlagHint() }) { CustomDriver.setUbwcFlagHint(it) },
+                        { if (CustomDriver.ubwcFlagHint()) on else off },
+                        description = ubwcDesc,
+                    ),
+                    com.armsx2.ui.ps2.Ps2Node.Setting(
+                        "driver.env", env,
+                        com.armsx2.ui.ps2.Ps2Editor.Text({ CustomDriver.driverEnvText() }, { CustomDriver.setDriverEnvText(it) }),
+                        { CustomDriver.driverEnvText().replace('\n', ' ') },
+                        description = envDesc,
+                    ),
+                )
+            },
+        )
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle(titulo, linha)
+        OutlinedButton(
+            onClick = { app.forja.ps2.Ponte.telaDoDriver(context) },
+            shape = RoundedCornerShape(13.dp),
+            modifier = Modifier.controllerFocusable("driver.forja", RoundedCornerShape(13.dp), onConfirm = { app.forja.ps2.Ponte.telaDoDriver(context) }),
+        ) { Text("Escolher o driver") }
+        if (temDriver) TurnipOptions()
     }
 }
 

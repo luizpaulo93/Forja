@@ -393,8 +393,10 @@ pasta: switch_jogos
 capitulo: switch_jogos
 
 # Driver de vídeo
-quando: Quando o jogo tem som e tela preta, defeitos na imagem ou fecha sozinho.
-melhor: Em GPU Adreno, como a do Galaxy Tab S9, use o do sistema e, se a imagem falhar, o Turnip. Em GPU Xclipse, como a do Galaxy S26 FE, use o RADV que vem no Forja. Ele é experimental: salve o que estiver aberto antes.
+faz: O driver é o programa que conversa com a placa de vídeo. Aqui você troca o do aparelho por outro, numa tela só para o PS2, o Switch, o Wii U, o GameCube e o Wii. Há uma escolha para todos, uma para cada console e uma para cada jogo, e vale a mais particular.
+quando: Se um jogo mostra a imagem errada, fecha sozinho ou anda devagar.
+melhor: Automático. Em placas Adreno, como a do Galaxy Tab S9, dá para testar o Turnip. Em placas Xclipse, como a do Galaxy S26 FE, o app já traz um driver aberto para os jogos de Switch.
+conferir: A escolha de um jogo não passa para outro. Se o jogo fechar ao abrir com um driver, ele volta sozinho para o do aparelho. Os saves não mudam.
 capitulo: problemas
 
 # Qualidade
@@ -916,9 +918,10 @@ melhor: Sim. Sem isso, o jogo para um instante a cada efeito novo. No Mario Kart
 faz: Deixa o processador descansar quando o jogo tem folga. O aparelho esquenta menos.
 
 # Mais: Driver de vídeo
-faz: O programa que liga o jogo à placa de vídeo. Trocar pode consertar a imagem ou dar mais quadros.
-quando: Quando a imagem aparece errada.
-melhor: O do aparelho. Se um driver falhar, o app volta sozinho ao do aparelho.
+faz: O driver é o programa que conversa com a placa de vídeo. Aqui você troca o do aparelho por outro, numa tela só para o PS2, o Switch, o Wii U, o GameCube e o Wii. Há uma escolha para todos, uma para cada console e uma para cada jogo, e vale a mais particular.
+quando: Se um jogo mostra a imagem errada, fecha sozinho ou anda devagar.
+melhor: Automático. Em placas Adreno, como a do Galaxy Tab S9, dá para testar o Turnip. Em placas Xclipse, como a do Galaxy S26 FE, o app já traz um driver aberto para os jogos de Switch.
+conferir: A escolha de um jogo não passa para outro. Se o jogo fechar ao abrir com um driver, ele volta sozinho para o do aparelho. Os saves não mudam.
 
 # Mais: Volume
 faz: O volume deste console, além do volume do aparelho.
@@ -985,7 +988,7 @@ melhor: Português. O jogo que não tem português costuma abrir em inglês.
 faz: Mostra num canto da tela quantos quadros o jogo está fazendo.
 
 # Mais: Todos os ajustes do Wii U
-faz: Abre a tela completa: cada botão do controle, os pacotes gráficos de cada jogo, os drivers, as atualizações instaladas, as contas e os aparelhos USB.
+faz: Abre a tela completa: cada botão do controle, os pacotes gráficos de cada jogo, as atualizações instaladas, as contas e os aparelhos USB.
 quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
 
 # GC: Proporção da tela
@@ -1077,7 +1080,7 @@ quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
 melhor: Segure o dedo num ajuste para ele voltar ao padrão. O que você muda aqui não passa para outro jogo.
 
 # GC: Todos os ajustes do motor
-faz: Abre a tela completa do motor, para todos os jogos de GameCube e de Wii: controles, gráficos, som, cartão SD, driver de vídeo e o resto.
+faz: Abre a tela completa do motor, para todos os jogos de GameCube e de Wii: controles, gráficos, som, cartão SD e o resto.
 quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
 melhor: O que você escolheu para um jogo só continua valendo nele.
 
@@ -1210,7 +1213,7 @@ quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
 melhor: Segure o dedo num ajuste para ele voltar ao padrão. O que você muda aqui não passa para outro jogo.
 
 # Wii: Todos os ajustes do motor
-faz: Abre a tela completa do motor, para todos os jogos de GameCube e de Wii: controles, gráficos, som, cartão SD, driver de vídeo e o resto.
+faz: Abre a tela completa do motor, para todos os jogos de GameCube e de Wii: controles, gráficos, som, cartão SD e o resto.
 quando: Se você gosta de mexer em cada detalhe. Para jogar, não é preciso.
 melhor: O que você escolheu para um jogo só continua valendo nele.
 

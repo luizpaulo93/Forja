@@ -39,8 +39,9 @@ interface GpuDriverHelper {
          * Uninstalls the currently installed custom driver
          */
         fun uninstallDriver() {
+            // Forja: a pasta pode ser um atalho para o driver de todos os consoles, que fica
             File(DirectoryInitialization.getExtractedDriverDirectory())
-                .deleteRecursively()
+                .let { if (java.nio.file.Files.isSymbolicLink(it.toPath())) it.delete() else it.deleteRecursively() }
 
             File(DirectoryInitialization.getExtractedDriverDirectory()).mkdir()
         }

@@ -1098,7 +1098,8 @@ open class MainActivityRuntime : ComponentActivity() {
             )
             val (launchDriverSet, launchDriver) =
                 if (ctx != null) com.armsx2.LaunchExtras.resolveDriver(ctx, installedDrivers) else (false to null)
-            val picked = if (launchDriverSet) launchDriver else installedDrivers.firstOrNull { it.id == pickedId }
+            val picked = if (app.forja.ps2.Ponte.ativa) installedDrivers.firstOrNull { it.id == app.forja.ps2.Ponte.driver }   // Forja: o driver é o que a biblioteca mandou
+                else if (launchDriverSet) launchDriver else installedDrivers.firstOrNull { it.id == pickedId }
             customDriverId.value = picked?.id
             // The core's malisx2 notice needs to know whether the pack is installed, not only which
             // driver this boot selected. A pack a launch extra just imported counts as installed.
@@ -3129,7 +3130,7 @@ open class MainActivityRuntime : ComponentActivity() {
                 pendingExternalLaunch.value,
             ) {
                 if (setupComplete.value && !setupEditorVisible.value && nativeReady.value &&
-                    eState.value == EmuState.STOPPED && pendingExternalLaunch.value == null
+                    eState.value == EmuState.STOPPED && pendingExternalLaunch.value == null && !app.forja.ps2.Ponte.ativa
                 ) {
                     com.armsx2.DriverUpdateOffer.lookOnce(applicationContext)
                 }

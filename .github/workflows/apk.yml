@@ -83,7 +83,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"psp\",\"abertura\",\"pastas\",\"velocidade\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"psp\",\"abertura\",\"pastas\",\"velocidade\",\"drivers\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -120,10 +120,10 @@ jobs:
           done
           adb devices; tail -60 emulador.log; exit 1
       - name: O programa de teste do Wii U
-        if: matrix.parte == 'wiiu' || matrix.parte == 'camera'
+        if: matrix.parte == 'wiiu' || matrix.parte == 'camera' || matrix.parte == 'drivers'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Os programas de teste do GameCube e do Wii
-        if: startsWith(matrix.parte, 'dolphin')
+        if: startsWith(matrix.parte, 'dolphin') || matrix.parte == 'drivers'
         run: docker run --rm -v $PWD/scripts/prova-dolphin:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: O programa de teste do PSP
         if: matrix.parte == 'psp'
@@ -152,7 +152,11 @@ jobs:
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|psp|dolphin*) echo consoles;; abertura|pastas|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          if [ ${{ matrix.parte }} = abertura ]; then   # o tamanho depois de instalado, ao lado do da última versão publicada
+            gh release download v0.1.8 -p 'Forja-*.apk' -D publicado || true
+            timeout 600 python3 scripts/mede_instalacao.py publicado/*.apk forja-teste.apk | tee telas/tamanho.txt || true
+          fi
+          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|psp|dolphin*) echo consoles;; abertura|pastas|velocidade|drivers) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()

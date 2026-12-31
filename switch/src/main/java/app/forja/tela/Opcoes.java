@@ -83,6 +83,25 @@ public final class Opcoes {
         } catch (IOException | JSONException e) { Log.w("Forja", arquivo.getName() + ": " + e); }
     }
 
+    /** Os jogos com algum valor próprio */
+    public synchronized List<String> jogos() {
+        List<String> l = new ArrayList<>();
+        for (java.util.Iterator<String> i = tudo().keys(); i.hasNext(); ) { String k = i.next(); if (k.startsWith("jogo ")) l.add(k.substring(5)); }
+        return l;
+    }
+
+    /** Em todos os níveis, as chaves que começam com k e valem antigo passam a valer novo */
+    public synchronized void troca(String k, String antigo, String novo) {
+        List<String> l = jogos();
+        l.add(null);
+        for (String j : l) {
+            JSONObject p = parte(j);
+            List<String> mudam = new ArrayList<>();
+            if (p != null) for (java.util.Iterator<String> i = p.keys(); i.hasNext(); ) { String x = i.next(); if (x.startsWith(k) && antigo.equals(p.optString(x))) mudam.add(x); }
+            for (String x : mudam) escreve(j, x, novo);
+        }
+    }
+
     /** Os ajustes deste jogo voltam a ser os gerais */
     public synchronized void esquece(String jogo, List<Opcao> l) { for (Opcao q : l) escreve(jogo, q.chave, null); }
 

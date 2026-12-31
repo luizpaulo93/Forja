@@ -133,6 +133,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         }
         LinearLayout s = Tela.cartao(c, "Ajustes só deste jogo");
         for (String g : Opcoes.grupos(m.lista())) if (!g.equals("Qualidade")) Tela.linha(s, AjustesMais.icone(g), g, AjustesMais.resumo(m, g), x -> startActivity(AjustesMais.intencao(this, j, g)));
+        if (dev.peanuts.app.Drivers.tem(j.console)) Tela.driver(this, s, j.console, j.chave, j.nome);
         if (j.console == Console.WIIU) AjustesMais.tudo(this, Tela.cartao(c, null));
         if (dolphin) {
             LinearLayout t = Tela.cartao(c, null);

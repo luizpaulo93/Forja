@@ -334,7 +334,8 @@ object CustomDriver {
         /** Subdirectory the driver may write its shader cache into. The
          *  redirect hook captures the driver's file IO to this prefix
          *  so it doesn't try to write under `/system/`. */
-        val redirectDir: File get() = File(driverDir, "cache")
+        // Forja: a pasta do driver é de todos os consoles, e o que cada processo guarda dele é só do processo
+        val redirectDir: File get() = File(driverDir.parentFile!!.parentFile, "driver-cache/ps2/$id")
     }
 
     /** A driver listed on the GitHub releases page (not yet installed). */
@@ -365,14 +366,14 @@ object CustomDriver {
      *   libraries that any random user or application can manipulate
      *   (which would be a security risk)." */
     private fun driversRoot(context: Context): File =
-        File(context.filesDir, "drivers").apply { mkdirs() }
+        File(context.filesDir, "gpu_drivers").apply { mkdirs() }   // Forja: a mesma pasta dos outros consoles (dev.peanuts.app.Drivers)
 
     /** Enumerate installed drivers. Skips dirs that don't have a
      *  meta.json or whose .so file is missing — those are mid-install
      *  or corrupted and the user can re-download. */
     fun listInstalled(context: Context): List<InstalledDriver> {
         val root = driversRoot(context)
-        val dirs = root.listFiles { f -> f.isDirectory } ?: return emptyList()
+        val dirs = root.listFiles { f -> f.isDirectory && !f.name.startsWith(".") } ?: return emptyList()
         return dirs.mapNotNull { dir ->
             val metaFile = File(dir, "meta.json")
             if (!metaFile.exists()) return@mapNotNull null
@@ -633,8 +634,6 @@ object CustomDriver {
             tmpDir.deleteRecursively()
             return null
         }
-        File(targetDir, "cache").mkdirs()
-
         return listInstalled(context).firstOrNull { it.id == id }
     }
 

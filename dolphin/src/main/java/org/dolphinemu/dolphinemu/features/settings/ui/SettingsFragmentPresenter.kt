@@ -1513,13 +1513,7 @@ class SettingsFragmentPresenter(
             )
         )
 
-        if (this.gpuDriver != null && this.gameId.isNullOrEmpty() && NativeLibrary.IsUninitialized() && GpuDriverHelper.supportsCustomDriverLoading()) {
-            sl.add(
-                SubmenuSetting(
-                    context, R.string.gpu_driver_submenu, MenuTag.GPU_DRIVERS
-                )
-            )
-        }
+        // Forja: o driver de vídeo é escolhido numa tela só, para todos os consoles (dev.peanuts.ui.DriverActivity)
     }
 
     private fun addEnhanceSettings(sl: ArrayList<SettingsItem>) {

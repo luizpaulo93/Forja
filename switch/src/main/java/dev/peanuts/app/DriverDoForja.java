@@ -15,7 +15,7 @@ import java.nio.file.Files;
 
 /**
  * Forja: o driver de vídeo de código aberto que vem no app para as GPUs Xclipse (Galaxy com Exynos). O driver do aparelho não tem os mapas de memória que o motor de
- * Switch pede, e o jogo roda com som e tela preta. Só os jogos de Switch usam este driver, e só depois de a pessoa aceitar.
+ * Switch pede, e o jogo roda com som e tela preta. Sozinho, o app só o oferece nos jogos de Switch, e só o usa depois de a pessoa aceitar. Nos outros consoles, só quem escolhe.
  * O driver é compilado neste repositório (.github/workflows/driver.yml) a partir de https://github.com/JimVulkan/radv-xclipse (MIT).
  */
 public final class DriverDoForja {
@@ -52,6 +52,7 @@ public final class DriverDoForja {
             boolean usava = !pasta.isEmpty() && pasta.equals(p.getString("gpu_driver", ""));
             p.edit().putString(GUARDADO, i.dir.getName()).putString(GUARDADO + "_app", versao).commit();
             if (usava) GpuDriver.select(c, i);   // a versão nova toma o lugar da antiga na escolha da pessoa
+            Drivers.trocou(c, pasta, i.dir.getName());
             return i;
         }
     }
@@ -85,7 +86,7 @@ public final class DriverDoForja {
         new dev.peanuts.ui.Sheet(a).setTitle("Este celular precisa de outro driver de vídeo")
                 .setMessage("O driver da Samsung deixa os jogos de Switch com som e tela preta. O Forja traz um driver de código aberto, o RADV, feito para esta GPU (" + gpu(a) + ").\n\n"
                         + "Ele é experimental: se um jogo travar, o celular pode reiniciar sozinho. Salve o que estiver aberto antes.\n\n"
-                        + "Só os jogos de Switch usam este driver. O PS2 e o resto do celular ficam como estão, e você volta ao da Samsung quando quiser em Ajustes › Gráficos › Driver de vídeo.")
+                        + "Só os jogos de Switch usam este driver. Os outros consoles e o resto do celular ficam como estão, e você volta ao da Samsung quando quiser em Ajustes, Gráficos, Driver de vídeo.")
                 .setPositiveButton(jaAceitou ? "Usar o driver do Forja" : "Aceitar e usar", (d, w) -> usa(a, titleId, abre))
                 .setNeutralButton("Abrir com a tela preta", (d, w) -> abre.run())
                 .setNegativeButton("Cancelar", null).show();
@@ -114,7 +115,7 @@ public final class DriverDoForja {
         if (!mali && !powervr && !sem || GpuDriver.selected(a) != null) return false;
         new dev.peanuts.ui.Sheet(a).setTitle("Este celular pode ficar sem imagem")
                 .setMessage("A GPU (" + gpu(a) + ") não mostra os jogos de Switch com o driver que veio no celular: o jogo toca o som e a tela fica preta."
-                        + (mali ? " Um driver PanVK feito para o seu modelo pode resolver, em Ajustes › Gráficos › Driver de vídeo." : " Ainda não há um driver que resolva.")
+                        + (mali ? " Um driver PanVK feito para o seu modelo pode resolver, em Ajustes, Gráficos, Driver de vídeo." : " Ainda não há um driver que resolva.")
                         + "\n\nMontar " + nome + " leva alguns minutos e ocupa espaço. Os jogos de PS2 funcionam sem isso.")
                 .setPositiveButton("Montar mesmo assim", (d, w) -> segue.run()).setNegativeButton("Cancelar", null).show();
         return true;

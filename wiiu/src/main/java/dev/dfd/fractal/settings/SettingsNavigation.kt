@@ -85,6 +85,7 @@ fun NavGraphBuilder.settingsNavigation(
     }
     navigation<SettingsRoute>(startDestination = SettingsRoutes.SettingsHomeScreenRoute) {
         screen<SettingsRoutes.SettingsHomeScreenRoute> {
+            val context = androidx.compose.ui.platform.LocalContext.current
             SettingsHomeScreen(
                 navigateBack = { navController.popBackStack() },
                 goToGeneralSettings = { navController.navigate(SettingsRoutes.GeneralSettingsScreenRoute) },
@@ -93,8 +94,8 @@ fun NavGraphBuilder.settingsNavigation(
                 goToGraphicsSettings = { navController.navigate(SettingsRoutes.GraphicsSettingsScreenRoute) },
                 goToGraphicPacks = goToGraphicPacks,
                 goToFrameGenSettings = { navController.navigate(SettingsRoutes.FrameGenSettingsScreenRoute) },
-                // the only way to the drivers screen from the settings; the library and the welcome setup open it too
-                goToDrivers = { navController.navigate(CustomDriversRoute) },
+                // Forja: the one drivers screen for every console
+                goToDrivers = { context.startActivity(dev.peanuts.ui.DriverActivity.intencao(context, app.forja.core.Pastas.Console.WIIU, null, null)) },
                 goToAudioSettings = { navController.navigate(SettingsRoutes.AudioSettingsScreenRoute) },
                 goToInputSettings = { navController.navigate(SettingsRoutes.InputSettingsRoute) },
                 goToInputOverlaySettings = { navController.navigate(SettingsRoutes.InputOverlaySettingsScreenRoute) },
