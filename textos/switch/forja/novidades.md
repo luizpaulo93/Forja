@@ -1,7 +1,8 @@
 ## Forja 0.1.22
 
 - Jogar com a câmera: a mira acompanha a mão mais de perto e anda sem degraus, e o giro e a força chegam mais lisos ao jogo.
-- A câmera lê até 60 imagens por segundo nos aparelhos em que ela permite, e a leitura passa na frente das outras tarefas do aparelho.
+- Com a mão parada, o personagem treme bem menos, sem demorar mais para seguir o braço.
+- A câmera lê até 60 imagens por segundo nos aparelhos em que ela permite, e a leitura pede mais processador ao Android quando o jogo está pesado.
 - O cartão da câmera mostra as leituras por segundo, quanto dura cada uma e o atraso total.
 - Wii: cada jogo já abre com o controle certo, com ou sem o Nunchuk. O Wii Sports Resort e outros que mandam tirar o Nunchuk abrem sem ele. Nos jogos que mudam no meio, o botão Tirar o Nunchuk, na tela e no menu do jogo, troca na hora.
 - Switch: na aba do Switch, Jogos de Switch aceitos abre a lista de todos os jogos que o app monta, com a versão que cada um precisa ter e a busca pelo nome.

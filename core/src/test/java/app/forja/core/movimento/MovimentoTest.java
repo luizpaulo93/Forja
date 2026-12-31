@@ -258,6 +258,31 @@ public class MovimentoTest {
         assertFalse("dançando, os braços não apertam nada", danca.a(0));
     }
 
+    /** Os pontos tremem em toda imagem. Com a mão parada o jogo tem de receber só a gravidade, e com o braço subindo de uma vez, a posição nova logo */
+    @Test public void aMaoParadaNaoTremeEOBracoSobeDeUmaVez() {
+        java.util.Random r = new java.util.Random(4);
+        MaoEmControle m = new MaoEmControle(true);
+        float[] s = new float[6];
+        double forca = 0, treme = 0, chegou = -1;
+        int k = 0, q = 0;
+        for (int i = 0; i < 2000; i++) {
+            double t = i * 0.004;
+            for (; q * (QUADRO / 1e9) + 0.075 <= t; q++) {   // apontado para baixo até os 6 s, e meio segundo depois para cima
+                double u = Math.max(0, Math.min(1, (q * (QUADRO / 1e9) - 6) / 0.5)), a = Math.toRadians(-60 + 120 * u * u * (3 - 2 * u));
+                AchaCorpo.Corpo c = pessoa(-0.3, -0.3 - 0.25 * Math.sin(a), 0, -Math.sin(a), -Math.cos(a));
+                for (int p = 13; p <= 20; p++) { c.x[p] += r.nextGaussian() * 1.2; c.y[p] += r.nextGaussian() * 1.2; c.mx[p] += r.nextGaussian() * 0.005; c.my[p] += r.nextGaussian() * 0.005; c.mz[p] += r.nextGaussian() * 0.014; }
+                m.ponto(c, (long) q * QUADRO);
+            }
+            m.sensores(i * 4_000_000L, s);
+            double g = Math.sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) / 9.80665, sobe = Math.toDegrees(Math.asin(s[1] / 9.80665 / g));
+            if (t > 3 && t < 6) { forca += (g - 1) * (g - 1); treme += Math.pow(sobe + 60, 2); k++; }
+            if (chegou < 0 && sobe > 45) chegou = t - 6;
+        }
+        assertTrue("força parada " + Math.sqrt(forca / k), Math.sqrt(forca / k) < 0.04);
+        assertTrue("inclinação parada " + Math.sqrt(treme / k), Math.sqrt(treme / k) < 6);
+        assertTrue("o braço chegou em " + chegou, chegou > 0 && chegou < 0.6);
+    }
+
     /** A mão vai e volta, e cada imagem chega 75 ms depois de feita: a mira anda também entre uma imagem e outra, quase sem atraso além do da câmera, e não treme com a mão parada */
     @Test public void aMiraAndaEntreAsImagensEAcompanhaAMao() {
         double w = 2 * Math.PI * 0.8, amp = 0.2;
