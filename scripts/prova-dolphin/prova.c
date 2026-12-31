@@ -125,6 +125,10 @@ int main(void) {
             quadrado(60 + j * 60, 455, 22, q->data_present & WPAD_DATA_ACCEL ? 255 : 0, q->data_present & WPAD_DATA_IR ? 255 : 0, q->data_present & WPAD_DATA_EXPANSION ? 255 : 0);
             /* a biblioteca deste programa se perde quando dois Wii Remotes ligam no mesmo instante, e fica só nos botões: desliga cada um na sua vez, e o próximo botão o liga de novo */
             if (quadro % 240 == 90 + 120 * j && ha && !(q->data_present & WPAD_DATA_ACCEL)) WPAD_Disconnect(j);
+            /* com o Nunchuk ligado depois da mira, a biblioteca lê a câmera do Wii Remote num formato e a deixa noutro, e o segundo ponto da barra sai do lugar: desliga e liga a mira de novo */
+            static int nun[2];
+            if (ha && q->exp.type == WPAD_EXP_NUNCHUK) { if (++nun[j] == 60) WPAD_SetDataFormat(j, WPAD_FMT_BTNS_ACC); else if (nun[j] == 120) WPAD_SetDataFormat(j, WPAD_FMT_BTNS_ACC_IR); }
+            else { if (nun[j] >= 60 && nun[j] < 120) WPAD_SetDataFormat(j, WPAD_FMT_BTNS_ACC_IR); nun[j] = 0; }
 #ifdef GIRO
             if (quadro % 240 == 30 + 120 * j && ha && q->data_present & WPAD_DATA_ACCEL && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
 #endif
@@ -147,10 +151,6 @@ int main(void) {
         { u32 t; int nu = WPAD_Probe(0, &t) == WPAD_ERR_NONE && w->exp.type == WPAD_EXP_NUNCHUK; quadrado(590, 290, 28, 255, nu ? 255 : 0, 0); }   /* amarelo: o jogo vê o Nunchuk; vermelho: não vê */
 #endif
         if (w->ir.valid) quadrado(w->ir.x, w->ir.y, 16, 0, 200, 255);
-#ifdef DOIS   /* os pontos crus da barra, como a câmera do Wii Remote os vê, e o giro que a biblioteca acha que o controle tem: servem para entender uma mira errada pela foto */
-        for (int i = 0; i < 4; i++) if (w->ir.dot[i].visible) quadrado(w->ir.dot[i].rx * 640 / 1024, w->ir.dot[i].ry * 480 / 768, 5, 255, 255, i * 60);
-        { int g = 128 + (int)(w->orient.roll * 127 / 180); quadrado(600, 40, 20, g < 0 ? 0 : g > 255 ? 255 : g, 0, w->ir.state * 60); }
-#endif
 #else
         { u8 t = abriu * 40 > 255 ? 255 : abriu * 40; quadrado(320, 290, 28, t, t, t); }
 #endif
@@ -167,6 +167,10 @@ int main(void) {
         a = APERTA(0); bb = APERTA(1); dir = APERTA(2); cima = APERTA(3);
 #endif
         liga(0, a); liga(1, bb); liga(2, dir); liga(3, cima);
+#ifdef DOIS   /* os pontos crus da barra, como a câmera do Wii Remote os vê, e o giro que a biblioteca acha que o controle tem: servem para entender uma mira errada pela foto */
+        for (int i = 0; i < 4; i++) if (w->ir.dot[i].visible) quadrado(w->ir.dot[i].rx * 640 / 1024, w->ir.dot[i].ry * 480 / 768, 5, 255, 255, i * 60);
+        { int g = 128 + (int)(w->orient.roll * 127 / 180); quadrado(600, 40, 20, g < 0 ? 0 : g > 255 ? 255 : g, 0, w->ir.state * 60); }
+#endif
         GX_DrawDone(); GX_SetColorUpdate(GX_TRUE); GX_CopyDisp(tela[qual], GX_TRUE); GX_DrawDone();
         VIDEO_SetNextFramebuffer(tela[qual]); VIDEO_Flush(); VIDEO_WaitVSync();
         qual ^= 1; quadro++;
