@@ -201,35 +201,37 @@ public final class AchaCorpo {
         ((java.nio.Buffer) out).rewind();   // no Android o rewind é de Buffer
         java.nio.FloatBuffer f = out.asFloatBuffer();
         float[] linha = new float[n * 3];
-        int L = im.larguraEmPe(), A = im.alturaEmPe(), w = im.largura, h = im.altura, giro = ((im.giro % 360) + 360) % 360;
-        float cos = (float) Math.cos(ang) * lado / n, sen = (float) Math.sin(ang) * lado / n, k = (ate - de) / 255f;
+        int w = im.largura, h = im.altura, giro = ((im.giro % 360) + 360) % 360;
+        float cos = (float) Math.cos(ang) * lado / n, sen = (float) Math.sin(ang) * lado / n;
+        float[] cor = new float[256];
+        for (int i = 0; i < 256; i++) cor[i] = de + (ate - de) * i / 255f;
+        byte[] by = im.y, bu = im.u, bv = im.v;
+        int ly = im.linhaY, luv = im.linhaUV, puv = im.passoUV, W = (w << 16) - 0x8000, H = (h << 16) - 0x8000;
         for (int j = 0; j < n; j++) {
             float v = j + 0.5f - n / 2f, u0 = 0.5f - n / 2f;
-            float px = cx + u0 * cos - v * sen - 0.5f, py = cy + u0 * sen + v * cos - 0.5f;
-            for (int i = 0, o = 0; i < n; i++, px += cos, py += sen, o += 3) {
-                if (px < -0.5f || py < -0.5f || px > L - 0.5f || py > A - 0.5f) { linha[o] = linha[o + 1] = linha[o + 2] = de; continue; }
-                float sx, sy;   // da imagem em pé para a do sensor
-                switch (giro) {
-                    case 90: sx = py; sy = h - 1 - px; break;
-                    case 180: sx = w - 1 - px; sy = h - 1 - py; break;
-                    case 270: sx = w - 1 - py; sy = px; break;
-                    default: sx = px; sy = py;
-                }
-                sx = sx < 0 ? 0 : sx > w - 1 ? w - 1 : sx; sy = sy < 0 ? 0 : sy > h - 1 ? h - 1 : sy;
-                int x0 = (int) sx, y0 = (int) sy, x1 = x0 + 1 < w ? x0 + 1 : x0, y1 = y0 + 1 < h ? y0 + 1 : y0;
-                float ax = sx - x0, ay = sy - y0;
-                int b0 = y0 * im.linhaY, b1 = y1 * im.linhaY;
-                float c0 = (im.y[b0 + x0] & 255) * (1 - ax) + (im.y[b0 + x1] & 255) * ax, c1 = (im.y[b1 + x0] & 255) * (1 - ax) + (im.y[b1 + x1] & 255) * ax;
-                float y = c0 * (1 - ay) + c1 * ay;
-                int q = (y0 >> 1) * im.linhaUV + (x0 >> 1) * im.passoUV;
-                float cb = (im.u[q] & 255) - 128, cr = (im.v[q] & 255) - 128;
-                linha[o] = de + k * lim(y + 1.402f * cr);
-                linha[o + 1] = de + k * lim(y - 0.344136f * cb - 0.714136f * cr);
-                linha[o + 2] = de + k * lim(y + 1.772f * cb);
+            float px = cx + u0 * cos - v * sen - 0.5f, py = cy + u0 * sen + v * cos - 0.5f, sx, sy, ax, ay;   // o começo da linha e o passo dela, da imagem em pé para a do sensor
+            switch (giro) {
+                case 90: sx = py; sy = h - 1 - px; ax = sen; ay = -cos; break;
+                case 180: sx = w - 1 - px; sy = h - 1 - py; ax = -cos; ay = -sen; break;
+                case 270: sx = w - 1 - py; sy = px; ax = -sen; ay = cos; break;
+                default: sx = px; sy = py; ax = cos; ay = sen;
+            }
+            // em 65536 avos de pixel: esta conta roda 65 mil vezes por pessoa em cada imagem
+            int X = Math.round(sx * 65536), Y = Math.round(sy * 65536), dx = Math.round(ax * 65536), dy = Math.round(ay * 65536);
+            for (int o = 0; o < n * 3; o += 3, X += dx, Y += dy) {
+                if (X < -0x8000 || Y < -0x8000 || X > W || Y > H) { linha[o] = linha[o + 1] = linha[o + 2] = de; continue; }
+                int x0 = X < 0 ? 0 : X >> 16, y0 = Y < 0 ? 0 : Y >> 16, fx = X < 0 ? 0 : X >> 8 & 255, fy = Y < 0 ? 0 : Y >> 8 & 255;
+                int b0 = y0 * ly + x0, lado1 = x0 + 1 < w ? 1 : 0, b1 = y0 + 1 < h ? b0 + ly : b0;
+                int c0 = (by[b0] & 255) * (256 - fx) + (by[b0 + lado1] & 255) * fx, c1 = (by[b1] & 255) * (256 - fx) + (by[b1 + lado1] & 255) * fx;
+                int y = c0 * (256 - fy) + c1 * fy >> 8;   // de 0 a 255 * 256
+                int q = (y0 >> 1) * luv + (x0 >> 1) * puv, cb = (bu[q] & 255) - 128, cr = (bv[q] & 255) - 128;
+                linha[o] = cor[lim(y + 359 * cr)];
+                linha[o + 1] = cor[lim(y - 88 * cb - 183 * cr)];
+                linha[o + 2] = cor[lim(y + 454 * cb)];
             }
             f.put(linha);
         }
         ((java.nio.Buffer) out).rewind();   // no Android o rewind é de Buffer
     }
-    private static float lim(float x) { return x < 0 ? 0 : x > 255 ? 255 : x; }
+    private static int lim(int x) { return x < 0 ? 0 : x > 65407 ? 255 : x + 128 >> 8; }
 }

@@ -12,9 +12,14 @@ public final class Jogadores {
         boolean direita, gente, mao, a, b, aponta;
         MaoEmControle segura, livre;
         int vezesA, vezesB;
+        /** Onde a mão aponta, pelo que a câmera viu; e px, py, o que o jogo recebeu por último */
+        final Previsor mx = new Previsor(MIRA), my = new Previsor(MIRA);
         float px, py;
-        long antes = Long.MIN_VALUE;
+        long antes = Long.MIN_VALUE, saiu = Long.MIN_VALUE;
     }
+    /** Em meias telas: um gesto largo passa de 1 */
+    static Previsor.Jeito MIRA = new Previsor.Jeito(17.5, 0.9, 1.8e7, 0.067);
+    static double ADIANTA = 0.55, CALMA = 1.1, VOLTA_PARADA = 0.4, VOLTA = 0.055;
     private final Um[] um;
     private final boolean gestos;
 
@@ -36,8 +41,27 @@ public final class Jogadores {
     public synchronized boolean mao(int j) { return um[j].mao; }
     public synchronized boolean a(int j) { return um[j].a; }
     public synchronized boolean b(int j) { return um[j].b; }
-    /** Para onde a mão do controle aponta: x para a direita e y para cima, de -1 a 1 dentro da tela. Falso sem a mão na imagem */
-    public synchronized boolean aponta(int j, float[] p) { p[0] = um[j].px; p[1] = um[j].py; return um[j].aponta; }
+    /**
+     * Para onde a mão do controle aponta no instante nanos: x para a direita e y para cima, de -1 a 1 dentro da tela. Falso sem a mão na imagem. Chamado bem mais vezes do que a
+     * câmera lê: a mira anda entre uma imagem e outra, e adianta o atraso dela. Parada, não treme
+     */
+    public synchronized boolean aponta(int j, long nanos, float[] p) {
+        Um u = um[j];
+        if (u.aponta) {
+            double dt = u.saiu == Long.MIN_VALUE ? 1 : Math.max(0, (nanos - u.saiu) / 1e9), idade = Math.max(0, Math.min(MaoEmControle.LONGE, (nanos - u.antes) / 1e9));
+            u.saiu = nanos;
+            double[][] a = MIRA.passo(idade * ADIANTA);
+            double x = u.mx.depois(a, 0), y = u.my.depois(a, 0), vx = u.mx.depois(a, 1), vy = u.my.depois(a, 1), v = Math.hypot(vx, vy), quanto = v / (v + CALMA);
+            if (dt > 0.2) { u.px = (float) x; u.py = (float) y; }
+            else {
+                double k = 1 - Math.exp(-dt / (VOLTA_PARADA + (VOLTA - VOLTA_PARADA) * quanto));
+                u.px += (float) (vx * quanto * dt + (x - u.px) * k); u.py += (float) (vy * quanto * dt + (y - u.py) * k);
+            }
+            u.px = Math.max(-1.3f, Math.min(1.3f, u.px)); u.py = Math.max(-1.3f, Math.min(1.3f, u.py));
+        }
+        p[0] = u.px; p[1] = u.py;
+        return u.aponta;
+    }
 
     public void le(int j, long nanos, float[] g) { um[j].segura.le(nanos, g); }
     public void sensores(int j, long nanos, float[] m) { um[j].segura.sensores(nanos, m); }
@@ -93,9 +117,11 @@ public final class Jogadores {
         // a pessoa vê a tela como num espelho: a mão que vai para a direita dela vai para a esquerda da imagem
         float x = -(c.x[PULSO + l] - (c.x[OMBRO + l] + fora * 0.15f * t)) / (0.6f * t), y = -(c.y[PULSO + l] - (c.y[OMBRO + l] + 0.3f * t)) / (0.45f * t);
         x = Math.max(-1.3f, Math.min(1.3f, x)); y = Math.max(-1.3f, Math.min(1.3f, y));
-        double dt = u.antes == Long.MIN_VALUE ? 1 : (nanos - u.antes) / 1e9, d = Math.hypot(x - u.px, y - u.py);
-        float k = (float) (1 - Math.exp(-Math.max(0, dt) / (d > 0.35 ? 0.04 : 0.16)));   // parada, a mira não treme; num gesto largo, acompanha
-        u.px += (x - u.px) * k; u.py += (y - u.py) * k;
+        double dt = u.antes == Long.MIN_VALUE ? 0 : (nanos - u.antes) / 1e9;
+        if (dt < 0) return;
+        if (dt > 0.25) dt = 0;
+        if (dt == 0) u.saiu = Long.MIN_VALUE;   // chegou agora: a mira nasce onde a mão está
+        u.mx.le(x, dt); u.my.le(y, dt);
         u.antes = nanos; u.aponta = true;
     }
 

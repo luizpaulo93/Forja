@@ -3,6 +3,7 @@ package app.forja.movimento
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
+import android.os.Process
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -55,6 +56,7 @@ class CenaMovimento(private val a: Activity, private val e: Camera.Escolha, boto
             cartao.le(c, achou, im, olho)
         }, { s -> jogadores.sumiu(); cartao.falhou(s) }).also { it.descansa = descansa; it.abre() }
         envia = Thread({
+            runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY) }   // o movimento chega ao jogo em passos iguais
             val antes = BooleanArray(e.pessoas * 2)
             try {
                 while (!Thread.interrupted()) {

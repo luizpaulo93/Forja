@@ -96,11 +96,13 @@ object Movimento : CenaMovimento.Console {
             fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
             j.sensoresSemRolar(i, nanos, m)
             for (k in 0..5) par(m[k])
-            e = i * 20 + 18; par((m[6] / Math.PI).toFloat())
-            if (Controles.nunchuk() == true) { e = i * 20 + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
+            // com a mira no dedo ou no direcional, a mão pode estar de qualquer jeito: o jogo recebe o controle com os botões para cima, e não perde a mira
             val agora = SystemClock.elapsedRealtime()
+            val dela = !(i == 0 && agora - dedo < 1500) && agora - alavanca[i] >= 1500
+            e = i * 20 + 18; par(if (dela) (m[6] / Math.PI).toFloat() else 0f)
+            if (Controles.nunchuk() == true) { e = i * 20 + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
             if (i == 0 && agora - dedo < 1500) continue
-            val mira = agora - alavanca[i] >= 1500 && j.aponta(i, p)
+            val mira = dela && j.aponta(i, nanos, p)
             if (mira) {
                 InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_X, p[0].toDouble())
                 InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_Y, p[1].toDouble())

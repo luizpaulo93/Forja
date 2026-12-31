@@ -1,3 +1,14 @@
+## Forja 0.1.22
+
+- Jogar com a câmera: a mira acompanha a mão mais de perto e anda sem degraus, e o giro e a força chegam mais lisos ao jogo.
+- A câmera lê até 60 imagens por segundo nos aparelhos em que ela permite, e a leitura passa na frente das outras tarefas do aparelho.
+- O cartão da câmera mostra as leituras por segundo, quanto dura cada uma e o atraso total.
+- Wii: cada jogo já abre com o controle certo, com ou sem o Nunchuk. O Wii Sports Resort e outros que mandam tirar o Nunchuk abrem sem ele. Nos jogos que mudam no meio, o botão Tirar o Nunchuk, na tela e no menu do jogo, troca na hora.
+- Switch: na aba do Switch, Jogos de Switch aceitos abre a lista de todos os jogos que o app monta, com a versão que cada um precisa ter e a busca pelo nome.
+- Switch: se a montagem para porque o jogo está em outra versão, o cartão diz qual atualização falta.
+- Switch: Tentar assim mesmo, numa versão que ainda não tem kit, agora usa os gráficos do seu próprio jogo e vai mais longe. É uma tentativa: o jogo pode montar e mesmo assim não abrir.
+- Switch: conserto de um erro que parava a montagem de alguns jogos na etapa dos gráficos.
+
 ## Forja 0.1.21
 
 - Jogar com a câmera agora vale para jogos de movimento de Wii, Wii U e Switch: esportes, dança e festa. Fica na página do jogo e vem desligada.
