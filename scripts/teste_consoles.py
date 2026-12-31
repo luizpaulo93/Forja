@@ -424,7 +424,10 @@ def camera_wii(parte):
     if cs:   # o direcional direito de um controle, seguro parado num canto, leva a mira do jogador dele; os dois juntos, para não depender da ordem
         v = []
         for lado in (-1, 1):
-            for c in cs: c.manda({"id": c.n, "command": "inject", "events": [3, 2, lado * 20000, 0, 0, 0]})
+            # passando perto do meio, como numa mão: com um pulo de um canto a outro, a biblioteca do programa de teste vê um ponto só da barra e chuta qual dos dois é
+            for v0 in (6000, 20000):
+                for c in cs: c.manda({"id": c.n, "command": "inject", "events": [3, 2, lado * v0, 0, 0, 0]})
+                if v0 == 6000: time.sleep(5)
             o = []
             for q in range(6): time.sleep(4); o.append(azul(tira(f"camera-wii-direcional-{lado}-{q}")))
             v.append(o[-1]); diz(f"      direcional direito em {lado}: a prova vê a mira em {o}")
