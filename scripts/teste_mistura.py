@@ -83,6 +83,7 @@ def de_antes():
 
 def misturado():
     """Tudo na mesma pasta, com nomes que enganam. Cada arquivo tem de ir para o jogo certo, ou esperar a pessoa"""
+    global PERGUNTA
     poe(J + "/Need for Speed (nome errado).iso", iso("SLUS_211.34")); poe(J + "/re4.rvz", rvz(b"G4BE08", b"RE4"))          # Resident Evil 4, com nome de outro no PS2, e no GameCube
     poe(J + "/okami usa.iso", iso("SLUS_211.15")); poe(J + "/okami europa.iso", iso("SLES_544.39"))                         # duas regiões
     poe(J + "/coisas/Traducao SLUS-21134.xdelta", b"a" * 60); poe(J + "/Resident Evil 4 PT-BR.xdelta", b"b" * 60); poe(J + "/Resident Evil 4 GameCube legenda.xdelta", b"c" * 60)
@@ -100,11 +101,12 @@ def misturado():
     vai("PS2"); ate("misturado-ps2", "Resident Evil 4", "Okami"); vai("GameCube"); ate("misturado-gamecube", "Resident Evil 4"); vai("Wii U"); ate("misturado-wiiu", "Prova de pasta")
     # a pessoa escolhe
     vai("Todos"); sh("input swipe 540 700 540 1900 200")
+    PERGUNTA = True
     if toca("Okami legendado.xdelta", espera=4):
         confere("escolher", "De que jogo é Okami legendado.xdelta", "Okami · PS2 · americano, SLUS-21115 · parecido", "Okami · PS2 · europeu, SLES-54439", "Não perguntar mais"); toca(r"Okami · PS2 · europeu.*", False, 8); foto("escolhido")
         certo("escolhido: foi para o jogo", "SLES-54439" in sh(f"find '{RAIZ}/PS2/Por jogo' -name 'Okami leg*'"))
     if toca("patch.ips", espera=4): toca("Não perguntar mais", False, 4); abre(20); vai("Todos"); foto("calado"); certo("Não perguntar mais: não volta a perguntar", not any(t == "patch.ips" for t in textos()) and "patch.ips" in lista(J))
-    toca("Atualizar", False, 12); foto("atualizar"); diz(f"      {textos()[:80]}"); t = list(textos())
+    PERGUNTA = False; toca("Atualizar", False, 12); foto("atualizar"); diz(f"      {textos()[:80]}"); t = list(textos())
     for _ in range(4): sh("input swipe 540 1500 540 800 300"); time.sleep(1); t += textos()
     foto("atualizar-mais"); certo("Atualizar diz o que não entrou", any("programa.exe" in x for x in t)); certo("a BIOS em Jogos: diz onde pôr", any("Forja/Sistema" in x for x in t))
 
