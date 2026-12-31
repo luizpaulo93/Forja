@@ -162,7 +162,7 @@ def dois_aparelhos():
         K = ["Nintendo 64", "GameCube", "PS2", "Switch", "Wii U"]
         joga(a, K, 31); b.abre(30); confere_(b, K, 31, "conta Google, celular para o tablet"); joga(b, K, 32); a.abre(30); confere_(a, K, 32, "conta Google, tablet para o celular")
         # sem internet, nada quebra; ao voltar, segue
-        a.adb("reverse", "--remove", "tcp:8123"); joga(a, ["PS2"], 33); a.saves(); a.confere("conta-sem-internet", "Os saves daqui estão guardados"); a.adb("reverse", "tcp:8123", "tcp:8123"); a.abre(30); b.abre(30); confere_(b, ["PS2"], 33, "conta Google, depois de ficar sem internet")
+        a.adb("reverse", "--remove", "tcp:8123"); joga(a, ["PS2"], 33); a.saves(); a.confere("conta-sem-internet", "Os saves daqui estão guardados", "sem internet"); a.adb("reverse", "tcp:8123", "tcp:8123"); a.abre(30); b.abre(30); confere_(b, ["PS2"], 33, "conta Google, depois de ficar sem internet")
         # um aparelho novo, sem nada, traz tudo da conta
         b.adb("uninstall", PAC); b.sh(f"rm -rf {RAIZ}/Saves {RAIZ}/PS2 '{RAIZ}/Super Nintendo'"); b.instala(); b.abre(25); b.saves(); b.toca("Conta Google", True, 3); b.toca("Escolher a conta", False, 45); b.abre(25); confere_(b, ["PS2"], 33, "conta Google, aparelho novo")
     finally: d.kill(); log.close()
@@ -211,7 +211,7 @@ try:
     certo("tablet: o save do Switch entrou", b.sha(pb + "/Saves/dados/progresso.sav") == sha(b"mundo 1" * 100))
     certo("tablet: a pasta vazia do save veio junto", "vazia" in b.sh(f"ls '{pb}/Saves'", ok=False) and ".forja" not in b.sh(f"ls -A '{pb}/Saves/vazia'", ok=False))
     b.saves(); b.confere("saves", "God of War", "3 saves guardados", "jogos que não estão neste aparelho")
-    certo("tablet: não mostra o jogo que não está nele", not re.search("SLUS-21205|Outro", "\n".join(b.textos())))
+    certo("tablet: não mostra o jogo que não está nele", not re.search("SLUS-21205|Outro(?! jeito)", "\n".join(b.textos())))
     # joga no tablet e volta; no celular alguém também jogou, antes: o do tablet vale e o outro fica guardado
     b.poe(CARTAO, c3, agora + 60 if agora + 60 < time.time() else int(time.time()) - 5)
     a.poe(CARTAO, cartao(2, "fase 2 e meia"), agora - 300)

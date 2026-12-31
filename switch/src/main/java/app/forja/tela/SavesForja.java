@@ -448,7 +448,7 @@ final class SavesForja {
         if (ContaGoogle.conta(c) == null) return;
         diz("Vendo a conta Google…");
         try { if (ContaGoogle.sincroniza(c, historico(), SavesForja::vaiNoArquivo, SavesForja::diz)) p(c).edit().putBoolean("mudou", true).commit(); }
-        catch (IOException | RuntimeException e) { falhou("Conta Google: " + (e.getMessage() == null ? "sem resposta" : e instanceof java.net.UnknownHostException ? "sem internet" : e.getMessage()) + ". Os saves daqui estão guardados; o app tenta de novo depois.", e); }
+        catch (IOException | RuntimeException e) { falhou("Conta Google: " + ContaGoogle.falha(e) + ". Os saves daqui estão guardados; o app tenta de novo depois.", e); }
     }
 
     /** Lê o que o outro aparelho deixou no lugar de sincronização. Sem internet ou com o arquivo pela metade, nada muda e fica para a próxima */

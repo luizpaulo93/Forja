@@ -105,13 +105,24 @@ final class ContaGoogle {
         AccountManager m = AccountManager.get(c);
         if (novo && passe != null) m.invalidateAuthToken(TIPO, passe);
         try {
-            Bundle b = m.getAuthToken(new Account(String.valueOf(conta(c)), TIPO), ESCOPO, null, false, null, null).getResult(60, TimeUnit.SECONDS);
+            Bundle b;
+            try { b = m.getAuthToken(new Account(String.valueOf(conta(c)), TIPO), ESCOPO, null, false, null, null).getResult(60, TimeUnit.SECONDS); }
+            catch (IOException e) { throw new IOException("sem resposta do Google", e); }
             passe = b.getString(AccountManager.KEY_AUTHTOKEN);
             if (passe != null) { if (pede(c)) p(c).edit().remove("pede").commit(); return passe; }
             p(c).edit().putBoolean("pede", true).commit();   // veio uma tela para a pessoa, e não a permissão
             throw new IOException("toque em Conta Google, em Saves, para permitir de novo");
         } catch (OperationCanceledException e) { throw new IOException("sem resposta do Google"); }
         catch (AuthenticatorException e) { throw new IOException(porque(e), e); }
+    }
+
+    /** O que o Android diz em inglês quando a internet falha, em português */
+    static String falha(Exception e) {
+        String m = String.valueOf(e.getMessage());
+        if (e instanceof java.net.UnknownHostException || e instanceof java.net.ConnectException || e instanceof java.net.NoRouteToHostException) return "sem internet";
+        if (e instanceof java.net.SocketException || e instanceof java.io.InterruptedIOException || e instanceof javax.net.ssl.SSLException || e instanceof java.io.EOFException || m.contains("unexpected end")) return "a internet caiu no meio";
+        if (m.contains("ENOSPC")) return "falta espaço neste aparelho";
+        return e.getMessage() == null ? "sem resposta" : m;
     }
 
     /** Manda e traz o que falta de cada lado. Devolve se chegou alguma coisa */
