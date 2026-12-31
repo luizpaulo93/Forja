@@ -84,7 +84,11 @@ def anda(nome, arquivo, proc, teclas, corte):
 
 def outro_aparelho(nome, aba, jogo, proc, rom, mostra):
     """Copia Forja/Saves e o jogo para um aparelho que nunca viu nenhum dos dois, e continua lá. Aqui o mesmo Android virtual, com o app e a pasta apagados e outro nome. mostra(foto) devolve como a tela está"""
-    recomeca(); time.sleep(14); recomeca(); toca(aba, False, 3); toca(jogo, espera=4); toca("Continuar de onde parou", False, 25); a = mostra(tira(nome + "-aqui")); volta(); time.sleep(2); toca("Sair do jogo|Sair", False, 6)
+    recomeca(); time.sleep(14); recomeca(); toca(aba, False, 3); toca(jogo, espera=4); toca("Continuar de onde parou", False, 25); a = mostra(tira(nome + "-aqui"))
+    for _ in range(4):   # com o jogo andando, o Android virtual às vezes não entrega os textos do menu
+        volta(); time.sleep(2)
+        if acha("Sair do jogo|Sair", False): break
+    toca("Sair do jogo|Sair", False, 6)
     if proc == "wiiu": toca("Sim", False, 25)
     recomeca(); time.sleep(20); recomeca(); time.sleep(10); run(["rm", "-rf", "levada"]); os.mkdir("levada"); adb("pull", RAIZ + "/Saves", "levada/", t=600); diz(sh(f"find {RAIZ}/Saves -type f | xargs -d '\\n' ls -l", ok=False))
     adb("pull", RAIZ + "/" + rom, "levada/jogo", t=300); adb("uninstall", PAC); sh(f"rm -rf {RAIZ}; settings put global device_name 'Outro aparelho'", ok=False); adb("install", "-r", APK, t=600)
