@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.os.storage.StorageVolume;
 import android.util.Log;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.LinearLayout;
 
 import java.io.File;
@@ -86,6 +85,7 @@ final class Onde {
         return n;
     }
     static String nome(Console k) { return k == Console.PS2 ? "PlayStation 2" : k == Console.SWITCH ? "Nintendo Switch" : JogosMais.nome(k); }
+    private static String nomes(Set<Console> l) { List<String> n = new ArrayList<>(); for (Console k : ORDEM) if (l.contains(k)) n.add(nome(k)); int u = n.size() - 1; return u < 1 ? String.join("", n) : String.join(", ", n.subList(0, u)) + " e " + n.get(u); }
     static String linha(Console k) {
         int[] n = conta(k);
         return n[0] + n[1] == 0 ? "Nenhum jogo ainda" : n[1] == 0 ? jogos(n[0]) + " no aparelho" : n[0] == 0 ? jogos(n[1]) + " no cartão SD" : n[0] + " no aparelho e " + n[1] + " no cartão SD";
@@ -127,12 +127,16 @@ final class Onde {
     }
 
     /** A pessoa escolheu o lugar destes consoles: mostra o que vai, copia, confere e só depois oferece apagar do lugar antigo */
-    static void leva(Activity a, Set<Console> quais, boolean cartao, Runnable depois) {
+    static void leva(Activity a, Set<Console> pedidos, boolean cartao, Runnable depois) { leva(a, pedidos, cartao, depois, false); }
+    /** retoma: uma que parou no meio; segue sem perguntar de novo */
+    static void leva(Activity a, Set<Console> pedidos, boolean cartao, Runnable depois, boolean retoma) {
+        if (Passagem.agora != null) return;
+        Set<Console> quais = Passagem.junto(a, pedidos, cartao);
         File para = lugar(a, cartao), r = Lugar.raiz();
         if (para == null) { diz(a, "O cartão SD não apareceu", "O Android não está mostrando nenhum cartão neste aparelho. Confira se ele está bem encaixado.", depois); return; }
         String nao = naoAgora(a);
         if (nao != null) { diz(a, "Ainda não", nao, depois); return; }
-        String quem = quais.size() == 1 ? nome(quais.iterator().next()) : "todos os consoles", la = cartao ? "no cartão SD" : "no aparelho";
+        String quem = quais.size() < ORDEM.length ? nomes(quais) : "todos os consoles", la = cartao ? "no cartão SD" : "no aparelho";
         File de = para.equals(r) ? Lugar.outra() : r;
         Partida.Espera e = new Partida.Espera(a, "Vendo os jogos");
         Context c = a.getApplicationContext();
@@ -148,15 +152,16 @@ final class Onde {
             Reparte q = p; String m = erro;
             Forja.TELA.post(() -> {
                 e.fecha();
+                if (retoma && (e.parou || m != null)) Passagem.falhou(c, e.parou ? null : m);
                 if (a.isFinishing() || a.isDestroyed()) return;
                 if (e.parou) { depois.run(); return; }
                 if (m != null) { diz(a, "Não deu para usar o cartão", RecebeSaves.primeira(m) + ". Os jogos continuam onde estavam.", depois); return; }
                 if (q == null || q.vazio()) {
-                    escolhe(c, quais, cartao); Forja.releJogos(a); Forja.mudou();
+                    escolhe(c, quais, cartao); if (retoma) Passagem.limpa(c); Forja.releJogos(a); Forja.mudou();
                     diz(a, "Pronto", (q != null && !q.ficam.isEmpty() ? "Há outro arquivo com o mesmo nome nos dois lugares, então nada mudou de lugar." : "Não há jogos de " + quem + " para passar.") + " Os próximos ficam " + la + ": ponha em " + Cartao.caminho(Pastas.em(para).tudo()) + ".", depois);
                     return;
                 }
-                mostra(a, q, de, para, quais, cartao, quem, la, depois);
+                if (retoma && q.faltaEspaco(para) == 0) copia(a, q, de, para, quais, cartao, quem, la, depois); else mostra(a, q, de, para, quais, cartao, quem, la, depois);
             });
         }, "forja-onde").start();
     }
@@ -183,25 +188,24 @@ final class Onde {
     private static void copia(Activity a, Reparte p, File de, File para, Set<Console> quais, boolean cartao, String quem, String la, Runnable depois) {
         String nao = naoAgora(a);
         if (nao != null) { diz(a, "Ainda não", nao, depois); return; }
-        Partida.Espera e = new Partida.Espera(a, cartao ? "Passando para o cartão SD" : "Trazendo para o aparelho");
-        a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        Passagem.Corre e = Passagem.comeca(a, Passagem.CONSOLES, de, para, true, quais, cartao);
         Context c = a.getApplicationContext();
         Forja.FUNDO.execute(() -> {
             String erro = null; boolean foi = false;
             try {
                 Juncao.prova(para);
-                foi = p.copia((f, t, x) -> { e.anda(x == null ? "Terminando" : x.getName(), f, t); return !e.parou; });
+                foi = p.copia((f, t, x) -> e.anda(x == null ? "Terminando" : x.getName(), f, t));
                 if (foi) { Juncao.prova(para); adota(c, p.passos(), de, para, quais); escolhe(c, quais, cartao); }
             } catch (IOException | RuntimeException x) { Log.w(Forja.TAG, "passar jogos: ", x); erro = String.valueOf(x.getMessage()); }
             Log.i(Forja.TAG, "passar " + quais + " para " + para + ": " + p.itens.size() + " arquivos, " + (erro != null ? erro : foi ? "pronto" : "parou"));
-            boolean ok = foi; String m = erro;
+            boolean ok = foi && erro == null; String m = erro;
+            Passagem.acaba(e, ok, m);
             Forja.TELA.post(() -> {
-                e.fecha();
                 Forja.releJogos(a.isDestroyed() ? null : a, c);
                 Forja.mudou();
-                if (a.isFinishing() || a.isDestroyed()) return;
-                a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                if (!ok) { diz(a, m == null ? "Parei no meio" : "Não deu para passar", (m == null ? "" : RecebeSaves.primeira(m) + ". ") + "Os jogos continuam onde estavam, e o que já foi copiado não precisa ir de novo.", depois); return; }
+                if (ok && !Cartao.naTela(a)) Passagem.avisa(c, "Pronto: " + quem + " " + la);
+                if (a.isFinishing() || a.isDestroyed()) { if (ok) Passagem.pronta(c, "Pronto: " + quem + " " + la); return; }
+                if (!ok) { diz(a, m == null ? "Parei no meio" : "Não deu para passar", (m == null ? "" : RecebeSaves.primeira(m) + ". ") + "Os jogos continuam onde estavam, e nada se perdeu. Para seguir do ponto em que parou, toque em Continuar, na tela inicial.", depois); return; }
                 List<Reparte.Item> l = new ArrayList<>(p.itens); l.addAll(p.iguais);
                 Set<File> ja = new HashSet<>(); for (Reparte.Item i : p.itens) ja.add(i.para);
                 pergunta(a, l, ja, de, "Pronto: " + quem + " " + la, "O app já abre os jogos de lá.", depois);

@@ -56,6 +56,7 @@ public final class Inicio {
         Partida.voltou(a);
         SavesForja.passa(a, false);
         Cartao.recado(a);
+        Passagem.retoma(a);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
         return k == TODOS || k == SWITCH;
     }
@@ -98,7 +99,7 @@ public final class Inicio {
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
+    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { Passagem.retoma(a); AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
@@ -182,11 +183,13 @@ public final class Inicio {
         int n = k == PS2 ? JogosPs2.lista.size() : k >= SNES ? JogosMais.de(de(k)).size() : (sw == null ? 0 : sw.size()) + (k == TODOS ? JogosPs2.lista.size() + JogosMais.lista.size() : 0);
         boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
         conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
-        String agora = k + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
+        String agora = k + "|" + Passagem.marca(a) + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
                 + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
         avisos.removeAllViews();
+        View parada = Passagem.cartao(a);
+        if (parada != null) avisos.addView(parada);
         List<String> falta = new ArrayList<>();
         if (Forja.sistema != null && !Forja.conferindo) {
             if ((k == PS2 || k == TODOS && !JogosPs2.lista.isEmpty()) && Forja.bios(a) == null) falta.add("BIOS do PS2");
@@ -198,13 +201,13 @@ public final class Inicio {
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", "O firmware do Switch não abriu", (Sistema.revisaoQueFalta(erro) >= 0 ? "As suas chaves são mais antigas do que ele." : "Ele foi encontrado, mas algo impediu a leitura.") + " Toque para ver o que fazer.",
                     v -> a.startActivity(new Intent(a, PaginaSistema.class)));
-            avisos.addView(c);
+            PUi.add(avisos, c, parada == null ? 0 : 8);
         } else if (!falta.isEmpty()) {
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", falta.size() == 1 ? "Falta: " + falta.get(0) : "Faltam " + falta.size() + " arquivos seus",
                     (falta.size() == 1 ? "" : String.join(", ", falta) + ". ") + "Coloque em Forja/Sistema e toque aqui para conferir.", v -> a.startActivity(new Intent(a, PaginaSistema.class)));
             Tela.linha(c, "question", "Como conseguir", "O passo a passo no tutorial", v -> Tutorial.abre(a, falta.get(0).startsWith("BIOS") ? "bios" : "chaves"));
-            avisos.addView(c);
+            PUi.add(avisos, c, parada == null ? 0 : 8);
         }
         if (!Separa.pendentes.isEmpty()) { LinearLayout c = PUi.listCard(a); Separa.linhas(a, c, 3, null); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
         for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout c = PUi.listCard(a); PaginaSaves.linha(a, c, x, () -> { }); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }

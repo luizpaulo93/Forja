@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""O jogo de Switch montado sem o arquivo original, com o original solto em Forja/Jogos, numa pasta de lá e na pasta antiga do Switch. O jogo e as chaves são de mentira: a cópia montada é
+feita de verdade; o pacote que viria depois é só marcado, porque um jogo de mentira não tem o que converter. Uso: teste_original.py forja.apk saida/"""
+import os, sys
+_s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_saves.py"), encoding="utf-8").read()
+exec(_s[:_s.index("def dois_aparelhos")])
+JOGO, W = r"Super Mario Bros\. Wonder.*", "010015100B514000"
+def acha_nup(): return [x for x in a.sh(f"find {RAIZ} -name '*.nup' -size +0 2>/dev/null", ok=False).splitlines() if x]
+def ate(*alvos, t=60):
+    t0 = time.time()
+    while time.time() - t0 < t:
+        x = "\n".join(a.textos())
+        if all(re.search(k, x) for k in alvos): return True
+        time.sleep(3)
+    return False
+def switch(espera=24): a.abre(espera); return a.toca("Switch", False, 6)
+def monta():
+    if not (switch() and a.toca(JOGO, False, 6)): return False
+    a.confere("escolha", "Depois de montar, o que fica\\?", "Só o montado", "Só o original", "pode apagar o original")
+    b = [e for e in a.telas().iter("node") if "Montar" in (e.get("text"), e.get("content-desc"))]
+    if not b: falhas.append("sem o botão Montar"); return False
+    a.toque(max(b, key=lambda e: int(re.findall(r"\d+", e.get("bounds"))[1])))
+    for _ in range(40):
+        time.sleep(3)
+        if acha_nup(): break
+    time.sleep(12); return bool(acha_nup())
+def marca_pronto(nup):
+    d = os.path.dirname(nup); a.sh(f"mkdir -p '{d}/{W}-work/pacote' && printf 'format\\t1\\ntitle_id\\t{W}\\n' > '{d}/{W}-work/pacote/pack.tsv'")
+def solta(d): a.sh(f"mkdir -p '{d}'"); [a.adb("push", "mentira/jogo/" + f, d + "/") for f in sorted(os.listdir("mentira/jogo"))]
+
+
+try:
+    a = Celular("emulator-5554", "tablet"); a.adb("root", ok=False); time.sleep(5); a.adb("wait-for-device"); a.instala(); a.abre(14)
+    a.adb("push", "mentira/novas.keys", RAIZ + "/Sistema/prod.keys"); a.adb("push", "mentira/fw", RAIZ + "/Sistema/Firmware.23.6.0")
+    J, S = RAIZ + "/Jogos", D + "/Switch/Jogos"; nomes = sorted(os.listdir("mentira/jogo")); diz(f"o jogo de mentira: {nomes}")
+    for vez, (nome, pasta) in enumerate((("solto", J), ("numa-pasta", J + "/Super Mario Wonder"), ("pasta-antiga", S + "/Super Mario Bros. Wonder"))):
+        solta(pasta); a.abre(24)
+        if not certo(f"{nome}: montou a cópia", monta()): continue
+        nup = acha_nup()[0]; diz(f"      a cópia: {nup}"); a.foto(nome + "-montando")
+        if pasta != J: certo(f"{nome}: a cópia não fica na pasta do original", not nup.startswith(pasta + "/"))
+        marca_pronto(nup); h = a.sha(nup)
+        if vez == 0:   # a pergunta de quando a montagem acaba, uma vez só
+            a.sh(f"am force-stop {PAC}"); P = f"/data/data/{PAC}/shared_prefs/forja-montado.xml"; u = a.sh(f"stat -c %u /data/data/{PAC}").strip()
+            a.sh(f"printf '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?>\\n<map><set name=\"montados_novos\"><string>{W}</string></set></map>\\n' > {P}; chown {u}:{u} {P}; restorecon {P}")
+            switch(); certo("ao acabar: pergunta o que fica", ate("está montado", "Só o montado", "Deixar os dois", t=30)); a.foto("ao-acabar"); a.toca("Deixar os dois", False, 3); switch(); certo("a pergunta não volta", not any("está montado" in x for x in a.textos()))
+        switch(); a.toca(JOGO, False, 6); a.confere(nome + "-pronto", "Já pode tirar o original", "Abrir a pasta", "Apagar")
+        if vez == 0: a.toca("Apagar", False, 3); a.confere("confirma", "Apagar o original", "guarde uma antes"); a.toca("Apagar", False, 8); certo("solto: o original saiu pelo app", not any(n in a.sh(f"ls {J}") for n in nomes if n.endswith(".xci") or "base" in n.lower() or len(nomes) == 1)); a.sh(f"cd {J}; rm -f " + " ".join(f"'{n}'" for n in nomes))
+        else: a.sh(f"rm -r '{pasta}'")   # a pessoa apaga a pasta inteira
+        switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); a.toca(JOGO, False, 6); a.confere(nome + "-sozinho", "Este jogo roda sozinho")
+        if vez < 2: a.sh(f"rm -r '{os.path.dirname(nup)}'"); a.abre(20); a.adb("shell", f"am force-stop {PAC}"); a.sh(f"pm clear {PAC}"); time.sleep(4); a.instala()
+    # some também a cópia: o jogo continua na lista e diz o que falta
+    d = os.path.dirname(nup); switch(); a.sh(f"rm '{nup}'"); time.sleep(110); a.foto("sem-a-copia"); t = a.textos(); diz(f"      {t[:30]}"); certo("sem a cópia: o jogo continua na lista", any(re.match(JOGO, x) for x in t)); certo("e diz que o arquivo sumiu", any("Arquivo sumiu" in x for x in t))
+    if a.toca(JOGO, False, 6): a.confere("falta", "Falta um arquivo deste jogo", re.escape(os.path.basename(nup)), "Forja/Jogos", "Tirar da lista")
+    solta(J); switch(40); a.toca(JOGO, False, 6); a.confere("original-de-volta", "Montar", "Depois de montar, o que fica")
+except Exception as e:
+    import traceback; diz(traceback.format_exc()); falhas.append("o teste parou: " + str(e)[:200])
+    try: a.foto("parou")
+    except Exception: pass
+diz(f"{len(falhas)} falha(s): {falhas}"); open(f"{SAIDA}/logcat.txt", "wb").write(a.adb("logcat", "-d", ok=False)); open(f"{SAIDA}/quedas.txt", "w").write("\n".join(l for l in open(f"{SAIDA}/logcat.txt", errors="replace").read().split("\n") if re.search(r"FATAL EXCEPTION|Process: app\.forja|Fatal signal", l)))
+open(f"{SAIDA}/resultado.txt", "w").write("\n".join(linhas))

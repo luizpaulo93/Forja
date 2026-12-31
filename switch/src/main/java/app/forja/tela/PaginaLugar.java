@@ -32,7 +32,7 @@ public final class PaginaLugar extends Activity {
     private ScrollView rolo;
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); }
-    @Override protected void onStart() { super.onStart(); Cartao.olhaOutra(this); montada = null; monta(); Forja.ouve(muda); }
+    @Override protected void onStart() { super.onStart(); Cartao.olhaOutra(this); montada = null; monta(); Forja.ouve(muda); if (Forja.acesso()) Passagem.liga(this); }
     @Override protected void onStop() { Forja.deixa(muda); super.onStop(); }
 
     private void denovo() { montada = null; monta(); }
@@ -41,7 +41,7 @@ public final class PaginaLugar extends Activity {
         File r = Lugar.raiz(), o = Lugar.outra();
         List<StorageVolume> l = Cartao.todos(this);
         boolean la = Cartao.noCartao(r), tem = la && Lugar.pronto() || !l.isEmpty();
-        StringBuilder m = new StringBuilder().append(r).append(o).append(tem).append(avancado).append(Lugar.pronto());
+        StringBuilder m = new StringBuilder().append(r).append(o).append(tem).append(avancado).append(Lugar.pronto()).append(Passagem.marca(this));
         if (Lugar.pronto()) for (Console k : Onde.ORDEM) m.append(Onde.linha(k)).append(Onde.de(this, k));
         if (m.toString().equals(montada)) return;   // a lista foi lida de novo e nada mudou: a página não pula
         montada = m.toString();
@@ -50,6 +50,8 @@ public final class PaginaLugar extends Activity {
         rolo = c.getParent() instanceof ScrollView ? (ScrollView) c.getParent() : null;
         if (rolo != null && y > 0) { ScrollView s = rolo; s.post(() -> s.scrollTo(0, y)); }
         if (!Lugar.pronto()) { Cartao.fora(this, c); outra(PUi.add(c, PUi.listCard(this), 14), l); return; }
+        android.view.View parada = Passagem.cartao(this);
+        if (parada != null) PUi.add(c, parada, 14);
         if (!tem) {
             LinearLayout x = PUi.card(this);
             PUi.add(x, PUi.heading(this, "Nenhum cartão SD"), 0);

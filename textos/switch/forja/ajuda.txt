@@ -93,25 +93,36 @@ faz: Junta em Forja/Jogos os jogos que ainda estão nas pastas antigas, uma para
 quando: Quando quiser. As pastas antigas continuam funcionando se você não levar.
 melhor: O app mostra antes o que vai e o que fica. Nada é copiado nem apagado. Jogos de Switch já montados ficam onde estão.
 
-# Onde fica o Forja
-faz: Passa a pasta Forja inteira para o cartão SD, ou de volta para o aparelho: jogos, saves, BIOS, dados dos consoles e jogos de Switch montados.
-quando: Quando faltar espaço no aparelho, ou se você já copiou a pasta Forja para o cartão.
-melhor: Use um cartão rápido, do tipo A2, formatado pelo próprio aparelho em exFAT. O app mostra o que vai mudar e só troca depois do seu toque.
-conferir: Esta linha mostra onde o Forja está e quanto espaço há livre lá.
+# Aparelho ou cartão SD
+faz: Escolhe onde ficam os jogos, os saves e a BIOS: tudo de uma vez, com um toque, ou um console por vez. O app abre os jogos dos dois lugares.
+quando: Quando faltar espaço no aparelho.
+melhor: Use um cartão rápido, do tipo A2, formatado pelo próprio aparelho. O app mostra antes o que vai mudar e nada é apagado sem o seu toque.
+conferir: Esta linha mostra o que está em cada lugar e quanto espaço há livre.
 capitulo: cartao
 
-# Cartão SD
-faz: O app passa a usar a pasta Forja que está no cartão. Se não houver uma, ele cria e leva tudo.
-melhor: Se você já copiou a pasta Forja para o cartão, é só tocar aqui. O app acha a pasta e mostra o que ainda falta.
+# Liberar espaço
+faz: Apaga as cópias de jogos que estão iguais no aparelho e no cartão SD. O app confere cada uma antes.
+quando: Depois de passar jogos de um lugar para o outro e ver que abrem.
 capitulo: cartao
 
-# Memória do aparelho
-faz: O app volta a usar a pasta Forja do aparelho, com os saves mais recentes. A do cartão não é apagada.
+# Abrir a outra pasta Forja
+faz: Mostra, no gerenciador de arquivos, a pasta Forja do outro lugar, para você copiar jogos para ela.
+pasta: jogos
 capitulo: cartao
 
-# Escolher a pasta
+# Usar outra pasta
 faz: Aponta a pasta Forja quando ela está com outro nome ou dentro de outra pasta. Apontar uma pasta de dentro dela também vale.
 capitulo: cartao
+
+# Controles
+faz: Mostra os controles ligados e qual jogador é cada um. Vale para todos os consoles.
+quando: Só se quiser mudar a ordem dos jogadores ou se um botão estiver errado. Para jogar, basta ligar o controle.
+melhor: Com vários controles iguais, aperte um botão de cada para ver qual é qual.
+capitulo: controles
+
+# Imagem e som de cada console
+faz: Os ajustes de um console inteiro: resolução, proporção da tela, som e o resto. Valem para os jogos em que você não escolheu outra coisa.
+quando: Quando quiser mudar todos os jogos de um console de uma vez. O automático já escolhe pelo aparelho.
 
 # Criar arquivo de saves
 faz: Junta os saves de todos os jogos, de todos os consoles, num arquivo na pasta Forja. BIOS, chaves, firmware e jogos não vão nele.

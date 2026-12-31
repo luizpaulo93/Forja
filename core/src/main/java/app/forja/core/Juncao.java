@@ -38,6 +38,7 @@ public final class Juncao {
     /** O que está direto numa pasta de jogos e falta no destino: um arquivo ou uma pasta, pelo nome */
     public final Set<String> jogos = new java.util.TreeSet<>();
     public long bytes, bytesJogos;
+    private long adiantado, adiantadoJogos;
     /** Já estavam iguais, e os que no destino são mais novos */
     public int iguais, ficam;
     private final Set<String> salvos = new HashSet<>();
@@ -50,10 +51,10 @@ public final class Juncao {
         Juncao j = new Juncao(segue);
         Trilha t = new Trilha(de, para);
         for (Collection<File> s : saves) {
-            boolean tem = false;
+            boolean outro = false;   // o que há lá é outro save, e não um pedaço deste, de uma cópia que parou no meio
             List<File> meus = new ArrayList<>();
-            for (File f : s) if (f.toPath().startsWith(de.toPath())) { meus.add(f); j.salvos.add(f.getPath()); tem |= t.leva(f).exists(); }
-            if (!tem) for (File f : meus) j.poe(new Item(f, t.leva(f), f.length(), false, false));
+            for (File f : s) if (f.toPath().startsWith(de.toPath())) { meus.add(f); j.salvos.add(f.getPath()); File p = t.leva(f); outro |= p.exists() && !(p.isFile() && p.length() == f.length() && igual(f, p, f.length())); }
+            if (!outro) for (File f : meus) if (!t.leva(f).exists()) j.poe(new Item(f, t.leva(f), f.length(), false, false));
         }
         File[] l = de.listFiles();
         if (l != null) for (File f : l) {
@@ -72,7 +73,7 @@ public final class Juncao {
         iguais += j.iguais; ficam += j.ficam;
     }
 
-    private void poe(Item i) { itens.add(i); bytes += i.tamanho; if (i.jogo) bytesJogos += i.tamanho; }
+    private void poe(Item i) { itens.add(i); bytes += i.tamanho; long x = Copia.adiantado(i.para, i.tamanho); adiantado += x; if (i.jogo) { bytesJogos += i.tamanho; adiantadoJogos += x; } }
 
     private void doApp(File d, Trilha t) {
         File[] l = d.listFiles();
@@ -177,7 +178,7 @@ public final class Juncao {
     public long faltaEspaco(File para, boolean comJogos) {
         File d = para;
         while (d != null && !d.isDirectory()) d = d.getParentFile();
-        long quer = (comJogos ? bytes : bytes - bytesJogos) + (64L << 20), ha = d == null ? 0 : d.getUsableSpace();
+        long quer = (comJogos ? bytes - adiantado : bytes - bytesJogos - adiantado + adiantadoJogos) + (64L << 20), ha = d == null ? 0 : d.getUsableSpace();
         return Math.max(0, quer - ha);
     }
 
@@ -206,41 +207,24 @@ public final class Juncao {
         if (t.exists()) throw new IOException("não consegui gravar lá: " + porque(new IOException("EROFS")));
     }
 
-    /** Devolve false quando a pessoa parou. O que já foi copiado fica, e a próxima vez continua dali */
+    /** Devolve false quando a pessoa parou. O que já foi copiado fica, também o pedaço de um arquivo grande, e a próxima vez continua dali */
     public boolean copia(File raizPara, String quando, boolean comJogos, Andamento a) throws IOException {
-        long feito = 0, total = comJogos ? bytes : bytes - bytesJogos;
-        byte[] b = new byte[1 << 20];
+        long feito = 0, total = (comJogos ? bytes : bytes - bytesJogos) * 2;   // copiar e reler
+        Copia c = new Copia();
         for (Item i : itens) {
             if (i.jogo && !comJogos) continue;
-            if (!a.anda(feito, total, i.de)) return false;
-            File d = i.para.getParentFile(), t = new File(d, "." + i.para.getName() + ".parte");
-            if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException("não consegui criar a pasta " + d.getName());
-            long hora = i.de.lastModified(), n = 0;
-            boolean pronto = false;
-            try {
-                try (FileInputStream in = new FileInputStream(i.de); FileOutputStream o = new FileOutputStream(t)) {
-                    for (int k; (k = in.read(b)) > 0; ) {
-                        o.write(b, 0, k); n += k;
-                        if (!a.anda(feito + n, total, i.de)) return false;
-                    }
-                    if (n > 1 << 20) o.getFD().sync();   // milhares de arquivos pequenos, um por vez, levariam horas; quem chama fecha com um sync do sistema
-                } catch (IOException e) {
-                    if (i.tamanho >= (4L << 30) - 1 && n >= (4L << 30) - (2 << 20)) throw new IOException("o cartão não aceita arquivos de 4 GB ou mais, como " + i.de.getName() + ". Formate o cartão em exFAT, no próprio aparelho, e copie de novo", e);
-                    throw new IOException(i.de.getName() + ": " + porque(e), e);
-                }
-                if (t.length() != n || i.de.length() != n) throw new IOException(i.de.getName() + " mudou enquanto era copiado");
-                t.setLastModified(hora);
-                if (i.para.exists()) {
-                    File g = new File(new File(Pastas.em(raizPara).app(), ANTES + "/" + quando), i.para.toPath().startsWith(raizPara.toPath()) ? semApp(raizPara.toPath().relativize(i.para.toPath()).toString()) : i.para.getName());
-                    File gd = g.getParentFile();
-                    if (!gd.isDirectory() && !gd.mkdirs() && !gd.isDirectory() || g.exists() || !muda(i.para, g)) throw new IOException("não consegui guardar o " + i.para.getName() + " que já estava lá");
-                }
-                Files.move(t.toPath(), i.para.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                pronto = true;
-            } finally { if (!pronto) t.delete(); }
-            feito += i.tamanho;
+            if (!a.anda(feito, total, i.de) || !c.arquivo(i.de, i.para, i.tamanho, a, feito, total, () -> guarda(i.para, raizPara, quando))) { c.fecha(); return false; }
+            feito += i.tamanho * 2;
         }
+        c.fecha();
         return a.anda(total, total, null);
+    }
+    /** O que estava no lugar e é mais velho sai para a pasta à parte */
+    private static void guarda(File para, File raizPara, String quando) throws IOException {
+        if (!para.exists()) return;
+        File g = new File(new File(Pastas.em(raizPara).app(), ANTES + "/" + quando), para.toPath().startsWith(raizPara.toPath()) ? semApp(raizPara.toPath().relativize(para.toPath()).toString()) : para.getName());
+        File gd = g.getParentFile();
+        if (!gd.isDirectory() && !gd.mkdirs() && !gd.isDirectory() || g.exists() || !muda(para, g)) throw new IOException("não consegui guardar o " + para.getName() + " que já estava lá");
     }
     /** No mesmo cartão é só trocar o nome; a pasta própria do app pode estar noutro ponto de montagem */
     private static boolean muda(File de, File para) {

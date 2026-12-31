@@ -37,7 +37,11 @@ O app cria tudo em `Forja/`, na memória interna, e nunca apaga nada de lá. Des
 
 O que é do próprio app fica em `Sistema/Dados do app`, com uma pasta para cada console. Até a 0.1.9 elas ficavam direto em `Forja`: o app as leva sozinho, sem copiar nem apagar nada, e os jogos que estavam nelas continuam funcionando.
 
-Em Ajustes, Onde fica o Forja, a pasta inteira passa para o cartão SD, com os jogos de Switch montados. As duas pastas são juntadas sem apagar nada, e o app espera quando o cartão não está no aparelho.
+Em Ajustes, Aparelho ou cartão SD, tudo passa para o cartão com um toque, ou só os jogos de um console. O app lê as duas pastas ao mesmo tempo, mostra uma vez só o que está nas duas, e só apaga uma cópia depois de conferir e de um toque.
+
+## Controles
+
+Quem é cada jogador é decidido num lugar só, `core/controle`, e vale para todos os consoles: a ordem que a pessoa escolheu, a da última partida ou a de ligar. Um controle que cai volta para o seu lugar.
 
 ## Compilar
 

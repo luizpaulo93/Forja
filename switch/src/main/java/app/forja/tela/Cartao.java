@@ -14,7 +14,6 @@ import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.util.Log;
 import android.view.Gravity;
-import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -87,6 +86,7 @@ public final class Cartao {
         }
         return l;
     }
+    static boolean fora(Context c, File cartao) { return !montado(c, cartao); }
     private static boolean montado(Context c, File cartao) { for (StorageVolume v : todos(c)) if (cartao.equals(v.getDirectory())) return true; return false; }
     static boolean noCartao(File f) { return Lugar.cartao(f) != null; }
     static String nome(File f) { return noCartao(f) ? "cartão SD" : "memória do aparelho"; }
@@ -113,11 +113,12 @@ public final class Cartao {
         for (String s : new String[] {Intent.ACTION_MEDIA_EJECT, Intent.ACTION_MEDIA_UNMOUNTED, Intent.ACTION_MEDIA_REMOVED, Intent.ACTION_MEDIA_BAD_REMOVAL}) f.addAction(s);
         f.addDataScheme("file");
         c.getApplicationContext().registerReceiver(new BroadcastReceiver() {
-            @Override public void onReceive(Context x, Intent i) { Forja.TELA.postDelayed(() -> { Activity a = Vigia.tela(); if (a != null && !mudou(a) && Forja.acesso() && olhaOutra(a)) { Forja.releJogos(a); Forja.mudou(); } }, 700); }
+            @Override public void onReceive(Context x, Intent i) { Forja.TELA.postDelayed(() -> { Activity a = Vigia.tela(); if (a != null && !mudou(a) && Forja.acesso()) { if (olhaOutra(a)) { Forja.releJogos(a); Forja.mudou(); } Passagem.retoma(a); } }, 700); }
         }, f, Context.RECEIVER_EXPORTED);
     }
     /** O cartão saiu ou voltou desde que a tela foi montada: o app recomeça, para não ficar com nada do estado de antes. true: recomeçando */
     static boolean mudou(Activity a) {
+        if (Passagem.agora != null) return false;   // quem copia diz o que houve
         if (estava == null || estava == Lugar.pronto()) return false;
         Log.i(Forja.TAG, "a pasta Forja " + (Lugar.pronto() ? "voltou" : "saiu do alcance"));
         recomeca(a);
@@ -126,6 +127,7 @@ public final class Cartao {
 
     /** Antes de abrir um jogo. true: a pasta não está ao alcance, e a pessoa já sabe */
     static boolean falta(Activity a) {
+        if (Passagem.agora != null) { dev.peanuts.ui.Toasts.makeText(a, "Espere a passagem dos jogos terminar", android.widget.Toast.LENGTH_LONG).show(); return true; }
         if (Lugar.pronto()) return false;
         dev.peanuts.ui.Toasts.makeText(a, "O cartão SD não está no aparelho", android.widget.Toast.LENGTH_LONG).show();
         return true;
@@ -157,11 +159,15 @@ public final class Cartao {
     /** Vê os dois lados, mostra o que vai acontecer e só muda depois do toque */
     static void troca(Activity a, File apontada) { troca(a, apontada, true); }
     /** jogos: false leva só Sistema, Saves e os dados do app; os jogos ficam, e o app os lê de lá */
-    static void troca(Activity a, File apontada, boolean jogos) {
-        File de = Lugar.raiz(), para = Lugar.acha(apontada);
+    static void troca(Activity a, File apontada, boolean jogos) { troca(a, apontada, jogos, false); }
+    /** retoma: uma que parou no meio; a pessoa já disse sim, e a cópia segue sem perguntar de novo */
+    static void troca(Activity a, File apontada, boolean jogos, boolean retoma) {
+        if (Passagem.agora != null) return;
+        File de = Lugar.raiz(), para = retoma ? apontada : Lugar.acha(apontada);
         // com jogos nos dois lugares, cada console fica onde está até a pessoa mudar
         String nao = para.equals(de) && Lugar.pronto() ? "O Forja já está nesta pasta." : para.toPath().startsWith(de.toPath()) || de.toPath().startsWith(para.toPath()) && !para.equals(de) ? "Esta pasta está dentro da que o Forja usa agora, ou em volta dela. Escolha outra."
                 : ForjaSwitch.montando() ? "Espere a montagem do jogo de Switch terminar e tente de novo." : Vigia.aberto(a) ? "Feche o jogo que está aberto e tente de novo. Se não houver nenhum na tela, procure nos apps recentes." : null;
+        if (retoma && para.equals(de)) { Passagem.limpa(a); Forja.mudou(); return; }   // terminou logo antes de parar
         if (nao != null) { new Sheet(a).setTitle("Ainda não").setMessage(nao).setPositiveButton("OK", null).show(); return; }
         if (!Lugar.pronto()) { semOutro(a, para); return; }
         Partida.Espera e = new Partida.Espera(a, "Vendo os dois lugares");
@@ -182,8 +188,10 @@ public final class Cartao {
             Juncao p = j; String m = erro;
             Forja.TELA.post(() -> {
                 e.fecha();
+                if (e.parou && retoma) Passagem.falhou(c, null); else if (m != null && retoma) Passagem.falhou(c, m);
                 if (e.parou || a.isFinishing() || a.isDestroyed()) return;
                 if (m != null) new Sheet(a).setTitle("Não deu para trocar agora").setMessage(RecebeSaves.primeira(m) + ". O Forja continua onde estava.").setPositiveButton("OK", null).show();
+                else if (retoma && p.faltaEspaco(para, jogos) == 0) copia(a, de, para, p, jogos);
                 else mostra(a, de, para, p, nova, jogos);
             });
         });
@@ -218,14 +226,13 @@ public final class Cartao {
 
     private static void copia(Activity a, File de, File para, Juncao j, boolean comJogos) {
         if (Vigia.aberto(a) || ForjaSwitch.montando()) { new Sheet(a).setTitle("Ainda não").setMessage("Feche o jogo que está aberto e tente de novo.").setPositiveButton("OK", null).show(); return; }
-        Partida.Espera e = new Partida.Espera(a, noCartao(para) ? "Passando para o cartão SD" : "Trazendo para o aparelho");
-        a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        Passagem.Corre e = Passagem.comeca(a, Passagem.TUDO, de, para, comJogos, java.util.EnumSet.noneOf(Pastas.Console.class), noCartao(para));
         Context c = a.getApplicationContext();
         SavesForja.depois(() -> {
             String erro = null; boolean foi = false;
             try {
                 Juncao.prova(para);
-                foi = j.copia(para, new SimpleDateFormat("yyyy-MM-dd HH'h'mm", Locale.ROOT).format(new Date()), comJogos, (f, t, x) -> { e.anda(x == null ? "Terminando" : x.getName(), f, t); return !e.parou; });
+                foi = j.copia(para, new SimpleDateFormat("yyyy-MM-dd HH'h'mm", Locale.ROOT).format(new Date()), comJogos, (f, t, x) -> e.anda(x == null ? "Terminando" : x.getName(), f, t));
                 if (foi) {
                     e.diz("Terminando…");
                     try { Runtime.getRuntime().exec("sync").waitFor(); } catch (IOException | InterruptedException x) { /* o Android grava sozinho em seguida */ }
@@ -242,15 +249,21 @@ public final class Cartao {
                 }
             } catch (IOException | RuntimeException x) { Log.w(Forja.TAG, "troca: ", x); erro = String.valueOf(x.getMessage()); }
             boolean ok = foi && erro == null; String m = erro;
+            Passagem.acaba(e, ok, m);
             Forja.TELA.post(() -> {
-                e.fecha();
-                if (ok) { recomeca(a); return; }
+                if (ok && !naTela(a) && Vigia.tela() == null) {   // com outro app na frente não dá para recomeçar: o Forja fecha, e abre já no lugar novo
+                    Passagem.avisa(c, "Pronto: o Forja está " + (noCartao(para) ? "no cartão SD" : "no aparelho"));
+                    Forja.TELA.postDelayed(() -> Process.killProcess(Process.myPid()), 500);
+                    return;
+                }
+                if (ok) { recomeca(naTela(a) ? a : Vigia.tela()); return; }
                 if (a.isFinishing() || a.isDestroyed()) return;
-                a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                new Sheet(a).setTitle(m == null ? "Parei no meio" : "Não deu para trocar").setMessage((m == null ? "" : RecebeSaves.primeira(m) + ". ") + "O Forja continua onde estava, e o que já foi copiado não precisa ir de novo.").setPositiveButton("OK", null).show();
+                new Sheet(a).setTitle(m == null ? "Parei no meio" : "Não deu para trocar").setMessage((m == null ? "" : RecebeSaves.primeira(m) + ". ") + "O Forja continua onde estava, e nada se perdeu. Para seguir do ponto em que parou, toque em Continuar, na tela inicial.").setPositiveButton("OK", null).show();
             });
         });
     }
+
+    static boolean naTela(Activity a) { return !a.isFinishing() && !a.isDestroyed() && a.getWindow().getDecorView().getWindowVisibility() == android.view.View.VISIBLE; }
 
     /** O cartão não está aqui e a pessoa quer usar outra pasta: não há o que juntar */
     private static void semOutro(Activity a, File para) {
@@ -277,6 +290,7 @@ public final class Cartao {
         List<Mudanca.Passo> l = Mudanca.le(diario(c));
         if (l == null || l.isEmpty()) { diario(c).delete(); return; }
         File para = l.get(0).para;
+        Passagem.limpa(c);
         LevaJogos.guardados(c, l, true);
         chaves(c, l);
         // o que há em cada jogo é o do lugar novo: o histórico olha tudo de novo, como numa instalação nova, e o mais recente entra

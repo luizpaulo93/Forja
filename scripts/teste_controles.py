@@ -7,6 +7,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_consol
 exec("PROVAS = " + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_consoles.py"), encoding="utf8").read().split("\nPROVAS = ")[1].split("\ndef azul(")[0])
 def acesos(f): return "".join(str(i + 1) for i in range(4) if min(ponto(f, 200 + i * 80, 200)) > 180)
 AQUI = os.path.dirname(os.path.abspath(__file__))
+_s = open(AQUI + "/teste_saves.py", encoding="utf8").read(); exec(_s[_s.index("def le(b, o, v)"):_s.index("def cartao(saves")])
 def certo(o, bom):
     diz(("ok    " if bom else "FALHA ") + o)
     if not bom: falhas.append(o)

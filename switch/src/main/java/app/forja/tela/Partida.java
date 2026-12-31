@@ -220,7 +220,7 @@ final class Partida {
             barra.setIndeterminate(true);
             PUi.add(l, barra, 12);
             d = new Sheet(a).setTitle(titulo).setView(l).setCancelable(false).setNegativeButton("Cancelar", (x, w) -> parou = true).create();
-            Forja.TELA.postDelayed(() -> { if (!fechada && !a.isFinishing()) d.show(); }, 350);
+            Forja.TELA.postDelayed(() -> { if (!fechada && !a.isFinishing() && !a.isDestroyed()) d.show(); }, 350);
         }
         void diz(String s) { Forja.TELA.post(() -> texto.setText(s)); }
         void anda(String s, long feito, long total) {

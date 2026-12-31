@@ -3,10 +3,7 @@ package app.forja.core;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -36,7 +33,7 @@ public final class Reparte {
     public final List<File> ficam = new ArrayList<>();
     /** O que a pessoa vê em Jogos: um arquivo ou uma pasta, pelo nome */
     public final Set<String> nomes = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-    public long bytes, bytesIguais;
+    public long bytes, bytesIguais, /** De arquivos pela metade, o que uma vez anterior já gravou */ adiantado;
 
     /** donos: cada arquivo ou pasta de jogo que o app conhece, e de que consoles ele é. Só olha */
     public static Reparte plano(File de, File para, Set<Console> quais, Map<File, Set<Console>> donos) {
@@ -80,7 +77,7 @@ public final class Reparte {
         }
         if (f.getName().endsWith(".parte") || f.getName().equals(".nomedia")) return;
         long t = f.length();
-        if (!para.exists()) { itens.add(new Item(f, para, t)); bytes += t; nomes.add(nome); }
+        if (!para.exists()) { itens.add(new Item(f, para, t)); bytes += t; adiantado += Copia.adiantado(para, t); nomes.add(nome); }
         else if (para.isFile() && para.length() == t) { iguais.add(new Item(f, para, t)); bytesIguais += t; }
         else ficam.add(f);
     }
@@ -91,39 +88,22 @@ public final class Reparte {
     public long faltaEspaco(File para) {
         File d = para;
         while (d != null && !d.isDirectory()) d = d.getParentFile();
-        return Math.max(0, bytes + (64L << 20) - (d == null ? 0 : d.getUsableSpace()));
+        return Math.max(0, bytes - adiantado + (64L << 20) - (d == null ? 0 : d.getUsableSpace()));
     }
 
-    /** Devolve false quando a pessoa parou; o que já foi fica, e a próxima vez continua dali */
+    /** Devolve false quando a pessoa parou; o que já foi fica, também o pedaço de um arquivo grande, e a próxima vez continua dali */
     public boolean copia(Juncao.Andamento a) throws IOException {
         long feito = 0, total = bytes * 2;   // copiar e reler
-        byte[] b = new byte[1 << 20];
+        Copia c = new Copia();
         for (Item i : itens) {
-            File d = i.para.getParentFile(), t = new File(d, "." + i.para.getName() + ".parte");
-            if (!a.anda(feito, total, i.de)) return false;
-            if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException("não consegui criar a pasta " + d.getName());
-            long hora = i.de.lastModified(), n = 0;
-            boolean pronto = false;
-            try {
-                try (FileInputStream in = new FileInputStream(i.de); FileOutputStream o = new FileOutputStream(t)) {
-                    for (int k; (k = in.read(b)) > 0; ) { o.write(b, 0, k); n += k; if (!a.anda(feito + n, total, i.de)) return false; }
-                    o.getFD().sync();
-                } catch (IOException e) {
-                    if (i.tamanho >= (4L << 30) - 1 && n >= (4L << 30) - (2 << 20)) throw new IOException("o cartão não aceita arquivos de 4 GB ou mais, como " + i.de.getName() + ". Formate o cartão em exFAT, no próprio aparelho, e copie de novo", e);
-                    throw new IOException(i.de.getName() + ": " + Juncao.porque(e), e);
-                }
-                if (t.length() != n || i.de.length() != n) throw new IOException(i.de.getName() + " mudou enquanto era copiado");
-                Boolean igual = igual(i.de, t, feito + n, total, a);
-                if (igual == null) return false;
-                if (!igual) throw new IOException(i.de.getName() + ": " + Juncao.porque(new IOException("I/O error")));
-                t.setLastModified(hora);
-                Files.move(t.toPath(), i.para.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                pronto = true;
-            } finally { if (!pronto) t.delete(); }
+            if (!a.anda(feito, total, i.de) || !c.arquivo(i.de, i.para, i.tamanho, a, feito, total, null)) { c.fecha(); return false; }
             feito += i.tamanho * 2;
         }
+        c.fecha();
         return a.anda(total, total, null);
     }
+    /** A pessoa desistiu de continuar: os pedaços saem da pasta para onde iam. Só eles */
+    public static int limpa(File raiz) { return Copia.limpa(raiz, 0); }
 
     /** null: a pessoa parou */
     private static Boolean igual(File x, File y, long de, long total, Juncao.Andamento a) throws IOException {
