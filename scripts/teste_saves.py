@@ -193,6 +193,7 @@ try:
     a.poe(CARTAO, c2, agora - 600)
     a.abre(20); a.saves(); a.confere("saves-2", "2 saves guardados")
     diz(a.sh(f"find {RAIZ}/Saves | sort", ok=False)); certo("celular: a pasta Saves tem uma pasta por jogo, com a data no nome", len(re.findall(r"God of War II \(PS2\) \[SCUS-97481\]/\d{4}-\d\d-\d\d \d\dh\d\dm\d\d, cartão, .*\.forjasave", a.sh(f"find {RAIZ}/Saves"))) == 2)
+    certo("celular: o cartão de um jogo não conta também como cartão comum", "Cartao comum" not in a.sh(f"ls {RAIZ}/Saves"))
     if a.toca("God of War.*", True, 5): a.confere("historia", "no jogo agora", "Cartão de memória")
     a.sh("input keyevent 4"); time.sleep(2)
     # o ponto exato: um mais novo que o cartão aparece na página do jogo e no cartão Continuar; um mais velho não

@@ -176,7 +176,7 @@ final class SavesForja {
         if (l != null) for (File f : l) {
             String n = f.getName().substring(0, f.getName().length() - 4);
             if (!f.isFile()) continue;
-            if (SERIAL.matcher(n).matches() && !nomes.containsKey(n)) nomes.put(n, nomePs2(c, n));   // o jogo saiu, ou a lista ainda não foi lida, e o cartão ficou: guarda também
+            if (SERIAL.matcher(n).matches()) { if (!nomes.containsKey(n)) nomes.put(n, nomePs2(c, n)); }   // o jogo saiu, ou a lista ainda não foi lida, e o cartão ficou: guarda também
             else if (n.matches("[A-Za-z0-9 ._()-]{1,60}") && !n.contains("..")) out.add(new DePs2(c, "ps2/Cartao comum/" + n, "Cartão de memória " + n, null, f.getName(), f, true));
         }
         for (Map.Entry<String, String> e : nomes.entrySet())
