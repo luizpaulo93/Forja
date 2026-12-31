@@ -1,3 +1,14 @@
+## Forja 0.1.9
+
+- Três pastas para o app inteiro: Sistema, para a BIOS, as chaves e o firmware; Jogos, para todo o resto, de todos os consoles junto; e Saves.
+- Em Jogos, o app olha dentro de cada arquivo e descobre o console e o jogo: jogo, atualização, DLC, patch, tradução, dublagem, mod ou textura. Quando não dá para ter certeza, ele pergunta.
+- Quem já usava o Forja pode levar os jogos das pastas antigas para Jogos com um toque, vendo antes o que muda de lugar. As pastas antigas continuam valendo.
+- Cada jogo, de qualquer console, tem uma pasta com o nome dele em Saves, e cada save traz a data e a hora. Copie a pasta Saves para outro aparelho e continue de lá.
+- O save mais recente entra sozinho, e todos ficam guardados. Se a hora de um aparelho não é certa, o app pergunta de qual continuar.
+- Sincronizar os saves escolhendo só a conta Google, uma vez em cada aparelho. Eles ficam numa área do seu Drive que só o Forja abre. Está em Saves, Conta Google.
+- Os saves de GameCube e de Wii agora entram no arquivo de saves e na sincronização, que aceita mais de dois aparelhos.
+- Tutorial novo, separado por setores, com um botão no alto da tela inicial.
+
 ## Forja 0.1.8
 
 - Dois consoles novos: Wii e GameCube, cada um com a aba, os ajustes e a pasta por jogo dele. Não precisam de BIOS nem de chaves.

@@ -207,13 +207,16 @@ public final class Tutorial extends Activity {
         c.p("Quem é mais novo", "Vale a data e a hora gravadas no save, e não a do arquivo. Se um dos aparelhos está com a hora errada e não dá para ter certeza, o app guarda os dois e pergunta de qual continuar.");
         c.p("Tenha a mesma versão do Forja nos dois", "O save feito dentro do jogo passa entre versões diferentes. O ponto exato só abre na mesma versão do motor do console: quando ela muda, o jogo continua pelo save dele e o app avisa.");
 
-        c = novo("saves_sync", SAVES, "sync", "Sincronizar sozinho", "Ligue uma vez em cada aparelho, e jogue em qualquer um", true);
-        c.p("Abra Saves e toque em Sincronizar sozinho", "Fica também em Ajustes.", "Ligar agora", SAVE);
-        c.p("No primeiro aparelho", "Escolha No Google Drive: criar o arquivo, e salve no seu Drive.");
-        c.p("Nos outros", "Escolha No Google Drive: usar o arquivo que já está lá, e toque nesse mesmo arquivo. Pode ligar quantos aparelhos quiser.");
+        c = novo("saves_sync", SAVES, "sync", "Sincronizar com a conta Google", "Escolha a conta uma vez em cada aparelho, e jogue em qualquer um", true);
+        c.p("Abra Saves e toque em Conta Google", "Escolha a sua conta na lista do aparelho. Não precisa criar pasta nem arquivo.", "Ligar agora", SAVE);
+        c.p("Toque em Permitir", "O Google mostra o que o Forja pede: guardar os próprios dados no seu Drive. Eles ficam numa área que só o Forja abre e que não aparece entre os seus arquivos. O app não vê a sua senha nem os seus outros arquivos.");
+        c.p("Faça o mesmo nos outros aparelhos", "Use a mesma conta. Pode ligar quantos quiser.");
         c.p("Depois é só jogar", "Cada vez que você abre o Forja, ele busca os saves dos outros aparelhos. Cada vez que fecha um jogo e volta para o Forja, ele envia o seu. Antes de trocar de aparelho, espere a página Saves dizer que enviou.");
         c.p("Continuar de onde parou", "O ponto exato do PS2, do Super Nintendo, do Nintendo 64, do GameCube e do Wii vai junto: no outro aparelho, toque em Continuar. O do Wii U é muito grande e só vai se você ligar Levar o ponto exato, nas opções do jogo. No Switch vai o save do jogo.");
         c.p("O que é enviado", "Só os saves. BIOS, chaves, firmware e jogos não saem do aparelho.");
+        c.p("Se aparecer um erro", "A página Saves diz o motivo. Os saves deste aparelho continuam guardados, e o app tenta de novo na próxima vez que abrir.");
+        c.p("Desligar", "Em Saves, toque em Conta Google e em Desligar. Os saves continuam no aparelho e na conta.", "Abrir Saves", SAVE);
+        c.p("Sem usar a conta", "Sincronizar sozinho, em Saves, faz o mesmo por um arquivo ou uma pasta que os seus aparelhos veem. No primeiro, crie o arquivo. Nos outros, escolha esse mesmo arquivo.");
         c.p("Sem internet: um arquivo só", "Em Saves, Criar arquivo de saves junta tudo num arquivo savesforja. Mande para o outro aparelho e abra o Forja lá: ele acha o arquivo em Download, sem descompactar.", "Abrir Saves", SAVE);
 
         c = novo("qualidade", QUALIDADE, "gauge", "Imagem ou velocidade", "O app escolhe sozinho, e você pode mudar em cada jogo", false);

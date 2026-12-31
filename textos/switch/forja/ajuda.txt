@@ -68,7 +68,7 @@ faz: A versão do app, os jogos que ele monta e as licenças dos programas livre
 # Saves
 faz: Guarda todos os saves de todos os consoles e leva para outro aparelho. O mais recente é o que vale em cada jogo.
 quando: Para continuar em outro aparelho de onde parou, ou para voltar a um save antigo.
-melhor: Ligue Sincronizar sozinho em todos os aparelhos e feche o jogo antes de trocar.
+melhor: Ligue a Conta Google em todos os aparelhos e feche o jogo antes de trocar.
 arquivos: Forja/Saves tem uma pasta para cada jogo, e cada save leva a data, a hora e o aparelho no nome.
 pasta: saves
 capitulo: saves
@@ -103,8 +103,15 @@ faz: Lê um arquivo savesforja que está em outro lugar. Cada parte é conferida
 quando: Só se o app não achou sozinho. Ele olha a pasta Forja, Download e Documentos ao abrir.
 capitulo: saves
 
+# Conta Google
+faz: Passa os saves entre os seus aparelhos pela sua conta Google, cada vez que você abre o app ou fecha um jogo.
+quando: Quando você joga em mais de um aparelho. Escolha a mesma conta em cada um, uma vez só.
+melhor: Ligue em todos os aparelhos e, antes de trocar, espere esta linha mostrar que sincronizou.
+conferir: Esta linha mostra a conta e quando foi a última vez. Se algo falhar, o motivo aparece embaixo do título da página.
+capitulo: saves_sync
+
 # Sincronizar sozinho
-faz: O app grava os saves num lugar que os seus aparelhos veem, ao fechar o jogo, e busca os mais novos ao abrir.
+faz: O jeito sem ligar a conta. O app grava os saves num arquivo ou numa pasta que os seus aparelhos veem, ao fechar o jogo, e busca os mais novos ao abrir.
 quando: Quando você joga em mais de um aparelho.
 melhor: No primeiro aparelho, crie o arquivo no Google Drive. Nos outros, escolha esse mesmo arquivo. O Forja não vê a sua conta nem a sua senha.
 conferir: Esta linha mostra quando foi o último envio.

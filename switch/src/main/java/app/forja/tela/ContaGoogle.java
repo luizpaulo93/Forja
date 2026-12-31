@@ -29,8 +29,8 @@ import dev.peanuts.ui.Sheet;
 final class ContaGoogle {
     private ContaGoogle() {}
 
-    /** Só aparece depois de o Forja estar cadastrado no Google e de a sincronização ter sido vista com uma conta de verdade */
-    private static final boolean LIGADA = false;
+    /** O Forja está cadastrado no Google com o nome do pacote e a assinatura do APK entregue. Um APK assinado por outra pessoa precisa do cadastro dela */
+    private static final boolean LIGADA = true;
     private static final String TIPO = "com.google", ESCOPO = "oauth2:https://www.googleapis.com/auth/drive.appdata", DRIVE = "https://www.googleapis.com";
     static final int PEDIDO = 74;
 
@@ -58,14 +58,14 @@ final class ContaGoogle {
     }
     static void escolhida(Activity a, int r, Intent d) {
         String n = r == Activity.RESULT_OK && d != null ? d.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) : null;
-        if (n != null) permite(a, n);
+        if (n != null) permite(a, n);   // sem nada: ela fechou a lista
     }
     /** O Android mostra a tela de permissão do Google quando ainda falta. Sem a permissão, nada fica ligado */
     static void permite(Activity a, String conta) {
         AccountManager.get(a).getAuthToken(new Account(conta, TIPO), ESCOPO, null, a, f -> {
             String m;
-            try { m = f.getResult().getString(AccountManager.KEY_AUTHTOKEN) == null ? "O Google não deu a permissão." : null; }
-            catch (OperationCanceledException e) { return; }
+            try { Bundle b = f.getResult(); m = b.getString(AccountManager.KEY_AUTHTOKEN) != null ? null : porque(b.getString(AccountManager.KEY_ERROR_MESSAGE)); }
+            catch (OperationCanceledException e) { m = "A permissão não foi dada. Para sincronizar, toque em Permitir, ou Allow, na tela do Google. Se ela disser que o acesso foi bloqueado, falta publicar o app no cadastro do Google, em Público-alvo."; }
             catch (AuthenticatorException | IOException | RuntimeException e) { Log.w(Forja.TAG, "conta Google: " + e); m = porque(e); }
             if (m == null) ligada(a, conta); else if (!a.isFinishing() && !a.isDestroyed()) diz(a, "A conta não foi ligada", m);
         }, null);
@@ -79,9 +79,18 @@ final class ContaGoogle {
     static void desliga(Context c) { p(c).edit().clear().commit(); nuvem = null; Forja.mudou(); }
 
     private static String porque(Exception e) {
-        String s = String.valueOf(e.getMessage());
-        if (s.toLowerCase(java.util.Locale.ROOT).replace("_", "").contains("unregistered")) return "O Google ainda não conhece esta versão do Forja. O cadastro pode levar algumas horas para valer.";
-        return e instanceof IOException ? "Sem resposta do Google. Confira a internet e tente de novo." : "O Google não deu a permissão.";
+        if (e instanceof IOException) return "Sem resposta do Google. Confira a internet e tente de novo.";
+        return porque(e.getMessage());
+    }
+    /** O motivo em palavras, e no fim o que o Google respondeu, para dar para descobrir o que falta */
+    static String porque(String r) {
+        String s = String.valueOf(r).toLowerCase(java.util.Locale.ROOT).replaceAll("[_ ]", ""), fim = r == null || r.isEmpty() ? "" : " Resposta do Google: " + r;
+        if (s.contains("unregistered") || s.contains("developererror") || s.contains("invalidclient")) return "O Google ainda não reconhece o Forja. Um cadastro novo pode levar de alguns minutos a algumas horas para valer. Se continuar amanhã, confira nele o nome do pacote e o SHA-1." + fim;
+        if (s.contains("invalidscope") || s.contains("restrictedclient")) return "O cadastro no Google não tem a permissão que o Forja pede. Confira o escopo drive.appdata, em Acesso a dados." + fim;
+        if (s.contains("badauthentication") || s.contains("needsbrowser") || s.contains("needpermission")) return "O Google pede que você confirme esta conta. Abra Configurações do Android, Contas, toque nela e siga o que ele pedir." + fim;
+        if (s.contains("network") || s.contains("serviceunavailable") || s.contains("timeout")) return "Sem resposta do Google. Confira a internet e tente de novo.";
+        if (s.contains("disabled") || s.contains("admin") || s.contains("policy")) return "Quem administra esta conta não deixa ligar o Forja a ela. Tente com uma conta pessoal." + fim;
+        return "O Google não deu a permissão." + fim;
     }
     private static void diz(Activity a, String t, String m) { new Sheet(a).setTitle(t).setMessage(m).setPositiveButton("OK", null).show(); }
 

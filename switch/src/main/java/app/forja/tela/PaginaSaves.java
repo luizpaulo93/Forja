@@ -105,12 +105,12 @@ public final class PaginaSaves extends Activity {
     private void geral(LinearLayout c, Dados d) {
         for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout q = Tela.cartao(c, null); linha(this, q, x, this::pede); }
         LinearLayout l = Tela.cartao(c, "Passar para outro aparelho");
+        if (ContaGoogle.existe(this)) Tela.linha(l, "sync", "Conta Google", ContaGoogle.linha(this), v -> ContaGoogle.toca(this));
         Tela.linha(l, "folder", "Copiar a pasta Saves", "Copie a pasta Forja/Saves deste aparelho por cima da do outro. O app descobre de que jogo é cada save", v -> Tutorial.abre(this, "saves_pasta"));
         Tela.linha(l, "save_up", "Criar arquivo de saves", "Um arquivo só, com os saves de todos os jogos, de todos os consoles", v -> cria());
         Tela.linha(l, "save_down", "Trazer um arquivo de saves", "O app já acha sozinho um savesforja na pasta Forja ou em Download. Aqui você escolhe um de outro lugar", v -> escolhe(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), TRAZER));
-        if (ContaGoogle.existe(this)) Tela.linha(l, "sync", "Conta Google", ContaGoogle.linha(this), v -> ContaGoogle.toca(this));
         long quando = SavesForja.ultimaVez(this);
-        Tela.linha(l, "sync", "Sincronizar sozinho", SavesForja.lugar(this) == null ? "Desligado. Escolha um lugar que os dois aparelhos veem, como o Google Drive"
+        Tela.linha(l, "sync", "Sincronizar sozinho", SavesForja.lugar(this) == null ? "Desligado. Outro jeito, sem ligar a conta: um arquivo ou uma pasta que os aparelhos veem"
                 : "Em " + SavesForja.nomeDoLugar(this) + (quando > 0 ? ". Última vez: " + ha(quando) : ". Ainda não enviou"), v -> sincronizar());
 
         PUi.add(c, PUi.section(this, "Saves dos jogos daqui"), 24);
