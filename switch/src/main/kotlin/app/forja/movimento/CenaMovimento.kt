@@ -2,6 +2,7 @@
 package app.forja.movimento
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -42,6 +43,8 @@ class CenaMovimento(private val a: Activity, private val e: Camera.Escolha, boto
     /** O jogo voltou para a frente, ou a pessoa pediu para tentar de novo */
     fun volta() {
         para()
+        // com a câmera, sempre na horizontal, para qualquer dos dois lados: quem joga longe do tablet não pode ver a tela virar para a vertical
+        a.runOnUiThread { a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE }
         jogadores.recomeca()
         cartao.diz(CartaoMovimento.ABRINDO)
         olho = Olho(a, e.pessoas, { a.display?.rotation ?: 0 }, { c, achou, t, im ->

@@ -1962,7 +1962,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void fitOrientation() {
         int side = Prefs.rotation(this);
-        int want = !orientationFixed() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        int want = MovimentoSwitch.ativo() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE   // a pessoa na câmera joga de longe: a tela não vira para a vertical
+                : !orientationFixed() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                 : side == Prefs.ROTATION_FIXED ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE   // #899: one side, the sensor never flips it
                 : side == Prefs.ROTATION_REVERSE ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
                 : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;

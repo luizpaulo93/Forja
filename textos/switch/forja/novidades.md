@@ -2,9 +2,10 @@
 
 - Jogar com a câmera agora vale para jogos de movimento de Wii, Wii U e Switch: esportes, dança e festa. Fica na página do jogo e vem desligada.
 - Até duas pessoas na frente da câmera, cada uma com o seu controle.
+- Com a câmera ligada, o jogo fica sempre na horizontal, para qualquer dos dois lados, mesmo com o giro da tela travado.
 - A câmera entrega ao jogo a força e o giro, como o controle da Nintendo. Nos esportes, o braço livre faz o A e o B.
 - Os controles ligados continuam valendo nos menus, nas escolhas e nos botões, um para cada pessoa na câmera. Se preferir, eles são outros jogadores.
-- Wii: a mão que segue o dedo fica firme com o tablet em pé ou no colo. Nos menus do Wii, toque no que quer escolher e depois em A.
+- Wii: a mão que segue o dedo fica firme com o tablet na horizontal, apoiado em pé ou no colo. Nos menus do Wii, toque no que quer escolher e depois em A.
 
 ## Forja 0.1.20
 

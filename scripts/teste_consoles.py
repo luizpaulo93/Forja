@@ -430,6 +430,14 @@ def camera_wii(parte):
     diz(f"A dos controles, por jogador: {m}")
     if sorted(m) != [[False, True], [True, False]]: falhas.append("camera-wii: os dois controles não ficaram um para cada jogador")
     for c in cs: c.sai()
+    # o aparelho virado: com a câmera, o jogo fica na horizontal, para qualquer dos dois lados
+    r = {}
+    for nome, v in (("vertical", "0:9.81:0"), ("outro-lado", "-9.81:0:0")):
+        adb("emu", "sensor", "set", "acceleration", v); time.sleep(6); im = quadro(tira("camera-wii-virado-" + nome))[0]
+        r[nome] = (im.width > im.height, sh("dumpsys window displays | grep -oE 'mCurrentRotation=[A-Z_0-9]+' | head -1", ok=False).strip())
+    diz(f"virado: {r}")
+    if not all(d for d, _ in r.values()): falhas.append("camera-wii: a tela virou para a vertical com a câmera ligada")
+    if r["outro-lado"][1] == r["vertical"][1]: falhas.append("camera-wii: a tela não acompanhou o outro lado da horizontal")
     volta(); time.sleep(2); foto("camera-wii-menu"); volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(6)
     if PAC in cameras(): falhas.append("camera-wii: continuou ligada fora do jogo")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-60:]))
