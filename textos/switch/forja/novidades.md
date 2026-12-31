@@ -1,3 +1,9 @@
+## Forja 0.1.22
+
+- Jogar com a câmera: a mira acompanha a mão mais de perto e anda sem degraus, e o giro e a força chegam mais lisos ao jogo.
+- A câmera lê até 60 imagens por segundo nos aparelhos em que ela permite, e a leitura passa na frente das outras tarefas do aparelho.
+- O cartão da câmera mostra as leituras por segundo, quanto dura cada uma e o atraso total.
+
 ## Forja 0.1.21
 
 - Jogar com a câmera agora vale para jogos de movimento de Wii, Wii U e Switch: esportes, dança e festa. Fica na página do jogo e vem desligada.

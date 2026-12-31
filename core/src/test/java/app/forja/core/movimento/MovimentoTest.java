@@ -104,13 +104,11 @@ public class MovimentoTest {
         double w = 2;   // rad/s: a ponta do controle sobe
         MaoEmControle m = new MaoEmControle(true);
         float[] s = new float[6];
-        for (int i = 0; i < 20; i++) { double a = w * i * QUADRO / 1e9; m.ponto(pessoa(-0.3, -0.3, 0, -Math.sin(a), -Math.cos(a)), (long) i * QUADRO); }
-        for (int i = 0; i < 30; i++) m.sensores(19L * QUADRO + i * 1_000_000L, s);
+        for (int i = 0; i < 20; i++) { double a = w * i * QUADRO / 1e9; m.ponto(pessoa(-0.3, -0.3, 0, -Math.sin(a), -Math.cos(a)), (long) i * QUADRO); for (int k = 0; k < 4; k++) m.sensores(i * (long) QUADRO + k * 8_000_000L, s); }
         assertEquals("para cima é o eixo x, positivo", w, s[3], 0.3);
         assertEquals(0, s[4], 0.1); assertEquals(0, s[5], 0.1);
         m = new MaoEmControle(true);
-        for (int i = 0; i < 20; i++) { double a = w * i * QUADRO / 1e9; m.ponto(pessoa(-0.3, -0.3, Math.sin(a), 0, -Math.cos(a)), (long) i * QUADRO); }
-        for (int i = 0; i < 30; i++) m.sensores(19L * QUADRO + i * 1_000_000L, s);
+        for (int i = 0; i < 30; i++) { double a = w * i * QUADRO / 1e9; m.ponto(pessoa(-0.3, -0.3, Math.sin(a), 0, -Math.cos(a)), (long) i * QUADRO); for (int k = 0; k < 4; k++) m.sensores(i * (long) QUADRO + k * 8_000_000L, s); }
         // a pessoa olha para a câmera: a direita da imagem é a esquerda dela, e virar para a esquerda é positivo em volta de z
         assertEquals("para a esquerda é o eixo z, positivo", w, s[5], 0.3);
         assertEquals(0, s[3], 0.1);
@@ -247,16 +245,48 @@ public class MovimentoTest {
         livre.accept(0.7, -0.5); assertTrue("para o lado, B", j.b(0)); assertFalse(j.a(0));
         livre.accept(0.2, 0.0); assertFalse(j.a(0) || j.b(0));
         float[] p = new float[2];
-        assertTrue(j.aponta(0, p)); float x = p[0], y = p[1];
+        assertTrue(j.aponta(0, t[0], p)); float x = p[0], y = p[1];
         c[0] = pessoa(-0.5, -0.5, 0, 0, -1);
         for (int i = 0; i < 30; i++) j.leitura(c, v, t[0] += QUADRO);
-        assertTrue(j.aponta(0, p)); assertTrue("a mão que vai para a direita da pessoa leva a mira para a direita", p[0] > x + 0.3); assertTrue("e a que sobe, para cima", p[1] > y + 0.2);
+        for (int i = 1; i <= 60; i++) j.aponta(0, t[0] + i * 8_000_000L, p);
+        assertTrue(j.aponta(0, t[0] + 500_000_000L, p)); assertTrue("a mão que vai para a direita da pessoa leva a mira para a direita", p[0] > x + 0.3); assertTrue("e a que sobe, para cima", p[1] > y + 0.2);
         v[0] = false; j.leitura(c, v, t[0] += QUADRO);
-        assertFalse(j.gente(0) || j.aponta(0, p));
+        assertFalse(j.gente(0) || j.aponta(0, t[0], p));
         Jogadores danca = new Jogadores(new boolean[] {true}, false);
         c[0].y[15] = 0; c[0].y[13] = 10; v[0] = true;
         for (int i = 0; i < 5; i++) danca.leitura(c, v, i * (long) QUADRO);
         assertFalse("dançando, os braços não apertam nada", danca.a(0));
+    }
+
+    /** A mão vai e volta, e cada imagem chega 75 ms depois de feita: a mira anda também entre uma imagem e outra, quase sem atraso além do da câmera, e não treme com a mão parada */
+    @Test public void aMiraAndaEntreAsImagensEAcompanhaAMao() {
+        double w = 2 * Math.PI * 0.8, amp = 0.2;
+        java.util.Random r = new java.util.Random(2);
+        Jogadores j = new Jogadores(new boolean[] {true}, false);
+        boolean[] v = {true};
+        float[] p = new float[2];
+        int passo = 4, n = 1500, q = 0;
+        double[] sai = new double[n], real = new double[n];
+        for (int i = 0; i < n; i++) {
+            double t = i * passo / 1e3;
+            while (q * (QUADRO / 1e9) + 0.075 <= t) { double s = q * (QUADRO / 1e9); j.leitura(new AchaCorpo.Corpo[] {pessoa(-0.25 + amp * Math.sin(w * s) + r.nextGaussian() * 0.004, -0.35, 0, 0, -1)}, v, (long) q * QUADRO); q++; }
+            j.aponta(0, i * passo * 1_000_000L, p); sai[i] = p[0];
+            real[i] = -(amp * Math.sin(w * t) + 0.005) / 0.3;   // o meio da tela fica 0,15 de tronco para fora do ombro, e 0,6 de tronco vai do meio à borda
+        }
+        double melhor = 9; int atraso = -1, parados = 0;
+        for (int d = 0; d < 60; d++) { double e = 0; for (int i = 500; i < n; i++) e += Math.pow(sai[i] - real[i - d], 2); if (e / n < melhor) { melhor = e / n; atraso = d * passo; } }
+        for (int i = 501; i < n; i++) if (sai[i] == sai[i - 1]) parados++;
+        assertTrue("atraso " + atraso + " ms", atraso <= 110);
+        assertTrue("erro " + Math.sqrt(melhor), Math.sqrt(melhor) < 0.1);
+        assertTrue("instantes sem andar " + parados, parados < 10);
+
+        j = new Jogadores(new boolean[] {true}, false);
+        double menor = 9, maior = -9;
+        for (int i = 0; i < 180; i++) {
+            j.leitura(new AchaCorpo.Corpo[] {pessoa(-0.25 + r.nextGaussian() * 0.004, -0.35, 0, 0, -1)}, v, (long) i * QUADRO);
+            for (int k = 0; k < 4; k++) { j.aponta(0, i * (long) QUADRO + 75_000_000L + k * 8_000_000L, p); if (i > 60) { menor = Math.min(menor, p[0]); maior = Math.max(maior, p[0]); } }
+        }
+        assertTrue("parada, a mira passeia " + (maior - menor), maior - menor < 0.06);
     }
 
     @Test public void soOsJogosDaLista() {

@@ -131,7 +131,7 @@ class CartaoMovimento(c: Context, private val j: Jogadores, private val gestos: 
         if (viuDesde != 0L && t - viuDesde > 6000 && aberto && !mexeu) post { if (!mexeu) abre(false) }   // já se colocou: o jogo volta a ter a tela toda
         if (!aberto || t - ultima < 200) return
         ultima = t
-        espelho.mostra(c, achou, im, if (o == null || o.leituras <= 0) "" else "%.0f por segundo, %.0f ms".format(o.leituras, o.ms))
+        espelho.mostra(c, achou, im, if (o == null || o.leituras <= 0) "" else "%.0f/s, %.0f ms, atraso %.0f ms".format(o.leituras, o.ms, o.atraso))
     }
 
     /** A imagem da câmera, pequena, em cinza e espelhada, com os braços e o tronco por cima */

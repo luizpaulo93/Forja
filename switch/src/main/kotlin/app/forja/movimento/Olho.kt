@@ -15,6 +15,7 @@ import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import android.util.Range
@@ -27,11 +28,12 @@ import java.nio.FloatBuffer
 import kotlin.math.abs
 
 /**
- * A câmera da frente, em 640 x 480 e 30 imagens por segundo, e os dois modelos que acham uma ou duas pessoas em cada uma. Tudo numa linha de execução só: enquanto uma imagem é
+ * A câmera da frente, em 640 x 480, a 60 imagens por segundo quando ela consegue e a 30 quando não, e os dois modelos que acham uma ou duas pessoas em cada uma. Tudo numa linha de execução só: enquanto uma imagem é
  * lida, as que chegam são jogadas fora, então um aparelho sem folga lê menos vezes em vez de atrasar. Nenhuma imagem sai da memória.
  */
 class Olho(private val c: Context, private val pessoas: Int, private val giroDaTela: () -> Int, private val viu: (Array<AchaCorpo.Corpo>, BooleanArray, Long, AchaCorpo.Imagem) -> Unit, private val falhou: (String) -> Unit) {
-    private val linha = HandlerThread("forja-camera").apply { start() }
+    // na frente das tarefas comuns do aparelho: com o jogo ocupando os núcleos, a leitura esperaria a vez dela. As linhas dos modelos nascem desta e herdam isso
+    private val linha = HandlerThread("forja-camera", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
     private val h = Handler(linha.looper)
     @Volatile private var camera: CameraDevice? = null
     private var leitor: ImageReader? = null
@@ -44,6 +46,8 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     private var frente = true
     private var relogioReal = false
     private var proximaProcura = 0L
+    private var comecoDaUltima = 0L
+    private var durou = 0L
     private var contas = 0
     private var somaMs = 0f
     private var somaAtraso = 0f
@@ -57,7 +61,7 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     @Volatile var descansa = false
     @Volatile var leituras = 0f; private set
     @Volatile var ms = 0f; private set
-    /** Da imagem feita até o movimento calculado, em ms. Só quando a câmera diz a hora no relógio do aparelho */
+    /** Da imagem feita até o movimento calculado, em ms */
     @Volatile var atraso = 0f; private set
 
     fun abre() { h.post { runCatching { comeca() }.onFailure { erro("não abriu", it) } } }
@@ -98,9 +102,12 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
         sensor = q.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
         frente = q.get(CameraCharacteristics.LENS_FACING) != CameraCharacteristics.LENS_FACING_BACK
         relogioReal = q.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE) == CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME
-        val t = tamanho(q.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)?.getOutputSizes(ImageFormat.YUV_420_888))
-        val fps = quadros(q.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES))
-        Log.i("Forja", "movimento: câmera $id, ${t.width}x${t.height}, $fps, sensor a $sensor graus, da frente $frente, relógio do aparelho $relogioReal")
+        val mapa = q.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+        val t = tamanho(mapa?.getOutputSizes(ImageFormat.YUV_420_888))
+        val faixas = q.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+        // a câmera diz o menor tempo entre duas imagens deste tamanho, ou 0 quando não sabe
+        val fps = quadros(faixas, (mapa?.getOutputMinFrameDuration(ImageFormat.YUV_420_888, t) ?: 0L) in 1L..17_000_000L)
+        Log.i("Forja", "movimento: câmera $id, ${t.width}x${t.height}, $fps de ${faixas?.joinToString()}, sensor a $sensor graus, da frente $frente, relógio do aparelho $relogioReal")
         val l = ImageReader.newInstance(t.width, t.height, ImageFormat.YUV_420_888, 2)
         leitor = l
         l.setOnImageAvailableListener({ r -> if (!fechado) runCatching { r.acquireLatestImage()?.use(::le) }.onFailure { erro("parou", it) } }, h)
@@ -130,12 +137,17 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     }
 
     private fun tamanho(l: Array<Size>?): Size = l?.minByOrNull { abs(it.width - 640) + abs(it.height - 480) } ?: Size(640, 480)
-    /** 30 fixos, para as leituras virem em intervalos iguais. Sem isso, a faixa que chega a 30 com o mínimo mais alto */
-    private fun quadros(l: Array<Range<Int>>?): Range<Int>? = l?.filter { it.upper == 30 }?.maxByOrNull { it.lower } ?: l?.filter { it.upper < 30 }?.maxByOrNull { it.upper }
+    /**
+     * 60 quando a câmera dá, de preferência numa faixa que desce a 30: no escuro ela precisa de mais tempo por imagem. Senão 30 fixos, e sem isso a faixa que chega a 30 com o
+     * mínimo mais alto
+     */
+    private fun quadros(l: Array<Range<Int>>?, a60: Boolean): Range<Int>? = l?.filter { a60 && it.upper == 60 && it.lower >= 24 }?.minByOrNull { it.lower } ?: l?.filter { it.upper == 30 }?.maxByOrNull { it.lower } ?: l?.filter { it.upper < 30 }?.maxByOrNull { it.upper }
 
     private fun le(i: Image) {
-        val agora = SystemClock.elapsedRealtimeNanos()
+        val agora = System.nanoTime()
         val a = acha ?: return
+        // a 60 por segundo, no máximo dois terços do tempo desta linha vão para a leitura: o resto é do jogo. Isso nunca leva a menos de umas 30
+        if (agora - comecoDaUltima < minOf(durou * 3 / 2, 25_000_000L)) return
         if (descansa) { a.esquece(); desde = 0; return }
         if (trocar) { trocar = false; a.troca() }
         // sem ninguém na frente, procurar cinco vezes por segundo basta; com um jogando e o outro fora, uma vez e meia
@@ -143,16 +155,21 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
         val procura = n < pessoas && agora >= proximaProcura
         if (procura) proximaProcura = agora + if (n == 0) 200_000_000 else 650_000_000
         else if (n == 0) return
+        comecoDaUltima = agora
+        // quando a imagem foi feita, no relógio de quem entrega o movimento ao jogo: é daí que ele adianta o atraso
+        val idade = (if (relogioReal) SystemClock.elapsedRealtimeNanos() else agora) - i.timestamp
+        val feita = agora - if (idade in 0L..500_000_000L) idade else 50_000_000L
         copia(i)
         val quantos = a.acha(imagem, corpos, achou, procura)
-        val fim = SystemClock.elapsedRealtimeNanos()
-        viu(corpos, achou, i.timestamp, imagem)
+        val fim = System.nanoTime()
+        durou = fim - agora
+        viu(corpos, achou, feita, imagem)
         contas++
         somaMs += (fim - agora) / 1e6f
-        somaAtraso += (fim - i.timestamp) / 1e6f
+        somaAtraso += (fim - feita) / 1e6f
         if (desde == 0L) { desde = agora; contas = 0; somaMs = 0f; somaAtraso = 0f }
         else if (fim - desde > 5_000_000_000 && contas > 0) {
-            leituras = contas * 1e9f / (fim - desde); ms = somaMs / contas; atraso = if (relogioReal) somaAtraso / contas else 0f
+            leituras = contas * 1e9f / (fim - desde); ms = somaMs / contas; atraso = somaAtraso / contas
             Log.i("Forja", "movimento: %.1f leituras/s, %.1f ms cada, atraso %.0f ms, %d procuras, vejo %d de %d, giro %d".format(java.util.Locale.ROOT, leituras, ms, atraso, a.procuras, quantos, pessoas, imagem.giro))
             desde = fim; contas = 0; somaMs = 0f; somaAtraso = 0f
         }

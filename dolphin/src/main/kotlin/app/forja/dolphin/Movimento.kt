@@ -98,7 +98,7 @@ object Movimento : CenaMovimento.Console {
             if (escolha?.nunchuk == true) { e = i * 20 + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
             val agora = SystemClock.elapsedRealtime()
             if (i == 0 && agora - dedo < 1500) continue
-            val mira = agora - alavanca[i] >= 1500 && j.aponta(i, p)
+            val mira = agora - alavanca[i] >= 1500 && j.aponta(i, nanos, p)
             if (mira) {
                 InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_X, p[0].toDouble())
                 InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_Y, p[1].toDouble())

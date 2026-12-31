@@ -3,27 +3,31 @@ package app.forja.core.movimento;
 
 /**
  * Transforma os pontos do corpo no que o acelerômetro de um Wii Remote marcaria se estivesse naquela mão. A câmera dá a posição da mão umas 30 vezes por segundo, com
- * tremor; um filtro de Kalman por eixo (posição, velocidade e aceleração) tira dela a aceleração, com pouco atraso. A direção do controle sai do antebraço e dos
- * dedos: ele aponta para onde a mão aponta, com os botões para o lado do polegar.
+ * tremor e atraso; um {@link Previsor} por eixo tira dela a aceleração. A direção do controle sai do antebraço e dos dedos: ele aponta para onde a mão aponta, com os botões
+ * para o lado do polegar. Quem lê os sensores recebe o que se espera para aquele instante, então o movimento anda também entre uma imagem e outra.
  *
  * Eixos do mundo, vistos pela câmera: x para a direita da imagem, y para cima, z na direção da câmera. O resultado sai como o KPAD do Wii U entrega aos jogos: x para a
- * esquerda do controle, y para fora dos botões, z para a frente, em g, com a gravidade negativa (parado e deitado na mesa, 0, -1, 0). O giro sai da mudança de direção
- * do controle entre duas leituras, como o giroscópio do Wii MotionPlus e do Joy-Con: somado, ele dá sempre a direção que a câmera viu.
+ * esquerda do controle, y para fora dos botões, z para a frente, em g, com a gravidade negativa (parado e deitado na mesa, 0, -1, 0). O giro é a rapidez com que
+ * essa direção muda, como no giroscópio do Wii MotionPlus e do Joy-Con: somado, ele dá sempre a direção que sai daqui.
  */
 public final class MaoEmControle {
     private static final int OMBRO_E = 11, COTOVELO_E = 13, PULSO_E = 15, MINDINHO_E = 17, INDICADOR_E = 19, QUADRIL_E = 23;   // os da direita são estes mais um
     static final float G = 9.80665f, MAXIMO = 3.6f, GIRO_MAXIMO = 34;   // os sensores de verdade também param por aí: o acelerômetro do Wii Remote, em g, e o giroscópio, em rad/s
 
     private final int lado;   // 0, mão esquerda da pessoa; 1, direita
-    private final Eixo[] eixos = {new Eixo(FORCA, TREMOR), new Eixo(FORCA, TREMOR), new Eixo(FORCA, TREMOR_FUNDO)};
-    static double FORCA = 9e4, TREMOR = 0.012, TREMOR_FUNDO = 0.03;
+    static Previsor.Jeito FORCA = new Previsor.Jeito(11, 1.33, 9.6e5, 0.0062), FUNDO = new Previsor.Jeito(11, 1.33, 9.6e5, 0.0186);
+    static Previsor.Jeito ANTEBRACO = new Previsor.Jeito(17, 0.5, 2e6, 0.06), POLEGAR = new Previsor.Jeito(17, 0.5, 2e6, 0.4);
+    /** Quanto do atraso da câmera a conta adianta: a direção se prevê bem; a força, que muda depressa, só em parte. Mais do que LONGE segundos, ninguém adivinha */
+    static double ADIANTA = 0.5, ADIANTA_FORCA = 0.6, LONGE = 0.16, CALMA = 2, VOLTA = 0.1;
+    private final Previsor[] lugar = {new Previsor(FORCA), new Previsor(FORCA), new Previsor(FUNDO)};
+    private final Previsor[] ponta = {new Previsor(ANTEBRACO), new Previsor(ANTEBRACO), new Previsor(ANTEBRACO)}, dedos = {new Previsor(POLEGAR), new Previsor(POLEGAR), new Previsor(POLEGAR)};
+    private final Previsor[][] todos = {lugar, ponta, dedos};
     private float escala;   // metros por pixel, na distância em que a pessoa está
     private final float[] frente = {0, 0, 1}, cima = {0, 1, 0};
     private long antes = Long.MIN_VALUE;
-    private boolean comDirecao;
-    private final float[] antesFrente = {0, 0, 1}, antesCima = {0, 1, 0};
+    private boolean comDirecao, comecou;
     /** Aceleração em g e giro em rad/s, nos eixos do controle: esquerda, para fora dos botões, frente */
-    private final float[] alvo = {0, -1, 0, 0, 0, 0}, saida = {0, -1, 0, 0, 0, 0};
+    private final float[] saida = {0, -1, 0, 0, 0, 0};
     private long ultimaSaida = Long.MIN_VALUE;
     /** Quanto o controle está girado em volta da linha para onde aponta, em rad: positivo para a direita, 0 com os botões para cima */
     private double rola, rolaSaida, rolaRapidez;
@@ -48,32 +52,23 @@ public final class MaoEmControle {
 
         int p = PULSO_E + lado, i = INDICADOR_E + lado, m = MINDINHO_E + lado, t = COTOVELO_E + lado;
         // o controle fica na palma: entre o pulso e os dedos. Na imagem a posição é mais firme do que nos pontos em metros, que só dão a profundidade
-        eixos[0].le((0.6f * c.x[p] + 0.2f * (c.x[i] + c.x[m])) * escala, dt);
-        eixos[1].le(-(0.6f * c.y[p] + 0.2f * (c.y[i] + c.y[m])) * escala, dt);
-        eixos[2].le(-(0.6f * c.mz[p] + 0.2f * (c.mz[i] + c.mz[m])), dt);
+        lugar[0].le((0.6f * c.x[p] + 0.2f * (c.x[i] + c.x[m])) * escala, dt);
+        lugar[1].le(-(0.6f * c.y[p] + 0.2f * (c.y[i] + c.y[m])) * escala, dt);
+        lugar[2].le(-(0.6f * c.mz[p] + 0.2f * (c.mz[i] + c.mz[m])), dt);
 
         float[] f = une(ponta(c, t, p), 0.65f, new float[] {(c.mx[i] + c.mx[m]) / 2 - c.mx[p], -((c.my[i] + c.my[m]) / 2 - c.my[p]), -((c.mz[i] + c.mz[m]) / 2 - c.mz[p])}, 0.35f);
         float[] u = ponta(c, m, i);   // do mindinho para o indicador, que é o lado do polegar
-        float k = comDirecao ? (float) (1 - Math.exp(-dt / 0.045)) : 1;
-        boolean tinha = comDirecao;
-        System.arraycopy(frente, 0, antesFrente, 0, 3); System.arraycopy(cima, 0, antesCima, 0, 3);
-        if (norma(f)) { for (int a = 0; a < 3; a++) frente[a] += (f[a] - frente[a]) * k; if (!norma(frente)) System.arraycopy(f, 0, frente, 0, 3); comDirecao = true; }
-        if (norma(u)) for (int a = 0; a < 3; a++) cima[a] += (u[a] - cima[a]) * k;
-        endireita();
-        gira(tinha ? dt : 0);
-        calcula();
+        if (norma(f)) { for (int a = 0; a < 3; a++) ponta[a].le(f[a], dt); comDirecao = true; }
+        if (norma(u)) for (int a = 0; a < 3; a++) dedos[a].le(u[a], dt);
     }
 
     /** A mão sumiu da imagem: o movimento para aos poucos, e o controle fica na posição em que estava */
     public synchronized void sumiu() {
-        for (Eixo e : eixos) e.freia();
-        for (int a = 3; a < 6; a++) alvo[a] *= 0.6f;
-        calcula();
+        for (Previsor[] l : todos) for (Previsor p : l) p.freia();
     }
     public synchronized void recomeca() {
-        for (Eixo e : eixos) e.zera();
-        for (int a = 3; a < 6; a++) alvo[a] = 0;
-        antes = Long.MIN_VALUE; comDirecao = false; escala = 0;
+        for (Previsor[] l : todos) for (Previsor p : l) p.zera();
+        antes = Long.MIN_VALUE; escala = 0;
     }
 
     /** O acelerômetro agora, em g. Chamado bem mais vezes do que a câmera lê, e liga uma leitura à outra sem degraus */
@@ -102,42 +97,84 @@ public final class MaoEmControle {
     }
 
     private void anda(long nanos) {
-        double dt = ultimaSaida == Long.MIN_VALUE ? 1 : Math.max(0, (nanos - ultimaSaida) / 1e9);
+        double dt = ultimaSaida == Long.MIN_VALUE ? 1 : Math.max(0, (nanos - ultimaSaida) / 1e9), idade = antes == Long.MIN_VALUE ? 0 : Math.max(0, Math.min(LONGE, (nanos - antes) / 1e9));
         ultimaSaida = nanos;
-        float k = (float) (1 - Math.exp(-dt / 0.012));
-        for (int a = 0; a < 6; a++) saida[a] += (alvo[a] - saida[a]) * k;
-        // segue o giro medido, sem os degraus de uma leitura da câmera para a outra, e volta aos poucos para o ângulo que ela viu
-        double d = saida[5] * Math.min(dt, 0.1) + volta(rola - rolaSaida) * (1 - Math.exp(-dt / 0.08)), mais = 20 * dt;   // mais rápido do que isso é a conta que pulou, e não a mão
-        d = Math.max(-mais, Math.min(mais, d));
-        rolaSaida = volta(rolaSaida + d);
-        rolaRapidez = dt > 0 && dt < 0.1 ? d / dt : 0;
-    }
+        if (dt == 0) return;
+        float[] w = comDirecao ? aponta(idade * ADIANTA, dt) : new float[3];
 
-    /** O giro que leva a direção da leitura passada à de agora, no tempo entre as duas */
-    private void gira(double dt) {
-        if (!(dt > 0)) { alvo[3] = alvo[4] = alvo[5] = 0; return; }
-        float[] e0 = vetorial(antesCima, antesFrente), e1 = vetorial(cima, frente), a = vetorial(e0, e1), b = vetorial(antesCima, cima), c = vetorial(antesFrente, frente);
-        float[] w = {(a[0] + b[0] + c[0]) / 2, (a[1] + b[1] + c[1]) / 2, (a[2] + b[2] + c[2]) / 2};   // o eixo, com o seno do ângulo como tamanho
-        double sen = Math.sqrt(escalar(w, w)), cos = (escalar(e0, e1) + escalar(antesCima, cima) + escalar(antesFrente, frente) - 1) / 2;
-        double f = sen < 1e-6 ? 0 : Math.atan2(sen, cos) / sen / dt;
-        float[][] eixo = {e1, cima, frente};
-        for (int i = 0; i < 3; i++) { double g = escalar(w, eixo[i]) * f; alvo[3 + i] = (float) Math.max(-GIRO_MAXIMO, Math.min(GIRO_MAXIMO, g)); }
-    }
+        double[][] passo = FORCA.passo(idade * ADIANTA_FORCA), fundo = FUNDO.passo(idade * ADIANTA_FORCA);
+        float[] forca = {(float) lugar[0].depois(passo, 2), (float) lugar[1].depois(passo, 2) + G, (float) lugar[2].depois(fundo, 2)}, esquerda = vetorial(cima, frente);
+        float[][] eixo = {esquerda, cima, frente};
+        float k = (float) (1 - Math.exp(-dt / 0.012));   // uma imagem nova corrige a conta; o degrau disso não chega ao jogo
+        for (int a = 0; a < 3; a++) {
+            saida[a] += (limita(-escalar(forca, eixo[a]) / G) - saida[a]) * k;
+            saida[3 + a] = (float) Math.max(-GIRO_MAXIMO, Math.min(GIRO_MAXIMO, escalar(w, eixo[a])));
+        }
 
-    private void calcula() {
-        float[] forca = {(float) eixos[0].a, (float) eixos[1].a + G, (float) eixos[2].a}, esquerda = vetorial(cima, frente);
-        alvo[0] = limita(-escalar(forca, esquerda) / G);
-        alvo[1] = limita(-escalar(forca, cima) / G);
-        alvo[2] = limita(-escalar(forca, frente) / G);
         // com o controle quase a prumo não há lado para onde estar girado: fica o de antes
         if (Math.hypot(esquerda[1], cima[1]) > 0.3) rola = Math.atan2(esquerda[1], cima[1]);
+        double d = volta(rola - rolaSaida), mais = 20 * dt;   // mais rápido do que isso é a conta que pulou, e não a mão
+        d = Math.max(-mais, Math.min(mais, d));
+        rolaSaida = volta(rolaSaida + d);
+        rolaRapidez = dt < 0.1 ? d / dt : 0;
     }
 
-    private void endireita() {
+    /** Leva o controle até a direção esperada para daqui a adiante segundos da última imagem, e devolve o giro que o levou, em rad/s nos eixos do mundo */
+    private float[] aponta(double adiante, double dt) {
+        double[][] a = ANTEBRACO.passo(adiante), b = POLEGAR.passo(adiante);
+        float[] f = new float[3], df = new float[3], u = new float[3], du = new float[3];
+        for (int i = 0; i < 3; i++) { f[i] = (float) ponta[i].depois(a, 0); df[i] = (float) ponta[i].depois(a, 1); u[i] = (float) dedos[i].depois(b, 0); du[i] = (float) dedos[i].depois(b, 1); }
+        float t = (float) Math.sqrt(escalar(f, f));
+        if (!norma(f)) return new float[3];
+        float l = escalar(f, df);
+        for (int i = 0; i < 3; i++) df[i] = (df[i] - l * f[i]) / t;
+        float[] w = vetorial(f, df);
+        float d = escalar(u, f);
+        for (int i = 0; i < 3; i++) u[i] -= d * f[i];
+        float n = (float) Math.sqrt(escalar(u, u));
+        if (n > 0.2f) {
+            for (int i = 0; i < 3; i++) u[i] /= n;
+            float[] e = vetorial(u, f);
+            float g = -(escalar(e, du) - d * escalar(e, df)) / n;
+            for (int i = 0; i < 3; i++) w[i] += g * f[i];
+        } else {   // o polegar ficou na linha do braço: o lado continua o de antes
+            System.arraycopy(cima, 0, u, 0, 3);
+            endireita(u, f);
+        }
+        if (!comecou || dt > 0.2) { comecou = true; System.arraycopy(f, 0, frente, 0, 3); System.arraycopy(u, 0, cima, 0, 3); return new float[3]; }
+        // parada, a mão não treme: só um gesto de verdade leva a velocidade prevista
+        float rapidez = (float) Math.sqrt(escalar(w, w)), quanto = (float) (rapidez / (rapidez + CALMA));
+        float[] falta = leva(cima, frente, u, f);
+        for (int i = 0; i < 3; i++) w[i] = w[i] * quanto + (float) (falta[i] * (1 - Math.exp(-dt / VOLTA)) / dt);
+        float mais = (float) Math.sqrt(escalar(w, w));
+        if (mais > GIRO_MAXIMO) for (int i = 0; i < 3; i++) w[i] *= GIRO_MAXIMO / mais;
+        gira(cima, w, dt); gira(frente, w, dt);
+        norma(frente); endireita(cima, frente);
+        return w;
+    }
+
+    /** O giro que leva uma direção à outra: o eixo, com o ângulo como tamanho */
+    private static float[] leva(float[] cima0, float[] frente0, float[] cima1, float[] frente1) {
+        float[] e0 = vetorial(cima0, frente0), e1 = vetorial(cima1, frente1), a = vetorial(e0, e1), b = vetorial(cima0, cima1), c = vetorial(frente0, frente1);
+        float[] w = {(a[0] + b[0] + c[0]) / 2, (a[1] + b[1] + c[1]) / 2, (a[2] + b[2] + c[2]) / 2};
+        double sen = Math.sqrt(escalar(w, w)), cos = (escalar(e0, e1) + escalar(cima0, cima1) + escalar(frente0, frente1) - 1) / 2;
+        float f = sen < 1e-6 ? 0 : (float) (Math.atan2(sen, cos) / sen);
+        for (int i = 0; i < 3; i++) w[i] *= f;
+        return w;
+    }
+    private static void gira(float[] v, float[] w, double dt) {
+        double r = Math.sqrt(escalar(w, w));
+        if (r * dt < 1e-9) return;
+        float[] n = {(float) (w[0] / r), (float) (w[1] / r), (float) (w[2] / r)}, x = vetorial(n, v);
+        float c = (float) Math.cos(r * dt), s = (float) Math.sin(r * dt), d = escalar(n, v) * (1 - c);
+        for (int i = 0; i < 3; i++) v[i] = v[i] * c + x[i] * s + n[i] * d;
+    }
+
+    private static void endireita(float[] cima, float[] frente) {
         float d = escalar(cima, frente);
         for (int a = 0; a < 3; a++) cima[a] -= d * frente[a];
         if (norma(cima)) return;
-        // o polegar ficou na linha do braço: qualquer lado serve, o mais para cima possível
+        // qualquer lado serve, o mais para cima possível
         float s = Math.abs(frente[1]) < 0.9f ? 1 : 0;
         cima[0] = 0; cima[1] = s; cima[2] = 1 - s;
         d = escalar(cima, frente);
@@ -166,36 +203,5 @@ public final class MaoEmControle {
         if (!(n > 1e-4f)) return false;
         for (int a = 0; a < 3; a++) v[a] /= n;
         return true;
-    }
-
-    /** Kalman de aceleração quase constante num eixo */
-    static final class Eixo {
-        final double q, r;
-        double p, v, a;
-        private final double[][] c = new double[3][3];
-        private boolean vazio = true;
-        Eixo(double forca, double tremor) { q = forca; r = tremor * tremor; }
-        void zera() { vazio = true; v = a = 0; }
-        void freia() { a *= 0.6; v *= 0.6; }
-
-        void le(double z, double t) {
-            if (vazio || t <= 0) {
-                vazio = false; p = z; v = a = 0;
-                for (double[] l : c) java.util.Arrays.fill(l, 0);
-                c[0][0] = r; c[1][1] = 1; c[2][2] = 100;
-                return;
-            }
-            double t2 = t * t / 2;
-            p += v * t + a * t2; v += a * t;
-            double[][] f = {{1, t, t2}, {0, 1, t}, {0, 0, 1}}, x = new double[3][3], n = new double[3][3];
-            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) x[i][j] += f[i][k] * c[k][j];
-            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) n[i][j] += x[i][k] * f[j][k];
-            double[] g = {t * t * t / 6, t * t / 2, t};   // um tranco ao acaso durante o intervalo
-            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) n[i][j] += q * g[i] * g[j];
-            double s = n[0][0] + r, e = z - p;
-            double[] w = {n[0][0] / s, n[1][0] / s, n[2][0] / s};
-            p += w[0] * e; v += w[1] * e; a += w[2] * e;
-            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) c[i][j] = n[i][j] - w[i] * n[0][j];
-        }
     }
 }
