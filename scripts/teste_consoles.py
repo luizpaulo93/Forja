@@ -204,7 +204,7 @@ def dolphin(parte):
     if not os.path.isfile(PROVAS + "/Prova de Wii.dol"): falhas.append("dolphin: a prova não compilou"); return
     G, W = RAIZ + "/GameCube/Jogos", RAIZ + "/Wii/Jogos"
     recomeca(); toca("GameCube", False, 3); confere("gc-vazio", "Copie os jogos para Forja/Jogos.*")
-    adb("push", PROVAS + "/Prova de GameCube.dol", G + "/", t=300); adb("push", PROVAS + "/Prova de Wii.dol", W + "/", t=300)
+    sh(f"mkdir -p '{G}' '{W}'"); adb("push", PROVAS + "/Prova de GameCube.dol", G + "/", t=300); adb("push", PROVAS + "/Prova de Wii.dol", W + "/", t=300)
     # só o começo do disco, sem jogo nenhum dentro: prova o nome e a capa
     r = bytearray(0x58); struct.pack_into(">I", r, 0, 0x52565A01); poe(G + "/a.rvz", bytes(r) + cabeca("GALE01", "SMASH", False)); w = bytearray(512); struct.pack_into(">I", w, 0, 0x57424653); w[8] = 9; poe(W + "/b.wbfs", bytes(w) + cabeca("RMCP01", "KART", True))
     recomeca(); toca("GameCube", False, 3); procura(15); confere("gc-lista", "Prova de GameCube", "Super Smash Bros. Melee", "2 jogos")

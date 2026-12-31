@@ -349,6 +349,21 @@ public final class ForjaSwitch {
     /** The folders changed: read the library again */
     public static void rele(android.app.Activity a) { Library.rescan(a); }
     /** As pastas mudaram (Vigia): lidas de novo, menos enquanto um jogo é montado, que já termina numa leitura */
-    public static void releQuieto(android.app.Activity a) { Library.relida(a); }
+    public static void releQuieto(android.app.Activity a) {
+        if (Library.naTela(a)) { Library.relida(a); return; }
+        Library.relida(a);
+        Context c = a.getApplicationContext();
+        new Thread(() -> le(c), "forja-switch").start();
+    }
+    /** O app abriu na aba de outro console, e a biblioteca do Switch não foi desenhada nem lida. Fora da linha da tela; só na primeira vez */
+    public static void leSemTela(Context c) { if (paraSeparar == null && !Library.lendo()) le(c); }
+    private static synchronized void le(Context c) {
+        try {
+            String pastas = app.forja.tela.Vigia.marca(c, app.forja.tela.Vigia.SWITCH);
+            List<LibraryScanner.Title> t = new LibraryScanner(c).scan();
+            app.forja.tela.Vigia.leu(app.forja.tela.Vigia.SWITCH, pastas);
+            titulos(c, t);
+        } catch (RuntimeException e) { android.util.Log.w("Forja", "biblioteca do Switch: " + e); }
+    }
     public static List<File> raizes(Context c) { return PeanutsPrefs.roots(c); }
 }

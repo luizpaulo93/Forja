@@ -298,6 +298,8 @@ public final class Separador {
         return a;
     }
 
+    /** Para a pessoa escolher entre dois iguais no nome */
+    public static String regiaoEscrita(Jogo j) { char r = regiao(j); return r == 'U' ? "americano" : r == 'E' ? "europeu" : r == 'J' ? "japonês" : ""; }
     /** U, E, J, ou 0 quando não se sabe */
     private static char regiao(Jogo j) {
         String k = j.chave;

@@ -293,7 +293,7 @@ public final class Tutorial extends Activity {
         Tela.linha(c, bios ? "check" : "memory", "PlayStation 2", bios ? "Pronto: a BIOS está aqui" : "Precisa da BIOS do seu console, em Forja/Sistema", v -> abre(this, "bios"));
         Tela.linha(c, k && fw ? "check" : "key", "Nintendo Switch", k && fw ? "Pronto: chaves e firmware estão aqui" : k ? "As chaves estão aqui. Falta o firmware, em Forja/Sistema" : "Precisa das chaves e do firmware do seu console, em Forja/Sistema", v -> abre(this, "chaves"));
         StringBuilder n = new StringBuilder();
-        for (Pastas.Console x : new Pastas.Console[] {Pastas.Console.GAMECUBE, Pastas.Console.WII, Pastas.Console.N64, Pastas.Console.SNES}) if (Mais.de(x) != null) n.append(n.length() == 0 ? "" : ", ").append(JogosMais.curto(x));
+        for (Pastas.Console x : new Pastas.Console[] {Pastas.Console.GAMECUBE, Pastas.Console.WII, Pastas.Console.N64, Pastas.Console.SNES}) if (Mais.de(x) != null) n.append(n.length() == 0 ? "" : ", ").append(x == Pastas.Console.GAMECUBE ? x.pasta : JogosMais.curto(x));
         if (Mais.de(Pastas.Console.WIIU) != null) Tela.linha(c, "check", "Wii U", "Não precisa de nada. Só o disco em WUD ou WUX pede a chave dele", v -> abre(this, "wiiu_jogos"));
         if (n.length() > 0) Tela.linha(c, "check", n.toString(), "Não precisam de nada: é só pôr o jogo", v -> abre(this, "jogos"));
     }

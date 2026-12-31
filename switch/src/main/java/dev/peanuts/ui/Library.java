@@ -524,6 +524,8 @@ public final class Library {
 
     /** Forja (app.forja.tela.Vigia): the folders changed while the app was open. Without the library on screen (another console's tab) it is read when it is next shown */
     static boolean montando() { return build != null && !build.failed; }
+    static boolean naTela(Activity a) { return current != null && current.a == a; }
+    static boolean lendo() { Library l = current; return l != null && l.scanning; }
     static void relida(Activity a) {
         if (build != null && !build.failed) return;   // its end scans
         if (current == null || current.a != a) { everScanned = false; return; }

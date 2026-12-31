@@ -54,8 +54,10 @@ final class Separa {
 
     private static void sozinho() {
         Context c = app;
-        if (c == null || !Forja.acesso() || !lidas() || Vigia.jogando(c)) return;
+        if (c == null || !Forja.acesso() || Vigia.jogando(c)) return;
         try {
+            if (JogosPs2.varreu && JogosMais.varreu) ForjaSwitch.leSemTela(c);   // o app abriu na aba de outro console
+            if (!lidas()) return;
             LevaJogos.oferece(c);
             String m = Vigia.marca(c, Vigia.TUDO) + "|" + jogos().size();
             if (m.equals(ultima)) return;
@@ -173,7 +175,13 @@ final class Separa {
         List<Jogo> l = new ArrayList<>(m.values());
         if (l.isEmpty()) { new Sheet(a).setTitle("De que jogo é " + s.arquivo.getName() + "?").setMessage("Nenhum jogo da sua lista usa este tipo de arquivo. Ponha o jogo em Forja/Jogos, e o app tenta de novo.").setPositiveButton("OK", null).show(); return; }
         String[] n = new String[l.size()];
-        for (int i = 0; i < n.length; i++) { Jogo j = l.get(i); n[i] = j.nome + " · " + (j.console == Console.PS2 || j.console == Console.SWITCH ? j.console.pasta : JogosMais.curto(j.console)) + (i < parecidos ? " · parecido" : ""); }
+        Map<String, Integer> iguais = new HashMap<>();
+        for (Jogo j : l) iguais.merge(j.console + j.nome, 1, Integer::sum);
+        for (int i = 0; i < n.length; i++) {   // o mesmo jogo em duas regiões: a região e o código dizem qual é qual
+            Jogo j = l.get(i);
+            String r = iguais.get(j.console + j.nome) > 1 ? " · " + (Separador.regiaoEscrita(j).isEmpty() ? "" : Separador.regiaoEscrita(j) + ", ") + j.chave : "";
+            n[i] = j.nome + " · " + (j.console == Console.PS2 || j.console == Console.SWITCH ? j.console.pasta : JogosMais.curto(j.console)) + r + (i < parecidos ? " · parecido" : "");
+        }
         new Sheet(a).setTitle("De que jogo é " + s.arquivo.getName() + "?").setItems(n, (d, w) -> entrega(a, s, l.get(w), depois)).setNegativeButton("Agora não", null)
                 .setNeutralButton("Não perguntar mais", (d, w) -> { Set<String> q = le(guarda(a, "separa-quietos.txt")); q.add(Atualizar.marca(s.arquivo).replace('\n', ' ')); grava(guarda(a, "separa-quietos.txt"), q); tira(s); if (depois != null) depois.run(); }).show();
     }

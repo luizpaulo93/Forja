@@ -41,6 +41,7 @@ import app.forja.core.Historico.Registro;
 import app.forja.core.Pastas;
 import app.forja.core.SyncPs2;
 import dev.peanuts.app.SavesSwitch;
+import dev.peanuts.ui.ForjaSwitch;
 import dev.peanuts.ui.Toasts;
 
 /**
@@ -211,6 +212,7 @@ final class SavesForja {
     private static void uma(Context c) {
         try {
             for (int i = 0; i < 100 && !(JogosPs2.varreu && JogosMais.varreu); i++) Thread.sleep(100);   // a lista de jogos de PS2 ainda está sendo lida
+            ForjaSwitch.leSemTela(c);   // sem isto, abrindo na aba de outro console, os saves do Switch ficariam de fora
             erro = null;
             arruma(c);
             diz("Guardando os saves…");
