@@ -39,7 +39,7 @@ public final class PaginaLugar extends Activity {
             if (r.toPath().startsWith(d.toPath())) continue;
             algum = true;
             boolean tem = f.isDirectory();
-            Tela.linha(t, "storage", "Cartão SD", (tem ? "Já tem uma pasta Forja: " + Cartao.caminho(f) + ". O app passa a usar ela" : "O app cria a pasta Forja nele e leva tudo") + ". Livres: " + Forja.tamanho(d.getUsableSpace()), x -> Cartao.troca(this, d));
+            Tela.linha(t, "storage", "Cartão SD", (tem ? (f.getParentFile().equals(d) && f.getName().equals("Forja") ? "Já tem uma pasta Forja" : "Já tem a pasta " + d.toPath().relativize(f.toPath())) + ". O app passa a usá-la" : "O app cria a pasta Forja nele e leva tudo") + ". Livres: " + Forja.tamanho(d.getUsableSpace()), x -> Cartao.troca(this, d));
         }
         if (!r.equals(aqui)) Tela.linha(t, "tablet", "Memória do aparelho", "Voltar para a pasta Forja do aparelho, com os saves mais recentes. Livres: " + Forja.tamanho(getFilesDir().getUsableSpace()), v -> Cartao.troca(this, aqui));
         Tela.linha(t, "folder", "Escolher a pasta", "Aponte a pasta Forja, se ela estiver em outro lugar do cartão ou do aparelho", v -> escolhe(l));

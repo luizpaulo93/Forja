@@ -84,7 +84,7 @@ public final class Juncao {
         }
         long tam = f.length();
         if (!p.exists() && jogo && t.noutraPasta(f, tam)) { iguais++; return; }
-        if (!p.exists()) { poe(new Item(f, p, tam, false, jogo)); if (jogo) jogos.add(t.topo(f)); return; }
+        if (!p.exists()) { poe(new Item(f, p, tam, false, jogo)); if (jogo && !t.topo(f).startsWith(".")) jogos.add(t.topo(f)); return; }
         if (p.isDirectory()) { ficam++; return; }
         // no histórico o nome diz tudo: jogo, data e hora, e o conteúdo
         if (historico) { iguais++; return; }

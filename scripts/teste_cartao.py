@@ -72,7 +72,7 @@ try:
         a.confere("resumo", "Passar o Forja para o cartão SD", "Já está lá", "Vai junto", "falta no cartão|faltam no cartão", "não é apagada")
         a.toca("Trocar", False, 2); a.foto("copiando"); a.sh(f"am force-stop {PAC}"); time.sleep(1)
         diz(a.sh(f"ls -la {F}/PS2/Jogos", ok=False)); certo("fechado no meio: nenhum arquivo pela metade com o nome certo", a.sh(f"stat -c %s {F}/PS2/Jogos/grande.bin 2>/dev/null", ok=False).strip() in ("", str(200 << 20)))
-        a.abre(20); a.confere("ainda-no-aparelho", "jogos$"); certo("fechado no meio: continua no aparelho", conteudos(RAIZ) == antes)
+        a.abre(20); a.confere("ainda-no-aparelho", r"\d+ jogos"); certo("fechado no meio: continua no aparelho", conteudos(RAIZ) == antes)
     if troca("Cartão SD", "cartao-2"):
         a.toca("Trocar", False, 45); a.confere("trocou", "O Forja está no cartão SD", "No aparelho ficam só", "O app não a apaga"); a.toca("OK", False, 25)
     diz("lugar: " + a.sh(f"run-as {PAC} cat files/lugar.txt 2>/dev/null || cat /data/data/{PAC}/files/lugar.txt", ok=False))
@@ -80,16 +80,16 @@ try:
     a.abre(24); a.abre(16); confere_(F, 12, "no cartão", ["Wii"]); certo("no cartão, Wii: ficou o save mais novo, que já estava lá", a.sha(onde(F, "Wii")) == sha(dado("Wii", 13)))
     certo("o ajuste mais novo foi, e o velho ficou guardado", a.sha(F + "/PS2/Dados/inis/prova.ini") == sha(b"ajuste novo") and "prova.ini" in a.sh(f"find '{F}/Antes da troca'", ok=False))
     q = SD + APP[len("/storage/emulated/0"):]; diz(a.sh(f"find {q} {APP}/packs | head -40", ok=False)); certo("o jogo de Switch montado foi para o cartão", "a.bin" in a.sh(f"ls {q}{M}/shaders/v-1", ok=False)); certo("e saiu do aparelho", "a.bin" not in a.sh(f"ls {APP}{M}/shaders/v-1 2>&1", ok=False))
-    a.abre(20); a.confere("jogos-no-cartao", "jogos$", "God of War"); diz(a.sh(f"find {F}/Saves -name '*.forjasave' | sort", ok=False))
+    a.abre(20); a.confere("jogos-no-cartao", r"\d+ jogos", "God of War"); diz(a.sh(f"find {F}/Saves -name '*.forjasave' | sort", ok=False))
     # a pessoa apaga a pasta do aparelho; tudo segue no cartão
     a.sh(f"mv {RAIZ} {RAIZ}.velha"); a.abre(24)
     if a.toca("[Pp]erspectiva, Super Nintendo", True, 4): a.toca("Jogar|Continuar de onde parou", False, 16); a.foto("snes-do-cartao"); certo("um jogo abre do cartão", bool(a.sh(f"pidof {PAC}:snes", ok=False).strip())); a.sh("input keyevent 4"); time.sleep(2); a.toca("Sair do jogo", True, 6)
     certo("nada foi criado no aparelho", "No such file" in a.sh(f"ls {RAIZ} 2>&1", ok=False))
 
     # o cartão sai com o app aberto, e volta
-    a.abre(20); a.sh(f"sm unmount {VOL}", t=60); time.sleep(20); a.confere("sem-cartao", "O cartão SD não está no aparelho", "Procurar de novo")
-    a.abre(14); a.confere("sem-cartao-ao-abrir", "O cartão SD não está no aparelho"); certo("sem o cartão, nada é criado no aparelho", "No such file" in a.sh(f"ls {RAIZ} 2>&1; ls {SD} 2>&1", ok=False).replace(f"ls: {SD}", "", 1) and "No such file" in a.sh(f"ls {RAIZ} 2>&1", ok=False))
-    a.sh(f"sm mount {VOL}", t=60); time.sleep(30); a.confere("cartao-de-volta", "jogos$", "God of War"); a.abre(20); confere_(F, 12, "o cartão voltou", ["Wii"])
+    a.abre(20); a.sh(f"sm unmount {VOL}", t=60); time.sleep(20); a.foto("cartao-saiu"); t = a.textos(); diz(f"o cartão saiu: {t[:20]}"); certo("o cartão saiu com o app aberto: ele avisa, ou o Android o fechou", "O cartão SD não está no aparelho" in t or "Forja" not in t[:2])
+    a.abre(14); a.confere("sem-cartao-ao-abrir", "O cartão SD não está no aparelho", "Procurar de novo"); certo("sem o cartão, nada é criado no aparelho", "No such file" in a.sh(f"ls {RAIZ} 2>&1; ls {SD} 2>&1", ok=False).replace(f"ls: {SD}", "", 1) and "No such file" in a.sh(f"ls {RAIZ} 2>&1", ok=False))
+    a.sh(f"sm mount {VOL}", t=60); time.sleep(30); a.confere("cartao-de-volta", r"\d+ jogos", "God of War"); a.abre(20); confere_(F, 12, "o cartão voltou", ["Wii"])
 
     # joga no cartão e traz de volta para o aparelho, que tem os saves velhos
     a.sh(f"mv {RAIZ}.velha {RAIZ}"); joga(F, TODOS, 14); a.abre(24); a.abre(16)

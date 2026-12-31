@@ -42,7 +42,7 @@ final class LevaJogos {
     /** Uma vez, na primeira leitura depois de atualizar o app. Fora da linha da tela */
     static void oferece(Context c) {
         SharedPreferences p = Forja.prefs(c);
-        if (p.getBoolean("leva_oferecido", false)) return;
+        if (p.getBoolean("leva_oferecido", false) || Cartao.falando) return;   // o recado da troca de lugar oferece de novo quando sai
         if (!tem()) return;
         Mudanca m = plano(c);
         if (m.passos.isEmpty()) return;

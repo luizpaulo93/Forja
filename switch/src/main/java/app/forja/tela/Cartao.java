@@ -72,7 +72,7 @@ public final class Cartao {
     /** O caminho como a pessoa o vê no gerenciador de arquivos */
     static String caminho(File f) {
         File r = noCartao(f) ? Lugar.cartao(f) : Environment.getExternalStorageDirectory();
-        return RecebeSaves.primeira(nome(f)) + (f.equals(r) ? "" : ", " + r.toPath().relativize(f.toPath()));
+        return RecebeSaves.primeira(nome(f)) + (f.equals(r) ? "" : ", pasta " + r.toPath().relativize(f.toPath()));
     }
     static String linha(Context c) {
         File r = Lugar.raiz();
@@ -171,10 +171,10 @@ public final class Cartao {
         String la = noCartao(para) ? "no cartão" : "no aparelho", ca = noCartao(de) ? "no cartão" : "no aparelho";
         PUi.add(c, PUi.body(a, "O Forja passa a usar: " + caminho(para) + "."), 0);
         LinearLayout q = PUi.listCard(a);
-        if (!nova) Tela.linha(q, "folder", "Já está lá", "A pasta Forja que você copiou. O app usa os jogos, os saves e os arquivos dela", null);
+        if (!nova) Tela.linha(q, "folder", "Já está lá", "A pasta Forja, com os jogos, os saves e os arquivos dela", null);
         long dados = j.bytes - j.bytesJogos;
         if (!j.itens.isEmpty() && dados > 0) Tela.linha(q, "saves", "Vai junto: " + Forja.tamanho(dados), "Saves, BIOS, chaves, dados de cada console, traduções, mods e jogos de Switch montados que faltam " + la, null);
-        if (!j.jogos.isEmpty()) Tela.linha(q, "folder_games", (j.jogos.size() == 1 ? "1 jogo falta " : j.jogos.size() + " jogos faltam ") + la + ": " + Forja.tamanho(j.bytesJogos), lista(j.jogos, 8), null).value.setMaxLines(12);
+        if (!j.jogos.isEmpty()) Tela.linha(q, "folder_games", (j.jogos.size() == 1 ? "1 jogo falta " : j.jogos.size() + " jogos faltam ") + la, Forja.tamanho(j.bytesJogos) + ": " + lista(j.jogos, 8), null).value.setMaxLines(12);
         if (j.itens.isEmpty()) Tela.linha(q, "check", "Não falta nada", "As duas pastas têm os mesmos arquivos", null);
         PUi.add(c, q, 14);
         PUi.add(c, PUi.small(a, "Se um save for diferente nos dois lugares, vale o mais recente, e os dois ficam guardados. A pasta que está " + ca + " não é apagada." + (noCartao(para) ? " " + FICA : "")), 12);
@@ -186,7 +186,7 @@ public final class Cartao {
         if (!j.jogos.isEmpty()) { if (tudo == 0) s.setNeutralButton("Trocar sem levar esses jogos", (d, w) -> copia(a, de, para, j, false)); else s.setPositiveButton("Trocar sem levar esses jogos", (d, w) -> copia(a, de, para, j, false)); }
         s.show();
     }
-    static final String FICA = "No aparelho ficam só o app, os ajustes, as capas e os sombreadores prontos do Wii e do GameCube: o app os lê o tempo todo, e no cartão os jogos engasgariam.";
+    static final String FICA = "No aparelho ficam só o app, os ajustes, as capas e os sombreadores prontos do Wii e do GameCube: o app os lê o tempo todo, e ali eles abrem mais rápido.";
     private static String lista(TreeSet<String> l, int max) { List<String> x = new ArrayList<>(l); return String.join(", ", x.subList(0, Math.min(max, x.size()))) + (x.size() > max ? " e mais " + (x.size() - max) : ""); }
     private static String lista(java.util.Set<String> l, int max) { return lista(new TreeSet<>(l), max); }
 
@@ -292,13 +292,16 @@ public final class Cartao {
         if (de == null) return;
         Forja.prefs(a).edit().remove("lugar_recado").apply();
         limpa(a.getApplicationContext());
-        Forja.TELA.post(() -> { if (!a.isFinishing() && !a.isDestroyed()) diz(a, de); });
+        falando = true;
+        Forja.TELA.post(() -> { if (!a.isFinishing() && !a.isDestroyed()) diz(a, de); else falando = false; });
     }
+    /** O recado está na tela: a oferta de juntar os jogos espera ele sair */
+    static volatile boolean falando;
     private static void diz(Activity a, String de) {
         boolean cartao = noCartao(Lugar.raiz());
         new Sheet(a).setTitle(cartao ? "O Forja está no cartão SD" : "O Forja está na memória do aparelho").setMessage("Daqui em diante, os jogos, os saves e tudo o que o app criar ficam em: " + caminho(Lugar.raiz()) + ".\n\n"
                 + (cartao ? FICA + "\n\n" : "") + (new File(de).isDirectory() ? "A pasta de antes continua em: " + caminho(new File(de)) + ". Abra alguns jogos, veja se está tudo certo e, se quiser o espaço de volta, apague essa pasta pelo gerenciador de arquivos. O app não a apaga." : ""))
-                .setPositiveButton("OK", null).show();
+                .setPositiveButton("OK", null).setOnDismissListener(d -> { falando = false; Context c = a.getApplicationContext(); Forja.FUNDO.execute(() -> { if (JogosPs2.varreu && JogosMais.varreu && Separa.lidas()) LevaJogos.oferece(c); }); }).show();
     }
 
     /** Os jogos de Switch montados são do app e já estão inteiros no lugar novo: a cópia de antes, que a pessoa não consegue ver, sai */
