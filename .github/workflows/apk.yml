@@ -83,7 +83,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"original\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"camera-wii-nunchuk\",\"camera-wii-giro\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"original\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -123,7 +123,7 @@ jobs:
         if: matrix.parte == 'wiiu' || matrix.parte == 'camera' || matrix.parte == 'controles'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Os programas de teste do GameCube e do Wii
-        if: startsWith(matrix.parte, 'dolphin') || matrix.parte == 'controles' || matrix.parte == 'camera-wii'
+        if: startsWith(matrix.parte, 'dolphin') || matrix.parte == 'controles' || startsWith(matrix.parte, 'camera-wii')
         run: docker run --rm -v $PWD/scripts/prova-dolphin:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

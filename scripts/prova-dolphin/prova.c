@@ -102,7 +102,9 @@ int main(void) {
 #ifdef DOIS
         for (int j = 0; j < 2; j++) {
             WPADData *q = WPAD_Data(j); u32 tipo; int ha = WPAD_Probe(j, &tipo) == WPAD_ERR_NONE;
-            if (quadro >= 300 && quadro % 600 == 300 && ha && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
+#ifdef GIRO
+            if (quadro % 400 == 120 && ha && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
+#endif
             float y = 350 + j * 60, a[3] = {q->gforce.x, q->gforce.y, q->gforce.z}; int mp = ha && q->exp.type == EXP_MOTION_PLUS;
             int r[3] = {mp ? q->exp.mp.rx : 0, mp ? q->exp.mp.ry : 0, mp ? q->exp.mp.rz : 0};
             for (int i = 0; i < 3; i++) { float v = 128 + a[i] * 40; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(60 + i * 60, y, 24, t, ha ? t : 0, ha ? t : 0); }
