@@ -417,6 +417,12 @@ final class LibraryScanner {
         return a != null && a.length() > 0;
     }
 
+    /** O jogo desta pasta, pela pasta de trabalho da montagem (<número>-work); null: nenhum, ou mais de um */
+    private static String trabalhoDe(File d) {
+        String[] l = d == null ? null : d.list((x, n) -> n.matches("(?i)[0-9A-F]{16}-work"));
+        return l == null || l.length != 1 ? null : l[0].substring(0, 16).toUpperCase(Locale.ROOT);
+    }
+
     /** The titles in a file: a .nup's packages, or an NSP/XCI's probe (cached), or its name's title ID */
     List<Source> probe(File f) {
         String l = f.getName().toLowerCase(Locale.ROOT);
@@ -424,6 +430,7 @@ final class LibraryScanner {
         if (l.endsWith(".nup") || plainNsp) {
             List<Source> out = new ArrayList<>();
             String app = Upstream.titleIdOf(f);
+            if (app == null && !plainNsp) app = trabalhoDe(f.getParentFile());   // Forja: a cópia montada que não abre continua na lista, e não some sem explicação
             boolean hasBase = false;
             long standaloneVersion = -1;
             if (plainNsp && app != null) {

@@ -174,7 +174,7 @@ public final class Library {
     private Consumer<Object> manage = g -> {};
     private Runnable refresh = () -> {};
     private List<LibraryScanner.Title> titles = lastTitles;
-    private boolean scanning;
+    private volatile boolean scanning;
     private boolean staleChecking;   // one in flight at a time; staleTick skips a tick rather than piling up background threads
     private int filter = ALL;
     // F3: a large screen with no second one (a tablet, an unfolded phone): the covers at the left, the chosen game's pane at the right

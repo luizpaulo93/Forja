@@ -84,6 +84,16 @@ final class Onde {
         else for (JogosMais.Jogo j : JogosMais.lista) if (j.console == k) n[Cartao.noCartao(j.arquivo) ? 1 : 0]++;
         return n;
     }
+    /** Os jogos do cartão que saiu, com o Forja no aparelho: quantos havia na última vez em que ele esteve aqui. 0: nenhum, ou o cartão está no lugar */
+    static int foraDoAlcance(Context c) {
+        if (Cartao.noCartao(Lugar.raiz())) return 0;
+        int era = Forja.prefs(c).getInt("jogos_no_cartao", 0);
+        if (Lugar.outra() == null) return era > 0 && Cartao.cartao(c) == null ? era : 0;
+        if (JogosPs2.varrendo || JogosMais.varrendo || !Separa.lidas()) return 0;
+        int n = 0; for (Console k : ORDEM) n += conta(k)[1];
+        if (n != era) Forja.prefs(c).edit().putInt("jogos_no_cartao", n).apply();
+        return 0;
+    }
     static String nome(Console k) { return k == Console.PS2 ? "PlayStation 2" : k == Console.SWITCH ? "Nintendo Switch" : JogosMais.nome(k); }
     private static String nomes(Set<Console> l) { List<String> n = new ArrayList<>(); for (Console k : ORDEM) if (l.contains(k)) n.add(nome(k)); int u = n.size() - 1; return u < 1 ? String.join("", n) : String.join(", ", n.subList(0, u)) + " e " + n.get(u); }
     static String linha(Console k) {

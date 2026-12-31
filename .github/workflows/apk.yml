@@ -132,6 +132,7 @@ jobs:
           I=../peanuts/engine/peanuts/import
           cp $I/tests/nsp_fixture.h . && sed -i 's/tid, 1, 0x20000, &un/tid, 1, 0x50000, \&un/' nsp_fixture.h && grep -c 0x50000 nsp_fixture.h   # o número do update 1.2.1
           sed -i 's/"nx_internal.h"/<nx_internal.h>/' nsp_fixture.h
+          sed -i -e 's/npdm\[0x80\]; FxEnt/npdm[0x100]; FxEnt/' -e 's/fx_fill(npdm, sizeof npdm);/fx_fill(npdm, sizeof npdm); { uint32_t o = 0x80; uint64_t t = 0x010015100B514000ull; memcpy(npdm, "META", 4); memcpy(npdm + 0x70, \&o, 4); memcpy(npdm + 0x80, "ACI0", 4); memcpy(npdm + 0x90, \&t, 8); }/' nsp_fixture.h && grep -c ACI0 nsp_fixture.h   # o número do jogo, onde o app o lê
           gcc -O1 -w -D_GNU_SOURCE -I. -I$I scripts/firmware_de_mentira.c $I/nx_crypto.c -o fwmentira && ./fwmentira mentira
           B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); AJ=$(ls $ANDROID_HOME/platforms/*/android.jar | sort -V | tail -1)
           mkdir -p prova && javac -nowarn -source 17 -target 17 -cp $AJ -d prova scripts/ProvaKits.java && $B/d8 --min-api 33 --lib $AJ --output prova prova/*.class && cp prova/classes.dex prova.dex
@@ -200,6 +201,7 @@ jobs:
           I=../peanuts/engine/peanuts/import
           cp $I/tests/nsp_fixture.h . && sed -i 's/tid, 1, 0x20000, &un/tid, 1, 0x50000, \&un/' nsp_fixture.h && grep -c 0x50000 nsp_fixture.h   # o número do update 1.2.1
           sed -i 's/"nx_internal.h"/<nx_internal.h>/' nsp_fixture.h
+          sed -i -e 's/npdm\[0x80\]; FxEnt/npdm[0x100]; FxEnt/' -e 's/fx_fill(npdm, sizeof npdm);/fx_fill(npdm, sizeof npdm); { uint32_t o = 0x80; uint64_t t = 0x010015100B514000ull; memcpy(npdm, "META", 4); memcpy(npdm + 0x70, \&o, 4); memcpy(npdm + 0x80, "ACI0", 4); memcpy(npdm + 0x90, \&t, 8); }/' nsp_fixture.h && grep -c ACI0 nsp_fixture.h   # o número do jogo, onde o app o lê
           gcc -O1 -w -D_GNU_SOURCE -I. -I$I scripts/firmware_de_mentira.c $I/nx_crypto.c -o fwmentira && ./fwmentira mentira
           B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); AJ=$(ls $ANDROID_HOME/platforms/*/android.jar | sort -V | tail -1)
           keytool -genkeypair -keystore teste.jks -storepass so-teste -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=teste

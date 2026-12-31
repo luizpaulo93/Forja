@@ -28,7 +28,7 @@ def liga():
     for _ in range(90):
         if a.sh("getprop sys.boot_completed", ok=False).strip() == "1": break
         time.sleep(2)
-    a.adb("root", ok=False); time.sleep(6); a.adb("wait-for-device"); time.sleep(15); a.sh("input keyevent 82; settings put global hide_error_dialogs 1", ok=False)
+    a.adb("root", ok=False); time.sleep(6); a.adb("wait-for-device"); time.sleep(15); a.sh(f"input keyevent 82; settings put global hide_error_dialogs 1; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)   # o Android ainda não tinha gravado a permissão dada pelo teste
 def volume():
     v = re.search(r"(public:\S+) (\w+) ?(\S*)", a.sh("sm list-volumes all")); return v.groups()
 def começa(console, outro="Cartão SD"):
