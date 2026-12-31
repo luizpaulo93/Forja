@@ -51,7 +51,6 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     private var comecoDaUltima = 0L
     private var durou = 0L
     private var lidas = 0
-    private var nascidas = emptySet<Int>()
     private var pressa: PerformanceHintManager.Session? = null
     private var contas = 0
     private var somaMs = 0f
@@ -93,9 +92,7 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     @SuppressLint("MissingPermission")   // CenaMovimento só chama com a permissão dada
     private fun comeca() {
         if (fechado) return
-        val antes = linhas().keys
         val m = Modelos(c)
-        nascidas = linhas().keys - antes   // as dos modelos, e talvez uma do jogo que nasceu junto
         modelos = m
         acha = AchaCorpo(m, pessoas)
         val gerente = c.getSystemService(CameraManager::class.java)
@@ -186,18 +183,15 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
 
     /**
      * Com o jogo ocupando os núcleos, uma leitura de 25 ms passa a levar 100, e a mão chega tarde. O Android aceita saber quais linhas têm hora para acabar e quanto levaram, e
-     * dá a elas um núcleo mais rápido quando passam da hora. Aparelho que não tem isso segue como antes
+     * dá a elas um núcleo mais rápido quando passam da hora. As dos modelos nascem na primeira leitura, com o nome desta. Aparelho que não tem isso segue como antes
      */
     private fun apressa() {
         if (++lidas == 10) pressa = runCatching {
-            val nossas = linhas().filter { it.value == linha.name || it.key in nascidas }
-            c.getSystemService(PerformanceHintManager::class.java)?.createHintSession(nossas.keys.toIntArray(), HORA).also { Log.i("Forja", "movimento: linhas com hora marcada ${nossas.values}: ${it != null}") }
+            val nossas = File("/proc/self/task").listFiles().orEmpty().filter { runCatching { File(it, "comm").readText().trim() }.getOrNull() == linha.name }.map { it.name.toInt() }.toIntArray()
+            c.getSystemService(PerformanceHintManager::class.java)?.createHintSession(nossas, HORA).also { Log.i("Forja", "movimento: ${nossas.size} linhas com hora marcada: ${it != null}") }
         }.getOrNull()
         runCatching { pressa?.reportActualWorkDuration(durou) }
     }
-
-    /** As linhas de execução deste processo, pelo número, com o nome */
-    private fun linhas(): Map<Int, String> = File("/proc/self/task").listFiles().orEmpty().mapNotNull { f -> runCatching { f.name.toInt() to File(f, "comm").readText().trim() }.getOrNull() }.toMap()
 
     private fun copia(i: Image) {
         val (y, u, v) = i.planes
