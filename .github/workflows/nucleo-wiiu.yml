@@ -13,7 +13,7 @@ env:
   GH_REPO: ${{ github.repository }}
   RASCUNHO: nucleos-novos
   NDK: '27.3.13750724'
-  ZIP_DAS_LIBS: wiiu-libs-2.zip   # um nome por versão do motor: o APK de cada ramo pega a sua
+  ZIP_DAS_LIBS: wiiu-libs-3.zip   # um nome por versão do motor: o APK de cada ramo pega a sua
   PACOTES: 496df20311147cfd22523445eea71961115602ab
 jobs:
   rascunho:

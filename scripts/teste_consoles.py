@@ -113,7 +113,7 @@ def efeitos_wiiu():
 
 
 def imagem_wiiu():
-    """Uma imagem que o jogo pinta uma vez só (prova-wiiu/imagem.c): fica na tela quando a resolução muda sozinha e quando o jogo volta de onde parou"""
+    """Duas imagens que o jogo faz uma vez só (prova-wiiu/imagem.c) e mostra uma de cada vez: ficam na tela quando a resolução muda sozinha e quando o jogo volta de onde parou"""
     from PIL import Image
     d = os.path.join(os.path.dirname(PROVA), "Prova de imagem")
     if not os.path.isdir(d): falhas.append("wiiu-imagem: a prova não compilou"); return
@@ -121,21 +121,26 @@ def imagem_wiiu():
     def cores(nome):
         im = Image.open(tira(nome)).convert("RGB").resize((200, 200), Image.NEAREST); t = im.getcolors(40000)
         perto = lambda *q: round(sum(n for n, c in t if all(abs(a - b) < 26 for a, b in zip(c, q))) / 40000, 2)
-        return perto(255, 128, 0), perto(255, 255, 0)
+        return perto(255, 128, 0), perto(0, 255, 128)
+    def falta(serie, quando):   # nas últimas fotos: as duas apareceram, e nenhuma foto sem uma delas (a troca no meio de uma foto vale)
+        s = serie[-9:]; vazias = sum(max(x) < .1 for x in s)
+        for i, q in enumerate(("copiada", "pintada")):
+            if not any(x[i] >= .1 for x in s): falhas.append(f"wiiu-imagem: a imagem {q} sumiu {quando}")
+        if vazias: falhas.append(f"wiiu-imagem: {vazias} de {len(s)} fotos sem imagem nenhuma {quando}")
     le = lambda r: [l.split("): ")[-1].strip() for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r, l)]
     recomeca(); toca("Wii U", False, 3); procura(12)
     if not toca("Prova de imagem, Wii U", espera=4): return
     n = len(le("DRS: switched")); toca("Jogar|Continuar de onde parou", False, 30); serie = []
     if not jogo_na_tela("wiiu"): return
-    for k in range(9): serie.append(cores(f"wiiu-imagem-{k}")); time.sleep(4)
-    trocas = le("DRS: switched")[n:]; diz(f"wiiu-imagem: parte laranja e parte amarela da tela {serie}; trocas de resolução {trocas}")
+    for k in range(12): serie.append(cores(f"wiiu-imagem-{k}")); time.sleep(3)
+    trocas = le("DRS: switched")[n:]; diz(f"wiiu-imagem: parte laranja (copiada) e parte verde (pintada) da tela {serie}; trocas de resolução {trocas}")
     if not trocas: falhas.append("wiiu-imagem: a resolução não mudou, essa parte do teste não vale")
-    if serie[-1][0] < .1: falhas.append("wiiu-imagem: a imagem sumiu com a resolução que muda sozinha")
+    falta(serie, "com a resolução que muda sozinha")
     n = len(le("GPU images kept")); volta(); time.sleep(1); toca("Sair", False, 2); toca("Sim", False, 25)
     recomeca(); toca("Wii U", False, 3); toca("Prova de imagem, Wii U", espera=4); toca("Continuar de onde parou", False, 5); serie = []
-    for k in range(12): serie.append(cores(f"wiiu-imagem-volta-{k}")); time.sleep(4)
+    for k in range(14): serie.append(cores(f"wiiu-imagem-volta-{k}")); time.sleep(3)
     jogo_na_tela("wiiu"); diz(f"wiiu-imagem, ao voltar: {serie}; {le('GPU images kept')[n:]} {le('GPU images back')} {le('SaveState: loaded slot')[-1:]}")
-    if serie[-1][0] < .1: falhas.append("wiiu-imagem: a imagem sumiu ao voltar de onde parou")
+    falta(serie, "ao voltar de onde parou")
     recomeca()
 
 

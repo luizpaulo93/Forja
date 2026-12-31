@@ -444,7 +444,7 @@ index 792cf08d..13acdc7e 100644
  
  	using VSync = SwapchainInfoVk::VSync;
 diff --git a/src/Cafe/SaveState/SaveState.cpp b/src/Cafe/SaveState/SaveState.cpp
-index e0f1a9ac..36ff51e3 100644
+index e0f1a9ac..480bd73b 100644
 --- a/src/Cafe/SaveState/SaveState.cpp
 +++ b/src/Cafe/SaveState/SaveState.cpp
 @@ -13,11 +13,13 @@
@@ -461,7 +461,7 @@ index e0f1a9ac..36ff51e3 100644
  #include <atomic>
  #include <chrono>
  #include <condition_variable>
-@@ -611,6 +613,187 @@ namespace
+@@ -611,6 +613,199 @@ namespace
  		}
  	}
  
@@ -491,16 +491,27 @@ index e0f1a9ac..36ff51e3 100644
 +		if (!VulkanRenderer::GetInstance())
 +			return true;
 +		std::vector<LatteTextureVk*> todas;
++		uint32 fora[4]{}; // why the others stay out, for the log
 +		for (LatteTexture* t : LatteTexture::GetAllTextures())
 +		{
-+			if (!t || t->isHostOnlyCopy || !t->isUpdatedOnGPU || !t->sliceMipInfo || t->physAddress == MPTR_NULL || t->overwriteInfo.hasFormatOverwrite)
++			if (!t || t->isHostOnlyCopy || !t->sliceMipInfo || t->physAddress == MPTR_NULL)
 +				continue;
-+			if (LatteTC_IsTextureDataOverwritten(t))
-+				continue;
++			// isUpdatedOnGPU isn't set by a clear, and an image can be only that: any part the GPU wrote has its moment noted
++			bool daPlaca = t->isUpdatedOnGPU;
++			const sint32 partes = t->depth * t->mipLevels;
++			for (sint32 i = 0; i < partes && !daPlaca; i++)
++				daPlaca = t->sliceMipInfo[i].lastDynamicUpdate != 0;
++			if (!daPlaca)
++				fora[0]++;
++			else if (t->overwriteInfo.hasFormatOverwrite)
++				fora[1]++;
++			else if (LatteTC_IsTextureDataOverwritten(t))
++				fora[2]++;
 +			// the game's CPU wrote over it and it wasn't used since: the RAM has the newer data (same exception as LatteTC_HasTextureChanged)
-+			if (t->width != 1280 && LatteTexture_CalculateTextureDataHash(t) != t->texDataHash2)
-+				continue;
-+			todas.emplace_back(static_cast<LatteTextureVk*>(t));
++			else if (t->width != 1280 && LatteTexture_CalculateTextureDataHash(t) != t->texDataHash2)
++				fora[3]++;
++			else
++				todas.emplace_back(static_cast<LatteTextureVk*>(t));
 +		}
 +		// the ones written long ago come first: if they don't all fit, the ones the game draws every frame are left out
 +		std::sort(todas.begin(), todas.end(), [](const LatteTexture* a, const LatteTexture* b) { return a->lastWriteEventCounter < b->lastWriteEventCounter; });
@@ -553,7 +564,8 @@ index e0f1a9ac..36ff51e3 100644
 +		ok = ok && poe(&fim, sizeof(fim), ZSTD_e_end) && escritos < 0xFFFFFFFFull;
 +		ZSTD_freeCCtx(cctx);
 +		tamanho = ok ? static_cast<uint32>(escritos) : 0;
-+		cemuLog_log(LogType::Force, "SaveState: {} of {} GPU images kept ({:.1f} MB raw -> {:.1f} MB zstd), ok {}", quantas, todas.size(), total / (1024.0 * 1024.0), escritos / (1024.0 * 1024.0), ok);
++		cemuLog_log(LogType::Force, "SaveState: {} of {} GPU images kept ({:.1f} MB raw -> {:.1f} MB zstd), ok {}; left out: {} from RAM, {} other format, {} older than another, {} rewritten by the CPU", quantas, todas.size(),
++			total / (1024.0 * 1024.0), escritos / (1024.0 * 1024.0), ok, fora[0], fora[1], fora[2], fora[3]);
 +		return ok;
 +	}
 +
@@ -649,7 +661,7 @@ index e0f1a9ac..36ff51e3 100644
  	Result ExecuteSaveLocked(int slot, const std::vector<uint8>& thumbPng, bool notifyUser)
  	{
  		const auto t0 = std::chrono::steady_clock::now();
-@@ -678,6 +861,10 @@ namespace
+@@ -678,6 +873,10 @@ namespace
  					streamOk = StreamCaptureGuestMemoryToZstd(ofs, hdr.memCompressedSize, hdr.memUncompressedSize, hdr.memCrc32);
  					if (streamOk)
  					{
@@ -660,7 +672,7 @@ index e0f1a9ac..36ff51e3 100644
  						ofs.seekp(0, std::ios::beg);
  						ofs.write(reinterpret_cast<const char*>(&hdr), sizeof(hdr));
  						ofs.flush();
-@@ -825,6 +1012,12 @@ namespace
+@@ -825,6 +1024,12 @@ namespace
  			}
  		}
  		const bool stateOk = memOk && DeserializeStateBlob(stateBlob);

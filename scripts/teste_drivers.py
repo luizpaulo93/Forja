@@ -21,6 +21,9 @@ def linha(titulo):
     t = textos(); i = t.index(titulo) if titulo in t else -1
     return t[i + 1] if 0 <= i < len(t) - 1 else None
 def pagina(aba, jogo): recomeca(); toca(aba, False, 3); return toca(jogo, espera=4)
+def joga(alvo, espera):   # o botão fica no alto da página, e a linha do driver, no fim dela
+    for _ in range(6): sh("input swipe 540 700 540 1900 120")
+    time.sleep(1.5); return toca(alvo, False, espera)
 def registros(p): return [l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(p, l)]
 
 
@@ -74,26 +77,26 @@ try:
     pagina("Wii", "Prova de Wii, Wii"); quer("outro console não herda", linha("Driver de vídeo"), "Automático, como o padrão"); foto("wii-jogo")
 
     # ---- abrir com ele, e voltar ao do aparelho sem apagar o driver ----
-    pagina("GameCube", "Prova de GameCube, GameCube"); toca("Jogar", False, 9); alvo = sh(f"readlink {D}/dolphin-drivers/Extracted", ok=False).strip(); quer("o motor recebeu o atalho", alvo.endswith("/gpu_drivers/Turnip_T30"), True)
+    pagina("GameCube", "Prova de GameCube, GameCube"); joga("Jogar", 9); alvo = sh(f"readlink {D}/dolphin-drivers/Extracted", ok=False).strip(); quer("o motor recebeu o atalho", alvo.endswith("/gpu_drivers/Turnip_T30"), True)
     quer("a marca está lá enquanto abre", sh(f"head -3 {D}/driver-abrindo-dolphin", ok=False).split()[-1:], ["Turnip_T30"]); time.sleep(35); jogo_na_tela("dolphin"); foto("gc-aberto"); quer("e sai com o jogo andando", sh(f"ls {D}/driver-abrindo-dolphin 2>/dev/null", ok=False).strip(), "")
     volta(); toca("Sair do jogo", False, 14); sh("input keyevent 3; wm user-rotation lock 0", ok=False); time.sleep(2)
-    pagina("GameCube", "Prova de GameCube, GameCube"); toca("Driver de vídeo", espera=4); toca("Sistema", espera=2); volta(); toca("Jogar|Continuar de onde parou", False, 30); jogo_na_tela("dolphin")
+    pagina("GameCube", "Prova de GameCube, GameCube"); toca("Driver de vídeo", espera=4); toca("Sistema", espera=2); volta(); joga("Jogar|Continuar de onde parou", 30); jogo_na_tela("dolphin")
     quer("sem atalho", sh(f"readlink {D}/dolphin-drivers/Extracted", ok=False).strip(), ""); quer("o driver continua no app", sh(f"stat -c %s {D}/gpu_drivers/Turnip_T30/{TUR}", ok=False).strip(), "300000"); volta(); toca("Sair do jogo", False, 14); sh("input keyevent 3; wm user-rotation lock 0", ok=False)
 
     # ---- um driver que derruba o jogo ao abrir ----
-    pagina("Wii", "Prova de Wii, Wii"); toca("Driver de vídeo", espera=4); toca("Qualcomm v1", espera=2); volta(); toca("Jogar", False, 1)
+    pagina("Wii", "Prova de Wii, Wii"); toca("Driver de vídeo", espera=4); toca("Qualcomm v1", espera=2); volta(); joga("Jogar", 1)
     for _ in range(40):
         if sh(f"pidof {PAC}:dolphin", ok=False).strip(): break
         time.sleep(.3)
     sh(f"am crash $(pidof {PAC}:dolphin)", ok=False); time.sleep(5); foto("caiu"); quer("a marca ficou", bool(sh(f"ls {D}/driver-abrindo-dolphin 2>/dev/null", ok=False).strip()), True)
-    pagina("Wii", "Prova de Wii, Wii"); toca("Jogar|Continuar de onde parou", False, 3); foto("aviso"); time.sleep(25); jogo_na_tela("dolphin")
+    pagina("Wii", "Prova de Wii, Wii"); joga("Jogar|Continuar de onde parou", 3); foto("aviso"); time.sleep(25); jogo_na_tela("dolphin")
     quer("o jogo voltou para o do aparelho", [v.get("driver") for k, v in escolhas().items() if k.startswith("jogo WII ")], ["sistema"]); quer("sem atalho depois da queda", sh(f"readlink {D}/dolphin-drivers/Extracted", ok=False).strip(), "")
     volta(); toca("Sair do jogo", False, 14); sh("input keyevent 3; wm user-rotation lock 0", ok=False)
 
     # ---- Wii U: o motor tem a guarda dele. O driver de mentira não abre, e o jogo segue com o do aparelho ----
-    pagina("Wii U", "Prova do Forja, Wii U"); procura(1) if not acha("Jogar|Continuar de onde parou") else None; v = linha("Driver de vídeo"); foto("wiiu-pagina"); quer("Wii U na página", v, "Qualcomm v1, como o padrão")
-    toca("Jogar|Continuar de onde parou", False, 40); jogo_na_tela("wiiu"); foto("wiiu-1"); diz(sh(f"ls -l /data/data/{PAC}/custom_driver_* 2>/dev/null; cat /data/data/{PAC}/custom_driver_* 2>/dev/null", ok=False))
-    pagina("Wii U", "Prova do Forja, Wii U"); toca("Jogar|Continuar de onde parou", False, 40); vivo = jogo_na_tela("wiiu"); a = conta(tira("wiiu-2")); time.sleep(10); b = conta(tira("wiiu-3")); diz(f"wiiu: conta {a} e {b}")
+    pagina("Wii U", "Prova do Forja, Wii U"); v = linha("Driver de vídeo"); foto("wiiu-pagina"); quer("Wii U na página", v, "Qualcomm v1, como o padrão")
+    joga("Jogar|Continuar de onde parou", 40); jogo_na_tela("wiiu"); foto("wiiu-1"); diz(sh(f"ls -l /data/data/{PAC}/custom_driver_* 2>/dev/null; cat /data/data/{PAC}/custom_driver_* 2>/dev/null", ok=False))
+    pagina("Wii U", "Prova do Forja, Wii U"); joga("Jogar|Continuar de onde parou", 40); vivo = jogo_na_tela("wiiu"); a = conta(tira("wiiu-2")); time.sleep(10); b = conta(tira("wiiu-3")); diz(f"wiiu: conta {a} e {b}")
     if not b > a >= 0: falhas.append("wiiu: depois do driver que não abre, o jogo não anda")
     diz(json.dumps(escolhas(), indent=1)); quer("o jogo de Wii U voltou para o do aparelho", sorted({v.get("driver") for k, v in escolhas().items() if k.startswith("jogo WIIU ")}), ["sistema"])
 

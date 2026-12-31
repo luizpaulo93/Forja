@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * O terceiro programa de teste para o Wii U: faz o que os jogos fazem com uma sombra ou um ícone. Pinta uma imagem de 1280 por 720 pela placa de vídeo uma vez só,
- * amarela, e outra vez no quadro 60, laranja, e daí em diante só a mostra na TV. Se o motor perder a imagem, quando muda a resolução sozinho ou ao voltar ao ponto
- * em que a pessoa parou, a tela fica preta. Outra imagem é pintada muitas vezes por quadro, para a placa de vídeo ter trabalho e a resolução mudar. */
+ * O terceiro programa de teste para o Wii U: faz o que os jogos fazem com uma sombra ou um ícone. Duas imagens de 1280 por 720 são feitas pela placa de vídeo uma vez
+ * só, e outra vez no quadro 60, e daí em diante o programa só as mostra na TV, uma de cada vez. A laranja é copiada de outra (muda de tamanho com a resolução) e a
+ * verde é só pintada. Se o motor perder uma delas, quando muda a resolução sozinho ou ao voltar ao ponto em que a pessoa parou, a tela fica preta na vez dela. Outra
+ * imagem é pintada muitas vezes por quadro, para a placa de vídeo ter trabalho e a resolução mudar. */
 #include <malloc.h>
 #include <string.h>
 #include <coreinit/cache.h>
@@ -34,16 +35,20 @@ int main(int argc, char **argv) {
     (void)argc; (void)argv;
     WHBProcInit();
     WHBGfxInit();
-    static GX2ColorBuffer guardada, trabalho;
-    cria(&guardada); cria(&trabalho);
+    static GX2ColorBuffer origem, copiada, pintada, trabalho;
+    cria(&origem); cria(&copiada); cria(&pintada); cria(&trabalho);
     uint32_t quadro = 0;
     while (WHBProcIsRunning()) {
         WHBGfxBeginRender();
-        if (quadro == 0) GX2ClearColor(&guardada, 1, 1, 0, 1);
-        if (quadro == 60) GX2ClearColor(&guardada, 1, .5f, 0, 1);
+        if (quadro == 0 || quadro == 60) {
+            GX2ClearColor(&origem, 1, quadro ? .5f : 1, 0, 1);
+            GX2CopySurface(&origem.surface, 0, 0, &copiada.surface, 0, 0);
+            GX2ClearColor(&origem, 0, 0, 0, 1);
+            GX2ClearColor(&pintada, 0, 1, quadro ? .5f : 1, 1);
+        }
         for (int i = 0; i < 24; i++) GX2ClearColor(&trabalho, i / 24.f, (quadro & 63) / 64.f, 0, 1);
         WHBGfxBeginRenderTV(); WHBGfxClearColor(0, 0, 0, 1); WHBGfxFinishRenderTV();
-        GX2CopyColorBufferToScanBuffer(&guardada, GX2_SCAN_TARGET_TV);
+        GX2CopyColorBufferToScanBuffer(quadro / 75 % 2 ? &pintada : &copiada, GX2_SCAN_TARGET_TV);
         WHBGfxBeginRenderDRC(); WHBGfxClearColor(0, 0, 0, 1); WHBGfxFinishRenderDRC();
         WHBGfxFinishRender();
         quadro++;
