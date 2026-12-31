@@ -366,20 +366,20 @@ def camera_wii(parte):
     import statistics
     if not os.path.isfile(f"{PROVAS}/{J}.dol"): falhas.append("camera-wii: a prova não compilou"); return
     sh(f"mkdir -p '{D}/Wii/Jogos'")
-    for n in ("Prova de Wii", J): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
+    for n in ("Prova de Wii", "refaz/" + J if "refaz" in parte else J): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
     sh(f"pm grant {PAC} android.permission.CAMERA", ok=False)
     recomeca(); toca("Wii", False, 3); procura(12); toca("Prova de Wii, Wii", espera=4); acha("Tudo numa pasta só")
     if any("Jogar com a câmera" in t for t in textos()): falhas.append("camera-wii: a opção apareceu num jogo fora da lista")
     recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar com a câmera", espera=3); confere("camera-wii-uma", "Pessoas na frente da câmera", "Mão que segura o controle", "Outra mão", "Controle ligado")
-    toca("Pessoas na frente da câmera", espera=2); foto("camera-wii-escolha"); toca("Duas", False, 3); confere("camera-wii-duas", "Mão do jogador 1", "Mão do jogador 2")
-    if parte.endswith("nunchuk"): toca("Outra mão", espera=2); toca("Segura o Nunchuk", False, 3)
+    if "uma" not in parte: toca("Pessoas na frente da câmera", espera=2); foto("camera-wii-escolha"); toca("Duas", False, 3); confere("camera-wii-duas", "Mão do jogador 1", "Mão do jogador 2")
+    if "nunchuk" in parte: toca("Outra mão", espera=2); toca("Segura o Nunchuk", False, 3)
     recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
     if not jogo_na_tela("dolphin"): return
     diz("deitar: " + adb("emu", "sensor", "set", "acceleration", "9.81:0:0").decode().strip()); time.sleep(25)
     v = []
     for k in range(18):
         im = quadro(tira(f"camera-wii-anda-{k:02d}")); v.append([[cor(im, x, y) for x in (60, 120, 180, 260, 320, 380)] for y in (350, 410)])
-    diz(f"      na tela: {textos()[:40]}; câmera em uso: {cameras()}")
+    diz(f"      na tela: {textos()[:40]}; câmera em uso: {cameras()}"); diz(f"últimos pacotes: {[cor(im, 580, y) for y in (350, 410)]}")
     for j in (0, 1):
         s = [[q[j][i] for q in v] for i in range(6)]; diz(f"jogador {j + 1}: força {[[c[0] for c in x] for x in s[:3]]}")
         if all(c[1] == 0 and c[0] > 60 for c in s[0]): falhas.append(f"camera-wii: o jogo não achou o Wii Remote {j + 1}"); continue

@@ -7,6 +7,7 @@ on:
     inputs:
       partes: { description: "Só estas partes do teste, em JSON; vazio, todas", default: "" }
       saves: { description: "sim: também o teste dos saves entre dois aparelhos, quando partes não está vazio", default: "" }
+      apk_de: { description: "Só os testes: o número da execução que já tem o APK", default: "" }
 concurrency:
   group: apk-${{ github.ref_name }}
   cancel-in-progress: true
@@ -17,6 +18,7 @@ env:
   RASCUNHO: ${{ github.ref_name == 'main' && 'compilacao' || format('compilacao-{0}', github.ref_name) }}   # cada ramo no seu rascunho
 jobs:
   apk:
+    if: ${{ !inputs.apk_de }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -81,6 +83,7 @@ jobs:
 
   tela:
     needs: apk
+    if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_de) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"camera-wii-nunchuk\",\"camera-wii-giro\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"original\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
@@ -89,7 +92,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/download-artifact@v4
-        with: { name: forja, path: saida }
+        with: { name: forja, path: saida, run-id: "${{ inputs.apk_de || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Celular virtual
         run: |
           mkdir -p telas ~/avd

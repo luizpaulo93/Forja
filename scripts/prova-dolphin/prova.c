@@ -101,7 +101,12 @@ int main(void) {
         for (int i = 0; i < 3; i++) { float v = 128 + g[i] * 60; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(240 + i * 80, 290, 28, t, t, t); }
 #ifdef DOIS
         for (int j = 0; j < 2; j++) {
-            WPADData *q = WPAD_Data(j); u32 tipo; int ha = WPAD_Probe(j, &tipo) == WPAD_ERR_NONE;
+            WPADData *q = WPAD_Data(j); u32 tipo; float y0 = 350 + j * 60; int ha = WPAD_Probe(j, &tipo) == WPAD_ERR_NONE;
+            /* o que veio no último pacote: força em vermelho, câmera em verde, extensão em azul */
+            quadrado(580, y0, 24, q->data_present & WPAD_DATA_ACCEL ? 255 : 0, q->data_present & WPAD_DATA_IR ? 255 : 0, q->data_present & WPAD_DATA_EXPANSION ? 255 : 0);
+#ifdef REFAZ
+            if (quadro % 240 == 90) { WPAD_SetDataFormat(j, WPAD_FMT_BTNS); WPAD_SetDataFormat(j, WPAD_FMT_BTNS_ACC_IR); }
+#endif
 #ifdef GIRO
             if (quadro % 400 == 120 && ha && q->exp.type != EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
 #endif
