@@ -208,7 +208,7 @@ def wiiu(pasta):
 
 
 # O do Wii e do GameCube sai de nucleo-dolphin.yml: o Dolphin 2612 com o nativo/dolphin do Forja. Os dois SHA-256 são os de dolphin.sha256
-DOLPHIN = {'dolphin-libs.zip': 'f629af1d4c0cb9bcad085ff93bec4fdf1d2838a6c4fb8a86c3d0886373040414', 'dolphin-dados.zip': 'bd11433c3baec1e9e6adc7b2a3f042675018ab9177a2485a7fc8787995a0f2e0'}
+DOLPHIN = {'dolphin-libs-2.zip': '9ab9ed60e9741c1f3ef9aa94f1dd297a874be21eeaef82dcdfad7408052b3828', 'dolphin-dados.zip': 'bd11433c3baec1e9e6adc7b2a3f042675018ab9177a2485a7fc8787995a0f2e0'}
 TROCAS_DOLPHIN = {b'libhook_impl.so': b'libdphk_impl.so', b'libmain_hook.so': b'libdpmn_hook.so', b'libfile_redirect_hook.so': b'libdpfr_redirect_hook.so',
                   b'libgsl_alloc_hook.so': b'libdpg_alloc_hook.so'}
 
@@ -225,7 +225,7 @@ def dolphin(pasta):
         p = os.path.join(pasta, nome)
         if not os.path.isfile(p) or sha(p) != certo:
             sys.exit(nome + ': falta, ou o SHA-256 não confere')
-    with zipfile.ZipFile(os.path.join(pasta, 'dolphin-libs.zip')) as z:
+    with zipfile.ZipFile(os.path.join(pasta, 'dolphin-libs-2.zip')) as z:
         for nome in z.namelist():
             if nome in ('libc++_shared.so', 'libandroidx.graphics.path.so', 'libdatastore_shared_counter.so'):   # já vêm de outro lado
                 continue
