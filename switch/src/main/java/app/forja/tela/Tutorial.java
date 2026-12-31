@@ -46,7 +46,7 @@ public final class Tutorial extends Activity {
     }
 
     private static BiConsumer<Tutorial, View> pasta(java.io.File f) { return (t, v) -> Forja.abrePasta(t, f); }
-    private static final BiConsumer<Tutorial, View> SISTEMA = (t, v) -> t.startActivity(new Intent(t, PaginaSistema.class)), SAVE = (t, v) -> t.startActivity(new Intent(t, PaginaSaves.class));
+    private static final BiConsumer<Tutorial, View> SISTEMA = (t, v) -> t.startActivity(new Intent(t, PaginaSistema.class)), SAVE = (t, v) -> t.startActivity(new Intent(t, PaginaSaves.class)), ACEITOS = (t, v) -> JogosAceitos.abre(t, null);
 
     /** Os setores, na ordem da página: chave, ícone, título, linha */
     private static final String[][] SETORES = {
@@ -124,10 +124,10 @@ public final class Tutorial extends Activity {
         c.p("Formatos aceitos", "NSP, NSZ, XCI, XCZ e NUP. Também vale a pasta do jogo já aberta.");
         c.p("Copie para a pasta", "O jogo, a atualização e a DLC vão juntos em Forja/Jogos.", "Abrir a pasta", pasta(f.tudo()));
         c.p("Procure", "Volte para a tela inicial, aba Switch. O jogo aparece sozinho. Se não aparecer, toque em Atualizar.");
-        c.p("Veja se o jogo está na lista", "No Switch, o Forja transforma cada jogo em um programa para o seu aparelho, e isso precisa de um kit feito para ele. O capítulo Atualizações, DLC e versões mostra os jogos e as versões.", "Ver a lista", (t, v) -> abre(t, "versoes"));
+        c.p("Veja se o jogo está na lista", "No Switch, o Forja transforma cada jogo em um programa para o seu aparelho, e isso precisa de um kit feito para ele. A lista mostra os jogos e as versões.", "Ver a lista", ACEITOS);
 
         c = novo("versoes", JOGOS, "update", "Atualizações, DLC e versões", "Que versão cada jogo aceita", false);
-        c.p("Por que a versão importa", "Cada kit é feito para versões exatas do jogo. Se o seu jogo está em outra versão, o botão Montar fica apagado e a tela diz qual versão falta.");
+        c.p("Por que a versão importa", "Cada kit é feito para versões exatas do jogo. Se o seu jogo está em outra versão, o botão Montar fica apagado e a tela diz qual versão falta. A lista de todos os jogos, com busca pelo nome, fica também na aba Switch da tela inicial.", "Jogos de Switch aceitos", ACEITOS);
         c.p("Onde pôr a atualização", "Copie a atualização do seu console com o nxdumptool e coloque em Forja/Jogos, junto do jogo. Não é preciso instalar: o app junta a base e a atualização ao montar.", "Abrir a pasta", pasta(f.tudo()));
         c.p("DLC", "Coloque em Forja/Jogos antes de montar. Se puser depois, monte de novo para ela entrar.");
         c.p("Kits novos", "Os kits já vêm no app e funcionam sem internet. Com internet, o app procura os mais novos sozinho e confere a assinatura de cada um. Você pode desligar isso em Ajustes, Avançado, App, Kits de montagem.");
@@ -258,7 +258,7 @@ public final class Tutorial extends Activity {
         c.p("Jogo de Switch com som e tela preta", "É o driver de vídeo. Em Ajustes, Avançado, Gráficos, Driver de vídeo, escolha o RADV, que vem no Forja para GPU Xclipse, ou o Turnip, em GPU Adreno.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
         c.p("O jogo ou o aparelho reiniciou com o driver", "Volte ao driver do sistema. O app também pergunta isso na próxima vez que abrir.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
         c.p("O firmware não abre", "Quase sempre as chaves são mais antigas do que ele. Tire chaves novas do seu console, ou use o firmware da mesma época das chaves.", "Conferir", SISTEMA);
-        c.p("O botão Montar está apagado", "Leia a linha embaixo dele. Os motivos são: faltam chaves ou firmware, o jogo está em uma versão que o kit não aceita, ou falta espaço.", "Versões aceitas", (t, v) -> abre(t, "versoes"));
+        c.p("O botão Montar está apagado", "Leia a linha embaixo dele. Os motivos são: faltam chaves ou firmware, o jogo está em uma versão que o kit não aceita, ou falta espaço.", "Versões aceitas", ACEITOS);
         c.p("O jogo não aparece", "Confira se está em Forja/Jogos e toque em Atualizar: o app diz o que não reconheceu e por quê. Arquivos .rar precisam ser descompactados, e os .7z também, no PS2 e no Switch. Se ainda está copiando, espere terminar.");
         c.p("Diz que falta um arquivo", "O jogo continua na lista quando o arquivo dele some. A página diz qual é. Ponha de volta em Forja/Jogos e toque em Atualizar.");
         c.p("Está lento", "Abaixe a Resolução na página do jogo, feche outros apps e tire o aparelho do sol: quente, ele fica mais lento. Em aparelhos Samsung, ligue o modo de desempenho nas Configurações.");
@@ -370,30 +370,12 @@ public final class Tutorial extends Activity {
             card.addView(linha);
             PUi.add(t, card, 12);
         }
-        if (c.chave.equals("versoes")) versoes(t);
         int k = TUDO.indexOf(c);
         if (k + 1 < TUDO.size() && TUDO.get(k + 1).grupo.equals(c.grupo)) {
             Capitulo d = TUDO.get(k + 1);
             PUi.add(t, PUi.button(this, "Próximo: " + d.titulo, PUi.Kind.PRIMARY, v -> { abre(this, d.chave); finish(); }), 20);
         }
         PUi.add(t, PUi.button(this, "Todos os setores", PUi.Kind.QUIET, v -> { abre(this, null); finish(); }), 8);
-    }
-
-    /** Every game the app builds and the versions its kit takes, newest first */
-    private void versoes(LinearLayout t) {
-        List<String[]> l = ForjaSwitch.jogosQueMonta(this);
-        if (l.isEmpty()) return;
-        LinearLayout c = Tela.cartao(t, l.size() + " jogos e as versões que eles aceitam");
-        c.setPadding(PUi.dp(this, 16), PUi.dp(this, 12), PUi.dp(this, 16), PUi.dp(this, 12));
-        StringBuilder s = new StringBuilder();
-        for (String[] j : l) s.append(s.length() == 0 ? "" : "\n").append(j[0]).append(": ").append(j[1]);
-        SpannableString x = new SpannableString(s);
-        int de = 0;
-        for (String[] j : l) { x.setSpan(new StyleSpan(Typeface.BOLD), de, de + j[0].length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); de += j[0].length() + j[1].length() + 3; }
-        TextView v = PUi.body(this, x);
-        v.setLineSpacing(PUi.dp(this, 4), 1.1f);
-        v.setTextIsSelectable(true);
-        c.addView(v);
     }
 
     /** The app's own names of files and folders stand out in the text */

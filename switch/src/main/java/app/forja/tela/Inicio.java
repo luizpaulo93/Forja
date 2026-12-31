@@ -48,6 +48,7 @@ public final class Inicio {
         int k = console(a);
         PUi.add(content, tutorial(a), 12);
         PUi.add(content, abas(a, k, denovo), 12);
+        if (k == SWITCH) PUi.add(content, aceitos(a), 12);
         Inicio x = new Inicio(a, content, k);
         if (atual != null) Forja.deixa(atual.ouvinte);
         atual = x;
@@ -65,6 +66,13 @@ public final class Inicio {
     private static View tutorial(Activity a) {
         LinearLayout c = PUi.listCard(a);
         Tela.linha(c, "question", "Tutorial", "O que cada console precisa, onde pôr os jogos e como fazer cada coisa", v -> Tutorial.abre(a, null));
+        return c;
+    }
+
+    /** Na aba do Switch, uma linha só: ao tocar, a lista dos jogos que o app monta, com a versão de cada um e a busca */
+    private static View aceitos(Activity a) {
+        LinearLayout c = PUi.listCard(a);
+        Tela.linha(c, "list", "Jogos de Switch aceitos", dev.peanuts.ui.Aceitos.quantos(a) + " jogos e a versão que cada um precisa ter", v -> JogosAceitos.abre(a, null));
         return c;
     }
 

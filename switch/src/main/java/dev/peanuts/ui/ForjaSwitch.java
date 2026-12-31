@@ -44,16 +44,6 @@ public final class ForjaSwitch {
         return (p.endsWith("ão") ? p.substring(0, p.length() - 2) + "ões" : p + "s") + resto;
     }
 
-    /** Every game the app builds and the versions its kit takes, for the tutorial: {name, versions} */
-    public static List<String[]> jogosQueMonta(Context c) {
-        List<String[]> l = new ArrayList<>();
-        for (GameCatalog.Entry g : GameCatalog.all(c)) {
-            String v = g.versionsLine();
-            l.add(new String[] {g.name, v.isEmpty() ? "jogo base, sem atualização" : v});
-        }
-        return l;
-    }
-
     /** O lado de uma capa na grade da tela inicial, em dp: as capas de PS2 saem do mesmo tamanho */
     public static int capaDp(Context c) {
         int w = c.getResources().getConfiguration().screenWidthDp, v = "covers".equals(PeanutsPrefs.homeView(c)) ? HomeViews.COVERS : HomeViews.GRID;

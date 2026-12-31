@@ -319,7 +319,15 @@ try:
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
         toca("PS2", False); toca(r"Ajustes \(X\)", False); toca("Ajustes do PS2", espera=4); confere("ajustes-ps2", "Ajustes do PS2")
         for i in range(3): sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("ajustes-ps2")
-        volta(); volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos")
+        volta(); volta(); toca("Switch", False, 6); confere("switch", "Faltam 2 arquivos", "Jogos de Switch aceitos", r"5\d\d jogos e a versão que cada um precisa ter")
+        if toca("Jogos de Switch aceitos", False, 4):   # a lista, a busca pelo nome, uma busca sem resultado e a volta
+            confere("aceitos", r"5\d\d jogos\.", r"Versão \d"); sh("input swipe 540 1800 540 500 300"); time.sleep(1); foto("aceitos-desce")
+            toca("Buscar pelo nome do jogo", False, 2); sh("input text sonic%sracing"); time.sleep(2); confere("aceitos-busca", "Sonic Racing CrossWorlds", "Versão 2.00", "^1 jogo\\.")
+            toca("Limpar", False, 2); sh("input text xyzxyz"); time.sleep(2); confere("aceitos-nada", "Nenhum jogo combina com .xyzxyz.")
+            toca("Limpar", False, 2); certo_lista = any(re.match(r"5\d\d jogos", x) for x in textos()); diz(f"{'ok   ' if certo_lista else 'FALHA'} aceitos: limpar traz todos de volta"); certo_lista or falhas.append("aceitos: limpar")
+            for _ in range(3):   # o primeiro Voltar pode só fechar o teclado
+                volta()
+                if "Todos" in textos(): break
         toca(r"Ajustes \(X\)", False, 5); confere("ajustes-switch", "BIOS, chaves e firmware")
         if "Biblioteca" not in textos(): toca("Avançado", espera=3)   # as seções ficam guardadas ali
         explica("Gráficos", "Quando mexer", "Recomendado")

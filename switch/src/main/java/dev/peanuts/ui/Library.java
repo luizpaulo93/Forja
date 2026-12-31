@@ -3147,7 +3147,7 @@ public final class Library {
         clear.setOnKeyListener(shoulders);
         focusRing(clear, PUi.col(a, R.color.pn_tint));
         track(clear, "find_clear", null);
-        int supported = AboutPage.matches(a, find);   // games this app builds that the player has not added: Settings › About › Games finds them
+        int supported = Aceitos.busca(Aceitos.todos(a), find).get(0).size();   // games this app builds that the player has not added: the list of accepted games finds them
         if (supported == 0) PUi.add(c, clear, 12, PUi.wrap());
         else {
             TextView s = PUi.small(a, (supported == 1 ? "1 jogo compatível combina" : supported + " jogos compatíveis combinam") + " “" + find + "”.");
@@ -3156,8 +3156,7 @@ public final class Library {
             String words = find;
             Button show = PUi.button(a, supported == 1 ? "Mostrar" : "Mostrar todos", PUi.Kind.TONAL, v -> {
                 Haptics.play(v, Haptics.Word.CLICK);
-                AboutPage.search(words);
-                if (BottomScreen.toSettings()) SettingsPage.go(a, "Sobre");
+                app.forja.tela.JogosAceitos.abre(a, words);
             });
             show.setOnKeyListener(shoulders);
             focusRing(show, PUi.col(a, R.color.pn_tint));
