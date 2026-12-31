@@ -10,10 +10,23 @@ def selo(k, p): return hmac.new(k, p, hashlib.sha256).digest()[:8]
 def da_vez(k, a, b): return hmac.new(k, a + b, hashlib.sha256).digest()
 def codigo(q, a, b): r = hashlib.sha256(q + a + b).digest(); return f"{(r[0] << 16 | r[1] << 8 | r[2]) % 10000:04d}"
 
+class Ponte:
+    """Um soquete UDP por dentro de um TCP: o adb não leva UDP (PonteUdp.java)"""
+    def __init__(self, porta): self.s = socket.create_connection(("127.0.0.1", porta)); self.s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); self.b = b""; self.espera = .02
+    def settimeout(self, t): self.espera = t
+    def send(self, p): self.s.settimeout(5); self.s.sendall(struct.pack(">H", len(p)) + p)
+    def recv(self, n):
+        fim = time.monotonic() + self.espera
+        while True:
+            if len(self.b) >= 2 and len(self.b) >= 2 + (t := struct.unpack(">H", self.b[:2])[0]): p = self.b[2:2 + t]; self.b = self.b[2 + t:]; return p
+            self.s.settimeout(max(.0002, fim - time.monotonic())); q = self.s.recv(4096)
+            if not q: raise OSError("a ponte fechou")
+            self.b += q
+
 class Celular:
     """Manda duzentas medidas por segundo. mexe(t) devolve as seis: força em m/s² e giro em rad/s"""
-    def __init__(self, nome="Celular de teste", porta=47813):
-        self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); self.s.connect(("127.0.0.1", porta)); self.s.settimeout(.02)
+    def __init__(self, nome="Celular de teste", porta=47900):
+        self.s = Ponte(porta); self.s.settimeout(.02)
         self.id = os.urandom(8); self.nome = nome; self.k = None; self.v = None; self.jogador = 0; self.desenho = None; self.botoes = 0; self.x = self.y = 0; self.aparelho = self.jogo = self.codigo = ""
         self.mexe = lambda t: (0, 0, 9.81, 0, 0, 0); self.vivos = 0; self.fim = False
     def le(self):

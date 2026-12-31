@@ -375,7 +375,7 @@ def camera_wii(parte):
     sh(f"pm grant {PAC} android.permission.CAMERA", ok=False)
     recomeca(); toca("Wii", False, 3); procura(12); toca("Prova de Wii, Wii", espera=4); acha("Tudo numa pasta só")
     if any("Jogar com a câmera" in t for t in textos()): falhas.append("camera-wii: a opção apareceu num jogo fora da lista")
-    recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar com a câmera", espera=3); confere("camera-wii-uma", "Pessoas na frente da câmera", "Mão que segura o controle", "Outra mão", "Controle ligado")
+    recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar com a câmera", espera=3); confere("camera-wii-uma", "Pessoas na frente da câmera", "Mão que segura o controle", "Outra mão"); acha("Controle ligado") or falhas.append("camera-wii: sem a opção do controle")
     if "uma" not in parte: toca("Pessoas na frente da câmera", espera=2); foto("camera-wii-escolha"); toca("Duas", False, 3); confere("camera-wii-duas", "Mão do jogador 1", "Mão do jogador 2")
     if "nunchuk" in parte: toca("Outra mão", espera=2); toca("Segura o Nunchuk", False, 3)
     recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
@@ -484,7 +484,8 @@ def celular():
     if not jogo_na_tela("dolphin"): return
     adb("emu", "sensor", "set", "acceleration", "9.81:0:0"); time.sleep(20); foto("celular-espera")
     if not any("Esperando o celular" in t for t in textos()): falhas.append("celular: o jogo não diz que espera o celular")
-    diz("porta: " + adb("emu", "redir", "add", "udp:47813:47813").decode().strip())
+    adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE)
+    diz("ponte: " + ponte.stdout.readline().decode().strip()); adb("forward", "tcp:47900", "tcp:47900")
     c = C.Celular()
     if not c.acha(): falhas.append("celular: o jogo não respondeu à procura"); diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if "Forja" in l][-30:])); return
     diz(f"achou {c.aparelho}, {c.jogo}"); n = []
@@ -523,7 +524,7 @@ def celular():
     else: d.sai()
     volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(5)
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (celular|movimento)", l)][-40:]))
-    adb("emu", "redir", "del", "udp:47813")
+    ponte.kill()
 
     # ---- O APK pequeno ----
     if not os.path.isfile("controle-teste.apk"): falhas.append("celular: sem o APK do controle"); return

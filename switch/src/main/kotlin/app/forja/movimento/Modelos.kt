@@ -23,7 +23,8 @@ enum class Lugar(val nome: String) { PROCESSADOR("processador"), PLACA("placa de
 class Modelos(c: Context, val lugar: Lugar) : AchaCorpo.Modelos {
     private var ajuda: Delegate? = null
     private val procura = abre(c, "procura.tflite", Lugar.PROCESSADOR)
-    private val pontos = try { abre(c, "pontos.tflite", lugar) } catch (e: Throwable) { procura.close(); fechaAjuda(); throw e }
+    // se o que ficou guardado não serve, sem ele
+    private val pontos = try { try { abre(c, "pontos.tflite", lugar) } catch (e: Exception) { if (lugar == Lugar.PROCESSADOR) throw e; fechaAjuda(); abre(c, "pontos.tflite", lugar, false) } } catch (e: Throwable) { procura.close(); fechaAjuda(); throw e }
     private val caixas = saida(AchaCorpo.CAIXAS * 12)
     private val notas = saida(AchaCorpo.CAIXAS)
     private val pts = saida(195)
@@ -34,15 +35,15 @@ class Modelos(c: Context, val lugar: Lugar) : AchaCorpo.Modelos {
     /** Quanto tempo os modelos levaram ao todo, em ns: quem lê zera */
     var tempo = 0L
 
-    private fun abre(c: Context, nome: String, l: Lugar): Interpreter {
+    private fun abre(c: Context, nome: String, l: Lugar, comGuarda: Boolean = true): Interpreter {
         val b = c.assets.open("movimento/$nome").use { it.readBytes() }
         val o = Interpreter.Options().setNumThreads(2)
         // o que cada um prepara fica guardado, e da segunda vez em diante a câmera abre logo
         val guarda = File(c.codeCacheDir, "movimento").apply { mkdirs() }.path
         ajuda = when (l) {
             Lugar.PROCESSADOR -> null
-            Lugar.PLACA -> GpuDelegate(GpuDelegateFactory.Options().setPrecisionLossAllowed(true).setInferencePreference(GpuDelegateFactory.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED).setSerializationParams(guarda, "forja-$nome-${b.size}"))
-            Lugar.CHIP -> NnApiDelegate(NnApiDelegate.Options().setAllowFp16(true).setUseNnapiCpu(false).setExecutionPreference(NnApiDelegate.Options.EXECUTION_PREFERENCE_SUSTAINED_SPEED).setCacheDir(guarda).setModelToken("forja-$nome-${b.size}"))
+            Lugar.PLACA -> GpuDelegate(GpuDelegateFactory.Options().setPrecisionLossAllowed(true).setInferencePreference(GpuDelegateFactory.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED).apply { if (comGuarda) setSerializationParams(guarda, "forja-$nome-${b.size}") })
+            Lugar.CHIP -> NnApiDelegate(NnApiDelegate.Options().setAllowFp16(true).setUseNnapiCpu(false).setExecutionPreference(NnApiDelegate.Options.EXECUTION_PREFERENCE_SUSTAINED_SPEED).apply { if (comGuarda) setCacheDir(guarda).setModelToken("forja-$nome-${b.size}") })
         }
         ajuda?.let { o.addDelegate(it) }
         return Interpreter(ByteBuffer.allocateDirect(b.size).order(ByteOrder.nativeOrder()).apply { put(b); rewind() }, o)
