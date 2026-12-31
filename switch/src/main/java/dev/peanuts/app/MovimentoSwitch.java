@@ -10,8 +10,10 @@ import java.util.List;
 
 import app.forja.core.Pastas.Console;
 import app.forja.core.controle.Controles;
-import app.forja.core.movimento.Jogadores;
+import app.forja.core.celular.Recado;
+import app.forja.core.movimento.Fonte;
 import app.forja.movimento.CartaoMovimento.Botao;
+import app.forja.movimento.Cena;
 import app.forja.movimento.CenaMovimento;
 import app.forja.tela.Camera;
 
@@ -19,7 +21,7 @@ import app.forja.tela.Camera;
  * Jogar com o corpo nos jogos de Switch: cada pessoa na frente da câmera é um jogador com os dois Joy-Con, um em cada mão, ou com um só, se o jogo pedir assim. Um jogo
  * que não aceita Joy-Con recebe um Pro Controller com o movimento da mão escolhida. O motor é o mesmo, compilado com nativo/switch/joycon.patch, e só entra em uso aqui.
  */
-final class MovimentoSwitch implements CenaMovimento.Console {
+final class MovimentoSwitch implements Cena.Console {
     /** Os aparelhos que o motor conhece como jogadores da câmera (NXHOST_CAMERA): mais o jogador, vezes 4; mais 2 com o controle na mão direita; mais 1 para o movimento da esquerda */
     private static final int CAMERA = 0x0f0ca00;
     private static MovimentoSwitch este;
@@ -28,8 +30,9 @@ final class MovimentoSwitch implements CenaMovimento.Console {
     static boolean prepara(GameActivity a, String id, String nome) {
         Camera.Escolha e = Camera.escolha(a, Console.SWITCH, id, nome);
         if (e == null) return false;
-        if (!Camera.pode(a)) { dev.peanuts.ui.Toasts.makeText(a, "O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo", android.widget.Toast.LENGTH_LONG).show(); return false; }
+        if (!e.celular && !Camera.pode(a)) { dev.peanuts.ui.Toasts.makeText(a, "O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo", android.widget.Toast.LENGTH_LONG).show(); return false; }
         if (este == null) este = new MovimentoSwitch(e);
+        este.nome = nome == null ? "" : nome;
         return true;
     }
     static boolean ativo() { return este != null; }
@@ -41,7 +44,9 @@ final class MovimentoSwitch implements CenaMovimento.Console {
 
     private final Camera.Escolha e;
     private final float[] m = new float[6];
-    private CenaMovimento cena;
+    private Cena cena;
+    private String nome = "";
+    private final boolean[] toque = new boolean[2];
     private long olhei;
 
     private MovimentoSwitch(Camera.Escolha e) { this.e = e; }
@@ -55,24 +60,24 @@ final class MovimentoSwitch implements CenaMovimento.Console {
         for (int j = 0; j < vaga.length; j++) vaga[j] = Native.deviceAdded(t.aparelho(j), "Câmera " + (j + 1), true);
         Log.i("Forja", "movimento: Switch, " + t.e.pessoas + " na câmera, vagas " + Arrays.toString(vaga) + ", mãos " + Arrays.toString(t.e.direita) + ", controle " + (t.e.ajuda ? "ajuda" : "outro jogador"));
         if (t.cena != null) t.cena.para();
-        t.cena = new CenaMovimento(a, t.e, BOTOES, t);
+        t.cena = Cena.nova(a, t.e, t.nome, BOTOES, t);
         t.cena.menu(parado);
         if (naFrente) t.cena.volta();
     }
     /** Só para o teste em Android virtual, sem jogo nenhum: o motor com Joy-Con abre, conhece os dois jogadores e aceita o movimento e os botões (scripts/teste_consoles.py) */
     static void prova(GameActivity a) {
-        este = new MovimentoSwitch(new Camera.Escolha(2, new boolean[] {true, false}, false, true, false));
+        este = new MovimentoSwitch(new Camera.Escolha(2, new boolean[] {true, false}, false, true, false, false));
         Native.motor();
         comecou(a, true, false);
         a.getWindow().getDecorView().postDelayed(() -> Log.i("Forja", "movimento: prova do motor, vagas " + Native.devicePlayer(este.aparelho(0)) + " e " + Native.devicePlayer(este.aparelho(1))
                 + ", movimento " + Native.padMotion(este.aparelho(0), 0, 0, 9.8f, 0, 0, 0) + " " + Native.padMotion(este.aparelho(1) | 1, 0, 0, 9.8f, 0, 0, 0) + ", botão " + Native.key(este.aparelho(1), KeyEvent.KEYCODE_BUTTON_A, true)
-                + ", vê " + este.cena.getJogadores().gente(0) + " " + este.cena.getJogadores().gente(1)), 9000);
+                + ", vê " + ((CenaMovimento) este.cena).getJogadores().gente(0) + " " + ((CenaMovimento) este.cena).getJogadores().gente(1)), 9000);
     }
     static void menu(boolean aberto) { if (este != null && este.cena != null) este.cena.menu(aberto); }
     static void volta() { if (este != null && este.cena != null) este.cena.volta(); }
     static void para() { if (este != null && este.cena != null) este.cena.para(); }
 
-    @Override public void manda(Jogadores j, long nanos) {
+    @Override public void manda(Fonte j, long nanos) {
         for (int i = 0; i < j.quantos(); i++) {
             int d = aparelho(i), esquerda = e.direita[i] ? 0 : 1;
             j.sensores(i, nanos, m); Native.padMotion(d | esquerda, m[0], m[1], m[2], m[3], m[4], m[5]);
@@ -94,6 +99,18 @@ final class MovimentoSwitch implements CenaMovimento.Console {
             for (boolean baixo : new boolean[] {true, false}) { Native.key(d, KeyEvent.KEYCODE_BUTTON_L1, baixo); Native.key(d, KeyEvent.KEYCODE_BUTTON_R1, baixo); }
             return;   // um de cada vez, na ordem
         }
+    }
+
+    @Override public int desenho() { return Recado.SWITCH; }
+    @Override public void ligados(boolean[] l) { }
+    private static final int[][] DO_CELULAR = {{Recado.A, KeyEvent.KEYCODE_BUTTON_A}, {Recado.B, KeyEvent.KEYCODE_BUTTON_B}, {Recado.UM, KeyEvent.KEYCODE_BUTTON_X}, {Recado.DOIS, KeyEvent.KEYCODE_BUTTON_Y}, {Recado.C, KeyEvent.KEYCODE_BUTTON_L1},
+            {Recado.Z, KeyEvent.KEYCODE_BUTTON_R1}, {Recado.MENOS, KeyEvent.KEYCODE_BUTTON_SELECT}, {Recado.MAIS, KeyEvent.KEYCODE_BUTTON_START}};
+    private static final int[] EIXOS = {android.view.MotionEvent.AXIS_X, android.view.MotionEvent.AXIS_Y};
+    @Override public void celular(int jogador, int antes, int agora, float x, float y) {
+        for (int[] b : DO_CELULAR) if (((antes ^ agora) & b[0]) != 0) botao(jogador, b[1], (agora & b[0]) != 0);
+        boolean mexe = x != 0 || y != 0;
+        if (mexe || toque[jogador]) Native.axes(aparelho(jogador), EIXOS, new float[] {x, -y});
+        toque[jogador] = mexe;
     }
 
     @Override public void botao(int jogador, int codigo, boolean aperta) { Native.key(aparelho(jogador), codigo, aperta); }

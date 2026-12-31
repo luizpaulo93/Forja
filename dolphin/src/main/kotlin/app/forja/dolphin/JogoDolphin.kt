@@ -105,6 +105,13 @@ class JogoDolphin : EmulationActivity() {
         if (Controles.quantos > antes) avisa(if (Controles.quantos == 1) "Controle ligado" else "Controle ligado. Agora são ${Controles.quantos} jogadores")
     }
 
+    /** Um celular entrou ou saiu como controle: a mira passa a ser a dele, ou volta para o dedo */
+    fun celularMudou() = runOnUiThread {
+        if (isDestroyed || saindo) return@runOnUiThread
+        Controles.aplica()
+        fragmento()?.refreshInputOverlay(); Movimento.registra()
+    }
+
     private val m = DoubleArray(4)
     private fun mede(): DoubleArray { runCatching { Motor.mede(m) }; return m }
 

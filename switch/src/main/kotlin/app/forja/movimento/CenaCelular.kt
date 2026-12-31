@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.forja.movimento
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.net.wifi.WifiManager
+import android.os.Process
+import android.provider.Settings
+import android.util.Base64
+import android.util.Log
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
+import app.forja.core.celular.Celulares
+import app.forja.core.celular.Recado
+import app.forja.tela.Camera
+import java.io.File
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.Inet4Address
+import java.net.InetSocketAddress
+import java.net.NetworkInterface
+import java.net.SocketTimeoutException
+import java.util.Properties
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Celulares como controles num jogo aberto, igual nos três consoles: a rede, a pergunta sobre um celular novo, uma linha por cima do jogo que diz quem falta, e a linha que
+ * entrega o movimento ao motor. Só recebe da rede da casa, e um celular só vale depois do sim da pessoa.
+ */
+class CenaCelular(private val a: Activity, private val e: Camera.Escolha, private val jogo: String, private val console: Cena.Console) : Cena, Celulares.Dono {
+    private val guardados = File(a.filesDir, "celulares.properties")
+    private val desenho get() = console.desenho()
+    val celulares = Celulares(e.pessoas, Settings.Global.getString(a.contentResolver, Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL, jogo, desenho, this)
+    private val pilula = TextView(a).apply {
+        setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); gravity = Gravity.CENTER; maxWidth = dp(460)
+        setPadding(dp(16), dp(8), dp(16), dp(8)); isFocusable = false
+        background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(0xD8101B2D.toInt()); setStroke(dp(1), 0xFF24405F.toInt()) }
+    }
+    private val some = Runnable { pilula.visibility = View.GONE }
+    private var porta: DatagramSocket? = null
+    private var linhas: List<Thread> = emptyList()
+    private var wifi: WifiManager.WifiLock? = null
+    private var todos: WifiManager.MulticastLock? = null
+    private var pergunta: AlertDialog? = null
+    @Volatile private var descansa = false
+    private val enderecos = ConcurrentHashMap<String, InetSocketAddress>()
+
+    init { a.addContentView(pilula, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) }) }
+    private fun dp(v: Int) = Math.round(v * a.resources.displayMetrics.density)
+
+    override fun menu(aberto: Boolean) { descansa = aberto; a.runOnUiThread { mostra() } }
+
+    override fun volta() {
+        para()
+        val w = a.applicationContext.getSystemService(WifiManager::class.java)
+        runCatching {
+            wifi = w.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "forja:celular").apply { acquire() }
+            todos = w.createMulticastLock("forja:celular").apply { acquire() }
+        }.onFailure { Log.w("Forja", "celular: Wi-Fi", it) }
+        val s = runCatching { DatagramSocket(null).apply { reuseAddress = true; broadcast = true; soTimeout = 200; bind(InetSocketAddress(Recado.PORTA)) } }
+            .getOrElse { Log.w("Forja", "celular: porta", it); diz("O Wi-Fi não abriu para o celular. Feche e abra o jogo"); return }
+        porta = s
+        celulares.desenho(desenho)
+        linhas = listOf(Thread({ escuta(s) }, "forja-celular"), Thread(::entrega, "forja-movimento")).onEach { it.start() }
+        mostra()
+    }
+
+    override fun para() {
+        val s = porta ?: return
+        porta = null
+        linhas.forEach { it.interrupt() }; linhas = emptyList()
+        Thread { celulares.tchau { q, p -> manda(s, q, p) }; s.close() }.start()
+        runCatching { wifi?.release() }; runCatching { todos?.release() }; wifi = null; todos = null
+        a.runOnUiThread { runCatching { pergunta?.dismiss() }; pergunta = null }
+        console.ligados(BooleanArray(e.pessoas))
+    }
+
+    /** O Nunchuk entrou ou saiu: os botões do celular mudam junto */
+    override fun refaz() { celulares.desenho(desenho) }
+
+    // ---- A rede ----
+
+    private fun manda(s: DatagramSocket, quem: String, p: ByteArray) { enderecos[quem]?.let { runCatching { s.send(DatagramPacket(p, p.size, it)) } } }
+
+    private fun escuta(s: DatagramSocket) {
+        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY) }
+        val b = ByteArray(Recado.MAXIMO + 1)
+        var cuidei = 0L
+        while (porta === s) try {
+            val t = System.nanoTime()
+            if (t - cuidei > 500_000_000L) { cuidei = t; celulares.cuida(t) { q, p -> manda(s, q, p) } }
+            val p = DatagramPacket(b, b.size)
+            s.receive(p)
+            val de = p.address
+            // quem está fora da rede da casa não é controle
+            if (!(de.isSiteLocalAddress || de.isLinkLocalAddress || de.isLoopbackAddress) || p.length > Recado.MAXIMO) continue
+            val quem = "${de.hostAddress}:${p.port}"
+            val r = celulares.chegou(b, p.length, quem, System.nanoTime()) ?: continue
+            if (enderecos.size > 64) enderecos.clear()
+            enderecos[quem] = InetSocketAddress(de, p.port)
+            manda(s, quem, r)
+        } catch (_: SocketTimeoutException) {
+        } catch (x: Exception) { if (porta === s) { Log.w("Forja", "celular: rede", x); runCatching { Thread.sleep(200) } } }
+    }
+
+    private fun entrega() {
+        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY) }
+        val antes = IntArray(e.pessoas)
+        var anotei = System.nanoTime()
+        try {
+            while (!Thread.interrupted()) {
+                val t = System.nanoTime()
+                if (!descansa) console.manda(celulares, t)
+                for (j in antes.indices) {
+                    val agora = if (descansa) 0 else celulares.botoes(j)
+                    console.celular(j, antes[j], agora, if (descansa) 0f else celulares.x(j), if (descansa) 0f else celulares.y(j))
+                    antes[j] = agora
+                }
+                if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, folga do Wi-Fi %.0f ms".format(java.util.Locale.ROOT, celulares.folgaMs(j))) }
+                Thread.sleep(PASSO)
+            }
+        } catch (_: InterruptedException) {}
+        for (j in antes.indices) console.celular(j, antes[j], 0, 0f, 0f)
+    }
+
+    // ---- Quem é quem ----
+
+    private fun lista() = Properties().apply { runCatching { guardados.inputStream().use(::load) } }
+    override fun chave(quem: String): ByteArray? = lista().getProperty(quem)?.let { runCatching { Base64.decode(it.substringBefore(' '), Base64.NO_WRAP) }.getOrNull() }?.takeIf { it.size == 16 }
+    override fun guarda(quem: String, nome: String, chave: ByteArray) {
+        val p = lista()
+        p.setProperty(quem, Base64.encodeToString(chave, Base64.NO_WRAP) + " " + nome)
+        runCatching { guardados.outputStream().use { p.store(it, null) } }
+    }
+    override fun pergunta(quem: String, nome: String, codigo: String) = a.runOnUiThread {
+        if (porta == null || a.isFinishing) return@runOnUiThread
+        Log.i("Forja", "celular: um novo pede para entrar")
+        runCatching { pergunta?.dismiss() }
+        pergunta = AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Usar \"$nome\" como controle?").setMessage("Os números na tela do celular precisam ser estes:\n\n$codigo\n\nSó pergunto na primeira vez.")
+            .setPositiveButton("Usar") { _, _ -> celulares.responde(quem, true) }.setNegativeButton("Não") { _, _ -> celulares.responde(quem, false) }.setCancelable(false).show()
+    }
+    override fun mudou() {
+        val l = BooleanArray(e.pessoas) { celulares.ligado(it) }
+        Log.i("Forja", "celular: ligados ${l.toList()}")
+        a.runOnUiThread { console.ligados(l); mostra() }
+    }
+
+    private fun mostra() {
+        val falta = (0 until e.pessoas).filter { !celulares.ligado(it) }
+        pilula.removeCallbacks(some)
+        pilula.visibility = if (descansa) View.GONE else View.VISIBLE
+        if (falta.isEmpty()) {
+            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle. Aponte o topo dele para a tela" else (0 until e.pessoas).joinToString { "Jogador ${it + 1}: ${celulares.nome(it)}" }
+            pilula.postDelayed(some, 5000)
+        } else {
+            val ip = numero()
+            pilula.text = (if (e.pessoas == 1) "Esperando o celular" else "Esperando o celular do jogador ${falta.joinToString(" e ") { "${it + 1}" }}") + ". Abra nele o Forja Controle, no mesmo Wi-Fi" + if (ip == null) "" else "\nSe ele não achar este aparelho, digite nele $ip"
+        }
+    }
+    private fun diz(s: String) = a.runOnUiThread { pilula.removeCallbacks(some); pilula.visibility = View.VISIBLE; pilula.text = s }
+    private fun numero(): String? = runCatching {
+        NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
+    }.getOrNull()
+
+    private companion object { const val PASSO = 4L }
+}

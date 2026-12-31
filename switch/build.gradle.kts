@@ -16,5 +16,8 @@ android {
 
 dependencies {
     api(project(":core"))
-    implementation("org.tensorflow:tensorflow-lite:2.16.1")   // lê a mão na imagem da câmera, no processador (app.forja.movimento)
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")   // lê a mão na imagem da câmera (app.forja.movimento), no processador ou no chip de IA
+    implementation("org.tensorflow:tensorflow-lite-gpu:2.16.1")   // ou na placa de vídeo, onde for mais rápido
+    implementation("org.tensorflow:tensorflow-lite-gpu-api:2.16.1")
+    implementation(project(":celular"))   // este aparelho como controle de outro
 }

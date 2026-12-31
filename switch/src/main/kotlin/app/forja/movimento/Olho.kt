@@ -22,11 +22,8 @@ import android.util.Log
 import android.util.Range
 import android.util.Size
 import app.forja.core.movimento.AchaCorpo
-import org.tensorflow.lite.Interpreter
 import java.io.File
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
 import kotlin.math.abs
 
 /**
@@ -47,6 +44,8 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     private var sensor = 0
     private var frente = true
     private var relogioReal = false
+    private var ruido = IntArray(0)
+    private var borda = IntArray(0)
     private var proximaProcura = 0L
     private var comecoDaUltima = 0L
     private var durou = 0L
@@ -56,6 +55,15 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     private var somaMs = 0f
     private var somaAtraso = 0f
     private var desde = 0L
+
+    private var folha: Medida.Folha? = null
+    /** Quanto cada lugar levou na medida, e quanto levou de verdade nesta partida */
+    private var medidos: Map<Lugar, Float> = emptyMap()
+    private val reais = HashMap<Lugar, Float>()
+    private var trocas = 0
+    private var paraMedida: (() -> Unit)? = null
+    private var somaModelo = 0f
+    private var somaEspera = 0f
 
     @Volatile private var fechado = false
     @Volatile private var trocar = false
@@ -68,6 +76,9 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     /** Da imagem feita até o movimento calculado, em ms */
     @Volatile var atraso = 0f; private set
 
+    /** Onde os modelos rodam agora */
+    @Volatile var lugar = Lugar.PROCESSADOR; private set
+
     fun abre() { h.post { runCatching { comeca() }.onFailure { erro("não abriu", it) } } }
 
     fun fecha() {
@@ -77,10 +88,36 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
             runCatching { camera?.close() }
             runCatching { leitor?.close() }
             runCatching { modelos?.fecha() }
+            paraMedida?.invoke(); paraMedida = null
             runCatching { pressa?.close() }
             camera = null; leitor = null; modelos = null; pressa = null
             linha.quitSafely()
         }
+    }
+
+    /** O mais rápido, pelo que se viu nesta partida ou, sem isso, na medida. Sair do processador precisa valer a pena: a placa de vídeo também é do jogo */
+    private fun melhor(): Lugar = medidos.minByOrNull { (l, ms) -> (reais[l] ?: ms) * if (l == Lugar.PROCESSADOR) 1f else 1.3f }?.key ?: Lugar.PROCESSADOR
+
+    /** Na linha da câmera: a placa de vídeo só atende a linha que a abriu. Um lugar que não abre sai da lista, e o processador sempre abre */
+    private fun usa(l: Lugar) {
+        val m = runCatching { Modelos(c, l) }.getOrElse { e ->
+            if (l == Lugar.PROCESSADOR) throw e
+            Log.w("Forja", "movimento: ${l.nome} não abriu", e)
+            medidos = medidos - l
+            if (modelos != null) return
+            return usa(Lugar.PROCESSADOR)
+        }
+        modelos?.fecha()
+        modelos = m; lugar = l
+        acha = AchaCorpo(m, pessoas)
+        Log.i("Forja", "movimento: leitura em ${l.nome}, medidos ${medidos.map { "${it.key.nome} ${it.value} ms" }}")
+    }
+
+    /** De cinco em cinco segundos: a medida acabou, ou o jogo ocupa o lugar de agora e outro deve ser mais rápido */
+    private fun confere() {
+        if (paraMedida != null) folha?.medidos()?.let { medidos = it; paraMedida?.invoke(); paraMedida = null }
+        val l = melhor()
+        if (l != lugar && trocas < 4) { trocas++; usa(l) }
     }
 
     private fun erro(s: String, e: Throwable? = null) {
@@ -92,9 +129,10 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     @SuppressLint("MissingPermission")   // CenaMovimento só chama com a permissão dada
     private fun comeca() {
         if (fechado) return
-        val m = Modelos(c)
-        modelos = m
-        acha = AchaCorpo(m, pessoas)
+        folha = Medida.Folha(c)
+        medidos = folha?.medidos().orEmpty()
+        usa(melhor())
+        if (medidos.isEmpty()) paraMedida = Medida.comeca(c)   // só na primeira vez neste aparelho
         val gerente = c.getSystemService(CameraManager::class.java)
         val id = gerente.cameraIdList.minByOrNull {
             when (gerente.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING)) {
@@ -107,6 +145,8 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
         sensor = q.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
         frente = q.get(CameraCharacteristics.LENS_FACING) != CameraCharacteristics.LENS_FACING_BACK
         relogioReal = q.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE) == CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME
+        ruido = q.get(CameraCharacteristics.NOISE_REDUCTION_AVAILABLE_NOISE_REDUCTION_MODES) ?: ruido
+        borda = q.get(CameraCharacteristics.EDGE_AVAILABLE_EDGE_MODES) ?: borda
         val mapa = q.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
         val t = tamanho(mapa?.getOutputSizes(ImageFormat.YUV_420_888))
         val faixas = q.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
@@ -132,6 +172,9 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
             addTarget(l.surface)
             fps?.let { set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
             set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF)
+            // o que a câmera faz para a foto ficar bonita custa tempo, e o modelo não precisa
+            if (CaptureRequest.NOISE_REDUCTION_MODE_OFF in ruido) set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_OFF) else if (CaptureRequest.NOISE_REDUCTION_MODE_FAST in ruido) set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_FAST)
+            if (CaptureRequest.EDGE_MODE_OFF in borda) set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_OFF)
         }.build()
         d.createCaptureSession(SessionConfiguration(SessionConfiguration.SESSION_REGULAR, listOf(OutputConfiguration(l.surface)), { h.post(it) }, object : CameraCaptureSession.StateCallback() {
             override fun onConfigured(s: CameraCaptureSession) {
@@ -165,6 +208,7 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
         val idade = (if (relogioReal) SystemClock.elapsedRealtimeNanos() else agora) - i.timestamp
         val feita = agora - if (idade in 0L..500_000_000L) idade else 50_000_000L
         copia(i)
+        modelos?.tempo = 0
         val quantos = a.acha(imagem, corpos, achou, procura)
         val fim = System.nanoTime()
         durou = fim - agora
@@ -173,11 +217,15 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
         contas++
         somaMs += (fim - agora) / 1e6f
         somaAtraso += (fim - feita) / 1e6f
-        if (desde == 0L) { desde = agora; contas = 0; somaMs = 0f; somaAtraso = 0f }
+        somaEspera += (agora - feita) / 1e6f
+        somaModelo += (modelos?.tempo ?: 0) / 1e6f
+        if (desde == 0L) { desde = agora; contas = 0; somaMs = 0f; somaAtraso = 0f; somaEspera = 0f; somaModelo = 0f }
         else if (fim - desde > 5_000_000_000 && contas > 0) {
             leituras = contas * 1e9f / (fim - desde); ms = somaMs / contas; atraso = somaAtraso / contas
-            Log.i("Forja", "movimento: %.1f leituras/s, %.1f ms cada, atraso %.0f ms, %d procuras, vejo %d de %d, giro %d".format(java.util.Locale.ROOT, leituras, ms, atraso, a.procuras, quantos, pessoas, imagem.giro))
-            desde = fim; contas = 0; somaMs = 0f; somaAtraso = 0f
+            Log.i("Forja", "movimento: %.1f leituras/s, %.1f ms cada, atraso %.0f ms (câmera %.0f, modelo %.1f em %s), %d procuras, vejo %d de %d, giro %d".format(java.util.Locale.ROOT, leituras, ms, atraso, somaEspera / contas, somaModelo / contas, lugar.nome, a.procuras, quantos, pessoas, imagem.giro))
+            reais[lugar] = somaModelo / contas
+            desde = fim; contas = 0; somaMs = 0f; somaAtraso = 0f; somaEspera = 0f; somaModelo = 0f
+            runCatching { confere() }.onFailure { erro("parou", it) }
         }
     }
 
@@ -208,42 +256,4 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     }
 
     private companion object { const val HORA = 14_000_000L }
-
-    /** Os dois modelos do BlazePose no TensorFlow Lite, em dois núcleos do processador. A placa de vídeo fica toda para o jogo */
-    private class Modelos(c: Context) : AchaCorpo.Modelos {
-        private val procura = abre(c, "procura.tflite")
-        private val pontos = abre(c, "pontos.tflite")
-        private val caixas = saida(AchaCorpo.CAIXAS * 12)
-        private val notas = saida(AchaCorpo.CAIXAS)
-        private val pts = saida(195)
-        private val mundo = saida(117)
-        private val certeza = saida(1)
-        private val saidasProcura = mapOf<Int, Any>(onde(procura, AchaCorpo.CAIXAS * 12) to caixas, onde(procura, AchaCorpo.CAIXAS) to notas)
-        private val saidasPontos = mapOf<Int, Any>(onde(pontos, 195) to pts, onde(pontos, 117) to mundo, onde(pontos, 1) to certeza)
-
-        private fun abre(c: Context, nome: String): Interpreter {
-            val b = c.assets.open("movimento/$nome").use { it.readBytes() }
-            return Interpreter(ByteBuffer.allocateDirect(b.size).order(ByteOrder.nativeOrder()).apply { put(b); rewind() }, Interpreter.Options().setNumThreads(2))
-        }
-        private fun saida(n: Int): FloatBuffer = ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        /** Cada saída tem um tamanho que nenhuma outra tem */
-        private fun onde(m: Interpreter, n: Int) = (0 until m.outputTensorCount).first { m.getOutputTensor(it).numElements() == n }
-
-        override fun procura(entrada: ByteBuffer, cs: FloatArray, ns: FloatArray) {
-            caixas.rewind(); notas.rewind(); entrada.rewind()
-            procura.runForMultipleInputsOutputs(arrayOf<Any>(entrada), saidasProcura)
-            caixas.rewind(); caixas.get(cs)
-            notas.rewind(); notas.get(ns)
-        }
-
-        override fun pontos(entrada: ByteBuffer, ps: FloatArray, m: FloatArray): Float {
-            pts.rewind(); mundo.rewind(); certeza.rewind(); entrada.rewind()
-            pontos.runForMultipleInputsOutputs(arrayOf<Any>(entrada), saidasPontos)
-            pts.rewind(); pts.get(ps)
-            mundo.rewind(); mundo.get(m)
-            return certeza.get(0)
-        }
-
-        fun fecha() { procura.close(); pontos.close() }
-    }
 }

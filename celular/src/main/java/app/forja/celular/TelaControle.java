@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.forja.celular;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.List;
+
+import app.forja.core.celular.Controle;
+import app.forja.core.celular.Recado;
+
+/** Este celular como o controle de um jogo aberto no Forja de outro aparelho, na mesma rede Wi-Fi */
+public final class TelaControle extends Activity {
+    private static final int FUNDO = 0xFF0A1220, TEXTO = 0xFFEAF4FF, FRACO = 0xFFA9C4DE, AZUL = 0xFF2E9BFF;
+    private Ligacao ligacao;
+    private LinearLayout espera, jogo, lista;
+    private TextView titulo, conta, codigo, quem;
+    private View outroNumero;
+    private Botoes botoes;
+    private long voltou;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().setStatusBarColor(FUNDO); getWindow().setNavigationBarColor(FUNDO);
+        ligacao = new Ligacao(this, () -> runOnUiThread(this::mostra));
+        FrameLayout f = new FrameLayout(this);
+        f.setBackgroundColor(FUNDO);
+        f.setOnApplyWindowInsetsListener((v, i) -> { v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets(); });
+
+        espera = coluna(); espera.setGravity(Gravity.CENTER); espera.setPadding(dp(28), dp(20), dp(28), dp(20));
+        titulo = texto(24, TEXTO); codigo = texto(56, TEXTO); conta = texto(16, FRACO);
+        espera.addView(titulo, cabe(0)); espera.addView(codigo, cabe(14)); espera.addView(conta, cabe(12));
+        lista = coluna(); espera.addView(lista, cabe(20));
+        espera.addView(outroNumero = botao("Digitar o número do tablet", false, v -> digita()), cabe(20));
+        f.addView(espera, tudo());
+
+        jogo = coluna();
+        LinearLayout alto = new LinearLayout(this); alto.setGravity(Gravity.CENTER_VERTICAL); alto.setPadding(dp(16), dp(6), dp(10), dp(6));
+        quem = texto(15, FRACO); quem.setGravity(Gravity.START); alto.addView(quem, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        alto.addView(botao("Sair", false, v -> ligacao.larga()));
+        jogo.addView(alto, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        botoes = new Botoes(this, (q, x, y) -> ligacao.botoes(q, x, y));
+        jogo.addView(botoes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        f.addView(jogo, tudo());
+        setContentView(f);
+        mostra();
+    }
+    @Override protected void onStart() { super.onStart(); ligacao.liga(); mostra(); }
+    /** Fora da tela, o celular não é mais controle: nada de sensores nem de rede */
+    @Override protected void onStop() { super.onStop(); botoes.solta(); ligacao.desliga(); }
+
+    private void mostra() {
+        if (isDestroyed()) return;
+        Controle k = ligacao.controle;
+        Controle.Estado e = k.estado();
+        Controle.Achado a = k.alvo();
+        boolean ligado = e == Controle.Estado.LIGADO;
+        jogo.setVisibility(ligado ? View.VISIBLE : View.GONE); espera.setVisibility(ligado ? View.GONE : View.VISIBLE);
+        if (ligado) {
+            quem.setText("Jogador " + k.jogador() + (a == null ? "" : " em " + a.aparelho) + "\nTopo do celular para a tela. O volume também é o B" + (ligacao.temGiro ? "" : ". Este celular não tem giroscópio, então a mira não anda"));
+            botoes.desenho(k.desenho());
+            return;
+        }
+        botoes.solta();
+        lista.removeAllViews();
+        codigo.setVisibility(View.GONE);
+        outroNumero.setVisibility(e == Controle.Estado.PROCURANDO ? View.VISIBLE : View.GONE);
+        if (e == Controle.Estado.PROCURANDO) {
+            List<Controle.Achado> l = ligacao.achados();
+            titulo.setText(l.isEmpty() ? "Procurando o jogo" : "Em qual aparelho?");
+            conta.setText(l.isEmpty() ? "No tablet, abra a página do jogo no Forja, ligue Jogar com o celular e abra o jogo. Os dois precisam estar no mesmo Wi-Fi." : "Toque no aparelho onde o jogo está aberto.");
+            for (Controle.Achado x : l) lista.addView(botao(x.aparelho + (x.jogo.isEmpty() ? "" : "\n" + x.jogo), true, v -> ligacao.entra(x)), cabe(10));
+            return;
+        }
+        String onde = a == null ? "o tablet" : a.aparelho;
+        switch (e) {
+            case PEDINDO:
+                titulo.setText("Confirme em " + onde);
+                codigo.setVisibility(View.VISIBLE); codigo.setText(k.codigo());
+                conta.setText("Se os números na tela do jogo forem estes, toque em Usar. É só na primeira vez.");
+                break;
+            case RECUSADO: titulo.setText("Não foi aceito"); conta.setText("Em " + onde + ", alguém tocou em Não. Para tentar de novo, feche e abra o jogo."); break;
+            case CHEIO: titulo.setText("Já tem controle"); conta.setText("Outro celular está ligado neste jogo. Para dois, escolha Dois celulares na página do jogo."); break;
+            case OUTRA_VERSAO: titulo.setText("Versões diferentes"); conta.setText("Atualize o Forja nos dois aparelhos para a mesma versão."); break;
+            default: titulo.setText("O jogo fechou"); conta.setText("Abra outro jogo com Jogar com o celular ligado e toque em Procurar.");
+        }
+        lista.addView(botao(e == Controle.Estado.PEDINDO ? "Cancelar" : "Procurar", e != Controle.Estado.PEDINDO, v -> { ligacao.larga(); if (e != Controle.Estado.PEDINDO) ligacao.digita(ligacao.digitado()); mostra(); }), cabe(10));
+    }
+
+    private void digita() {
+        EditText t = new EditText(this);
+        t.setInputType(InputType.TYPE_CLASS_PHONE); t.setText(ligacao.digitado()); t.setHint("192.168.0.10");
+        new AlertDialog.Builder(this).setTitle("Número do tablet").setMessage("Ele aparece na tela do jogo, enquanto espera o celular.").setView(t)
+                .setPositiveButton("Usar", (d, w) -> {
+                    String s = t.getText().toString().trim().replace(',', '.');
+                    if (s.isEmpty() || s.matches("\\d{1,3}(\\.\\d{1,3}){3}")) { ligacao.digita(s); mostra(); } else Toast.makeText(this, "O número tem quatro partes, como 192.168.0.10", Toast.LENGTH_LONG).show();
+                }).setNegativeButton("Cancelar", null).show();
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean ligado = ligacao.controle.estado() == Controle.Estado.LIGADO;
+        if (ligado && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN)) { botoes.tecla(Recado.B, e.getAction() == KeyEvent.ACTION_DOWN); return true; }
+        return super.dispatchKeyEvent(e);
+    }
+    /** Com a mão firme na borda, o gesto de voltar escapa: no jogo, só vale duas vezes seguidas */
+    @SuppressWarnings("deprecation") @Override public void onBackPressed() {
+        long t = SystemClock.elapsedRealtime();
+        if (ligacao.controle.estado() != Controle.Estado.LIGADO || t - voltou < 2000) { super.onBackPressed(); return; }
+        voltou = t;
+        Toast.makeText(this, "Volte mais uma vez para sair do controle", Toast.LENGTH_SHORT).show();
+    }
+
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    private LinearLayout coluna() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER_HORIZONTAL); return l; }
+    private static FrameLayout.LayoutParams tudo() { return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); }
+    private LinearLayout.LayoutParams cabe(int alto) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.topMargin = dp(alto); return p; }
+    private TextView texto(int t, int cor) { TextView v = new TextView(this); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, t); v.setTextColor(cor); v.setGravity(Gravity.CENTER); return v; }
+    private TextView botao(String s, boolean forte, View.OnClickListener l) {
+        TextView v = texto(16, forte ? 0xFF07121F : TEXTO);
+        v.setText(s); v.setMinHeight(dp(48)); v.setPadding(dp(20), dp(10), dp(20), dp(10));
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(dp(14)); g.setColor(forte ? AZUL : 0xFF16293F);
+        v.setBackground(g); v.setOnClickListener(l);
+        return v;
+    }
+}

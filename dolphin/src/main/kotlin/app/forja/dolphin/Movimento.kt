@@ -7,8 +7,12 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import app.forja.core.Pastas.Console
 import app.forja.core.controle.Controles as Ordem
+import app.forja.core.celular.Celulares
+import app.forja.core.celular.Recado
+import app.forja.core.movimento.Fonte
 import app.forja.core.movimento.Jogadores
 import app.forja.movimento.CartaoMovimento.Botao
+import app.forja.movimento.Cena
 import app.forja.movimento.CenaMovimento
 import app.forja.tela.Camera
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
@@ -17,23 +21,31 @@ import org.dolphinemu.dolphinemu.features.input.model.InputOverrider.ControlId
 import kotlin.math.abs
 
 /**
- * Jogar com o corpo nos jogos de Wii: cada pessoa na frente da câmera segura um Wii Remote com o MotionPlus, ou um com o Nunchuk na outra mão. O movimento entra por
+ * Jogar com o corpo nos jogos de Wii: cada pessoa na frente da câmera segura um Wii Remote com o MotionPlus, ou um com o Nunchuk na outra mão; ou segura um celular. O movimento entra por
  * eixos a mais no aparelho "Device Sensors" do motor ([EIXOS]), que [Controles] liga ao acelerômetro e ao giroscópio de cada Wii Remote; a mira e os botões, pelo
  * mesmo caminho dos botões da tela.
  */
-object Movimento : CenaMovimento.Console {
+object Movimento : Cena.Console {
     private const val APARELHO = "Android/0/Device Sensors"
     private val ACELERA = listOf("Right", "Left", "Forward", "Backward", "Up", "Down")
+    val PONTOS = listOf("P1X", "P1Y", "P1Size", "P2X", "P2Y", "P2Size")
     private val GIRA = listOf("Pitch Up", "Pitch Down", "Roll Right", "Roll Left", "Yaw Left", "Yaw Right")
     /**
      * Seis eixos de aceleração e seis de giro para cada mão do controle, mais seis de aceleração para o Nunchuk, e dois para o quanto o controle está girado em volta da
-     * linha para onde aponta. Esse giro vai pela inclinação do motor, que o põe na gravidade e nos pontos da mira: o jogo larga a mira quando os dois não batem. O segundo de cada par é o lado negativo do mesmo valor */
-    @JvmField val EIXOS: List<String> = (1..2).flatMap { j -> ACELERA.map { "Cam$j Accel $it" } + GIRA.map { "Cam$j Gyro $it" } + ACELERA.map { "Cam$j Nunchuk $it" } + listOf("Cam$j Tilt Right", "Cam$j Tilt Left") }
+     * linha para onde aponta. Esse giro vai pela inclinação do motor, que o põe na gravidade e nos pontos da mira: o jogo larga a mira quando os dois não batem. O segundo de cada par é o
+     * lado negativo do mesmo valor. Os seis últimos pares são os dois pontos da barra de sensores, como a câmera de um Wii Remote os vê: só o celular os dá
+     */
+    @JvmField val EIXOS: List<String> = (1..2).flatMap { j -> ACELERA.map { "Cam$j Accel $it" } + GIRA.map { "Cam$j Gyro $it" } + ACELERA.map { "Cam$j Nunchuk $it" } + listOf("Cam$j Tilt Right", "Cam$j Tilt Left") + PONTOS.flatMap { listOf("Cam$j $it", "Cam$j $it Menos") } }
+    private const val POR_JOGADOR = 32
+    /** O celular de cada jogador está ligado: o Wii Remote dele aponta pelos pontos, e não pelo dedo */
+    @Volatile private var comCelular = BooleanArray(2)
+    fun celular(j: Int) = comCelular[j]
 
     /** O que vale nesta abertura. null: sem câmera */
     @Volatile var escolha: Camera.Escolha? = null
         private set
-    private var cena: CenaMovimento? = null
+    private var cena: Cena? = null
+    private var nome = ""
     private var tela: JogoDolphin? = null
     private val m = FloatArray(7)
     private val p = FloatArray(2)
@@ -46,9 +58,9 @@ object Movimento : CenaMovimento.Console {
     /** Antes de o motor ligar, para os controles já nascerem certos */
     fun prepara(a: JogoDolphin, nome: String) {
         val x = if (SoDoJogo.console == Console.WII) Camera.escolha(a, Console.WII, a.chave, nome) else null
-        if (x != null && !Camera.pode(a)) { a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo"); return }
+        if (x != null && !x.celular && !Camera.pode(a)) { a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo"); return }
         escolha = x
-        tela = a
+        tela = a; this.nome = nome
     }
 
     /** O jogo já roda */
@@ -57,11 +69,11 @@ object Movimento : CenaMovimento.Console {
         val x = escolha ?: return
         if (cena != null) return
         registra()
-        Log.i("Forja", "movimento: Wii, ${x.pessoas} na câmera, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, ${if (x.nunchuk) "com Nunchuk" else "sem Nunchuk"}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
-        cena = CenaMovimento(a, x, BOTOES, this).also { it.menu(menu); if (naFrente) it.volta() }
+        Log.i("Forja", "movimento: Wii, ${x.pessoas} ${if (x.celular) "com celular" else "na câmera"}, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, ${if (x.nunchuk) "com Nunchuk" else "sem Nunchuk"}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
+        cena = Cena.nova(a, x, nome, BOTOES, this).also { it.menu(menu); if (naFrente) it.volta() }
     }
     /** Os botões da tela, ao sumirem ou voltarem, levam junto a mira e os botões do primeiro jogador da câmera */
-    fun registra() { cena?.outraMao = Controles.nunchuk() == true; alavanca.fill(0); for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
+    fun registra() { (cena as? CenaMovimento)?.outraMao = Controles.nunchuk() == true; cena?.refaz(); alavanca.fill(0); for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
     fun menu(aberto: Boolean) { cena?.menu(aberto) }
     fun volta() { cena?.volta() }
     fun para() { dedo = 0; cena?.para() }
@@ -89,19 +101,53 @@ object Movimento : CenaMovimento.Console {
     }
     private var primeira = 0L
 
-    override fun manda(j: Jogadores, nanos: Long) {
+    override fun desenho() = if (Controles.nunchuk() == true) Recado.WII_NUNCHUK else Recado.WII
+    override fun ligados(l: BooleanArray) {
+        val novo = BooleanArray(2) { it < l.size && l[it] }
+        if (novo.contentEquals(comCelular)) return
+        comCelular = novo
+        tela?.celularMudou()
+    }
+    private val pontos = FloatArray(6)
+    private val parado = FloatArray(6).also { it[2] = 9.80665f }
+    private val alavancaDoToque = BooleanArray(2)
+
+    override fun celular(jogador: Int, antes: Int, agora: Int, x: Float, y: Float) {
+        for ((bit, c) in DO_CELULAR) if ((antes xor agora) and bit != 0) botao(jogador, c, agora and bit != 0)
+        val mexe = x != 0f || y != 0f
+        if (mexe) { InputOverrider.setControlState(jogador, ControlId.NUNCHUK_STICK_X, x.toDouble()); InputOverrider.setControlState(jogador, ControlId.NUNCHUK_STICK_Y, y.toDouble()) }
+        else if (alavancaDoToque[jogador]) { InputOverrider.clearControlState(jogador, ControlId.NUNCHUK_STICK_X); InputOverrider.clearControlState(jogador, ControlId.NUNCHUK_STICK_Y) }
+        alavancaDoToque[jogador] = mexe
+    }
+    /** O celular na mão: os sensores dele como são, e os pontos da barra. Sem ele, o Wii Remote fica deitado e parado */
+    private fun mandaCelular(j: Celulares, nanos: Long) {
+        for (i in 0 until j.quantos()) {
+            var e = i * POR_JOGADOR
+            fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
+            val tem = j.ligado(i)
+            if (tem) { j.sensores(i, nanos, m); j.barra(i, nanos, pontos) } else { parado.copyInto(m); pontos.fill(0f) }
+            for (k in 0..5) par(m[k])
+            j.outraMao(i, nanos, m)
+            for (k in 0..2) par(m[k])
+            par(0f)
+            for (v in pontos) par(v)
+        }
+    }
+
+    override fun manda(j: Fonte, nanos: Long) {
+        if (j !is Jogadores) { mandaCelular(j as Celulares, nanos); return }
         if (primeira == 0L) primeira = nanos else if (primeira > 0 && nanos - primeira > 20_000_000_000L) { primeira = -1; confere() }
         for (i in 0 until j.quantos()) {
-            var e = i * 20
+            var e = i * POR_JOGADOR
             fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
             j.sensoresSemRolar(i, nanos, m)
             for (k in 0..5) par(m[k])
             // com a mira no dedo ou no direcional, a mão pode estar de qualquer jeito: o jogo recebe o controle com os botões para cima, e não perde a mira
             val agora = SystemClock.elapsedRealtime()
-            val dela = !(i == 0 && agora - dedo < 1500) && agora - alavanca[i] >= 1500
-            e = i * 20 + 18; par(if (dela) (m[6] / Math.PI).toFloat() else 0f)
-            if (Controles.nunchuk() == true) { e = i * 20 + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
-            if (i == 0 && agora - dedo < 1500) continue
+            val dela = !(i == 0 && agora - dedo < DEDO_MS) && agora - alavanca[i] >= 1500
+            e = i * POR_JOGADOR + 18; par(if (dela) (m[6] / Math.PI).toFloat() else 0f)
+            if (Controles.nunchuk() == true) { e = i * POR_JOGADOR + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
+            if (i == 0 && agora - dedo < DEDO_MS) continue
             val mira = dela && j.aponta(i, nanos, p)
             if (mira) {
                 InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_X, p[0].toDouble())
@@ -120,6 +166,12 @@ object Movimento : CenaMovimento.Console {
     }
     override fun gesto(jogador: Int, b: Boolean, aperta: Boolean) = botao(jogador, if (b) ControlId.WIIMOTE_B_BUTTON else ControlId.WIIMOTE_A_BUTTON, aperta)
 
+    /** Enquanto os botões da tela estão à vista, a mira é do dedo */
+    private const val DEDO_MS = org.dolphinemu.dolphinemu.overlay.InputOverlay.TOQUE_MS
+    private val DO_CELULAR = listOf(Recado.A to ControlId.WIIMOTE_A_BUTTON, Recado.B to ControlId.WIIMOTE_B_BUTTON, Recado.UM to ControlId.WIIMOTE_ONE_BUTTON, Recado.DOIS to ControlId.WIIMOTE_TWO_BUTTON,
+        Recado.MENOS to ControlId.WIIMOTE_MINUS_BUTTON, Recado.MAIS to ControlId.WIIMOTE_PLUS_BUTTON, Recado.CASA to ControlId.WIIMOTE_HOME_BUTTON,
+        Recado.CIMA to ControlId.WIIMOTE_DPAD_UP, Recado.BAIXO to ControlId.WIIMOTE_DPAD_DOWN, Recado.ESQUERDA to ControlId.WIIMOTE_DPAD_LEFT, Recado.DIREITA to ControlId.WIIMOTE_DPAD_RIGHT,
+        Recado.C to ControlId.NUNCHUK_C_BUTTON, Recado.Z to ControlId.NUNCHUK_Z_BUTTON)
     private val BOTOES = listOf(Botao("◀", "Esquerda", ControlId.WIIMOTE_DPAD_LEFT), Botao("▲", "Cima", ControlId.WIIMOTE_DPAD_UP), Botao("▼", "Baixo", ControlId.WIIMOTE_DPAD_DOWN), Botao("▶", "Direita", ControlId.WIIMOTE_DPAD_RIGHT),
         Botao("A", "A", ControlId.WIIMOTE_A_BUTTON), Botao("B", "B", ControlId.WIIMOTE_B_BUTTON), Botao("1", "Um", ControlId.WIIMOTE_ONE_BUTTON), Botao("2", "Dois", ControlId.WIIMOTE_TWO_BUTTON),
         Botao("−", "Menos", ControlId.WIIMOTE_MINUS_BUTTON), Botao("+", "Mais", ControlId.WIIMOTE_PLUS_BUTTON))

@@ -7,9 +7,10 @@ import android.view.InputDevice
 import app.forja.core.Contrato
 import app.forja.core.Pastas.Console
 import app.forja.core.controle.Controles
-import app.forja.core.movimento.Jogadores
+import app.forja.core.celular.Recado
+import app.forja.core.movimento.Fonte
 import app.forja.movimento.CartaoMovimento.Botao
-import app.forja.movimento.CenaMovimento
+import app.forja.movimento.Cena
 import app.forja.tela.Camera
 import dev.dfd.fractal.common.android.inputdevice.listGameControllers
 import dev.dfd.fractal.common.android.inputdevice.toControllerInfo
@@ -23,7 +24,7 @@ import dev.dfd.fractal.settings.input.controller.InputMapper
  * frente da câmera. O primeiro continua sendo o GamePad, com a tela de toque. Um controle de verdade aperta os botões de quem está na câmera, ou é o jogador
  * seguinte, como a pessoa escolheu. Vale só para esta abertura: os controles da pessoa não mudam.
  */
-object Movimento : CenaMovimento.Console {
+object Movimento : Cena.Console {
     private const val VAGA = 1   // a do primeiro jogador; a do segundo vem depois
     private const val CAMERA = "forja-camera"
     private const val GAMEPAD = "forja-gamepad"
@@ -33,7 +34,7 @@ object Movimento : CenaMovimento.Console {
         private set
     private var tela: JogoWiiU? = null
     private var e: Camera.Escolha? = null
-    private var cena: CenaMovimento? = null
+    private var cena: Cena? = null
     private val g = FloatArray(3)
 
     private fun nome(j: Int) = if (j == 0) CAMERA else "$CAMERA-${j + 1}"
@@ -69,7 +70,7 @@ object Movimento : CenaMovimento.Console {
     fun comecou(a: JogoWiiU) {
         if (ativo) return
         val x = Camera.escolha(a, Console.WIIU, a.chave, a.intent.getStringExtra(Contrato.NOME)) ?: return
-        if (!Camera.pode(a)) { a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo"); return }
+        if (!x.celular && !Camera.pode(a)) { a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo"); return }
         val feito = runCatching {
             // o primeiro é o GamePad, também se um ajuste antigo deste jogo o trocou: um Pro ali tomaria do Wii Remote o lugar de primeiro controle sem fio
             if (NativeInput.getControllerType(0) != NativeInput.EmulatedControllerType.VPAD && NativeInput.saveControllerTypeProfile(GAMEPAD, NativeInput.EmulatedControllerType.VPAD)) NativeInput.useControllerProfileInRunningGame(0, GAMEPAD)
@@ -83,7 +84,7 @@ object Movimento : CenaMovimento.Console {
         mapeia(a)
         NativeInput.setControllers(controles())
         Log.i("Forja", "movimento: Wii U, ${x.pessoas} na câmera, tipos ${(0..x.pessoas + 1).map { NativeInput.getControllerType(it) }}, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
-        cena = CenaMovimento(a, x, BOTOES, this)
+        cena = Cena.nova(a, x, a.intent.getStringExtra(Contrato.NOME) ?: "", BOTOES, this)
         if (Ponto.noMenu) menu(true)
         if (a.naFrente) volta()
     }
@@ -92,13 +93,18 @@ object Movimento : CenaMovimento.Console {
     fun volta() { cena?.volta() }
     fun para() { cena?.para() }
 
-    override fun manda(j: Jogadores, nanos: Long) {
+    override fun manda(j: Fonte, nanos: Long) {
         for (i in 0 until j.quantos()) {
             j.le(i, nanos, g)
             // o motor troca o sinal do primeiro eixo; o giro ele ainda não entrega aos jogos
             NativeInput.onControllerMotion(nome(i), nanos, 0f, 0f, 0f, -g[0], g[1], g[2])
         }
     }
+    override fun desenho() = Recado.WIIU
+    override fun ligados(l: BooleanArray) {}
+    override fun celular(jogador: Int, antes: Int, agora: Int, x: Float, y: Float) { for ((bit, c) in DO_CELULAR) if ((antes xor agora) and bit != 0) botao(jogador, c, agora and bit != 0) }
+    private val DO_CELULAR = listOf(Recado.A to WiimoteButton.A, Recado.B to WiimoteButton.B, Recado.UM to WiimoteButton.ONE, Recado.DOIS to WiimoteButton.TWO, Recado.MENOS to WiimoteButton.MINUS, Recado.MAIS to WiimoteButton.PLUS,
+        Recado.CASA to WiimoteButton.HOME, Recado.CIMA to WiimoteButton.UP, Recado.BAIXO to WiimoteButton.DOWN, Recado.ESQUERDA to WiimoteButton.LEFT, Recado.DIREITA to WiimoteButton.RIGHT)
     override fun botao(jogador: Int, codigo: Int, aperta: Boolean) { NativeInput.onOverlayButton(VAGA + jogador, codigo, aperta) }
     override fun gesto(jogador: Int, b: Boolean, aperta: Boolean) = botao(jogador, if (b) WiimoteButton.B else WiimoteButton.A, aperta)
 

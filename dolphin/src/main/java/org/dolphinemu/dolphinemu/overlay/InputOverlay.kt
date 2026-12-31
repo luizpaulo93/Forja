@@ -115,8 +115,20 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
         )
     }
 
+    // ---- Forja: jogando pela câmera, os botões só aparecem com um toque na tela, e somem um tempo depois do último ----
+    private var aVista = false
+    private var soPonteiro = false   // o toque que os fez aparecer move o ponteiro e não aperta nada
+    private val some = Runnable { aVista = false; invalidate() }
+    private fun tocou(event: MotionEvent) {
+        removeCallbacks(some)
+        if (!aoToque) { aVista = false; soPonteiro = false; return }
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) { soPonteiro = !aVista; aVista = true }
+        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) postDelayed(some, TOQUE_MS)
+    }
+
     override fun draw(canvas: Canvas) {
         super.draw(canvas)
+        if (aoToque && !aVista && !editMode) return
 
         for (button in overlayButtons) {
             button.draw(canvas)
@@ -136,6 +148,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
             return onTouchWhileEditing(event)
         }
 
+        tocou(event)
         val action = event.actionMasked
         val firstPointer = action != MotionEvent.ACTION_POINTER_DOWN &&
                 action != MotionEvent.ACTION_POINTER_UP
@@ -143,7 +156,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
         // Tracks if any button/joystick is pressed down
         var pressed = false
 
-        for (button in overlayButtons) {
+        if (!soPonteiro) for (button in overlayButtons) {
             // Determine the button state to apply based on the MotionEvent action flag.
             when (action) {
                 MotionEvent.ACTION_DOWN,
@@ -191,7 +204,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
             }
         }
 
-        for (dpad in overlayDpads) {
+        if (!soPonteiro) for (dpad in overlayDpads) {
             // Determine the button state to apply based on the MotionEvent action flag.
             when (event.action and MotionEvent.ACTION_MASK) {
                 MotionEvent.ACTION_DOWN,
@@ -268,7 +281,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
             }
         }
 
-        for (joystick in overlayJoysticks) {
+        if (!soPonteiro) for (joystick in overlayJoysticks) {
             if (joystick.trackEvent(event)) {
                 if (joystick.trackId != -1)
                     pressed = true
@@ -2312,6 +2325,10 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
          * @param scale   The scale factor for the bitmap.
          * @return The scaled [Bitmap]
          */
+        /** Forja: os botões esperam um toque para aparecer */
+        @JvmField @Volatile var aoToque = false
+        const val TOQUE_MS = 3000L
+
         fun resizeBitmap(context: Context, bitmap: Bitmap, scale: Float): Bitmap {
             // Determine the button size based on the smaller screen dimension.
             // This makes sure the buttons are the same size in both portrait and landscape.

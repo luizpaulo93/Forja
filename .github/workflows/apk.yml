@@ -46,7 +46,7 @@ jobs:
       - name: APK
         run: |
           set -o pipefail
-          ./gradlew :app:assembleRelease -Pcodigo=${{ github.run_number }} --continue --console=plain 2>&1 | tee build.log
+          ./gradlew :app:assembleRelease :controle:assembleRelease -Pcodigo=${{ github.run_number }} --continue --console=plain 2>&1 | tee build.log
       - name: Resumo dos erros
         if: failure()
         run: |
@@ -55,6 +55,7 @@ jobs:
         run: |
           mkdir -p saida
           cp app/build/outputs/apk/release/*.apk saida/forja-sem-assinatura.apk
+          cp controle/build/outputs/apk/release/*.apk saida/forja-controle-sem-assinatura.apk
           B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           cp $B/lib/apksigner.jar saida/
           $B/aapt2 dump badging saida/forja-sem-assinatura.apk | head -40 > saida/badging.txt
@@ -86,7 +87,7 @@ jobs:
     if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_de) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"camera-wii-nunchuk\",\"camera-wii-giro\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"dolphin-nunchuk\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"original\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"camera-wii-nunchuk\",\"camera-wii-giro\",\"celular\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"dolphin-nunchuk\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"original\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -126,7 +127,7 @@ jobs:
         if: matrix.parte == 'wiiu' || matrix.parte == 'camera' || matrix.parte == 'controles'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Os programas de teste do GameCube e do Wii
-        if: startsWith(matrix.parte, 'dolphin') || matrix.parte == 'controles' || startsWith(matrix.parte, 'camera-wii')
+        if: startsWith(matrix.parte, 'dolphin') || matrix.parte == 'celular' || matrix.parte == 'controles' || startsWith(matrix.parte, 'camera-wii')
         run: docker run --rm -v $PWD/scripts/prova-dolphin:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
@@ -147,12 +148,13 @@ jobs:
             java -jar saida/apksigner.jar sign --ks teste.jks --ks-pass pass:so-teste --out $2 t2.apk && rm t1.apk t2.apk
           }
           prepara saida/forja-sem-assinatura.apk forja-teste.apk
+          [ ! -f saida/forja-controle-sem-assinatura.apk ] || { $B/zipalign -P 16 -f 4 saida/forja-controle-sem-assinatura.apk c2.apk && java -jar saida/apksigner.jar sign --ks teste.jks --ks-pass pass:so-teste --out controle-teste.apk c2.apk; }
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           if [ ${{ matrix.parte }} = mistura ] || [ ${{ matrix.parte }} = cartao ]; then gh release download v0.1.8 -p Forja-0.1.8.apk -D anterior && prepara anterior/Forja-0.1.8.apk anterior.apk; fi   # o que muda para quem já tem jogos
           if [ ${{ matrix.parte }} = pastas ]; then rm -f anterior.apk; gh release download v0.1.9 -p Forja-0.1.9.apk -D anterior && prepara anterior/Forja-0.1.9.apk anterior.apk; fi   # quem acabou de instalar o 0.1.9
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera*|dolphin*) echo consoles;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera*|celular|dolphin*) echo consoles;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()

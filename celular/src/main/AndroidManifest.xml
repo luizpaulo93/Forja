@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />   <!-- o Wi-Fi sem cochilos enquanto o celular é controle -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />   <!-- ouvir as respostas de quem está na rede -->
+    <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+    <application>
+        <activity android:name="app.forja.celular.TelaControle" android:label="Forja Controle" android:exported="false" android:screenOrientation="portrait" android:launchMode="singleTask"
+            android:resizeableActivity="false" android:theme="@android:style/Theme.Material.NoActionBar" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
+    </application>
+</manifest>

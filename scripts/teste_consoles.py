@@ -470,6 +470,83 @@ def camera_wii(parte):
     volta(); time.sleep(2); foto("camera-wii-menu"); volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(6)
     if PAC in cameras(): falhas.append("camera-wii: continuou ligada fora do jogo")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-60:]))
+def celular():
+    """O celular como controle. Primeiro o jogo de Wii, com um celular de mentira no computador do teste; depois o Forja Controle de verdade, com um jogo de mentira"""
+    import celular_de_mentira as C, math
+    J = "Prova Wii Sports"
+    if not os.path.isfile(f"{PROVAS}/{J}.dol"): falhas.append("celular: a prova não compilou"); return
+    sh(f"mkdir -p '{D}/Wii/Jogos'")
+    for n in ("Prova de Wii", J): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
+    recomeca(); toca("Wii", False, 3); procura(12); toca("Prova de Wii, Wii", espera=4)
+    if not acha("Jogar com o celular"): falhas.append("celular: a opção não apareceu num jogo de Wii fora da lista da câmera")
+    recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar com o celular", espera=3); confere("celular-opcoes", "Celulares", "Nunchuk", "Controle ligado")
+    recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
+    if not jogo_na_tela("dolphin"): return
+    adb("emu", "sensor", "set", "acceleration", "9.81:0:0"); time.sleep(20); foto("celular-espera")
+    if not any("Esperando o celular" in t for t in textos()): falhas.append("celular: o jogo não diz que espera o celular")
+    diz("porta: " + adb("emu", "redir", "add", "udp:47813:47813").decode().strip())
+    c = C.Celular()
+    if not c.acha(): falhas.append("celular: o jogo não respondeu à procura"); diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if "Forja" in l][-30:])); return
+    diz(f"achou {c.aparelho}, {c.jogo}"); n = []
+    def olha():
+        if n: return
+        t = textos()
+        if any("como controle?" in x for x in t):
+            n.append(1); foto("celular-pergunta")
+            if not any(c.codigo in x for x in t): falhas.append(f"celular: o código {c.codigo} não está na pergunta")
+            toca("Usar|USAR", False, 1)
+    c.mexe = lambda t: (0, 0, 9.81, 0, 0, 0)
+    if not c.pede(90, olha): falhas.append("celular: não foi aceito"); return
+    diz(f"aceito: jogador {c.jogador}, desenho {c.desenho}"); time.sleep(6); foto("celular-ligado")
+    # como na câmera, o programa de teste precisa que o B ligue o Wii Remote
+    for k in range(20):
+        im = quadro(tira(f"celular-liga-{k:02d}"))
+        if cor(im, 60, 455)[0] > 128: break
+        c.botoes = C.BITS["B"]; time.sleep(8); c.botoes = 0; time.sleep(4)
+    def ve(nome, k=3):
+        time.sleep(9); r = []
+        for q in range(k): f = tira(f"celular-{nome}-{q}"); im = quadro(f); r.append(([cor(im, x, 350)[0] for x in (60, 120, 180)], [cor(im, x, 350)[0] for x in (260, 320, 380)], azul(f))); time.sleep(2)
+        diz(f"      {nome}: {r}"); return r
+    plano = ve("deitado"); c.mexe = lambda t: (9.81, 0, 0, 0, 0, 0); lado = ve("de-lado"); c.mexe = lambda t: (0, -9.81, 0, 0, 0, 0); baixo = ve("para-baixo")
+    if max(abs(a - b) for a, b in zip(plano[-1][0], lado[-1][0])) < 15 or max(abs(a - b) for a, b in zip(plano[-1][0], baixo[-1][0])) < 15: falhas.append("celular: a força não chegou ao jogo")
+    c.mexe = lambda t: (0, 0, 9.81, 0, 0, 0); time.sleep(3); c.botoes = C.BITS["centro"]; time.sleep(1); c.botoes = 0; meio = ve("mira-meio")
+    # quatro graus para a direita, no giro do celular: para a direita é girar no sentido do relógio visto de cima
+    t0 = time.monotonic(); G = math.radians(6); c.mexe = lambda t: (0, 0, 9.81, 0, 0, -G if time.monotonic() - t0 < 1 else 0); direita = ve("mira-direita")
+    if not meio[-1][2] or not direita[-1][2]: falhas.append("celular: a mira não apareceu")
+    elif not (.4 < meio[-1][2][0] < .6 and direita[-1][2][0] > meio[-1][2][0] + .05): falhas.append(f"celular: a mira não seguiu o giro: {meio[-1][2]}, {direita[-1][2]}")
+    im = quadro(tira("celular-a-solto")); solto = min(cor(im, 460, 350)[:2]); c.botoes = C.BITS["A"]; time.sleep(9); im = quadro(tira("celular-a")); aperta = min(cor(im, 460, 350)[:2]); c.botoes = 0
+    diz(f"A: {solto}, {aperta}; VIVO {c.vivos}")
+    if solto >= 180 or aperta < 180: falhas.append("celular: o A não chegou")
+    k = c.k; c.sai(); time.sleep(5); foto("celular-saiu")
+    d = C.Celular(); d.id, d.k = c.id, k
+    if not (d.acha(10) and d.pede(10)): falhas.append("celular: o conhecido não voltou sozinho")
+    else: d.sai()
+    volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(5)
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (celular|movimento)", l)][-40:]))
+    adb("emu", "redir", "del", "udp:47813")
+
+    # ---- O APK pequeno ----
+    if not os.path.isfile("controle-teste.apk"): falhas.append("celular: sem o APK do controle"); return
+    diz("instala: " + adb("install", "-r", "controle-teste.apk", t=300).decode()[-60:].strip())
+    adb("emu", "sensor", "set", "acceleration", "0:0:9.81"); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0", ok=False)
+    j = C.Jogo(1); sh("am start -W -n app.forja.controle/app.forja.celular.TelaControle", ok=False); time.sleep(6); foto("controle-procura")
+    toca("Digitar o número do tablet", False, 2); sh("input text 10.0.2.2"); time.sleep(1); foto("controle-numero"); toca("Usar|USAR", False, 5); t = textos(); foto("controle-codigo")
+    diz(f"      na tela: {t}; código {j.codigo}, {j.nome}")
+    if not j.codigo or not any(j.codigo in x for x in t): falhas.append("controle: o código não bate com o do jogo")
+    j.aceita = True; time.sleep(5); foto("controle-nunchuk"); n = j.pacotes; time.sleep(5); diz(f"pacotes por segundo: {(j.pacotes - n) / 5}, estragados {j.maus}, medida {j.medida}")
+    if j.pacotes - n < 200: falhas.append("controle: poucos pacotes")
+    if not j.medida or abs(j.medida[2] - 9.81) > 1: falhas.append("controle: a força não chegou")
+    j.desenho = 0; time.sleep(3); f = tira("controle-wii"); from PIL import Image; w, h = Image.open(f).size
+    adb("emu", "sensor", "set", "gyroscope", "1:2:3"); time.sleep(2); diz(f"medida com giro: {j.medida}")
+    if not j.medida or max(abs(a - b) for a, b in zip(j.medida[3:], (1, 2, 3))) > .3: falhas.append("controle: o giro não chegou")
+    j.vistos = 0; sh(f"input swipe {w // 2} {int(h * .45)} {w // 2} {int(h * .45)} 800"); time.sleep(1); a = j.vistos; j.vistos = 0; sh("input keyevent 25"); time.sleep(1); b = j.vistos
+    diz(f"botões: toque no meio {a}, volume {b}")
+    if a != C.BITS["A"] or b != C.BITS["B"]: falhas.append("controle: o A ou o volume não chegaram")
+    j.desenho = 3; time.sleep(3); foto("controle-switch"); toca("Sair", False, 3); foto("controle-saiu")
+    if not j.tchau: falhas.append("controle: saiu sem avisar")
+    j.fim = True
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: controle", l) or "FATAL EXCEPTION" in l][-20:]))
+
 def nunchuk():
     """O jogo que pede para tirar o Nunchuk já abre sem ele, e o botão da tela e o do menu o põem e tiram com o jogo aberto"""
     log = lambda: [l.split("dolphin: ")[1].strip() for l in open(f"{SAIDA}/logcat.txt", errors="replace") if "Forja" in l and "dolphin: controles" in l]
@@ -525,6 +602,7 @@ try:
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu(); leva_wiiu()
     if P == "camera": camera(); motor_da_switch()
     if P.startswith("camera-wii"): camera_wii(P)
+    if P == "celular": celular()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = D + "/Super Nintendo/Jogos", D + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):

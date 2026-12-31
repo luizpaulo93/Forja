@@ -30,6 +30,7 @@ class ForjaApp : Application(), ImageLoaderFactory {
             "snes", "n64" -> NxApp.leve(this)   // só as peças de tela
             "wiiu", "wiiulib" -> Iniciador.inicia(this)
             "dolphin" -> app.forja.dolphin.Iniciador.inicia(this)   // Wii e GameCube
+            "medida" -> Unit                    // só mede onde a leitura da câmera é mais rápida
             "restart" -> Unit                   // só espera o jogo de Wii U fechar e o abre de novo
             else -> NxApp.iniciar(this)
         }

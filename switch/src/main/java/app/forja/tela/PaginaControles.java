@@ -87,6 +87,8 @@ public final class PaginaControles extends Activity {
         }
         PUi.add(c, PUi.small(this, "Se um controle desligar no meio do jogo, é só ligar de novo: ele volta para o mesmo jogador."), 14);
 
+        LinearLayout este = PUi.add(c, PUi.listCard(this), 24);
+        Tela.linha(este, "motion", "Usar este aparelho como controle", "De um jogo aberto no Forja de outro aparelho, no mesmo Wi-Fi", v -> startActivity(new Intent(this, app.forja.celular.TelaControle.class)));
         LinearLayout t = PUi.add(c, PUi.listCard(this), 24);
         PUi.Setting av = Tela.linha(t, "settings", "Avançado", "Quantos jogam em cada console e os botões de um console só", null);
         av.view.setOnClickListener(v -> { avancado = !avancado; monta(); });

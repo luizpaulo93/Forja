@@ -16,11 +16,11 @@ import app.forja.core.Pastas.Console;
 import app.forja.core.movimento.JogosDeMovimento;
 import dev.peanuts.ui.Sheet;
 
-/** Jogar com a câmera no lugar do controle de movimento: a opção na página dos jogos que a aceitam, e o que a pessoa escolheu. Quem lê a câmera é app.forja.movimento */
+/** Jogar com a câmera, ou com um celular, no lugar do controle de movimento: a opção na página dos jogos que a aceitam, e o que a pessoa escolheu. Quem lê a câmera é app.forja.movimento */
 public final class Camera {
     private Camera() {}
     static final int PEDIDO = 7;
-    private static final String LIGADA = "camera", MAO = "camera-mao", MAO2 = "camera-mao-2", PESSOAS = "camera-pessoas", CONTROLE = "camera-controle", LIVRE = "camera-livre";
+    private static final String LIGADA = "camera", MAO = "camera-mao", MAO2 = "camera-mao-2", PESSOAS = "camera-pessoas", CONTROLE = "camera-controle", LIVRE = "camera-livre", CELULAR = "celular", QUANTOS = "celular-pessoas", NUNCHUK = "celular-nunchuk";
 
     /** O que vale num jogo aberto com a câmera */
     public static final class Escolha {
@@ -31,7 +31,9 @@ public final class Camera {
         public final boolean ajuda;
         /** O braço livre faz o A e o B; ou a outra mão segura o Nunchuk */
         public final boolean gestos, nunchuk;
-        public Escolha(int pessoas, boolean[] direita, boolean ajuda, boolean gestos, boolean nunchuk) { this.pessoas = pessoas; this.direita = direita; this.ajuda = ajuda; this.gestos = gestos; this.nunchuk = nunchuk; }
+        /** Um celular na mão de cada pessoa, e não a câmera */
+        public final boolean celular;
+        public Escolha(int pessoas, boolean[] direita, boolean ajuda, boolean gestos, boolean nunchuk, boolean celular) { this.celular = celular; this.pessoas = pessoas; this.direita = direita; this.ajuda = ajuda; this.gestos = gestos; this.nunchuk = nunchuk; }
     }
 
     private static Opcoes daSwitch;
@@ -47,26 +49,53 @@ public final class Camera {
     /** null quando este jogo abre sem a câmera. Só vale o que a pessoa ligou neste jogo: não há um valor para todos */
     public static Escolha escolha(Context c, Console k, String chave, String nome) {
         JogosDeMovimento.Perfil p = perfil(k, chave, nome);
-        if (p == null || chave == null) return null;
+        if (chave == null || p == null && k != Console.WII) return null;
         Opcoes o = opcoes(c, k);
+        if ("1".equals(o.proprio(chave, CELULAR))) {
+            int n = "2".equals(o.proprio(chave, QUANTOS)) ? 2 : 1;
+            boolean[] d = new boolean[n];
+            java.util.Arrays.fill(d, true);
+            return new Escolha(n, d, !"outro".equals(o.proprio(chave, CONTROLE)), false, k == Console.WII && celularComNunchuk(o, chave, nome, p), true);
+        }
+        if (p == null) return null;
         if (!"1".equals(o.proprio(chave, LIGADA))) return null;
         int n = "2".equals(o.proprio(chave, PESSOAS)) ? 2 : 1;
         boolean[] d = new boolean[n];
         for (int i = 0; i < n; i++) d[i] = !"esquerda".equals(o.proprio(chave, i == 0 ? MAO : MAO2));
         boolean nunchuk = k == Console.WII && nunchuk(o, chave, p);
-        return new Escolha(n, d, !"outro".equals(o.proprio(chave, CONTROLE)), p.gestos && !nunchuk, nunchuk);
+        return new Escolha(n, d, !"outro".equals(o.proprio(chave, CONTROLE)), p.gestos && !nunchuk, nunchuk, false);
     }
     private static boolean nunchuk(Opcoes o, String chave, JogosDeMovimento.Perfil p) { String v = o.proprio(chave, LIVRE); return v == null ? p.nunchuk : v.equals("nunchuk"); }
 
+    /** Quase todo jogo de Wii vinha com o Nunchuk; os de festa e de dança, sem ele */
+    private static boolean celularComNunchuk(Opcoes o, String chave, String nome, JogosDeMovimento.Perfil p) {
+        String v = o.proprio(chave, NUNCHUK);
+        return v == null ? p == null ? !JogosDeMovimento.semNunchuk(chave, nome) : p.nunchuk : v.equals("1");
+    }
+
     public static void cartao(Activity a, LinearLayout pagina, Console k, String chave, String nome, Runnable refaz) {
         JogosDeMovimento.Perfil p = perfil(k, chave, nome);
-        if (p == null || !a.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return;
+        if (p == null && k != Console.WII) return;
         LinearLayout c = Tela.cartao(pagina, "Movimento");
-        Escolha e = pode(a) ? escolha(a, k, chave, nome) : null;
+        Escolha q0 = escolha(a, k, chave, nome);
+        boolean celular = q0 != null && q0.celular;
+        Tela.linha(c, "motion", "Jogar com o celular", "Ele vira o controle, com giroscópio e botões. Use o Forja Controle nele, no mesmo Wi-Fi. Vale ao abrir o jogo", null).toggle(a, celular, (x, liga) -> {
+            opcoes(a, k).escreve(chave, CELULAR, liga ? "1" : null);
+            if (liga) opcoes(a, k).escreve(chave, LIGADA, null);   // um ou outro
+            refaz.run();
+        });
+        if (celular) {
+            escolhe(a, c, "users", "Celulares", new String[] {"Um", "Dois, um por jogador"}, q0.pessoas - 1, w -> opcoes(a, k).escreve(chave, QUANTOS, w == 1 ? "2" : null), refaz);
+            if (k == Console.WII) escolhe(a, c, "controller", "Nunchuk", new String[] {"Sem ele", "Com ele, na tela do celular"}, q0.nunchuk ? 1 : 0, w -> opcoes(a, k).escreve(chave, NUNCHUK, w == 1 ? "1" : "0"), refaz);
+            escolhe(a, c, "buttons", "Controle ligado", new String[] {"Ajuda quem está com o celular", "É outro jogador"}, q0.ajuda ? 0 : 1, w -> opcoes(a, k).escreve(chave, CONTROLE, w == 0 ? null : "outro"), refaz);
+        }
+        if (p == null || !a.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return;
+        Escolha e = !celular && pode(a) ? q0 : null;
         String oQue = k == Console.SWITCH ? "o Joy-Con" : "o Wii Remote";
         Tela.linha(c, "eye", "Jogar com a câmera", "A sua mão vira " + oQue + ". A imagem não é gravada nem enviada. Vale ao abrir o jogo", null).toggle(a, e != null, (x, liga) -> {
-            if (liga && !pode(a)) { PedeCamera.abre(a, () -> { if (pode(a)) opcoes(a, k).escreve(chave, LIGADA, "1"); refaz.run(); }); return; }
+            if (liga && !pode(a)) { PedeCamera.abre(a, () -> { if (pode(a)) { opcoes(a, k).escreve(chave, LIGADA, "1"); opcoes(a, k).escreve(chave, CELULAR, null); } refaz.run(); }); return; }
             opcoes(a, k).escreve(chave, LIGADA, liga ? "1" : null);
+            if (liga) opcoes(a, k).escreve(chave, CELULAR, null);
             refaz.run();
         });
         if (e == null) return;

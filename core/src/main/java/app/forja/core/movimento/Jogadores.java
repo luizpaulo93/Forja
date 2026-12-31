@@ -3,10 +3,10 @@ package app.forja.core.movimento;
 
 /**
  * Uma ou duas pessoas na frente da câmera, cada uma com um controle na mão. Junta o que os consoles precisam de cada uma: o movimento da mão do controle, o da outra mão
- * (o Nunchuk, ou o outro Joy-Con), para onde ela aponta, e os botões A e B feitos com o braço livre: erguido acima da cabeça é o A, aberto para o lado é o B.
+ * (o Nunchuk, ou o outro Joy-Con), para onde ela aponta, e os botões A e B feitos com o braço livre: erguido até o rosto ou mais é o A, aberto para o lado é o B.
  */
 public final class Jogadores implements Fonte {
-    private static final int NARIZ = 0, OMBRO = 11, COTOVELO = 13, PULSO = 15, QUADRIL = 23;   // os da mão direita são estes mais um
+    private static final int OMBRO = 11, COTOVELO = 13, PULSO = 15, QUADRIL = 23;   // os da mão direita são estes mais um
 
     private static final class Um {
         boolean direita, gente, mao, a, b, aponta;
@@ -100,8 +100,9 @@ public final class Jogadores implements Fonte {
         int l = u.direita ? 0 : 1;   // o braço livre
         if (u.gente && c.certeza[PULSO + l] > 0.4f && c.certeza[COTOVELO + l] > 0.3f) {
             float tronco = tronco(c), alto = c.y[OMBRO + l] - c.y[PULSO + l], fora = (c.x[PULSO + l] - c.x[OMBRO + l]) * (l == 0 ? 1 : -1);   // a mão esquerda da pessoa está à direita na imagem
-            a = c.y[PULSO + l] < c.y[NARIZ] - 0.15f * tronco && c.y[COTOVELO + l] < c.y[OMBRO + l] + (u.a ? 0.15f : 0) * tronco;
-            b = !a && fora > (u.b ? 0.5f : 0.65f) * tronco && Math.abs(alto) < (u.b ? 0.45f : 0.3f) * tronco;
+            // a mão na altura do rosto já basta, com o cotovelo dobrado; e o braço só meio esticado para o lado também
+            a = alto > (u.a ? 0.28f : 0.4f) * tronco && fora < 0.75f * tronco;
+            b = !a && fora > (u.b ? 0.42f : 0.55f) * tronco && Math.abs(alto) < (u.b ? 0.45f : 0.3f) * tronco;
         }
         // duas leituras iguais para mudar: um ponto que pula numa imagem não aperta nada
         u.vezesA = a == u.a ? 0 : u.vezesA + 1; if (u.vezesA >= 2) { u.a = a; u.vezesA = 0; }

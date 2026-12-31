@@ -12,6 +12,7 @@ import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
 import org.dolphinemu.dolphinemu.features.input.model.MappingCommon
 import org.dolphinemu.dolphinemu.features.input.model.controlleremu.EmulatedController
 import org.dolphinemu.dolphinemu.features.settings.model.NativeConfig
+import org.dolphinemu.dolphinemu.overlay.InputOverlay
 import java.io.File
 
 /**
@@ -151,6 +152,10 @@ object Controles {
             for (d in listOf("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")) poe("IMUGyroscope/$d", "`$APARELHO:Cam$camera Gyro $d`")
             for (d in listOf("Left", "Right")) poe("Tilt/$d", "`$APARELHO:Cam$camera Tilt $d`")
             add("Tilt/Angle = 180")
+            if (Movimento.celular(camera - 1)) {
+                add("IRPassthrough/Enabled = True")
+                for ((d, q) in listOf("Object 1 X", "Object 1 Y", "Object 1 Size", "Object 2 X", "Object 2 Y", "Object 2 Size") zip Movimento.PONTOS) poe("IRPassthrough/$d", "`$APARELHO:Cam$camera $q`")
+            }
             add("IMUGyroscope/Calibration Period = 0")   // o giro da câmera já é zero com a mão parada
         }
         val giro = Preparo.valor(Dolphin.PONTEIRO) == "giro" && onde != null
@@ -249,7 +254,8 @@ object Controles {
         }
         NativeConfig.setInt(agora, "Dolphin", "Android", "OverlayGCController", 0)
         NativeConfig.setInt(agora, "Dolphin", "Android", "OverlayWiiController", if (tipo == "gc") 0 else 4)
-        val toque = when (Preparo.valor(Dolphin.TOQUE)) { "sim" -> true; "nao" -> false; else -> quantos == 0 }
+        val toque = when (Preparo.valor(Dolphin.TOQUE)) { "sim" -> true; "nao" -> false; else -> quantos == 0 || cam != null }
+        InputOverlay.aoToque = cam != null && Preparo.valor(Dolphin.TOQUE) == "auto"
         NativeConfig.setBoolean(agora, "Dolphin", "Android", "ShowInputOverlay", toque)
         Log.i("Forja", "dolphin: controles ${ps.map { it?.nome }}, $tipo, botões na tela $toque")
     }

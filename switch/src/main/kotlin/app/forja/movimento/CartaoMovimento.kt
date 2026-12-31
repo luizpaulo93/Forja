@@ -21,12 +21,17 @@ import app.forja.core.movimento.Jogadores
 
 /** O cartão da câmera por cima do jogo: o que ela vê, para a pessoa se colocar no lugar, e os botões do controle de cada uma. Um toque o encolhe até sobrar uma linha */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class CartaoMovimento(c: Context, private val j: Jogadores, @Volatile var gestos: Boolean, botoes: List<Botao>, private val aperta: (Int, Int, Boolean) -> Unit, private val troca: () -> Unit, private val deNovo: () -> Unit) : LinearLayout(c) {
+class CartaoMovimento(c: Context, private val j: Jogadores, gestos: Boolean, botoes: List<Botao>, private val aperta: (Int, Int, Boolean) -> Unit, private val troca: () -> Unit, private val deNovo: () -> Unit) : LinearLayout(c) {
+    var gestos = gestos
+        set(v) { field = v; aceso(-1, false, false) }
     /** sinal: o que aparece no botão; nome: o que o leitor de tela diz; codigo: o do console */
     class Botao(val sinal: String, val nome: String, val codigo: Int)
     private val estado = texto(15f, 0xFFEAF4FF.toInt())
     private val dica = texto(13f, 0xFFA9C4DE.toInt())
     private val espelho = Espelho(c)
+    /** Com o cartão fechado também: o que o braço livre aperta, aceso enquanto aperta */
+    private val sinais = LinearLayout(c).apply { orientation = HORIZONTAL }
+    private val sinalA = sinal(); private val sinalB = sinal()
     private val dentro = LinearLayout(c).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private val bola = GradientDrawable().apply { shape = GradientDrawable.OVAL; setSize(dp(10), dp(10)) }
     private var parou = false
@@ -50,6 +55,9 @@ class CartaoMovimento(c: Context, private val j: Jogadores, @Volatile var gestos
         estado.isFocusable = false   // o controle de verdade é do jogo
         estado.setOnClickListener { mexeu = true; if (parou) deNovo() else abre(!aberto) }
         addView(estado, cabe())
+        for (s in listOf(sinalA, sinalB)) sinais.addView(s, cabe().apply { setMargins(dp(3), 0, dp(3), dp(2)) })
+        addView(sinais, cabe())
+        aceso(-1, false, false)
         dentro.addView(espelho, LayoutParams(dp(148), dp(111)))
         val lado = LinearLayout(c).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(10), 0, 0, 0) }
         lado.addView(dica, cabe())
@@ -69,6 +77,18 @@ class CartaoMovimento(c: Context, private val j: Jogadores, @Volatile var gestos
     private fun dp(v: Int) = Math.round(v * resources.displayMetrics.density)
     private fun cabe() = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     private fun texto(t: Float, cor: Int) = TextView(context).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, t); setTextColor(cor); gravity = Gravity.CENTER; maxWidth = dp(220) }
+
+    private fun sinal() = TextView(context).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(dp(10), dp(4), dp(10), dp(4)) }
+    /** Os botões que o braço livre de um jogador aperta agora. jogador -1: só arruma os nomes */
+    fun aceso(jogador: Int, a: Boolean, b: Boolean) = post {
+        sinais.visibility = if (gestos) VISIBLE else GONE
+        val braco = if ((0 until j.quantos()).any { j.direita(it) != j.direita(0) }) "outro braço" else if (j.direita(0)) "braço esquerdo" else "braço direito"
+        sinalA.text = "A: $braco para cima"; sinalB.text = "B: $braco para o lado"
+        for ((s, sim) in listOf(sinalA to a, sinalB to b)) {
+            s.setTextColor(if (sim) 0xFF07121F.toInt() else 0xFFA9C4DE.toInt())
+            s.background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(if (sim) CORES[maxOf(jogador, 0)] else 0xFF16293F.toInt()) }
+        }
+    }
 
     private fun largo(s: String, nome: String) = TextView(context).apply {
         text = s; contentDescription = nome; gravity = Gravity.CENTER; setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); isFocusable = false
@@ -109,7 +129,7 @@ class CartaoMovimento(c: Context, private val j: Jogadores, @Volatile var gestos
         bola.setColor(when { certo -> 0xFF39D98A.toInt(); e == ABRINDO -> 0xFF7CC4FF.toInt(); else -> 0xFFFFB020.toInt() })
         dica.text = when {
             !certo -> if (dois) "Fiquem lado a lado, a uns 2 metros, com o corpo todo na imagem" else "Fique a uns 2 metros, com o corpo todo na imagem"
-            gestos -> "Braço livre para cima é o A. Aberto para o lado é o B"
+            gestos -> "O outro braço aperta: até a altura do rosto é o A, aberto para o lado é o B"
             else -> "Feche a mão, como se segurasse o controle"
         }
     }
@@ -131,7 +151,7 @@ class CartaoMovimento(c: Context, private val j: Jogadores, @Volatile var gestos
         if (viuDesde != 0L && t - viuDesde > 6000 && aberto && !mexeu) post { if (!mexeu) abre(false) }   // já se colocou: o jogo volta a ter a tela toda
         if (!aberto || t - ultima < 200) return
         ultima = t
-        espelho.mostra(c, achou, im, if (o == null || o.leituras <= 0) "" else "%.0f/s, %.0f ms, atraso %.0f ms".format(o.leituras, o.ms, o.atraso))
+        espelho.mostra(c, achou, im, if (o == null || o.leituras <= 0) "" else "%.0f/s, %.0f ms (%s), atraso %.0f ms".format(o.leituras, o.ms, when (o.lugar) { Lugar.PROCESSADOR -> "CPU"; Lugar.PLACA -> "GPU"; Lugar.CHIP -> "IA" }, o.atraso))
     }
 
     /** A imagem da câmera, pequena, em cinza e espelhada, com os braços e o tronco por cima */
@@ -183,7 +203,7 @@ class CartaoMovimento(c: Context, private val j: Jogadores, @Volatile var gestos
                 k.drawText("${q + 1}", r.left + (o[0] + o[2]) / 2 * r.width() - lapis.textSize / 4, r.top + maxOf((o[1] + o[3]) / 2 - 0.12f, 0.16f) * r.height(), lapis)   // em cima dos ombros
             }
             lapis.color = 0xFFEAF4FF.toInt()
-            lapis.textSize = resources.displayMetrics.scaledDensity * 11
+            lapis.textSize = resources.displayMetrics.scaledDensity * 9
             k.drawText(medida, r.left + 8, r.bottom - 8, lapis)
         }
     }
