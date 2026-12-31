@@ -33,7 +33,7 @@ import kotlin.math.abs
 class Olho(private val c: Context, private val pessoas: Int, private val giroDaTela: () -> Int, private val viu: (Array<AchaCorpo.Corpo>, BooleanArray, Long, AchaCorpo.Imagem) -> Unit, private val falhou: (String) -> Unit) {
     private val linha = HandlerThread("forja-camera").apply { start() }
     private val h = Handler(linha.looper)
-    private var camera: CameraDevice? = null
+    @Volatile private var camera: CameraDevice? = null
     private var leitor: ImageReader? = null
     private var modelos: Modelos? = null
     private var acha: AchaCorpo? = null
@@ -64,6 +64,7 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
 
     fun fecha() {
         fechado = true
+        camera?.let { d -> Thread { runCatching { d.close() } }.start() }   // já, sem esperar a leitura que estiver no meio
         h.post {
             runCatching { camera?.close() }
             runCatching { leitor?.close() }

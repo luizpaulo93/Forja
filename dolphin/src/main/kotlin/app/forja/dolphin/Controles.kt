@@ -102,6 +102,9 @@ object Controles {
         if ("Motor 0" in p.saidas) poe("Rumble/Motor", "`Motor 0`")
     }.joinToString("\n", postfix = "\n")
 
+    /** O aparelho separa os gestos da gravidade */
+    private fun temGestos() = runCatching { ControllerInterface.getDevice(APARELHO)?.getInputs()?.any { it.getName() == "Linear Acceleration Up" } }.getOrNull() == true
+
     /** camera: 1 ou 2, o jogador da câmera que segura este Wii Remote; 0, nenhum */
     private fun wii(p: Pad?, tipo: String, primeiro: Boolean, camera: Int = 0): String = buildList {
         add("[Profile]")
@@ -114,7 +117,11 @@ object Controles {
             else -> if (p?.giro == true) p.nome else if (primeiro) APARELHO else null
         }
         if (onde != null) {
-            for (d in listOf("Up", "Down", "Left", "Right", "Forward", "Backward")) poe("IMUAccelerometer/$d", "`$onde:Accel $d`")
+            // com o dedo no ponteiro, o aparelho fica em pé ou no colo, e a inclinação dele faria o jogo achar o Wii Remote torto e girar ou perder a mira: valem só os
+            // gestos, sobre um Wii Remote nivelado. Quem escolhe Mexer o aparelho fica com a inclinação
+            val nivelado = onde == APARELHO && tipo != "lado" && Preparo.valor(Dolphin.MOVIMENTO) == "auto" && Preparo.valor(Dolphin.PONTEIRO) in listOf("1", "2") && temGestos()
+            for (d in listOf("Up", "Down", "Left", "Right", "Forward", "Backward"))
+                poe("IMUAccelerometer/$d", if (!nivelado) "`$onde:Accel $d`" else "`$onde:Linear Acceleration $d`" + if (d == "Up") " + 9.81" else "")
             for (d in listOf("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")) poe("IMUGyroscope/$d", "`$onde:Gyro $d`")
         }
         if (camera > 0) {

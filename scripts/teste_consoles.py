@@ -255,6 +255,10 @@ def dolphin(parte):
             for x in (.30, .65):
                 X = int(e + x * (d - e)); p = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(7.5); f = tira(f"wii-ponteiro-{int(x * 100)}"); p.wait(); v.append(azul(f)); diz(f"      ponteiro em {x} 0.5: a prova o vê em {v[-1]}")
             if not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("wii: o ponteiro não segue o dedo")
+            # em pé, um pouco torto, como no colo: o ponteiro tem de ficar no mesmo lugar
+            adb("emu", "sensor", "set", "acceleration", "3:9:2"); time.sleep(6); X = int(e + .65 * (d - e)); p = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(7.5); f = tira("wii-ponteiro-em-pe"); p.wait(); w = azul(f)
+            diz(f"      com o aparelho em pé: a prova o vê em {w}")
+            if not w or not v[1] or max(abs(w[i] - v[1][i]) for i in (0, 1)) > .05: falhas.append("wii: o ponteiro foge com o aparelho em pé")
             adb("emu", "sensor", "set", "acceleration", "0:9.81:0")   # em pé de novo
         volta(); foto(nome + "-menu"); diz(f"      menu: {textos()[:60]}")
         toca("Ajustes deste jogo", False, 5); confere(nome + "-ajustes-no-jogo", "Qualidade", "Imagem", "Controle"); volta(); time.sleep(3)

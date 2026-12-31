@@ -1325,7 +1325,7 @@ melhor: Vai para onde o dedo toca. Com um controle ligado, o ponteiro é o anal�
 # Wii: Movimento
 faz: De onde vêm os gestos, como balançar, girar e inclinar o Wii Remote.
 quando: Para jogar com o aparelho na mão, escolha Mexer o aparelho. Nem todo controle tem giroscópio.
-melhor: Automático. Usa o controle, quando ele tem giroscópio, e senão o aparelho.
+melhor: Automático. Usa o controle, quando ele tem giroscópio, e senão os gestos do aparelho, sem a inclinação dele. Para os jogos de inclinar, escolha Mexer o aparelho.
 conferir: Sem movimento nenhum, os gestos mais comuns também saem pelos botões do controle.
 
 # Mais: Jogar com a câmera
