@@ -376,11 +376,15 @@ def camera_wii(parte):
     recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
     if not jogo_na_tela("dolphin"): return
     diz("deitar: " + adb("emu", "sensor", "set", "acceleration", "9.81:0:0").decode().strip()); time.sleep(25)
-    # os dois ligam ao mesmo tempo, e o programa de teste precisa ligar cada um de novo (prova.c); a pessoa da foto está sempre com o braço no B, que é o que liga
+    # os dois ligam ao mesmo tempo, e o programa de teste precisa ligar cada um de novo (prova.c); a pessoa da foto está sempre com o braço no B, que é o que liga.
+    # Com o Nunchuk na outra mão não há botões com o corpo: quem aperta é o controle de cada um
+    cs = [Controle(1), Controle(2)] if "nunchuk" in parte else []
     for k in range(20):
         im = quadro(tira(f"camera-wii-liga-{k:02d}")); w = [cor(im, x, 455)[0] > 128 for x in ((60,) if "uma" in parte else (60, 120))]
         if all(w): break
+        for c in cs: c.botoes(True, 304)
         time.sleep(12)
+        for c in cs: c.botoes(False, 304)
     diz(f"força nos pacotes: {w}, depois de {k} olhadas")
     quais = (0,) if "uma" in parte else (0, 1); v = []
     for k in range(18):
