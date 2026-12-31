@@ -278,7 +278,14 @@ def dolphin(parte):
     for x in ("Gráficos", "Controles de GameCube", "Controles de Wii", "Geral"): 
         if toca(x, espera=3): foto("motor-" + x.replace(" ", "-")); diz(f"      {x}: {textos()[:40]}"); volta()
     recomeca(); toca("Wii", False, 3); toca("Prova de Wii, Wii", espera=4); toca("Todos os ajustes deste jogo", espera=6); foto("wii-motor-do-jogo"); diz(f"      do jogo: {textos()[:40]}"); volta(); toca("Trapaças e correções", espera=6); foto("wii-codigos"); diz(f"      códigos: {textos()[:40]}")
+    saves_guardados("wii")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: dolphin", l)][-80:])); recomeca()
+
+
+def saves_guardados(console):
+    """O histórico, que é o que vai para o arquivo único, tem um registro do save deste console"""
+    recomeca(); time.sleep(15); l = sh(f"find '{RAIZ}/Saves/registros' | head -40", ok=False); diz("histórico de saves: " + l)
+    if f"/{console}~" not in l: falhas.append(f"{console}: o save não entrou no histórico")
 
 
 PSP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-psp/saida")
@@ -370,6 +377,7 @@ def psp():
     # um disco que o motor recusa: o aviso, e não uma tela preta
     entra("Grand Theft Auto.*", "Jogar", 12); foto("psp-recusado"); diz(f"      recusado: {textos()[:20]}")
     if "O save de" in open(f"{SAIDA}/logcat.txt", errors="replace").read(): falhas.append("psp: um save não foi guardado no histórico")
+    saves_guardados("psp")
     # um ajuste num jogo só fica nele
     recomeca(); toca("PSP", False, 3); toca("Prova em PBP, PSP", espera=4); toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca("Preencher a tela", espera=2); diz(do_app(f"cat {meta('mais/psp.json')}"))
     recomeca(); toca("PSP", False, 3); toca("Grand Theft Auto.*, PSP", espera=4); toca("Imagem", espera=3); foto("psp-outro-jogo")
