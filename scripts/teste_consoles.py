@@ -22,8 +22,9 @@ def volta(): sh("input keyevent 4"); time.sleep(2)
 def procura(espera):
     """A lista se atualiza sozinha; com ela vazia há o botão Procurar"""
     time.sleep(8)   # a lista pode surgir sozinha entre achar o botão e tocar nele
-    if acha("Procurar", False): toca("Procurar", False, espera)
-    else: time.sleep(espera)
+    p = acha("Procurar", False)
+    if p: sh(f"input tap {p[0]} {p[1]}")
+    time.sleep(espera)
 def fecha_menu():
     """Volta até o painel claro do menu sair de cima do jogo: com o jogo andando, o Android às vezes não entrega os textos dele"""
     from PIL import Image, ImageStat
@@ -90,7 +91,7 @@ def outro_aparelho(nome, aba, jogo, proc, rom, mostra):
         if acha("Sair do jogo|Sair", False): break
     toca("Sair do jogo|Sair", False, 6)
     if proc == "wiiu": toca("Sim", False, 25)
-    recomeca(); time.sleep(20); recomeca(); time.sleep(10); run(["rm", "-rf", "levada"]); os.mkdir("levada"); adb("pull", RAIZ + "/Saves", "levada/", t=600); diz(sh(f"find {RAIZ}/Saves -type f | xargs -d '\\n' ls -l", ok=False))
+    recomeca(); time.sleep(20); recomeca(); time.sleep(10); run(["rm", "-rf", "levada"]); os.mkdir("levada"); adb("pull", RAIZ + "/Saves", "levada/", t=600); diz(sh(f"find {RAIZ}/Saves -type f -exec ls -l {{}} +", ok=False))
     adb("pull", RAIZ + "/" + rom, "levada/jogo", t=300); adb("uninstall", PAC); sh(f"rm -rf {RAIZ}; settings put global device_name 'Outro aparelho'", ok=False); adb("install", "-r", APK, t=600)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False); recomeca(); textos(); recomeca()
     adb("push", "levada/jogo", RAIZ + "/Jogos/" + rom.rsplit("/", 1)[1], t=300); adb("push", "levada/Saves/.", RAIZ + "/Saves/", t=600); recomeca(); time.sleep(20); recomeca(); time.sleep(10)
@@ -371,9 +372,11 @@ try:
         recomeca(); toca("SNES", False, 3); toca("[Pp]aisagem, Super Nintendo", espera=3); toca("Jogar", False, 10); foto("snes-filtro-liso")
         for v, nome in (("Pixels nítidos", "pixels"), ("Bem liso", "bem-liso"), ("TV antiga", "tv"), ("Desenho liso", "liso-de-novo")): ajusta("Filtro", v); foto("snes-filtro-" + nome)
         volta(); toca("Sair do jogo", espera=5)
-        recomeca(); toca("Todos", False, 3); confere("todos", "Super Nintendo", "Nintendo 64"); toca("SNES", False, 3)
+        recomeca(); toca("Todos", False, 3); confere("todos", "Nintendo 64"); falhas.extend([] if acha("SUPER NINTENDO|Super Nintendo") else ["todos: sem o Super Nintendo"]); recomeca(); toca("SNES", False, 3)
         toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
         toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
+        recomeca(); toca("SNES", False, 3); toca("[Pp]erspectiva, Super Nintendo", espera=4); toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca(r"Como na TV \(4:3\)", espera=2)   # a tela larga usa outro núcleo, e o ponto de um não abre no outro
+        if acha("Trocar", False): toca("Trocar", False, 2)
         a, b = outro_aparelho("snes", "SNES", "[Pp]erspectiva, Super Nintendo", "snes", "Super Nintendo/Jogos/perspectiva.sfc", lambda f: f); mesmo("snes", a, b)
     if P == "n64":
         toca("N64", False, 3); procura(15); confere("n64-lista", "6 jogos", "Super Mario 64")
