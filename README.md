@@ -37,6 +37,8 @@ O app cria tudo em `Forja/`, na memória interna, e nunca apaga nada de lá. Des
 
 As pastas `Jogos` de cada console, de até a 0.1.8, continuam valendo.
 
+Em Ajustes, Onde fica o Forja, a pasta inteira passa para o cartão SD, com os jogos de Switch montados. As duas pastas são juntadas sem apagar nada, e o app espera quando o cartão não está no aparelho.
+
 ## Compilar
 
 ```

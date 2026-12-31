@@ -7,6 +7,7 @@
 - O save mais recente entra sozinho, e todos ficam guardados. Se a hora de um aparelho não é certa, o app pergunta de qual continuar.
 - Sincronizar os saves escolhendo só a conta Google, uma vez em cada aparelho. Eles ficam numa área do seu Drive que só o Forja abre. Está em Saves, Conta Google.
 - Os saves de GameCube e de Wii agora entram no arquivo de saves e na sincronização, que aceita mais de dois aparelhos.
+- O Forja inteiro no cartão SD: jogos, saves, BIOS, dados dos consoles e jogos de Switch montados. Em Ajustes, toque em Onde fica o Forja e escolha o cartão. O app junta as duas pastas sem apagar nada, e dá para voltar.
 - Tutorial novo, separado por setores, com um botão no alto da tela inicial.
 
 ## Forja 0.1.8

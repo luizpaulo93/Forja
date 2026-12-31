@@ -74,10 +74,19 @@ public final class Tutorial extends Activity {
         c.p("Forja/Jogos", "Todo o resto, de todos os consoles, junto: os jogos e também atualizações, DLC, patches, traduções, legendas, dublagens, mods e texturas. O app olha dentro de cada arquivo e descobre o console e o jogo.", "Abrir a pasta", pasta(f.tudo()));
         c.p("Forja/Saves", "Os saves de todos os jogos, com uma pasta para cada um e a data e a hora no nome de cada save. O app cuida dela. Para levar os saves a outro aparelho, copie esta pasta para lá.", "Abrir a pasta", pasta(f.saves()));
         c.p("Pode ter pastas dentro de Jogos", "Se quiser organizar, crie as pastas que preferir dentro de Forja/Jogos. O nome não importa. Jogos em BIN precisam do CUE junto, e o jogo de Wii U em pasta fica como está, com code, content e meta.");
-        c.p("Usar o cartão SD ou outra pasta", "Em Ajustes de qualquer console, toque em Adicionar pasta de jogos. Ela também aceita tudo misturado. O app lê os jogos de lá, copia para o aparelho as traduções e mods que servirem, e não tira nada dela.");
+        c.p("Jogos em outra pasta", "Se quiser deixar só alguns jogos em outro lugar, toque em Adicionar pasta de jogos, nos Ajustes de qualquer console. Ela também aceita tudo misturado, e o app não tira nada dela. Para passar o Forja inteiro para o cartão SD, veja o próximo capítulo.");
         c.p("Quem já usava o Forja", "As pastas antigas, uma para cada console, continuam funcionando. Em Ajustes, toque em Levar os jogos para Forja/Jogos para juntar tudo. O app mostra antes o que vai mudar de lugar, e nada é apagado.");
         c.p("As outras pastas", "As pastas com o nome de cada console são do app: em Por jogo ele guarda, já separado, o que é de cada jogo, e em Dados fica a memória do console. Você não precisa mexer nelas. Em Forja/DLL vai o Lossless.dll do programa Lossless Scaling, se você tiver comprado, para a geração de quadros LSFG.");
         c.p("Copiar do computador", "Ligue o aparelho pelo cabo USB, toque na notificação de USB do Android e escolha Transferir arquivos. No computador, abra a memória interna e a pasta Forja.");
+
+        c = novo("cartao", COMECAR, "storage", "O Forja no cartão SD", "Jogos, saves, BIOS e dados, tudo no cartão", true);
+        c.p("Copie a pasta, se quiser", "Pelo gerenciador de arquivos, copie a pasta Forja do aparelho para o cartão SD. Não é obrigatório: na troca, o app leva o que faltar.");
+        c.p("Abra Onde fica o Forja", "Em Ajustes, toque em Onde fica o Forja e depois em Cartão SD. Se a pasta estiver com outro nome ou dentro de outra, toque em Escolher a pasta e aponte para ela.", "Abrir agora", (t, v) -> t.startActivity(new Intent(t, PaginaLugar.class)));
+        c.p("Veja o que muda e toque em Trocar", "O app compara as duas pastas e mostra o que já está no cartão e o que falta. Se um save for diferente nos dois lugares, vale o mais recente, e os dois ficam guardados. Depois ele fecha e abre de novo, já usando o cartão.");
+        c.p("O que fica no aparelho", "Só o app, os ajustes, as capas e os sombreadores prontos do Wii e do GameCube, que ele lê o tempo todo.");
+        c.p("A pasta de antes", "O app não a apaga. Abra alguns jogos e veja se está tudo certo. Depois, se quiser o espaço de volta, apague a pasta Forja do aparelho no gerenciador de arquivos.");
+        c.p("Se o cartão sair", "O app avisa e espera. Nada é criado em outro lugar, e ao voltar o cartão tudo continua. Não tire o cartão com um jogo aberto.");
+        c.p("Voltar para o aparelho", "Na mesma página, toque em Memória do aparelho. O app traz os saves mais recentes e o que faltar.");
 
         c = novo("bios", PRECISA, "memory", "A BIOS do PS2", "Tirada do seu console, uma vez só", true);
         c.p("O que é", "A BIOS é o programa que liga o PlayStation 2. Sem ela nenhum jogo abre. O Forja não traz uma: ela pertence à Sony, e a sua sai do seu próprio console.");
