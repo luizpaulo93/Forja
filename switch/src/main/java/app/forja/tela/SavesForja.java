@@ -139,6 +139,19 @@ final class SavesForja {
         @Override long jogado() { return SavesSwitch.jogado(c, s.titulo); }
     }
 
+    private static final Map<String, String> NOMES_PS2 = new java.util.concurrent.ConcurrentHashMap<>();
+    /** O nome de um jogo de PS2 pelo código, sem depender da lista de jogos, que pode ainda não ter sido lida; o próprio código se ninguém o conhece */
+    private static String nomePs2(Context c, String serial) {
+        String s = NOMES_PS2.get(serial);
+        if (s != null) return s;
+        try (java.io.Reader r = new java.io.InputStreamReader(c.getAssets().open("GameIndex.yaml"), java.nio.charset.StandardCharsets.UTF_8)) {
+            s = app.forja.core.TitulosPs2.ler(r, Collections.singleton(serial)).get(serial);
+        } catch (IOException e) { Log.w(Forja.TAG, "GameIndex: " + e); return serial; }
+        if (s == null || s.isEmpty()) s = serial;
+        NOMES_PS2.put(serial, s);
+        return s;
+    }
+
     static List<Local> locais(Context c) throws IOException {
         List<Local> out = new ArrayList<>();
         File marca = new File(c.getFilesDir(), "pasta-vazia");
@@ -163,7 +176,7 @@ final class SavesForja {
         if (l != null) for (File f : l) {
             String n = f.getName().substring(0, f.getName().length() - 4);
             if (!f.isFile()) continue;
-            if (SERIAL.matcher(n).matches()) nomes.putIfAbsent(n, n);   // o jogo saiu, o cartão ficou: guarda também
+            if (SERIAL.matcher(n).matches() && !nomes.containsKey(n)) nomes.put(n, nomePs2(c, n));   // o jogo saiu, ou a lista ainda não foi lida, e o cartão ficou: guarda também
             else if (n.matches("[A-Za-z0-9 ._()-]{1,60}") && !n.contains("..")) out.add(new DePs2(c, "ps2/Cartao comum/" + n, "Cartão de memória " + n, null, f.getName(), f, true));
         }
         for (Map.Entry<String, String> e : nomes.entrySet())
@@ -248,6 +261,7 @@ final class SavesForja {
         File velhos = new File(Forja.PASTAS.app(), ANTIGOS);
         try { int n = h.converte(velhos); if (n > 0) Log.i(Forja.TAG, n + " save(s) na pasta de cada jogo; a cópia de antes está em " + velhos); }
         catch (IOException | RuntimeException e) { falhou("Os saves guardados ainda não foram para a pasta nova: " + e.getMessage() + ". Nenhum foi perdido; o app tenta de novo depois.", e); }
+        h.nomeia(s -> SERIAL.matcher(s).matches() ? nomePs2(c, s) : null);
         h.arruma();
         int n = 0;
         for (String i : h.itens()) n += h.lista(i).size();

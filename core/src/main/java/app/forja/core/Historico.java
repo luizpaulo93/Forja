@@ -187,13 +187,37 @@ public final class Historico {
         File melhor = null;
         for (Map.Entry<String, Map<String, Registro>> e : tudo().entrySet()) if (e.getKey().startsWith(jogo)) for (Registro x : e.getValue().values()) {
             File d = x.onde.getParentFile();
-            if (!d.equals(raiz) && d.isDirectory() && (melhor == null || d.getPath().compareTo(melhor.getPath()) < 0)) melhor = d;
+            if (!d.equals(raiz) && d.isDirectory() && (melhor == null || melhor(d, melhor))) melhor = d;
         }
         if (melhor != null) return melhor;
         String fim = " (" + console(r.item) + ") [" + r.jogo() + "]", n = nome(r.jogo().equals("Cartao comum") ? "Cartões para vários jogos" : r.nome.isEmpty() ? r.jogo() : r.nome, 70);
         File[] l = raiz.listFiles((d, x) -> x.endsWith(fim) && !x.startsWith("."));
         if (l != null && l.length > 0) { java.util.Arrays.sort(l); return l[0]; }
         return new File(raiz, n + fim);
+    }
+
+    /** Uma pasta que ficou só com o código, porque o save foi guardado antes de o app saber o nome do jogo: "SCUS-97481 (PS2) [SCUS-97481]" */
+    private static final Pattern SO_CODIGO = Pattern.compile("(.+)( \\([^()]+\\) \\[\\1\\])");
+    /** De duas pastas do mesmo jogo fica a que tem o nome dele, e depois a primeira em ordem de nome: a mesma escolha em todos os aparelhos */
+    private static boolean melhor(File a, File b) {
+        boolean x = SO_CODIGO.matcher(a.getName()).matches(), y = SO_CODIGO.matcher(b.getName()).matches();
+        return x != y ? y : a.getPath().compareTo(b.getPath()) < 0;
+    }
+
+    /** Dá o nome do jogo às pastas que ficaram só com o código. O que já existe com esse nome não é tocado: arruma junta as duas */
+    public synchronized int nomeia(java.util.function.Function<String, String> nomes) {
+        int n = 0;
+        File[] l = raiz.listFiles();
+        if (l != null) for (File d : l) {
+            Matcher m = SO_CODIGO.matcher(d.getName());
+            if (!m.matches() || !d.isDirectory()) continue;
+            String s = nomes.apply(m.group(1));
+            if (s == null || s.isEmpty() || s.equals(m.group(1))) continue;
+            File para = new File(raiz, nome(s, 70) + m.group(2));
+            if (!para.exists() && d.renameTo(para)) n++;
+        }
+        if (n > 0) rele();
+        return n;
     }
 
     /** Um nome que qualquer cartão aceita */
@@ -538,7 +562,7 @@ public final class Historico {
             if (r == null) continue;
             if (morto(r.item, r.chave)) { if (f.delete()) LIDOS.remove(f.getPath()); continue; }
             File d = f.getParentFile();
-            if (d.getParentFile().equals(raiz)) pastas.putIfAbsent(doJogo(r.item), d);   // anda vai em ordem de nome
+            if (d.getParentFile().equals(raiz)) pastas.merge(doJogo(r.item), d, (a, b) -> melhor(b, a) ? b : a);
         }
         for (File f : fs) {
             Registro r = um(f);

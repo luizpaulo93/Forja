@@ -188,6 +188,8 @@ try:
     if certo("celular: a pasta do jogo de Switch existe", bool(pj)):
         a.poe(pj + "/Saves/dados/progresso.sav", b"mundo 1" * 100, agora - 3600); a.sh(f"mkdir -p '{pj}/Saves/vazia'")
     a.abre(20); a.saves(); a.confere("saves", "Criar arquivo de saves", "Sincronizar sozinho", "God of War", "1 save guardado")
+    # uma pasta que ficou só com o código, de quando o app ainda não sabia o nome do jogo, ganha o nome
+    a.sh(f"am force-stop {PAC}"); a.sh(f"cd {RAIZ}/Saves && mv 'God of War II (PS2) [SCUS-97481]' 'SCUS-97481 (PS2) [SCUS-97481]'; ls", ok=False)
     a.poe(CARTAO, c2, agora - 600)
     a.abre(20); a.saves(); a.confere("saves-2", "2 saves guardados")
     diz(a.sh(f"find {RAIZ}/Saves | sort", ok=False)); certo("celular: a pasta Saves tem uma pasta por jogo, com a data no nome", len(re.findall(r"God of War II \(PS2\) \[SCUS-97481\]/\d{4}-\d\d-\d\d \d\dh\d\dm\d\d, cartão, .*\.forjasave", a.sh(f"find {RAIZ}/Saves"))) == 2)
