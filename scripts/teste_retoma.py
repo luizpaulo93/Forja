@@ -68,7 +68,7 @@ try:
     # 3. a pessoa cancela, e depois toca em Continuar
     a.sh(f"rm '{K}/{nome}'; sync"); pagina(); a.toca("PlayStation 2: Aparelho", True, 6); ate("PlayStation 2 no aparelho|Pronto"); a.toca("Usar os de lá|OK", False, 5); a.toca("Deixar nos dois|OK", False, 3) if any(re.search("Deixar nos dois|^OK$", x) for x in a.textos()) else None
     if começa("PlayStation 2"):
-        a.toca("Passar", False, 1); a.foto("andando"); a.sh("input keyevent 61; input keyevent 66"); time.sleep(4)   # Cancelar é o único botão; ler a tela demora mais que a cópia
+        a.toca("Passar", False, 1.2); a.sh(f"input tap {int(a.w * .78)} {int(a.h * .577)}"); a.foto("cancelando"); time.sleep(4)   # em Cancelar, pelo lugar: ler a tela demora mais que a cópia
         certo("cancelar: diz onde continuar", ate("Parei no meio", "Continuar", t=30)); a.foto("cancelou"); a.toca("OK", False, 3); a.abre(22)
         a.confere("cartao-no-alto", "A passagem para o cartão SD parou no meio", "Continuar", "Deixar como está", "Nada se perdeu"); certo("cancelar: não continua sem a pessoa pedir", not any("Passando para" in x for x in a.textos())); a.toca("Continuar", False, 3); terminou("cancelado", (nome, h))
 
