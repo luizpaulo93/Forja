@@ -12,5 +12,6 @@ for i in "gc -mogc -D__gamecube__ cube -logc GameCube" "wii -mrvl -DHW_RVL,-D__w
 J="$C $2 ${3//,/ } -DJOGADORES prova.c -o /tmp/j$1.elf -L$L/lib/$4 ${5//,/ } -lm"
 { [ $1 = wii ] && powerpc-eabi-gcc -DFILA -Wl,--wrap=__lwp_heap_allocate $J && echo "$1: com a fila maior"; } || powerpc-eabi-gcc $J
 elf2dol /tmp/j$1.elf "saida/Quatro jogadores de $6.dol"
+[ $1 = gc ] || { powerpc-eabi-gcc -DSO_BOTOES $J && elf2dol /tmp/j$1.elf "saida/Quatro jogadores so com botoes.dol"; }
 done
 chmod -R a+rwX saida; ls -l saida

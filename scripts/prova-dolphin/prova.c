@@ -80,7 +80,8 @@ int main(void) {
     Mtx m; guMtxIdentity(m); GX_LoadPosMtxImm(m, GX_PNMTX0);
 #ifdef HW_RVL
     WPAD_Init(); 
-#ifdef JOGADORES
+#if defined SO_BOTOES
+#elif defined JOGADORES
     WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS_ACC_IR);
 #else
     WPAD_SetDataFormat(0, WPAD_FMT_BTNS_ACC_IR);
