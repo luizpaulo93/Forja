@@ -96,7 +96,7 @@ try:
     sh("settings put system accelerometer_rotation 0; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca(); textos()
-    S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
+    S, N = D + "/Super Nintendo/Jogos", D + "/Nintendo 64/Jogos"
     poe(S + "/perspectiva.sfc", baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc")); poe(S + "/paisagem.sfc", baixa("snes", "PPU/BGMAP/8x8/4BPP/8x8BGMap4BPP32x328PAL/8x8BGMap4BPP32x328PAL.sfc"))
     poe(N + "/controle.z64", baixa("n64", "Input/CPU/InputCPU.N64")); poe(N + "/coordenadas.n64", baixa("n64", "RDP/TextureCoordinates/TextureCoordinates.N64"))
     time.sleep(5)

@@ -48,16 +48,16 @@ try:
     for v in range(8):
         try: rom = urllib.request.urlopen(sn, timeout=60).read(); break
         except OSError as e: diz(f"baixar: {e!r}"); time.sleep(5 * (v + 1))
-    poe(f"{RAIZ}/Super Nintendo/Jogos/perspectiva.sfc", rom)
-    poe(f"{RAIZ}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81")); poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
+    poe(f"{D}/Super Nintendo/Jogos/perspectiva.sfc", rom)
+    poe(f"{D}/PS2/Jogos/Jogo de teste.iso", iso("SCUS_974.81")); poe(f"{RAIZ}/Sistema/scph-teste.bin", bios())
     fecha(); sh(abre, ok=False); time.sleep(12); textos()
     adb("root", ok=False); time.sleep(6); adb("wait-for-device")   # a atividade do jogo de Switch não é aberta a outros apps
     I = f"/data/data/{PAC}/files/icons"; adb("push", capa((38, 120, 96)), "/data/local/tmp/c.png")
     sh(f"mkdir -p {I}; cp /data/local/tmp/c.png {I}/{ID}.png; chmod 755 {I}; chmod 644 {I}/{ID}.png; chown -R $(stat -c %u:%g /data/data/{PAC}/files) {I}; restorecon -R {I}", ok=False)
-    p = sh(f"ls -d '{RAIZ}/Super Nintendo/Por jogo/'*", ok=False).strip().splitlines(); diz("pastas: " + str(p))
+    p = sh(f"ls -d '{D}/Super Nintendo/Por jogo/'*", ok=False).strip().splitlines(); diz("pastas: " + str(p))
     adb("push", capa((150, 90, 40), 700, 500), "/data/local/tmp/s.png"); adb("push", capa((60, 70, 120), 420, 600), "/data/local/tmp/p.png")
     if p: sh(f"cp /data/local/tmp/s.png '{p[0]}/capa.png'")
-    q = sh(f"ls -d '{RAIZ}/PS2/Por jogo/'*SCUS*", ok=False).strip().splitlines()
+    q = sh(f"ls -d '{D}/PS2/Por jogo/'*SCUS*", ok=False).strip().splitlines()
     if q: sh(f"cp /data/local/tmp/p.png '{q[0]}/capa.png'")
 
     # Switch: a tela que ficava magenta

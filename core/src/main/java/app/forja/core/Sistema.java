@@ -69,7 +69,7 @@ public final class Sistema {
             String n = f.getName().toLowerCase(Locale.ROOT);
             if (n.endsWith(".nca")) { ncas++; continue; }   // also a folder: some dumps keep an NCA as name.nca/00
             if (n.startsWith(".")) continue;
-            if (f.isDirectory()) { if (fundo < FUNDO) anda(f, fundo + 1); continue; }
+            if (f.isDirectory()) { if (fundo < FUNDO && !f.getName().equals(Pastas.APP)) anda(f, fundo + 1); continue; }
             if (n.endsWith(".zip")) zip(f);
             else if (n.equals("lossless.dll")) { if (dll == null && comeca(f, 'M', 'Z')) dll = f; }
             else if (n.endsWith(".keys") || n.equals("prod.txt") || n.equals("keys.txt")) chaves(f, n);

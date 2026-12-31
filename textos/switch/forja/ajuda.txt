@@ -89,7 +89,7 @@ conferir: Ao abrir o Forja no outro aparelho, o save mais recente já está em c
 capitulo: saves_pasta
 
 # Levar os jogos para Forja/Jogos
-faz: Junta numa pasta só os jogos que estão nas pastas antigas, uma para cada console. Saves, ajustes e capas continuam nos jogos.
+faz: Junta em Forja/Jogos os jogos que ainda estão nas pastas antigas, uma para cada console. Elas ficam em Forja/Sistema/Dados do app. Saves, ajustes e capas continuam nos jogos.
 quando: Quando quiser. As pastas antigas continuam funcionando se você não levar.
 melhor: O app mostra antes o que vai e o que fica. Nada é copiado nem apagado. Jogos de Switch já montados ficam onde estão.
 
@@ -943,8 +943,8 @@ quando: Se o jogo já roda com folga. Nos jogos sem pacote, nada muda.
 
 # Mais: Quadros criados entre os do jogo
 faz: O app inventa quadros entre os que o jogo desenha, e o movimento fica mais suave.
-arquivos: O Lossless.dll do programa Lossless Scaling, se você o comprou. Vai em Forja/DLL.
-pasta: dll
+arquivos: O Lossless.dll do programa Lossless Scaling, se você o comprou. Vai em Forja/Sistema.
+pasta: sistema
 conferir: O controle responde um pouco depois. Em jogos de reflexo, prefira Não.
 
 # Mais: Ritmo dos quadros
@@ -1293,7 +1293,7 @@ faz: Os botões na tela e o que cada controle faz neste jogo.
 quando: Um controle ligado no aparelho já funciona sozinho. Para trocar um botão, abra Todos os ajustes.
 
 # Wii: Saves
-faz: A pasta com o ponto em que você parou. O save do próprio jogo fica na memória do Wii, em Forja/Wii/Dados, e o app guarda uma cópia de cada um.
+faz: A pasta com o ponto em que você parou. O save do próprio jogo fica na memória do Wii, em Forja/Sistema/Dados do app/Wii, e o app guarda uma cópia de cada um.
 melhor: Para levar a outro aparelho, use Saves, nos Ajustes, em vez de copiar à mão.
 capitulo: saves
 

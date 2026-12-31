@@ -44,7 +44,7 @@ public final class Inicio {
     /** Adds the bar and what goes over the Switch library. false: there is nothing under it to draw (no access to files yet, or the PS2 tab) */
     public static boolean monta(Activity a, LinearLayout content, Runnable denovo) {
         Tutorial.naPrimeiraVez(a);
-        if (!Forja.inicio(a)) { if (Forja.permissao()) Cartao.fora(a, content); else acesso(a, content); return false; }
+        if (!Forja.inicio(a)) { if (Arruma.andando) Arruma.mostra(a, content, denovo); else if (Forja.permissao()) Cartao.fora(a, content); else acesso(a, content); return false; }
         int k = console(a);
         PUi.add(content, tutorial(a), 12);
         PUi.add(content, abas(a, k, denovo), 12);
@@ -157,7 +157,7 @@ public final class Inicio {
         TextView t = PUi.heading(a, "Falta uma permissão para começar");
         t.setGravity(Gravity.CENTER);
         PUi.add(c, t, 12);
-        TextView s = PUi.body(a, "O Forja cria a pasta Forja na memória interna, com um lugar para a BIOS, as chaves, os jogos e uma pasta para cada jogo. Para isso, ligue o acesso a todos os arquivos.");
+        TextView s = PUi.body(a, "O Forja cria a pasta Forja na memória interna, com três pastas: Sistema, para a BIOS e as chaves, Jogos e Saves. Para isso, ligue o acesso a todos os arquivos.");
         s.setGravity(Gravity.CENTER);
         PUi.add(c, s, 8);
         PUi.add(c, PUi.button(a, "Abrir a permissão", PUi.Kind.PRIMARY, v -> Forja.pedeAcesso(a)), 18);

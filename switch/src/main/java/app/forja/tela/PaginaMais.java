@@ -124,7 +124,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
                 parte(p, pasta, "dlc", Pastas.DLC, "DLC", "O conteúdo extra do jogo, em pasta com code, content e meta.");
             }
             Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", j.console.name().toLowerCase(Locale.ROOT) + "/" + j.chave + "/").putExtra("nome", j.nome)));
-            parte(p, pasta, "saves", Pastas.SAVES, "Saves", j.console == Console.WII ? "O ponto de onde você parou. O save do próprio jogo fica na memória do Wii, em Forja/Wii/Dados." : "O save do próprio jogo e os pontos guardados, com o de onde você parou. O jogo lê e escreve direto aqui.");
+            parte(p, pasta, "saves", Pastas.SAVES, "Saves", j.console == Console.WII ? "O ponto de onde você parou. O save do próprio jogo fica na memória do Wii, em Forja/Sistema/Dados do app/Wii." : "O save do próprio jogo e os pontos guardados, com o de onde você parou. O jogo lê e escreve direto aqui.");
             parte(p, pasta, "mods", Pastas.MODS, "Mods", dolphin ? "Mods em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já modificado." : wiiu ? "Pacotes gráficos e mods, em pasta com rules.txt ou em .zip." : "Uma versão modificada do jogo, ou um patch em IPS, BPS ou xdelta.");
             if (j.console == Console.N64 || dolphin) parte(p, pasta, "picture", Pastas.TEXTURAS, "Texturas", dolphin ? "Pacotes de textura em alta resolução, em PNG ou DDS, com os nomes que o Dolphin usa." : "Pacotes de textura em alta resolução.");
             parte(p, pasta, "language", Pastas.TRADUCOES, "Traduções", dolphin ? "A tradução em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já traduzido." : wiiu ? "Tradução do jogo, em pacote com rules.txt." : "O jogo já traduzido, ou o patch da tradução em IPS, BPS ou xdelta.");
@@ -159,7 +159,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
     private void parte(LinearLayout c, File pasta, String icone, String nome, String titulo, String oque) {
         File d = new File(pasta, nome);
         int n = conta(d);
-        Tela.linha(c, icone, titulo, n == 0 ? "Vazia" : n == 1 ? "1 arquivo" : n + " arquivos", x -> new Sheet(this).setTitle(titulo).setMessage(oque + "\n\nForja/" + j.console.pasta + "/Por jogo/" + pasta.getName() + "/" + nome)
+        Tela.linha(c, icone, titulo, n == 0 ? "Vazia" : n == 1 ? "1 arquivo" : n + " arquivos", x -> new Sheet(this).setTitle(titulo).setMessage(oque + "\n\n" + Forja.onde(d))
                 .setPositiveButton("Adicionar arquivo", (q, w) -> escolhe(nome)).setNeutralButton("Abrir a pasta", (q, w) -> Forja.abrePasta(this, d)).setNegativeButton("Fechar", null).show());
     }
     private static int conta(File d) {

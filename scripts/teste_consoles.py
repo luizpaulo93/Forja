@@ -98,7 +98,7 @@ def outro_aparelho(nome, aba, jogo, proc, rom, mostra):
     toca("Sair do jogo|Sair", False, 6)
     if proc == "wiiu": toca("Sim", False, 25)
     recomeca(); time.sleep(20); recomeca(); time.sleep(10); run(["rm", "-rf", "levada"]); os.mkdir("levada"); adb("pull", RAIZ + "/Saves", "levada/", t=600); diz(sh(f"find {RAIZ}/Saves -type f -exec ls -l {{}} +", ok=False))
-    adb("pull", RAIZ + "/" + rom, "levada/jogo", t=300); adb("uninstall", PAC); sh(f"rm -rf {RAIZ}; settings put global device_name 'Outro aparelho'", ok=False); adb("install", "-r", APK, t=600)
+    adb("pull", D + "/" + rom, "levada/jogo", t=300); adb("uninstall", PAC); sh(f"rm -rf {RAIZ}; settings put global device_name 'Outro aparelho'", ok=False); adb("install", "-r", APK, t=600)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False); recomeca(); textos(); recomeca()
     adb("push", "levada/jogo", RAIZ + "/Jogos/" + rom.rsplit("/", 1)[1], t=300); adb("push", "levada/Saves/.", RAIZ + "/Saves/", t=600); recomeca(); time.sleep(20); recomeca(); time.sleep(10)
     toca(aba, False, 3); toca(jogo, espera=4); confere(nome + "-outro-aparelho", "Continuar de onde parou"); toca("Continuar de onde parou", False, 25); jogo_na_tela(proc); b = ve(nome + "-la"); return a, b
@@ -122,7 +122,7 @@ def efeitos_wiiu():
         t = open(f"{d}/{f}", encoding="utf-8").read(); u = re.sub(r"(<title_id[^>]*>)[^<]*", r"\g<1>000500001010EC00", t); n += t != u
         open(f"{d}/{f}", "w", encoding="utf-8").write(re.sub(r"(<longname_\w+[^>]*>)[^<]+", r"\g<1>Prova de corrida", u))
     if n != 2: falhas.append(f"wiiu-efeitos: o número do jogo entrou em {n} arquivos, o teste não vale")
-    adb("push", d, RAIZ + "/Wii U/Jogos/", t=300)
+    adb("push", d, D + "/Wii U/Jogos/", t=300)
     def motor(nome, quer):
         le = lambda: re.findall(r"wiiu: abrindo .*efeitos em segundo plano (\w+)", open(f"{SAIDA}/logcat.txt", errors="replace").read())
         antes = len(le()); toca("Jogar|Continuar de onde parou", True, 30); jogo_na_tela("wiiu"); foto("wiiu-efeitos-" + nome); recomeca(); l = le()[antes:]
@@ -140,7 +140,7 @@ def efeitos_wiiu():
 
 def queda_wiiu():
     """O Wii U é experimental: ele cai no meio do jogo, e o Forja, os outros consoles e os saves ficam como estavam"""
-    p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"); poe(RAIZ + "/Super Nintendo/Jogos/perspectiva.sfc", p)
+    p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"); poe(D + "/Super Nintendo/Jogos/perspectiva.sfc", p)
     sh("settings put global hide_error_dialogs 1", ok=False)
     recomeca(); toca("SNES", False, 3); procura(8)
     if toca("[Pp]erspectiva, Super Nintendo", espera=4): toca("Jogar", False, 10); jogo_na_tela("snes"); volta(); toca("Sair do jogo", espera=6)
@@ -170,7 +170,7 @@ def leva_wiiu():
 
 def wiiu():
     if not os.path.isdir(PROVA): falhas.append("wiiu: a prova não compilou"); return
-    sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", PROVA, RAIZ + "/Wii U/Jogos/", t=300)
+    sh(f"mkdir -p '{D}/Wii U/Jogos'"); adb("push", PROVA, D + "/Wii U/Jogos/", t=300)
     recomeca(); toca("Wii U", False, 3); procura(12); confere("wiiu-lista", "Prova do Forja")
     if not toca("Prova do Forja, Wii U", espera=4): return
     confere("wiiu-pagina", "Jogar", "Qualidade", "Updates")
@@ -183,7 +183,7 @@ def wiiu():
     for vez, sair in (("inicio", "tela inicial"), ("botao", "botão Sair")):
         b = conta(tira("wiiu-antes-" + vez))
         if vez == "inicio":
-            sh("input keyevent 3"); time.sleep(25); diz(sh(f"ls -l '{RAIZ}/Wii U/Dados/saveStates/'*", ok=False))
+            sh("input keyevent 3"); time.sleep(25); diz(sh(f"ls -l '{D}/Wii U/Dados/saveStates/'*", ok=False))
             sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:wiiu)", ok=False)
         else: volta(); time.sleep(1); toca("Sair", False, 2); toca("Sim", False, 25)
         recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); confere("wiiu-pagina-ponto", "Continuar de onde parou")
@@ -220,7 +220,7 @@ def cabeca(id_, nome, wii):
 def dolphin(parte):
     """dolphin: a biblioteca e as telas; dolphin-gc e dolphin-wii: jogar em cada console"""
     if not os.path.isfile(PROVAS + "/Prova de Wii.dol"): falhas.append("dolphin: a prova não compilou"); return
-    G, W = RAIZ + "/GameCube/Jogos", RAIZ + "/Wii/Jogos"
+    G, W = D + "/GameCube/Jogos", D + "/Wii/Jogos"
     recomeca(); toca("GameCube", False, 3); confere("gc-vazio", "Copie os jogos para Forja/Jogos.*")
     sh(f"mkdir -p '{G}' '{W}'"); adb("push", PROVAS + "/Prova de GameCube.dol", G + "/", t=300); adb("push", PROVAS + "/Prova de Wii.dol", W + "/", t=300)
     # só o começo do disco, sem jogo nenhum dentro: prova o nome e a capa
@@ -262,7 +262,7 @@ def dolphin(parte):
             if vez == "inicio":
                 sh("input keyevent 3"); time.sleep(20); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:dolphin)", ok=False)
             else: volta(); toca("Sair do jogo", False, 14); foto(nome + "-saiu")
-            diz(sh(f"find '{RAIZ}/GameCube/Por jogo' '{RAIZ}/Wii/Por jogo' -type f | xargs -d '\\n' ls -l", ok=False))
+            diz(sh(f"find '{D}/GameCube/Por jogo' '{D}/Wii/Por jogo' -type f | xargs -d '\\n' ls -l", ok=False))
             sh("input keyevent 3; wm user-rotation lock 0", ok=False); time.sleep(2)   # deitado, a página não cabe no jeito de rolar do teste
             recomeca(); toca(aba, False, 3); toca(jogo, espera=4); confere(f"{nome}-pagina-{vez}", "Continuar de onde parou")
             toca("Continuar de onde parou", False, 8); serie = []
@@ -299,7 +299,7 @@ def camera():
     import statistics
     for p in (PROVA, DANCA):
         if not os.path.isdir(p): falhas.append("camera: a prova não compilou"); return
-        sh(f"mkdir -p '{RAIZ}/Wii U/Jogos'"); adb("push", p, RAIZ + "/Wii U/Jogos/", t=300)
+        sh(f"mkdir -p '{D}/Wii U/Jogos'"); adb("push", p, D + "/Wii U/Jogos/", t=300)
     sh(f"pm revoke {PAC} android.permission.CAMERA", ok=False)
     recomeca(); toca("Wii U", False, 3); procura(12); toca("Prova do Forja, Wii U", espera=4); acha("Tudo numa pasta só")
     if any("Jogar com a câmera" in t for t in textos()): falhas.append("camera: a opção apareceu num jogo fora da lista")
@@ -348,7 +348,7 @@ try:
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu(); leva_wiiu()
     if P == "camera": camera()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
-    S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
+    S, N = D + "/Super Nintendo/Jogos", D + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):
         p = baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc")
         poe(S + "/perspectiva.sfc", p)
@@ -363,7 +363,7 @@ try:
         poe(N + "/alfa.z64", baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64")); b = bytearray(baixa("n64", "N64NICCC/N64NICCC.N64")); b[0::2], b[1::2] = b[1::2], b[0::2]; poe(N + "/Super Mario 64 (USA).v64", bytes(b))
     if P == "snes":
         procura(15); confere("snes-lista", "3 jogos", "Super Mario World")
-        arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
+        arv = sh(f"find '{D}/Super Nintendo/Por jogo' '{D}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("snes", "[Pp]erspectiva, Super Nintendo", "snes", ["22", "19"], (0, .06, 1, .4))
         confere("continuar", "Continuar", "SNES")
@@ -393,7 +393,7 @@ try:
         a, b = outro_aparelho("snes", "SNES", "[Pp]erspectiva, Super Nintendo", "snes", "Super Nintendo/Jogos/perspectiva.sfc", lambda f: f); mesmo("snes", a, b)
     if P == "n64":
         toca("N64", False, 3); procura(15); confere("n64-lista", "6 jogos", "Super Mario 64")
-        arv = sh(f"find '{RAIZ}/Super Nintendo/Por jogo' '{RAIZ}/Nintendo 64/Por jogo' | sort"); diz(arv)
+        arv = sh(f"find '{D}/Super Nintendo/Por jogo' '{D}/Nintendo 64/Por jogo' | sort"); diz(arv)
         capas = sh(f"ls -l /data/data/{PAC}/files/capas-mais", ok=False) or adb("shell", f"run-as {PAC} ls files/capas-mais", ok=False).decode(); diz("capas: " + capas)
         anda("n64", "[Cc]ontrole, Nintendo 64", "n64", ["22", "19"], (0, .06, 1, .4))
         for j, nome in (("Wizard of the Board, Nintendo 64", "tabuleiro"), ("Lunar Assault 64, Nintendo 64", "lunar")):

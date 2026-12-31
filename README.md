@@ -35,7 +35,7 @@ O app cria tudo em `Forja/`, na memória interna, e nunca apaga nada de lá. Des
 - `Jogos/`: todo o resto, de todos os consoles junto: jogos, atualizações, DLC, patches, traduções, dublagens, mods e texturas. O app olha dentro de cada arquivo e descobre o jogo, ou pergunta.
 - `Saves/`: uma pasta para cada jogo, com a data e a hora em cada save. Copiá-la para outro aparelho leva os saves.
 
-As pastas `Jogos` de cada console, de até a 0.1.8, continuam valendo.
+O que é do próprio app fica em `Sistema/Dados do app`, com uma pasta para cada console. Até a 0.1.9 elas ficavam direto em `Forja`: o app as leva sozinho, sem copiar nem apagar nada, e os jogos que estavam nelas continuam funcionando.
 
 Em Ajustes, Onde fica o Forja, a pasta inteira passa para o cartão SD, com os jogos de Switch montados. As duas pastas são juntadas sem apagar nada, e o app espera quando o cartão não está no aparelho.
 

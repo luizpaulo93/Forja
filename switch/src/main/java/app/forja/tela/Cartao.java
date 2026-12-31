@@ -198,11 +198,13 @@ public final class Cartao {
         SavesForja.depois(() -> {
             String erro = null; boolean foi = false;
             try {
+                Juncao.prova(para);
                 foi = j.copia(para, new SimpleDateFormat("yyyy-MM-dd HH'h'mm", Locale.ROOT).format(new Date()), comJogos, (f, t, x) -> { e.anda(x == null ? "Terminando" : x.getName(), f, t); return !e.parou; });
                 if (foi) {
                     e.diz("Terminando…");
                     try { Runtime.getRuntime().exec("sync").waitFor(); } catch (IOException | InterruptedException x) { /* o Android grava sozinho em seguida */ }
                     if (!para.isDirectory() && !para.mkdirs()) throw new IOException("não consegui criar a pasta " + para.getName());
+                    Juncao.prova(para);   // um cartão com defeito costuma parar de aceitar gravações no meio
                     List<Mudanca.Passo> l = new ArrayList<>();
                     l.add(new Mudanca.Passo(de, para));
                     File x = AppStorage.root(c, de), y = AppStorage.root(c, para);
@@ -230,6 +232,7 @@ public final class Cartao {
                     Context c = a.getApplicationContext();
                     try {
                         if (!para.isDirectory() && !para.mkdirs()) throw new IOException("não consegui criar a pasta");
+                        Juncao.prova(para);
                         File x = AppStorage.root(c, Lugar.raiz()), y = AppStorage.root(c, para);
                         List<Mudanca.Passo> l = new ArrayList<>();
                         l.add(new Mudanca.Passo(Lugar.raiz(), para));
@@ -254,14 +257,14 @@ public final class Cartao {
         SharedPreferences.Editor e = s.edit();
         for (String k : s.getAll().keySet()) if (k.startsWith("base ") || k.startsWith("marca ") || k.startsWith("outra ")) e.remove(k);
         e.putBoolean("mudou", true).commit();
-        Forja.prefs(c).edit().remove("leva_oferecido").putString("lugar_recado", l.get(0).de.getPath()).commit();
+        Forja.prefs(c).edit().remove("leva_oferecido").putString("lugar_recado", l.get(0).de.getPath()).putString("raiz_antes", l.get(0).de.getPath()).commit();
         try { Lugar.escolhe(c.getFilesDir(), para.equals(new File(Environment.getExternalStorageDirectory(), Pastas.RAIZ)) ? null : para); }
         catch (IOException x) { Log.w(Forja.TAG, "troca: " + x); return; }   // o diário fica, e o próximo começo tenta de novo
         diario(c).delete();
         Log.i(Forja.TAG, "a pasta Forja agora é " + para);
     }
     /** Os mods já instalados são lembrados pelo caminho, tamanho e hora do arquivo: no lugar novo a hora pode ser a da cópia */
-    private static void chaves(Context c, List<Mudanca.Passo> l) {
+    static void chaves(Context c, List<Mudanca.Passo> l) {
         SharedPreferences p = c.getSharedPreferences("forja_mods", Context.MODE_PRIVATE);
         SharedPreferences.Editor e = p.edit();
         Map<String, String> todas = new HashMap<>();

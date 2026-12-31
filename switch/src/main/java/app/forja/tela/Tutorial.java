@@ -70,13 +70,13 @@ public final class Tutorial extends Activity {
         c.p("Confira o espaço livre", "Um disco de PS2 ocupa até 8 GB. Um jogo de Switch montado ocupa mais ou menos o tamanho dele outra vez. Deixe pelo menos 20 GB livres.");
 
         c = novo("pastas", COMECAR, "folder", "As três pastas", "Sistema, Jogos e Saves, dentro da pasta Forja", false);
-        c.p("Forja/Sistema", "Só o que faz os consoles ligarem: a BIOS do PS2, o prod.keys e o firmware do Switch. Pode soltar tudo junto: o app descobre o que é cada um.", "Abrir a pasta", pasta(f.sistema()));
+        c.p("Forja/Sistema", "Só o que faz os consoles ligarem: a BIOS do PS2, o prod.keys e o firmware do Switch. O Lossless.dll do programa Lossless Scaling, se você o comprou, também vai aqui. Pode soltar tudo junto: o app descobre o que é cada um.", "Abrir a pasta", pasta(f.sistema()));
         c.p("Forja/Jogos", "Todo o resto, de todos os consoles, junto: os jogos e também atualizações, DLC, patches, traduções, legendas, dublagens, mods e texturas. O app olha dentro de cada arquivo e descobre o console e o jogo.", "Abrir a pasta", pasta(f.tudo()));
         c.p("Forja/Saves", "Os saves de todos os jogos, com uma pasta para cada um e a data e a hora no nome de cada save. O app cuida dela. Para levar os saves a outro aparelho, copie esta pasta para lá.", "Abrir a pasta", pasta(f.saves()));
         c.p("Pode ter pastas dentro de Jogos", "Se quiser organizar, crie as pastas que preferir dentro de Forja/Jogos. O nome não importa. Jogos em BIN precisam do CUE junto, e o jogo de Wii U em pasta fica como está, com code, content e meta.");
         c.p("Jogos em outra pasta", "Se quiser deixar só alguns jogos em outro lugar, toque em Adicionar pasta de jogos, nos Ajustes de qualquer console. Ela também aceita tudo misturado, e o app não tira nada dela. Para passar o Forja inteiro para o cartão SD, veja o próximo capítulo.");
-        c.p("Quem já usava o Forja", "As pastas antigas, uma para cada console, continuam funcionando. Em Ajustes, toque em Levar os jogos para Forja/Jogos para juntar tudo. O app mostra antes o que vai mudar de lugar, e nada é apagado.");
-        c.p("As outras pastas", "As pastas com o nome de cada console são do app: em Por jogo ele guarda, já separado, o que é de cada jogo, e em Dados fica a memória do console. Você não precisa mexer nelas. Em Forja/DLL vai o Lossless.dll do programa Lossless Scaling, se você tiver comprado, para a geração de quadros LSFG.");
+        c.p("Quem já usava o Forja", "As pastas antigas, uma para cada console, vão sozinhas para Forja/Sistema, em Dados do app, e o que há nelas continua funcionando. Os jogos podem ir para Forja/Jogos: em Ajustes, toque em Levar os jogos para Forja/Jogos. O app mostra antes o que vai mudar de lugar, e nada é apagado.");
+        c.p("A pasta Dados do app", "Fica dentro de Sistema e é do próprio app: a memória de cada console, os jogos de Switch montados e, já separado, o que é de cada jogo. Você não precisa mexer nela, e não a apague.");
         c.p("Copiar do computador", "Ligue o aparelho pelo cabo USB, toque na notificação de USB do Android e escolha Transferir arquivos. No computador, abra a memória interna e a pasta Forja.");
 
         c = novo("cartao", COMECAR, "storage", "O Forja no cartão SD", "Jogos, saves, BIOS e dados, tudo no cartão", true);

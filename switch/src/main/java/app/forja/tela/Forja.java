@@ -43,7 +43,7 @@ public final class Forja {
 
     public static boolean permissao() { return Environment.isExternalStorageManager(); }
     /** A permissão foi dada e a pasta Forja está ao alcance. Com o cartão SD fora, nada é lido, criado nem guardado noutro lugar */
-    public static boolean acesso() { return permissao() && app.forja.core.Lugar.pronto(); }
+    public static boolean acesso() { return permissao() && app.forja.core.Lugar.pronto() && !Arruma.andando; }
 
     static void ouve(Runnable r) { if (!OUVINTES.contains(r)) OUVINTES.add(r); }
     static void deixa(Runnable r) { OUVINTES.remove(r); }
@@ -56,6 +56,7 @@ public final class Forja {
     public static boolean inicio(Activity a) {
         Cartao.vigia(a);
         if (!acesso()) return false;
+        if (!Arruma.pronta(a)) return false;
         ForjaSwitch.prepara(a, PASTAS);
         if (!pronto) {
             pronto = true;
@@ -73,7 +74,7 @@ public final class Forja {
         mudou();
         FUNDO.execute(() -> {
             try {
-                Sistema s = Sistema.examinar(PASTAS.sistema(), PASTAS.dll());
+                Sistema s = Sistema.examinar(PASTAS.sistema());
                 sistema = s;
                 mudou();
                 String[] e = ForjaSwitch.sistema(app, s);
@@ -125,6 +126,9 @@ public final class Forja {
         }
         dev.peanuts.ui.Toasts.makeText(a, "Abra o gerenciador de arquivos em " + p, android.widget.Toast.LENGTH_LONG).show();
     }
+
+    /** "Forja/Sistema/Dados do app/PS2": o caminho de algo da pasta Forja, como a pessoa o vê */
+    static String onde(File f) { File r = PASTAS.raiz; return Pastas.RAIZ + (f.toPath().startsWith(r.toPath()) && !f.equals(r) ? "/" + r.toPath().relativize(f.toPath()) : ""); }
 
     static String tamanho(long b) {
         return b >= 1L << 30 ? String.format(java.util.Locale.getDefault(), "%.1f GB", b / (double) (1L << 30)) : b >= 1 << 20 ? (b >> 20) + " MB" : Math.max(1, b >> 10) + " KB";

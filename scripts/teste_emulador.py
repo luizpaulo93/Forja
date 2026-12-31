@@ -9,6 +9,7 @@ APK, SAIDA = sys.argv[1], sys.argv[2]
 PARTE = os.environ.get("PARTE", "")   # "base": instalar por cima, kits, firmware e reinstalar; "telas": o resto; vazio: tudo
 PAC = "app.forja.emu"
 RAIZ = "/storage/emulated/0/Forja"
+D = RAIZ + "/Sistema/Dados do app"   # as pastas dos consoles, que são do app
 os.makedirs(SAIDA, exist_ok=True)
 linhas, falhas, n = [], [], 0
 
@@ -243,7 +244,9 @@ try:
     sh(f"am force-stop {PAC}"); diz(sh(abre, ok=False).strip()); time.sleep(12)
     confere("inicio", "Todos", "Switch", "PS2")
     arv = sh(f"find {RAIZ} | sort"); diz(arv)
-    for p in ("Sistema", "Jogos", "Saves", "DLL", "PS2/Por jogo", "Switch/Jogos", "Switch/Por jogo", "LEIA-ME.txt"):
+    so = sorted(sh(f"ls {RAIZ}").split()); diz(f"      à vista em Forja: {so}")
+    if so != ["Jogos", "Saves", "Sistema"]: falhas.append(f"à vista em Forja: {so}")
+    for p in ("Sistema", "Jogos", "Saves", *("Sistema/Dados do app/" + x for x in ("PS2/Por jogo", "Switch/Jogos", "Switch/Por jogo", "Wii/Por jogo")), "Sistema/LEIA-ME.txt"):
         if f"{RAIZ}/{p}" not in arv: falhas.append("pasta " + p)
     NO_TUTORIAL = True
     toca("Tutorial", False, 4); confere("tutorial", "Começar", "O que cada console precisa", "Forja/Sistema", "Forja/Jogos", "Forja/Saves")
@@ -264,7 +267,7 @@ try:
         poe(f"{RAIZ}/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
         poe(f"{RAIZ}/Jogos/Outro.iso", iso("SLUS_212.05"))
         time.sleep(12); (toca("Procurar", False, 10) if acha("Procurar", False) else None); confere("ps2-lista", "God of War", "2 jogos", "BIOS")
-        arv = sh(f"find '{RAIZ}/PS2/Por jogo' | sort"); diz(arv)
+        arv = sh(f"find '{D}/PS2/Por jogo' | sort"); diz(arv)
         for p in ("Saves", "Mods", "Texturas", "Traducoes", "Dublagem"):
             if arv.count("/" + p) < 2: falhas.append("pasta por jogo " + p)
         toca("Falta: BIOS do PS2", False); confere("sistema-vazio", "Falta a BIOS", "Faltam as chaves e o firmware")
@@ -275,10 +278,10 @@ try:
         volta(); confere("ps2-com-bios", "God of War")
         toca("God of War II, PlayStation 2", False); confere("pagina-ps2", "Jogar", "Pastas deste jogo", "SCUS-97481")
         p = acha("Updates e DLC"); foto("pagina-ps2-pastas")
-        explica("Mods", "pnach", "Forja/PS2/Por jogo, na pasta do jogo")
+        explica("Mods", "pnach", "Forja/Sistema/Dados do app/PS2/Por jogo, na pasta do jogo")
         explica("Qualidade", "Automático", "passa para Avançado")
         if toca("Qualidade", espera=4): confere("qualidade-ps2", "Economia: .*", "Máximo: .*", "Avançado: .*"); toca("Fluido: .*", False, 4); confere("qualidade-ps2-fluido", r"Fluido\. 2 vezes.*")
-        toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/PS2/Por jogo/"); toca("Fechar", False)
+        toca("Mods"); confere("pasta-mods", "Adicionar arquivo", "Forja/Sistema/Dados do app/PS2/Por jogo/"); toca("Fechar", False)
         if toca("Imagem", espera=25): confere("nucleo-ps2-imagem", "."); diz("processo :ps2 " + (vivo(PAC + ":ps2") or "morto"))
         foto("nucleo-ps2-imagem-2")
         volta(); time.sleep(4); confere("depois-do-nucleo", "Pastas deste jogo|Ajustes só deste jogo")
@@ -290,8 +293,8 @@ try:
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(8)
         # a segunda vez que um jogo de PS2 fecha: o cartão da pasta é velho, o do núcleo é novo, e os dois têm o mesmo tamanho
         velho = "/sdcard/forja-velho.ps2"; sh(f"am force-stop {PAC}"); time.sleep(2)
-        da_pasta = sh(f"ls -d '{RAIZ}/PS2/Por jogo/'*SCUS-97481*").strip() + "/Saves/Cartao de memoria.ps2"; do_nucleo = f"{RAIZ}/PS2/Dados/memcards/SCUS-97481.ps2"
-        sh(f"mkdir -p {RAIZ}/PS2/Dados/memcards"); poe(velho, b"velho" + bytes(8 << 20)); sh(f"cp {velho} '{da_pasta}'; touch -d 2026-01-02T03:04:05 '{da_pasta}'; rm {velho}"); poe(do_nucleo, b"novo." + bytes(8 << 20))
+        da_pasta = sh(f"ls -d '{D}/PS2/Por jogo/'*SCUS-97481*").strip() + "/Saves/Cartao de memoria.ps2"; do_nucleo = f"{D}/PS2/Dados/memcards/SCUS-97481.ps2"
+        sh(f"mkdir -p '{D}/PS2/Dados/memcards'"); poe(velho, b"velho" + bytes(8 << 20)); sh(f"cp {velho} '{da_pasta}'; touch -d 2026-01-02T03:04:05 '{da_pasta}'; rm {velho}"); poe(do_nucleo, b"novo." + bytes(8 << 20))
         adb("root", ok=False); time.sleep(6); adb("wait-for-device")
         P = f"/data/data/{PAC}/shared_prefs/forja.xml"; sh(f"grep -q ps2_aberto {P} || sed -i 's#</map>#<string name=\"ps2_aberto\">SCUS-97481</string></map>#' {P}", ok=False)
         adb("unroot", ok=False); time.sleep(6); adb("wait-for-device")
@@ -361,7 +364,7 @@ try:
     toca("PS2", False, 5); foto("deitado-ps2")
     sh("cmd uimode night no; settings put system user_rotation 0", ok=False); time.sleep(4)
     # desinstalar e instalar de novo: a pasta Forja fica, e o app relê a BIOS dela
-    adb("uninstall", PAC); diz("depois de desinstalar:\n" + sh(f"ls {RAIZ} {RAIZ}/Sistema '{RAIZ}/PS2/Por jogo'", ok=False))
+    adb("uninstall", PAC); diz("depois de desinstalar:\n" + sh(f"ls {RAIZ} {RAIZ}/Sistema '{D}/PS2/Por jogo'", ok=False))
     adb("install", APK, t=600); sh(abre, ok=False); time.sleep(12); confere("reinstalado-sem-permissao", "Falta uma permissão")
     sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow"); sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(14)
     toca("PS2", False, 5); confere("reinstalado", "2 jogos", "God of War")

@@ -98,7 +98,7 @@ final class LevaJogos {
         c.setOrientation(LinearLayout.VERTICAL);
         if (m.passos.isEmpty()) PUi.add(c, PUi.body(a, m.ficam.isEmpty() ? "Não há nada nas pastas antigas." : "Não há nada para levar. O que está nas pastas antigas continua funcionando lá."), 0);
         else {
-            PUi.add(c, PUi.body(a, "Agora os jogos de todos os consoles ficam juntos em Forja/Jogos, com as atualizações, DLC, traduções e mods. O app pode levar os seus para lá. Nada é copiado nem apagado, e saves, ajustes e capas continuam nos jogos. Se preferir, as pastas antigas continuam valendo."), 0);
+            PUi.add(c, PUi.body(a, "Agora os jogos de todos os consoles ficam juntos em Forja/Jogos, com as atualizações, DLC, traduções e mods. O app pode levar os seus para lá. Nada é copiado nem apagado, e saves, ajustes e capas continuam nos jogos. Se preferir deixar como está, eles continuam funcionando em Forja/Sistema/Dados do app, na pasta de cada console."), 0);
             PUi.add(c, PUi.section(a, "Vai para Forja/Jogos"), 18);
             LinearLayout q = PUi.listCard(a);
             for (Map.Entry<Console, List<String>> e : m.vao.entrySet()) Tela.linha(q, "folder_games", e.getKey().pasta + ": " + (e.getValue().size() == 1 ? "1 item" : e.getValue().size() + " itens"), lista(e.getValue(), 12), (View.OnClickListener) null).value.setMaxLines(20);

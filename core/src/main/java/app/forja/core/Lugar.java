@@ -53,6 +53,7 @@ public final class Lugar {
     /** Tem cara de pasta Forja: as três de agora, ou as de cada console, de até o 0.1.8 */
     public static boolean parece(File d) {
         int n = 0;
+        if (d.getName().equals(Pastas.APP)) return false;   // a de dentro de Sistema tem as mesmas pastas de console
         for (String s : new String[] {Pastas.SISTEMA, Pastas.JOGOS, Pastas.SAVES, Pastas.DLL}) if (new File(d, s).isDirectory()) n++;
         for (Pastas.Console c : Pastas.Console.values()) if (new File(d, c.pasta + "/" + Pastas.POR_JOGO).isDirectory() || new File(d, c.pasta + "/" + Pastas.JOGOS).isDirectory()) n++;
         return n >= 2;
@@ -60,7 +61,10 @@ public final class Lugar {
 
     /** Apontar a pasta Forja, a que está em volta dela ou uma de dentro dá no mesmo. Sem nenhuma, a que vai ser criada ali */
     public static File acha(File d) {
-        for (File x = d; x != null && x.getParentFile() != null; x = x.getParentFile()) if (parece(x)) return x;
+        for (File x = d; x != null && x.getParentFile() != null; x = x.getParentFile()) {
+            if (x.getName().equals(Pastas.APP) && x.getParentFile().getName().equals(Pastas.SISTEMA) && x.getParentFile().getParentFile() != null) return x.getParentFile().getParentFile();
+            if (parece(x)) return x;
+        }
         File f = new File(d, Pastas.RAIZ);
         if (f.isDirectory() || d.getName().equalsIgnoreCase(Pastas.RAIZ)) return f.isDirectory() ? f : d;
         File[] l = d.listFiles(File::isDirectory);

@@ -6,7 +6,8 @@ import xml.etree.ElementTree as ET
 
 APK, SAIDA = sys.argv[1], sys.argv[2]
 PAC, RAIZ = "app.forja.emu", "/storage/emulated/0/Forja"
-CARTAO = RAIZ + "/PS2/Dados/memcards/SCUS-97481.ps2"
+D = RAIZ + "/Sistema/Dados do app"   # as pastas dos consoles, que são do app
+CARTAO = D + "/PS2/Dados/memcards/SCUS-97481.ps2"
 WONDER = "010015100B514000"
 os.makedirs(SAIDA, exist_ok=True)
 linhas, falhas, fotos = [], [], [0]
@@ -66,7 +67,7 @@ class Celular:
         s.sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
         s.sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     def saves(s): return s.toca(r"Ajustes \(X\)", False, 4) and s.toca("Saves", True, 6)
-    def zips(s, d=RAIZ): return [x for x in s.sh(f"ls {d}", ok=False).split("\n") if x.strip().startswith("savesforja")]
+    def zips(s, d=RAIZ + "/Saves"): return [x for x in s.sh(f"ls {d}", ok=False).split("\n") if x.strip().startswith("savesforja")]
 
 
 def certo(o_que, bom):
@@ -120,9 +121,9 @@ def dois_aparelhos():
         x.abre(30); x.abre(20)
     def onde(x, k):
         c = ITENS[k]
-        if "*" not in c: return f"{RAIZ}/{c}"
-        d = x.sh(f"cd {RAIZ}; ls -d {c[:c.index('/Saves')].replace(' ', chr(92) + ' ')} 2>/dev/null | head -1", ok=False).strip()
-        return f"{RAIZ}/{d}{c[c.index('/Saves'):]}" if d else None
+        if "*" not in c: return f"{D}/{c}"
+        d = x.sh(f"cd '{D}'; ls -d {c[:c.index('/Saves')].replace(' ', chr(92) + ' ')} 2>/dev/null | head -1", ok=False).strip()
+        return f"{D}/{d}{c[c.index('/Saves'):]}" if d else None
     def dado(k, n): return cartao(2 + n, f"partida {n}") if k == "PS2" else (f"{k} partida {n} " * 60).encode()
     def joga(x, ks, n, hora=None):
         for k in ks:
@@ -142,7 +143,7 @@ def dois_aparelhos():
     # a cópia velha por cima não desfaz nada
     copia(a, b, "pasta-de-novo"); confere_(b, TODOS, 12, "copiar de novo"); certo("nenhum save se perdeu", int(b.sh(f"find {RAIZ}/Saves -name '*.forjasave' | wc -l")) >= int(n) + len(TODOS))
     # o ponto exato do PS2 vai junto
-    a.poe(f"{RAIZ}/PS2/Dados/sstates/SCUS-97481 (2F123FD8).autosave.p2s", b"ponto do celular" * 700, int(time.time())); a.abre(20); a.abre(14); copia(a, b, "ponto-copiado"); b.toca("God of War II, PlayStation 2", True, 4); b.confere("ponto-do-outro", "Continuar de onde parou")
+    a.poe(f"{D}/PS2/Dados/sstates/SCUS-97481 (2F123FD8).autosave.p2s", b"ponto do celular" * 700, int(time.time())); a.abre(20); a.abre(14); copia(a, b, "ponto-copiado"); b.toca("God of War II, PlayStation 2", True, 4); b.confere("ponto-do-outro", "Continuar de onde parou")
     # os dois jogam separados, e o relógio do tablet está três dias adiantado
     b.adb("root", ok=False); time.sleep(6); b.adb("wait-for-device"); b.sh("settings put global auto_time 0; date $(date -d @$(($(date +%s) + 259200)) +%m%d%H%M%Y.%S)", ok=False); diz("relógio do tablet: " + b.sh("date").strip())
     S = ["Super Nintendo", "Wii"]
@@ -164,7 +165,7 @@ def dois_aparelhos():
         # sem internet, nada quebra; ao voltar, segue
         a.adb("reverse", "--remove", "tcp:8123"); joga(a, ["PS2"], 33); a.saves(); a.confere("conta-sem-internet", "Os saves daqui estão guardados", "sem internet"); a.adb("reverse", "tcp:8123", "tcp:8123"); a.abre(30); b.abre(30); confere_(b, ["PS2"], 33, "conta Google, depois de ficar sem internet")
         # um aparelho novo, sem nada, traz tudo da conta
-        b.adb("uninstall", PAC); b.sh(f"rm -rf {RAIZ}/Saves {RAIZ}/PS2 '{RAIZ}/Super Nintendo'"); b.instala(); b.abre(25); b.saves(); b.toca("Conta Google", True, 3); b.toca("Escolher a conta", False, 45); b.abre(25); confere_(b, ["PS2"], 33, "conta Google, aparelho novo")
+        b.adb("uninstall", PAC); b.sh(f"rm -rf {RAIZ}/Saves '{D}/PS2' '{D}/Super Nintendo'"); b.instala(); b.abre(25); b.saves(); b.toca("Conta Google", True, 3); b.toca("Escolher a conta", False, 45); b.abre(25); confere_(b, ["PS2"], 33, "conta Google, aparelho novo")
     finally: d.kill(); log.close()
 
 
@@ -176,13 +177,13 @@ try:
         x.instala()
         x.abre(10)
         x.poe(f"{RAIZ}/Jogos/Jogo de teste.iso", iso("SCUS_974.81"))
-        x.sh(f"mkdir -p {RAIZ}/Sistema {RAIZ}/Switch/Jogos"); x.adb("push", "mentira/novas.keys", RAIZ + "/Sistema/prod.keys"); x.adb("push", "mentira/fw", RAIZ + "/Sistema/Firmware.23.6.0")
-        for f in sorted(os.listdir("mentira/jogo")): x.adb("push", "mentira/jogo/" + f, RAIZ + "/Switch/Jogos/")
+        x.sh(f"mkdir -p {RAIZ}/Sistema '{D}/Switch/Jogos'"); x.adb("push", "mentira/novas.keys", RAIZ + "/Sistema/prod.keys"); x.adb("push", "mentira/fw", RAIZ + "/Sistema/Firmware.23.6.0")
+        for f in sorted(os.listdir("mentira/jogo")): x.adb("push", "mentira/jogo/" + f, D + "/Switch/Jogos/")
     a.poe(f"{RAIZ}/Jogos/Outro.iso", iso("SLUS_212.05"))   # só no celular
     b.poe(CARTAO, branco, agora)   # um cartão em branco, mais novo que qualquer save: não pode ganhar
     a.poe(CARTAO, c1, agora - 7200); a.poe(CARTAO.replace("SCUS-97481", "SLUS-21205"), cartao(1, "outro jogo"), agora - 7000)
     a.abre(30); a.abre(20)
-    pj = a.sh(f"ls -d {RAIZ}/Switch/Por*/*{WONDER}* 2>/dev/null", ok=False).strip().split("\n")[0]
+    pj = a.sh(f"ls -d {RAIZ}/Sistema/Dados*/Switch/Por*/*{WONDER}* 2>/dev/null", ok=False).strip().split("\n")[0]
     diz("pasta do Wonder: " + pj)
     if certo("celular: a pasta do jogo de Switch existe", bool(pj)):
         a.poe(pj + "/Saves/dados/progresso.sav", b"mundo 1" * 100, agora - 3600); a.sh(f"mkdir -p '{pj}/Saves/vazia'")
@@ -193,13 +194,13 @@ try:
     if a.toca("God of War.*", True, 5): a.confere("historia", "no jogo agora", "Cartão de memória")
     a.sh("input keyevent 4"); time.sleep(2)
     # o ponto exato: um mais novo que o cartão aparece na página do jogo e no cartão Continuar; um mais velho não
-    PONTO = f"{RAIZ}/PS2/Dados/sstates/SCUS-97481 (2F123FD8).autosave.p2s"; a.sh(f"mkdir -p {RAIZ}/PS2/Dados/sstates")
+    PONTO = f"{D}/PS2/Dados/sstates/SCUS-97481 (2F123FD8).autosave.p2s"; a.sh(f"mkdir -p '{D}/PS2/Dados/sstates'")
     a.poe(PONTO, b"ponto de mentira" * 500, agora - 60); a.abre(14); a.toca("God of War II, PlayStation 2", True, 4); a.confere("ponto-exato", "Continuar de onde parou", "Abrir pelo save do jogo", "Ponto guardado")
     a.poe(PONTO, b"ponto de mentira" * 500, agora - 90000); a.abre(14); a.toca("God of War II, PlayStation 2", True, 4); certo("celular: um ponto mais velho que o save não é oferecido", not any("Continuar de onde parou" in t for t in a.textos())); a.foto("ponto-velho")
     a.poe(PONTO, b"ponto de mentira" * 500, agora - 60); a.abre(20); a.saves()
     if a.toca("Criar arquivo de saves", True, 12): a.confere("arquivo", "Arquivo de saves pronto", r"savesforja-\d{4}-\d\d-\d\d_\d\d-\d\d\.zip", "Compartilhar"); a.toca("Fechar", False)
-    z = a.zips(); certo(f"um arquivo só na pasta Forja: {z}", len(z) == 1)
-    a.adb("pull", f"{RAIZ}/{z[0].strip()}", "levar.zip"); diz("no arquivo: " + str([x for x in subprocess.run(["unzip", "-l", "levar.zip"], capture_output=True, text=True).stdout.split("\n") if x.strip()][:40]))
+    z = a.zips(); certo(f"um arquivo só em Forja/Saves: {z}", len(z) == 1)
+    a.adb("pull", f"{RAIZ}/Saves/{z[0].strip()}", "levar.zip"); diz("no arquivo: " + str([x for x in subprocess.run(["unzip", "-l", "levar.zip"], capture_output=True, text=True).stdout.split("\n") if x.strip()][:40]))
     # no outro aparelho: primeiro um arquivo estragado, depois o certo com o nome que o Android dá a uma cópia
     d = open("levar.zip", "rb").read()
     b.poe("/sdcard/Download/savesforja-2026-01-01_00-00.zip", d[:len(d) // 2])
@@ -207,7 +208,7 @@ try:
     b.poe("/sdcard/Download/savesforja-2026-12-28_14-47 (1).zip", d)
     b.abre(35); b.foto("chegou")
     certo("tablet: o save mais recente do PS2 entrou sozinho", b.sha(CARTAO) == sha(c2))
-    pb = b.sh(f"ls -d {RAIZ}/Switch/Por*/*{WONDER}* 2>/dev/null", ok=False).strip().split("\n")[0]
+    pb = b.sh(f"ls -d {RAIZ}/Sistema/Dados*/Switch/Por*/*{WONDER}* 2>/dev/null", ok=False).strip().split("\n")[0]
     certo("tablet: o save do Switch entrou", b.sha(pb + "/Saves/dados/progresso.sav") == sha(b"mundo 1" * 100))
     certo("tablet: a pasta vazia do save veio junto", "vazia" in b.sh(f"ls '{pb}/Saves'", ok=False) and ".forja" not in b.sh(f"ls -A '{pb}/Saves/vazia'", ok=False))
     b.saves(); b.confere("saves", "God of War", "3 saves guardados", "jogos que não estão neste aparelho")
@@ -217,11 +218,11 @@ try:
     a.poe(CARTAO, cartao(2, "fase 2 e meia"), agora - 300)
     b.abre(20); b.saves()
     if b.toca("Criar arquivo de saves", True, 12): b.toca("Fechar", False)
-    z = b.zips(); b.adb("pull", f"{RAIZ}/{z[-1].strip()}", "volta.zip")
+    z = b.zips(); b.adb("pull", f"{RAIZ}/Saves/{z[-1].strip()}", "volta.zip")
     a.adb("push", "volta.zip", "/sdcard/Download/" + z[-1].strip())
     a.abre(35); a.foto("voltou")
     certo("celular: ficou com o save do tablet, o mais recente", a.sha(CARTAO) == sha(c3))
-    certo("celular: a cópia na pasta do jogo também", a.sh(f"cat {RAIZ}/PS2/Por*/*SCUS-97481*/Saves/Cartao*.ps2 | sha256sum", ok=False).split(" ")[0] == sha(c3))
+    certo("celular: a cópia na pasta do jogo também", a.sh(f"cat {RAIZ}/Sistema/Dados*/PS2/Por*/*SCUS-97481*/Saves/Cartao*.ps2 | sha256sum", ok=False).split(" ")[0] == sha(c3))
     a.saves(); a.confere("saves-4", "5 saves guardados")
     # voltar ao primeiro de todos
     if a.toca("God of War.*", True, 5):

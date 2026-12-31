@@ -108,7 +108,7 @@ public final class PaginaSaves extends Activity {
         if (ContaGoogle.existe(this)) Tela.linha(l, "sync", "Conta Google", ContaGoogle.linha(this), v -> ContaGoogle.toca(this));
         Tela.linha(l, "folder", "Copiar a pasta Saves", "Copie a pasta Forja/Saves deste aparelho por cima da do outro. O app descobre de que jogo é cada save", v -> Tutorial.abre(this, "saves_pasta"));
         Tela.linha(l, "save_up", "Criar arquivo de saves", "Um arquivo só, com os saves de todos os jogos, de todos os consoles", v -> cria());
-        Tela.linha(l, "save_down", "Trazer um arquivo de saves", "O app já acha sozinho um savesforja na pasta Forja ou em Download. Aqui você escolhe um de outro lugar", v -> escolhe(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), TRAZER));
+        Tela.linha(l, "save_down", "Trazer um arquivo de saves", "O app já acha sozinho um savesforja em Forja/Saves ou em Download. Aqui você escolhe um de outro lugar", v -> escolhe(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), TRAZER));
         long quando = SavesForja.ultimaVez(this);
         Tela.linha(l, "sync", "Sincronizar sozinho", SavesForja.lugar(this) == null ? "Desligado. Outro jeito, sem ligar a conta: um arquivo ou uma pasta que os aparelhos veem"
                 : "Em " + SavesForja.nomeDoLugar(this) + (quando > 0 ? ". Última vez: " + ha(quando) : ". Ainda não enviou"), v -> sincronizar());
@@ -159,7 +159,7 @@ public final class PaginaSaves extends Activity {
                 e.fecha();
                 if (isFinishing() || isDestroyed()) return;
                 if (f == null) { new Sheet(this).setTitle("O arquivo não foi criado").setMessage(m + ".").setPositiveButton("OK", null).show(); return; }
-                new Sheet(this).setTitle("Arquivo de saves pronto").setMessage(f.getName() + "\n" + Forja.tamanho(f.length()) + ", na pasta Forja.\n\nMande para o outro aparelho e abra o Forja lá: ele acha o arquivo em Download e coloca os saves nos jogos. Não precisa descompactar.")
+                new Sheet(this).setTitle("Arquivo de saves pronto").setMessage(f.getName() + "\n" + Forja.tamanho(f.length()) + ", em Forja/Saves.\n\nMande para o outro aparelho e abra o Forja lá: ele acha o arquivo em Download e coloca os saves nos jogos. Não precisa descompactar.")
                         .setPositiveButton("Compartilhar", (q, w) -> compartilha(f)).setNeutralButton("Abrir a pasta", (q, w) -> Forja.abrePasta(this, f.getParentFile())).setNegativeButton("Fechar", null).show();
                 pede();
             });

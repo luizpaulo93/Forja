@@ -1,3 +1,11 @@
+## Forja 0.1.10
+
+- Na pasta Forja ficam à vista só três pastas: Sistema, Jogos e Saves. As de cada console, que são do próprio app, foram para dentro de Sistema, em Dados do app. O app faz isso sozinho ao abrir, sem perder saves, mods, texturas nem jogos de Switch montados.
+- O Lossless.dll agora vai em Forja/Sistema.
+- O arquivo único de saves agora é criado em Forja/Saves.
+- Antes de passar o Forja para o cartão SD, o app testa se o cartão aceita gravar. Se ele falhar, a troca para, diz o motivo e nada muda no aparelho.
+- Jogos de Switch montados e ajustes dos consoles deixam de depender da pasta de antes depois da troca de lugar.
+
 ## Forja 0.1.9
 
 - Três pastas para o app inteiro: Sistema, para a BIOS, as chaves e o firmware; Jogos, para todo o resto, de todos os consoles junto; e Saves.

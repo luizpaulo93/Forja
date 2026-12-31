@@ -13,14 +13,14 @@ import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/** O arquivo de saves que a pessoa compartilha, só para ler e só ele: savesforja-*.zip da pasta Forja. A permissão é a do próprio Compartilhar, uma vez */
+/** O arquivo de saves que a pessoa compartilha, só para ler e só ele: savesforja-*.zip de Forja/Saves. A permissão é a do próprio Compartilhar, uma vez */
 public final class SavesProvider extends ContentProvider {
     static Uri uri(Context c, File zip) { return Uri.parse("content://" + c.getPackageName() + ".saves/" + Uri.encode(zip.getName())); }
 
     private static File arquivo(Uri u) throws FileNotFoundException {
         String n = u.getLastPathSegment();
         if (u.getPathSegments().size() != 1 || n == null || !n.matches("savesforja-[0-9_-]{1,30}\\.zip")) throw new FileNotFoundException(String.valueOf(u));
-        File f = new File(Forja.PASTAS.raiz, n);
+        File f = new File(SavesForja.pasta(), n);
         if (!f.isFile()) throw new FileNotFoundException(n);
         return f;
     }

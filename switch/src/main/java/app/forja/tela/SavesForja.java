@@ -245,7 +245,7 @@ final class SavesForja {
     private static void arruma(Context c) throws IOException {
         Historico h = historico();
         diz("Lendo a pasta Saves…");
-        File velhos = new File(Forja.PASTAS.raiz, ANTIGOS);
+        File velhos = new File(Forja.PASTAS.app(), ANTIGOS);
         try { int n = h.converte(velhos); if (n > 0) Log.i(Forja.TAG, n + " save(s) na pasta de cada jogo; a cópia de antes está em " + velhos); }
         catch (IOException | RuntimeException e) { falhou("Os saves guardados ainda não foram para a pasta nova: " + e.getMessage() + ". Nenhum foi perdido; o app tenta de novo depois.", e); }
         h.arruma();
@@ -407,11 +407,11 @@ final class SavesForja {
     }
     private static boolean vaiNoArquivo(Registro r, boolean ultimo) { return ultimo || !estado(r.item); }
 
-    /** O arquivo para levar, na pasta Forja: um só, então o anterior sai depois de o novo ser conferido e só se tudo dele já está no histórico */
+    /** O arquivo para levar, em Forja/Saves: um só, então o anterior sai depois de o novo ser conferido e só se tudo dele já está no histórico */
     static File cria(Context c) throws IOException {
         guarda(c);
-        List<File> antes = Historico.procura(Forja.PASTAS.raiz);
-        File z = escreve(c, Forja.PASTAS.raiz);
+        List<File> antes = Historico.procura(pasta());
+        File z = escreve(c, pasta());
         p(c).edit().putString("visto " + z.getName(), z.length() + ":" + z.lastModified()).commit();
         for (File f : antes) if (f.isFile() && !f.equals(z)) { junta(c, f); Files.deleteIfExists(f.toPath()); }
         return z;

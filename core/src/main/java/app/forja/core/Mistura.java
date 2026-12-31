@@ -74,7 +74,7 @@ public final class Mistura {
         if (f.isDirectory()) { String[] l = f.list(); int k = 0; if (l != null) for (String x : l) if (x.endsWith(".nca")) k++; return k >= 20 ? "é o firmware do Switch" + fim : null; }
         if (n.endsWith(".keys") || n.equals("prod.txt")) return "são as chaves do Switch" + fim;
         if (n.equals("keys.txt")) return "são as chaves dos discos de Wii U" + fim;
-        if (n.equals("lossless.dll")) return "é o arquivo da geração de quadros. Ponha em Forja/DLL";
+        if (n.equals("lossless.dll")) return "é o arquivo da geração de quadros. Ponha em Forja/Sistema";
         if (n.matches(".*\\.(bin|rom0?)") && f.length() >= 1 << 20 && f.length() <= 16 << 20) try { if (Sistema.lerBios(f) != null) return "é a BIOS do PS2" + fim; } catch (IOException e) { /* não é */ }
         if (n.endsWith(".zip")) try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(f)) {
             int k = 0;
