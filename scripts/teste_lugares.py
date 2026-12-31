@@ -9,7 +9,12 @@ baixa = lambda u: urllib.request.urlopen("https://raw.githubusercontent.com/Pete
 def pagina(nome, *alvos):
     a.abre(22)
     if not (a.toca(r"Ajustes \(X\)", False, 4) and a.toca("Aparelho ou cartão SD", True, 5)): return False
-    a.confere(nome, *alvos); return True
+    a.foto(nome); t = "\n".join(a.textos())
+    for _ in range(3): a.sh(f"input swipe {a.w // 2} {int(a.h * .8)} {a.w // 2} {int(a.h * .35)} 400"); time.sleep(1); t += "\n" + "\n".join(a.textos())   # a página inteira, de cima até embaixo
+    for x in alvos: certo(f"{nome}: {x}", re.search(x, t, re.I) is not None)
+    diz(f"      na página: {list(dict.fromkeys(t.splitlines()))}")
+    for _ in range(4): a.sh(f"input swipe {a.w // 2} {int(a.h * .35)} {a.w // 2} {int(a.h * .85)} 200")
+    time.sleep(1); return True
 def ate(*alvos, t=60):
     t0 = time.time()
     while time.time() - t0 < t:

@@ -1018,7 +1018,7 @@ public final class Library {
                 if (!Upstream.hasProfile(entry.titleId)) return NO_PROFILE;
                 if (title != null && title.versionState == LibraryScanner.VersionState.FILE_GONE) return BUILD;
                 if (title == null && directMissing()) return BUILD;
-                if (gone(entry.gameDir) && title != null && title.status != LibraryScanner.Status.READY) return BUILD;   // o montado sumiu e o original está aqui: é só montar
+                if (title != null && title.status != LibraryScanner.Status.READY && (gone(entry.gameDir) || title.launch == null && !new File(entry.gameDir).exists())) return BUILD;   // o montado sumiu e o original está aqui: é só montar
                 return READY;
             }
             return title.status == LibraryScanner.Status.READY ? READY : title.status == LibraryScanner.Status.BUILD ? BUILD : NO_PROFILE;
@@ -1068,6 +1068,9 @@ public final class Library {
             LibraryScanner.Title hit = null;
             for (LibraryScanner.Title t : titles)
                 if (t.launch != null && samePath(e.gameDir, t.launch.getPath()) && !Upstream.otherProgram(e.titleId, t.titleId, e.gameDir)) { hit = t; break; }
+            // Forja: a cópia montada sumiu e o original está de volta: é um jogo só, para montar de novo
+            if (hit == null && !new File(e.gameDir).exists()) for (LibraryScanner.Title t : titles)
+                if (t.launch == null && t.titleId.equalsIgnoreCase(e.titleId) && !taken.contains(t)) { hit = t; break; }
             if (hit != null) taken.add(hit);
             out.add(new Row(g, e, hit));
         }

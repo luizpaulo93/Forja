@@ -9,5 +9,8 @@ powerpc-eabi-gcc $C -mogc -D__gamecube__ prova.c -o /tmp/gc.elf -L$L/lib/cube -l
 powerpc-eabi-gcc $C -mrvl -DHW_RVL -D__wii__ prova.c -o /tmp/wii.elf -L$L/lib/wii -lwiiuse -lbte -logc -lm
 elf2dol /tmp/gc.elf "saida/Prova de GameCube.dol"; elf2dol /tmp/wii.elf "saida/Prova de Wii.dol"
 for i in "gc -mogc -D__gamecube__ cube -logc GameCube" "wii -mrvl -DHW_RVL,-D__wii__ wii -lwiiuse,-lbte,-logc Wii"; do set -- $i
-powerpc-eabi-gcc $C $2 ${3//,/ } -DJOGADORES prova.c -o /tmp/j$1.elf -L$L/lib/$4 ${5//,/ } -lm && elf2dol /tmp/j$1.elf "saida/Quatro jogadores de $6.dol"; done
+J="$C $2 ${3//,/ } -DJOGADORES prova.c -o /tmp/j$1.elf -L$L/lib/$4 ${5//,/ } -lm"
+{ [ $1 = wii ] && powerpc-eabi-gcc -DFILA -Wl,--wrap=__lwp_heap_allocate $J && echo "$1: com a fila maior"; } || powerpc-eabi-gcc $J
+elf2dol /tmp/j$1.elf "saida/Quatro jogadores de $6.dol"
+done
 chmod -R a+rwX saida; ls -l saida

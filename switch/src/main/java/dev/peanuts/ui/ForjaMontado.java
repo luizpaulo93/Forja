@@ -56,6 +56,26 @@ public final class ForjaMontado {
 
     // ---- Na página do jogo ----
 
+    /** O arquivo com que o jogo abre não está mais lá */
+    static boolean falta(String jogo) {
+        if (jogo == null || jogo.isEmpty()) return false;
+        File f = new File(jogo);
+        return !f.exists() || !faltam(f).isEmpty();
+    }
+    private static List<File> faltam(File jogo) { return NspDirect.isDirect(jogo) ? NspDirect.missingFiles(jogo) : new ArrayList<>(); }
+
+    /** Na página do jogo, antes dos cartões dela: o arquivo que falta, ou que o original já pode sair. O resto do assunto fica em Montar */
+    static void naPagina(Activity a, LinearLayout box, GamePage.Facts f, boolean falta) {
+        Library lib = Library.now();
+        LibraryScanner.Title t = lib == null || f.titleId == null ? null : lib.title(f.titleId);
+        if (t == null || t.base == null || lib.building(f.titleId)) return;
+        if (falta) {
+            List<File> l = faltam(new File(f.gameDir));
+            if (l.isEmpty() && t.base.file.exists()) return;   // o original está aqui: o botão da página já é o de montar
+            sumiu(a, box, 14, t, l, () -> { Library.removeEntry(a, f.gameDir); if (f.close != null) f.close.run(); });
+        } else if (!originais(t).isEmpty()) pronto(a, box, 14, t, f.again, () -> {});
+    }
+
     /** Antes de montar: o que vai ficar no aparelho. podeDireto: o porquê de este jogo não poder ficar só com o original, ou nulo */
     static void escolha(Activity a, LinearLayout box, int gap, String naoPode, Runnable refaz) {
         LinearLayout c = PUi.card(a);
