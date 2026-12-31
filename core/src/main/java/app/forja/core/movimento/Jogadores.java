@@ -41,6 +41,8 @@ public final class Jogadores {
 
     public void le(int j, long nanos, float[] g) { um[j].segura.le(nanos, g); }
     public void sensores(int j, long nanos, float[] m) { um[j].segura.sensores(nanos, m); }
+    /** m tem 7 lugares: o último é quanto o controle está girado em volta da linha para onde aponta */
+    public void sensoresSemRolar(int j, long nanos, float[] m) { um[j].segura.sensoresSemRolar(nanos, m); }
     public void outraMao(int j, long nanos, float[] m) { um[j].livre.sensores(nanos, m); }
 
     /** Uma leitura da câmera. nanos é a hora em que a imagem foi feita */

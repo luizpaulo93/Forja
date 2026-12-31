@@ -116,6 +116,41 @@ public class MovimentoTest {
         assertEquals(0, s[3], 0.1);
     }
 
+    /** A mão com a palma para baixo, ou girando: o giro em volta da linha sai à parte, a gravidade fica reta, e juntar os dois dá o que o sensor marcaria */
+    @Test public void oGiroDaMaoSaiAParte() {
+        for (double r : new double[] {Math.PI / 2, -Math.PI / 2, 0.5, -2.5}) {
+            MaoEmControle m = new MaoEmControle(true);
+            for (int i = 0; i < 60; i++) m.ponto(rolada(r), (long) i * QUADRO);
+            float[] a = new float[6], s = new float[7];
+            for (int i = 0; i < 50; i++) { long t = 60L * QUADRO + i * 10_000_000L; m.sensoresSemRolar(t, s); m.sensores(t, a); }
+            assertEquals(r, s[6], 0.02);
+            assertEquals(0, s[0], 0.2); assertEquals(9.8, s[2], 0.2); assertEquals(0, s[4], 0.05);
+            assertEquals("girado para a direita, a direita do controle fica para baixo", -9.8 * Math.sin(r), a[0], 0.2);
+            assertEquals(9.8 * Math.cos(r), a[2], 0.2);
+        }
+        double w = 3;   // girando sem parar: o giro todo sai pela parte tirada, também na volta de PI para -PI
+        MaoEmControle m = new MaoEmControle(true);
+        float[] s = new float[7]; double antes = 0, soma = 0, pior = 0; int q = 0;
+        for (int i = 0; i < 300; i++) {
+            long t = i * 8_000_000L;
+            while ((long) q * QUADRO <= t) { m.ponto(rolada(w * q * QUADRO / 1e9), (long) q * QUADRO); q++; }
+            m.sensoresSemRolar(t, s);
+            if (i > 40) { double d = s[6] - antes; soma += d < -Math.PI ? d + 2 * Math.PI : d; pior = Math.max(pior, Math.abs(s[4])); }
+            antes = s[6];
+        }
+        assertEquals(w * 259 * 0.008, soma, 0.3);
+        assertTrue("sobra de giro " + pior, pior < 1.5);
+    }
+    /** Apontando para a câmera, com o controle girado r em volta da própria linha */
+    private static AchaCorpo.Corpo rolada(double r) {
+        AchaCorpo.Corpo c = pessoa(-0.3, -0.3, 0, 0, -1);
+        for (int p : new int[] {18, 20}) {
+            float x = c.mx[p] - c.mx[16], y = c.my[p] - c.my[16];   // a pessoa olha para a câmera: a direita dela é a esquerda da imagem, e y cresce para baixo
+            c.mx[p] = c.mx[16] + (float) (x * Math.cos(r) + y * Math.sin(r)); c.my[p] = c.my[16] + (float) (y * Math.cos(r) - x * Math.sin(r));
+        }
+        return c;
+    }
+
     @Test public void paradoNoAndroidMarcaAGravidadeParaCima() {
         MaoEmControle m = new MaoEmControle(true);
         for (int i = 0; i < 60; i++) m.ponto(pessoa(-0.3, -0.3, 0, 0, -1), (long) i * QUADRO);

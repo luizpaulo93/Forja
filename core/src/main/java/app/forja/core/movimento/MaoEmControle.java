@@ -25,6 +25,8 @@ public final class MaoEmControle {
     /** Aceleração em g e giro em rad/s, nos eixos do controle: esquerda, para fora dos botões, frente */
     private final float[] alvo = {0, -1, 0, 0, 0, 0}, saida = {0, -1, 0, 0, 0, 0};
     private long ultimaSaida = Long.MIN_VALUE;
+    /** Quanto o controle está girado em volta da linha para onde aponta, em rad: positivo para a direita, 0 com os botões para cima */
+    private double rola, rolaSaida, rolaRapidez;
 
     public MaoEmControle(boolean direita) { lado = direita ? 1 : 0; }
 
@@ -87,11 +89,28 @@ public final class MaoEmControle {
         m[3] = -saida[3]; m[4] = saida[5]; m[5] = saida[4];
     }
 
+    /**
+     * O mesmo que sensores, com o que vem de o controle estar girado em volta da própria linha tirado e posto à parte, em m[6] (de -PI a PI, positivo para a direita).
+     * Quem recebe gira tudo de volta. Serve ao motor que calcula também onde o controle aponta: a mira e a gravidade precisam contar o mesmo giro ao jogo
+     */
+    public synchronized void sensoresSemRolar(long nanos, float[] m) {
+        sensores(nanos, m);
+        float c = (float) Math.cos(rolaSaida), s = (float) Math.sin(rolaSaida), x = m[0], z = m[2];
+        m[0] = c * x + s * z; m[2] = c * z - s * x;
+        m[4] -= rolaRapidez;
+        m[6] = (float) rolaSaida;
+    }
+
     private void anda(long nanos) {
         double dt = ultimaSaida == Long.MIN_VALUE ? 1 : Math.max(0, (nanos - ultimaSaida) / 1e9);
         ultimaSaida = nanos;
         float k = (float) (1 - Math.exp(-dt / 0.012));
         for (int a = 0; a < 6; a++) saida[a] += (alvo[a] - saida[a]) * k;
+        // segue o giro medido, sem os degraus de uma leitura da câmera para a outra, e volta aos poucos para o ângulo que ela viu
+        double d = saida[5] * Math.min(dt, 0.1) + volta(rola - rolaSaida) * (1 - Math.exp(-dt / 0.08)), mais = 20 * dt;   // mais rápido do que isso é a conta que pulou, e não a mão
+        d = Math.max(-mais, Math.min(mais, d));
+        rolaSaida = volta(rolaSaida + d);
+        rolaRapidez = dt > 0 && dt < 0.1 ? d / dt : 0;
     }
 
     /** O giro que leva a direção da leitura passada à de agora, no tempo entre as duas */
@@ -110,6 +129,8 @@ public final class MaoEmControle {
         alvo[0] = limita(-escalar(forca, esquerda) / G);
         alvo[1] = limita(-escalar(forca, cima) / G);
         alvo[2] = limita(-escalar(forca, frente) / G);
+        // com o controle quase a prumo não há lado para onde estar girado: fica o de antes
+        if (Math.hypot(esquerda[1], cima[1]) > 0.3) rola = Math.atan2(esquerda[1], cima[1]);
     }
 
     private void endireita() {
@@ -136,6 +157,7 @@ public final class MaoEmControle {
 
     private static float[] ponta(AchaCorpo.Corpo c, int de, int ate) { return new float[] {c.mx[ate] - c.mx[de], -(c.my[ate] - c.my[de]), -(c.mz[ate] - c.mz[de])}; }
     private static float[] une(float[] a, float pa, float[] b, float pb) { norma(a); norma(b); return new float[] {a[0] * pa + b[0] * pb, a[1] * pa + b[1] * pb, a[2] * pa + b[2] * pb}; }
+    private static double volta(double a) { return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; }
     private static float limita(float x) { return x > MAXIMO ? MAXIMO : x < -MAXIMO ? -MAXIMO : x; }
     private static float escalar(float[] a, float[] b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
     private static float[] vetorial(float[] a, float[] b) { return new float[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }

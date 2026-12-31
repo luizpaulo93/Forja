@@ -414,6 +414,11 @@ def camera_wii(parte):
         # aqui a câmera lê uma imagem a cada 3 segundos, e o giro é um pulso curto entre duas: basta ver o de um dos dois
         if gira and max(gira) < 8: falhas.append("camera-wii: o giro não chegou")
     if "uma" not in parte and acha("Vejo vocês dois", False) is None: falhas.append("camera-wii: não viu as duas pessoas")
+    # a mão da foto está torta: a mira tem de contar o mesmo giro que a gravidade, senão o jogo a larga
+    f = tira("camera-wii-mira"); diz(f"mira da mão: {azul(f)}"); H = quadro(f)[0].height; e, _, d, _ = quadro(f)[1]; v = []
+    for x in (.30, .65):
+        X = int(e + x * (d - e)); q = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(6); v.append(azul(tira(f"camera-wii-mira-{int(x * 100)}"))); q.wait(); diz(f"      dedo em {x} 0.5: a prova o vê em {v[-1]}")
+    if not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("camera-wii: a mira não segue o dedo com a câmera ligada")
     if parte != "camera-wii": diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-30:])); return
     if not any(t == "A" for t in textos()): toca("Vejo vocês dois", False, 2)
     p = acha("A|Controle da câmera, A", False)

@@ -130,6 +130,8 @@ object Controles {
                 if (tipo == "nunchuk") poe("Nunchuk/IMUAccelerometer/$d", "`$APARELHO:Cam$camera Nunchuk $d`")
             }
             for (d in listOf("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")) poe("IMUGyroscope/$d", "`$APARELHO:Cam$camera Gyro $d`")
+            for (d in listOf("Left", "Right")) poe("Tilt/$d", "`$APARELHO:Cam$camera Tilt $d`")
+            add("Tilt/Angle = 180")
             add("IMUGyroscope/Calibration Period = 0")   // o giro da câmera já é zero com a mão parada
         }
         val giro = Preparo.valor(Dolphin.PONTEIRO) == "giro" && onde != null

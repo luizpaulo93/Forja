@@ -25,15 +25,17 @@ object Movimento : CenaMovimento.Console {
     private const val APARELHO = "Android/0/Device Sensors"
     private val ACELERA = listOf("Right", "Left", "Forward", "Backward", "Up", "Down")
     private val GIRA = listOf("Pitch Up", "Pitch Down", "Roll Right", "Roll Left", "Yaw Left", "Yaw Right")
-    /** Seis eixos de aceleração e seis de giro para cada mão do controle, e mais seis de aceleração para o Nunchuk. O segundo de cada par é o lado negativo do mesmo valor */
-    @JvmField val EIXOS: List<String> = (1..2).flatMap { j -> ACELERA.map { "Cam$j Accel $it" } + GIRA.map { "Cam$j Gyro $it" } + ACELERA.map { "Cam$j Nunchuk $it" } }
+    /**
+     * Seis eixos de aceleração e seis de giro para cada mão do controle, mais seis de aceleração para o Nunchuk, e dois para o quanto o controle está girado em volta da
+     * linha para onde aponta. Esse giro vai pela inclinação do motor, que o põe na gravidade e nos pontos da mira: o jogo larga a mira quando os dois não batem. O segundo de cada par é o lado negativo do mesmo valor */
+    @JvmField val EIXOS: List<String> = (1..2).flatMap { j -> ACELERA.map { "Cam$j Accel $it" } + GIRA.map { "Cam$j Gyro $it" } + ACELERA.map { "Cam$j Nunchuk $it" } + listOf("Cam$j Tilt Right", "Cam$j Tilt Left") }
 
     /** O que vale nesta abertura. null: sem câmera */
     @Volatile var escolha: Camera.Escolha? = null
         private set
     private var cena: CenaMovimento? = null
     private var tela: JogoDolphin? = null
-    private val m = FloatArray(6)
+    private val m = FloatArray(7)
     private val p = FloatArray(2)
     private val mirando = BooleanArray(2)
     /** O dedo na tela aponta no lugar da mão, até um pouco depois de sair dela */
@@ -75,7 +77,7 @@ object Movimento : CenaMovimento.Console {
 
     /** Uma vez, no registro: o que saiu daqui e o que o motor lê nos mesmos eixos */
     private fun confere() = runCatching {
-        val l = ControllerInterface.getDevice(APARELHO)?.getInputs()?.filter { it.getName().startsWith("Cam1") || it.getName().startsWith("Cam2 Accel") }?.take(18)
+        val l = ControllerInterface.getDevice(APARELHO)?.getInputs()?.filter { it.getName().startsWith("Cam1") || it.getName().startsWith("Cam2 Accel") }?.take(20)
         Log.i("Forja", "movimento: mando ${m.joinToString { "%.2f".format(it) }}, o motor lê ${l?.joinToString { "%.2f".format(it.getState()) }}")
     }
     private var primeira = 0L
@@ -83,11 +85,12 @@ object Movimento : CenaMovimento.Console {
     override fun manda(j: Jogadores, nanos: Long) {
         if (primeira == 0L) primeira = nanos else if (primeira > 0 && nanos - primeira > 20_000_000_000L) { primeira = -1; confere() }
         for (i in 0 until j.quantos()) {
-            var e = i * 18
+            var e = i * 20
             fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
-            j.sensores(i, nanos, m)
-            for (v in m) par(v)
-            if (escolha?.nunchuk == true) { j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
+            j.sensoresSemRolar(i, nanos, m)
+            for (k in 0..5) par(m[k])
+            e = i * 20 + 18; par((m[6] / Math.PI).toFloat())
+            if (escolha?.nunchuk == true) { e = i * 20 + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
             val agora = SystemClock.elapsedRealtime()
             if (i == 0 && agora - dedo < 1500) continue
             val mira = agora - alavanca[i] >= 1500 && j.aponta(i, p)
