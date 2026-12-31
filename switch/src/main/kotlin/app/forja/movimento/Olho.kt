@@ -15,6 +15,7 @@ import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.PerformanceHintManager
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -22,6 +23,7 @@ import android.util.Range
 import android.util.Size
 import app.forja.core.movimento.AchaCorpo
 import org.tensorflow.lite.Interpreter
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -48,6 +50,8 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
     private var proximaProcura = 0L
     private var comecoDaUltima = 0L
     private var durou = 0L
+    private var lidas = 0
+    private var pressa: PerformanceHintManager.Session? = null
     private var contas = 0
     private var somaMs = 0f
     private var somaAtraso = 0f
@@ -73,7 +77,8 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
             runCatching { camera?.close() }
             runCatching { leitor?.close() }
             runCatching { modelos?.fecha() }
-            camera = null; leitor = null; modelos = null
+            runCatching { pressa?.close() }
+            camera = null; leitor = null; modelos = null; pressa = null
             linha.quitSafely()
         }
     }
@@ -163,6 +168,7 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
         val quantos = a.acha(imagem, corpos, achou, procura)
         val fim = System.nanoTime()
         durou = fim - agora
+        apressa()
         viu(corpos, achou, feita, imagem)
         contas++
         somaMs += (fim - agora) / 1e6f
@@ -173,6 +179,18 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
             Log.i("Forja", "movimento: %.1f leituras/s, %.1f ms cada, atraso %.0f ms, %d procuras, vejo %d de %d, giro %d".format(java.util.Locale.ROOT, leituras, ms, atraso, a.procuras, quantos, pessoas, imagem.giro))
             desde = fim; contas = 0; somaMs = 0f; somaAtraso = 0f
         }
+    }
+
+    /**
+     * Com o jogo ocupando os núcleos, uma leitura de 25 ms passa a levar 100, e a mão chega tarde. O Android aceita saber quais linhas têm hora para acabar e quanto levaram, e
+     * dá a elas um núcleo mais rápido quando passam da hora. As dos modelos nascem na primeira leitura, com o nome desta. Aparelho que não tem isso segue como antes
+     */
+    private fun apressa() {
+        if (++lidas == 10) pressa = runCatching {
+            val nossas = File("/proc/self/task").listFiles().orEmpty().filter { runCatching { File(it, "comm").readText().trim() }.getOrNull() == linha.name }.map { it.name.toInt() }.toIntArray()
+            c.getSystemService(PerformanceHintManager::class.java)?.createHintSession(nossas, HORA).also { Log.i("Forja", "movimento: ${nossas.size} linhas com hora marcada: ${it != null}") }
+        }.getOrNull()
+        runCatching { pressa?.reportActualWorkDuration(durou) }
     }
 
     private fun copia(i: Image) {
@@ -188,6 +206,8 @@ class Olho(private val c: Context, private val pessoas: Int, private val giroDaT
         b.get(r, 0, b.remaining())
         return r
     }
+
+    private companion object { const val HORA = 14_000_000L }
 
     /** Os dois modelos do BlazePose no TensorFlow Lite, em dois núcleos do processador. A placa de vídeo fica toda para o jogo */
     private class Modelos(c: Context) : AchaCorpo.Modelos {

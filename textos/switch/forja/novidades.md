@@ -1,7 +1,8 @@
 ## Forja 0.1.22
 
 - Jogar com a câmera: a mira acompanha a mão mais de perto e anda sem degraus, e o giro e a força chegam mais lisos ao jogo.
-- A câmera lê até 60 imagens por segundo nos aparelhos em que ela permite, e a leitura passa na frente das outras tarefas do aparelho.
+- Com a mão parada, o personagem treme bem menos, sem demorar mais para seguir o braço.
+- A câmera lê até 60 imagens por segundo nos aparelhos em que ela permite, e a leitura pede mais processador ao Android quando o jogo está pesado.
 - O cartão da câmera mostra as leituras por segundo, quanto dura cada uma e o atraso total.
 
 ## Forja 0.1.21

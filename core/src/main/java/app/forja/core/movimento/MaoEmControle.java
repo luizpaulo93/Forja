@@ -19,6 +19,8 @@ public final class MaoEmControle {
     static Previsor.Jeito ANTEBRACO = new Previsor.Jeito(17, 0.5, 2e6, 0.06), POLEGAR = new Previsor.Jeito(17, 0.5, 2e6, 0.4);
     /** Quanto do atraso da câmera a conta adianta: a direção se prevê bem; a força, que muda depressa, só em parte. Mais do que LONGE segundos, ninguém adivinha */
     static double ADIANTA = 0.5, ADIANTA_FORCA = 0.6, LONGE = 0.16, CALMA = 2, VOLTA = 0.1;
+    /** Parada ou devagar, o que sobra na conta é o tremor dos pontos: a direção anda com calma, em VOLTA_PARADA segundos, e a força fica na gravidade. Um gesto acima destes tamanhos passa inteiro */
+    static double VOLTA_PARADA = 0.4, ANGULO = 0.35, RAPIDEZ = 0.6, ROLA = 2;
     private final Previsor[] lugar = {new Previsor(FORCA), new Previsor(FORCA), new Previsor(FUNDO)};
     private final Previsor[] ponta = {new Previsor(ANTEBRACO), new Previsor(ANTEBRACO), new Previsor(ANTEBRACO)}, dedos = {new Previsor(POLEGAR), new Previsor(POLEGAR), new Previsor(POLEGAR)};
     private final Previsor[][] todos = {lugar, ponta, dedos};
@@ -31,6 +33,22 @@ public final class MaoEmControle {
     private long ultimaSaida = Long.MIN_VALUE;
     /** Quanto o controle está girado em volta da linha para onde aponta, em rad: positivo para a direita, 0 com os botões para cima */
     private double rola, rolaSaida, rolaRapidez;
+    /** Quanto a mão se move, em (m/s)², contando também a força: no fim de um balanço ela para, mas o gesto não acabou */
+    private double gesto;
+    /** Quanto os pontos tremem aqui, com esta luz e esta distância, perto do esperado: 1 é o comum */
+    private final Tremor tremeLugar = new Tremor(2, 0.0095), tremePonta = new Tremor(3, 0.14);
+
+    /** Três leituras seguidas de uma mão lenta quase andam em linha reta: o que sai da linha é tremor. Vale o que se vê num terço das vezes, para um gesto rápido não contar */
+    static final class Tremor {
+        private final double[] a, b; private final double comum; private int tem; double vezes = 1;
+        Tremor(int eixos, double comum) { a = new double[eixos]; b = new double[eixos]; this.comum = comum; }
+        void le(double... z) {
+            double q = 0;
+            for (int i = 0; i < a.length; i++) { q += Math.pow(z[i] - 2 * b[i] + a[i], 2); a[i] = b[i]; b[i] = z[i]; }
+            if (++tem > 2) vezes = Math.max(0.6, Math.min(3, vezes * Math.exp(Math.sqrt(q) / comum > vezes ? 0.035 : -0.0175)));
+        }
+        void zera() { tem = 0; }
+    }
 
     public MaoEmControle(boolean direita) { lado = direita ? 1 : 0; }
 
@@ -44,7 +62,7 @@ public final class MaoEmControle {
     public synchronized void ponto(AchaCorpo.Corpo c, long nanos) {
         if (antes != Long.MIN_VALUE && nanos <= antes) return;
         double dt = antes == Long.MIN_VALUE ? 0 : (nanos - antes) / 1e9;
-        if (dt > 0.25) { recomeca(); dt = 0; }
+        if (dt > 0.45) { recomeca(); dt = 0; }
         antes = nanos;
         float e = escala(c);
         if (!(e > 0)) return;
@@ -52,13 +70,13 @@ public final class MaoEmControle {
 
         int p = PULSO_E + lado, i = INDICADOR_E + lado, m = MINDINHO_E + lado, t = COTOVELO_E + lado;
         // o controle fica na palma: entre o pulso e os dedos. Na imagem a posição é mais firme do que nos pontos em metros, que só dão a profundidade
-        lugar[0].le((0.6f * c.x[p] + 0.2f * (c.x[i] + c.x[m])) * escala, dt);
-        lugar[1].le(-(0.6f * c.y[p] + 0.2f * (c.y[i] + c.y[m])) * escala, dt);
+        double x = (0.6f * c.x[p] + 0.2f * (c.x[i] + c.x[m])) * escala, y = -(0.6f * c.y[p] + 0.2f * (c.y[i] + c.y[m])) * escala;
+        lugar[0].le(x, dt); lugar[1].le(y, dt); tremeLugar.le(x, y);
         lugar[2].le(-(0.6f * c.mz[p] + 0.2f * (c.mz[i] + c.mz[m])), dt);
 
         float[] f = une(ponta(c, t, p), 0.65f, new float[] {(c.mx[i] + c.mx[m]) / 2 - c.mx[p], -((c.my[i] + c.my[m]) / 2 - c.my[p]), -((c.mz[i] + c.mz[m]) / 2 - c.mz[p])}, 0.35f);
         float[] u = ponta(c, m, i);   // do mindinho para o indicador, que é o lado do polegar
-        if (norma(f)) { for (int a = 0; a < 3; a++) ponta[a].le(f[a], dt); comDirecao = true; }
+        if (norma(f)) { for (int a = 0; a < 3; a++) ponta[a].le(f[a], dt); tremePonta.le(f[0], f[1], f[2]); comDirecao = true; }
         if (norma(u)) for (int a = 0; a < 3; a++) dedos[a].le(u[a], dt);
     }
 
@@ -68,7 +86,7 @@ public final class MaoEmControle {
     }
     public synchronized void recomeca() {
         for (Previsor[] l : todos) for (Previsor p : l) p.zera();
-        antes = Long.MIN_VALUE; escala = 0;
+        antes = Long.MIN_VALUE; escala = 0; gesto = 0; tremeLugar.zera(); tremePonta.zera();
     }
 
     /** O acelerômetro agora, em g. Chamado bem mais vezes do que a câmera lê, e liga uma leitura à outra sem degraus */
@@ -103,7 +121,13 @@ public final class MaoEmControle {
         float[] w = comDirecao ? aponta(idade * ADIANTA, dt) : new float[3];
 
         double[][] passo = FORCA.passo(idade * ADIANTA_FORCA), fundo = FUNDO.passo(idade * ADIANTA_FORCA);
-        float[] forca = {(float) lugar[0].depois(passo, 2), (float) lugar[1].depois(passo, 2) + G, (float) lugar[2].depois(fundo, 2)}, esquerda = vetorial(cima, frente);
+        float[] forca = {(float) lugar[0].depois(passo, 2), (float) lugar[1].depois(passo, 2), (float) lugar[2].depois(fundo, 2)}, esquerda = vetorial(cima, frente);
+        double mexe = 0;
+        for (int a = 0; a < 3; a++) { double peso = a < 2 ? 1 : 0.1; mexe += peso * (Math.pow(lugar[a].depois(a < 2 ? passo : fundo, 1), 2) + Math.pow(forca[a] / 11, 2)); }   // a profundidade treme três vezes mais
+        gesto = Math.max(mexe, gesto * Math.exp(-dt / 0.06));
+        double limiar = Math.pow(RAPIDEZ * tremeLugar.vezes, 4), vale = gesto * gesto / (gesto * gesto + limiar);
+        for (int a = 0; a < 3; a++) forca[a] *= (float) vale;
+        forca[1] += G;
         float[][] eixo = {esquerda, cima, frente};
         float k = (float) (1 - Math.exp(-dt / 0.012));   // uma imagem nova corrige a conta; o degrau disso não chega ao jogo
         for (int a = 0; a < 3; a++) {
@@ -143,14 +167,24 @@ public final class MaoEmControle {
         }
         if (!comecou || dt > 0.2) { comecou = true; System.arraycopy(f, 0, frente, 0, 3); System.arraycopy(u, 0, cima, 0, 3); return new float[3]; }
         // parada, a mão não treme: só um gesto de verdade leva a velocidade prevista
-        float rapidez = (float) Math.sqrt(escalar(w, w)), quanto = (float) (rapidez / (rapidez + CALMA));
         float[] falta = leva(cima, frente, u, f);
-        for (int i = 0; i < 3; i++) w[i] = w[i] * quanto + (float) (falta[i] * (1 - Math.exp(-dt / VOLTA)) / dt);
+        // o giro em volta da própria linha sai dos dedos, que tremem muito mais do que o braço: vai à parte, para não soltar o resto
+        float rola = escalar(w, frente), faltaRola = escalar(falta, frente);
+        for (int i = 0; i < 3; i++) { w[i] -= rola * frente[i]; falta[i] -= faltaRola * frente[i]; }
+        float[] v = calma(Math.sqrt(escalar(w, w)), Math.sqrt(escalar(falta, falta)), 1, dt), r = calma(Math.abs(rola), Math.abs(faltaRola), ROLA, dt);
+        for (int i = 0; i < 3; i++) w[i] = w[i] * v[0] + falta[i] * v[1] + (rola * r[0] + faltaRola * r[1]) * frente[i];
         float mais = (float) Math.sqrt(escalar(w, w));
         if (mais > GIRO_MAXIMO) for (int i = 0; i < 3; i++) w[i] *= GIRO_MAXIMO / mais;
         gira(cima, w, dt); gira(frente, w, dt);
         norma(frente); endireita(cima, frente);
         return w;
+    }
+
+    /** Quanto vale da rapidez prevista, e quanto por segundo do que falta para a direção vista: pouco com a mão parada, quase tudo num gesto */
+    private float[] calma(double rapidez, double falta, double maior, double dt) {
+        double vezes = tremePonta.vezes * maior, quanto = rapidez / (rapidez + CALMA * vezes), longe = falta / (ANGULO * vezes),
+                parada = VOLTA_PARADA * maior, volta = 1 / (1 / parada + (1 / VOLTA - 1 / parada) * Math.min(1, quanto * quanto + longe * longe));
+        return new float[] {(float) quanto, (float) ((1 - Math.exp(-dt / volta)) / dt)};
     }
 
     /** O giro que leva uma direção à outra: o eixo, com o ângulo como tamanho */
