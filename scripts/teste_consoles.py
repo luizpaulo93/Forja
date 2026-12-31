@@ -418,7 +418,12 @@ def camera_wii(parte):
     # a mão da foto está torta: a mira tem de contar o mesmo giro que a gravidade, senão o jogo a larga
     f = tira("camera-wii-mira"); diz(f"mira da mão: {azul(f)}"); H = quadro(f)[0].height; e, _, d, _ = quadro(f)[1]; v = []
     for x in (.30, .65):
-        X = int(e + x * (d - e)); q = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(6); v.append(azul(tira(f"camera-wii-mira-{int(x * 100)}"))); q.wait(); diz(f"      dedo em {x} 0.5: a prova o vê em {v[-1]}")
+        # o dedo fica parado, e a mira tem de chegar: neste Android sem folga o jogo anda poucas imagens por segundo, então ela é olhada até parar de andar
+        X = int(e + x * (d - e)); q = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 28000"]); o = []
+        for k in range(5):
+            time.sleep(5 if k == 0 else 3); o.append(azul(tira(f"camera-wii-mira-{int(x * 100)}-{k}")))
+            if k and o[-1] and o[-2] and abs(o[-1][0] - o[-2][0]) < .02 and (not v or v[0] and o[-1][0] - v[0][0] > .2): break
+        q.wait(); v.append(o[-1]); diz(f"      dedo em {x} 0.5: a prova o vê em {o}")
     if cs: diz("com controles ligados, o dedo não é a mira: quem mira é a mão ou o direcional direito")
     elif not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("camera-wii: a mira não segue o dedo com a câmera ligada")
     if cs:   # o direcional direito de um controle, seguro parado num canto, leva a mira do jogador dele; os dois juntos, para não depender da ordem
