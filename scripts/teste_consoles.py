@@ -340,7 +340,8 @@ def camera():
     if all(max(x) < -1.9 for x in v): falhas.append("camera: o jogo não achou o Wii Remote")
     if max(mexe) < .1: falhas.append("camera: o movimento não chegou ao jogo")
     if PAC not in cameras(): falhas.append("camera: não está em uso no jogo")
-    if acha("Vejo você", False) is None: falhas.append("camera: não viu a pessoa")
+    # aqui sai uma leitura a cada 2 segundos, e uma que falha aparece na tela: olha algumas vezes
+    if not any(acha("Vejo você", False) or time.sleep(3) for _ in range(5)): falhas.append("camera: não viu a pessoa")
     if not any(t == "A" for t in textos()): toca("Vejo você", False, 2)
     p = acha("A|Controle da câmera, A", False)
     if p:
@@ -413,12 +414,20 @@ def camera_wii(parte):
             else: gira.append(max(abs(x[i][0] - 132) for x in s for i in range(3)))
         # aqui a câmera lê uma imagem a cada 3 segundos, e o giro é um pulso curto entre duas: basta ver o de um dos dois
         if gira and max(gira) < 8: falhas.append("camera-wii: o giro não chegou")
-    if "uma" not in parte and acha("Vejo vocês dois", False) is None: falhas.append("camera-wii: não viu as duas pessoas")
+    if "uma" not in parte and not any(acha("Vejo vocês dois", False) or time.sleep(4) for _ in range(5)): falhas.append("camera-wii: não viu as duas pessoas")
     # a mão da foto está torta: a mira tem de contar o mesmo giro que a gravidade, senão o jogo a larga
     f = tira("camera-wii-mira"); diz(f"mira da mão: {azul(f)}"); H = quadro(f)[0].height; e, _, d, _ = quadro(f)[1]; v = []
     for x in (.30, .65):
         X = int(e + x * (d - e)); q = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 9000"]); time.sleep(6); v.append(azul(tira(f"camera-wii-mira-{int(x * 100)}"))); q.wait(); diz(f"      dedo em {x} 0.5: a prova o vê em {v[-1]}")
-    if not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("camera-wii: a mira não segue o dedo com a câmera ligada")
+    if cs: diz("com controles ligados, o dedo não é a mira: quem mira é a mão ou o direcional direito")
+    elif not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("camera-wii: a mira não segue o dedo com a câmera ligada")
+    if cs:   # o direcional direito de um controle, seguro parado num canto, leva a mira do jogador dele; os dois juntos, para não depender da ordem
+        v = []
+        for lado in (-1, 1):
+            for c in cs: c.manda({"id": c.n, "command": "inject", "events": [3, 2, lado * 20000, 0, 0, 0]})
+            time.sleep(9); v.append(azul(tira(f"camera-wii-direcional-{lado}"))); diz(f"      direcional direito em {lado}: a prova vê a mira em {v[-1]}")
+        for c in cs: c.manda({"id": c.n, "command": "inject", "events": [3, 2, 0, 0, 0, 0]})
+        if not all(v) or v[1][0] - v[0][0] < .2: falhas.append("camera-wii: o direcional direito não leva a mira com a câmera ligada")
     if parte != "camera-wii": diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-30:])); return
     if not any(t == "A" for t in textos()): toca("Vejo vocês dois", False, 2)
     p = acha("A|Controle da câmera, A", False)

@@ -61,7 +61,7 @@ object Movimento : CenaMovimento.Console {
         cena = CenaMovimento(a, x, BOTOES, this).also { it.menu(menu); if (naFrente) it.volta() }
     }
     /** Os botões da tela, ao sumirem ou voltarem, levam junto a mira e os botões do primeiro jogador da câmera */
-    fun registra() { for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
+    fun registra() { alavanca.fill(0); for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
     fun menu(aberto: Boolean) { cena?.menu(aberto) }
     fun volta() { cena?.volta() }
     fun para() { dedo = 0; cena?.para() }
@@ -73,9 +73,11 @@ object Movimento : CenaMovimento.Console {
         if (!x.ajuda || e.source and InputDevice.SOURCE_JOYSTICK != InputDevice.SOURCE_JOYSTICK) return
         val d = e.device ?: return
         val eixos = if (d.getMotionRange(MotionEvent.AXIS_Z) != null && d.getMotionRange(MotionEvent.AXIS_RZ) != null) intArrayOf(MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ) else intArrayOf(MotionEvent.AXIS_RX, MotionEvent.AXIS_RY)
-        if (eixos.none { abs(e.getAxisValue(it)) > .15f }) return
         val j = Ordem.vaga(d.id)
-        if (j in 0 until x.pessoas) alavanca[j] = SystemClock.elapsedRealtime()
+        if (j !in 0 until x.pessoas) return
+        // seguro parado num canto, ele não manda nada: vale até voltar ao meio, e mais um pouco
+        if (eixos.any { abs(e.getAxisValue(it)) > .15f }) alavanca[j] = Long.MAX_VALUE
+        else if (alavanca[j] == Long.MAX_VALUE) alavanca[j] = SystemClock.elapsedRealtime()
     }
 
     /** Uma vez, no registro: o que saiu daqui e o que o motor lê nos mesmos eixos */
