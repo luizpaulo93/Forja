@@ -362,7 +362,7 @@ def cor(im, x, y):
 def camera_wii(parte):
     """Duas pessoas na frente da câmera, cada uma com o seu Wii Remote, num programa de teste que mostra a força, o giro e os botões dos dois. Três partes, cada uma no seu Android,
     porque ali o console anda a menos de um décimo da velocidade: camera-wii (força e botões), -nunchuk (força, com o Nunchuk na outra mão) e -giro (o MotionPlus)"""
-    J = "Prova Wii Sports Resort" if parte.endswith("giro") else "Prova Wii Sports"
+    J = "Prova Wii Sports Resort" if "giro" in parte else "Prova Wii Sports"
     import statistics
     if not os.path.isfile(f"{PROVAS}/{J}.dol"): falhas.append("camera-wii: a prova não compilou"); return
     sh(f"mkdir -p '{D}/Wii/Jogos'")
@@ -382,22 +382,22 @@ def camera_wii(parte):
         if all(w): break
         time.sleep(12)
     diz(f"força nos pacotes: {w}, depois de {k} olhadas")
-    v = []
+    quais = (0,) if "uma" in parte else (0, 1); v = []
     for k in range(18):
         im = quadro(tira(f"camera-wii-anda-{k:02d}")); v.append([[cor(im, x, y) for x in (60, 120, 180, 260, 320, 380)] for y in (350, 410)])
     diz(f"      na tela: {textos()[:40]}; câmera em uso: {cameras()}")
-    for j in ((0,) if "uma" in parte else (0, 1)):
+    for j in quais:
         s = [[q[j][i] for q in v] for i in range(6)]; diz(f"jogador {j + 1}: força {[[c[0] for c in x] for x in s[:3]]}")
         if all(c[1] == 0 and c[0] > 60 for c in s[0]): falhas.append(f"camera-wii: o jogo não achou o Wii Remote {j + 1}"); continue
         if max(statistics.pstdev(c[0] for c in x) for x in s[:3]) < 3: falhas.append(f"camera-wii: a força do jogador {j + 1} não chegou")
-    if parte.endswith("giro"):
+    if "giro" in parte:
         g = lambda im, j: [cor(im, x, (350, 410)[j]) for x in (260, 320, 380)]; sem = lambda c: c[1] == 0 and c[0] > 200
         for k in range(16):
             im = quadro(tira(f"camera-wii-giro-{k:02d}"))
-            if not any(sem(g(im, j)[0]) for j in (0, 1)): break
+            if not any(sem(g(im, j)[0]) for j in quais): break
             time.sleep(12)
         v = [im] + [(time.sleep(3), quadro(tira(f"camera-wii-gira-{k:02d}")))[1] for k in range(10)]
-        for j in (0, 1):
+        for j in quais:
             s = [g(im, j) for im in v]; diz(f"giro do jogador {j + 1}: {[[c[0] for c in x] for x in s]}")
             if all(sem(x[0]) for x in s): falhas.append(f"camera-wii: o jogador {j + 1} ficou sem o MotionPlus")
             elif max(statistics.pstdev(x[i][0] for x in s) for i in range(3)) < 2: falhas.append(f"camera-wii: o giro do jogador {j + 1} não chegou")
