@@ -99,6 +99,7 @@ class JogoDolphin : EmulationActivity() {
         if (isDestroyed || saindo) return@Runnable
         val antes = Controles.quantos; val quem = Controles.quem
         Controles.aplica()
+        Movimento.refeitos()
         // o Android avisa também quando a tela gira ou uma caneta chega perto. Os botões da tela, feitos de novo, soltariam o que está apertado e a mira
         if (Controles.quem != quem) { fragmento()?.refreshInputOverlay(); Movimento.registra() }
         if (Controles.quantos > antes) avisa(if (Controles.quantos == 1) "Controle ligado" else "Controle ligado. Agora são ${Controles.quantos} jogadores")

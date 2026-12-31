@@ -9,6 +9,7 @@ powerpc-eabi-gcc $C -mogc -D__gamecube__ prova.c -o /tmp/gc.elf -L$L/lib/cube -l
 powerpc-eabi-gcc $C -mrvl -DHW_RVL -D__wii__ prova.c -o /tmp/wii.elf -L$L/lib/wii -lwiiuse -lbte -logc -lm
 powerpc-eabi-gcc $C -mrvl -DHW_RVL -D__wii__ -DFILA -Wl,--wrap=__lwp_heap_allocate -DDOIS prova.c -o /tmp/dois.elf -L$L/lib/wii -lwiiuse -lbte -logc -lm
 elf2dol /tmp/dois.elf "saida/Prova Wii Sports.dol"
+cp "saida/Prova Wii Sports.dol" "saida/Prova Wii Sports Resort sem giro.dol"   # o nome é de um jogo que começa sem o Nunchuk
 powerpc-eabi-gcc $C -mrvl -DHW_RVL -D__wii__ -DFILA -Wl,--wrap=__lwp_heap_allocate -DDOIS -DGIRO -Wl,--wrap=wiiuse_handshake_expansion_start prova.c -o /tmp/giro.elf -L$L/lib/wii -lwiiuse -lbte -logc -lm
 elf2dol /tmp/giro.elf "saida/Prova Wii Sports Resort.dol"
 elf2dol /tmp/gc.elf "saida/Prova de GameCube.dol"; elf2dol /tmp/wii.elf "saida/Prova de Wii.dol"

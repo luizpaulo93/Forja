@@ -466,7 +466,7 @@ def nunchuk():
     """O jogo que pede para tirar o Nunchuk já abre sem ele, e o botão da tela e o do menu o põem e tiram com o jogo aberto"""
     log = lambda: [l.split("dolphin: ")[1].strip() for l in open(f"{SAIDA}/logcat.txt", errors="replace") if "Forja" in l and "dolphin: controles" in l]
     sh(f"mkdir -p '{D}/Wii/Jogos'")
-    for n in ("Prova de Wii", "Prova Wii Sports", "Prova Wii Sports Resort"): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
+    for n in ("Prova de Wii", "Prova Wii Sports", "Prova Wii Sports Resort", "Prova Wii Sports Resort sem giro"): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
     recomeca(); toca("Wii", False, 3); procura(12)
     def abre(j): recomeca(); toca("Wii", False, 3); toca(j + ", Wii", espera=4); toca("Jogar", False, 40); return jogo_na_tela("dolphin")
     def ve(nome, quer):
@@ -484,11 +484,14 @@ def nunchuk():
         if not toca("Ligar o Nunchuk", False, 3): return
         diz(f"Resort: {log()[-1:]}"); confere("nunchuk-resort-ligado", "Tirar o Nunchuk")
         if ", nunchuk," not in log()[-1]: falhas.append("nunchuk: o botão não ligou o Nunchuk no Resort")
+    # a biblioteca do programa com giro só conhece o MotionPlus, então quem diz se o Nunchuk chegou é o outro
+    if abre("Prova Wii Sports Resort sem giro"):
+        ve("abre", False)
+        toca("Ligar o Nunchuk", False, 3); ve("ligado", True); toca("Tirar o Nunchuk", False, 3); ve("tirado", False)
+        volta(); time.sleep(2); foto("nunchuk-menu"); toca("Ligar o Nunchuk", False, 3); ve("ligado-no-menu", True)
     if abre("Prova Wii Sports"):
-        ve("abre", True)
-        toca("Tirar o Nunchuk", False, 3); ve("tirado", False); toca("Ligar o Nunchuk", False, 3); ve("ligado", True)
-        volta(); time.sleep(2); foto("nunchuk-menu"); toca("Tirar o Nunchuk", False, 3); ve("tirado-no-menu", False)
-        sh("input keyevent 3"); time.sleep(5); recomeca(); toca("Wii", False, 3); toca("Prova Wii Sports, Wii", espera=4); toca("Continuar de onde parou|Jogar", False, 40); jogo_na_tela("dolphin"); ve("volta", True)
+        confere("nunchuk-sports", "Tirar o Nunchuk"); diz(f"Sports: {log()[-1:]}, extensão no pacote: {ponto(tira('nunchuk-sports-pacote'), 60, 455)}")
+        if ", nunchuk," not in log()[-1]: falhas.append("nunchuk: o Wii Sports não abriu com o Nunchuk")
     if abre("Prova de Wii"):
         if any("Nunchuk" in t for t in textos()): falhas.append("nunchuk: o botão apareceu num jogo que não é de esporte")
         volta(); time.sleep(2); confere("nunchuk-outro-menu", "Tirar o Nunchuk")

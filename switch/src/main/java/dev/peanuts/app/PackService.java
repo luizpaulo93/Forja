@@ -1254,6 +1254,12 @@ public final class PackService extends Service {
                     System.arraycopy(extra, 0, withMods, argv.length, extra.length);
                     argv = withMods;
                 }
+                // Forja: o jogo de um kit instalado ganha o profile.bin já aqui, e não só no fim. O decodificador do próprio jogo, que a separação dos shaders chama
+                // quando o ooz não serve, é o motor, e ele não liga sem esse arquivo (Sonic Racing CrossWorlds 1.00, 0.1.21)
+                if (dev.peanuts.build.PnkStore.installedMeta(this, j.titleId()) != null) {
+                    argv = java.util.Arrays.copyOf(argv, argv.length + 1);
+                    argv[argv.length - 1] = "--own-profile";
+                }
 
                 break;
             case "split":
@@ -1454,6 +1460,8 @@ public final class PackService extends Service {
                 int eq = kv.indexOf('='); PackEngine.setenv(kv.substring(0, eq), kv.substring(eq + 1));
             }
         }
+        // Forja: a conversão ao lado ainda pode estar escrevendo o arquivo; o decodificador espera por ela antes de ligar (rewrite_wait.py)
+        if (hasPnkOnlyProfile && s.equals("split")) PackEngine.setenv("DM_PROFILE_PATH", new File(pack, "profile.bin").getPath());
         PackEngine.setenv("DM_UE_MODULES", pack.getPath());
         PackEngine.setenv("PN_REWRITE_BESIDE_DONE", beside != null ? RewriteBeside.doneFile(besidePid(j)).getPath() : "");   // the split waits on it before the game's own decoder needs the rewritten modules (rewrite_wait.py, #120)
         // the split decodes Oodle streams with the open-source ooz decoder (libunoodle.so from third_party/ooz, GPL-3.0-or-later, in a worker process of
@@ -1564,7 +1572,7 @@ public final class PackService extends Service {
         if (checking && code == 3) return null;   // shader_reuse.py full_check's DIFFER: the check is done (it replaced the library where the pack held it), no tool failure
         if (code != 0) {
             String why = tail.reason();   // the last [RED] line, or a traceback's last line after it (PrepareText.StopReason)
-            failure = PrepareText.toolStopped(Job.STEP_TEXT[i], code, why, log.getPath());
+            failure = outraVersao(j, PrepareText.toolStopped(Job.STEP_TEXT[i], code, why, log.getPath()));
             return s + " parou com o código " + code + (why != null ? ": " + why.replaceFirst("^\\[RED\\] ", "") : "") + " (log: " + log + ")";
         }
         if (s.equals("pack") && !checking) {   // the marker of a library with kept shaders goes into the pack with it (CheckDue.copyMarker, review M3)
@@ -1580,6 +1588,16 @@ public final class PackService extends Service {
         long t = j.stepTotal(i);
         j.stepProgress(s, t > 0 ? t : 1, t > 0 ? t : 1, "");
         return null;
+    }
+
+    /** Forja: a montagem de uma versão que o kit não conhece, feita com Tentar assim mesmo, parou: o cartão diz qual versão falta, e não que o erro é inesperado */
+    private PrepareText.Failure outraVersao(Job j, PrepareText.Failure f) {
+        if (!j.tryAnyway()) return f;
+        try {
+            Profile p = Profile.of(j.titleId());
+            if (p == null || p.buildMap().isEmpty() || !DumpCheck.check(j.dump(), false, true).untested) return f;
+            return PrepareText.outraVersao(f, p.name, DumpLayout.shownVersion(j.dump(), j.version()), p.supportedShort(), p.buildMap().size() == 1 && java.util.Collections.max(p.buildMap().keySet()) > j.version());
+        } catch (RuntimeException e) { Log.w(TAG, "outra versão", e); return f; }
     }
 
     /** The steps that finished in this run of the job (work()): a step whose outputs are already gone again is not run a third time */

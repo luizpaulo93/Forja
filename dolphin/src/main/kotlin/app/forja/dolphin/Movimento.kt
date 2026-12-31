@@ -76,9 +76,11 @@ object Movimento : CenaMovimento.Console {
         val j = Ordem.vaga(d.id)
         if (j !in 0 until x.pessoas) return
         // seguro parado num canto, ele não manda nada: vale até voltar ao meio, e mais um pouco
-        if (eixos.any { abs(e.getAxisValue(it)) > .15f }) alavanca[j] = Long.MAX_VALUE
-        else if (alavanca[j] == Long.MAX_VALUE) alavanca[j] = SystemClock.elapsedRealtime()
+        if (eixos.any { abs(e.getAxisValue(it)) > .15f }) { if (alavanca[j] != Long.MAX_VALUE) Log.i("Forja", "movimento: a mira do jogador ${j + 1} é do direcional"); alavanca[j] = Long.MAX_VALUE }
+        else if (alavanca[j] == Long.MAX_VALUE) { alavanca[j] = SystemClock.elapsedRealtime(); Log.i("Forja", "movimento: a mira do jogador ${j + 1} volta para a mão") }
     }
+    /** O motor refez os controles, e o direcional vale zero até mexer de novo: a mira volta para a mão em vez de ficar presa no meio */
+    fun refeitos() { alavanca.fill(0) }
 
     /** Uma vez, no registro: o que saiu daqui e o que o motor lê nos mesmos eixos */
     private fun confere() = runCatching {

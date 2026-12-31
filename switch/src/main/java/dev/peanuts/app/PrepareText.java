@@ -166,6 +166,18 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     }
 
     /**
+     * Forja: a mesma parada, quando os arquivos são de uma versão que o kit não conhece. Repetir para no mesmo lugar, então o cartão diz qual versão pôr e abre a página do
+     * jogo (CAUSE_GUEST_VULKAN). A falta de memória ou de espaço e um arquivo danificado ou ilegível continuam com o aviso deles
+     */
+    static Failure outraVersao(Failure f, String nome, String tem, String quer, boolean atualizacao) {
+        if (!(f.id.equals(ID_EXCEPTION) || f.id.equals(ID_STOPPED) || f.id.equals(ID_TOOL_BUG) || f.id.equals(ID_PROFILE_KEY) || f.id.equals(ID_SHADERS_ABSENT))) return f;
+        String quais = atualizacao ? "Ponha a atualização " + quer.replaceFirst("^atualização ", "") + " em Forja/Jogos, junto do jogo, e monte de novo." : "Ponha os arquivos de uma dessas versões em Forja/Jogos e monte de novo.";
+        Failure c = new Failure("A montagem parou porque " + nome + (tem == null ? " está em outra versão" : " está na versão " + tem) + ", e o kit é para " + (atualizacao ? "a " : "") + quer + ". " + quais, f.detail, FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0);
+        c.id = f.id;
+        return c;
+    }
+
+    /**
      * A step's log read for the reason of a stop: the last [RED] line, or a Python traceback's last line ("KeyError: 'x'") when it comes later. The packer's runner
      * (packer/android/dm_pack.c) writes an uncaught exception as a [RED] line of its own; the traceback is read too, so a tool run without it (or whose [RED] line
      * could not be written) still gives its card a reason. Lines as PackService's Tail hands them over: trimmed, one at a time
