@@ -330,13 +330,13 @@ public class HistoricoTest {
     @Test public void aPastaSoComOCodigoGanhaONomeDoJogo() throws IOException {
         Celular c = new Celular("S26", "aaaa1111"), t = new Celular("Tab", "bbbb2222");
         File f = tmp.newFile(); Files.write(f.toPath(), "a".getBytes()); f.setLastModified(T0);
-        c.h.guarda(GOW, "SCUS-97481", null, Collections.singletonMap("m", f), null, c.a, 0, "", "jogo", T0);
+        c.h.guarda(GOW, "SCUS-97481", null, Collections.singletonMap("main/progresso.sav", f), null, c.a, 0, "", "jogo", T0);
         assertArrayEquals(new String[] {"SCUS-97481 (PS2) [SCUS-97481]"}, c.h.raiz().list());
         // sem saber o nome, fica como está
         assertEquals(0, c.h.nomeia(s -> null)); assertEquals(0, c.h.nomeia(s -> s));
         // o outro aparelho já tem a pasta com o nome, que vem depois em ordem de nome: é ela que fica, nos dois
         Files.write(f.toPath(), "b".getBytes()); f.setLastModified(T0 + 9 * MIN);
-        t.h.guarda(GOW, "Zeta: o jogo", null, Collections.singletonMap("m", f), null, t.a, 0, "", "jogo", T0 + 9 * MIN);
+        t.h.guarda(GOW, "Zeta: o jogo", null, Collections.singletonMap("main/progresso.sav", f), null, t.a, 0, "", "jogo", T0 + 9 * MIN);
         chega(c, t);
         assertArrayEquals(new String[] {"Zeta o jogo (PS2) [SCUS-97481]"}, t.h.raiz().list()); assertEquals(2, t.h.lista(GOW).size());
         assertEquals(1, c.h.nomeia(s -> s.equals("SCUS-97481") ? "Zeta: o jogo" : null)); assertEquals(0, c.h.nomeia(s -> "Zeta: o jogo"));
