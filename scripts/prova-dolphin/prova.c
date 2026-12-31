@@ -143,6 +143,9 @@ int main(void) {
             quadrado(460, y, 24, q->btns_h & WPAD_BUTTON_A ? 255 : 0, q->btns_h & WPAD_BUTTON_A ? 255 : 0, 0); quadrado(520, y, 24, q->btns_h & WPAD_BUTTON_B ? 255 : 0, q->btns_h & WPAD_BUTTON_B ? 255 : 0, 0);
         }
 #endif
+#ifdef DOIS
+        { u32 t; int nu = WPAD_Probe(0, &t) == WPAD_ERR_NONE && w->exp.type == WPAD_EXP_NUNCHUK; quadrado(590, 290, 28, 255, nu ? 255 : 0, 0); }   /* amarelo: o jogo vê o Nunchuk; vermelho: não vê */
+#endif
         if (w->ir.valid) quadrado(w->ir.x, w->ir.y, 16, 0, 200, 255);
 #else
         { u8 t = abriu * 40 > 255 ? 255 : abriu * 40; quadrado(320, 290, 28, t, t, t); }

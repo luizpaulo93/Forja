@@ -21,7 +21,7 @@ import app.forja.core.movimento.Jogadores
 
 /** O cartão da câmera por cima do jogo: o que ela vê, para a pessoa se colocar no lugar, e os botões do controle de cada uma. Um toque o encolhe até sobrar uma linha */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class CartaoMovimento(c: Context, private val j: Jogadores, private val gestos: Boolean, botoes: List<Botao>, private val aperta: (Int, Int, Boolean) -> Unit, private val troca: () -> Unit, private val deNovo: () -> Unit) : LinearLayout(c) {
+class CartaoMovimento(c: Context, private val j: Jogadores, @Volatile var gestos: Boolean, botoes: List<Botao>, private val aperta: (Int, Int, Boolean) -> Unit, private val troca: () -> Unit, private val deNovo: () -> Unit) : LinearLayout(c) {
     /** sinal: o que aparece no botão; nome: o que o leitor de tela diz; codigo: o do console */
     class Botao(val sinal: String, val nome: String, val codigo: Int)
     private val estado = texto(15f, 0xFFEAF4FF.toInt())

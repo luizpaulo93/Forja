@@ -267,6 +267,8 @@ public class MovimentoTest {
         assertTrue(JogosDeMovimento.wii("RDXP18", null).gestos);
         assertTrue(JogosDeMovimento.wii("SOUP01", "The Legend of Zelda: Skyward Sword").nunchuk);
         assertFalse(JogosDeMovimento.wii("SJDE41", "Just Dance 3").gestos);
+        for (String[] s : new String[][] {{"RZTE01", null}, {"RZTP01", "Wii Sports Resort"}, {null, "Prova Wii Sports Resort"}, {"SUPE01", null}, {"SC8E01", "x"}, {"SJDE41", "Just Dance 3"}}) assertTrue(s[0] + s[1], JogosDeMovimento.semNunchuk(s[0], s[1]));
+        for (String[] s : new String[][] {{"RSPE01", "Wii Sports"}, {"SOUP01", "The Legend of Zelda: Skyward Sword"}, {"RMGE01", "Super Mario Galaxy"}, {null, null}, {"", ""}}) assertFalse(s[0] + s[1], JogosDeMovimento.semNunchuk(s[0], s[1]));
         for (String[] s : new String[][] {{"RMCP01", "Mario Kart Wii"}, {"RSBE01", "Super Smash Bros. Brawl"}, {"SMNE01", "New Super Mario Bros. Wii"}, {null, null}, {"", ""}}) assertNull(String.valueOf(s[1]), JogosDeMovimento.wii(s[0], s[1]));
         assertNotNull(JogosDeMovimento.daSwitch("0100965017338000", null)); assertNotNull(JogosDeMovimento.daSwitch("0000000000000000", "Nintendo Switch Sports"));
         assertNull(JogosDeMovimento.daSwitch("0100C49025D3E000", "EA SPORTS FC 27")); assertNull(JogosDeMovimento.daSwitch("010000000000F000", "Super Mario Bros. Wonder"));

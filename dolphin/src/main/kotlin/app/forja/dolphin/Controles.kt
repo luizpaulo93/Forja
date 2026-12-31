@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.InputDevice
 import app.forja.core.Pastas.Console
 import app.forja.core.controle.Controles as Ordem
+import app.forja.core.movimento.JogosDeMovimento
 import app.forja.tela.Dolphin
 import org.dolphinemu.dolphinemu.DolphinApplication
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
@@ -70,9 +71,27 @@ object Controles {
     /** Jogos que se jogam com o Wii Remote deitado: New Super Mario Bros., Donkey Kong Country Returns, Kirby, Wario Land, Excite Truck e parecidos */
     private val DEITADO = setOf("SMN", "SF8", "SUK", "RK5", "RWL", "REX", "RXB", "R8P")
 
+    /** O Nunchuk ligado ou tirado com o jogo aberto, para o jogo que pede uma coisa numa parte e outra em outra. null: como o jogo começou */
+    @Volatile private var trocado: Boolean? = null
+    var nome = ""
+
     fun tipo(): String {
+        val t = escolhido()
+        return if (t != "nunchuk" && t != "remoto") t else when (trocado) { null -> t; true -> "nunchuk"; false -> "remoto" }
+    }
+
+    /** O Wii Remote do primeiro jogador está com o Nunchuk. null: o controle deste jogo é outro */
+    fun nunchuk(): Boolean? {
+        if (SoDoJogo.console != Console.WII) return null
+        Movimento.escolha?.let { return trocado ?: it.nunchuk }
+        return when (tipo()) { "nunchuk" -> true; "remoto" -> false; else -> null }
+    }
+    fun trocaNunchuk() { trocado = !(nunchuk() ?: return); aplica() }
+
+    private fun escolhido(): String {
         val v = Preparo.valor(Dolphin.CONTROLE)
         if (v != "auto") return v
+        if (JogosDeMovimento.semNunchuk(SoDoJogo.chave, nome)) return "remoto"
         val k = SoDoJogo.chave?.take(3)?.uppercase() ?: return "nunchuk"
         // os jogos de consoles antigos baixados no Wii usam o controle deitado ou o Classic; os de WiiWare, quase sempre deitado
         return when { k in DEITADO || k[0] in "WX" -> "lado"; k[0] in "CEFJLMNPQ" -> "classico"; else -> "nunchuk" }
@@ -207,7 +226,7 @@ object Controles {
         val naCamera = cam?.pessoas ?: 0
         fun pad(i: Int) = ps.getOrNull(if (naCamera > 0 && !cam!!.ajuda) i - naCamera else i)
         if (noWii) for (i in 0..3) l += if (i < naCamera) {
-            val t = if (cam!!.nunchuk) "nunchuk" else "camera"
+            val t = if (trocado ?: cam!!.nunchuk) "nunchuk" else "camera"
             Um("wii$i-$t-camera", EmulatedController.getWiimote(i), wii(pad(i), t, false, i + 1))
         } else if (naCamera > 0) Um("wii$i-$tipo", EmulatedController.getWiimote(i), wii(pad(i), tipo, false)) else Um("wii$i-$tipo", EmulatedController.getWiimote(i), wii(ps.getOrNull(i), tipo, i == 0))
         val f = File(base, "auto.ini")

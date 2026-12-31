@@ -182,7 +182,7 @@ public final class Tutorial extends Activity {
         c.p("Procure e jogue", "Na tela inicial, na aba Wii, o jogo aparece sozinho, com a capa. Toque nele e em Jogar.");
         c.p("O ponteiro", "Toque na tela onde você quer apontar. Com um controle ligado, o analógico direito move o ponteiro. Em Controle, na página do jogo, dá para trocar pelo movimento do aparelho.");
         c.p("O movimento", "O app usa o giroscópio do controle, quando ele tem um, ou o do próprio aparelho. Assim, balançar o que está na sua mão balança o Wii Remote.");
-        c.p("Se o jogo pedir outro controle", "O app escolhe entre Wii Remote com Nunchuk, só o Wii Remote, deitado ou Classic Controller. Se o jogo reclamar, abra a página dele, Controle, Controle do Wii, e troque.");
+        c.p("Se o jogo pedir outro controle", "O app escolhe entre Wii Remote com Nunchuk, só o Wii Remote, deitado ou Classic Controller. Se o jogo pedir para ligar ou tirar o Nunchuk, toque no botão Nunchuk, embaixo, ou no menu do jogo. Para mudar de vez, abra a página do jogo, Controle, Controle do Wii.");
 
         c = novo("extras", EXTRAS, "dlc", "Tudo numa pasta só", "Atualização, DLC, patch, tradução, dublagem, mod e textura", true);
         c.p("Solte em Forja/Jogos", "Ponha tudo na mesma pasta dos jogos, solto, em pasta ou em ZIP. Não precisa dizer de que jogo é.", "Abrir a pasta", pasta(f.tudo()));

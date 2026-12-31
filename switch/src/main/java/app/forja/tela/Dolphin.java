@@ -39,7 +39,7 @@ public final class Dolphin {
         SINCRONIA = new Opcoes.Opcao("sincronia", "Desempenho", "gauge", "Sincronia com a tela", "", "0", "0", "Sem esperar a tela", "1", "Esperar a tela"),
         VOLUME = new Opcoes.Opcao("volume", "Som", "audio", "Volume", "", "100", "0", "Sem som", "25", "25%", "50", "50%", "75", "75%", "100", "100%"),
         SOM = new Opcoes.Opcao("som", "Som", "audio", "Como o som é feito", "O exato é bem mais pesado e só serve quando o som de um jogo sai errado", "auto", "auto", "Automático", "1", "Rápido", "0", "Exato").reabre(),
-        CONTROLE = new Opcoes.Opcao("controle", "Controle", "controller", "Controle do Wii", "O que o jogo acha que você tem na mão. Se o jogo pedir outro, troque aqui", "auto",
+        CONTROLE = new Opcoes.Opcao("controle", "Controle", "controller", "Controle do Wii", "O que o jogo acha que você tem na mão. O Nunchuk também se liga e se tira com o jogo aberto, no menu dele", "auto",
             "auto", "Automático", "nunchuk", "Wii Remote com Nunchuk", "remoto", "Só o Wii Remote", "lado", "Wii Remote deitado", "classico", "Classic Controller", "gc", "Controle de GameCube"),
         PONTEIRO = new Opcoes.Opcao("ponteiro", "Controle", "touch_controls", "Ponteiro do Wii", "Com um controle ligado, o ponteiro é o analógico direito", "1",
             "1", "Vai para onde o dedo toca", "2", "Arrasta como um mouse", "giro", "Movimento do aparelho ou do controle", "0", "Só pelo controle"),

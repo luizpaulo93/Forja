@@ -28,6 +28,9 @@ class CenaMovimento(private val a: Activity, private val e: Camera.Escolha, boto
     private var olho: Olho? = null
     private var envia: Thread? = null
     @Volatile private var descansa = false
+    /** A outra mão segura o Nunchuk, posto com o jogo aberto: ela não aperta botões */
+    @Volatile var outraMao = false
+        set(v) { field = v; cartao.gestos = e.gestos && !v }
     private val cartao = CartaoMovimento(a, jogadores, e.gestos, botoes, console::botao, { olho?.troca(); jogadores.troca() }, ::volta)
 
     init { a.addContentView(cartao, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)) }
@@ -57,7 +60,7 @@ class CenaMovimento(private val a: Activity, private val e: Camera.Escolha, boto
                 while (!Thread.interrupted()) {
                     console.manda(jogadores, System.nanoTime())
                     if (e.gestos) for (i in antes.indices) {
-                        val agora = if (i % 2 == 0) jogadores.a(i / 2) else jogadores.b(i / 2)
+                        val agora = !outraMao && if (i % 2 == 0) jogadores.a(i / 2) else jogadores.b(i / 2)
                         if (agora != antes[i]) { antes[i] = agora; console.gesto(i / 2, i % 2 == 1, agora) }
                     }
                     Thread.sleep(PASSO)

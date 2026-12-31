@@ -61,7 +61,7 @@ object Movimento : CenaMovimento.Console {
         cena = CenaMovimento(a, x, BOTOES, this).also { it.menu(menu); if (naFrente) it.volta() }
     }
     /** Os botões da tela, ao sumirem ou voltarem, levam junto a mira e os botões do primeiro jogador da câmera */
-    fun registra() { alavanca.fill(0); for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
+    fun registra() { cena?.outraMao = Controles.nunchuk() == true; alavanca.fill(0); for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
     fun menu(aberto: Boolean) { cena?.menu(aberto) }
     fun volta() { cena?.volta() }
     fun para() { dedo = 0; cena?.para() }
@@ -95,7 +95,7 @@ object Movimento : CenaMovimento.Console {
             j.sensoresSemRolar(i, nanos, m)
             for (k in 0..5) par(m[k])
             e = i * 20 + 18; par((m[6] / Math.PI).toFloat())
-            if (escolha?.nunchuk == true) { e = i * 20 + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
+            if (Controles.nunchuk() == true) { e = i * 20 + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
             val agora = SystemClock.elapsedRealtime()
             if (i == 0 && agora - dedo < 1500) continue
             val mira = agora - alavanca[i] >= 1500 && j.aponta(i, p)

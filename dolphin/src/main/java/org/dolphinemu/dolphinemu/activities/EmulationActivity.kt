@@ -85,6 +85,10 @@ open class EmulationActivity : AppCompatActivity(), ThemeProvider {
     /** Forja: o que mais uma tela pode fazer com um item do menu. true se já fez */
     open fun menu(acao: Int): Boolean = false
 
+    /** Forja: ligar ou tirar o Nunchuk com o jogo aberto. null: este jogo não tem isso */
+    open val textoDoNunchuk: String? get() = null
+    open fun trocaNunchuk() = Unit
+
     protected fun fragmento() = emulationFragment
     protected val menuAberto get() = menuVisible
     protected open fun menuMudou(aberto: Boolean) = Unit

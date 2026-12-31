@@ -76,6 +76,10 @@ class MenuFragment : Fragment(), View.OnClickListener {
             button.setOnClickListener(this)
         }
 
+        val nunchuk = (requireActivity() as EmulationActivity).textoDoNunchuk   // Forja
+        binding.menuNunchuk.text = nunchuk
+        binding.menuNunchuk.visibility = if (nunchuk == null) View.GONE else View.VISIBLE
+
         binding.menuReset.setOnClickListener(this)
         binding.menuExit.setOnClickListener(this)
 
@@ -141,6 +145,10 @@ class MenuFragment : Fragment(), View.OnClickListener {
     }
 
     override fun onClick(button: View) {
+        if (button.id == R.id.menu_nunchuk) {
+            (requireActivity() as EmulationActivity).trocaNunchuk()
+            return
+        }
         val action = buttonsActionsMap[button.id]
         val activity = requireActivity() as EmulationActivity
 

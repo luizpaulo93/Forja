@@ -18,6 +18,7 @@ import android.widget.Toast
 import app.forja.core.Contrato
 import app.forja.core.Pastas
 import app.forja.core.Pastas.Console
+import app.forja.core.movimento.JogosDeMovimento
 import app.forja.tela.AbertoMais
 import app.forja.tela.Abertura
 import app.forja.tela.AjustesMais
@@ -73,6 +74,7 @@ class JogoDolphin : EmulationActivity() {
         Preparo.leva()
         if (c == Console.GAMECUBE) Preparo.saves(pasta)
         Movimento.prepara(this, nome)
+        Controles.nome = nome
         Controles.aplica()
         Motor.pastas(File(pasta, Pastas.TEXTURAS).path + "/", mods?.let { "$it/" })
         AbertoMais.abriu(this, "dolphin", chave)
@@ -147,7 +149,7 @@ class JogoDolphin : EmulationActivity() {
             if (!naFrente || menuAberto || Motor.estado() != Motor.RODANDO) return
             val v = mede()
             if (v[1] > 0.5 && ++vivo == 5) Ponto.entrou()
-            if (vivo == 2) Movimento.comecou(naFrente, menuAberto)
+            if (vivo == 2) { Movimento.comecou(naFrente, menuAberto); mostraNunchuk() }
             val s = ++Ponto.segundos
             if (Ponto.retomou && vivo < 5 && s == 25) { reabrePeloSave(); return }
             if (s % 30 == 0) Thread { anotaTempo(30_000) }.start()
@@ -198,10 +200,34 @@ class JogoDolphin : EmulationActivity() {
         super.onResume()
         if (pronto && NativeLibrary.IsGameMetadataValid()) { fragmento()?.refreshInputOverlay(); Movimento.registra() }
         naFrente = true
+        if (botaoNunchuk != null) mostraNunchuk()
         Movimento.volta()
     }
 
-    override fun menuMudou(aberto: Boolean) = Movimento.menu(aberto)
+    override fun menuMudou(aberto: Boolean) { Movimento.menu(aberto); mostraNunchuk() }
+
+    // ---- O Nunchuk, que alguns jogos pedem para ligar ou tirar no meio ----
+
+    private var botaoNunchuk: TextView? = null
+    override val textoDoNunchuk get() = Controles.nunchuk()?.let { if (it) "Tirar o Nunchuk" else "Ligar o Nunchuk" }
+    override fun trocaNunchuk() {
+        closeMenu()
+        Controles.trocaNunchuk()
+        fragmento()?.refreshInputOverlay(); Movimento.registra()
+        mostraNunchuk()
+        avisa(if (Controles.nunchuk() == true) "Nunchuk ligado" else "Nunchuk tirado")
+    }
+    /** Nos jogos de esporte e de festa o pedido é comum, então o botão fica à mão, embaixo. Nos outros, está no menu */
+    private fun mostraNunchuk() {
+        val t = if (JogosDeMovimento.wii(chave, nome)?.gestos == true) textoDoNunchuk else null
+        if (botaoNunchuk == null && t != null) botaoNunchuk = TextView(this).apply {
+            setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(dp(14), dp(8), dp(14), dp(8)); alpha = .6f
+            background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xD0101B2D.toInt()); setStroke(dp(1), 0xFF2E9BFF.toInt()) }
+            setOnClickListener { trocaNunchuk() }
+        }.also { addContentView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(10) }) }
+        botaoNunchuk?.text = t
+        botaoNunchuk?.visibility = if (t == null || menuAberto) View.GONE else View.VISIBLE
+    }
     override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { Movimento.mexeu(event); return super.dispatchGenericMotionEvent(event) }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
         if (event.getToolType(0) != android.view.MotionEvent.TOOL_TYPE_MOUSE) Movimento.tocou(event)

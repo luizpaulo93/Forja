@@ -58,6 +58,11 @@
                 android:text="@string/forja_ajustes_jogo" />
 
             <Button
+                android:id="@+id/menu_nunchuk"
+                style="@style/InGameMenuOption"
+                android:visibility="gone" />
+
+            <Button
                 android:id="@+id/menu_take_screenshot"
                 style="@style/InGameMenuOption"
                 android:text="@string/emulation_screenshot" />

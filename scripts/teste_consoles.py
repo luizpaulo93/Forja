@@ -462,6 +462,37 @@ def camera_wii(parte):
     volta(); time.sleep(2); foto("camera-wii-menu"); volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(6)
     if PAC in cameras(): falhas.append("camera-wii: continuou ligada fora do jogo")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-60:]))
+def nunchuk():
+    """O jogo que pede para tirar o Nunchuk já abre sem ele, e o botão da tela e o do menu o põem e tiram com o jogo aberto"""
+    log = lambda: [l.split("dolphin: ")[1].strip() for l in open(f"{SAIDA}/logcat.txt", errors="replace") if "Forja" in l and "dolphin: controles" in l]
+    sh(f"mkdir -p '{D}/Wii/Jogos'")
+    for n in ("Prova de Wii", "Prova Wii Sports", "Prova Wii Sports Resort"): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
+    recomeca(); toca("Wii", False, 3); procura(12)
+    def abre(j): recomeca(); toca("Wii", False, 3); toca(j + ", Wii", espera=4); toca("Jogar", False, 40); return jogo_na_tela("dolphin")
+    def ve(nome, quer):
+        """A cor que o programa de teste dá ao Nunchuk do jogador 1"""
+        for k in range(8):
+            c = ponto(tira(f"nunchuk-{nome}-{k}"), 590, 290); r = c[0] > 200 and c[2] < 60 and (c[1] > 200 if quer else c[1] < 60)
+            if r: break
+            time.sleep(5)
+        diz(f"nunchuk, {nome}: cor {c}, esperado {'com' if quer else 'sem'}: {r}")
+        if not r: falhas.append(f"nunchuk: {nome}, o jogo {'não vê o' if quer else 'ainda vê o'} Nunchuk")
+    if abre("Prova Wii Sports Resort"):
+        diz(f"Resort: {log()[-1:]}"); foto("nunchuk-resort")
+        if not log() or ", remoto," not in log()[-1]: falhas.append("nunchuk: o Resort não abriu só com o Wii Remote")
+        ve("resort-abre", False)
+        if not toca("Ligar o Nunchuk", False, 3): return
+        diz(f"Resort: {log()[-1:]}"); confere("nunchuk-resort-ligado", "Tirar o Nunchuk")
+        if ", nunchuk," not in log()[-1]: falhas.append("nunchuk: o botão não ligou o Nunchuk no Resort")
+    if abre("Prova Wii Sports"):
+        ve("abre", True)
+        toca("Tirar o Nunchuk", False, 3); ve("tirado", False); toca("Ligar o Nunchuk", False, 3); ve("ligado", True)
+        volta(); time.sleep(2); foto("nunchuk-menu"); toca("Tirar o Nunchuk", False, 3); ve("tirado-no-menu", False)
+        sh("input keyevent 3"); time.sleep(5); recomeca(); toca("Wii", False, 3); toca("Prova Wii Sports, Wii", espera=4); toca("Continuar de onde parou|Jogar", False, 40); jogo_na_tela("dolphin"); ve("volta", True)
+    if abre("Prova de Wii"):
+        if any("Nunchuk" in t for t in textos()): falhas.append("nunchuk: o botão apareceu num jogo que não é de esporte")
+        volta(); time.sleep(2); confere("nunchuk-outro-menu", "Tirar o Nunchuk")
+    diz("\n".join(log()[-30:]))
 def motor_da_switch():
     """O motor de Switch com Joy-Con abre no lugar do oficial, conhece dois jogadores da câmera e aceita o movimento deles. Sem jogo: nenhum roda aqui"""
     recomeca(); diz(sh(f"su 0 am start -W -n {PAC}/dev.peanuts.app.GameActivity --es forja.ver movimento --es title_id 0100000000010000", ok=False)); time.sleep(25); foto("camera-switch")
@@ -478,7 +509,8 @@ try:
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
-    if P.startswith("dolphin"): dolphin(P)
+    if P == "dolphin-nunchuk": nunchuk()
+    elif P.startswith("dolphin"): dolphin(P)
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu(); leva_wiiu()
     if P == "camera": camera(); motor_da_switch()
     if P.startswith("camera-wii"): camera_wii(P)

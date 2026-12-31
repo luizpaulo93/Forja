@@ -51,6 +51,17 @@ public final class JogosDeMovimento {
         return WII_NUNCHUK.contains(k) ? COM_NUNCHUK : WII_ESPORTE.contains(k) ? ESPORTE : tem(WII_DANCA, nome) ? DANCA : tem(WII_ESPORTE_NOME, nome) ? ESPORTE : null;
     }
 
+    // ---- Wii: o Nunchuk. Alguns jogos param e pedem para tirar o que estiver ligado no Wii Remote ----
+
+    private static final Set<String> WII_SEM_NUNCHUK = ids("RZT SP2 SC8 SUP");   // Wii Sports Resort, os dois Wii Sports juntos, Wii Play: Motion, Wii Party
+    private static final Pattern WII_SEM_NUNCHUK_NOME = p("wii sports resort|wii play:? motion|wii party");
+
+    /** O jogo começa só com o Wii Remote. No Wii Sports Resort, o arco, a bicicleta e o jet ski pedem o Nunchuk na hora */
+    public static boolean semNunchuk(String id, String nome) {
+        String k = id == null || id.length() < 3 ? "" : id.substring(0, 3).toUpperCase(Locale.ROOT);
+        return WII_SEM_NUNCHUK.contains(k) || tem(WII_SEM_NUNCHUK_NOME, nome) || tem(WII_DANCA, nome);
+    }
+
     // ---- Switch: pelo código do jogo. Os que ainda não têm kit entram pelo nome, para quando tiverem ----
 
     private static final Set<String> SWITCH = ids("0100000000010000 0100965017338000 0100BDE00862A000 01002DA013484000 "   // Super Mario Odyssey, Super Mario Party Jamboree, Mario Tennis Aces, Skyward Sword HD
