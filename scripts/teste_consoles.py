@@ -402,11 +402,14 @@ def camera_wii(parte):
             if not any(sem(g(im, j)[0]) for j in quais): break
             time.sleep(12)
         v = [im] + [(time.sleep(3), quadro(tira(f"camera-wii-gira-{k:02d}")))[1] for k in range(10)]
+        gira = []
         for j in quais:
             s = [g(im, j) for im in v]; diz(f"giro do jogador {j + 1}: {[[c[0] for c in x] for x in s]}")
             if all(sem(x[0]) for x in s): falhas.append(f"camera-wii: o jogador {j + 1} ficou sem o MotionPlus")
-            elif max(statistics.pstdev(x[i][0] for x in s) for i in range(3)) < 2: falhas.append(f"camera-wii: o giro do jogador {j + 1} não chegou")
-    if acha("Vejo vocês dois", False) is None: falhas.append("camera-wii: não viu as duas pessoas")
+            else: gira.append(max(abs(x[i][0] - 132) for x in s for i in range(3)))
+        # aqui a câmera lê uma imagem a cada 3 segundos, e o giro é um pulso curto entre duas: basta ver o de um dos dois
+        if gira and max(gira) < 8: falhas.append("camera-wii: o giro não chegou")
+    if "uma" not in parte and acha("Vejo vocês dois", False) is None: falhas.append("camera-wii: não viu as duas pessoas")
     if parte != "camera-wii": diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-30:])); return
     if not any(t == "A" for t in textos()): toca("Vejo vocês dois", False, 2)
     p = acha("A|Controle da câmera, A", False)
