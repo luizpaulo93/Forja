@@ -157,8 +157,14 @@ def queda_wiiu():
 
 def leva_wiiu():
     """O ponto exato do Wii U só passa quando a pessoa liga isso num jogo, em um dos aparelhos"""
+    def ja(f):   # no Android virtual a volta ao ponto passa dos 25 s
+        for _ in range(15):
+            n = conta(f)
+            if n >= 0: return n
+            time.sleep(4); f = tira("wiiu-voltando")
+        return -1
     recomeca(); toca("Wii U", False, 3); toca("Prova do Forja, Wii U", espera=4); toca("Geral", espera=3); toca("Levar o ponto exato para o outro aparelho", espera=3); foto("wiiu-leva"); diz(f"      {textos()[:40]}")
-    a, b = outro_aparelho("wiiu", "Wii U", "Prova do Forja, Wii U", "wiiu", "Wii U/Jogos/Prova do Forja", conta); time.sleep(8); c = conta(tira("wiiu-la-depois")); diz(f"wiiu, outro aparelho: conta onde parou {a}, lá {b} e depois {c}")
+    a, b = outro_aparelho("wiiu", "Wii U", "Prova do Forja, Wii U", "wiiu", "Wii U/Jogos/Prova do Forja", ja); time.sleep(8); c = conta(tira("wiiu-la-depois")); diz(f"wiiu, outro aparelho: conta onde parou {a}, lá {b} e depois {c}")
     if not (c > b >= a > 0): falhas.append("wiiu: no outro aparelho não continuou do mesmo ponto")
 
 
