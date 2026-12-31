@@ -165,7 +165,7 @@ public final class PaginaControles extends Activity {
         int trocas = m.size();
         String volta = k == KeyEvent.KEYCODE_BUTTON_B ? ". Aperte outra vez para voltar" : "";
         t.setText(n >= 0 ? "Apertou: " + NOMES[n] + volta : k == KeyEvent.KEYCODE_BUTTON_MODE ? "Apertou: o botão central" : "Apertou um botão");
-        t.postDelayed(() -> { if (t.isAttachedToWindow()) t.setText(parado(trocas)); }, 1500);
+        t.postDelayed(() -> { if (t.isAttachedToWindow()) t.setText(parado(trocas)); }, 2500);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {

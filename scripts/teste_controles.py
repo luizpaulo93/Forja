@@ -66,7 +66,7 @@ def cor(nome):
 def quem(nome, pad, quer, ve=cor, b=A, espera=1.2):
     pad.segura(b); time.sleep(espera); v = ve(nome); pad.larga(b); time.sleep(.5)
     achou = v[0] if isinstance(v, tuple) else v
-    return certo(f"{nome}: quem aperta é o jogador {quer} (achei {v})", str(achou) == str(quer))
+    return certo(f"{nome}: quem aperta é o jogador {quer} (achei {v})", achou in quer if isinstance(quer, tuple) else str(achou) == str(quer))   # sem o adaptador, o programa vê o segundo controle também onde ficaria o quarto
 def muda(a, b, lado):
     from PIL import Image, ImageChops
     a, b = Image.open(a).convert("L"), Image.open(b).convert("L")
@@ -97,10 +97,10 @@ def pagina():
     toca("Controles", False, 4); confere("sem-controle", "Nenhum controle ligado", "Abrir o Bluetooth")
     p = [Pad()]; confere("um-controle", "Jogador 1: Controle de prova", "Botões no automático")
     p.append(Pad()); p.append(Pad("Outro controle")); p.append(Pad()); confere("quatro-controles", "Jogador 1", "Jogador 2", "Jogador 3: Outro controle", "Jogador 4")
-    p[2].segura(B); p[2].larga(B); confere("aperta", "Apertou: B", "outra vez para voltar")
+    certo("aperta: diz qual botão chegou, e que o segundo B volta", ve_apertar(p[2], B, "Apertou: B", "outra vez para voltar"))
     toca("Jogador 3: Outro controle", True, 3); confere("menu", "Passar a ser o jogador 1", "Corrigir um botão"); toca("Passar a ser o jogador 1", False, 3); confere("nova-ordem", "Jogador 1: Outro controle")
     toca("Jogador 1: Outro controle", True, 3); toca("Corrigir um botão", False, 3); confere("corrigir", "Aperte o botão que está errado"); p[2].toca(X); time.sleep(2); confere("corrigir-escolha", "Hoje ele é o X", "A, o de baixo"); toca("A, o de baixo", False, 3)
-    confere("corrigido", "Com botões corrigidos por você"); p[2].segura(X); p[2].larga(X); confere("aperta-corrigido", "Apertou: A")
+    confere("corrigido", "Com botões corrigidos por você"); certo("corrigido: o botão chega como A", ve_apertar(p[2], X, "Apertou: A"))
     if toca("Avançado", True, 3): confere("quantos", "Quantos jogam juntos"); sh("input swipe 540 1700 540 700 300"); time.sleep(1); confere("quantos-mais", "Super Nintendo")
     diz(sh(f"run-as {PAC} cat files/controles/controles.txt 2>/dev/null || su 0 cat /data/data/{PAC}/files/controles/controles.txt", ok=False))
     return p
@@ -116,19 +116,30 @@ def snes(p):
     for x in p[1:]: x.tira()
     del p[1:]
     if not abre_jogo("SNES", "(?i).*quatro.*jogadores.*, Super Nintendo", "snes", 14): return
-    quem("snes-sozinho", p[0], 1); p.append(Pad()); foto("snes-entrou"); quem("snes-entrou-segundo", p[1], 2); quem("snes-primeiro-segue", p[0], 1)
-    p[0].tira(); p[1].tira(); p[1] = Pad(); p[0] = Pad(); quem("snes-os-dois-voltaram-2", p[1], 1); quem("snes-os-dois-voltaram-1", p[0], 2)   # dois iguais e sem número de série, com cabo: valem na ordem em que voltam
+    quem("snes-sozinho", p[0], 1); p.append(Pad()); foto("snes-entrou"); quem("snes-entrou-segundo", p[1], (2, 4)); quem("snes-primeiro-segue", p[0], 1)
+    p[0].tira(); p[1].tira(); p[1] = Pad(); p[0] = Pad(); quem("snes-os-dois-voltaram-2", p[1], 1); quem("snes-os-dois-voltaram-1", p[0], (2, 4))   # dois iguais e sem número de série, com cabo: valem na ordem em que voltam
     volta(); toca("Sair do jogo", False, 5)
 
 
+def ve_apertar(pad, b, *alvos):
+    """O aviso some em pouco tempo, e ler a tela demora: tenta algumas vezes. Entre elas passa mais do que o tempo do segundo B"""
+    for _ in range(6):
+        pad.segura(b); pad.larga(b); t = "\n".join(textos())
+        if all(re.search(x, t) for x in alvos): return True
+        time.sleep(2.5)
+    diz(f"      na tela: {t.splitlines()[:20]}"); return False
 def dolphin(p):
     for nome, aba, jogo in (("gc", "GameCube", "Quatro jogadores de GameCube, GameCube"), ("wii", "Wii", "Quatro jogadores de Wii, Wii"), ("wii-botoes", "Wii", "Quatro jogadores so com botoes, Wii")):
-        if not abre_jogo(aba, jogo, "dolphin", 35): continue
-        time.sleep(10)
-        for i in range(4): quem(f"{nome}-jogador-{i + 1}", p[i], i + 1, lambda n: acesos(tira(n)))
-        p[0].tira(); p[1].tira(); p[1] = Pad("Prova 2"); p[0] = Pad("Prova 1"); time.sleep(4)
-        quem(f"{nome}-voltou-2", p[1], 2, lambda n: acesos(tira(n))); quem(f"{nome}-voltou-1", p[0], 1, lambda n: acesos(tira(n))); diz("\n".join(controles_no_log()))
-        volta(); navega(f"{nome}-menu", p, True); toca("Sair do jogo", False, 8)
+        # o ponteiro de quatro Wii Remotes de uma vez passa do que a biblioteca do programa de teste aguenta: com ponteiro são dois, e só com os botões, os quatro
+        n = 2 if nome == "wii" else 4
+        for x in p[n:]: x.tira()
+        if abre_jogo(aba, jogo, "dolphin", 35):
+            time.sleep(10)
+            for i in range(n): quem(f"{nome}-jogador-{i + 1}", p[i], i + 1, lambda n: acesos(tira(n)))
+            p[0].tira(); p[1].tira(); p[1] = Pad("Prova 2"); p[0] = Pad("Prova 1"); time.sleep(4)
+            quem(f"{nome}-voltou-2", p[1], 2, lambda n: acesos(tira(n))); quem(f"{nome}-voltou-1", p[0], 1, lambda n: acesos(tira(n))); diz("\n".join(controles_no_log()))
+            volta(); navega(f"{nome}-menu", p[:n], True); toca("Sair do jogo", False, 8)
+        for k in range(n, 4): p[k] = Pad(f"Prova {k + 1}")
 
 
 def wiiu(p):
