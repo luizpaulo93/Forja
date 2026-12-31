@@ -1115,7 +1115,9 @@ public final class GameSheet {
         // Destination
         String chosenFolder = PeanutsPrefs.chosenBuildDir(a, titleId);
         String defaultFolder = PeanutsPrefs.buildDir(a);
-        CharSequence dest = chosenFolder != null ? chosenFolder : defaultFolder != null ? "Padrão: " + defaultFolder : "Local padrão";
+        String lugar = app.forja.core.Lugar.cartao(app.forja.tela.PastasDeJogos.montados(a)) == null ? "Memória do aparelho" : "Cartão SD";
+        CharSequence dest = chosenFolder != null ? chosenFolder : defaultFolder != null ? "Padrão: " + defaultFolder
+                : PeanutsPrefs.semCartao(a) == null ? lugar : "O cartão SD não está no aparelho, ou parou de responder. A montagem vai para: " + lugar.toLowerCase(java.util.Locale.ROOT);
         PUi.Setting destination = new PUi.Setting(a, "🗂️", "Destino", building ? null : Haptics.on(Haptics.Word.TICK, v -> pickBuildFolder())).value(dest);
         if (!building) destination.chevron(a);
         destination.view.setEnabled(!building);
@@ -1522,7 +1524,8 @@ public final class GameSheet {
         if (lib != null && lib.building(titleId)) return;
         List<String> dirs = PeanutsPrefs.buildDirs(a);
         CharSequence[] labels = new CharSequence[dirs.size() + 1];
-        labels[0] = dirs.isEmpty() ? "Local padrão" : "Padrão: " + dirs.get(0);
+        String padrao = PeanutsPrefs.buildDir(a);
+        labels[0] = padrao != null ? "Padrão: " + padrao : app.forja.core.Lugar.cartao(app.forja.tela.PastasDeJogos.montados(a)) == null ? "Memória do aparelho" : "Cartão SD";
         for (int i = 0; i < dirs.size(); i++) labels[i + 1] = dirs.get(i);
         String chosen = PeanutsPrefs.chosenBuildDir(a, titleId);
         new Sheet(a).setTitle("Destino da montagem").setSingleChoiceItems(labels, dirs.indexOf(chosen) + 1, (d, w) -> {

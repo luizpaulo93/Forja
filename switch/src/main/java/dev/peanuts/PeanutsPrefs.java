@@ -108,7 +108,22 @@ public final class PeanutsPrefs {
 
     /** Settings › Library › Build folder: null (default) = beside the game, today's behaviour. A folder the user picked, on the phone or an SD card,
      *  to keep every build organized by title ID instead (one folder per game, nothing loose at its top level): {@code <build folder>/<title ID>/}. */
-    public static String buildDir(Context c) { return of(c).getString("build_dir", null); }
+    public static String buildDir(Context c) { String d = of(c).getString("build_dir", null); return serve(d) ? d : null; }
+    /** Forja: a pasta de montagem guardada fica num cartão que o Android não mostra agora; null: não é isso. A montagem nova vai então para o lugar do Switch, e a tela diz */
+    public static String semCartao(Context c) { String d = of(c).getString("build_dir", null); return d != null && !d.isEmpty() && foraDoLugar(d) ? d : null; }
+    private static boolean foraDoLugar(String d) { File k = app.forja.core.Lugar.cartao(new File(d)); return k != null && !k.isDirectory(); }
+    /**
+     * Forja: uma montagem nova pode ir para esta pasta? Não, com o cartão fora do lugar. E a própria pasta Forja, de quem a apontou aqui antes de o app ter a escolha entre
+     * aparelho e cartão, só vale se já houver montagens nela: quem decide agora é essa escolha
+     */
+    private static boolean serve(String d) {
+        if (d == null || d.isEmpty() || foraDoLugar(d)) return false;
+        File f = new File(d), pai = f.getParentFile();
+        if (!f.getName().equals(app.forja.core.Pastas.RAIZ) || pai == null || !(pai.equals(app.forja.core.Lugar.cartao(f)) || f.equals(app.forja.core.Lugar.doAparelho()))) return true;
+        String[] l = f.list();
+        if (l != null) for (String n : l) if (validTitleId(n)) return true;
+        return false;
+    }
     /** The default remains in the original build_dir preference. Other folders follow in the order added. */
     public static List<String> buildDirs(Context c) {
         SharedPreferences prefs = of(c);
@@ -147,7 +162,7 @@ public final class PeanutsPrefs {
 
     public static String chosenBuildDir(Context c, String titleId) {
         String dir = of(c).getString(key(titleId, "build_dir"), null);
-        return dir != null && buildDirs(c).contains(dir) ? dir : null;
+        return dir != null && serve(dir) && buildDirs(c).contains(dir) ? dir : null;
     }
     public static void chosenBuildDir(Context c, String titleId, String dir) { put(c, key(titleId, "build_dir"), dir); }
 
