@@ -78,6 +78,17 @@ public class LugarTest {
         assertTrue(Juncao.plano(a, b, List.of(List.of(ca), List.of(so)), () -> true).itens.isEmpty());
     }
 
+    @Test public void jogosJaJuntadosDeUmLadoSo() throws Exception {
+        File a = new File(t.newFolder("a"), "Forja"), b = new File(t.newFolder("b"), "Forja");
+        poe(a, "Jogos/x.iso", "xx", H); poe(b, "PS2/Jogos/x.iso", "xx", H + 5_000_000);   // aqui já foi para Jogos; na cópia ainda está na pasta antiga
+        poe(a, "Jogos/PS2/y.iso", "yyy", H); poe(b, "PS2/Jogos/y.iso", "yyy", H);
+        poe(a, "Jogos/Prova/meta/meta.xml", "m", H); poe(b, "Wii U/Jogos/Prova/meta/meta.xml", "m", H);
+        poe(a, "Jogos/z.iso", "zz", H); poe(b, "PS2/Jogos/z.iso", "outro tamanho", H);
+        Juncao j = Juncao.plano(a, b, Collections.emptyList(), () -> true);
+        assertEquals(java.util.Set.of("z.iso"), j.jogos); assertEquals(1, j.itens.size()); assertEquals(3, j.iguais);
+        assertEquals(java.util.Set.of(), new java.util.HashSet<>(Juncao.plano(b, a, Collections.emptyList(), () -> true).jogos).stream().filter(n -> !n.equals("z.iso")).collect(java.util.stream.Collectors.toSet()));
+    }
+
     @Test public void pararNoMeioEContinuar() throws Exception {
         File a = new File(t.newFolder("a"), "Forja"), b = new File(t.newFolder("b"), "Forja");
         for (int i = 0; i < 9; i++) poe(a, "Jogos/" + i + ".iso", "jogo " + i, H);

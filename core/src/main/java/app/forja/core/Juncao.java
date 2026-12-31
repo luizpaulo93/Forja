@@ -83,6 +83,7 @@ public final class Juncao {
             return;
         }
         long tam = f.length();
+        if (!p.exists() && jogo && t.noutraPasta(f, tam)) { iguais++; return; }
         if (!p.exists()) { poe(new Item(f, p, tam, false, jogo)); if (jogo) jogos.add(t.topo(f)); return; }
         if (p.isDirectory()) { ficam++; return; }
         // no histórico o nome diz tudo: jogo, data e hora, e o conteúdo
@@ -121,6 +122,31 @@ public final class Juncao {
             String[] p = r.split("/", 4);
             if (p.length >= 3) { String x = nomes.get(p[0] + "/" + p[1] + "/" + p[2]); if (x != null) r = p[0] + "/" + p[1] + "/" + x + (p.length > 3 ? "/" + p[3] : ""); }
             return new File(para, r);
+        }
+        /**
+         * Um jogo que do outro lado está noutra das pastas de jogos: numa antiga, de um console só, ou em Forja/Jogos. Acontece com quem copiou a pasta Forja antes de
+         * juntar os jogos. O que conta é o caminho dentro da pasta de jogos e o tamanho
+         */
+        boolean noutraPasta(File f, long tam) {
+            if (la == null) {
+                la = new HashSet<>();
+                soma(new File(para, Pastas.JOGOS), 0);
+                for (Console c : Console.values()) soma(new File(para, c.pasta + "/" + Pastas.JOGOS), 0);
+            }
+            return la.contains(dentro(de, f) + "|" + tam);
+        }
+        private Set<String> la;
+        private void soma(File d, int fundo) {
+            File[] l = d.listFiles();
+            if (l != null && fundo < 40) for (File x : l) if (x.isDirectory()) soma(x, fundo + 1); else la.add(dentro(para, x) + "|" + x.length());
+        }
+        /** "Jogos/PS2/x.iso", "Jogos/x.iso" e "PS2/Jogos/x.iso" são o mesmo x.iso: Mudanca usa a primeira quando já havia outro com o nome */
+        private static String dentro(File raiz, File f) {
+            String r = raiz.toPath().relativize(f.toPath()).toString();
+            r = r.startsWith(Pastas.JOGOS + "/") ? r.substring(Pastas.JOGOS.length() + 1) : r.substring(r.indexOf("/" + Pastas.JOGOS + "/") + Pastas.JOGOS.length() + 2);
+            int i = r.indexOf('/');
+            if (i > 0) for (Console c : Console.values()) if (r.substring(0, i).equals(c.pasta) || r.substring(0, i).matches(java.util.regex.Pattern.quote(c.pasta) + " \\d+")) return r.substring(i + 1).toLowerCase(Locale.ROOT);
+            return r.toLowerCase(Locale.ROOT);
         }
         /** O arquivo ou a pasta que a pessoa vê em Jogos */
         String topo(File f) { String[] p = de.toPath().relativize(f.toPath()).toString().split("/"); int i = p[0].equals(Pastas.JOGOS) ? 1 : 2; return p[Math.min(i, p.length - 1)]; }
