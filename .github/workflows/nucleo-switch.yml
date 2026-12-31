@@ -1,0 +1,41 @@
+# O motor de Switch com Joy-Con: o Peanuts Native da mesma versão do APK oficial (v0.2.3-1), com o nativo/switch do Forja a mais. Só entra em uso quando a pessoa
+# joga com a câmera; nos outros casos o app usa a biblioteca oficial. Fica num rascunho de lançamento (scripts/baixar_nucleos.py confere o SHA-256).
+name: Núcleo Switch
+on:
+  push:
+    branches: [camera2]
+    paths: ['nativo/switch/**', '.github/workflows/nucleo-switch.yml']
+  workflow_dispatch:
+concurrency: { group: nucleo-switch, cancel-in-progress: true }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-novos
+  PEANUTS: cd676cc6d68df43675f784ad2942ad8f6ce42a57
+jobs:
+  switch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - name: Compila
+        run: |
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null || true
+          sudo apt-get install -y -qq ninja-build clang > /dev/null
+          git clone -q --filter=blob:none https://github.com/igawa6/peanuts-native pn && cd pn && git checkout -q $PEANUTS && git submodule update -q --init --recursive
+          git apply -v ../forja/nativo/switch/*.patch
+          make -s -C engine/host/tests GAME=0100000000010000 build/t_hid
+          (cd engine/host/tests && TMPDIR=$PWD/build ./build/t_hid 2> hid.txt) || { grep FAIL engine/host/tests/hid.txt; exit 1; }
+          N=$ANDROID_HOME/ndk/28.2.13676358; set -o pipefail
+          { cmake -S app/host -B b -G Ninja -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=33 \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DNX_GENERIC_HOST=ON -DNX_LSFG=ON -DNX_ZEROFG=ON && cmake --build b --target nxhost; } 2>&1 | tee ../switch.log | tail -60
+      - name: Guarda
+        if: always()
+        run: |
+          gzip -kf switch.log; gh release upload $RASCUNHO switch.log.gz --clobber
+          B=$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin
+          mkdir s && cp $(find pn/b -name libnxhost.so | head -1) s/libnxhost_movimento.so && cd s && $B/llvm-strip --strip-unneeded *.so && ls -l
+          touch -d 2026-01-01T00:00:00Z *.so && zip -X -9 -q ../switch-libs.zip *.so && cd .. && sha256sum switch-libs.zip | tee switch.sha256
+          gh release upload $RASCUNHO switch-libs.zip switch.sha256 --clobber
