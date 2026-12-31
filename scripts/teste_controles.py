@@ -8,6 +8,7 @@ exec("PROVAS = " + open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 def acesos(f): return "".join(str(i + 1) for i in range(4) if min(ponto(f, 200 + i * 80, 200)) > 180)
 AQUI = os.path.dirname(os.path.abspath(__file__))
 _s = open(AQUI + "/teste_saves.py", encoding="utf8").read(); exec(_s[_s.index("def le(b, o, v)"):_s.index("def cartao(saves")])
+_s = open(AQUI + "/teste_emulador.py", encoding="utf8").read(); exec("def bios():" + _s.split("\ndef bios():")[1].split("\n\n\n")[0])
 def certo(o, bom):
     diz(("ok    " if bom else "FALHA ") + o)
     if not bom: falhas.append(o)
@@ -28,6 +29,7 @@ class Pad:
     def poe(s, tipo, codigo, v): s.manda({"id": s.id, "command": "inject", "events": [tipo, codigo, v, 0, 0, 0]})
     def segura(s, b): s.poe(1, b, 1)
     def larga(s, b): s.poe(1, b, 0)
+    def cruz(s, y): s.poe(3, 17, y); time.sleep(.12); s.poe(3, 17, 0); time.sleep(.3)
     def toca(s, b): s.segura(b); time.sleep(.15); s.larga(b); time.sleep(.4)
     def tira(s): s.p.stdin.close(); s.p.wait(20); time.sleep(3)
 
@@ -64,6 +66,19 @@ def quem(nome, pad, quer, ve=cor, b=A, espera=1.2):
     pad.segura(b); time.sleep(espera); v = ve(nome); pad.larga(b); time.sleep(.5)
     achou = v[0] if isinstance(v, tuple) else v
     return certo(f"{nome}: quem aperta é o jogador {quer} (achei {v})", str(achou) == str(quer))
+def muda(a, b):
+    from PIL import Image, ImageChops
+    d = ImageChops.difference(Image.open(a).convert("L"), Image.open(b).convert("L")).point(lambda v: 255 if v > 24 else 0); return sum(d.histogram()[255:])
+def navega(nome, p):
+    """Num menu, a cruz de cada controle move a escolha, e não só a do jogador 1. Uma foto antes sem tocar em nada diz o que já muda sozinho"""
+    p[0].cruz(1); time.sleep(1)   # do toque para o controle: o primeiro aperto só mostra a escolha
+    for i, x in enumerate(p):
+        a = tira(f"{nome}-parado-{i + 1}"); time.sleep(.6); b = tira(f"{nome}-parado-{i + 1}b"); x.cruz(1 if i % 2 == 0 else -1); time.sleep(.8); c = tira(f"{nome}-moveu-{i + 1}")
+        q, m = muda(a, b), muda(b, c); certo(f"{nome}: o controle {i + 1} move a escolha ({q} pontos parado, {m} movendo)", m > 1.5 * q + 400)
+def inicio(p):
+    """A tela inicial e uma página do app: qualquer controle anda, entra com A e volta com B"""
+    recomeca(); navega("inicio", p); ajustes = lambda: any("Aparelho ou cartão SD" in x for x in textos()); p[3].toca(X); time.sleep(3); certo("inicio: o X do controle 4 abre Ajustes", ajustes()); navega("ajustes", p)
+    antes = textos(); p[1].toca(A); time.sleep(3); certo("ajustes: o A do controle 2 entra", textos() != antes); foto("entrou"); p[2].toca(B); time.sleep(3); certo("ajustes: o B do controle 3 volta", ajustes()); foto("voltou")
 def controles_no_log(): return [l.split("Forja", 1)[1][:200] for l in adb("logcat", "-d", ok=False).decode(errors="replace").splitlines() if "Forja" in l and ("controle" in l or "jogador" in l or "adaptador" in l)][-14:]
 
 
@@ -93,7 +108,7 @@ def snes(p):
     if not abre_jogo("SNES", "(?i).*quatro.*jogadores.*, Super Nintendo", "snes", 14): return
     quem("snes-escolhido", p[2], 1, b=X); quem("snes-segundo", p[0], 2); quem("snes-terceiro", p[1], 3); quem("snes-quarto", p[3], 4)
     p[2].tira(); foto("snes-caiu"); quem("snes-ainda-segundo", p[0], 2); p[2] = Pad("Outro controle"); quem("snes-voltou", p[2], 1, b=X)
-    diz("\n".join(controles_no_log())); volta(); toca("Sair do jogo", False, 5)
+    diz("\n".join(controles_no_log())); volta(); navega("snes-menu", p); toca("Sair do jogo", False, 5)
     # sozinho, um controle qualquer é o jogador 1, e o segundo entra no meio do jogo
     for x in p[1:]: x.tira()
     del p[1:]
@@ -110,7 +125,7 @@ def dolphin(p):
         for i in range(4): quem(f"{nome}-jogador-{i + 1}", p[i], i + 1, lambda n: acesos(tira(n)))
         p[0].tira(); p[1].tira(); p[1] = Pad("Prova 2"); p[0] = Pad("Prova 1"); time.sleep(4)
         quem(f"{nome}-voltou-2", p[1], 2, lambda n: acesos(tira(n))); quem(f"{nome}-voltou-1", p[0], 1, lambda n: acesos(tira(n))); diz("\n".join(controles_no_log()))
-        volta(); toca("Sair do jogo", False, 8)
+        volta(); navega(f"{nome}-menu", p); toca("Sair do jogo", False, 8)
 
 
 def wiiu(p):
@@ -118,7 +133,7 @@ def wiiu(p):
     if not abre_jogo("Wii U", "Quatro jogadores, Wii U", "wiiu", 45): return
     for i in range(4): quem(f"wiiu-jogador-{i + 1}", p[i], i + 1)
     p[0].tira(); p[1].tira(); p[1] = Pad("Prova 2"); p[0] = Pad("Prova 1"); time.sleep(4)
-    quem("wiiu-voltou-2", p[1], 2); quem("wiiu-voltou-1", p[0], 1); diz("\n".join(controles_no_log())); volta(); toca("Sair", False, 2); toca("Sim", False, 10)
+    quem("wiiu-voltou-2", p[1], 2); quem("wiiu-voltou-1", p[0], 1); diz("\n".join(controles_no_log())); volta(); navega("wiiu-menu", p); toca("Sair", False, 2); toca("Sim", False, 10)
     # um só, que não é o de antes: ele tem de ser o jogador 1, e não herdar o lugar de outro
     for x in p[1:]: x.tira()
     n = Pad("Controle novo"); p[0].tira(); p[:] = [n]
@@ -133,6 +148,7 @@ def ps2(p):
     l = [x.split("ps2: ", 1)[1] for x in log().splitlines() if "Forja" in x and "ps2: " in x]; diz("\n".join(l[-20:]))
     certo("ps2: quatro controles pedem o adaptador", any("4 controles, adaptador true" in x for x in l)); t = [x for x in l if "tomada" in x]
     certo(f"ps2: cada um numa tomada: {t}", [x.rsplit(" ", 1)[1] for x in t[:4]] == ["0", "2", "3", "4"])
+    volta(); navega("ps2-menu", p)
 
 
 try:
@@ -147,7 +163,7 @@ try:
     if os.path.isdir(AQUI + "/prova-wiiu/saida/Quatro jogadores"): sh(f"mkdir -p '{D}/Wii U/Jogos'"); adb("push", AQUI + "/prova-wiiu/saida/Quatro jogadores", D + "/Wii U/Jogos/", t=300)
     p = pagina(); snes(p)
     for x in p: x.tira()
-    p = [Pad(f"Prova {i + 1}") for i in range(4)]; dolphin(p); ps2(p); wiiu(p)
+    p = [Pad(f"Prova {i + 1}") for i in range(4)]; inicio(p); dolphin(p); ps2(p); wiiu(p)
 except Exception as e:
     import traceback; diz(traceback.format_exc()); falhas.append(f"parou: {e!r}")
     try: foto("parou")
