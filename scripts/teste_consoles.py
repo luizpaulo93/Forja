@@ -335,6 +335,52 @@ def camera():
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: movimento", l)][-60:]))
 
 
+def cor(im, x, y):
+    """A cor de um lugar da prova de Wii, sem procurar as bordas de novo a cada um"""
+    i, (a, b, c, d) = im; return i.getpixel((min(int(a + x * (c - a) / 640), i.width - 1), int(b + y * (d - b) / 480)))
+def camera_wii():
+    """Duas pessoas na frente da câmera, cada uma com o seu Wii Remote com MotionPlus, num programa de teste que mostra a força e o giro dos dois"""
+    import statistics
+    if not os.path.isfile(PROVAS + "/Prova Wii Sports.dol"): falhas.append("camera-wii: a prova não compilou"); return
+    sh(f"mkdir -p '{RAIZ}/Wii/Jogos'")
+    for n in ("Prova de Wii.dol", "Prova Wii Sports.dol"): adb("push", f"{PROVAS}/{n}", RAIZ + "/Wii/Jogos/", t=300)
+    sh(f"pm grant {PAC} android.permission.CAMERA", ok=False)
+    recomeca(); toca("Wii", False, 3); procura(12); toca("Prova de Wii, Wii", espera=4); acha("Tudo numa pasta só")
+    if any("Jogar com a câmera" in t for t in textos()): falhas.append("camera-wii: a opção apareceu num jogo fora da lista")
+    recomeca(); toca("Wii", False, 3); toca("Prova Wii Sports, Wii", espera=4); toca("Jogar com a câmera", espera=3); confere("camera-wii-uma", "Pessoas na frente da câmera", "Mão que segura o controle", "Outra mão", "Controle ligado")
+    toca("Pessoas na frente da câmera", espera=2); foto("camera-wii-escolha"); toca("Duas", False, 3); confere("camera-wii-duas", "Mão do jogador 1", "Mão do jogador 2")
+    recomeca(); toca("Wii", False, 3); toca("Prova Wii Sports, Wii", espera=4); toca("Jogar", False, 45)
+    if not jogo_na_tela("dolphin"): return
+    diz("deitar: " + adb("emu", "sensor", "set", "acceleration", "9.81:0:0").decode().strip()); time.sleep(25)
+    v = []
+    for k in range(18):
+        im = quadro(tira(f"camera-wii-anda-{k:02d}")); v.append([[cor(im, x, y) for x in (60, 120, 180, 260, 320, 380)] for y in (350, 410)])
+    diz(f"      na tela: {textos()[:40]}; câmera em uso: {cameras()}")
+    for j in (0, 1):
+        s = [[q[j][i] for q in v] for i in range(6)]; diz(f"jogador {j + 1}: força {[[c[0] for c in x] for x in s[:3]]} giro {[[c[0] for c in x] for x in s[3:]]}")
+        if all(c[1] == 0 and c[0] > 60 for c in s[0]): falhas.append(f"camera-wii: o jogo não achou o Wii Remote {j + 1}"); continue
+        if max(statistics.pstdev(c[0] for c in x) for x in s[:3]) < 3: falhas.append(f"camera-wii: a força do jogador {j + 1} não chegou")
+        if all(c[1] == 0 and c[0] > 200 for c in s[3]): falhas.append(f"camera-wii: o jogador {j + 1} ficou sem o MotionPlus")
+        elif max(statistics.pstdev(c[0] for c in x) for x in s[3:]) < 2: falhas.append(f"camera-wii: o giro do jogador {j + 1} não chegou")
+    if acha("Vejo vocês dois", False) is None: falhas.append("camera-wii: não viu as duas pessoas")
+    if not any(t == "A" for t in textos()): toca("Vejo vocês dois", False, 2)
+    p = acha("A|Controle da câmera, A", False)
+    for j in (1, 2):
+        if j == 2: toca("Botões do 1|De quem são os botões do cartão", False, 2)
+        if p:
+            seg = subprocess.Popen(["adb", "shell", f"input swipe {p[0]} {p[1]} {p[0]} {p[1]} 9000"]); time.sleep(3.5); im = quadro(tira(f"camera-wii-a-{j}")); seg.wait(); r = [min(cor(im, 460, y)[:2]) for y in (350, 410)]
+            diz(f"A do jogador {j}: {r}")
+            if r[j - 1] < 180: falhas.append(f"camera-wii: o A do jogador {j} não chegou")
+    volta(); time.sleep(2); foto("camera-wii-menu"); volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(6)
+    if PAC in cameras(): falhas.append("camera-wii: continuou ligada fora do jogo")
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (movimento|dolphin)", l)][-60:]))
+def motor_da_switch():
+    """O motor de Switch com Joy-Con abre no lugar do oficial, conhece dois jogadores da câmera e aceita o movimento deles. Sem jogo: nenhum roda aqui"""
+    recomeca(); diz(sh(f"am start -W -n {PAC}/dev.peanuts.app.GameActivity --es forja.ver movimento --es title_id 0100000000010000", ok=False)); time.sleep(25); foto("camera-switch")
+    l = [x for x in open(f"{SAIDA}/logcat.txt", errors="replace") if "movimento: " in x and ("Switch" in x or "prova do motor" in x)]; diz("".join(l[-4:]))
+    if not any("vagas 0 e 1, movimento true true, botão true" in x for x in l): falhas.append("camera: o motor de Switch com Joy-Con não abriu"); diz("\n".join(x for x in open(f"{SAIDA}/logcat.txt", errors="replace").read().split("\n") if re.search(r"UnsatisfiedLink|AndroidRuntime|F DEBUG|nxhost", x))[-6000:])
+
+
 import subprocess   # o registro vai sendo escrito aqui fora: se o Android virtual cair, o motivo fica
 registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
 try:
@@ -346,7 +392,8 @@ try:
     P = os.environ.get("PARTE", "snes")
     if P.startswith("dolphin"): dolphin(P)
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu(); leva_wiiu()
-    if P == "camera": camera()
+    if P == "camera": camera(); motor_da_switch()
+    if P == "camera-wii": camera_wii()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = RAIZ + "/Super Nintendo/Jogos", RAIZ + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):

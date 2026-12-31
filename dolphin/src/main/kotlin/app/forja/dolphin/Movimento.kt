@@ -1,57 +1,89 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.forja.dolphin
 
+import android.os.SystemClock
+import android.util.Log
+import app.forja.core.Pastas.Console
+import app.forja.core.movimento.Jogadores
+import app.forja.movimento.CartaoMovimento.Botao
+import app.forja.movimento.CenaMovimento
+import app.forja.tela.Camera
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
 import org.dolphinemu.dolphinemu.features.input.model.InputOverrider
 import org.dolphinemu.dolphinemu.features.input.model.InputOverrider.ControlId
 
 /**
- * A entrada de movimento para quem não é um sensor nem um controle, como a câmera. Tudo aqui é do Wii Remote do primeiro jogador, e só vale com o ajuste
- * Movimento em Automático (sem giroscópio no controle) ou em Mexer o aparelho.
- *
- * Uso: liga(true), depois sensores(...) ou ponteiro(...) a cada leitura, na linha que for, e liga(false) no fim.
+ * Jogar com o corpo nos jogos de Wii: cada pessoa na frente da câmera segura um Wii Remote com o MotionPlus, ou um com o Nunchuk na outra mão. O movimento entra por
+ * eixos a mais no aparelho "Device Sensors" do motor ([EIXOS]), que [Controles] liga ao acelerômetro e ao giroscópio de cada Wii Remote; a mira e os botões, pelo
+ * mesmo caminho dos botões da tela.
  */
-object Movimento {
+object Movimento : CenaMovimento.Console {
     private const val APARELHO = "Android/0/Device Sensors"
-    /** Enquanto true, os sensores do próprio aparelho não falam com o jogo */
-    @Volatile @JvmField var deFora = false
-    private var ponteiro = false
+    private val ACELERA = listOf("Right", "Left", "Forward", "Backward", "Up", "Down")
+    private val GIRA = listOf("Pitch Up", "Pitch Down", "Roll Right", "Roll Left", "Yaw Left", "Yaw Right")
+    /** Seis eixos de aceleração e seis de giro para cada mão do controle, e mais seis de aceleração para o Nunchuk. O segundo de cada par é o lado negativo do mesmo valor */
+    @JvmField val EIXOS: List<String> = (1..2).flatMap { j -> ACELERA.map { "Cam$j Accel $it" } + GIRA.map { "Cam$j Gyro $it" } + ACELERA.map { "Cam$j Nunchuk $it" } }
 
-    fun liga(sim: Boolean) {
-        deFora = sim
-        if (!sim) { sensores(0f, 0f, 9.81f, 0f, 0f, 0f); solta() }
+    /** O que vale nesta abertura. null: sem câmera */
+    @Volatile var escolha: Camera.Escolha? = null
+        private set
+    private var cena: CenaMovimento? = null
+    private var tela: JogoDolphin? = null
+    private val m = FloatArray(6)
+    private val p = FloatArray(2)
+    private val mirando = BooleanArray(2)
+    /** O dedo na tela aponta no lugar da mão, até um pouco depois de sair dela */
+    @Volatile private var dedo = 0L
+
+    /** Antes de o motor ligar, para os controles já nascerem certos */
+    fun prepara(a: JogoDolphin, nome: String) {
+        val x = if (SoDoJogo.console == Console.WII) Camera.escolha(a, Console.WII, a.chave, nome) else null
+        if (x != null && !Camera.pode(a)) { a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo"); return }
+        escolha = x
+        tela = a
     }
 
-    /**
-     * Como o Android mede, com a pessoa segurando o Wii Remote apontado para a TV: x para a direita, y para a frente, z para cima.
-     * Aceleração em m/s², com a gravidade junto (parado é 0, 0, 9,81), e giro em rad/s.
-     */
-    fun sensores(ax: Float, ay: Float, az: Float, gx: Float, gy: Float, gz: Float) {
-        fun manda(n: String, v: Float) { ControllerInterface.dispatchSensorEvent(APARELHO, n, v) }
-        manda("Accel Right", ax); manda("Accel Left", ax)
-        manda("Accel Forward", ay); manda("Accel Backward", ay)
-        manda("Accel Up", az); manda("Accel Down", az)
-        manda("Gyro Pitch Up", gx); manda("Gyro Pitch Down", gx)
-        manda("Gyro Roll Right", gy); manda("Gyro Roll Left", gy)
-        manda("Gyro Yaw Left", gz); manda("Gyro Yaw Right", gz)
+    /** O jogo já roda */
+    fun comecou(naFrente: Boolean, menu: Boolean) {
+        val a = tela ?: return
+        val x = escolha ?: return
+        if (cena != null) return
+        for (j in 0 until x.pessoas) InputOverrider.registerWii(j)
+        Log.i("Forja", "movimento: Wii, ${x.pessoas} na câmera, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, ${if (x.nunchuk) "com Nunchuk" else "sem Nunchuk"}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
+        cena = CenaMovimento(a, x, BOTOES, this).also { it.menu(menu); if (naFrente) it.volta() }
+    }
+    fun menu(aberto: Boolean) { cena?.menu(aberto) }
+    fun volta() { cena?.volta() }
+    fun para() { cena?.para() }
+    fun tocou() { dedo = SystemClock.elapsedRealtime() }
+
+    override fun manda(j: Jogadores, nanos: Long) {
+        for (i in 0 until j.quantos()) {
+            var e = i * 18
+            fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
+            j.sensores(i, nanos, m)
+            for (v in m) par(v)
+            if (escolha?.nunchuk == true) { j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
+            if (i == 0 && SystemClock.elapsedRealtime() - dedo < 1500) continue
+            val mira = j.aponta(i, p)
+            if (mira) {
+                InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_X, p[0].toDouble())
+                InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_Y, p[1].toDouble())
+            } else if (mirando[i]) {
+                InputOverrider.clearControlState(i, ControlId.WIIMOTE_IR_X)
+                InputOverrider.clearControlState(i, ControlId.WIIMOTE_IR_Y)
+            }
+            mirando[i] = mira
+        }
     }
 
-    /** Onde o Wii Remote aponta: x e y de -1 a 1, com 0, 0 no meio da tela */
-    fun ponteiro(x: Double, y: Double) {
-        if (!ponteiro) { ponteiro = true; InputOverrider.registerWii(0) }
-        InputOverrider.setControlState(0, ControlId.WIIMOTE_IR_X, x)
-        InputOverrider.setControlState(0, ControlId.WIIMOTE_IR_Y, y)
+    override fun botao(jogador: Int, codigo: Int, aperta: Boolean) {
+        // solto, o botão volta a ser do controle de verdade, se houver um
+        if (aperta) InputOverrider.setControlState(jogador, codigo, 1.0) else InputOverrider.clearControlState(jogador, codigo)
     }
+    override fun gesto(jogador: Int, b: Boolean, aperta: Boolean) = botao(jogador, if (b) ControlId.WIIMOTE_B_BUTTON else ControlId.WIIMOTE_A_BUTTON, aperta)
 
-    /** Um botão do Wii Remote ou do Nunchuk: ControlId.WIIMOTE_A_BUTTON e os outros. 1 apertado, 0 solto */
-    fun botao(qual: Int, valor: Double) {
-        if (!ponteiro) { ponteiro = true; InputOverrider.registerWii(0) }
-        InputOverrider.setControlState(0, qual, valor)
-    }
-
-    private fun solta() {
-        if (!ponteiro) return
-        InputOverrider.clearControlState(0, ControlId.WIIMOTE_IR_X)
-        InputOverrider.clearControlState(0, ControlId.WIIMOTE_IR_Y)
-    }
+    private val BOTOES = listOf(Botao("◀", "Esquerda", ControlId.WIIMOTE_DPAD_LEFT), Botao("▲", "Cima", ControlId.WIIMOTE_DPAD_UP), Botao("▼", "Baixo", ControlId.WIIMOTE_DPAD_DOWN), Botao("▶", "Direita", ControlId.WIIMOTE_DPAD_RIGHT),
+        Botao("A", "A", ControlId.WIIMOTE_A_BUTTON), Botao("B", "B", ControlId.WIIMOTE_B_BUTTON), Botao("1", "Um", ControlId.WIIMOTE_ONE_BUTTON), Botao("2", "Dois", ControlId.WIIMOTE_TWO_BUTTON),
+        Botao("−", "Menos", ControlId.WIIMOTE_MINUS_BUTTON), Botao("+", "Mais", ControlId.WIIMOTE_PLUS_BUTTON))
 }

@@ -82,6 +82,9 @@ object ControllerInterface {
         return result
     }
 
+    /** Forja: um eixo que não vem de um sensor. As telas não são avisadas: seriam milhares de vezes por segundo */
+    fun poeEixo(deviceQualifier: String, axisName: String, value: Float) { dispatchSensorEventNative(deviceQualifier, axisName, value) }
+
     private external fun dispatchSensorEventNative(
         deviceQualifier: String, axisName: String, value: Float
     ): Boolean

@@ -2,7 +2,7 @@
  * Um programa de teste para o GameCube e o Wii, feito para o Forja: conta os quadros e pinta a tela com a conta, um dígito hexadecimal em cada cor. A foto da tela diz
  * então em que quadro ele está, e se voltou ao mesmo ponto depois de fechado. No meio, uma fila de quadrados acende com os botões A, B, direita e cima. Embaixo dela,
  * no GameCube, um quadrado conta quantas vezes o programa já abriu, pelo cartão de memória; no Wii, três quadrados mostram a força em cada eixo do Wii Remote, e um
- * quadrado azul fica onde o ponteiro está. Desenha pela placa de vídeo (GX), como os jogos. */
+ * quadrado azul fica onde o ponteiro está. Com -DDOIS, só no Wii, mostra a força e o giro do MotionPlus de dois Wii Remotes, cada um na sua linha. Desenha pela placa de vídeo (GX), como os jogos. */
 #include <gccore.h>
 #include <malloc.h>
 #include <ogcsys.h>
@@ -70,6 +70,9 @@ int main(void) {
     Mtx m; guMtxIdentity(m); GX_LoadPosMtxImm(m, GX_PNMTX0);
 #ifdef HW_RVL
     WPAD_Init(); WPAD_SetDataFormat(0, WPAD_FMT_BTNS_ACC_IR); WPAD_SetVRes(0, 640, 480);
+#ifdef DOIS
+    WPAD_SetDataFormat(1, WPAD_FMT_BTNS_ACC_IR); WPAD_SetVRes(1, 640, 480);
+#endif
 #else
     int abriu = vezes();
 #endif
@@ -90,6 +93,17 @@ int main(void) {
         if (w->exp.type == WPAD_EXP_NUNCHUK) { dir = dir || w->exp.nunchuk.js.pos.x > 170; cima = cima || w->exp.nunchuk.js.pos.y > 170; }
         float g[3] = {w->gforce.x, w->gforce.y, w->gforce.z};
         for (int i = 0; i < 3; i++) { float v = 128 + g[i] * 60; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(240 + i * 80, 290, 28, t, t, t); }
+#ifdef DOIS
+        for (int j = 0; j < 2; j++) {
+            WPADData *q = WPAD_Data(j); u32 tipo; int ha = WPAD_Probe(j, &tipo) == WPAD_ERR_NONE;
+            if (quadro % 120 == 60 && ha && q->exp.type != WPAD_EXP_MOTION_PLUS) WPAD_SetMotionPlus(j, 1);
+            float y = 350 + j * 60, a[3] = {q->gforce.x, q->gforce.y, q->gforce.z}; int mp = ha && q->exp.type == WPAD_EXP_MOTION_PLUS;
+            int r[3] = {mp ? q->exp.mp.rx : 0, mp ? q->exp.mp.ry : 0, mp ? q->exp.mp.rz : 0};
+            for (int i = 0; i < 3; i++) { float v = 128 + a[i] * 40; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(60 + i * 60, y, 24, t, ha ? t : 0, ha ? t : 0); }
+            for (int i = 0; i < 3; i++) { float v = 128 + (r[i] - 8063) / 24.f; u8 t = v < 0 ? 0 : v > 255 ? 255 : v; quadrado(260 + i * 60, y, 24, mp ? t : 255, mp ? t : 0, t); }
+            quadrado(460, y, 24, q->btns_h & WPAD_BUTTON_A ? 255 : 0, q->btns_h & WPAD_BUTTON_A ? 255 : 0, 0); quadrado(520, y, 24, q->btns_h & WPAD_BUTTON_B ? 255 : 0, q->btns_h & WPAD_BUTTON_B ? 255 : 0, 0);
+        }
+#endif
         if (w->ir.valid) quadrado(w->ir.x, w->ir.y, 16, 0, 200, 255);
 #else
         { u8 t = abriu * 40 > 255 ? 255 : abriu * 40; quadrado(320, 290, 28, t, t, t); }

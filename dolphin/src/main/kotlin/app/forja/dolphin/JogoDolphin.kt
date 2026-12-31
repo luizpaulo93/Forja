@@ -72,6 +72,7 @@ class JogoDolphin : EmulationActivity() {
         Preparo.pasta = pasta
         Preparo.leva()
         if (c == Console.GAMECUBE) Preparo.saves(pasta)
+        Movimento.prepara(this, nome)
         Controles.aplica()
         Motor.pastas(File(pasta, Pastas.TEXTURAS).path + "/", mods?.let { "$it/" })
         AbertoMais.abriu(this, "dolphin", chave)
@@ -145,6 +146,7 @@ class JogoDolphin : EmulationActivity() {
             if (!naFrente || menuAberto || Motor.estado() != Motor.RODANDO) return
             val v = mede()
             if (v[1] > 0.5 && ++vivo == 5) Ponto.entrou()
+            if (vivo == 2) Movimento.comecou(naFrente, menuAberto)
             val s = ++Ponto.segundos
             if (Ponto.retomou && vivo < 5 && s == 25) { reabrePeloSave(); return }
             if (s % 30 == 0) Thread { anotaTempo(30_000) }.start()
@@ -195,12 +197,20 @@ class JogoDolphin : EmulationActivity() {
         super.onResume()
         if (pronto && NativeLibrary.IsGameMetadataValid()) fragmento()?.refreshInputOverlay()
         naFrente = true
+        Movimento.volta()
+    }
+
+    override fun menuMudou(aberto: Boolean) = Movimento.menu(aberto)
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.getToolType(0) != android.view.MotionEvent.TOOL_TYPE_MOUSE) Movimento.tocou()
+        return super.dispatchTouchEvent(event)
     }
 
     /** O Android pode encerrar o app daqui em diante, então o ponto é guardado já */
     override fun onPause() {
         super.onPause()
         naFrente = false
+        Movimento.para()
         if (saindo || !pronto) return
         guardando = Thread { Ponto.guarda() }.apply { start() }
     }
@@ -224,6 +234,7 @@ class JogoDolphin : EmulationActivity() {
     override fun sai() {
         if (saindo) return
         saindo = true
+        Movimento.para()
         closeMenu()
         cortina("Guardando onde você parou…")
         Thread {

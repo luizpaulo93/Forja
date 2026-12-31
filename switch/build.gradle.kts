@@ -16,4 +16,5 @@ android {
 
 dependencies {
     api(project(":core"))
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")   // lê a mão na imagem da câmera, no processador (app.forja.movimento)
 }

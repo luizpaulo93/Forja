@@ -87,6 +87,7 @@ open class EmulationActivity : AppCompatActivity(), ThemeProvider {
 
     protected fun fragmento() = emulationFragment
     protected val menuAberto get() = menuVisible
+    protected open fun menuMudou(aberto: Boolean) = Unit
 
     private var emulationFragment: EmulationFragment? = null
 
@@ -95,6 +96,7 @@ open class EmulationActivity : AppCompatActivity(), ThemeProvider {
     override var themeId = 0
 
     private var menuVisible = false
+        set(v) { if (field != v) { field = v; menuMudou(v) } }
 
     var isActivityRecreated = false
     private var paths: Array<String>? = null

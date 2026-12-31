@@ -7,11 +7,12 @@ package app.forja.core.movimento;
  * dedos: ele aponta para onde a mão aponta, com os botões para o lado do polegar.
  *
  * Eixos do mundo, vistos pela câmera: x para a direita da imagem, y para cima, z na direção da câmera. O resultado sai como o KPAD do Wii U entrega aos jogos: x para a
- * esquerda do controle, y para fora dos botões, z para a frente, em g, com a gravidade negativa (parado e deitado na mesa, 0, -1, 0).
+ * esquerda do controle, y para fora dos botões, z para a frente, em g, com a gravidade negativa (parado e deitado na mesa, 0, -1, 0). O giro sai da mudança de direção
+ * do controle entre duas leituras, como o giroscópio do Wii MotionPlus e do Joy-Con: somado, ele dá sempre a direção que a câmera viu.
  */
 public final class MaoEmControle {
     private static final int OMBRO_E = 11, COTOVELO_E = 13, PULSO_E = 15, MINDINHO_E = 17, INDICADOR_E = 19, QUADRIL_E = 23;   // os da direita são estes mais um
-    static final float G = 9.80665f, MAXIMO = 3.6f;   // o acelerômetro de verdade também para por aí
+    static final float G = 9.80665f, MAXIMO = 3.6f, GIRO_MAXIMO = 34;   // os sensores de verdade também param por aí: o acelerômetro do Wii Remote, em g, e o giroscópio, em rad/s
 
     private final int lado;   // 0, mão esquerda da pessoa; 1, direita
     private final Eixo[] eixos = {new Eixo(FORCA, TREMOR), new Eixo(FORCA, TREMOR), new Eixo(FORCA, TREMOR_FUNDO)};
@@ -20,7 +21,9 @@ public final class MaoEmControle {
     private final float[] frente = {0, 0, 1}, cima = {0, 1, 0};
     private long antes = Long.MIN_VALUE;
     private boolean comDirecao;
-    private final float[] alvo = {0, -1, 0}, saida = {0, -1, 0};
+    private final float[] antesFrente = {0, 0, 1}, antesCima = {0, 1, 0};
+    /** Aceleração em g e giro em rad/s, nos eixos do controle: esquerda, para fora dos botões, frente */
+    private final float[] alvo = {0, -1, 0, 0, 0, 0}, saida = {0, -1, 0, 0, 0, 0};
     private long ultimaSaida = Long.MIN_VALUE;
 
     public MaoEmControle(boolean direita) { lado = direita ? 1 : 0; }
@@ -50,28 +53,56 @@ public final class MaoEmControle {
         float[] f = une(ponta(c, t, p), 0.65f, new float[] {(c.mx[i] + c.mx[m]) / 2 - c.mx[p], -((c.my[i] + c.my[m]) / 2 - c.my[p]), -((c.mz[i] + c.mz[m]) / 2 - c.mz[p])}, 0.35f);
         float[] u = ponta(c, m, i);   // do mindinho para o indicador, que é o lado do polegar
         float k = comDirecao ? (float) (1 - Math.exp(-dt / 0.045)) : 1;
+        boolean tinha = comDirecao;
+        System.arraycopy(frente, 0, antesFrente, 0, 3); System.arraycopy(cima, 0, antesCima, 0, 3);
         if (norma(f)) { for (int a = 0; a < 3; a++) frente[a] += (f[a] - frente[a]) * k; if (!norma(frente)) System.arraycopy(f, 0, frente, 0, 3); comDirecao = true; }
         if (norma(u)) for (int a = 0; a < 3; a++) cima[a] += (u[a] - cima[a]) * k;
         endireita();
+        gira(tinha ? dt : 0);
         calcula();
     }
 
     /** A mão sumiu da imagem: o movimento para aos poucos, e o controle fica na posição em que estava */
     public synchronized void sumiu() {
         for (Eixo e : eixos) e.freia();
+        for (int a = 3; a < 6; a++) alvo[a] *= 0.6f;
         calcula();
     }
     public synchronized void recomeca() {
         for (Eixo e : eixos) e.zera();
+        for (int a = 3; a < 6; a++) alvo[a] = 0;
         antes = Long.MIN_VALUE; comDirecao = false; escala = 0;
     }
 
     /** O acelerômetro agora, em g. Chamado bem mais vezes do que a câmera lê, e liga uma leitura à outra sem degraus */
-    public synchronized void le(long nanos, float[] g) {
+    public synchronized void le(long nanos, float[] g) { anda(nanos); System.arraycopy(saida, 0, g, 0, 3); }
+
+    /**
+     * O mesmo, como os sensores de um aparelho Android medem: x para a direita do controle, y para a frente dele, z para fora dos botões. m recebe a aceleração em m/s²,
+     * com a gravidade junto (parado, 0, 0, 9,81), e o giro em rad/s, pela regra da mão direita
+     */
+    public synchronized void sensores(long nanos, float[] m) {
+        anda(nanos);
+        m[0] = saida[0] * G; m[1] = -saida[2] * G; m[2] = -saida[1] * G;
+        m[3] = -saida[3]; m[4] = saida[5]; m[5] = saida[4];
+    }
+
+    private void anda(long nanos) {
         double dt = ultimaSaida == Long.MIN_VALUE ? 1 : Math.max(0, (nanos - ultimaSaida) / 1e9);
         ultimaSaida = nanos;
         float k = (float) (1 - Math.exp(-dt / 0.012));
-        for (int a = 0; a < 3; a++) { saida[a] += (alvo[a] - saida[a]) * k; g[a] = saida[a]; }
+        for (int a = 0; a < 6; a++) saida[a] += (alvo[a] - saida[a]) * k;
+    }
+
+    /** O giro que leva a direção da leitura passada à de agora, no tempo entre as duas */
+    private void gira(double dt) {
+        if (!(dt > 0)) { alvo[3] = alvo[4] = alvo[5] = 0; return; }
+        float[] e0 = vetorial(antesCima, antesFrente), e1 = vetorial(cima, frente), a = vetorial(e0, e1), b = vetorial(antesCima, cima), c = vetorial(antesFrente, frente);
+        float[] w = {(a[0] + b[0] + c[0]) / 2, (a[1] + b[1] + c[1]) / 2, (a[2] + b[2] + c[2]) / 2};   // o eixo, com o seno do ângulo como tamanho
+        double sen = Math.sqrt(escalar(w, w)), cos = (escalar(e0, e1) + escalar(antesCima, cima) + escalar(antesFrente, frente) - 1) / 2;
+        double f = sen < 1e-6 ? 0 : Math.atan2(sen, cos) / sen / dt;
+        float[][] eixo = {e1, cima, frente};
+        for (int i = 0; i < 3; i++) { double g = escalar(w, eixo[i]) * f; alvo[3 + i] = (float) Math.max(-GIRO_MAXIMO, Math.min(GIRO_MAXIMO, g)); }
     }
 
     private void calcula() {

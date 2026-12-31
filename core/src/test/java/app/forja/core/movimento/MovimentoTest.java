@@ -99,8 +99,141 @@ public class MovimentoTest {
         assertEquals(48, im.larguraEmPe());
     }
 
+    /** O controle girado pela mão, a uma velocidade conhecida: o giro sai nela, no eixo certo, e a gravidade fica do lado certo */
+    @Test public void girarAMaoVira() {
+        double w = 2;   // rad/s: a ponta do controle sobe
+        MaoEmControle m = new MaoEmControle(true);
+        float[] s = new float[6];
+        for (int i = 0; i < 20; i++) { double a = w * i * QUADRO / 1e9; m.ponto(pessoa(-0.3, -0.3, 0, -Math.sin(a), -Math.cos(a)), (long) i * QUADRO); }
+        for (int i = 0; i < 30; i++) m.sensores(19L * QUADRO + i * 1_000_000L, s);
+        assertEquals("para cima é o eixo x, positivo", w, s[3], 0.3);
+        assertEquals(0, s[4], 0.1); assertEquals(0, s[5], 0.1);
+        m = new MaoEmControle(true);
+        for (int i = 0; i < 20; i++) { double a = w * i * QUADRO / 1e9; m.ponto(pessoa(-0.3, -0.3, Math.sin(a), 0, -Math.cos(a)), (long) i * QUADRO); }
+        for (int i = 0; i < 30; i++) m.sensores(19L * QUADRO + i * 1_000_000L, s);
+        // a pessoa olha para a câmera: a direita da imagem é a esquerda dela, e virar para a esquerda é positivo em volta de z
+        assertEquals("para a esquerda é o eixo z, positivo", w, s[5], 0.3);
+        assertEquals(0, s[3], 0.1);
+    }
+
+    @Test public void paradoNoAndroidMarcaAGravidadeParaCima() {
+        MaoEmControle m = new MaoEmControle(true);
+        for (int i = 0; i < 60; i++) m.ponto(pessoa(-0.3, -0.3, 0, 0, -1), (long) i * QUADRO);
+        float[] s = new float[6];
+        for (int i = 0; i < 50; i++) m.sensores(60L * QUADRO + i * 10_000_000L, s);
+        assertArrayEquals(new float[] {0, 0, 9.81f, 0, 0, 0}, s, 0.2f);
+        for (int i = 60; i < 120; i++) m.ponto(pessoa(-0.3, 0, 0, 1, 0), (long) i * QUADRO);   // apontado para o chão, a frente é que fica embaixo
+        for (int i = 0; i < 50; i++) m.sensores(120L * QUADRO + i * 10_000_000L, s);
+        assertEquals(-9.81, s[1], 0.5);
+    }
+
+    /** Dois modelos de mentira: as pessoas são os x dados, em pixels, com o recorte de 300 de lado */
+    private static final class Gente implements AchaCorpo.Modelos {
+        float[] onde = {}; AchaCorpo a; int procuras;
+        final float[] anc = AchaCorpo.ancoras();
+        @Override public void procura(ByteBuffer e, float[] caixas, float[] notas) {
+            procuras++;
+            Arrays.fill(notas, -9);
+            float m = procuras % 2 == 1 ? 640 : 384;
+            for (int q = 0; q < onde.length; q++) for (int r = 0; r < 2; r++) {   // o modelo acha cada pessoa mais de uma vez
+                int k = 1000 + q * 10 + r;
+                float x = (onde[q] + r * 4 - 320 + m / 2) / m, y = (300 - 240 + m / 2) / m;
+                notas[k] = 3 - q - r * 0.1f;
+                caixas[k * 12 + 4] = (x - anc[k * 2]) * 224; caixas[k * 12 + 5] = (y - anc[k * 2 + 1]) * 224;
+                caixas[k * 12 + 6] = caixas[k * 12 + 4]; caixas[k * 12 + 7] = caixas[k * 12 + 5] - 120 / m * 224;
+            }
+        }
+        float cx, lado;   // o recorte que o teste quer ler, posto por fora
+        int vez;
+        @Override public float pontos(ByteBuffer e, float[] p, float[] m) {
+            // a imagem de teste é uma rampa da esquerda para a direita: a cor do meio do recorte diz onde ele está
+            float v = e.asFloatBuffer().get((128 * 256 + 128) * 3) * 255 / 219 * 640 * 219 / 255;
+            float perto = -1;
+            for (float x : onde) if (Math.abs(x - v) < 60 && (perto < 0 || Math.abs(x - v) < Math.abs(perto - v))) perto = x;
+            if (perto < 0) return 0;
+            for (int i = 0; i < 39; i++) { p[i * 5] = 128 + (perto - v) * 256 / 300; p[i * 5 + 1] = 128 + (i == 34 ? -102.4f : i == 11 || i == 12 ? -60 : 0); p[i * 5 + 3] = p[i * 5 + 4] = 9; }
+            return 0.99f;
+        }
+    }
+    private static AchaCorpo.Imagem rampa() {
+        AchaCorpo.Imagem im = new AchaCorpo.Imagem();
+        im.largura = im.linhaY = im.linhaUV = 640; im.altura = 480; im.passoUV = 2;
+        im.y = new byte[640 * 480]; im.u = new byte[640 * 240]; im.v = new byte[640 * 240];
+        for (int y = 0; y < 480; y++) for (int x = 0; x < 640; x++) im.y[y * 640 + x] = (byte) (x * 255 / 640);
+        Arrays.fill(im.u, (byte) 128); Arrays.fill(im.v, (byte) 128);
+        return im;
+    }
+
+    @Test public void cadaPessoaFicaComOSeuNumero() {
+        Gente g = new Gente();
+        AchaCorpo a = new AchaCorpo(g, 2);
+        AchaCorpo.Corpo[] c = {new AchaCorpo.Corpo(), new AchaCorpo.Corpo()};
+        boolean[] v = new boolean[2];
+        AchaCorpo.Imagem im = rampa();
+        g.onde = new float[] {180, 460};
+        assertEquals(2, a.acha(im, c, v, true));
+        assertEquals("o 1 é o da esquerda no espelho", 460, c[0].x[0], 8); assertEquals(180, c[1].x[0], 8);
+        assertEquals("uma procura achou os dois", 1, g.procuras);
+        g.onde = new float[] {180}; a.acha(im, c, v, false);
+        assertArrayEquals(new boolean[] {false, true}, v);
+        for (int i = 0; i < 4; i++) a.acha(im, c, v, true);
+        assertArrayEquals("o 2 não vira o 1 nem é achado de novo", new boolean[] {false, true}, v);
+        g.onde = new float[] {200, 440}; a.acha(im, c, v, true); a.acha(im, c, v, true);
+        assertArrayEquals(new boolean[] {true, true}, v);
+        assertEquals(440, c[0].x[0], 8);
+        g.onde = new float[] {}; a.acha(im, c, v, true);
+        assertEquals(0, a.seguindo());
+        g.onde = new float[] {200}; a.acha(im, c, v, true); a.acha(im, c, v, true);
+        assertArrayEquals("quem volta sozinho volta para o número dele", new boolean[] {false, true}, v);
+        a.troca(); a.acha(im, c, v, false);
+        assertArrayEquals(new boolean[] {true, false}, v);
+    }
+
+    @Test public void umaPessoaSoNaoPegaASegunda() {
+        Gente g = new Gente();
+        AchaCorpo a = new AchaCorpo(g);
+        g.onde = new float[] {180, 460};
+        AchaCorpo.Corpo c = new AchaCorpo.Corpo();
+        assertTrue(a.acha(rampa(), c)); assertEquals(1, a.seguindo());
+    }
+
+    @Test public void oBracoLivreApertaOsBotoesEAMaoAponta() {
+        Jogadores j = new Jogadores(new boolean[] {true}, true);
+        AchaCorpo.Corpo[] c = {pessoa(-0.3, -0.3, 0, 0, -1)};
+        boolean[] v = {true};
+        long[] t = {0};
+        java.util.function.BiConsumer<Double, Double> livre = (x, y) -> {   // o pulso esquerdo, em metros, na imagem de pessoa()
+            c[0].x[15] = (float) (320 + x * 300); c[0].y[15] = (float) (300 + y * 300); c[0].x[13] = (float) (320 + (0.18 + x) / 2 * 300); c[0].y[13] = (float) (300 + (-0.5 + y) / 2 * 300);
+            c[0].y[0] = 300 - 0.7f * 300; c[0].x[0] = 320;
+            for (int i = 0; i < 3; i++) j.leitura(c, v, t[0] += QUADRO);
+        };
+        livre.accept(0.2, 0.0); assertFalse(j.a(0) || j.b(0));
+        livre.accept(0.2, -1.0); assertTrue("para cima, A", j.a(0)); assertFalse(j.b(0));
+        livre.accept(0.7, -0.5); assertTrue("para o lado, B", j.b(0)); assertFalse(j.a(0));
+        livre.accept(0.2, 0.0); assertFalse(j.a(0) || j.b(0));
+        float[] p = new float[2];
+        assertTrue(j.aponta(0, p)); float x = p[0], y = p[1];
+        c[0] = pessoa(-0.5, -0.5, 0, 0, -1);
+        for (int i = 0; i < 30; i++) j.leitura(c, v, t[0] += QUADRO);
+        assertTrue(j.aponta(0, p)); assertTrue("a mão que vai para a direita da pessoa leva a mira para a direita", p[0] > x + 0.3); assertTrue("e a que sobe, para cima", p[1] > y + 0.2);
+        v[0] = false; j.leitura(c, v, t[0] += QUADRO);
+        assertFalse(j.gente(0) || j.aponta(0, p));
+        Jogadores danca = new Jogadores(new boolean[] {true}, false);
+        c[0].y[15] = 0; c[0].y[13] = 10; v[0] = true;
+        for (int i = 0; i < 5; i++) danca.leitura(c, v, i * (long) QUADRO);
+        assertFalse("dançando, os braços não apertam nada", danca.a(0));
+    }
+
     @Test public void soOsJogosDaLista() {
-        for (String s : new String[] {"Just Dance 2015", "JUST DANCE® 2014", "Just Dance:\nDisney Party 2", "Just Dance Kids 2014", "JUSTDANCE Wii U"}) assertTrue(s, JogosDeMovimento.wiiu(s));
-        for (String s : new String[] {"Mario Kart 8", "Dance Central", "Just Drive", "", null}) assertFalse(String.valueOf(s), JogosDeMovimento.wiiu(s));
+        for (String s : new String[] {"Just Dance 2015", "JUST DANCE® 2014", "Just Dance:\nDisney Party 2", "Just Dance Kids 2014", "JUSTDANCE Wii U"}) { assertNotNull(s, JogosDeMovimento.wiiu(s)); assertFalse(JogosDeMovimento.wiiu(s).gestos); }
+        assertTrue(JogosDeMovimento.wiiu("Wii Party U").gestos);
+        for (String s : new String[] {"Mario Kart 8", "Dance Central", "Just Drive", "", null}) assertNull(String.valueOf(s), JogosDeMovimento.wiiu(s));
+        assertTrue(JogosDeMovimento.wii("RSPE01", "Wii Sports").gestos);
+        assertTrue(JogosDeMovimento.wii("RDXP18", null).gestos);
+        assertTrue(JogosDeMovimento.wii("SOUP01", "The Legend of Zelda: Skyward Sword").nunchuk);
+        assertFalse(JogosDeMovimento.wii("SJDE41", "Just Dance 3").gestos);
+        for (String[] s : new String[][] {{"RMCP01", "Mario Kart Wii"}, {"RSBE01", "Super Smash Bros. Brawl"}, {"SMNE01", "New Super Mario Bros. Wii"}, {null, null}, {"", ""}}) assertNull(String.valueOf(s[1]), JogosDeMovimento.wii(s[0], s[1]));
+        assertNotNull(JogosDeMovimento.daSwitch("0100965017338000", null)); assertNotNull(JogosDeMovimento.daSwitch("0000000000000000", "Nintendo Switch Sports"));
+        assertNull(JogosDeMovimento.daSwitch("0100C49025D3E000", "EA SPORTS FC 27")); assertNull(JogosDeMovimento.daSwitch("010000000000F000", "Super Mario Bros. Wonder"));
     }
 }

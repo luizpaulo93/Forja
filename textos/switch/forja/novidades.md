@@ -1,3 +1,10 @@
+## Forja 0.1.21
+
+- Jogar com a câmera agora vale para jogos de movimento de Wii, Wii U e Switch: esportes, dança e festa. Fica na página do jogo e vem desligada.
+- Até duas pessoas na frente da câmera, cada uma com o seu controle.
+- A câmera entrega ao jogo a força e o giro, como o controle da Nintendo. Nos esportes, o braço livre faz o A e o B.
+- Um controle comum pode ajudar quem está na câmera ou ser outro jogador.
+
 ## Forja 0.1.9
 
 - Três pastas para o app inteiro: Sistema, para a BIOS, as chaves e o firmware; Jogos, para todo o resto, de todos os consoles junto; e Saves.

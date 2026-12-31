@@ -7,5 +7,7 @@ L=$DEVKITPRO/libogc; mkdir -p saida
 C="-O2 -Wall -Wno-unused-parameter -DGEKKO -mcpu=750 -meabi -mhard-float -I$L/include"
 powerpc-eabi-gcc $C -mogc -D__gamecube__ prova.c -o /tmp/gc.elf -L$L/lib/cube -logc -lm
 powerpc-eabi-gcc $C -mrvl -DHW_RVL -D__wii__ prova.c -o /tmp/wii.elf -L$L/lib/wii -lwiiuse -lbte -logc -lm
+powerpc-eabi-gcc $C -mrvl -DHW_RVL -D__wii__ -DDOIS prova.c -o /tmp/dois.elf -L$L/lib/wii -lwiiuse -lbte -logc -lm
+elf2dol /tmp/dois.elf "saida/Prova Wii Sports.dol"
 elf2dol /tmp/gc.elf "saida/Prova de GameCube.dol"; elf2dol /tmp/wii.elf "saida/Prova de Wii.dol"
 chmod -R a+rwX saida; ls -l saida

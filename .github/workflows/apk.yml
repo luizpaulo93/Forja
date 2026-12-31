@@ -33,6 +33,7 @@ jobs:
           gh release download nucleos-novos -p 'libbsnes*.so' -D nucleos --clobber
           gh release download nucleos-novos -p 'wiiu-*.zip' -D nucleos --clobber || true
           gh release download nucleos-novos -p 'dolphin-*.zip' -D nucleos --clobber || true
+          gh release download nucleos-novos -p 'switch-libs.zip' -D nucleos --clobber
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
@@ -82,7 +83,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -103,11 +104,11 @@ jobs:
           printf 'hw.ramSize=6144\ndisk.dataPartition.size=8G\nhw.keyboard=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
           $ANDROID_HOME/emulator/emulator -accel-check || true
           CAM=
-          if [ ${{ matrix.parte }} = camera ]; then   # uma câmera de mentira, com uma foto livre que anda de um lado para o outro
+          if [[ ${{ matrix.parte }} = camera* ]]; then   # uma câmera de mentira, com uma foto livre que anda de um lado para o outro
             sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg v4l2loopback-dkms linux-headers-$(uname -r) > dkms.log 2>&1 || tail -20 dkms.log
             sudo modprobe v4l2loopback devices=1 video_nr=0 exclusive_caps=1 card_label=Forja || true
             sudo chmod 666 /dev/video0 || true
-            bash scripts/camera_de_mentira.sh /dev/video0 || true
+            bash scripts/camera_de_mentira.sh /dev/video0 $([ ${{ matrix.parte }} = camera ] && echo 1 || echo 2) || true
             $ANDROID_HOME/emulator/emulator -webcam-list || true
             CAM="-camera-front webcam0 -camera-back none"
           fi
@@ -122,7 +123,7 @@ jobs:
         if: matrix.parte == 'wiiu' || matrix.parte == 'camera'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Os programas de teste do GameCube e do Wii
-        if: startsWith(matrix.parte, 'dolphin')
+        if: startsWith(matrix.parte, 'dolphin') || matrix.parte == 'camera-wii'
         run: docker run --rm -v $PWD/scripts/prova-dolphin:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
@@ -146,7 +147,7 @@ jobs:
           if [ ${{ matrix.parte }} = mistura ] || [ ${{ matrix.parte }} = cartao ]; then gh release download v0.1.8 -p Forja-0.1.8.apk -D anterior && prepara anterior/Forja-0.1.8.apk anterior.apk; fi   # o que muda para quem já tem jogos
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera|dolphin*) echo consoles;; abertura|pastas|mistura|cartao|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera*|dolphin*) echo consoles;; abertura|pastas|mistura|cartao|velocidade) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()

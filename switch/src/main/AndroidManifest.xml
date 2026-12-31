@@ -224,6 +224,7 @@
         <activity android:name="app.forja.tela.PaginaLugar" android:label="Onde fica o Forja" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <!-- Encerra o app e o abre de novo, limpo, depois de trocar a pasta Forja de lugar -->
         <activity android:name="app.forja.tela.Renasce" android:exported="false" android:process=":restart" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name="app.forja.tela.PedeCamera" android:exported="false" android:excludeFromRecents="true" android:noHistory="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name="app.forja.tela.PaginaSaves" android:label="Saves" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <!-- Um arquivo de saves aberto no gerenciador de arquivos ou compartilhado com o Forja. O que não for um é recusado pelo conteúdo -->
         <activity android:name="app.forja.tela.RecebeSaves" android:label="Trazer saves para o Forja" android:exported="true" android:theme="@style/Theme.Peanuts" android:excludeFromRecents="true">

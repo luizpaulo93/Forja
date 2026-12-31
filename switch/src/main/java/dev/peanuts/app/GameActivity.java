@@ -113,6 +113,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String id = String.valueOf(getIntent().getStringExtra("title_id"));
         // The run's exit record and the uncaught-exception handler (ExitWatch): first, so even a failure below reaches the launcher's notice. A new record only for a new run
         ExitWatch.game(this, id, getIntent().getStringExtra("name"), saved == null && !hostRunning);
+        if ("movimento".equals(getIntent().getStringExtra("forja.ver"))) { setContentView(new FrameLayout(this)); MovimentoSwitch.prova(this); return; }
         String ver = getIntent().getStringExtra("forja.ver");   // só as telas de abrir, sem jogo nenhum: o teste delas (scripts/teste_abertura.py). Esta atividade não é aberta a outros apps
         if (ver != null) {
             FrameLayout f = new FrameLayout(this);
@@ -125,6 +126,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             return;
         }
         try {
+            MovimentoSwitch.prepara(this, id, getIntent().getStringExtra("name"));   // Forja: antes, porque escolhe o motor
             Native.load(id);
         } catch (IllegalStateException e) {
             setContentView(new FrameLayout(this));
@@ -727,6 +729,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Qualidade.abre(this, id);   // o nível de Qualidade do jogo, nos ajustes que as linhas abaixo leem
         Qualidade.env(this, id, env);
         ScreenMode.env(this, id, env);   // Console mode (DM_OPMODE) for a game whose Resolution does not set it
+        if (MovimentoSwitch.ativo()) { env.removeIf(l -> l.startsWith("DM_OPMODE=")); env.add("DM_OPMODE=1"); }   // Forja: longe do aparelho, na frente da câmera, o jogo está na TV; no modo portátil o Joy-Con fica preso nele
         ResScale.env(this, id, env);   // Resolution scale (DM_RES_SCALE) when it is not 1x
         dev.peanuts.companion.Companion.env(this, id, env);   // companions off (PN_COMPANION=off) when the title's Second screen is Off
         dev.peanuts.amiibo.AmiiboSwitch.env(this, id, env);   // amiibo (PN_AMIIBO=1) only for a game the player turned it on for (#582); any other keeps hle_sdk16.c's nfc and nfp
@@ -1700,17 +1703,19 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         inputManager.registerInputDeviceListener(this, ui);
         padMotion = new PadMotion();
         order = new PadOrder(new PadOrder.Host() {
-            @Override public int add(PadOrder.Pad p) { padSetup(p.id); int pl = Native.deviceAdded(p.id, p.name, false); if (pl >= 0) padConnected(p.id); return pl; }
+            @Override public int add(PadOrder.Pad p) { if (MovimentoSwitch.ajuda()) return 0; padSetup(p.id); int pl = Native.deviceAdded(p.id, p.name, false); if (pl >= 0) padConnected(p.id); return pl; }
             @Override public int first(PadOrder.Pad p) {
+                if (MovimentoSwitch.ativo()) return MovimentoSwitch.ajuda() ? 0 : Native.devicePlayer(p.id);   // Forja: quem está na câmera continua o primeiro
                 int pl = Native.deviceFirst(p.id, p.name);
                 if (pl == 0 && rumble != null) rumble.reroute(pads);   // two players traded devices: each gets its device's vibrator
                 return pl;
             }
-            @Override public int player(int id) { return Native.devicePlayer(id); }
+            @Override public int player(int id) { return Native.devicePlayer(MovimentoSwitch.de(id)); }
             @Override public void release(int id) { Native.deviceRemoved(id); Native.note("input: device " + id + " lets its player go: the game is on a TV or monitor with a controller"); }
         }, Prefs.padFirst(this), onTv());
         rotationWatch.displaysChanged = () -> { if (order != null) order.tv(onTv()); };   // docking, a TV or monitor connected or gone
         ui.postDelayed(padPlayers, 1000);
+        MovimentoSwitch.comecou(this, resumedNow, paused);   // Forja
         java.util.List<PadOrder.Pad> now = new java.util.ArrayList<>();
         for (int id : inputManager.getInputDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (gamepadLike(d)) now.add(pad(d)); }
         order.start(now);   // best first: an external controller is player 1 before a phone's own gamepad-like device (PadOrder)
@@ -1918,16 +1923,17 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void releaseGameInput() {
         if (controls != null) controls.releaseTimed();
         if (!input) return;
-        for (Map.Entry<Integer, HashSet<Integer>> d : gameKeys.entrySet()) for (int k : d.getValue()) Native.key(d.getKey(), k, false);
+        for (Map.Entry<Integer, HashSet<Integer>> d : gameKeys.entrySet()) for (int k : d.getValue()) Native.key(MovimentoSwitch.de(d.getKey()), k, false);
         gameKeys.clear();
         for (Map.Entry<Integer, int[]> d : deviceAxes.entrySet())
-            if (order != null && order.plays(d.getKey()) && d.getValue().length > 0) Native.axes(d.getKey(), d.getValue(), new float[d.getValue().length]);
+            if (order != null && order.plays(d.getKey()) && d.getValue().length > 0) Native.axes(MovimentoSwitch.de(d.getKey()), d.getValue(), new float[d.getValue().length]);
     }
 
     /** The in-game panel's Pause */
     void pause() {
         if (!started || paused) return;
         paused = true;
+        MovimentoSwitch.menu(true);
         Native.lifecycle(4);
         Native.motionStop();
         if (padMotion != null) padMotion.pause();
@@ -1938,6 +1944,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void unpause() {
         if (!paused) return;
         paused = false;
+        MovimentoSwitch.menu(false);
         pausedView.setVisibility(View.GONE);
         Native.lifecycle(5);
         if (resumedNow) { Native.motionStart(); if (padMotion != null) padMotion.resume(); }
@@ -1999,7 +2006,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         long ctlAt = controllersOpenAt; controllersOpenAt = 0;   // back from the Controllers page the game menu opened: no pause, unless the page went to the background or it is long ago
         boolean fromControllers = ctlAt > 0 && android.os.SystemClock.elapsedRealtime() - ctlAt < CONTROLLERS_NO_PAUSE_MS && dev.peanuts.controllers.PadPrefs.pageLeftAt(this) < ctlAt;
         if (stopped && !paused && !fromControllers && Prefs.pauseOnReturn(this, titleId()) && !getIntent().getBooleanExtra("no_pause", false) && !dev.peanuts.local.LocalStart.active()) {   // not in a local room (LocalStart)
-            paused = true; Native.lifecycle(4);
+            paused = true; MovimentoSwitch.menu(true); Native.lifecycle(4);
             if (!controls.editing()) pausedView.setVisibility(View.VISIBLE);   // the layout editor stays usable; its Done shows Paused (onEditEnd)
         }
         stopped = false;
@@ -2017,6 +2024,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
     @Override protected void onResume() {
         super.onResume();
+        MovimentoSwitch.volta();
         resumedNow = true;   // also before the start: start() can come after the first onResume (the readiness check), and hostSetup() then starts the sensors
         if (!started) return;
         if (usbPads != null) usbPads.focus(hasWindowFocus() || dev.peanuts.ingame.Pop.showing());
@@ -2048,6 +2056,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override protected void onPause() {
         runningDisplayMode.clear(this);   // a background activity keeps no display request
         resumedNow = false;
+        MovimentoSwitch.para();
         if (usbPads != null) usbPads.focus(false);   // another app is in front, also when a dialog had the focus
         rotationWatch.pause();   // #811
         if (controls != null) controls.releaseTimed();
@@ -2171,7 +2180,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (input && gamepad(e.getSource()) && (usb != null || e.getDevice() != null && !e.getDevice().isVirtual())
                 && (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)
                 && (order.plays(e.getDeviceId()) || e.getAction() == KeyEvent.ACTION_DOWN && padKey(e.getKeyCode()) && order.active(usb != null ? usb : pad(e.getDevice())))
-                && (CtrlScreen.key(e) || Native.key(e.getDeviceId(), e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN))) {   // CtrlScreen: the Players window's own handling
+                && (CtrlScreen.key(e) || Native.key(MovimentoSwitch.de(e.getDeviceId()), e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN))) {   // CtrlScreen: the Players window's own handling
             HashSet<Integer> held = gameKeys.computeIfAbsent(e.getDeviceId(), x -> new HashSet<>());
             if (down) { held.add(k); order.used(e.getDeviceId()); } else held.remove(k);   // used: at a TV the handheld's own controls just pressed keep their player
             padConnected(e.getDeviceId());
@@ -2211,7 +2220,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!order.plays(e.getDeviceId()) && !((usb != null || gamepadLike(e.getDevice())) && PadOrder.wakes(axisValues, have.length) && order.active(usb != null ? usb : pad(e.getDevice()))))
             return super.onGenericMotionEvent(e);
         if (PadOrder.wakes(axisValues, have.length)) controls.setGamepad(true);   // Auto: a stick or trigger pushed past half hides the on-screen controls
-        return Native.axes(e.getDeviceId(), have, axisValues) || super.onGenericMotionEvent(e);   // the host reads have.length values
+        return Native.axes(MovimentoSwitch.de(e.getDeviceId()), have, axisValues) || super.onGenericMotionEvent(e);   // the host reads have.length values
     }
 
 

@@ -159,8 +159,21 @@ def movimento(pasta):
             if hashlib.sha256(dados).hexdigest() != certo:
                 os.remove(p)
                 sys.exit(de + ': o SHA-256 não confere')
-            gravar(os.path.join(RAIZ, 'wiiu', 'src', 'main', 'assets', 'movimento', nome), dados)
+            gravar(os.path.join(RAIZ, 'switch', 'src', 'main', 'assets', 'movimento', nome), dados)
     print('Câmera: modelos conferidos e postos no app', flush=True)
+
+
+# O motor de Switch com Joy-Con, para jogar com a câmera: o da mesma versão do APK oficial, com nativo/switch (.github/workflows/nucleo-switch.yml)
+SWITCH_MOVIMENTO = '100bccdd210ee54022af9e3589d7d64a7e7e1d9f08d53ec6b2a546a2bd4d0326'
+
+
+def switch_movimento(pasta):
+    p = os.path.join(pasta, 'switch-libs.zip')
+    if not os.path.isfile(p) or sha(p) != SWITCH_MOVIMENTO:
+        sys.exit('switch-libs.zip: falta, ou o SHA-256 não confere')
+    with zipfile.ZipFile(p) as z:
+        gravar(os.path.join(RAIZ, 'switch', 'src', 'main', 'jniLibs', 'arm64-v8a', 'libnxhost_movimento.so'), z.read('libnxhost_movimento.so'))
+    print('Switch: motor da câmera conferido e posto no app', flush=True)
 
 
 def wiiu(pasta):
@@ -268,6 +281,7 @@ if __name__ == '__main__':
     wiiu(pasta)
     dolphin(pasta)
     movimento(pasta)
+    switch_movimento(pasta)
     kits(pasta)
     driver(pasta)
     # Os textos do Forja, por cima dos que vieram nos núcleos: a ajuda dos cartões e o português da parte de PS2

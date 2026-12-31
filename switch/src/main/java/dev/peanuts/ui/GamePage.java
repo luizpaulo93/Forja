@@ -205,6 +205,7 @@ public final class GamePage {
         if (area == null) {
             if (!wide) phoneTop(a, p, f);
             hub(a, p, got, f, wide);
+            app.forja.tela.Camera.cartao(a, p, app.forja.core.Pastas.Console.SWITCH, f.titleId, f.name, f.again);   // Forja: só nos jogos de movimento
         } else areaPage(a, p, got, f, area, wide);
         watchFocus(a);
         boolean enter = entering;

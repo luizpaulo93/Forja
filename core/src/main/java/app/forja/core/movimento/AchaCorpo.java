@@ -4,8 +4,8 @@ package app.forja.core.movimento;
 import java.nio.ByteBuffer;
 
 /**
- * Acha uma pessoa numa imagem da câmera, com os dois modelos leves do BlazePose (Google, Apache-2.0): um procura o corpo na imagem inteira, só quando não há um
- * sendo seguido, e o outro lê 33 pontos num recorte em volta dele. As contas em volta dos modelos (âncoras, recorte, pontos de volta à imagem) seguem as do
+ * Acha uma ou duas pessoas numa imagem da câmera, com os dois modelos leves do BlazePose (Google, Apache-2.0): um procura os corpos na imagem inteira, só enquanto
+ * falta alguém, e o outro lê 33 pontos num recorte em volta de cada um. Cada pessoa fica com o seu número enquanto está na imagem, e quem some volta para o dele. As contas em volta dos modelos (âncoras, recorte, pontos de volta à imagem) seguem as do
  * MediaPipe. Quem roda os modelos é {@link Modelos}, para esta classe não depender do Android.
  */
 public final class AchaCorpo {
@@ -32,34 +32,91 @@ public final class AchaCorpo {
         public float nota;
         /** Largura e altura da imagem em pé */
         public int largura, altura;
+        void copia(Corpo o) {
+            System.arraycopy(o.x, 0, x, 0, PONTOS); System.arraycopy(o.y, 0, y, 0, PONTOS); System.arraycopy(o.certeza, 0, certeza, 0, PONTOS);
+            System.arraycopy(o.mx, 0, mx, 0, PONTOS); System.arraycopy(o.my, 0, my, 0, PONTOS); System.arraycopy(o.mz, 0, mz, 0, PONTOS);
+            nota = o.nota; largura = o.largura; altura = o.altura;
+        }
     }
 
     private final Modelos modelos;
     private final ByteBuffer dentroProcura, dentroPontos;
     private final float[] caixas = new float[CAIXAS * 12], notas = new float[CAIXAS], pts = new float[39 * 5], mundo = new float[39 * 3];
     private final float[] ancoras = ancoras();
-    /** O recorte em volta do corpo: centro, lado e giro, na imagem em pé */
-    private float cx, cy, lado, ang;
-    private boolean seguindo;
+    /** Uma pessoa sendo seguida: o recorte em volta do corpo, com centro, lado e giro, na imagem em pé */
+    private static final class Alvo {
+        float cx, cy, lado, ang;
+        boolean seguindo, conhecido;   // conhecido: já esteve na imagem, e cx, cy são onde foi visto por último
+        void de(Alvo o) { cx = o.cx; cy = o.cy; lado = o.lado; ang = o.ang; }
+    }
+    private final Alvo[] alvos;
+    private final Corpo troca = new Corpo();
+    /** Leituras desde que a primeira pessoa entrou: se a segunda vem logo atrás, os números ainda seguem o lado de cada uma */
+    private int desdeAPrimeira;
+    private boolean ordenado;
     /** Quantas vezes o modelo de procura rodou, para medir o peso */
     public int procuras;
 
-    public AchaCorpo(Modelos m) {
+    public AchaCorpo(Modelos m) { this(m, 1); }
+    public AchaCorpo(Modelos m, int pessoas) {
         modelos = m;
+        alvos = new Alvo[pessoas];
+        for (int i = 0; i < pessoas; i++) alvos[i] = new Alvo();
         dentroProcura = ByteBuffer.allocateDirect(LADO_PROCURA * LADO_PROCURA * 3 * 4).order(java.nio.ByteOrder.nativeOrder());
         dentroPontos = ByteBuffer.allocateDirect(LADO_PONTOS * LADO_PONTOS * 3 * 4).order(java.nio.ByteOrder.nativeOrder());
     }
 
-    public boolean seguindo() { return seguindo; }
-    public void esquece() { seguindo = false; }
+    public int pessoas() { return alvos.length; }
+    /** Quantas pessoas estão sendo seguidas agora */
+    public int seguindo() { int n = 0; for (Alvo a : alvos) if (a.seguindo) n++; return n; }
+    public void esquece() { for (Alvo a : alvos) a.seguindo = false; }
+    /** O jogador 1 vira o 2, e o 2 vira o 1 */
+    public void troca() {
+        if (alvos.length < 2) return;
+        Alvo a = alvos[0]; alvos[0] = alvos[1]; alvos[1] = a;
+        ordenado = true;
+    }
 
-    /** Falso quando não há ninguém na imagem */
-    public boolean acha(Imagem im, Corpo c) {
-        if (!seguindo && !procura(im)) return false;
-        recorta(im, cx, cy, lado, ang, LADO_PONTOS, 0, 1, dentroPontos);
+    /** Uma pessoa só. Falso quando não há ninguém na imagem */
+    public boolean acha(Imagem im, Corpo c) { boolean[] v = new boolean[1]; acha(im, new Corpo[] {c}, v, true); return v[0]; }
+
+    /**
+     * Lê uma imagem: c[i] recebe o corpo do jogador i, e achou[i] diz se ele está nela. procura: pode rodar o modelo de procura, se faltar alguém. Quem chega sozinho é
+     * o jogador 1. Quando os dois chegam quase juntos, o 1 é o da esquerda para quem se vê no espelho do cartão. Devolve quantos estão na imagem
+     */
+    public int acha(Imagem im, Corpo[] c, boolean[] achou, boolean procura) {
+        if (procura && seguindo() < alvos.length) procura(im);
+        int n = 0;
+        for (int i = 0; i < alvos.length; i++) if (achou[i] = alvos[i].seguindo && le(im, alvos[i], c[i])) n++;
+        // dois recortes que escorregaram para a mesma pessoa: fica o de quem já estava mais perto dela
+        if (n == 2 && mesma(c[0], c[1])) { achou[1] = false; alvos[1].seguindo = false; n = 1; }
+        if (alvos.length == 2 && !ordenado && alvos[0].conhecido) {
+            desdeAPrimeira++;
+            if (n == 2) {
+                ordenado = true;
+                if (desdeAPrimeira < 90 && alvos[0].cx < alvos[1].cx) {   // no espelho, a esquerda é o lado direito da imagem
+                    troca();
+                    troca.copia(c[0]); c[0].copia(c[1]); c[1].copia(troca);
+                }
+            }
+        }
+        return n;
+    }
+
+    /** O mesmo corpo lido duas vezes: ombros e quadris quase no mesmo lugar */
+    private static boolean mesma(Corpo a, Corpo b) {
+        double d = 0;
+        for (int i : TRONCO) d += Math.hypot(a.x[i] - b.x[i], a.y[i] - b.y[i]) / 4;
+        return d < 0.35 * Math.max(tronco(a), tronco(b));
+    }
+    private static final int[] TRONCO = {11, 12, 23, 24};
+    private static double tronco(Corpo c) { return Math.hypot((c.x[11] + c.x[12] - c.x[23] - c.x[24]) / 2, (c.y[11] + c.y[12] - c.y[23] - c.y[24]) / 2); }
+
+    private boolean le(Imagem im, Alvo r, Corpo c) {
+        recorta(im, r.cx, r.cy, r.lado, r.ang, LADO_PONTOS, 0, 1, dentroPontos);
         float nota = modelos.pontos(dentroPontos, pts, mundo);
-        if (!(nota >= 0.5f)) { seguindo = false; return false; }
-        float cos = (float) Math.cos(ang), sen = (float) Math.sin(ang);
+        if (!(nota >= 0.5f)) { r.seguindo = false; return false; }
+        float cos = (float) Math.cos(r.ang), sen = (float) Math.sin(r.ang), cx = r.cx, cy = r.cy, lado = r.lado;
         c.nota = nota; c.largura = im.larguraEmPe(); c.altura = im.alturaEmPe();
         for (int i = 0; i < PONTOS; i++) {
             float x = pts[i * 5] / LADO_PONTOS - 0.5f, y = pts[i * 5 + 1] / LADO_PONTOS - 0.5f;
@@ -73,35 +130,59 @@ public final class AchaCorpo {
         // os pontos 33 e 34 são o centro do corpo e a borda do círculo em volta dele: daí sai o recorte da próxima imagem
         float ax = pts[33 * 5] / LADO_PONTOS - 0.5f, ay = pts[33 * 5 + 1] / LADO_PONTOS - 0.5f, bx = pts[34 * 5] / LADO_PONTOS - 0.5f, by = pts[34 * 5 + 1] / LADO_PONTOS - 0.5f;
         float x0 = cx + (ax * cos - ay * sen) * lado, y0 = cy + (ax * sen + ay * cos) * lado, x1 = cx + (bx * cos - by * sen) * lado, y1 = cy + (bx * sen + by * cos) * lado;
-        seguindo = recorte(x0, y0, x1, y1, im);
+        r.seguindo = recorte(r, x0, y0, x1, y1, im);
+        r.conhecido = true;
         return true;
     }
 
-    private boolean recorte(float x0, float y0, float x1, float y1, Imagem im) {
+    private static boolean recorte(Alvo r, float x0, float y0, float x1, float y1, Imagem im) {
         float d = (float) Math.hypot(x1 - x0, y1 - y0);
-        cx = x0; cy = y0; lado = 2 * d * 1.25f;
-        ang = (float) (Math.PI / 2 - Math.atan2(-(y1 - y0), x1 - x0));
-        ang -= (float) (2 * Math.PI * Math.floor((ang + Math.PI) / (2 * Math.PI)));
+        r.cx = x0; r.cy = y0; r.lado = 2 * d * 1.25f;
+        float ang = (float) (Math.PI / 2 - Math.atan2(-(y1 - y0), x1 - x0));
+        r.ang = ang - (float) (2 * Math.PI * Math.floor((ang + Math.PI) / (2 * Math.PI)));
         int l = im.larguraEmPe(), a = im.alturaEmPe();
-        return lado > 40 && lado < 4 * Math.max(l, a) && cx > -l * 0.2f && cx < l * 1.2f && cy > -a * 0.2f && cy < a * 1.2f;
+        return r.lado > 40 && r.lado < 4 * Math.max(l, a) && r.cx > -l * 0.2f && r.cx < l * 1.2f && r.cy > -a * 0.2f && r.cy < a * 1.2f;
     }
 
-    private boolean procura(Imagem im) {
+    /** Preenche os lugares vazios com quem o modelo vê e ainda não está sendo seguido */
+    private void procura(Imagem im) {
         procuras++;
         int l = im.larguraEmPe(), a = im.alturaEmPe();
         // uma vez na imagem inteira, outra só no meio dela, mais de perto: quem está longe é pequeno demais para o modelo
-        float m = Math.max(l, a) * (procuras % 2 == 1 ? 1 : 0.6f);
+        float m = Math.max(l, a) * (procuras % 2 == 1 ? 1 : 0.6f), dx = l / 2f - m / 2f, dy = a / 2f - m / 2f;
         recorta(im, l / 2f, a / 2f, m, 0, LADO_PROCURA, -1, 1, dentroProcura);
         modelos.procura(dentroProcura, caixas, notas);
-        int k = -1;
-        for (int i = 0; i < CAIXAS; i++) if (k < 0 || notas[i] > notas[k]) k = i;
-        if (sig(notas[k]) < 0.5f) return false;
-        // 0 a 3 são a caixa do rosto; depois vêm o meio do quadril e o ponto que dá o tamanho e o giro do corpo
-        float ex = ancoras[k * 2], ey = ancoras[k * 2 + 1];
-        float qx = caixas[k * 12 + 4] / LADO_PROCURA + ex, qy = caixas[k * 12 + 5] / LADO_PROCURA + ey, tx = caixas[k * 12 + 6] / LADO_PROCURA + ex, ty = caixas[k * 12 + 7] / LADO_PROCURA + ey;
-        float dx = l / 2f - m / 2f, dy = a / 2f - m / 2f;
-        return recorte(qx * m + dx, qy * m + dy, tx * m + dx, ty * m + dy, im);
+        Alvo[] novos = new Alvo[alvos.length];
+        int n = 0, faltam = alvos.length - seguindo();
+        while (n < faltam) {
+            int k = -1;
+            for (int i = 0; i < CAIXAS; i++) if (k < 0 || notas[i] > notas[k]) k = i;
+            if (!(sig(notas[k]) >= 0.5f)) break;
+            notas[k] = Float.NEGATIVE_INFINITY;
+            // 0 a 3 são a caixa do rosto; depois vêm o meio do quadril e o ponto que dá o tamanho e o giro do corpo
+            float ex = ancoras[k * 2], ey = ancoras[k * 2 + 1];
+            float qx = caixas[k * 12 + 4] / LADO_PROCURA + ex, qy = caixas[k * 12 + 5] / LADO_PROCURA + ey, tx = caixas[k * 12 + 6] / LADO_PROCURA + ex, ty = caixas[k * 12 + 7] / LADO_PROCURA + ey;
+            Alvo r = new Alvo();
+            if (!recorte(r, qx * m + dx, qy * m + dy, tx * m + dx, ty * m + dy, im)) continue;
+            boolean repetido = false;
+            for (Alvo o : alvos) repetido |= o.seguindo && junto(o, r);
+            for (int i = 0; i < n; i++) repetido |= junto(novos[i], r);
+            if (!repetido) novos[n++] = r;
+        }
+        // com os dois lugares vazios e uma pessoa só, ela volta para o número de quem estava mais perto dali
+        while (n > 0) {
+            int lugar = -1, qual = 0;
+            float menor = 0;
+            for (int i = 0; i < alvos.length; i++) if (!alvos[i].seguindo) for (int j = 0; j < n; j++) {
+                float d = alvos[i].conhecido ? (float) Math.hypot(alvos[i].cx - novos[j].cx, alvos[i].cy - novos[j].cy) : 1e6f + i * 1e6f;
+                if (lugar < 0 || d < menor) { lugar = i; qual = j; menor = d; }
+            }
+            alvos[lugar].de(novos[qual]); alvos[lugar].seguindo = true;
+            novos[qual] = novos[--n];
+        }
     }
+    /** O quadril a menos de um quinto do recorte: é a mesma pessoa. Duas lado a lado ficam a mais do que isso */
+    private static boolean junto(Alvo a, Alvo b) { return Math.hypot(a.cx - b.cx, a.cy - b.cy) < 0.2f * Math.max(a.lado, b.lado); }
 
     private static float sig(float x) { return (float) (1 / (1 + Math.exp(-Math.max(-100, Math.min(100, x))))); }
 

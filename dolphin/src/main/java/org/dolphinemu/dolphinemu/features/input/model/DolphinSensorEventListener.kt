@@ -275,7 +275,6 @@ class DolphinSensorEventListener : SensorEventListener {
     }
 
     override fun onSensorChanged(sensorEvent: SensorEvent) {
-        if (rotateCoordinatesForScreenOrientation && app.forja.dolphin.Movimento.deFora) return   // Forja: outra fonte manda o movimento
         val sensorDetails = sensorDetails.first{s -> sensorsAreEqual(s.sensor, sensorEvent.sensor)}
 
         val values = sensorEvent.values
@@ -398,6 +397,10 @@ class DolphinSensorEventListener : SensorEventListener {
      */
     @Keep
     fun requestUnsuspendSensor(axisName: String) {
+        if (axisName.startsWith("Cam")) {   // Forja: estes eixos não vêm de um sensor, e estão sempre acordados
+            ControllerInterface.notifySensorSuspendedState(deviceQualifier, app.forja.dolphin.Movimento.EIXOS.toTypedArray(), false)
+            return
+        }
         for (sd in sensorDetails) {
             if (listOf(*sd.axisNames).contains(axisName)) {
                 setSensorSuspended(sd, false)
@@ -474,6 +477,7 @@ class DolphinSensorEventListener : SensorEventListener {
         for (sensorDetails in sensorDetails) {
             sensorDetails.axisNames.forEach { axisNames.add(it) }
         }
+        if (rotateCoordinatesForScreenOrientation) axisNames.addAll(app.forja.dolphin.Movimento.EIXOS)   // Forja: os jogadores da câmera
         return axisNames.toArray(arrayOf())
     }
 
@@ -507,6 +511,8 @@ class DolphinSensorEventListener : SensorEventListener {
                 }
             }
         }
+
+        if (rotateCoordinatesForScreenOrientation) for (i in app.forja.dolphin.Movimento.EIXOS.indices) negativeAxes.add(i % 2 == 1)   // Forja: na ordem de EIXOS
 
         val result = BooleanArray(negativeAxes.size)
         for (i in result.indices) {

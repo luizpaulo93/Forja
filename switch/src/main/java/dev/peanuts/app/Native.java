@@ -22,13 +22,16 @@ final class Native {
         try {
             // -PnxGenericHost=true builds one libnxhost.so/libnxlaunch.so for every title instead of a pair per title;
             // the title's own data comes from its profile.bin at start (DM_PROFILE_PATH, engine/host/main.c host_preload), not from which library got loaded.
-            if (BuildConfig.NX_GENERIC_HOST) { System.loadLibrary("nxhost"); System.loadLibrary("nxlaunch"); }
+            if (BuildConfig.NX_GENERIC_HOST) motor();
             else { System.loadLibrary("nxhost_" + titleId); System.loadLibrary("nxlaunch_" + titleId); }
         } catch (UnsatisfiedLinkError e) {
             throw new IllegalStateException("O motor de " + titleId + " não pôde ser carregado: " + e.getMessage());
         }
         loaded = titleId;
     }
+
+    /** Forja: com a câmera, o mesmo motor com Joy-Con (nativo/switch). O nome de dentro dele é o do oficial, então a nxlaunch e o jogo se ligam a ele */
+    static void motor() { System.loadLibrary(MovimentoSwitch.ativo() ? "nxhost_movimento" : "nxhost"); System.loadLibrary("nxlaunch"); }
 
     /** Starts nxhost_main(args) on a thread with an 8 MB stack after setting env (KEY=VALUE) and sending stdout / stderr to logPath. 0 = started. */
     static native int start(String[] args, String[] env, String logPath, String cwd);

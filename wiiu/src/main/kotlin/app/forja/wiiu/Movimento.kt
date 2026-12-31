@@ -1,116 +1,99 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.forja.wiiu
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.util.Log
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import app.forja.core.Contrato
-import app.forja.core.movimento.AchaCorpo
-import app.forja.core.movimento.MaoEmControle
+import app.forja.core.Pastas.Console
+import app.forja.core.movimento.Jogadores
+import app.forja.movimento.CartaoMovimento.Botao
+import app.forja.movimento.CenaMovimento
 import app.forja.tela.Camera
 import dev.dfd.fractal.common.android.inputdevice.listGameControllers
 import dev.dfd.fractal.common.android.inputdevice.toControllerInfo
 import dev.dfd.fractal.nativeinterface.NativeInput
+import dev.dfd.fractal.nativeinterface.NativeInput.WiimoteButton
 import dev.dfd.fractal.settings.input.controller.AutoControllerMapping
 import dev.dfd.fractal.settings.input.controller.InputMapper
 
 /**
- * Jogar com o corpo: enquanto o jogo está aberto, o segundo controle do console vira um Wii Remote na mão da pessoa, com o movimento que a câmera vê e os botões do
- * controle de verdade, se houver um. O primeiro continua sendo o GamePad, com a tela de toque. Vale só para esta abertura: os controles da pessoa não mudam.
+ * Jogar com o corpo: enquanto o jogo está aberto, o segundo controle do console, e o terceiro se forem duas pessoas, vira um Wii Remote na mão de quem está na
+ * frente da câmera. O primeiro continua sendo o GamePad, com a tela de toque. Um controle de verdade aperta os botões de quem está na câmera, ou é o jogador
+ * seguinte, como a pessoa escolheu. Vale só para esta abertura: os controles da pessoa não mudam.
  */
-object Movimento {
-    private const val VAGA = 1
+object Movimento : CenaMovimento.Console {
+    private const val VAGA = 1   // a do primeiro jogador; a do segundo vem depois
     private const val CAMERA = "forja-camera"
     private const val GAMEPAD = "forja-gamepad"
-    private const val PASSO = 10L   // de quanto em quanto tempo, em ms, o motor recebe o movimento
+    private const val PRO = "forja-pro"
 
     @Volatile var ativo = false
         private set
     private var tela: JogoWiiU? = null
-    private var mao: MaoEmControle? = null
-    private var direita = true
-    private var olho: Olho? = null
-    private var envia: Thread? = null
-    private var cartao: CartaoMovimento? = null
+    private var e: Camera.Escolha? = null
+    private var cena: CenaMovimento? = null
+    private val g = FloatArray(3)
+
+    private fun nome(j: Int) = if (j == 0) CAMERA else "$CAMERA-${j + 1}"
 
     /** Os controles ligados ao aparelho, com a câmera junto quando ela está em uso */
     @JvmStatic
     fun controles(): Array<NativeInput.ControllerInfo> {
         val l = listGameControllers().map { it.toControllerInfo() }
-        return (if (ativo) l + NativeInput.ControllerInfo(-77, CAMERA, "Câmera", hasRumble = false, hasMotion = true) else l).toTypedArray()
+        return (if (ativo) l + (0 until e!!.pessoas).map { NativeInput.ControllerInfo(-77 - it, nome(it), "Câmera ${it + 1}", hasRumble = false, hasMotion = true) } else l).toTypedArray()
     }
 
-    /** Os botões dos controles de verdade vão para o Wii Remote da câmera, e não para mais um controle */
+    /** Os botões dos controles de verdade vão para o Wii Remote da câmera, ou cada um para uma vaga depois das dela. Nada disto fica guardado */
     @JvmStatic
     fun mapeia(c: Context) {
-        if (!ativo) return
-        val ja = NativeInput.getMappedControllerDescriptors(VAGA)
-        for (d in AutoControllerMapping.listAutoMappableControllers()) if (d.descriptor !in ja) InputMapper.mapAllInputs(d.id, VAGA, AutoControllerMapping.defaultLayout(c))
+        val x = e
+        if (!ativo || x == null) return
+        for ((i, d) in AutoControllerMapping.listAutoMappableControllers().withIndex()) {
+            val vaga = if (x.ajuda) VAGA else VAGA + x.pessoas + i
+            if (vaga >= NativeInput.MAX_CONTROLLERS) return
+            if (d.descriptor in NativeInput.getMappedControllerDescriptors(vaga)) continue
+            if (!x.ajuda && !(NativeInput.saveControllerTypeProfile(PRO, NativeInput.EmulatedControllerType.PRO) && NativeInput.useControllerProfileInRunningGame(vaga, PRO))) continue
+            InputMapper.mapAllInputs(d.id, vaga, AutoControllerMapping.defaultLayout(c))
+        }
     }
 
     /** O jogo ligou */
     fun comecou(a: JogoWiiU) {
-        if (ativo || !Camera.serve(a.intent.getStringExtra(Contrato.NOME)) || !Camera.ligada(a, a.chave)) return
-        if (a.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo")
-            return
-        }
-        val feito = runCatching { 
+        if (ativo) return
+        val x = Camera.escolha(a, Console.WIIU, a.chave, a.intent.getStringExtra(Contrato.NOME)) ?: return
+        if (!Camera.pode(a)) { a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo"); return }
+        val feito = runCatching {
             // o primeiro é o GamePad, também se um ajuste antigo deste jogo o trocou: um Pro ali tomaria do Wii Remote o lugar de primeiro controle sem fio
             if (NativeInput.getControllerType(0) != NativeInput.EmulatedControllerType.VPAD && NativeInput.saveControllerTypeProfile(GAMEPAD, NativeInput.EmulatedControllerType.VPAD)) NativeInput.useControllerProfileInRunningGame(0, GAMEPAD)
-            NativeInput.saveControllerTypeProfile(CAMERA, NativeInput.EmulatedControllerType.WIIMOTE) && NativeInput.useControllerProfileInRunningGame(VAGA, CAMERA)
+            (0 until x.pessoas).all { NativeInput.saveControllerTypeProfile(nome(it), NativeInput.EmulatedControllerType.WIIMOTE) && NativeInput.useControllerProfileInRunningGame(VAGA + it, nome(it)) }
         }.getOrElse { Log.w("Forja", "movimento", it); false }
         if (!feito) { a.avisa("A câmera não entrou como controle neste jogo"); return }
+        e = x
         ativo = true
         tela = a
-        direita = Camera.direita(a, a.chave)
-        mao = MaoEmControle(direita)
-        NativeInput.setControllerSettings(VAGA, CAMERA, "Câmera", NativeInput.ControllerSettings(motion = true))
+        for (j in 0 until x.pessoas) NativeInput.setControllerSettings(VAGA + j, nome(j), "Câmera ${j + 1}", NativeInput.ControllerSettings(motion = true))
         mapeia(a)
         NativeInput.setControllers(controles())
-        Log.i("Forja", "movimento: Wii Remote na vaga $VAGA, tipo ${NativeInput.getControllerType(VAGA)}, mão ${if (direita) "direita" else "esquerda"}")
-        cartao = CartaoMovimento(a, direita, { b, aperta -> NativeInput.onOverlayButton(VAGA, b, aperta) }, ::volta).also {
-            a.addContentView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
-        }
+        Log.i("Forja", "movimento: Wii U, ${x.pessoas} na câmera, tipos ${(0..x.pessoas + 1).map { NativeInput.getControllerType(it) }}, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
+        cena = CenaMovimento(a, x, BOTOES, this)
+        if (Ponto.noMenu) menu(true)
         if (a.naFrente) volta()
     }
 
-    fun menu(aberto: Boolean) { olho?.descansa = aberto; cartao?.visibility = if (aberto) View.INVISIBLE else View.VISIBLE; if (aberto) mao?.sumiu() }
+    fun menu(aberto: Boolean) { cena?.menu(aberto) }
+    fun volta() { cena?.volta() }
+    fun para() { cena?.para() }
 
-    /** O jogo voltou para a frente, ou a pessoa pediu para tentar de novo */
-    fun volta() {
-        val a = tela ?: return
-        para()
-        val m = mao ?: return
-        m.recomeca()
-        cartao?.diz(CartaoMovimento.ABRINDO)
-        olho = Olho(a, { a.display?.rotation ?: 0 }, { c, t, im ->
-            val ve = c != null && MaoEmControle.ve(c, direita)
-            if (ve) m.ponto(c!!, t) else m.sumiu()
-            cartao?.le(c, ve, im, olho)
-        }, { s -> cartao?.falhou(s) }).also { it.descansa = Ponto.noMenu; it.abre() }
-        envia = Thread({
-            val g = FloatArray(3)
-            try {
-                while (!Thread.interrupted()) {
-                    val t = System.nanoTime()
-                    m.le(t, g)
-                    // o motor troca o sinal do primeiro eixo; o giro o Just Dance não usa
-                    NativeInput.onControllerMotion(CAMERA, t, 0f, 0f, 0f, -g[0], g[1], g[2])
-                    Thread.sleep(PASSO)
-                }
-            } catch (_: InterruptedException) {}
-        }, "forja-movimento").apply { start() }
+    override fun manda(j: Jogadores, nanos: Long) {
+        for (i in 0 until j.quantos()) {
+            j.le(i, nanos, g)
+            // o motor troca o sinal do primeiro eixo; o giro ele ainda não entrega aos jogos
+            NativeInput.onControllerMotion(nome(i), nanos, 0f, 0f, 0f, -g[0], g[1], g[2])
+        }
     }
+    override fun botao(jogador: Int, codigo: Int, aperta: Boolean) { NativeInput.onOverlayButton(VAGA + jogador, codigo, aperta) }
+    override fun gesto(jogador: Int, b: Boolean, aperta: Boolean) = botao(jogador, if (b) WiimoteButton.B else WiimoteButton.A, aperta)
 
-    /** Fora do jogo a câmera fica desligada */
-    fun para() {
-        olho?.fecha(); olho = null
-        envia?.interrupt(); envia = null
-    }
+    private val BOTOES = listOf(Botao("◀", "Esquerda", WiimoteButton.LEFT), Botao("▲", "Cima", WiimoteButton.UP), Botao("▼", "Baixo", WiimoteButton.DOWN), Botao("▶", "Direita", WiimoteButton.RIGHT),
+        Botao("A", "A", WiimoteButton.A), Botao("B", "B", WiimoteButton.B), Botao("−", "Menos", WiimoteButton.MINUS), Botao("+", "Mais", WiimoteButton.PLUS))
 }

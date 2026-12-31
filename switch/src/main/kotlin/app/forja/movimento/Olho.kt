@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.forja.wiiu
+package app.forja.movimento
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -27,10 +27,10 @@ import java.nio.FloatBuffer
 import kotlin.math.abs
 
 /**
- * A câmera da frente, em 640 x 480 e 30 imagens por segundo, e os dois modelos que acham o corpo em cada uma. Tudo numa linha de execução só: enquanto uma imagem é
+ * A câmera da frente, em 640 x 480 e 30 imagens por segundo, e os dois modelos que acham uma ou duas pessoas em cada uma. Tudo numa linha de execução só: enquanto uma imagem é
  * lida, as que chegam são jogadas fora, então um aparelho sem folga lê menos vezes em vez de atrasar. Nenhuma imagem sai da memória.
  */
-class Olho(private val c: Context, private val giroDaTela: () -> Int, private val viu: (AchaCorpo.Corpo?, Long, AchaCorpo.Imagem) -> Unit, private val falhou: (String) -> Unit) {
+class Olho(private val c: Context, private val pessoas: Int, private val giroDaTela: () -> Int, private val viu: (Array<AchaCorpo.Corpo>, BooleanArray, Long, AchaCorpo.Imagem) -> Unit, private val falhou: (String) -> Unit) {
     private val linha = HandlerThread("forja-camera").apply { start() }
     private val h = Handler(linha.looper)
     private var camera: CameraDevice? = null
@@ -38,7 +38,8 @@ class Olho(private val c: Context, private val giroDaTela: () -> Int, private va
     private var modelos: Modelos? = null
     private var acha: AchaCorpo? = null
     private val imagem = AchaCorpo.Imagem()
-    private val corpo = AchaCorpo.Corpo()
+    private val corpos = Array(pessoas) { AchaCorpo.Corpo() }
+    private val achou = BooleanArray(pessoas)
     private var sensor = 0
     private var frente = true
     private var relogioReal = false
@@ -49,6 +50,9 @@ class Olho(private val c: Context, private val giroDaTela: () -> Int, private va
     private var desde = 0L
 
     @Volatile private var fechado = false
+    @Volatile private var trocar = false
+    /** O jogador 1 vira o 2, e o 2 vira o 1 */
+    fun troca() { trocar = true }
     /** O menu do jogo está aberto: as imagens passam sem ser lidas */
     @Volatile var descansa = false
     @Volatile var leituras = 0f; private set
@@ -75,12 +79,12 @@ class Olho(private val c: Context, private val giroDaTela: () -> Int, private va
         falhou(s)
     }
 
-    @SuppressLint("MissingPermission")   // Movimento só chama com a permissão dada
+    @SuppressLint("MissingPermission")   // CenaMovimento só chama com a permissão dada
     private fun comeca() {
         if (fechado) return
         val m = Modelos(c)
         modelos = m
-        acha = AchaCorpo(m)
+        acha = AchaCorpo(m, pessoas)
         val gerente = c.getSystemService(CameraManager::class.java)
         val id = gerente.cameraIdList.minByOrNull {
             when (gerente.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING)) {
@@ -132,21 +136,23 @@ class Olho(private val c: Context, private val giroDaTela: () -> Int, private va
         val agora = SystemClock.elapsedRealtimeNanos()
         val a = acha ?: return
         if (descansa) { a.esquece(); desde = 0; return }
-        if (!a.seguindo()) {   // sem ninguém na frente, procurar cinco vezes por segundo basta
-            if (agora < proximaProcura) return
-            proximaProcura = agora + 200_000_000
-        }
+        if (trocar) { trocar = false; a.troca() }
+        // sem ninguém na frente, procurar cinco vezes por segundo basta; com um jogando e o outro fora, uma vez e meia
+        val n = a.seguindo()
+        val procura = n < pessoas && agora >= proximaProcura
+        if (procura) proximaProcura = agora + if (n == 0) 200_000_000 else 650_000_000
+        else if (n == 0) return
         copia(i)
-        val achou = a.acha(imagem, corpo)
+        val quantos = a.acha(imagem, corpos, achou, procura)
         val fim = SystemClock.elapsedRealtimeNanos()
-        viu(if (achou) corpo else null, i.timestamp, imagem)
+        viu(corpos, achou, i.timestamp, imagem)
         contas++
         somaMs += (fim - agora) / 1e6f
         somaAtraso += (fim - i.timestamp) / 1e6f
         if (desde == 0L) { desde = agora; contas = 0; somaMs = 0f; somaAtraso = 0f }
         else if (fim - desde > 5_000_000_000 && contas > 0) {
             leituras = contas * 1e9f / (fim - desde); ms = somaMs / contas; atraso = if (relogioReal) somaAtraso / contas else 0f
-            Log.i("Forja", "movimento: %.1f leituras/s, %.1f ms cada, atraso %.0f ms, %d procuras, vejo %b, giro %d".format(java.util.Locale.ROOT, leituras, ms, atraso, a.procuras, achou, imagem.giro))
+            Log.i("Forja", "movimento: %.1f leituras/s, %.1f ms cada, atraso %.0f ms, %d procuras, vejo %d de %d, giro %d".format(java.util.Locale.ROOT, leituras, ms, atraso, a.procuras, quantos, pessoas, imagem.giro))
             desde = fim; contas = 0; somaMs = 0f; somaAtraso = 0f
         }
     }
