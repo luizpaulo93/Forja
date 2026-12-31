@@ -180,7 +180,7 @@ public final class Tutorial extends Activity {
         c.p("As primeiras partidas engasgam um pouco", "O app prepara cada efeito quando ele aparece e guarda para sempre. Na segunda vez que você passa pelo mesmo lugar, já está liso.");
         c.p("Fluidez primeiro", "Deixe a Qualidade no Automático. Os jogos mais pesados, como Gravity Rush, Uncharted e Killzone, começam na resolução do console, e se ainda faltar força o app baixa um degrau na próxima abertura.");
         c.p("Atualização, DLC e tradução", "Solte tudo na pasta do jogo, em Por jogo, e toque em Atualizar. Uma tradução ou um mod entra por cima dos arquivos do jogo, e o app guarda os originais para devolver.", "Abrir a pasta", pasta(f.porJogo(Pastas.Console.VITA)));
-        c.p("Se um jogo falhar", "Na página do jogo, em Desempenho, troque o Driver de vídeo. Se faltarem partes da imagem, troque a Memória do jogo na placa de vídeo para Com cópia.");
+        c.p("Se um jogo falhar", "Na página do jogo, troque o Driver de vídeo. Se faltarem partes da imagem, em Desempenho, troque a Memória do jogo na placa de vídeo para Com cópia.");
         c.p("O toque de trás", "O PS Vita tem um painel de toque atrás. O botão com a letra F ou B na tela escolhe se o seu dedo vale na frente ou atrás.");
 
         c = novo("mods", OS_DOIS, "mods", "Mods, trapaças e texturas", "Em que formato e em que pasta", false);
