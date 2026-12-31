@@ -130,7 +130,7 @@ public final class JogosAceitos extends Activity {
         linhas.clear();
         linhas.addAll(r.get(0));
         if (!r.get(1).isEmpty()) { linhas.add("Parecidos"); linhas.addAll(r.get(1)); }
-        conta.setText(n == 0 ? "" : (n == 1 ? "1 jogo" : n + " jogos") + ". O arquivo do seu jogo precisa estar numa das versões ao lado do nome dele.");
+        conta.setText(n == 0 ? "" : (n == 1 ? "1 jogo" : n + " jogos") + ". O arquivo do seu jogo precisa estar numa das versões embaixo do nome dele.");
         conta.setVisibility(n == 0 ? View.GONE : View.VISIBLE);
         nada.setText("Nenhum jogo combina com “" + q + "”. Tente só uma parte do nome.");
         nada.setVisibility(n == 0 ? View.VISIBLE : View.GONE);
