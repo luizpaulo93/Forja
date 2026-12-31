@@ -53,8 +53,8 @@ public final class Tutorial extends Activity {
             {"comecar", "download", "Começar", "Instalar, dar a permissão e conhecer as três pastas"},
             {"precisa", "key", "O que cada console precisa", "BIOS, chaves e firmware: quem pede e quem não pede"},
             {"jogos", "game", "Pôr jogos", "De cada console, do seu disco ou cartucho até o app"},
-            {"extras", "dlc", "Atualizações, DLC, traduções e mods", "Soltar numa pasta só e ver em que jogo entrou"},
-            {"saves", "saves", "Saves e jogar em dois aparelhos", "Guardar, copiar a pasta ou sincronizar sozinho"},
+            {"extras", "dlc", "Atualizações, DLC, traduções e mods", "Soltar numa pasta só e ver em que jogo entrou", "Atualizações e mods"},
+            {"saves", "saves", "Saves e jogar em dois aparelhos", "Guardar, copiar a pasta ou sincronizar sozinho", "Saves"},
             {"qualidade", "gauge", "Qualidade e desempenho", "Imagem melhor ou jogo mais liso, em cada jogo"},
             {"controles", "controller", "Controles e câmera", "Controle, botões na tela, movimento e câmera"},
             {"problemas", "question", "Resolver problemas", "Tela preta, jogo que não aparece, lentidão"}};
@@ -299,7 +299,7 @@ public final class Tutorial extends Activity {
     }
 
     private void setor(String[] x) {
-        LinearLayout t = Tela.pagina(this, x[2], x[3]);
+        LinearLayout t = Tela.pagina(this, x[x.length > 4 ? 4 : 2], x[3]);   // o nome inteiro não cabe no alto de um celular
         if (x[0].equals(PRECISA)) precisa(t);
         LinearLayout l = Tela.cartao(t, x[0].equals(PRECISA) ? "Como conseguir" : null);
         for (Capitulo c : TUDO) if (c.grupo.equals(x[0])) {

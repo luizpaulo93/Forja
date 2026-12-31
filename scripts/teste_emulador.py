@@ -332,11 +332,11 @@ try:
         toca("Sobre|.*licenças.*", espera=4); confere("sobre", "Procurar atualizações", "Forja " + re.escape(re.search(r"versionName=(\S+)", sh(f"dumpsys package {PAC}"))[1]) + "$")
         if toca("Procurar atualizações", False, 8): confere("atualizacoes", "Você tem a versão mais nova|Saiu o Forja"); toca("OK|Depois", False, 2)
         NO_TUTORIAL = True
-        if toca("Tutorial", False, 5): confere("sobre-tutorial", "Do APK até o jogo aberto"); volta(); confere("sobre-volta", "Procurar atualizações")
+        if toca("Tutorial", False, 5): confere("sobre-tutorial", "Aprenda por setor|Forja/Jogos"); volta(); confere("sobre-volta", "Procurar atualizações")
         NO_TUTORIAL = False
         if toca("Jogos", False, 4): confere("sobre-jogos", "13 Sentinels")
         if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
-        volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2", "Nintendo Switch")
+        volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2"); falhas.extend([] if acha("(?i)Nintendo Switch") else ["todos: sem o Nintendo Switch"])
     # firmware e chaves de mentira, do jeito que chegam: pasta, zip e soltos ao mesmo tempo, com chaves de uma versão antes
     if PARTE != "telas" and os.path.isdir("mentira/fw"):
         import zipfile

@@ -49,6 +49,7 @@ public final class AjustesMais extends Activity implements Ajuda.DeConsole {
         List<File> p = PastasDeJogos.todas(this, k);
         for (int i = 0; i < p.size(); i++) {
             File f = p.get(i); boolean fixa = i < 2;
+            if (i == 1 && !f.isDirectory()) continue;   // quem começou com o 0.1.9 não tem a pasta antiga
             Tela.linha(s, "folder_games", i == 0 ? "Pasta de jogos" : fixa ? "Pasta antiga deste console" : "Mais uma pasta de jogos", f.getPath(), v -> { if (fixa) Forja.abrePasta(this, f); else tira(f); });
         }
         Tela.linha(s, "add", "Adicionar pasta de jogos", "Outra pasta da memória ou do cartão SD", v -> {
