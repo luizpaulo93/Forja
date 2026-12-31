@@ -144,6 +144,10 @@ int main(void) {
         }
 #endif
         if (w->ir.valid) quadrado(w->ir.x, w->ir.y, 16, 0, 200, 255);
+#ifdef DOIS   /* os pontos crus da barra, como a câmera do Wii Remote os vê, e o giro que a biblioteca acha que o controle tem: servem para entender uma mira errada pela foto */
+        for (int i = 0; i < 4; i++) if (w->ir.dot[i].visible) quadrado(w->ir.dot[i].rx * 640 / 1024, w->ir.dot[i].ry * 480 / 768, 5, 255, 255, i * 60);
+        { int g = 128 + (int)(w->orient.roll * 127 / 180); quadrado(600, 40, 20, g < 0 ? 0 : g > 255 ? 255 : g, 0, w->ir.state * 60); }
+#endif
 #else
         { u8 t = abriu * 40 > 255 ? 255 : abriu * 40; quadrado(320, 290, 28, t, t, t); }
 #endif
