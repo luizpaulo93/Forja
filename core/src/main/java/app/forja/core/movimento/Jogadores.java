@@ -5,7 +5,7 @@ package app.forja.core.movimento;
  * Uma ou duas pessoas na frente da câmera, cada uma com um controle na mão. Junta o que os consoles precisam de cada uma: o movimento da mão do controle, o da outra mão
  * (o Nunchuk, ou o outro Joy-Con), para onde ela aponta, e os botões A e B feitos com o braço livre: erguido acima da cabeça é o A, aberto para o lado é o B.
  */
-public final class Jogadores {
+public final class Jogadores implements Fonte {
     private static final int NARIZ = 0, OMBRO = 11, COTOVELO = 13, PULSO = 15, QUADRIL = 23;   // os da mão direita são estes mais um
 
     private static final class Um {
@@ -33,7 +33,7 @@ public final class Jogadores {
         }
     }
 
-    public int quantos() { return um.length; }
+    @Override public int quantos() { return um.length; }
     public boolean direita(int j) { return um[j].direita; }
     /** A pessoa está na imagem */
     public synchronized boolean gente(int j) { return um[j].gente; }
@@ -63,11 +63,11 @@ public final class Jogadores {
         return u.aponta;
     }
 
-    public void le(int j, long nanos, float[] g) { um[j].segura.le(nanos, g); }
-    public void sensores(int j, long nanos, float[] m) { um[j].segura.sensores(nanos, m); }
+    @Override public void le(int j, long nanos, float[] g) { um[j].segura.le(nanos, g); }
+    @Override public void sensores(int j, long nanos, float[] m) { um[j].segura.sensores(nanos, m); }
     /** m tem 7 lugares: o último é quanto o controle está girado em volta da linha para onde aponta */
     public void sensoresSemRolar(int j, long nanos, float[] m) { um[j].segura.sensoresSemRolar(nanos, m); }
-    public void outraMao(int j, long nanos, float[] m) { um[j].livre.sensores(nanos, m); }
+    @Override public void outraMao(int j, long nanos, float[] m) { um[j].livre.sensores(nanos, m); }
 
     /** Uma leitura da câmera. nanos é a hora em que a imagem foi feita */
     public synchronized void leitura(AchaCorpo.Corpo[] c, boolean[] achou, long nanos) {
