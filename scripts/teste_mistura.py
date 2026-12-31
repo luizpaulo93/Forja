@@ -74,6 +74,7 @@ def de_antes():
     abre(20); certo("a pergunta não volta sozinha", not any("Juntar os jogos" in t for t in textos())); vai("PS2"); ate("sem-levar", "God of War II", "Need for Speed"); vai("SNES")
     # pelos ajustes, e o app fechado no meio
     vai("Switch"); toca(r"Ajustes \(X\)", False, 5)
+    toca("Avançado", espera=3)
     if toca("Levar os jogos para Forja/Jogos", espera=6):
         ate("pelos-ajustes", "Levar agora"); toca("Levar agora", False, 1); sh(f"am force-stop {PAC}"); m = len(lista(J)); diz(f"fechado no meio: {m} em Jogos, {len(lista(P2))} ainda em PS2/Jogos"); foto("no-meio")
         certo("fechado no meio: todos os arquivos continuam em algum lugar", conteudos(("Saves antigos", "prova.ini")) == antes)

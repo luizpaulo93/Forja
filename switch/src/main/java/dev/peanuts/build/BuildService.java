@@ -740,6 +740,7 @@ public final class BuildService extends Service {
                     + " porque tem outros jogos dentro, que ficam de fora quando o NSP é lido direto.";   // #2603: why it is not played directly
             ok = true;
             message = name + " está pronto para jogar." + reused(r, dump) + shadersLeftOut(r, dump) + r.leftOutNote() + Kits.builtWith(this, r.titleId) + nupNote;
+            dev.peanuts.ui.ForjaMontado.montou(this, r.titleId);
             progress("done", 100, message);
             dev.peanuts.ui.CrackedCount.never(() -> cracked(r, dump, startedAt), e -> Log.w(TAG, "peanuts cracked: the build is not counted: " + e));   // after done; a failure in it is logged, never the build's
             startCheck(r, dump);
@@ -813,7 +814,8 @@ public final class BuildService extends Service {
             } else {
                 for (NspDirect.Aoc a : cur.aoc.values()) if (a.file.isFile() && !desired.contains(a.file)) desired.add(a.file);
             }
-            boolean takeOk = directTakes(r, desired);   // a choice that direct does not give (an older update, DLC left out): a .nup that honours it
+            boolean takeOk = dev.peanuts.PeanutsPrefs.directNsp(this) && directTakes(r, desired);   // Forja: com "Só o montado" escolhido, um jogo que lia o original ganha a cópia
+              // a choice that direct does not give (an older update, DLC left out): a .nup that honours it
             if (takeOk && NspDirect.upToDate(r.base, desired)) {
                 log("import: direct NSP/XCI up to date: " + r.base);
                 progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Arquivos do jogo prontos");
@@ -854,6 +856,16 @@ public final class BuildService extends Service {
         File packVolume = buildGameDir != null ? new File(buildGameDir, "pack") : getExternalFilesDir(null);
         File dir = again ? importDest : buildGameDir != null ? buildGameDir : new File(r.gameDir, nupName(r)), out = again ? replace : new File(dir, nupName(r) + ".nup");
         if (dir == null) throw new IOException("O app não sabe onde salvar o jogo importado. " + Prepare.RETRY_SHARE + "\n" + out);
+        // Forja: a cópia montada nunca fica na pasta do original, que a pessoa pode apagar inteira para ter o espaço de volta
+        if (!again && buildGameDir == null) {
+            String here = canonical(dir) + File.separator;
+            for (File f : inputs) if (f != null && (canonical(f) + File.separator).startsWith(here)) {
+                dir = new File(r.gameDir, nupName(r) + " (montado)");
+                out = new File(dir, nupName(r) + ".nup");
+                log("import: the original is in the game's own folder, so the .nup goes to " + dir);
+                break;
+            }
+        }
         // Direct NSP/XCI mode (zero RomFS copy): extracts only ExeFS + control + nsp-direct.tsv into <dir>/direct/. Not for a collection's game: its
         // program's job reads program/<n>/ of a .nup (DumpCheck.checkProgram)
         if (!again && importId(r).equals(r.titleId) && dev.peanuts.PeanutsPrefs.directNsp(this) && NspDirect.canDirect(inputs) && directTakes(r, inputs)) {
@@ -871,6 +883,8 @@ public final class BuildService extends Service {
         }
         return runNupImport(r, inputs, dir, out, again, importDest, packVolume);
     }
+
+    private static String canonical(File f) { try { return f.getCanonicalPath(); } catch (IOException e) { return f.getAbsolutePath(); } }
 
     /** Runs the standard .nup import under the import watchdog. */
     private File runNupImport(BuildRequest r, List<File> inputs, File dir, File out, boolean again, File importDest, File packVolume) throws IOException {

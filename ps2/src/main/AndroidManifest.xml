@@ -36,7 +36,7 @@
             android:process=":ps2"
             android:launchMode="singleTop"
             android:taskAffinity="app.forja.ps2"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|navigation|touchscreen|fontScale|colorMode"
             android:hardwareAccelerated="true"
             android:exported="false"
             android:resizeableActivity="true">

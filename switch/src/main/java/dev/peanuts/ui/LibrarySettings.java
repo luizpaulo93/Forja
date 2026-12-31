@@ -67,7 +67,7 @@ public final class LibrarySettings {
                 .toggle(a, PeanutsPrefs.buildOvernight(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildOvernight(a, on); dev.peanuts.build.BuildPipeline.lookAgain(a); if (on) askAlarms(a); });
         night.view.setOnClickListener(v -> night.toggle.toggle());
         card.addView(night.view);
-        directNspRow = new PUi.Setting(a, "", "Ler NSP / XCI direto", null)
+        directNspRow = new PUi.Setting(a, "", "Ficar só com o arquivo original", null)
                 .toggle(a, PeanutsPrefs.directNsp(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.directNsp(a, on); refreshRows(); });
         directNspRow.view.setOnClickListener(v -> directNspRow.toggle.toggle());
         card.addView(directNspRow.view);
@@ -285,8 +285,8 @@ public final class LibrarySettings {
         keysRow.value(keysValue(a));
         fontsRow.value(fontsValue(a, "Usado pelos jogos. Se faltarem letras nas fontes do Android, um jogo pode não abrir."));
         if (directNspRow != null) directNspRow.value(PeanutsPrefs.directNsp(a)
-                ? "Ligado: sem cópia .nup para NSP e XCI"
-                : "Desligado: importa para uma cópia .nup");
+                ? "Ligado: o jogo lê o seu NSP ou XCI, que precisa ficar onde está"
+                : "Desligado: o app faz uma cópia montada, e o original pode sair");
         if (companionsRow != null) companionsRow.value(companionsValue(a));
         if (homeViewRow != null) homeViewRow.value(HomeViews.NAMES[HomeViews.of(PeanutsPrefs.homeView(a))]);
         if (themeRow != null) themeRow.value(Themes.name(Themes.current(a)));

@@ -112,10 +112,10 @@ final class PadOrder {
         }
     }
 
-    /** The devices connected at the start: best rank first, then by id */
+    /** The devices connected at the start: best rank first, then in the order given (Forja: the players' order, the same in every console) */
     void start(List<Pad> list) {
         List<Pad> l = new ArrayList<>(list);
-        l.sort(Comparator.<Pad>comparingInt(p -> rank(p, chosen, tv)).thenComparingInt(p -> p.id));
+        l.sort(Comparator.<Pad>comparingInt(p -> rank(p, chosen, tv)));
         for (Pad p : l) connected(p);
     }
 
@@ -127,6 +127,26 @@ final class PadOrder {
         pads.put(p.id, p);
         if (first) forFirstController();
         return (atConnect(p, chosen, tv) || p.external && rank(p, chosen, tv) == BUILT_IN && !controller()) && join(p, false);
+    }
+
+    /**
+     * Forja: a controller came back while others play. Each goes back to its own place: the players follow the app's order (place: 0 on, -1 for none), whatever order they
+     * reconnected in. The device chosen as player 1 stays there, and nothing moves when the order is right already
+     */
+    void inPlace(java.util.function.IntUnaryOperator place) {
+        List<Pad> l = new ArrayList<>();
+        for (int id : playing) if (pads.containsKey(id) && place.applyAsInt(id) >= 0) l.add(pads.get(id));
+        l.sort(Comparator.comparingInt(p -> rank(p, chosen, tv) == CHOSEN ? -1 : place.applyAsInt(p.id)));
+        if (l.size() < 2) return;
+        Pad one = holderOfFirst();
+        if (one != null && one != l.get(0) && l.contains(one)) host.first(l.get(0));
+        for (int i = 1; i < l.size(); i++) {
+            if (host.player(l.get(i).id) > host.player(l.get(i - 1).id)) continue;
+            List<Pad> rest = new ArrayList<>(l.subList(Math.max(1, i - 1), l.size()));
+            for (Pad p : rest) host.release(p.id);
+            for (Pad p : rest) if (host.add(p) < 0) playing.remove(p.id);
+            return;
+        }
     }
 
     void removed(int id) { pads.remove(id); playing.remove(id); used.remove(id); }

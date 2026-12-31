@@ -98,7 +98,7 @@ public final class Inicio {
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
+    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
     /** The bar's Settings button on the PS2 tab */
     public static boolean ajustes(Activity a) {
@@ -108,23 +108,32 @@ public final class Inicio {
         return true;
     }
 
-    /** The first card of the Switch's Settings: what Forja/Sistema holds, for both consoles */
+    /** O alto de Ajustes: o que se usa no dia a dia, em poucas linhas. O resto fica em Avançado (SettingsPage) */
     public static void linhaSistema(Activity a, LinearLayout content) {
         LinearLayout c = PUi.listCard(a);
         boolean ps2 = Forja.bios(a) != null, sw = ForjaSwitch.temChaves(a) && ForjaSwitch.temFirmware(a);
+        Tela.linha(c, "storage", "Aparelho ou cartão SD", Cartao.linha(a), v -> a.startActivity(new Intent(a, PaginaLugar.class)));
         Tela.linha(c, ps2 && sw ? "key" : "warning", "BIOS, chaves e firmware", "PS2: " + (ps2 ? "pronto" : "falta a BIOS") + " · Switch: " + (sw ? "pronto" : "falta arquivo"),
                 v -> a.startActivity(new Intent(a, PaginaSistema.class)));
+        Tela.linha(c, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
+        Tela.linha(c, "controller", "Controles", PaginaControles.linha(a), v -> a.startActivity(new Intent(a, PaginaControles.class)));
+        Tela.linha(c, "quality", "Imagem e som de cada console", "Já vem no automático. Toque para mudar um deles", v -> consoles(a));
         PUi.add(content, c, 12);
-        LinearLayout d = PUi.listCard(a);
-        Tela.linha(d, "controller", "Ajustes do PS2", "Imagem, som, controles, cartões de memória e pastas", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
-        for (Pastas.Console k : JogosMais.CONSOLES) if (Mais.de(k) != null)
-            Tela.linha(d, "controller", "Ajustes do " + JogosMais.nome(k), "Qualidade, imagem, som, controles e pastas", v -> a.startActivity(AjustesMais.intencao(a, k)));
-        PUi.add(content, d, 8);
+    }
+    /** Os ajustes de cada console, numa lista só */
+    private static void consoles(Activity a) {
+        List<String> n = new ArrayList<>(); List<Runnable> l = new ArrayList<>();
+        n.add("Nintendo Switch"); l.add(() -> ForjaSwitch.ajustes(a));
+        n.add("PlayStation 2"); l.add(() -> a.startActivity(new Intent(a, AjustesPs2.class)));
+        for (Pastas.Console k : JogosMais.CONSOLES) if (Mais.de(k) != null) { n.add(JogosMais.nome(k)); l.add(() -> a.startActivity(AjustesMais.intencao(a, k))); }
+        new dev.peanuts.ui.Sheet(a).setTitle("De qual console?").setItems(n.toArray(new String[0]), (d, w) -> l.get(w).run()).setNegativeButton("Fechar", null).show();
+    }
+    /** O que só aparece com Avançado aberto, além das seções do Switch */
+    public static void linhasAvancadas(Activity a, LinearLayout content) {
+        if (!Forja.acesso() || !LevaJogos.tem()) return;
         LinearLayout e = PUi.listCard(a);
-        Tela.linha(e, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
-        Tela.linha(e, "storage", "Onde fica o Forja", Cartao.linha(a), v -> a.startActivity(new Intent(a, PaginaLugar.class)));
-        if (LevaJogos.tem()) Tela.linha(e, "folder_games", "Levar os jogos para Forja/Jogos", "Juntar numa pasta só o que está nas pastas antigas de cada console. Você vê antes o que muda", v -> LevaJogos.toca(a));
-        PUi.add(content, e, 8);
+        Tela.linha(e, "folder_games", "Levar os jogos para Forja/Jogos", "Juntar numa pasta só o que está nas pastas antigas de cada console. Você vê antes o que muda", v -> LevaJogos.toca(a));
+        PUi.add(content, e, 12);
     }
 
     private Inicio(Activity a, LinearLayout content, int k) {

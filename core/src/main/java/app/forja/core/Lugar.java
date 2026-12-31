@@ -17,6 +17,14 @@ public final class Lugar {
     public static final String ARQUIVO = "lugar.txt";
 
     private static File armazenamento = new File("/storage/emulated/0"), escolhida;
+    private static volatile File outra;
+
+    /**
+     * A outra pasta Forja, no lugar que não é o de agora: a do cartão SD quando o Forja está no aparelho, ou a do aparelho quando ele está no cartão. Só os jogos dela
+     * contam; Sistema, Saves e os dados do app são os de raiz(). null: não há, ou o cartão está fora
+     */
+    public static File outra() { File f = outra; return f != null && !f.equals(raiz()) && f.isDirectory() ? f : null; }
+    public static void outra(File f) { outra = f; }
 
     /** No começo de cada processo, antes de qualquer outra peça do app */
     public static void abre(File dentroDoApp, File aparelho) {

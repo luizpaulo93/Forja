@@ -35,7 +35,7 @@ public final class SettingsHelp {
         put(m, "Adicionar pasta", "Adiciona uma pasta de jogos, de atualizações e DLC, de montagens, de saves, de imagens do launcher ou para um launcher: pergunta o que há nela e abre o seletor. Adicione várias seguidas, no aparelho e no cartão SD.", null);
         put(m, "Pastas", "As pastas de um jogo: onde ficam os arquivos, o pacote e os saves. Com mais de um jogo, pergunta qual antes.", null);
         put(m, "Procurar de novo", "Lê as pastas de novo, para jogos que você colocou ou tirou com o app aberto.", null);
-        put(m, "Ler NSP / XCI direto", "Monta e roda arquivos NSP e XCI direto, sem criar uma cópia .nup. Economiza gigabytes, mas os arquivos originais precisam ficar onde estão e as chaves precisam continuar no app. NSZ e XCZ ainda são importados para .nup.", "Desligado");
+        put(m, "Ficar só com o arquivo original", "Monta e roda arquivos NSP e XCI direto, sem criar uma cópia .nup. Economiza gigabytes, mas os arquivos originais precisam ficar onde estão e as chaves precisam continuar no app. NSZ e XCZ ainda são importados para .nup.", "Desligado");
         put(m, "Liberar espaço", "Apaga a cópia original de um jogo já montado. O jogo continua rodando com o que foi montado. Guarde o original se ainda puder sair uma atualização: ela precisa dele.", null);
         put(m, "Armazenamento", "Acha sobras e arquivos antigos que o app não usa mais e apaga os que você marcar. Os saves nunca aparecem na lista.", null);
         put(m, "Jogado", "O tempo que você jogou cada jogo neste app, contado só enquanto o jogo roda. O de cada um fica na página dele.", null);

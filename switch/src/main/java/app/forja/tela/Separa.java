@@ -122,7 +122,8 @@ final class Separa {
         Pastas p = Forja.PASTAS;
         List<Console> todos = Arrays.asList(Console.values());
         List<Separador.Raiz> r = new ArrayList<>();
-        r.add(new Separador.Raiz(p.tudo(), todos, false));
+        List<File> nossas = new ArrayList<>();
+        for (Pastas x : PastasDeJogos.lugares()) { nossas.add(x.tudo()); r.add(new Separador.Raiz(x.tudo(), todos, false)); }
         String raiz = p.raiz.getPath() + "/";
         List<File> dela = new ArrayList<>();
         if (tudo) {
@@ -141,7 +142,7 @@ final class Separa {
             for (File d : dela) if (s.arquivo.toPath().startsWith(d.toPath())) daPessoa.add(s.arquivo.getPath());
         }
         if (tudo) pendentes = faltam;
-        else { for (Solto s : pendentes) if (s.arquivo.exists() && !s.arquivo.toPath().startsWith(p.tudo().toPath())) faltam.add(s); pendentes = faltam; }   // os das outras pastas, achados pelo botão
+        else { for (Solto s : pendentes) { boolean nossa = false; for (File x : nossas) nossa |= s.arquivo.toPath().startsWith(x.toPath()); if (s.arquivo.exists() && !nossa) faltam.add(s); } pendentes = faltam; }   // os das outras pastas, achados pelo botão
         return l;
     }
 

@@ -36,6 +36,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import app.forja.core.Contrato;
+import app.forja.core.controle.Controles;
 import app.forja.tela.Opcoes;
 import app.forja.tela.Mais;
 import app.forja.tela.Velocidade;
@@ -68,6 +69,10 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     /** O tamanho mais alto do filtro que não serve aqui, a segunda entrada, trapaças: o que o menu mostra a mais */
     String ajudaTrapacas() { return null; }
     boolean mouse() { return false; }
+    /** Quantos controles este console aceita ao mesmo tempo */
+    int jogadores() { return 4; }
+    /** Um controle ligou ou desligou */
+    void controles() { }
 
     final Handler mao = new Handler(Looper.getMainLooper());
     private final ExecutorService disco = Executors.newSingleThreadExecutor();
@@ -88,6 +93,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         chave = i.getStringExtra(Contrato.SERIAL); nome = i.getStringExtra(Contrato.NOME);
         String pasta = i.getStringExtra(Contrato.PASTA);
         if (jogo == null || chave == null || pasta == null) { finish(); return; }
+        Controles.comeca(this, jogadores());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setDecorFitsSystemWindows(false);
         WindowManager.LayoutParams p = getWindow().getAttributes();
@@ -121,6 +127,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         abre(jogo, !i.getBooleanExtra(Contrato.RECOMECA, false));
         getSystemService(DisplayManager.class).registerDisplayListener(this, mao);
         Motor.aoVibrar = (j, forca) -> mao.post(() -> treme(j, forca));
+        getSystemService(android.hardware.input.InputManager.class).registerInputDeviceListener(aparelhos, mao);
     }
 
     /** A tela de abertura sai na primeira imagem do jogo; se ela não vier em dez segundos, sai do mesmo jeito, para nada ficar escondido */
@@ -134,7 +141,8 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     /** O tremor do jogo: no controle daquele jogador, senão no aparelho */
     private void treme(int j, int forca) {
         android.os.Vibrator v = null;
-        if (j < ordem.size()) { InputDevice d = InputDevice.getDevice(ordem.get(j)); if (d != null) v = d.getVibratorManager().getDefaultVibrator(); }
+        InputDevice d = Controles.em(j);
+        if (d != null) v = d.getVibratorManager().getDefaultVibrator();
         if ((v == null || !v.hasVibrator()) && j == 0 && num("vibra") == 1) v = getSystemService(android.os.VibratorManager.class).getDefaultVibrator();
         if (v == null || !v.hasVibrator()) return;
         if (forca <= 0 || !naFrente || menuAberto) v.cancel(); else v.vibrate(android.os.VibrationEffect.createOneShot(1500, v.hasAmplitudeControl() ? Math.max(40, forca >> 8) : android.os.VibrationEffect.DEFAULT_AMPLITUDE));
@@ -232,10 +240,9 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     String separaTrapacas() { return "[+\\s]+"; }
 
     private boolean temControle() {
-        for (int id : InputDevice.getDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (d != null && !d.isVirtual() && ehControle(d)) return true; }
-        return false;
+        for (int id : InputDevice.getDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (Controles.ehControle(d) && d.isExternal()) return true; }
+        return Controles.quantos() > 0;
     }
-    private static boolean ehControle(InputDevice d) { return (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD && d.hasKeys(KeyEvent.KEYCODE_BUTTON_A)[0]; }
     private void mostraToque() { String v = v("toque", "auto"); toque.setVisibility(v.equals("nao") || v.equals("auto") && temControle() ? View.INVISIBLE : View.VISIBLE); }
 
     // ---- De segundo em segundo: o tempo jogado, o ponto de volta e a medida do Automático ----
@@ -328,6 +335,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         finish();
     }
     @Override protected void onDestroy() {
+        getSystemService(android.hardware.input.InputManager.class).unregisterInputDeviceListener(aparelhos);
         getSystemService(DisplayManager.class).unregisterDisplayListener(this);
         if (aberto) { aberto = false; Motor.fecha(); }
         disco.shutdown();
@@ -382,17 +390,29 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
 
     // ---- Controles ----
 
-    /** Um jogador por controle, na ordem em que cada um aperta o primeiro botão; a tela e o teclado são sempre do jogador 1 */
-    private final java.util.ArrayList<Integer> ordem = new java.util.ArrayList<>();
-    private int jogador(InputDevice d) {
-        if (d == null || !ehControle(d)) return 0;
-        int i = ordem.indexOf(d.getId());
-        if (i < 0) { ordem.removeIf(x -> InputDevice.getDevice(x) == null); ordem.add(d.getId()); i = ordem.size() - 1; }
-        return Math.min(i, 4);
-    }
+    /** Um jogador por controle, na mesma ordem em todos os consoles; a tela e o teclado são sempre do jogador 1 */
+    private int jogador(InputDevice d) { return d == null ? 0 : Math.max(0, Controles.vaga(d.getId())); }
+    private final android.hardware.input.InputManager.InputDeviceListener aparelhos = new android.hardware.input.InputManager.InputDeviceListener() {
+        @Override public void onInputDeviceAdded(int id) {
+            boolean tinha = Controles.quantos() > 0;
+            int j = Controles.entrou(id);
+            if (j < 0) return;
+            controles(); mostraToque();
+            InputDevice d = InputDevice.getDevice(id);
+            if (d != null && (j > 0 || tinha)) avisa("Jogador " + (j + 1) + ": " + d.getName());
+        }
+        @Override public void onInputDeviceRemoved(int id) {
+            Controles.saiu(id);
+            for (int j = 0; j < jogadores(); j++) if (Controles.em(j) == null) {   // nenhum botão fica preso no controle que caiu
+                teclas.delete(j); eixos.delete(j); if (aberto) Motor.eixos(j, 0, 0, 0, 0); }
+            junta(); controles(); mostraToque();
+        }
+        @Override public void onInputDeviceChanged(int id) { }
+    };
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (!aberto || menuAberto) return super.dispatchKeyEvent(e);
+        if (Controles.troca(e, this::dispatchKeyEvent, this::dispatchGenericMotionEvent)) return true;
         int k = e.getKeyCode();
         boolean baixo = e.getAction() == KeyEvent.ACTION_DOWN;
         if (k == KeyEvent.KEYCODE_BUTTON_MODE || k == KeyEvent.KEYCODE_BUTTON_THUMBL || k == KeyEvent.KEYCODE_ESCAPE) { if (baixo && e.getRepeatCount() == 0) abreMenu(); return true; }
@@ -407,6 +427,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
 
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if (!aberto || menuAberto || (e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK) return super.dispatchGenericMotionEvent(e);
+        if (Controles.troca(e, this::dispatchKeyEvent, this::dispatchGenericMotionEvent)) return true;
         int j = jogador(e.getDevice());
         eixos.put(j, analogico(j, e));
         junta();

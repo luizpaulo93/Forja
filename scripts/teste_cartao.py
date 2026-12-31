@@ -29,13 +29,13 @@ def conteudos(r):
     """Cada arquivo de jogo, com o que tem dentro"""
     return {l.split("  ", 1)[1].replace("./Sistema/Dados do app/", "./"): l.split("  ", 1)[0] for l in a.sh(f"cd {r} 2>/dev/null && find . -type f -path '*/Jogos/*' ! -name '.*' ! -name nsp-direct.tsv -exec sha256sum {{}} +", ok=False).split("\n") if "  " in l}
 def pagina():
-    a.abre(22); return a.toca(r"Ajustes \(X\)", False, 4) and a.toca("Onde fica o Forja", True, 4)
+    a.abre(22); return a.toca(r"Ajustes \(X\)", False, 4) and a.toca("Aparelho ou cartão SD", True, 4)
 def troca(alvo, nome):
     if not pagina(): return False
-    a.confere(nome + "-pagina", "Usando agora", "Trocar para", "Escolher a pasta")
+    a.confere(nome + "-pagina", "Ou escolha um por um", "Sistema e Saves", "Avançado", alvo)
     if not a.toca(alvo, True, 25): return False
     for _ in range(20):
-        if any(re.match("Passar o Forja para|Trazer o Forja para|Não deu|Ainda não", t) for t in a.textos()): break
+        if any(re.match(r"Passar tudo para o cartão SD\?|Trazer tudo para o aparelho\?|Não deu|Ainda não", t) for t in a.textos()): break
         time.sleep(3)
     return True
 
@@ -75,19 +75,19 @@ try:
     APK = NOVO; a.instala(); antes = conteudos(RAIZ); a.abre(24); tres(RAIZ, "o aparelho, depois de atualizar"); certo("atualizar não mudou nenhum jogo", conteudos(RAIZ) == antes)
     # o cartão que o Android deixou só para leitura
     a.sh(f"mount -o remount,ro /mnt/media_rw/{v[2]}", ok=False); diz(a.sh(f"mount | grep {v[2]}", ok=False)); certo("o cartão está só para leitura", "Read-only" in a.sh(f"touch /mnt/media_rw/{v[2]}/x 2>&1", ok=False))
-    if troca("Cartão SD", "cartao-ro"): a.toca("Trocar", False, 12); a.confere("so-leitura", "Não deu para trocar", "só para leitura", "continua onde estava"); a.toca("OK", False, 3)
+    if troca("Passar tudo para o cartão SD", "cartao-ro"): a.toca("Trocar", False, 12); a.confere("so-leitura", "Não deu para trocar", "só para leitura", "continua onde estava"); a.toca("OK", False, 3)
     a.abre(20); certo("cartão só para leitura: o app continua no aparelho", "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False)); confere_(RAIZ, 12, "cartão só para leitura"); a.sh(f"mount -o remount,rw /mnt/media_rw/{v[2]}", ok=False); time.sleep(3)
     diz(f"{len(antes)} arquivos de jogos")
-    if troca("Cartão SD", "cartao"):
-        a.confere("resumo", "Passar o Forja para o cartão SD", "Já está lá", "Vai junto", "falta no cartão|faltam no cartão", "não é apagada")
+    if troca("Passar tudo para o cartão SD", "cartao"):
+        a.confere("resumo", r"Passar tudo para o cartão SD\?", "Já está lá", "Vai junto", "falta no cartão|faltam no cartão", "não é apagada")
         a.toca("Trocar", False, 0); a.sh(f"am force-stop {PAC}"); time.sleep(1)
         diz(a.sh(f"ls -la {F}/PS2/Jogos", ok=False)); certo("fechado no meio: nenhum arquivo pela metade com o nome certo", a.sh(f"stat -c %s {F}/PS2/Jogos/grande.bin 2>/dev/null", ok=False).strip() in ("", str(200 << 20)))
         a.abre(20)
         if "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False): a.confere("ainda-no-aparelho", r"\d+ jogos")
         certo("fechado no meio: continua no aparelho", conteudos(RAIZ) == antes)
     if "lugar.txt" in a.sh(f"ls /data/data/{PAC}/files", ok=False): diz("a cópia acabou antes de o app fechar"); a.toca("OK", False, 5)
-    elif troca("Cartão SD", "cartao-2"):
-        a.toca("Trocar", False, 45); a.confere("trocou", "O Forja está no cartão SD", "No aparelho ficam só", "O app não a apaga"); a.toca("OK", False, 25)
+    elif troca("Passar tudo para o cartão SD", "cartao-2"):
+        a.toca("Trocar", False, 45); a.confere("trocou", "O Forja está no cartão SD", "No aparelho ficam só", "Liberar espaço"); a.toca("OK", False, 25)
     diz("lugar: " + a.sh(f"run-as {PAC} cat files/lugar.txt 2>/dev/null || cat /data/data/{PAC}/files/lugar.txt", ok=False))
     certo("o cartão tem todos os jogos", all(conteudos(F).get(k) == s for k, s in antes.items())); certo("a pasta do aparelho ficou inteira", conteudos(RAIZ) == antes)
     a.abre(24); a.abre(16); confere_(F, 12, "no cartão", ["Wii"]); certo("no cartão, Wii: ficou o save mais novo, que já estava lá", a.sha(onde(F, "Wii")) == sha(dado("Wii", 13)))
@@ -106,7 +106,7 @@ try:
 
     # joga no cartão e traz de volta para o aparelho, que tem os saves velhos
     a.sh(f"mv {RAIZ}.velha {RAIZ}"); joga(F, TODOS, 14); a.abre(24); a.abre(16)
-    if troca("Memória do aparelho", "aparelho"): a.confere("resumo-volta", "Trazer o Forja para o aparelho"); a.toca("Trocar", False, 45); a.confere("voltou", "O Forja está na memória do aparelho"); a.toca("OK", False, 20)
+    if troca("Trazer tudo para o aparelho", "aparelho"): a.confere("resumo-volta", r"Trazer tudo para o aparelho\?"); a.toca("Trocar", False, 45); a.confere("voltou", "O Forja está na memória do aparelho"); a.toca("OK", False, 20)
     a.abre(24); a.abre(16); confere_(RAIZ, 14, "de volta ao aparelho"); certo("o jogo de Switch montado voltou", "a.bin" in a.sh(f"ls {APP}{M}/shaders/v-1", ok=False)); certo("os jogos do aparelho continuam lá", all(conteudos(RAIZ).get(k) == s for k, s in antes.items()))
     n = int(a.sh(f"find {RAIZ}/Saves -name '*.forjasave' | wc -l")); certo(f"nenhum save se perdeu: {n}", n >= 4 * len(TODOS) - len(TODOS) + 1)
 except Exception as e:

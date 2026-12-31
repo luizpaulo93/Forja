@@ -97,7 +97,7 @@ class JogoDolphin : EmulationActivity() {
         val antes = Controles.quantos
         Controles.aplica()
         fragmento()?.refreshInputOverlay()
-        if (Controles.quantos > antes) avisa("Controle ligado")
+        if (Controles.quantos > antes) avisa(if (Controles.quantos == 1) "Controle ligado" else "Controle ligado. Agora são ${Controles.quantos} jogadores")
     }
 
     private val m = DoubleArray(4)

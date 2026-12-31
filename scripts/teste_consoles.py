@@ -25,6 +25,7 @@ def procura(espera):
     p = acha("Procurar", False)
     if p: sh(f"input tap {p[0]} {p[1]}")
     time.sleep(espera)
+    if p and acha("Pastas deste jogo|PASTAS DESTE JOGO", False): volta()   # a lista surgiu no meio, e o toque caiu num jogo
 def fecha_menu():
     """Volta até o painel claro do menu sair de cima do jogo: com o jogo andando, o Android às vezes não entrega os textos dele"""
     from PIL import Image, ImageStat

@@ -114,7 +114,7 @@ public final class Forja {
     }
 
     /** A folder of the phone in Android's own file manager */
-    static void abrePasta(Activity a, File d) {
+    public static void abrePasta(Activity a, File d) {
         File cartao = app.forja.core.Lugar.cartao(d);
         String raiz = cartao != null ? cartao.getPath() : Environment.getExternalStorageDirectory().getPath(), p = d.getPath();
         if (p.startsWith(raiz + "/")) {
@@ -130,7 +130,7 @@ public final class Forja {
     /** "Forja/Sistema/Dados do app/PS2": o caminho de algo da pasta Forja, como a pessoa o vê */
     static String onde(File f) { File r = PASTAS.raiz; return Pastas.RAIZ + (f.toPath().startsWith(r.toPath()) && !f.equals(r) ? "/" + r.toPath().relativize(f.toPath()) : ""); }
 
-    static String tamanho(long b) {
+    public static String tamanho(long b) {
         return b >= 1L << 30 ? String.format(java.util.Locale.getDefault(), "%.1f GB", b / (double) (1L << 30)) : b >= 1 << 20 ? (b >> 20) + " MB" : Math.max(1, b >> 10) + " KB";
     }
 

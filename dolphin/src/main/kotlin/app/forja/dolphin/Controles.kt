@@ -2,7 +2,9 @@
 package app.forja.dolphin
 
 import android.util.Log
+import android.view.InputDevice
 import app.forja.core.Pastas.Console
+import app.forja.core.controle.Controles as Ordem
 import app.forja.tela.Dolphin
 import org.dolphinemu.dolphinemu.DolphinApplication
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
@@ -12,7 +14,7 @@ import org.dolphinemu.dolphinemu.features.settings.model.NativeConfig
 import java.io.File
 
 /**
- * Os botões. Cada controle ligado ao aparelho entra sozinho, na ordem em que o Android os conta, com os botões no lugar de costume e o giroscópio dele, se tiver.
+ * Os botões. Cada controle ligado ao aparelho entra sozinho, na mesma ordem dos outros consoles (core.controle.Controles), com os botões no lugar de costume e o giroscópio dele, se tiver.
  * O que a pessoa troca nas telas do motor fica guardado só para o jogo, ou para todos quando não há jogo aberto, e daí em diante vale no lugar do automático.
  * O arquivo de controles do motor é refeito daqui a cada abertura, então nada passa de um jogo para outro.
  */
@@ -20,7 +22,7 @@ object Controles {
     private const val APARELHO = "Android/0/Device Sensors"
     private val DIRECOES = listOf("Up", "Down", "Left", "Right")
 
-    class Pad(val nome: String, val entradas: Set<String>, val saidas: Set<String>) {
+    class Pad(val nome: String, val entradas: Set<String>, val saidas: Set<String>, val aparelho: InputDevice?) {
         val giro get() = "Gyro Pitch Up" in entradas && "Accel Up" in entradas
         /** Os que existirem neste controle, juntos: qualquer um deles vale */
         fun usa(vararg n: String) = n.filter { it in entradas }.joinToString(" | ") { "`$it`" }
@@ -41,9 +43,27 @@ object Controles {
     fun pads(): List<Pad> = ControllerInterface.getAllDeviceStrings().filter { it.startsWith("Android/") && it != APARELHO }.mapNotNull { q ->
         runCatching {
             val d = ControllerInterface.getDevice(q) ?: return@runCatching null
-            Pad(q, d.getInputs().mapTo(HashSet()) { it.getName() }, d.getOutputs().mapTo(HashSet()) { it.getName() })
+            Pad(q, d.getInputs().mapTo(HashSet()) { it.getName() }, d.getOutputs().mapTo(HashSet()) { it.getName() }, aparelho(q))
         }.getOrNull()
-    }.filter { "Button A" in it.entradas && "Axis 0-" in it.entradas }.take(4)
+    }.filter { "Button A" in it.entradas && "Axis 0-" in it.entradas }
+
+    /** O motor chama cada controle de Android/número/nome, e o número é o que o Android dá ao controle, quando dá */
+    private fun aparelho(q: String): InputDevice? {
+        val (n, nome) = q.removePrefix("Android/").split("/", limit = 2).let { (it[0].toIntOrNull() ?: 0) to it.getOrElse(1) { "" } }
+        val l = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }.filter { it.name == nome }.sortedBy { it.id }
+        return l.firstOrNull { it.controllerNumber == n } ?: l.singleOrNull() ?: l.getOrNull(n)
+    }
+
+    /** Um lugar por jogador: vazio no de um controle que caiu, que volta para ele quando ligar de novo */
+    fun jogadores(): List<Pad?> {
+        if (!Ordem.comecou()) Ordem.comeca(DolphinApplication.getAppContext(), 4)
+        val l = arrayOfNulls<Pad>(4)
+        for (id in InputDevice.getDeviceIds().sorted()) Ordem.entrou(id)
+        val ps = pads().sortedBy { it.aparelho?.id ?: Int.MAX_VALUE }
+        for (p in ps) { val v = p.aparelho?.let { Ordem.vaga(it.id) } ?: -1; if (v in 0..3 && l[v] == null) l[v] = p }
+        for (p in ps) if (p !in l) { val v = l.indexOfFirst { it == null }; if (v >= 0 && p.aparelho == null) l[v] = p }
+        return l.asList()
+    }
 
     // ---- O tipo do controle do Wii ----
 
@@ -150,8 +170,8 @@ object Controles {
 
     @Synchronized
     fun aplica() {
-        val ps = pads()
-        quantos = ps.size
+        val ps = jogadores()
+        quantos = ps.count { it != null }
         val noWii = SoDoJogo.console == Console.WII
         val tipo = if (noWii) tipo() else "gc"
         val l = ArrayList<Um>()
@@ -161,22 +181,25 @@ object Controles {
         base.mkdirs()
         postos = l.map { u ->
             val meu = daPessoa(u.nome)
-            if (meu == null) f.writeText(u.auto)
-            u.c.loadProfile((meu ?: f).path)
+            // o que a pessoa mudou vale para os botões; o aparelho é sempre o do jogador de agora
+            val dono = u.auto.lineSequence().firstOrNull { it.startsWith("Device = ") }
+            f.writeText(if (meu == null) u.auto else meu.readText().let { t -> if (dono == null || dono.endsWith(APARELHO)) t else t.replaceFirst(Regex("(?m)^Device = Android/(?!0/Device Sensors).*$"), Regex.escapeReplacement(dono)) })
+            u.c.loadProfile(f.path)
             u to retrato(u.c)
         }
         f.delete()
         MappingCommon.save()      // o motor lê estes arquivos de novo quando o jogo liga
         val agora = NativeConfig.LAYER_CURRENT
-        for (i in 1 until ps.size) {
+        for (i in 1..3) {
+            if (ps[i] == null) continue
             if (!noWii || tipo == "gc") { if (NativeConfig.getInt(NativeConfig.LAYER_ACTIVE, "Dolphin", "Core", "SIDevice$i", 0) == 0) NativeConfig.setInt(agora, "Dolphin", "Core", "SIDevice$i", 6) }
             else if (NativeConfig.getInt(NativeConfig.LAYER_ACTIVE, "WiimoteNew", "Wiimote${i + 1}", "Source", 0) == 0) NativeConfig.setInt(agora, "WiimoteNew", "Wiimote${i + 1}", "Source", 1)
         }
         NativeConfig.setInt(agora, "Dolphin", "Android", "OverlayGCController", 0)
         NativeConfig.setInt(agora, "Dolphin", "Android", "OverlayWiiController", if (tipo == "gc") 0 else 4)
-        val toque = when (Preparo.valor(Dolphin.TOQUE)) { "sim" -> true; "nao" -> false; else -> ps.isEmpty() }
+        val toque = when (Preparo.valor(Dolphin.TOQUE)) { "sim" -> true; "nao" -> false; else -> quantos == 0 }
         NativeConfig.setBoolean(agora, "Dolphin", "Android", "ShowInputOverlay", toque)
-        Log.i("Forja", "dolphin: controles ${ps.map { it.nome }}, $tipo, botões na tela $toque")
+        Log.i("Forja", "dolphin: controles ${ps.map { it?.nome }}, $tipo, botões na tela $toque")
     }
 
     /** O que a pessoa mudou nas telas de botões desde que o automático foi posto */

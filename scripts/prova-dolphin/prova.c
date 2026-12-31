@@ -94,6 +94,15 @@ int main(void) {
 #else
         { u8 t = abriu * 40 > 255 ? 255 : abriu * 40; quadrado(320, 290, 28, t, t, t); }
 #endif
+#ifdef JOGADORES
+        /* a prova dos jogadores: cada quadrado é o botão A de um deles, do 1 ao 4 */
+#ifdef HW_RVL
+#define APERTA(i) (WPAD_ButtonsHeld(i) & WPAD_BUTTON_A)
+#else
+#define APERTA(i) (PAD_ButtonsHeld(i) & PAD_BUTTON_A)
+#endif
+        a = APERTA(0); bb = APERTA(1); dir = APERTA(2); cima = APERTA(3);
+#endif
         liga(0, a); liga(1, bb); liga(2, dir); liga(3, cima);
         GX_DrawDone(); GX_SetColorUpdate(GX_TRUE); GX_CopyDisp(tela[qual], GX_TRUE); GX_DrawDone();
         VIDEO_SetNextFramebuffer(tela[qual]); VIDEO_Flush(); VIDEO_WaitVSync();

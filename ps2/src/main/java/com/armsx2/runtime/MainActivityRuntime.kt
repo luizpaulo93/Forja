@@ -936,11 +936,8 @@ open class MainActivityRuntime : ComponentActivity() {
                 val isPad = (s and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
                     (s and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
                 if (!isPad) continue
-                // Nintendo Joy-Cons (vendor 0x057E) enumerate as two InputDevices per pair
-                // but are combined onto ONE PS2 port (see PadRouter.portForDevice), so count
-                // ALL Nintendo pads as a SINGLE logical controller — a lone pair must not
-                // auto-enable PS2 port 2. Every other vendor is still counted per device.
-                if (dev.vendorId == 0x057E) { sawJoyCon = true; continue }
+                // Os dois lados de um par de Joy-Con são um controle só; os outros da Nintendo contam um por um
+                if (dev.vendorId == 0x057E && (dev.productId == 0x2006 || dev.productId == 0x2007)) { sawJoyCon = true; continue }
                 pads.add(dev)
             }
             return pads to sawJoyCon
@@ -1161,9 +1158,9 @@ open class MainActivityRuntime : ComponentActivity() {
                 // can be plugged in, so a mid-game switch would aim touch at an empty port.
                 val touchIsP2 = com.armsx2.ui.touch.TouchControls.touchPlayer.intValue == 1
                 // A pad pinned to Player 2 needs port 2 even on its own.
-                val twoPads = connectedPadCount() >= 2 || touchIsP2 ||
-                    com.armsx2.input.PadRouter.hasDirectUsbPad(1) ||
-                    com.armsx2.input.PadRouter.player2Pinned(connectedGamepads().first)
+                // Forja: a segunda entrada fica sempre com um controle, como num PS2 com os dois ligados. Ela só pode
+                // ser ligada aqui, então é isto que deixa um segundo controle entrar no meio do jogo.
+                val twoPads = true
                 NativeApp.setSetting("Pad2", "Type", "string", if (twoPads) "DualShock2" else "None")
                 if (twoPads) {
                     NativeApp.setSetting("Pad2", "AxisScale", "float", "1.33")
@@ -1183,6 +1180,9 @@ open class MainActivityRuntime : ComponentActivity() {
                 // the router follows it, so routing and the armed ports agree for this game.
                 val multitap = ControllerMappings.multitapEnabled()
                 com.armsx2.input.PadRouter.multitapEnabled = multitap
+                val adaptador = !multitap && !ControllerMappings.multitapEscolhido() && connectedPadCount() >= 3
+                com.armsx2.input.PadRouter.usaAdaptador(adaptador)
+                android.util.Log.i("Forja", "ps2: ${connectedPadCount()} controles, adaptador $adaptador, multitap da pessoa $multitap")
                 if (multitap) {
                     NativeApp.setSetting("Pad", "MultitapPort1", "bool", "true")
                     NativeApp.setSetting("Pad", "MultitapPort2", "bool", "true")
@@ -1199,9 +1199,17 @@ open class MainActivityRuntime : ComponentActivity() {
                     // later boot. A game that looks for a multitap then found one on port 1 and
                     // took its players from there, never from port 2 where the second
                     // controller plays: Marvel Ultimate Alliance and Sonic Riders (#586).
-                    NativeApp.setSetting("Pad", "MultitapPort1", "bool", "false")
+                    NativeApp.setSetting("Pad", "MultitapPort1", "bool", adaptador.toString())
                     NativeApp.setSetting("Pad", "MultitapPort2", "bool", "false")
-                    for (s in 3..8) NativeApp.setSetting("Pad$s", "Type", "string", "None")
+                    for (s in 3..8) {
+                        val usa = adaptador && s <= 5
+                        NativeApp.setSetting("Pad$s", "Type", "string", if (usa) "DualShock2" else "None")
+                        if (usa) {
+                            NativeApp.setSetting("Pad$s", "Deadzone", "float", "0")
+                            NativeApp.setSetting("Pad$s", "AxisScale", "float", "1.33")
+                            NativeApp.setSetting("Pad$s", "ButtonDeadzone", "float", "0")
+                        }
+                    }
                 }
             }
 
@@ -2751,12 +2759,12 @@ open class MainActivityRuntime : ComponentActivity() {
                 analogKeyHeld[port][p_keycode] = pad_force / 32767f
             // Track for the LIVE pressure modifier (see TouchControls.notePressureKeyState).
             com.armsx2.ui.touch.TouchControls.notePressureKeyState(port, p_keycode, true)
-            NativeApp.setPadButtonForPort(port, p_keycode, pad_force, true)
+            com.armsx2.input.PadRouter.envia(port, p_keycode, pad_force, true)
         } else if (p_action == KeyEventType.KeyUp || p_action == KeyEventType.Unknown) {
             if (p_keycode in 110..123 && port in analogKeyHeld.indices)
                 analogKeyHeld[port].remove(p_keycode)
             com.armsx2.ui.touch.TouchControls.notePressureKeyState(port, p_keycode, false)
-            NativeApp.setPadButtonForPort(port, p_keycode, 0, false)
+            com.armsx2.input.PadRouter.envia(port, p_keycode, 0, false)
         }
     }
 
@@ -3682,6 +3690,8 @@ open class MainActivityRuntime : ComponentActivity() {
                 ),
             )
         }
+        // Forja: os botões que a pessoa corrigiu para este controle, em todos os consoles
+        if (app.forja.core.controle.Controles.troca(event, { dispatchKeyEvent(it) }, { dispatchGenericMotionEvent(it) })) return true
         // Controller Preview (the Controls screen's, or PS2 Mode's): sample the press before PS2
         // Mode's menus or any nav/capture path can act on it, and while capture is on keep the
         // button from the menus. The system BACK key is left alone, and holding B hands the pad
@@ -4368,11 +4378,11 @@ open class MainActivityRuntime : ComponentActivity() {
     fun releaseUsbPadInput(deviceId: Int) {
         val port = com.armsx2.input.PadRouter.portForDevice(deviceId)
         usbPressureTargets.keys.removeAll { (it shr 32).toInt() == deviceId }
-        analogPrevSent[port].keys.toList().forEach { NativeApp.setPadButtonForPort(port, it, 0, false) }
+        analogPrevSent[port].keys.toList().forEach { com.armsx2.input.PadRouter.envia(port, it, 0, false) }
         analogPrevSent[port].clear()
-        dpadOwnHeld[port].forEach { NativeApp.setPadButtonForPort(port, it, 0, false) }
+        dpadOwnHeld[port].forEach { com.armsx2.input.PadRouter.envia(port, it, 0, false) }
         dpadOwnHeld[port].clear()
-        triggerPadTargets[port].values.forEach { NativeApp.setPadButtonForPort(port, it, 0, false) }
+        triggerPadTargets[port].values.forEach { com.armsx2.input.PadRouter.envia(port, it, 0, false) }
         triggerPadTargets[port].clear()
     }
 
@@ -4985,6 +4995,7 @@ open class MainActivityRuntime : ComponentActivity() {
     }
 
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (app.forja.core.controle.Controles.troca(ev, { dispatchKeyEvent(it) }, { dispatchGenericMotionEvent(it) })) return true
         com.armsx2.ui.common.PadInput.onMotion(ev)
         if (com.armsx2.ui.home.LibraryScreensaver.onMotion(ev)) return true
         // Controller-input diagnostic (ARMSX2_JOYCON): logged before ANY gate so it
@@ -5132,7 +5143,7 @@ open class MainActivityRuntime : ComponentActivity() {
                     val on = mag > STICK_DIGITAL_THRESHOLD
                     val was = held.contains(target)
                     if (on != was) {
-                        NativeApp.setPadButtonForPort(port, target, if (on) 32767 else 0, on)
+                        com.armsx2.input.PadRouter.envia(port, target, if (on) 32767 else 0, on)
                         if (on) held.add(target) else held.remove(target)
                     }
                 }
@@ -5880,12 +5891,12 @@ open class MainActivityRuntime : ComponentActivity() {
         // Release pass: codes we sent before but that have no contribution now.
         for (code in prev.keys) {
             if (!analogAccum.containsKey(code)) {
-                NativeApp.setPadButtonForPort(port, code, 0, false)
+                com.armsx2.input.PadRouter.envia(port, code, 0, false)
             }
         }
         for ((code, v) in analogAccum) {
             if (prev[code] != v)
-                NativeApp.setPadButtonForPort(port, code, (v * 32767).toInt(), true)
+                com.armsx2.input.PadRouter.envia(port, code, (v * 32767).toInt(), true)
         }
         prev.clear()
         prev.putAll(analogAccum)
@@ -6153,7 +6164,7 @@ open class MainActivityRuntime : ComponentActivity() {
             val m = shapeStickMag(mag, srcLeft)
             accumAnalog(code, m)
         } else {
-            NativeApp.setPadButtonForPort(port, code, 32767, mag > STICK_DIGITAL_THRESHOLD)
+            com.armsx2.input.PadRouter.envia(port, code, 32767, mag > STICK_DIGITAL_THRESHOLD)
         }
     }
 
@@ -6161,8 +6172,8 @@ open class MainActivityRuntime : ComponentActivity() {
      *  threshold. setPadButton is a state set, so re-sending the same state is a no-op. */
     // [v] is the already-corrected axis value (swap/invert applied by dispatchStick).
     private fun sendAxisDigital(v: Float, posCode: Int, negCode: Int, port: Int) {
-        NativeApp.setPadButtonForPort(port, posCode, 32767, v > STICK_DIGITAL_THRESHOLD)
-        NativeApp.setPadButtonForPort(port, negCode, 32767, v < -STICK_DIGITAL_THRESHOLD)
+        com.armsx2.input.PadRouter.envia(port, posCode, 32767, v > STICK_DIGITAL_THRESHOLD)
+        com.armsx2.input.PadRouter.envia(port, negCode, 32767, v < -STICK_DIGITAL_THRESHOLD)
     }
 
     // D-pad codes (19-22) THIS function last pressed, so it releases only its own
@@ -6208,7 +6219,7 @@ open class MainActivityRuntime : ComponentActivity() {
         // never touch the D-pad bits a KeyEvent-style physical D-pad drives.
         if (!hatActive && !leftDpad && !rightDpad && !customTargetsDpad(port)) {
             if (held.isNotEmpty()) {
-                held.forEach { NativeApp.setPadButtonForPort(port, it, 0, false) }
+                held.forEach { com.armsx2.input.PadRouter.envia(port, it, 0, false) }
                 held.clear()
             }
             return
@@ -6266,7 +6277,7 @@ open class MainActivityRuntime : ComponentActivity() {
         fun apply(code: Int, on: Boolean) {
             val was = held.contains(code)
             if (on == was) return
-            NativeApp.setPadButtonForPort(port, code, if (on) 32767 else 0, on)
+            com.armsx2.input.PadRouter.envia(port, code, if (on) 32767 else 0, on)
             if (on) held.add(code) else held.remove(code)
         }
         apply(22, right) // D-pad right
@@ -6379,7 +6390,7 @@ open class MainActivityRuntime : ComponentActivity() {
         if (ControllerMappings.matchHotkey(code, hotkeyKeys) != null) {
             triggerPadTargets[port].remove(code)?.let { target ->
                 if (target in 110..123) accumAnalog(target, 0f)
-                else NativeApp.setPadButtonForPort(port, target, 0, false)
+                else com.armsx2.input.PadRouter.envia(port, target, 0, false)
             }
             return
         }
@@ -6403,7 +6414,7 @@ open class MainActivityRuntime : ComponentActivity() {
         } else {
             // The proportional travel, with the response curve when the pressure option is on
             // ([shapeTrigger]). The pad's duplicate key event is dropped in dispatchGameplayKey.
-            NativeApp.setPadButtonForPort(port, target, (out * 32767).toInt(), out > 0f)
+            com.armsx2.input.PadRouter.envia(port, target, (out * 32767).toInt(), out > 0f)
         }
         if (out > 0f) triggerPadTargets[port][code] = target
         else triggerPadTargets[port].remove(code)
@@ -6423,6 +6434,12 @@ open class MainActivityRuntime : ComponentActivity() {
     private val inputDeviceListener = object : android.hardware.input.InputManager.InputDeviceListener {
         override fun onInputDeviceAdded(deviceId: Int) {
             com.armsx2.ui.touch.TouchControls.refreshGamepadConnected()
+            val v = app.forja.core.controle.Controles.entrou(deviceId)   // Forja: quem é este controle
+            if (v > 0 && eState.value == EmuState.RUNNING) {
+                val cabe = com.armsx2.input.PadRouter.multitapEnabled || v < if (com.armsx2.input.PadRouter.adaptador) 4 else 2
+                android.widget.Toast.makeText(this@MainActivityRuntime, if (cabe) "Jogador ${v + 1}: ${InputDevice.getDevice(deviceId)?.name ?: "controle"}"
+                    else "Este jogo abriu para dois controles. Para jogar com mais, feche o jogo e abra de novo com todos ligados", android.widget.Toast.LENGTH_LONG).show()
+            }
         }
         override fun onInputDeviceChanged(deviceId: Int) {
             triggerAxisKeys.forgetDevice(deviceId)

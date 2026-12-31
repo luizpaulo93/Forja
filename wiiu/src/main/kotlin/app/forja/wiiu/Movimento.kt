@@ -45,12 +45,13 @@ object Movimento {
         return (if (ativo) l + NativeInput.ControllerInfo(-77, CAMERA, "Câmera", hasRumble = false, hasMotion = true) else l).toTypedArray()
     }
 
-    /** Os botões dos controles de verdade vão para o Wii Remote da câmera, e não para mais um controle */
+    /** Os botões do controle do jogador 1 vão para o Wii Remote da câmera, e não para mais um controle; os outros seguem sendo os outros jogadores */
     @JvmStatic
     fun mapeia(c: Context) {
         if (!ativo) return
         val ja = NativeInput.getMappedControllerDescriptors(VAGA)
-        for (d in AutoControllerMapping.listAutoMappableControllers()) if (d.descriptor !in ja) InputMapper.mapAllInputs(d.id, VAGA, AutoControllerMapping.defaultLayout(c))
+        val d = AutoControllerMapping.listAutoMappableControllers().firstOrNull() ?: return
+        if (d.descriptor !in ja) InputMapper.mapAllInputs(d.id, VAGA, AutoControllerMapping.defaultLayout(c))
     }
 
     /** O jogo ligou */

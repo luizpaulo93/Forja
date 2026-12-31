@@ -19,7 +19,15 @@ public final class JogoSnes extends JogoRetro {
     @Override String[] nucleo() { return Snes.larga(v("proporcao", "tv")) ? new String[] {"bsneshd", Snes.NUCLEOS[1]} : new String[] {"bsnes", Snes.NUCLEOS[0]}; }
     @Override List<String> opcoes(File jogo, File pasta) { return Snes.nucleo(this, chave); }
     @Override boolean aoVivo(String o) { return !o.startsWith("bsnes_mode7_w") && !o.equals("bsnes_ppu_fast"); }   // trocar de modo de tela com o jogo aberto não é seguro
-    @Override void abriu() { Motor.porta(1, num("porta2")); }
+    @Override void abriu() { posta = -1; controles(); }
+    @Override int jogadores() { return 5; }
+    /** Automático: um controle na segunda entrada, e o adaptador do Super Nintendo quando há mais de dois ligados */
+    @Override void controles() {
+        String v = valor(Snes.PORTA2);
+        int p = v.equals("auto") ? app.forja.core.controle.Controles.quantos() > 2 ? 257 : 1 : num("porta2");
+        if (p != posta) Motor.porta(1, posta = p);
+    }
+    private int posta = -1;
     @Override boolean mouse() { return valor(Snes.PORTA2).equals("2"); }
     @Override boolean trocaNucleo(Opcoes.Opcao q, String antes, String depois) { return q == Snes.PROPORCAO && Snes.larga(antes) != Snes.larga(depois); }
     @Override String ajudaTrapacas() { return "Vale Game Genie (DD62-64D4) e Pro Action Replay (7E0DBE99)."; }

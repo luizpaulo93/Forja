@@ -7,6 +7,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.widget.Toast
+import app.forja.core.controle.Controles
 import dev.dfd.fractal.common.android.inputdevice.listGameControllers
 import dev.dfd.fractal.common.ui.localization.tr
 import dev.dfd.fractal.nativeinterface.NativeInput
@@ -128,8 +129,53 @@ object AutoControllerMapping {
         return hasFaceButtons || hasStick
     }
 
+    /** Forja: com um jogo aberto, na ordem dos jogadores, que é a mesma em todos os consoles; senão, na de ligar */
     fun listAutoMappableControllers(): List<InputDevice> =
-        listGameControllers().filter(::isAutoMappable).sortedBy { it.id }
+        listGameControllers().filter { isAutoMappable(it) && (it.isExternal || Controles.ehControle(it)) }.sortedBy { it.id }
+            .sortedBy { d -> if (Controles.comecou()) Controles.vaga(d.id).let { if (it < 0) Int.MAX_VALUE else it } else 0 }
+
+    // ---- Forja: cada controle no lugar do seu jogador ----
+
+    private const val KEY_AUTO = "forja_auto_"
+    /** Os lugares cujos botões fomos nós que pusemos nesta sessão, com o retrato de como ficaram: o que a pessoa mudou à mão tem outro retrato, e não mexemos nele */
+    private val nossos = HashMap<Int, String>()
+    private var alinhado = false
+
+    private fun retrato(index: Int) = NativeInput.getControllerMappings(index).toSortedMap().toString() + mappedDescriptors(index).sorted()
+    private fun nosso(context: Context, index: Int) = (nossos[index] ?: prefs(context).getString(KEY_AUTO + index, null)) == retrato(index)
+    private fun marca(context: Context, index: Int, guarda: Boolean) {
+        nossos[index] = retrato(index)
+        if (guarda) prefs(context).edit().putString(KEY_AUTO + index, nossos[index]).apply()
+    }
+    private fun limpa(index: Int) { for (id in NativeInput.getControllerMappings(index).keys.toList()) NativeInput.clearControllerMapping(index, id) }
+
+    /**
+     * Ao abrir o jogo, o jogador 1 vai para o primeiro lugar sem fio, o 2 para o segundo e assim por diante. No meio do jogo, um controle novo fica com o lugar de um que não
+     * está mais ligado; o que volta acha o seu. Nada disto é guardado: vale para esta partida.
+     */
+    private fun alinha(context: Context, devices: List<InputDevice>): List<MappedController> {
+        if (!Controles.comecou() || defaultType(context) != EmulatedControllerType.PRO) return emptyList()
+        val ligados = devices.map { it.descriptor }.toSet()
+        val lugares = (0..<NativeInput.MAX_CONTROLLERS).filter {
+            !NativeInput.isControllerSetByGameProfile(it) && !NativeInput.isControllerDisabled(it) && NativeInput.getControllerType(it) == EmulatedControllerType.PRO
+        }
+        val donos = lugares.associateWith { mappedDescriptors(it) }
+        val parados = lugares.filter { i -> donos[i]!!.isNotEmpty() && donos[i]!!.none { it in ligados } }
+        val livres = if (alinhado) parados else lugares.filter { it in parados || donos[it]!!.isEmpty() || nosso(context, it) }
+        val postos = (0..<NativeInput.MAX_CONTROLLERS).filter { it !in livres }.flatMap { mappedDescriptors(it) }.toSet()
+        val soltos = devices.filter { it.descriptor !in postos }
+        alinhado = true
+        val feitos = mutableListOf<MappedController>()
+        for ((i, d) in livres.zip(soltos)) {
+            if (d.descriptor in donos[i]!!) continue
+            limpa(i)
+            if (InputMapper.mapAllInputs(d.id, i, defaultLayout(context)) > 0) { marca(context, i, false); feitos += MappedController(i, d.name) }
+        }
+        // um controle que mudou de lugar não fica também no antigo
+        for (i in livres.drop(soltos.size)) if (donos[i]!!.any { it in ligados }) limpa(i)
+        android.util.Log.i("Forja", "wiiu: controles " + devices.map { d -> d.name + " em " + (0..<NativeInput.MAX_CONTROLLERS).filter { d.descriptor in mappedDescriptors(it) } })
+        return feitos
+    }
 
     private fun mappedDescriptors(controllerIndex: Int): Set<String> =
         NativeInput.getMappedControllerDescriptors(controllerIndex).toSet()
@@ -244,6 +290,9 @@ object AutoControllerMapping {
             .toMutableSet()
         val mapped = mutableListOf<MappedController>()
 
+        mapped += alinha(context, devices)
+        usedDescriptors += (0..<NativeInput.MAX_CONTROLLERS).flatMap { mappedDescriptors(it) }
+
         mapGameTypeSlot(devices, defaultLayout(context))?.let {
             usedDescriptors += it.second
             mapped += it.first
@@ -261,6 +310,7 @@ object AutoControllerMapping {
                 continue
             }
             NativeInput.saveInput(index)
+            marca(context, index, true)
             usedDescriptors += device.descriptor
             mapped += MappedController(index, device.name)
         }

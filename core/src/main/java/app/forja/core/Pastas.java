@@ -62,7 +62,7 @@ public final class Pastas {
     public static Pastas daqui() { return new Pastas(Lugar.raiz(), true); }
 
     /** Uma pasta Forja que não é a de agora: o outro lado de uma troca de lugar */
-    static Pastas em(File raiz) { return new Pastas(raiz, true); }
+    public static Pastas em(File raiz) { return new Pastas(raiz, true); }
 
     /** O que é do próprio app, fora da vista de quem abre a pasta Forja */
     public File app() { return new File(sistema(), APP); }

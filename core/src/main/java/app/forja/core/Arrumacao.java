@@ -121,7 +121,7 @@ public final class Arrumacao {
     }
 
     /** Um caminho por vez, do começo dele até onde acaba: só vale o novo que existe */
-    static String troca(String s, Collection<Passo> feitos) {
+    public static String troca(String s, Collection<Passo> feitos) {
         StringBuilder o = new StringBuilder();
         int de = 0;
         for (int i = s.indexOf("/storage/"), j = 0; ; ) {

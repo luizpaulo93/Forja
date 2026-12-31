@@ -156,13 +156,25 @@ public final class ForjaSwitch {
 
     /** Os jogos de Switch, para dizer de qual é uma coisa solta em Forja/Jogos; null antes da primeira leitura */
     public static volatile List<app.forja.core.Separador.Jogo> paraSeparar;
-    /** Os arquivos de jogos que o app ainda não montou: só eles podem mudar de pasta. O que já foi montado guarda o caminho inteiro de onde está */
+    /** Os arquivos que podem mudar de pasta: os de jogos que o app ainda não montou e os originais dos que já rodam sozinhos. O montado guarda o caminho inteiro de onde está */
     private static volatile java.util.Set<File> livres = java.util.Collections.emptySet();
 
     /** O que o app faz ao lado dos jogos: a pasta do jogo montado, os mods instalados e o trabalho da montagem. Nada disso é uma coisa solta da pessoa */
     public static volatile java.util.Set<File> doApp = java.util.Collections.emptySet();
 
+    /** Os arquivos e as pastas dos jogos de Switch, os originais e os montados; e, de cada jogo, o que o app abre */
+    public static volatile java.util.Set<File> arquivos = java.util.Collections.emptySet();
+    public static volatile java.util.Map<String, File> abre = java.util.Collections.emptyMap();
+
     private static void anota(Context c, List<LibraryScanner.Title> lista) {
+        java.util.Set<File> tudo = new java.util.HashSet<>(); java.util.Map<String, File> ab = new java.util.HashMap<>();
+        for (LibraryScanner.Title t : lista) {
+            List<LibraryScanner.Source> f = new ArrayList<>(t.updates);
+            f.addAll(t.dlcs); f.addAll(t.originals);
+            if (t.base != null) { f.add(t.base); if (t.titleId != null) ab.put(t.titleId.toUpperCase(Locale.ROOT), t.base.file); }
+            for (LibraryScanner.Source x : f) tudo.add(x.file);
+        }
+        arquivos = tudo; abre = ab;
         java.util.Set<File> meu = new java.util.HashSet<>();
         for (LibraryScanner.Title t : lista) {
             if (t.home == null || t.titleId == null) continue;
@@ -187,6 +199,7 @@ public final class ForjaSwitch {
             if (t.base != null) f.add(t.base);
             for (LibraryScanner.Source x : f) if (!x.needsImport()) solto = false;
             if (solto) for (LibraryScanner.Source x : f) s.add(x.file);
+            else if (ForjaMontado.sozinho(t)) for (LibraryScanner.Source x : t.originals) s.add(x.file);   // o montado não precisa mais dele, e o original pode ir para onde a pessoa quiser
         }
         livres = s;
         paraSeparar = l;
@@ -362,6 +375,9 @@ public final class ForjaSwitch {
         if (l != null) for (File f : l) apaga(f);
         d.delete();
     }
+
+    /** Os ajustes de imagem do Switch, com Ajustes já na tela */
+    public static void ajustes(android.app.Activity a) { SettingsPage.abre("graphics"); }
 
     /** The folders changed: read the library again */
     public static void rele(android.app.Activity a) { Library.rescan(a); }

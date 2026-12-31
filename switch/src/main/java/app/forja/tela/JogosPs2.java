@@ -113,7 +113,7 @@ final class JogosPs2 {
         Set<File> unicos = new java.util.LinkedHashSet<>(fs), mistos = new HashSet<>();   // numa pasta de todos os consoles, só vale o disco que diz que é de PS2
         for (File f : ms) if (unicos.add(f)) mistos.add(f);
         fs = new ArrayList<>(unicos);
-        fs.removeIf(fora::contains);
+        fs.removeIf(f -> fora.contains(f) || PastasDeJogos.repetido(c, Pastas.Console.PS2, f));
         pedacos = fora;
         // what is known of a disc is kept by its path, size and time: only new ones are opened
         File guarda = new File(c.getFilesDir(), "ps2-jogos.json");

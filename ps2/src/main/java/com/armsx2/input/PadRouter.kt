@@ -8,8 +8,9 @@ import androidx.compose.runtime.setValue
 /**
  * Auto-assigns physical controllers to PS2 pad slots for local multiplayer.
  *
- *  - Multitap OFF (default): first distinct gamepad = Player 1 (slot 0); next = Player 2
- *    (slot 1, hot-plugged via [onPlayer2Joined]); any further pads fold into Player 1.
+ *  - Multitap OFF (default): the app's player order (Forja: core.controle.Controles) = slots 0
+ *    and 1; any further pads fold into Player 1, or, with three or more connected when the game
+ *    opens, the whole four go through one multitap ([adaptador]).
  *  - Multitap ON: up to 8 distinct gamepads claim unified slots 0..7. The unified layout
  *    matches the native engine (Sio.h): slots 0,1 = the two port mains; 2,3,4 = port-0
  *    taps; 5,6,7 = port-1 taps. Filling the next free slot yields (P1, P2, port-0 taps,
@@ -23,10 +24,6 @@ import androidx.compose.runtime.setValue
  * Called only from the in-game input dispatch where a real `event.deviceId` is live.
  */
 object PadRouter {
-    // Nintendo USB/Bluetooth vendor id. A Joy-Con pair enumerates as TWO InputDevices
-    // (L + R) under this vendor, but they are one physical controller — so both halves
-    // are routed to a single port instead of being split across players.
-    private const val NINTENDO_VENDOR_ID = 0x057E
     /** Unified slot count: 2 port mains + 6 multitap slots. */
     const val MAX_PADS = 8
     // Unified slot -> claimed Android deviceId (-1 = unclaimed).
@@ -38,6 +35,29 @@ object PadRouter {
      *  up to 8 distinct gamepads claim slots 0..7. Seeded at app start from
      *  ControllerMappings.multitapEnabled() and updated by the Pad-tab toggle. */
     @Volatile var multitapEnabled = false
+
+    /**
+     * Forja: três ou mais controles ligados ao abrir o jogo, sem a pessoa ter escolhido nada sobre o Multitap. Vai um adaptador na primeira entrada do PS2, que é onde os jogos de
+     * quatro procuram os jogadores: 1, 2, 3 e 4 são as quatro tomadas dele. O jogador 2 vale também na segunda entrada, para os jogos de dois, que não olham o adaptador.
+     */
+    @Volatile var adaptador = false
+        private set
+    private val ADAPTADOR = intArrayOf(0, 2, 3, 4)
+    fun usaAdaptador(sim: Boolean) { adaptador = sim }
+
+    /** Todo toque de controle passa por aqui, por causa do jogador 2 com o adaptador */
+    fun envia(port: Int, code: Int, range: Int, pressed: Boolean) {
+        kr.co.iefriends.pcsx2.NativeApp.setPadButtonForPort(port, code, range, pressed)
+        if (adaptador && port == 2) kr.co.iefriends.pcsx2.NativeApp.setPadButtonForPort(1, code, range, pressed)
+    }
+
+    /** A tomada do PS2 para o jogador v, a mesma ordem de jogadores de todos os consoles do app */
+    private fun tomada(v: Int): Int = when {
+        v < 0 -> 0
+        adaptador -> ADAPTADOR.getOrElse(v) { 0 }
+        v < activeSlotCount() -> v
+        else -> 0
+    }
 
     /** How many slots the current Multitap setting actually arms. A pin beyond this is
      *  inert until Multitap is turned on -- honouring it would route a pad at an un-armed
@@ -312,6 +332,7 @@ object PadRouter {
     @Volatile var onPlayer2Joined: (() -> Unit)? = null
 
     fun reset() {
+        com.armsx2.runtime.MainActivityRuntime.instance?.let { app.forja.core.controle.Controles.comeca(it.applicationContext, MAX_PADS) }
         for (i in slots.indices) slots[i] = -1
         pad2Enabled = false
     }
@@ -322,6 +343,7 @@ object PadRouter {
      *  the woken pad claims slot 1 (an un-armed PS2 port 2), so gameplay input goes nowhere (#394). */
     fun forgetDevice(deviceId: Int) {
         if (deviceId < 0) return
+        app.forja.core.controle.Controles.saiu(deviceId)
         for (i in slots.indices) if (slots[i] == deviceId) slots[i] = -1
     }
 
@@ -416,13 +438,6 @@ object PadRouter {
         // Fast path: already-claimed nodes (no InputDevice lookup).
         for (i in slots.indices) if (slots[i] == deviceId) return i
         val dev = InputDevice.getDevice(deviceId)
-        // Nintendo Joy-Cons (vendor 0x057E) enumerate as TWO InputDevices — the L and R
-        // halves of ONE physical controller. Collapse BOTH onto Player 1 (port 0) so a
-        // pair drives a single PS2 pad instead of splitting across P1/P2 (which made a
-        // 1-player game respond to only one half, and a co-op game see two controllers).
-        // They never claim a slot, so onPlayer2Joined stays silent for a lone pair. Gated
-        // strictly on the Nintendo vendor id — every other controller keeps its routing.
-        if (dev?.vendorId == NINTENDO_VENDOR_ID) return 0
         // Only a real GAMEPAD/JOYSTICK node may claim a slot. One physical controller
         // (notably a DualSense over Bluetooth) enumerates as SEVERAL InputDevices — a
         // gamepad node PLUS a touchpad/mouse node. Gating claims to gamepad sources stops
@@ -445,6 +460,15 @@ object PadRouter {
                     return port
                 }
             }
+        }
+        // Forja: o lugar é o do jogador, na ordem de todos os consoles (core.controle.Controles), e não de quem apertou primeiro. O par de Joy-Con é um jogador só, e o
+        // controle que cai volta para o seu. Um lugar que a pessoa prendeu a outro controle fica com ele.
+        val t = tomada(app.forja.core.controle.Controles.vaga(deviceId))
+        if (!pinned.containsValue(t) && !hasDirectUsbPad(t)) {
+            if (slots[t] != deviceId) android.util.Log.i("Forja", "ps2: controle ${dev?.name} na tomada $t")
+            slots[t] = deviceId
+            if (t == 1 && !pad2Enabled) { pad2Enabled = true; onPlayer2Joined?.invoke() }
+            return t
         }
         for (i in 0 until maxSlots) {
             // A pinned slot belongs to its controller even while that controller is away;
