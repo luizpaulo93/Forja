@@ -31,6 +31,12 @@ Android 13 ou mais novo, arm64, e para o Switch um driver com Vulkan 1.3.
 
 O app cria tudo em `Forja/`, na memória interna, e nunca apaga nada de lá. Desinstalar o app não apaga essa pasta.
 
+- `Sistema/`: a BIOS do PS2, as chaves e o firmware do Switch.
+- `Jogos/`: todo o resto, de todos os consoles junto: jogos, atualizações, DLC, patches, traduções, dublagens, mods e texturas. O app olha dentro de cada arquivo e descobre o jogo, ou pergunta.
+- `Saves/`: uma pasta para cada jogo, com a data e a hora em cada save. Copiá-la para outro aparelho leva os saves.
+
+As pastas `Jogos` de cada console, de até a 0.1.8, continuam valendo.
+
 ## Compilar
 
 ```

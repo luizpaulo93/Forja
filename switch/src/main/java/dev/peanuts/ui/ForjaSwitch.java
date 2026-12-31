@@ -157,7 +157,22 @@ public final class ForjaSwitch {
     /** Os arquivos de jogos que o app ainda não montou: só eles podem mudar de pasta. O que já foi montado guarda o caminho inteiro de onde está */
     private static volatile java.util.Set<File> livres = java.util.Collections.emptySet();
 
-    private static void anota(List<LibraryScanner.Title> lista) {
+    /** O que o app faz ao lado dos jogos: a pasta do jogo montado, os mods instalados e o trabalho da montagem. Nada disso é uma coisa solta da pessoa */
+    public static volatile java.util.Set<File> doApp = java.util.Collections.emptySet();
+
+    private static void anota(Context c, List<LibraryScanner.Title> lista) {
+        java.util.Set<File> meu = new java.util.HashSet<>();
+        for (LibraryScanner.Title t : lista) {
+            if (t.home == null || t.titleId == null) continue;
+            meu.add(new File(t.home, "mods")); meu.add(t.workDir());
+            boolean dela = raizes(c).contains(t.home);
+            List<LibraryScanner.Source> f = new ArrayList<>(t.updates);
+            f.addAll(t.dlcs); f.addAll(t.originals);
+            if (t.base != null) f.add(t.base);
+            for (LibraryScanner.Source x : f) dela |= x.needsImport() && x.file.toPath().startsWith(t.home.toPath());   // a pasta é da pessoa, e o app só acrescentou coisas nela
+            if (!dela) meu.add(t.home);
+        }
+        doApp = meu;
         List<app.forja.core.Separador.Jogo> l = new ArrayList<>();
         java.util.Set<File> s = new java.util.HashSet<>();
         for (LibraryScanner.Title t : lista) {
@@ -194,7 +209,7 @@ public final class ForjaSwitch {
         java.util.Set<String> n = new java.util.HashSet<>();
         for (LibraryScanner.Title t : lista) if (t.titleId != null) n.add(t.titleId.toUpperCase(Locale.ROOT));
         naBiblioteca = n;
-        anota(lista);
+        anota(c, lista);
         app.forja.tela.Atualizar.depoisDeLer(c);
         if (!android.os.Environment.isExternalStorageManager()) return;
         Pastas p = app.forja.tela.Forja.PASTAS;

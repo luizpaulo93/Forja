@@ -99,6 +99,7 @@ final class Separa {
     private static Collection<File> outros() {
         Set<File> s = new HashSet<>(JogosPs2.pedacos);
         s.addAll(JogosMais.DISCO2.values());
+        s.addAll(ForjaSwitch.doApp);
         for (JogosPs2.Jogo j : JogosPs2.lista) if (j.serial == null) s.add(j.arquivo);   // um programa caseiro, sem código
         return s;
     }

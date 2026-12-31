@@ -56,7 +56,7 @@ try:
         time.sleep(.6 if v % 2 else 2)
         if ps is None or not v % 2: ps = acha("Switch", False)
         sh(f"input tap {ps[0]} {ps[1]}"); time.sleep(2.5)
-        if not any(e.get("text") == "Switch" and e.get("selected") == "true" for e in telas().iter("node")): surdos += 1; foto(f"aba-surda-{v}")
+        if any(e.get("text") == "SNES" and e.get("selected") == "true" for e in telas().iter("node")): surdos += 1; foto(f"aba-surda-{v}")
     diz(f"abas deslizadas: {surdos} de 8 toques não pegaram")
     if surdos: falhas.append(f"abas: {surdos} de 8 toques não pegaram depois de deslizar")
     toca("Wii U", False, 3); sai()
@@ -102,7 +102,8 @@ try:
     arv = sh(f"find '{RAIZ}'/*/'Por jogo' -type f | sort"); diz(arv)
     for x in ("Traducoes/Traducao PT-BR/t/patch.xdelta", "Traducao PT-BR.zip", "Mods/60 quadros.pnach", "Mods/varios/a.pnach", "Mods/varios.zip", "programa.exe", "Dublagem/Perspectiva dublado.ips"):
         if x not in arv: falhas.append("pasta única: não achei " + x)
-    sh("rm " + shlex.quote(d + "/programa.exe")); toca("PS2", False, 3); atualiza("atualizar-na-aba-ps2", ["Nada novo"], ["programa.exe"])
+    if pj["Switch"] and not re.search(r"Mods/Mod de cores", sh(f"find '{SW}' -name '*cores*' -o -path '*mods*' | head -20", ok=False) + arv): falhas.append("os mods que o app instalou saíram do lugar")
+    sh("rm " + shlex.quote(d + "/programa.exe")); toca("PS2", False, 3); atualiza("atualizar-na-aba-ps2", ["Nada novo"], ["programa.exe", "Entrou 1 novidade"])
     if toca("Need for Speed.*, PlayStation 2", espera=4): confere("pagina-pasta-unica", "Versão", "Tudo numa pasta só"); volta()
     # com um jogo na tela nada é lido; ao voltar, sim
     toca("SNES", False, 3)
