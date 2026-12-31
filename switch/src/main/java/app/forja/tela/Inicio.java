@@ -101,14 +101,6 @@ public final class Inicio {
     /** MainActivity.onResume */
     public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { Passagem.retoma(a); AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
-    /** The bar's Settings button on the PS2 tab */
-    public static boolean ajustes(Activity a) {
-        int k = console(a);
-        if (k == TODOS || k == SWITCH) return false;
-        a.startActivity(k == PS2 ? new Intent(a, AjustesPs2.class) : AjustesMais.intencao(a, de(k)));
-        return true;
-    }
-
     /** O alto de Ajustes: o que se usa no dia a dia, em poucas linhas. O resto fica em Avançado (SettingsPage) */
     public static void linhaSistema(Activity a, LinearLayout content) {
         LinearLayout c = PUi.listCard(a);
@@ -118,7 +110,10 @@ public final class Inicio {
                 v -> a.startActivity(new Intent(a, PaginaSistema.class)));
         Tela.linha(c, "saves", "Saves", "Passar para outro aparelho, sincronizar e voltar a um save antigo", v -> a.startActivity(new Intent(a, PaginaSaves.class)));
         Tela.linha(c, "controller", "Controles", PaginaControles.linha(a), v -> a.startActivity(new Intent(a, PaginaControles.class)));
-        Tela.linha(c, "quality", "Imagem e som de cada console", "Já vem no automático. Toque para mudar um deles", v -> consoles(a));
+        int k = console(a);   // na aba de um console, os ajustes dele ficam a um toque
+        if (k == PS2) Tela.linha(c, "quality", "Ajustes do PS2", "Imagem, som e controle dos jogos sem ajuste próprio", v -> a.startActivity(new Intent(a, AjustesPs2.class)));
+        else if (k > SWITCH && Mais.de(de(k)) != null) Tela.linha(c, "quality", "Ajustes do " + JogosMais.nome(de(k)), "Imagem, som e controle dos jogos sem ajuste próprio", v -> a.startActivity(AjustesMais.intencao(a, de(k))));
+        else Tela.linha(c, "quality", "Imagem e som de cada console", "Já vem no automático. Toque para mudar um deles", v -> consoles(a));
         PUi.add(content, c, 12);
     }
     /** Os ajustes de cada console, numa lista só */
@@ -183,7 +178,7 @@ public final class Inicio {
         int n = k == PS2 ? JogosPs2.lista.size() : k >= SNES ? JogosMais.de(de(k)).size() : (sw == null ? 0 : sw.size()) + (k == TODOS ? JogosPs2.lista.size() + JogosMais.lista.size() : 0);
         boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
         conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
-        String agora = k + "|" + Passagem.marca(a) + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
+        String agora = k + "|" + Passagem.marca(a) + "|" + Onde.foraDoAlcance(a) + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
                 + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
@@ -208,6 +203,12 @@ public final class Inicio {
                     (falta.size() == 1 ? "" : String.join(", ", falta) + ". ") + "Coloque em Forja/Sistema e toque aqui para conferir.", v -> a.startActivity(new Intent(a, PaginaSistema.class)));
             Tela.linha(c, "question", "Como conseguir", "O passo a passo no tutorial", v -> Tutorial.abre(a, falta.get(0).startsWith("BIOS") ? "bios" : "chaves"));
             PUi.add(avisos, c, parada == null ? 0 : 8);
+        }
+        int la = Onde.foraDoAlcance(a);
+        if (la > 0) {
+            LinearLayout c = PUi.listCard(a);
+            Tela.linha(c, "storage", "O cartão SD não está no aparelho", (la == 1 ? "1 jogo está nele e volta" : la + " jogos estão nele e voltam") + " para a lista quando o cartão voltar.", v -> a.startActivity(new Intent(a, PaginaLugar.class)));
+            PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8);
         }
         if (!Separa.pendentes.isEmpty()) { LinearLayout c = PUi.listCard(a); Separa.linhas(a, c, 3, null); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
         for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout c = PUi.listCard(a); PaginaSaves.linha(a, c, x, () -> { }); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }

@@ -240,7 +240,7 @@ public final class Tutorial extends Activity {
         c.p("Se o jogo está lento", "Tente Fluido, feche os outros apps e tire o aparelho do sol: quente, ele fica mais lento. Em aparelhos Samsung, ligue o modo de desempenho nas Configurações.");
         c.p("Tamanho da imagem na tela", "Durante o jogo, abra o menu e toque em Proporção da tela: formato da TV, esticada, tela cheia ou do seu jeito.");
         c.p("Velocidade do jogo", "No Super Nintendo e no Nintendo 64, a página do jogo e o menu dentro dele têm Velocidade do jogo, de metade a 4 vezes. O som acompanha.");
-        c.p("Ajustes de um console inteiro", "Em Ajustes, cada console tem os dele. Eles valem para os jogos em que você não escolheu outra coisa.", "Ajustes do PS2", (t, v) -> t.startActivity(new Intent(t, AjustesPs2.class)));
+        c.p("Ajustes de um console inteiro", "Em Ajustes, toque em Imagem e som de cada console. Eles valem para os jogos em que você não escolheu outra coisa.", "Ajustes do PS2", (t, v) -> t.startActivity(new Intent(t, AjustesPs2.class)));
         c.p("O driver de vídeo do Switch", "Quando a imagem de um jogo de Switch falha, trocar o driver costuma resolver. Dá para voltar ao do sistema com um toque.", "Escolher o driver", (t, v) -> DriverActivity.open(t));
 
         c = novo("controles", CONTROLES, "controller", "Controles", "Na tela, por Bluetooth, por cabo ou pela câmera", false);

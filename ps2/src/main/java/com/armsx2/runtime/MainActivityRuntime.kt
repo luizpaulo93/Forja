@@ -1183,6 +1183,7 @@ open class MainActivityRuntime : ComponentActivity() {
                 val adaptador = !multitap && !ControllerMappings.multitapEscolhido() && connectedPadCount() >= 3
                 com.armsx2.input.PadRouter.usaAdaptador(adaptador)
                 android.util.Log.i("Forja", "ps2: ${connectedPadCount()} controles, adaptador $adaptador, multitap da pessoa $multitap")
+                if (adaptador) for (v in 0..3) app.forja.core.controle.Controles.em(v)?.let { com.armsx2.input.PadRouter.portForDevice(it.id) }   // cada um já no seu lugar, sem esperar o primeiro toque
                 if (multitap) {
                     NativeApp.setSetting("Pad", "MultitapPort1", "bool", "true")
                     NativeApp.setSetting("Pad", "MultitapPort2", "bool", "true")

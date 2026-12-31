@@ -32,7 +32,7 @@ def pagina():
     a.abre(22); return a.toca(r"Ajustes \(X\)", False, 4) and a.toca("Aparelho ou cartão SD", True, 4)
 def troca(alvo, nome):
     if not pagina(): return False
-    a.confere(nome + "-pagina", "Ou escolha um por um", "Sistema e Saves", "Avançado", alvo)
+    a.confere(nome + "-pagina", "Ou escolha um por um", "Sistema e Saves", alvo)
     if not a.toca(alvo, True, 25): return False
     for _ in range(20):
         if any(re.match(r"Passar tudo para o cartão SD\?|Trazer tudo para o aparelho\?|Não deu|Ainda não", t) for t in a.textos()): break
@@ -60,8 +60,7 @@ try:
     M = "/packs/0100ABCDABCD0000"; a.poe(APP + M + "/pack.tsv", b"format\t1\n"); a.poe(APP + M + "/shaders/v-1/a.bin", os.urandom(70000)); a.sh(f"chown -R $(stat -c %u {APP}) {APP}/packs", ok=False)
 
     # o cartão, em FAT32
-    a.sh("sm set-virtual-disk true"); time.sleep(8); disco = re.search(r"disk:\S+", a.sh("sm list-disks")); diz("disco: " + str(disco and disco[0]))
-    a.sh(f"sm partition {disco[0]} public", t=120); time.sleep(12); v = re.search(r"(public:\S+) mounted (\S+)", a.sh("sm list-volumes all")); diz(a.sh("sm list-volumes all"))
+    v = ("",) + a.cartao_virtual(); diz(a.sh("sm list-volumes all"))
     VOL, SD = v[1], "/storage/" + v[2]; F = SD + "/Forja"; diz(a.sh(f"mount | grep {v[2]}", ok=False))
     # a pessoa copia a pasta inteira pelo gerenciador de arquivos
     diz(a.sh(f"cp -r {RAIZ} {SD}/ 2>&1; ls -la {F}", ok=False))
@@ -82,10 +81,12 @@ try:
         a.confere("resumo", r"Passar tudo para o cartão SD\?", "Já está lá", "Vai junto", "falta no cartão|faltam no cartão", "não é apagada")
         a.toca("Trocar", False, 0); a.sh(f"am force-stop {PAC}"); time.sleep(1)
         diz(a.sh(f"ls -la {F}/PS2/Jogos", ok=False)); certo("fechado no meio: nenhum arquivo pela metade com o nome certo", a.sh(f"stat -c %s {F}/PS2/Jogos/grande.bin 2>/dev/null", ok=False).strip() in ("", str(200 << 20)))
-        a.abre(20)
-        if "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False): a.confere("ainda-no-aparelho", r"\d+ jogos")
-        certo("fechado no meio: continua no aparelho", conteudos(RAIZ) == antes)
-    if "lugar.txt" in a.sh(f"ls /data/data/{PAC}/files", ok=False): diz("a cópia acabou antes de o app fechar"); a.toca("OK", False, 5)
+        a.abre(20); a.foto("continua-sozinho")
+        for _ in range(40):   # ao abrir, a passagem continua sozinha até o fim
+            if "lugar.txt" in a.sh(f"ls /data/data/{PAC}/files", ok=False): break
+            time.sleep(3)
+        certo("fechado no meio: ao abrir, continua sozinho até o fim", "lugar.txt" in a.sh(f"ls /data/data/{PAC}/files", ok=False)); time.sleep(20); certo("fechado no meio: o aparelho ficou inteiro", conteudos(RAIZ) == antes)
+    if "lugar.txt" in a.sh(f"ls /data/data/{PAC}/files", ok=False): a.confere("trocou", "O Forja está no cartão SD", "No aparelho ficam só", "Liberar espaço"); a.toca("OK", False, 25)
     elif troca("Passar tudo para o cartão SD", "cartao-2"):
         a.toca("Trocar", False, 45); a.confere("trocou", "O Forja está no cartão SD", "No aparelho ficam só", "Liberar espaço"); a.toca("OK", False, 25)
     diz("lugar: " + a.sh(f"run-as {PAC} cat files/lugar.txt 2>/dev/null || cat /data/data/{PAC}/files/lugar.txt", ok=False))

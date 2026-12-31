@@ -193,7 +193,7 @@ def wiiu():
         jogo_na_tela("wiiu"); diz(f"wiiu, saindo por {sair}: conta antes {b}, ao voltar {serie}")
         if not (serie[-1] > serie[-2] >= b > 0): falhas.append(f"wiiu, saindo por {sair}: não voltou ao mesmo ponto")
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: wiiu|SaveState:", l)][-60:]))
-    recomeca(); toca("Wii U", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wiiu-ajustes", "Ajustes do Wii U"); toca("Todos os ajustes do Wii U", espera=6); foto("wiiu-tudo"); diz(f"      tudo: {textos()[:60]}"); recomeca()
+    recomeca(); toca("Wii U", False, 3); toca(r"Ajustes \(X\)", False, 3); toca("Ajustes do Wii U", espera=3); confere("wiiu-ajustes", "Ajustes do Wii U"); toca("Todos os ajustes do Wii U", espera=6); foto("wiiu-tudo"); diz(f"      tudo: {textos()[:60]}"); recomeca()
 
 
 PROVAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-dolphin/saida")
@@ -281,7 +281,7 @@ def dolphin(parte):
     recomeca(); toca("GameCube", False, 3); toca("Super Smash Bros. Melee, GameCube", espera=4); toca("Imagem", espera=3); foto("gc-outro-jogo"); l = textos(); diz(f"      outro jogo: {l[:30]}")
     if "Preencher a tela" in " ".join(l): falhas.append("dolphin: o ajuste de um jogo passou para outro")
     # as telas do motor
-    recomeca(); toca("Wii", False, 3); toca(r"Ajustes \(X\)", False, 3); confere("wii-ajustes", "Ajustes do Wii"); toca("Todos os ajustes do motor", espera=7); foto("motor-tudo"); diz(f"      motor: {textos()[:60]}")
+    recomeca(); toca("Wii", False, 3); toca(r"Ajustes \(X\)", False, 3); toca("Ajustes do Wii", espera=3); confere("wii-ajustes", "Ajustes do Wii"); toca("Todos os ajustes do motor", espera=7); foto("motor-tudo"); diz(f"      motor: {textos()[:60]}")
     for x in ("Gráficos", "Controles de GameCube", "Controles de Wii", "Geral"): 
         if toca(x, espera=3): foto("motor-" + x.replace(" ", "-")); diz(f"      {x}: {textos()[:40]}"); volta()
     recomeca(); toca("Wii", False, 3); toca("Prova de Wii, Wii", espera=4); toca("Todos os ajustes deste jogo", espera=6); foto("wii-motor-do-jogo"); diz(f"      do jogo: {textos()[:40]}"); volta(); toca("Trapaças e correções", espera=6); foto("wii-codigos"); diz(f"      códigos: {textos()[:40]}")
@@ -470,7 +470,7 @@ try:
         for v, nome in (("Pixels nítidos", "pixels"), ("Bem liso", "bem-liso"), ("TV antiga", "tv"), ("Desenho liso", "liso-de-novo")): ajusta("Filtro", v); foto("snes-filtro-" + nome)
         volta(); toca("Sair do jogo", espera=5)
         recomeca(); toca("Todos", False, 3); confere("todos", "Nintendo 64"); falhas.extend([] if acha("SUPER NINTENDO|Super Nintendo") else ["todos: sem o Super Nintendo"]); recomeca(); toca("SNES", False, 3)
-        toca(r"Ajustes \(X\)", False, 3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
+        toca(r"Ajustes \(X\)", False, 3); toca("Ajustes do Super Nintendo", espera=3); confere("ajustes-snes", "Ajustes do Super Nintendo", "Pasta de jogos", "Imagem", "Som")
         toca("Imagem", espera=3); confere("ajustes-snes-imagem", "Filtro", "Proporção da tela")
         recomeca(); toca("SNES", False, 3); toca("[Pp]erspectiva, Super Nintendo", espera=4); toca("Imagem", espera=3); toca("Proporção da tela", espera=2); toca(r"Como na TV \(4:3\)", espera=2)   # a tela larga usa outro núcleo, e o ponto de um não abre no outro
         if acha("Trocar", False): toca("Trocar", False, 2)

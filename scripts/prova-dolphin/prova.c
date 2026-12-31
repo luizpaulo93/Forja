@@ -69,9 +69,15 @@ int main(void) {
     Mtx44 p; guOrtho(p, 0, 480, 0, 640, 0, 10); GX_LoadProjectionMtx(p, GX_ORTHOGRAPHIC);
     Mtx m; guMtxIdentity(m); GX_LoadPosMtxImm(m, GX_PNMTX0);
 #ifdef HW_RVL
-    WPAD_Init(); WPAD_SetDataFormat(0, WPAD_FMT_BTNS_ACC_IR); WPAD_SetVRes(0, 640, 480);
+    WPAD_Init(); 
+#if defined JOGADORES || defined DOIS
+    WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS_ACC_IR);
+#else
+    WPAD_SetDataFormat(0, WPAD_FMT_BTNS_ACC_IR);
+#endif
+    WPAD_SetVRes(0, 640, 480);
 #ifdef DOIS
-    WPAD_SetDataFormat(1, WPAD_FMT_BTNS_ACC_IR); WPAD_SetVRes(1, 640, 480);
+    WPAD_SetVRes(1, 640, 480);
 #endif
 #else
     int abriu = vezes();
@@ -114,6 +120,9 @@ int main(void) {
 #define APERTA(i) (WPAD_ButtonsHeld(i) & WPAD_BUTTON_A)
 #else
 #define APERTA(i) (PAD_ButtonsHeld(i) & PAD_BUTTON_A)
+#endif
+#ifdef HW_RVL
+        for (int i = 0; i < 4; i++) { u32 t; int ha = WPAD_Probe(i, &t) == WPAD_ERR_NONE; quadrado(200 + i * 80, 350, 16, ha ? 0 : 220, ha ? 220 : 0, 0); }   /* verde: o jogo vê este Wii Remote */
 #endif
         a = APERTA(0); bb = APERTA(1); dir = APERTA(2); cima = APERTA(3);
 #endif

@@ -163,7 +163,8 @@ public final class PaginaControles extends Activity {
         int n = indice(m.getOrDefault(k, k));
         TextView t = estados.get(i);
         int trocas = m.size();
-        t.setText(n >= 0 ? "Apertou: " + NOMES[n] : k == KeyEvent.KEYCODE_BUTTON_MODE ? "Apertou: o botão central" : "Apertou um botão");
+        String volta = k == KeyEvent.KEYCODE_BUTTON_B ? ". Aperte outra vez para voltar" : "";
+        t.setText(n >= 0 ? "Apertou: " + NOMES[n] + volta : k == KeyEvent.KEYCODE_BUTTON_MODE ? "Apertou: o botão central" : "Apertou um botão");
         t.postDelayed(() -> { if (t.isAttachedToWindow()) t.setText(parado(trocas)); }, 1500);
     }
 
@@ -173,9 +174,12 @@ public final class PaginaControles extends Activity {
         if (controle && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             if (captura != null) { if (captura.chave.equals(d.getDescriptor()) && e.getKeyCode() != KeyEvent.KEYCODE_BUTTON_MODE) capturou(e.getKeyCode()); return true; }
             acende(e.getDeviceId(), e.getKeyCode());
+            if (e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_B) { voltando = android.os.SystemClock.uptimeMillis() - ultimoB < 2000; ultimoB = android.os.SystemClock.uptimeMillis(); }   // o primeiro B só mostra que chegou; o segundo volta
         }
+        if (controle && captura == null && e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_B && !voltando) return true;
         return captura != null && controle || super.dispatchKeyEvent(e);
     }
+    private long ultimoB; private boolean voltando;
     private int gatilho;
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {

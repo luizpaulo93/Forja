@@ -19,10 +19,10 @@ A, B, X, Y, L1, R1, SELECT, START = 304, 305, 307, 308, 310, 311, 314, 315
 class Pad:
     """Um controle de Xbox com cabo, feito pelo uinput. Enquanto o processo vive, ele está ligado"""
     n = 0
-    def __init__(s, nome="Controle de prova"):
+    def __init__(s, nome="Controle de prova"):   # os de nome Prova 1 a 4 são modelos diferentes, como quatro controles que o Android sabe distinguir
         Pad.n += 1; s.id = Pad.n; s.p = subprocess.Popen(["adb", "shell", "uinput", "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         eixo = lambda c, a, b: {"code": c, "info": {"value": 0, "minimum": a, "maximum": b, "fuzz": 0, "flat": 0, "resolution": 0}}
-        s.manda({"id": s.id, "command": "register", "name": nome, "vid": 0x045E, "pid": 0x028E, "bus": "usb",
+        s.manda({"id": s.id, "command": "register", "name": nome, "vid": 0x045E, "pid": {"Prova 2": 0x02D1, "Prova 3": 0x02DD, "Prova 4": 0x02EA}.get(nome, 0x028E), "bus": "usb",
                  "configuration": [{"type": 100, "data": [1, 3]}, {"type": 101, "data": [304, 305, 307, 308, 310, 311, 314, 315, 316, 317, 318]}, {"type": 103, "data": [0, 1, 2, 3, 4, 5, 16, 17]}],
                  "abs_info": [eixo(c, -32768, 32767) for c in (0, 1, 3, 4)] + [eixo(c, 0, 255) for c in (2, 5)] + [eixo(c, -1, 1) for c in (16, 17)]}); time.sleep(3)
     def manda(s, o): s.p.stdin.write((json.dumps(o) + "\n").encode()); s.p.stdin.flush()
@@ -45,9 +45,9 @@ def rom():
     marcas["comeca"] = len(c); b(0xAD, 0x12, 0x42, 0x4A); salta(0x90, "comeca")    # a leitura automática começou
     marcas["acaba"] = len(c); b(0xAD, 0x12, 0x42, 0x4A); salta(0xB0, "acaba")      # e acabou
     b(0xA9, 0x00, 0x8D, 0x01, 0x42, 0xA9, 0x01, 0x8D, 0x16, 0x40, 0x9C, 0x16, 0x40, 0xAD, 0x17, 0x40, 0x29, 0x01, 0x85, 0x00, 0xA9, 0x80, 0x8D, 0x01, 0x42)   # o quarto, do outro lado do adaptador
-    b(0xA2, 0x00, 0xA0, 0x00, 0xAD, 0x19, 0x42); salta(0x10, "n1"); b(0xA2, 0x1F); marcas["n1"] = len(c)
-    b(0xAD, 0x1B, 0x42); salta(0x10, "n2"); b(0xA0, 0x03); marcas["n2"] = len(c)
-    b(0xAD, 0x1F, 0x42); salta(0x10, "n3"); b(0xA0, 0x7C); marcas["n3"] = len(c)
+    b(0xA2, 0x84, 0xA0, 0x10, 0xAD, 0x19, 0x42); salta(0x10, "n1"); b(0xA2, 0x1F, 0xA0, 0x00); marcas["n1"] = len(c)
+    b(0xAD, 0x1B, 0x42); salta(0x10, "n2"); b(0xA2, 0x00, 0xA0, 0x03); marcas["n2"] = len(c)
+    b(0xAD, 0x1F, 0x42); salta(0x10, "n3"); b(0xA2, 0x00, 0xA0, 0x7C); marcas["n3"] = len(c)
     b(0xA5, 0x00); salta(0xF0, "n4"); b(0xA2, 0x1F, 0xA0, 0x7C); marcas["n4"] = len(c)
     b(0x9C, 0x21, 0x21, 0x8E, 0x22, 0x21, 0x8C, 0x22, 0x21)
     marcas["sai"] = len(c); b(0xAD, 0x12, 0x42); salta(0x30, "sai"); salta(0x80, "quadro")
@@ -66,20 +66,22 @@ def quem(nome, pad, quer, ve=cor, b=A, espera=1.2):
     pad.segura(b); time.sleep(espera); v = ve(nome); pad.larga(b); time.sleep(.5)
     achou = v[0] if isinstance(v, tuple) else v
     return certo(f"{nome}: quem aperta é o jogador {quer} (achei {v})", str(achou) == str(quer))
-def muda(a, b):
+def muda(a, b, lado):
     from PIL import Image, ImageChops
-    d = ImageChops.difference(Image.open(a).convert("L"), Image.open(b).convert("L")).point(lambda v: 255 if v > 24 else 0); return sum(d.histogram()[255:])
-def navega(nome, p):
+    a, b = Image.open(a).convert("L"), Image.open(b).convert("L")
+    if a.width > a.height and lado: a, b = (x.crop((0, 0, x.width * 28 // 100, x.height)) for x in (a, b))   # o menu, e não o jogo que segue ao lado
+    d = ImageChops.difference(a, b).point(lambda v: 255 if v > 5 else 0); return sum(d.histogram()[255:])
+def navega(nome, p, lado=False):
     """Num menu, a cruz de cada controle move a escolha, e não só a do jogador 1. Uma foto antes sem tocar em nada diz o que já muda sozinho"""
     p[0].cruz(1); time.sleep(1)   # do toque para o controle: o primeiro aperto só mostra a escolha
     for i, x in enumerate(p):
         a = tira(f"{nome}-parado-{i + 1}"); time.sleep(.6); b = tira(f"{nome}-parado-{i + 1}b"); x.cruz(1 if i % 2 == 0 else -1); time.sleep(.8); c = tira(f"{nome}-moveu-{i + 1}")
-        q, m = muda(a, b), muda(b, c); certo(f"{nome}: o controle {i + 1} move a escolha ({q} pontos parado, {m} movendo)", m > 1.5 * q + 400)
+        q, m = muda(a, b, lado), muda(b, c, lado); certo(f"{nome}: o controle {i + 1} move a escolha ({q} pontos parado, {m} movendo)", m > 1.5 * q + 400)
 def inicio(p):
     """A tela inicial e uma página do app: qualquer controle anda, entra com A e volta com B"""
     recomeca(); navega("inicio", p); ajustes = lambda: any("Aparelho ou cartão SD" in x for x in textos()); p[3].toca(X); time.sleep(3); certo("inicio: o X do controle 4 abre Ajustes", ajustes()); navega("ajustes", p)
     antes = textos(); p[1].toca(A); time.sleep(3); certo("ajustes: o A do controle 2 entra", textos() != antes); foto("entrou"); p[2].toca(B); time.sleep(3); certo("ajustes: o B do controle 3 volta", ajustes()); foto("voltou")
-def controles_no_log(): return [l.split("Forja", 1)[1][:200] for l in adb("logcat", "-d", ok=False).decode(errors="replace").splitlines() if "Forja" in l and ("controle" in l or "jogador" in l or "adaptador" in l)][-14:]
+def controles_no_log(): return [l.split("Forja   :", 1)[1][:200] for l in adb("logcat", "-d", ok=False).decode(errors="replace").splitlines() if "Forja   :" in l and ("controle" in l or "jogador" in l or "adaptador" in l)][-14:]
 
 
 def abre_jogo(aba, jogo, proc, espera):
@@ -94,7 +96,7 @@ def pagina():
     toca("Controles", False, 4); confere("sem-controle", "Nenhum controle ligado", "Abrir o Bluetooth")
     p = [Pad()]; confere("um-controle", "Jogador 1: Controle de prova", "Botões no automático")
     p.append(Pad()); p.append(Pad("Outro controle")); p.append(Pad()); confere("quatro-controles", "Jogador 1", "Jogador 2", "Jogador 3: Outro controle", "Jogador 4")
-    p[2].segura(B); p[2].larga(B); confere("aperta", "Apertou: B")
+    p[2].segura(B); p[2].larga(B); confere("aperta", "Apertou: B", "outra vez para voltar")
     toca("Jogador 3: Outro controle", True, 3); confere("menu", "Passar a ser o jogador 1", "Corrigir um botão"); toca("Passar a ser o jogador 1", False, 3); confere("nova-ordem", "Jogador 1: Outro controle")
     toca("Jogador 1: Outro controle", True, 3); toca("Corrigir um botão", False, 3); confere("corrigir", "Aperte o botão que está errado"); p[2].toca(X); time.sleep(2); confere("corrigir-escolha", "Hoje ele é o X", "A, o de baixo"); toca("A, o de baixo", False, 3)
     confere("corrigido", "Com botões corrigidos por você"); p[2].segura(X); p[2].larga(X); confere("aperta-corrigido", "Apertou: A")
@@ -125,7 +127,7 @@ def dolphin(p):
         for i in range(4): quem(f"{nome}-jogador-{i + 1}", p[i], i + 1, lambda n: acesos(tira(n)))
         p[0].tira(); p[1].tira(); p[1] = Pad("Prova 2"); p[0] = Pad("Prova 1"); time.sleep(4)
         quem(f"{nome}-voltou-2", p[1], 2, lambda n: acesos(tira(n))); quem(f"{nome}-voltou-1", p[0], 1, lambda n: acesos(tira(n))); diz("\n".join(controles_no_log()))
-        volta(); navega(f"{nome}-menu", p); toca("Sair do jogo", False, 8)
+        volta(); navega(f"{nome}-menu", p, True); toca("Sair do jogo", False, 8)
 
 
 def wiiu(p):
@@ -141,7 +143,7 @@ def wiiu(p):
 
 
 def ps2(p):
-    adb("logcat", "-c", ok=False); recomeca(); toca("PS2", False, 5); foto("ps2-lista")
+    recomeca(); toca("PS2", False, 5); foto("ps2-lista")
     if not toca("God of War.*, PlayStation 2", espera=4): return
     toca("Jogar", False, 25); foto("ps2-jogo"); log = lambda: adb("logcat", "-d", ok=False).decode(errors="replace")
     for x in p: x.toca(A)
@@ -153,7 +155,7 @@ def ps2(p):
 
 try:
     diz(adb("install", "-r", APK, t=600).decode()); W, H = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
-    sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global hide_error_dialogs 1", ok=False); sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
+    sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed", ok=False); sh(f"cmd locale set-app-locales {PAC} --locales pt-BR", ok=False)
     sh(f"appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     J = RAIZ + "/Jogos"; sh(f"mkdir -p {J} {RAIZ}/Sistema"); recomeca(); poe(J + "/Quatro jogadores.sfc", rom()); poe(J + "/God of War.iso", iso("SCUS_973.99")); poe(RAIZ + "/Sistema/scph.bin", bios())
     for c in ("GameCube", "Wii"):

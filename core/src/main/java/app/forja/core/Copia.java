@@ -45,6 +45,7 @@ final class Copia {
                 if (lote.size() >= ARQUIVOS || noLote >= LOTE) fecha();
                 return true;
             }
+            fecha();   // os pequenos não esperam por um arquivo que pode levar minutos
             try (RandomAccessFile in = new RandomAccessFile(de, "r"); RandomAccessFile o = new RandomAccessFile(t, "rw")) {
                 long ok = iguais(in, o, 0, Math.min(o.length(), tamanho), x -> a.anda(base + 2 * x, total, de));
                 if (ok < 0) return false;

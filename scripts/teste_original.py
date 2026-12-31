@@ -26,7 +26,9 @@ def monta():
         if acha_nup(): break
     time.sleep(12); return bool(acha_nup())
 def marca_pronto(nup):
-    d = os.path.dirname(nup); a.sh(f"mkdir -p '{d}/{W}-work/pacote' && printf 'format\\t1\\ntitle_id\\t{W}\\n' > '{d}/{W}-work/pacote/pack.tsv'")
+    """Como fica quando a montagem acaba bem: o pacote no lugar, e nada parado na fila"""
+    a.sh(f"am force-stop {PAC}"); d = os.path.dirname(nup); X = f"/data/data/{PAC}"; fila = [x for x in a.sh(f"grep -rl {W} {X}/files {X}/shared_prefs /storage/emulated/0/Android/data/{PAC}/files 2>/dev/null", ok=False).split() if re.search("queue|fila|ondevice|histor", x)]
+    diz(f"      fila e histórico: {fila}"); [a.sh(f"rm '{x}'") for x in fila]; a.sh(f"rm -f {X}/shared_prefs/ondevice.xml; mkdir -p '{d}/{W}-work'; rm -r '{d}/{W}-work'; mkdir -p '{d}/{W}-work/pacote' && printf 'format\\t1\\ntitle_id\\t{W}\\n' > '{d}/{W}-work/pacote/pack.tsv'")
 def solta(d): a.sh(f"mkdir -p '{d}'"); [a.adb("push", "mentira/jogo/" + f, d + "/") for f in sorted(os.listdir("mentira/jogo"))]
 
 

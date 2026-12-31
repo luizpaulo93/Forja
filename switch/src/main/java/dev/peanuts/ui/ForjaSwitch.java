@@ -388,8 +388,11 @@ public final class ForjaSwitch {
         Context c = a.getApplicationContext();
         new Thread(() -> le(c), "forja-switch").start();
     }
-    /** O app abriu na aba de outro console, e a biblioteca do Switch não foi desenhada nem lida. Fora da linha da tela; só na primeira vez */
-    public static void leSemTela(Context c) { if (paraSeparar == null && !Library.lendo()) le(c); }
+    /** O app abriu na aba de outro console, e a biblioteca do Switch não foi desenhada nem lida; ou ela está sendo lida agora, e se espera por ela. Fora da linha da tela */
+    public static void leSemTela(Context c) {
+        for (int i = 0; i < 300 && paraSeparar == null && Library.lendo(); i++) try { Thread.sleep(100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
+        if (paraSeparar == null) le(c);
+    }
     private static synchronized void le(Context c) {
         try {
             String pastas = app.forja.tela.Vigia.marca(c, app.forja.tela.Vigia.SWITCH);

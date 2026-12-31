@@ -28,7 +28,7 @@ def liga():
     for _ in range(90):
         if a.sh("getprop sys.boot_completed", ok=False).strip() == "1": break
         time.sleep(2)
-    a.adb("root", ok=False); time.sleep(6); a.adb("wait-for-device"); time.sleep(15); a.sh("input keyevent 82; settings put global hide_error_dialogs 1", ok=False)
+    a.adb("root", ok=False); time.sleep(6); a.adb("wait-for-device"); time.sleep(15); a.sh(f"input keyevent 82; settings put global hide_error_dialogs 1; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)   # o Android ainda não tinha gravado a permissão dada pelo teste
 def volume():
     v = re.search(r"(public:\S+) (\w+) ?(\S*)", a.sh("sm list-volumes all")); return v.groups()
 def começa(console, outro="Cartão SD"):
@@ -42,8 +42,7 @@ def terminou(nome, *arqs):
 
 try:
     a = Celular("emulator-5554", "tablet"); a.adb("root", ok=False); time.sleep(5); a.adb("wait-for-device"); a.instala(); a.abre(14)
-    a.sh("sm set-virtual-disk true"); time.sleep(8); disco = re.search(r"disk:\S+", a.sh("sm list-disks")); a.sh(f"sm partition {disco[0]} public", t=120); time.sleep(12)
-    v = re.search(r"(public:\S+) mounted (\S+)", a.sh("sm list-volumes all")); SD = "/storage/" + v[2]; F, J = SD + "/Forja", RAIZ + "/Jogos"; K = F + "/Jogos"; nome = "Jogo Grande.iso"; parte = f"{K}/.{nome}.parte"
+    v = ("",) + a.cartao_virtual(); SD = "/storage/" + v[2]; F, J = SD + "/Forja", RAIZ + "/Jogos"; K = F + "/Jogos"; nome = "Jogo Grande.iso"; parte = f"{K}/.{nome}.parte"
     a.poe(J + "/A pequeno.iso", iso("SLUS_214.94")); p1 = a.sha(J + "/A pequeno.iso"); h = grande(nome, "SCUS_974.81", 230)
 
     # 1. o app é fechado à força no meio do arquivo grande, duas vezes
