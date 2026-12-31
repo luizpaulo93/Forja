@@ -41,9 +41,9 @@ jobs:
           cd dolphin; P=$PWD; L=$(find Source/Android/app/build/intermediates/merged_native_libs -type d -name arm64-v8a | head -1); ls -l $L/libmain.so
           S=$(ls -d $ANDROID_HOME/ndk/30.*/toolchains/llvm/prebuilt/linux-x86_64/bin | tail -1)/llvm-strip
           mkdir -p ../s && cp $L/*.so ../s/ && $S --strip-unneeded ../s/*.so
-          cd ../s && touch -d 2026-01-01T00:00:00Z *.so && zip -X -9 -q ../dolphin-libs.zip *.so && ls -l
+          cd ../s && touch -d 2026-01-01T00:00:00Z *.so && zip -X -9 -q ../dolphin-libs-2.zip *.so && ls -l
           # O que o motor lê: os ajustes de cada jogo, os sombreadores e as fontes. Os temas e as listas em outras línguas ficam de fora
           mkdir -p ../d && cp -r $P/Data/Sys ../d/ && cd ../d && rm -rf Sys/Themes && find Sys -name 'wiitdb-*' ! -name wiitdb-en.txt ! -name wiitdb-pt.txt -delete
           find . -exec touch -d 2026-01-01T00:00:00Z {} + && find . -type f | LC_ALL=C sort | zip -X -9 -q ../dolphin-dados.zip -@
-          cd .. && sha256sum dolphin-libs.zip dolphin-dados.zip | tee dolphin.sha256
-          gh release upload $RASCUNHO dolphin-libs.zip dolphin-dados.zip dolphin.sha256 --clobber
+          cd .. && sha256sum dolphin-libs-2.zip dolphin-dados.zip | tee dolphin.sha256
+          gh release upload $RASCUNHO dolphin-libs-2.zip dolphin.sha256 --clobber   # os dados são os mesmos de antes

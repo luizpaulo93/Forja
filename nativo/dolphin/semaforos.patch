@@ -1,0 +1,25 @@
+diff --git a/Source/Core/VideoBackends/Vulkan/CommandBufferManager.cpp b/Source/Core/VideoBackends/Vulkan/CommandBufferManager.cpp
+index c82417e..2274893 100644
+--- a/Source/Core/VideoBackends/Vulkan/CommandBufferManager.cpp
++++ b/Source/Core/VideoBackends/Vulkan/CommandBufferManager.cpp
+@@ -422,6 +422,20 @@ void CommandBufferManager::SubmitCommandBuffer(u32 command_buffer_index,
+ 
+   if (present_swap_chain != VK_NULL_HANDLE)
+   {
++    // Forja: a new swap chain (the screen turned around, the app came back) can have more images
++    // than the first one had, and each image needs its own semaphore.
++    while (m_present_semaphores.size() <= present_image_index)
++    {
++      const VkSemaphoreCreateInfo semaphore_create_info = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
++                                                           nullptr, 0};
++      VkSemaphore present_semaphore = VK_NULL_HANDLE;
++      const VkResult semaphore_res = vkCreateSemaphore(
++          g_vulkan_context->GetDevice(), &semaphore_create_info, nullptr, &present_semaphore);
++      if (semaphore_res != VK_SUCCESS)
++        LOG_VULKAN_ERROR(semaphore_res, "vkCreateSemaphore failed: ");
++      m_present_semaphores.push_back(present_semaphore);
++    }
++
+     submit_info.signalSemaphoreCount = 1;
+     submit_info.pSignalSemaphores = &m_present_semaphores[present_image_index];
+   }

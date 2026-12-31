@@ -454,6 +454,7 @@ def camera_wii(parte):
         adb("emu", "sensor", "set", "acceleration", v); time.sleep(6); im = quadro(tira("camera-wii-virado-" + nome))[0]
         r[nome] = (im.width > im.height, sh("dumpsys window displays | grep -oE 'mCurrentRotation=[A-Z_0-9]+' | head -1", ok=False).strip())
     diz(f"virado: {r}")
+    if not jogo_na_tela("dolphin"): falhas.append("camera-wii: o jogo fechou ao virar o aparelho para o outro lado")
     if not all(d for d, _ in r.values()): falhas.append("camera-wii: a tela virou para a vertical com a câmera ligada")
     if r["outro-lado"][1] == r["vertical"][1]: falhas.append("camera-wii: a tela não acompanhou o outro lado da horizontal")
     volta(); time.sleep(2); foto("camera-wii-menu"); volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(6)
