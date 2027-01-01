@@ -55,7 +55,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
     private var noQuadro = ""
     private val pilula = LinearLayout(a).apply {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-        addView(frase); addView(quadro, LinearLayout.LayoutParams(dp(148), dp(148)).apply { topMargin = dp(8) })
+        addView(frase, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)); addView(quadro, LinearLayout.LayoutParams(dp(148), dp(148)).apply { topMargin = dp(8) })
         setPadding(dp(16), dp(8), dp(16), dp(8)); isFocusable = false
         background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(0xD8101B2D.toInt()); setStroke(dp(1), 0xFF24405F.toInt()) }
     }
@@ -210,6 +210,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         runCatching { pergunta?.dismiss() }
         pergunta = AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Usar \"$nome\" como controle?").setMessage("O celular mostra este código?\n\n$codigo\n\nSe for igual, toque em Usar. Não precisa digitar nada, e só pergunto na primeira vez.")
             .setPositiveButton("Usar") { _, _ -> celulares.responde(quem, true) }.setNegativeButton("Não") { _, _ -> celulares.responde(quem, false) }.setCancelable(false).show()
+            .also { d -> for (b in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) d.getButton(b)?.setTextColor(0xFF6DB3FF.toInt()) }   // alguns motores os deixam escuros como o fundo
     }
     override fun mudou() {
         val l = BooleanArray(e.pessoas) { celulares.ligado(it) }
