@@ -56,9 +56,10 @@ public final class Visual {
         r.addView(e, new LinearLayout.LayoutParams(PUi.dp(c, 400), ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams p = PUi.weight();
         p.setMarginStart(PUi.dp(c, 24));
-        p.topMargin = -PUi.dp(c, 10);   // o título da primeira seção fica na altura do cartão ao lado
         r.addView(d, p);
-        pagina.addView(r, PUi.fill());
+        LinearLayout.LayoutParams f = PUi.fill();
+        f.topMargin = PUi.dp(c, 8);   // os cartões não encostam no cabeçalho
+        pagina.addView(r, f);
         return new LinearLayout[] {e, d};
     }
     private static LinearLayout coluna(Context c) { LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); return l; }
