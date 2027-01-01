@@ -353,7 +353,7 @@ try:
         NO_TUTORIAL = False
         if toca("Jogos", False, 4): confere("sobre-jogos", "13 Sentinels")
         if toca("Licenças", False, 4): confere("sobre-licencas", "GPL")
-        volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2"); falhas.extend([] if acha("(?i)Nintendo Switch") else ["todos: sem o Nintendo Switch"])
+        volta(); acha("Todos", False) or volta(); toca("Todos", False, 5); confere("todos", "PlayStation 2"); falhas.extend([] if any(re.fullmatch("(?i)Nintendo Switch", t) for t in textos()) or acha("(?i)Nintendo Switch") else ["todos: sem o Nintendo Switch"])
     # firmware e chaves de mentira, do jeito que chegam: pasta, zip e soltos ao mesmo tempo, com chaves de uma versão antes
     if PARTE != "telas" and os.path.isdir("mentira/fw"):
         import zipfile
