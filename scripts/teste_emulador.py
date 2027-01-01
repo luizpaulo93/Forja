@@ -193,6 +193,9 @@ def sem_internet():
         adb("logcat", "-c", ok=False)
         sh(f"am force-stop {PAC}"); sh(abre, ok=False); time.sleep(20); foto(nome + "-inicio"); diz(f"      na tela: {textos()[:40]}")
         toca("Switch", False, 6)
+        for _ in range(8):   # a versão antiga lê a pasta devagar num Android virtual ocupado
+            if any("Super Mario Bros. Wonder" in t for t in textos()): break
+            time.sleep(8)
         if not toca(r"Super Mario Bros\. Wonder.*", espera=6): return
         foto(nome + "-pagina"); diz(f"      na tela: {textos()[:60]}")
         if not aperta: return
