@@ -72,9 +72,9 @@ public final class Controle {
     private long quieto = Long.MIN_VALUE;
 
     /** O dedo desceu sobre o aparelho da lista: vale como o celular estava logo antes, porque o toque o empurra */
-    public synchronized void tocou() {
-        tocada = null;
-        if (viu == 0) return;
+    public synchronized void tocou() { float[] s = deAgora(); tocada = s == null ? null : Posicao.de(s); }
+    private float[] deAgora() {
+        if (viu == 0) return null;
         long agora = quandoForca[(viu - 1) % LEMBRA];
         float[] s = new float[3]; int k = 0;
         for (int i = viu - 1; i >= Math.max(0, viu - LEMBRA) && agora - quandoForca[i % LEMBRA] < 400_000_000L; i--) {
@@ -82,12 +82,18 @@ public final class Controle {
             for (int e = 0; e < 3; e++) s[e] += forca[i % LEMBRA][e];
             k++;
         }
-        if (k == 0) return;
+        if (k == 0) return null;
         for (int e = 0; e < 3; e++) s[e] /= k;
-        tocada = Posicao.de(s);
+        return s;
     }
+    /** O GamePad só tem posição depois que a pessoa deita o celular nas mãos: a de logo depois de entrar, e a de cada toque em Centro */
+    private void mira() { float[] s = deAgora(); Posicao p = s == null ? null : Posicao.mira(s); if (p == null) return; posicao = p; registro = (registro + 1) & 3; tem = 0; }
+    private long entrou = Long.MIN_VALUE;
+    private boolean centro;
     /** O toque valeu: esta é a posição até a pessoa sair */
     public synchronized void registra() { if (tocada == null) tocou(); posicao = tocada; tocada = null; registro = (registro + 1) & 3; tem = 0; }
+    /** O mesmo, com a força que o celular mediu logo antes do toque. Sem ela, não há posição */
+    public synchronized void registra(float[] forca) { tocada = forca == null ? null : Posicao.de(forca); posicao = tocada; tocada = null; registro = (registro + 1) & 3; tem = 0; }
     public synchronized void esquecePosicao() { posicao = tocada = null; }
     /** Posicao.FRENTE, BAIXO ou CIMA; 0 sem registro */
     public synchronized int posicao() { return posicao == null ? 0 : posicao.qual; }
@@ -151,7 +157,8 @@ public final class Controle {
     public synchronized void mede(long quando, float[] a, float[] g) {
         quandoForca[viu % LEMBRA] = quando; System.arraycopy(a, 0, forca[viu % LEMBRA], 0, 3);
         if (++viu == 2 * LEMBRA) viu = LEMBRA;
-        boolean mesa = naMesa(quando, a, g);
+        boolean pad = desenho == GAMEPAD && estado == Estado.LIGADO, mesa = !pad && naMesa(quando, a, g);
+        if (!pad) entrou = Long.MIN_VALUE; else if (entrou == Long.MIN_VALUE) { entrou = quando; posicao = null; } else if (posicao == null && quando - entrou > 1_500_000_000L) mira();
         if (tem == MEDIDAS) {
             float[] velha = m[0];
             for (int i = 1; i < MEDIDAS; i++) { t[i - 1] = t[i]; m[i - 1] = m[i]; }
@@ -171,7 +178,8 @@ public final class Controle {
     public synchronized byte[] mexe(int botoes, float x, float y, float x2, float y2) {
         if (estado != Estado.LIGADO) return null;
         boolean deitado = deitado(desenho);
-        int tem = deitado ? 0 : this.tem;
+        if (desenho == GAMEPAD) { boolean c = (botoes & CENTRALIZA) != 0; if (c && !centro) mira(); centro = c; botoes &= ~CENTRALIZA; }
+        int tem = Recado.mexe(desenho) ? this.tem : 0;
         ByteBuffer b = novo(MEXE).putInt(++numero).putInt(botoes & DOS_BOTOES | (posicao == null ? 0 : posicao.qual << POSICAO | registro << REGISTRO)).put((byte) Math.round(limita(x) * 127)).put((byte) Math.round(limita(y) * 127)).put((byte) tem).putLong(tem == 0 ? 0 : t[0]);
         for (int i = 0; i < tem; i++) {
             b.putInt((int) ((t[i] - t[0]) / 1000));

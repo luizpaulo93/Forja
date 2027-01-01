@@ -87,6 +87,11 @@ public final class PaginaControles extends Activity {
 
         LinearLayout este = PUi.add(c, PUi.listCard(this), 24);
         Tela.linha(este, "motion", "Usar este aparelho como controle", "De um jogo aberto no Forja de outro aparelho, no mesmo Wi-Fi", v -> startActivity(new Intent(this, app.forja.celular.TelaControle.class)));
+        PUi.add(c, PUi.section(this, "Controle por IP"), 24);
+        LinearLayout ip = PUi.add(c, PUi.listCard(this), 10);
+        for (app.forja.core.Pastas.Console x : ComCelular.COM_IP) Tela.linha(ip, "link", x == app.forja.core.Pastas.Console.SWITCH ? "Nintendo Switch" : JogosMais.nome(x), ComCelular.porIp(this, x) ? "Ligado. Abra um jogo para ver o endereço" : "Desligado", null)
+                .toggle(this, ComCelular.porIp(this, x), (b, on) -> { if (on != ComCelular.porIp(this, x)) { ComCelular.porIp(this, x, on); monta(); } });
+        PUi.add(c, PUi.small(this, "O celular vira controle pelo navegador, sem instalar nada, no iPhone e no Android. Com a chave ligada, os jogos do console mostram um endereço e um código QR. Não precisa de internet, só do mesmo Wi-Fi, ou do roteador do próprio tablet."), 10);
         LinearLayout t = PUi.add(c, PUi.listCard(this), 24);
         PUi.Setting av = Tela.linha(t, "settings", "Avançado", "Quantos jogam em cada console e os botões de um console só", null);
         av.view.setOnClickListener(v -> { avancado = !avancado; monta(); });

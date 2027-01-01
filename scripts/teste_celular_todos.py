@@ -40,6 +40,54 @@ def desliga(nome, proc, c):
     c.fim = True; time.sleep(.5); d = C.Celular("outro"); certo(f"{nome}: desligado, o jogo não responde mais", not d.acha(4)); jogo_na_tela(proc)
 def sai_do_jogo(proc): sh("input keyevent 3"); time.sleep(6); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:{proc})", ok=False); time.sleep(2)
 
+class Pagina:
+    """Um navegador de mentira no controle por IP, pelos pedidos curtos da página segura ou da comum"""
+    def __init__(s, segura):
+        import http.client, ssl
+        c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE   # o certificado é do próprio aparelho: a pessoa aceita o aviso
+        s.h = http.client.HTTPSConnection("127.0.0.1", 47914, context=c, timeout=10) if segura else http.client.HTTPConnection("127.0.0.1", 47913, timeout=10); s.s = os.urandom(16).hex(); s.l = []
+    def abre(s): s.h.request("GET", "/"); return s.h.getresponse().read().decode()
+    def manda(s, *l):
+        b = b"".join(struct.pack(">BH", t, len(x)) + x for t, x in l); s.h.request("POST", "/x?" + s.s, b); r = json.loads(s.h.getresponse().read()); s.l += r; return r
+    def diz(s, *l): return s.manda(*[(1, x.encode()) for x in l])
+    def segura(s, bits, f): # f: o que olhar com o botão apertado
+        fim = time.time() + 3
+        while time.time() < fim: s.manda((2, struct.pack(">Ibbbbb", bits, 0, 0, 0, 0, 0))); time.sleep(.05)
+        v = []; t = __import__("threading").Thread(target=lambda: v.append(f())); t.start()
+        while t.is_alive(): s.manda((2, struct.pack(">Ibbbbb", bits, 0, 0, 0, 0, 0))); time.sleep(.05)
+        s.manda((2, struct.pack(">Ibbbbb", 0, 0, 0, 0, 0, 0))); return v[0]
+
+def por_ip(nome, proc, ve, bom):
+    """A chave do console, no menu do jogo: o endereço e o código QR aparecem, a página vem do aparelho, e quem não leu o código passa pela pergunta"""
+    no_menu(nome + "-ip"); time.sleep(3); no_menu(nome + "-ip-2"); toca("Controle por IP", False, 2); foto(nome + "-ip-chave"); toca("Pronto|PRONTO", False, 8); foto(nome + "-ip")
+    t = " ".join(textos()); certo(f"{nome}: o endereço aparece na tela do jogo", "abra no navegador http://10.0.2.1" in t and ":47813" in t)
+    adb("forward", "tcp:47913", "tcp:47813"); adb("forward", "tcp:47914", "tcp:47814")
+    for segura in (False, True):
+        try:
+            p = Pagina(segura); h = p.abre(); certo(f"{nome}: a página {'segura' if segura else 'comum'} vem do aparelho: {len(h)} letras", "Controle do Forja" in h)
+            p.diz("ola\t" + ("ab" * 16 if segura else "cd" * 16) + "\t\tiPhone", "entra\t0,0,9.8"); viu = False
+            for _ in range(60):
+                p.diz("vivo")
+                if any(m.get("e") == "LIGADO" for m in p.l): break
+                if not viu and any("como controle?" in x for x in textos()): viu = True; foto(nome + "-ip-pergunta"); toca("Usar|USAR", False, 0)
+                time.sleep(.3)
+            if not certo(f"{nome}: a página {'segura' if segura else 'comum'} entrou: {p.l[-1:]}", any(m.get("e") == "LIGADO" for m in p.l)): continue
+            for k in range(4):
+                v = p.segura(1, lambda: ve(f"{nome}-ip-a-{k}"))
+                if bom(v): break
+            certo(f"{nome}: o A do navegador chega ao jogo: {v!r}", bom(v)); p.diz("sai"); time.sleep(2)
+        except Exception as e: certo(f"{nome}: o controle por IP falhou: {e!r}", False)
+    no_menu(nome + "-ip-sai"); toca("Controle por IP", False, 2); toca("Ele fica deitado.*|Ele vira o controle.*", False, 2); toca("Pronto|PRONTO", False, 4)
+    try: Pagina(False).abre(); certo(f"{nome}: com a chave desligada, a página some", False)
+    except Exception: certo(f"{nome}: com a chave desligada, a página some", True)
+    jogo_na_tela(proc)
+
+def chaves():
+    """Em Ajustes, Controles: uma chave para cada console com movimento"""
+    recomeca(); sh(f"su 0 am start -W -n {PAC}/app.forja.tela.PaginaControles", ok=False); time.sleep(4); foto("chaves"); certo("chaves: a página Controles tem a seção", acha("Controle por IP") is not None); foto("chaves-2")
+    for _ in range(2): sh("input swipe 540 1700 540 1100 300"); time.sleep(1)
+    foto("chaves-3"); t = textos(); certo(f"chaves: Switch, Wii e Wii U, e só eles: {t}", all(x in t for x in ("Nintendo Switch", "Wii", "Wii U")))
+
 def snes():
     if not abre_jogo("SNES", "(?i).*quatro.*jogadores.*, Super Nintendo", "snes", 14): return
     c = liga("snes", 4)
@@ -69,15 +117,16 @@ def gc_e_wii():
                 v = aperta(c, f"{nome}-a-{k}", lambda n: acesos(tira(n)), b="A")
                 if v == "1": break
             certo(f"{nome}: o A do celular é do jogador 1: {v!r}", v == "1"); desliga(nome, "dolphin", c)
+            if nome == "wii": por_ip(nome, "dolphin", lambda n: acesos(tira(n)), lambda v: v == "1")
         sai_do_jogo("dolphin")
 def wiiu():
     if not os.path.isdir(AQUI + "/prova-wiiu/saida/Quatro jogadores"): falhas.append("wiiu: a prova não compilou"); return
     if not abre_jogo("Wii U", "Quatro jogadores, Wii U", "wiiu", 45): return
-    c = liga("wiiu", 8)
+    c = liga("wiiu", 9)
     if c:
         v = aperta(c, "wiiu-a", cor, b="A"); certo(f"wiiu: o A do celular é o do GamePad: {v}", min(v[1]) > 180)
         v = aperta(c, "wiiu-direcional", cor, y2=1); certo(f"wiiu: o direcional da direita chega: {v}", min(v[1][:2]) > 180 and v[1][2] < 90)
-        desliga("wiiu", "wiiu", c)
+        desliga("wiiu", "wiiu", c); por_ip("wiiu", "wiiu", cor, lambda v: min(v[1]) > 180)
     sai_do_jogo("wiiu")
 def ps2():
     """Sem BIOS de verdade nenhum jogo de PS2 anda aqui: vê só o menu, a conversa com o celular e se o núcleo aguenta os botões"""
@@ -85,11 +134,11 @@ def ps2():
         recomeca(); toca("PS2", False, 5); return toca("God of War.*, PlayStation 2", espera=4) and toca("Jogar", False, 25)
     if not abre(): return
     # os recompiladores do motor usam instruções que o tradutor do Android virtual não tem, e o processo cai: aqui ele interpreta, e fica vivo para o menu
-    if not vivo(PAC + ":ps2"):
+    if not sh(f"pidof {PAC}:ps2", ok=False).strip():
         import html, shlex; P = f"/data/data/{PAC}/shared_prefs/ARMSX2.xml"; x = sh(f"cat {P}"); m = re.search(r'(<string name="config.global">)(.*?)(</string>)', x, re.S)
         k = json.loads(html.unescape(m[2])) if m else {}; k.update(vu1ThreadChoice=2, recEE=False, recIOP=False, recVU0=False, recVU1=False, enableFastmem=False); v = '<string name="config.global">' + html.escape(json.dumps(k)) + "</string>"
         x = x[:m.start()] + v + x[m.end():] if m else x.replace("</map>", v + "</map>"); open("/tmp/a.xml", "w").write(x); adb("push", "/tmp/a.xml", "/data/local/tmp/a.xml"); sh(f"am force-stop {PAC}; cat /data/local/tmp/a.xml > {P}"); abre()
-        diz(f"ps2 interpretado: {'vivo' if vivo(PAC + ':ps2') else 'caiu'}")
+        diz(f"ps2 interpretado: {'vivo' if sh(f"pidof {PAC}:ps2", ok=False).strip() else 'caiu'}")
     c = liga("ps2", 7)
     if c:
         aperta(c, "ps2-botoes", tira, b="A ZR clique2 cima", x=1, x2=-1); jogo_na_tela("ps2"); desliga("ps2", "ps2", c)
@@ -122,7 +171,7 @@ try:
     for a, b in (("GameCube", "Quatro jogadores de GameCube"), ("Wii", "Quatro jogadores so com botoes")): adb("push", f"{PROVAS}/{b}.dol", f"{D}/{a}/Jogos/")
     adb("push", AQUI + "/prova-wiiu/saida/Quatro jogadores", D + "/Wii U/Jogos/", t=300)
     adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); ponte.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")
-    for f in (snes, n64, gc_e_wii, wiiu, ps2, controle):
+    for f in (gc_e_wii, wiiu, chaves, ps2, snes, n64, controle):
         try: f()
         except Exception as e: import traceback; diz(traceback.format_exc()); falhas.append(f"{f.__name__} parou: {e!r}"); foto("parou")
     ponte.kill()

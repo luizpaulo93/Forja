@@ -4,6 +4,7 @@ package app.forja.movimento
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.drawable.GradientDrawable
 import android.net.wifi.WifiManager
 import android.os.Process
@@ -15,10 +16,18 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import app.forja.core.celular.Celulares
+import app.forja.core.celular.Certificado
+import app.forja.core.celular.Navegador
 import app.forja.core.celular.Recado
 import app.forja.tela.ComCelular
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import java.io.File
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -37,9 +46,16 @@ import java.util.concurrent.locks.LockSupport
 class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, private val jogo: String, private val console: Console) : Celulares.Dono {
     private val guardados = File(a.filesDir, "celulares.properties")
     private val desenho get() = console.desenho()
-    val celulares = Celulares(e.pessoas, Settings.Global.getString(a.contentResolver, Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL, jogo, desenho, this)
-    private val pilula = TextView(a).apply {
-        setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); gravity = Gravity.CENTER; maxWidth = dp(460)
+    val celulares by lazy { Celulares(e.pessoas, aparelho, jogo, desenho, this) }
+    private var paginas: Navegador? = null
+    private val aparelho = Settings.Global.getString(a.contentResolver, Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL
+    private val frase = TextView(a).apply { setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); gravity = Gravity.CENTER; maxWidth = dp(460) }
+    /** O endereço do controle por IP, para a câmera de qualquer celular */
+    private val quadro = ImageView(a).apply { visibility = View.GONE; contentDescription = "Código QR do controle por IP"; setBackgroundColor(-1); setPadding(dp(8), dp(8), dp(8), dp(8)) }
+    private var noQuadro = ""
+    private val pilula = LinearLayout(a).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+        addView(frase); addView(quadro, LinearLayout.LayoutParams(dp(148), dp(148)).apply { topMargin = dp(8) })
         setPadding(dp(16), dp(8), dp(16), dp(8)); isFocusable = false
         background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(0xD8101B2D.toInt()); setStroke(dp(1), 0xFF24405F.toInt()) }
     }
@@ -71,6 +87,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
             .getOrElse { Log.w("Forja", "celular: porta", it); diz("O Wi-Fi não abriu para o celular. Feche e abra o jogo"); return }
         porta = s
         celulares.desenho(desenho)
+        if (e.ip) Thread({ serve(s) }, "forja-paginas").start()   // o certificado nasce na primeira vez, e demora um pouco
         linhas = listOf(Thread({ escuta(s) }, "forja-celular"), Thread(::entrega, "forja-movimento")).onEach { it.start() }
         mostra()
     }
@@ -80,7 +97,8 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         val s = porta ?: return
         porta = null
         linhas.forEach { it.interrupt() }; linhas = emptyList()
-        Thread { celulares.tchau { q, p -> manda(s, q, p) }; s.close() }.start()
+        val n = synchronized(this) { paginas.also { paginas = null } }
+        Thread { celulares.tchau { q, p -> manda(s, q, p) }; s.close(); n?.close() }.start()
         runCatching { wifi?.release() }; runCatching { todos?.release() }; wifi = null; todos = null
         a.runOnUiThread { runCatching { pergunta?.dismiss() }; pergunta = null }
         console.ligados(BooleanArray(e.pessoas))
@@ -90,11 +108,45 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
     fun fecha() { para(); a.runOnUiThread { pilula.removeCallbacks(some); (pilula.parent as? ViewGroup)?.removeView(pilula) } }
 
     /** O Nunchuk entrou ou saiu: os botões do celular mudam junto */
-    fun refaz() { celulares.desenho(desenho) }
+    fun refaz() { celulares.desenho(desenho); paginas?.desenho(desenho) }
 
     // ---- A rede ----
 
-    private fun manda(s: DatagramSocket, quem: String, p: ByteArray) { enderecos[quem]?.let { runCatching { s.send(DatagramPacket(p, p.size, it)) } } }
+    /** O controle por IP: a página e a conversa dela com o jogo, só enquanto este jogo está na frente */
+    private fun serve(s: DatagramSocket) {
+        runCatching {
+            val p = Navegador::class.java.getResourceAsStream("pagina.html")!!.use { it.readBytes() }
+            val tls = runCatching { Certificado.contexto(File(a.filesDir, "controle-ip.p12")) }.onFailure { Log.w("Forja", "celular: página segura", it) }.getOrNull()
+            val n = Navegador(celulares, this, aparelho, jogo, desenho, senha(), p, tls) { if (console.naHora) entregador?.let(LockSupport::unpark) }
+            // o jogo de antes pode estar fechando a porta neste instante
+            for (i in 0..9) try { n.liga(); break } catch (x: java.net.BindException) { if (i == 9) throw x; Thread.sleep(300) }
+            val vale = synchronized(this) { (porta === s).also { if (it) paginas = n } }
+            if (!vale) { n.close(); return }
+            Log.i("Forja", "celular: controle por IP em ${endereco()}, página segura ${tls != null}")
+        }.onFailure { Log.w("Forja", "celular: controle por IP", it) }
+        a.runOnUiThread { if (porta === s) mostra() }
+    }
+    /** Vai dentro do código QR: quem o lê está diante da tela, e entra sem outra pergunta. É a mesma sempre, para o endereço guardado no celular continuar valendo */
+    private fun senha(): String {
+        val p = lista()
+        p.getProperty("senha-ip")?.let { return it }
+        val s = ByteArray(5).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        p.setProperty("senha-ip", s)
+        runCatching { guardados.outputStream().use { p.store(it, null) } }
+        return s
+    }
+    private fun endereco() = numero()?.let { "http://$it:${Navegador.PORTA}" }
+    private fun desenha(s: String) {
+        if (s == noQuadro) return
+        noQuadro = s
+        quadro.setImageBitmap(runCatching {
+            val m = QRCodeWriter().encode(s, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 0, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M))
+            val k = maxOf(1, dp(132) / m.width)
+            Bitmap.createBitmap(IntArray(m.width * k * m.height * k) { i -> if (m.get(i % (m.width * k) / k, i / (m.width * k) / k)) 0xFF0A1420.toInt() else -1 }, m.width * k, m.height * k, Bitmap.Config.ARGB_8888)
+        }.getOrNull())
+    }
+
+    private fun manda(s: DatagramSocket, quem: String, p: ByteArray) { if (Navegador.meu(quem)) paginas?.entrega(quem, p) else enderecos[quem]?.let { runCatching { s.send(DatagramPacket(p, p.size, it)) } } }
 
     private fun escuta(s: DatagramSocket) {
         runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY) }
@@ -169,19 +221,25 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         val falta = (0 until e.pessoas).filter { !celulares.ligado(it) }
         pilula.removeCallbacks(some)
         pilula.visibility = if (descansa) View.GONE else View.VISIBLE
+        val site = if (e.ip && paginas != null && falta.isNotEmpty()) endereco() else null
+        quadro.visibility = if (site == null) View.GONE else View.VISIBLE
+        if (site != null) desenha(site + "/#k=" + senha())
         if (falta.isEmpty()) {
-            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle" + if (Recado.deitado(desenho)) "" else ". A posição de agora é o meio da tela" else quem()
+            frase.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle" + if (Recado.deitado(desenho)) "" else ". A posição de agora é o meio da tela" else quem()
             pilula.postDelayed(some, 5000)
         } else {
             val ip = numero()
             val ligados = e.pessoas - falta.size
-            pilula.text = (if (e.pessoas == 1) "Esperando o celular. Abra nele o Forja Controle, no mesmo Wi-Fi" else if (ligados == 0) "Esperando os celulares, até ${e.pessoas}. Abra em cada um o Forja Controle, no mesmo Wi-Fi" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular. Abra nele" else "m mais ${falta.size} celulares. Abra neles"} o Forja Controle") +
+            if (site != null) {
+                val n = if (e.pessoas == 1) "Aponte a câmera do celular para o código" else if (ligados == 0) "Até ${e.pessoas} celulares: aponte a câmera de cada um para o código" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular" else "m mais ${falta.size} celulares"}: aponte a câmera para o código"
+                frase.text = "$n\nou abra no navegador $site"
+            } else frase.text = (if (e.pessoas == 1) "Esperando o celular. Abra nele o Forja Controle, no mesmo Wi-Fi" else if (ligados == 0) "Esperando os celulares, até ${e.pessoas}. Abra em cada um o Forja Controle, no mesmo Wi-Fi" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular. Abra nele" else "m mais ${falta.size} celulares. Abra neles"} o Forja Controle") +
                 if (ip == null) "" else "\nSe o celular não achar este aparelho, digite nele o endereço $ip"
             if (ligados > 0) pilula.postDelayed(some, 10_000)   // quem já ligou pode jogar, com o aviso fora da frente
         }
     }
     private fun quem() = (0 until e.pessoas).filter { celulares.ligado(it) }.joinToString { "Jogador ${it + 1}: ${celulares.nome(it)}" }
-    private fun diz(s: String) = a.runOnUiThread { pilula.removeCallbacks(some); pilula.visibility = View.VISIBLE; pilula.text = s }
+    private fun diz(s: String) = a.runOnUiThread { pilula.removeCallbacks(some); pilula.visibility = View.VISIBLE; quadro.visibility = View.GONE; frase.text = s }
     private fun numero(): String? = runCatching {
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
     }.getOrNull()

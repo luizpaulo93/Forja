@@ -44,13 +44,15 @@ public final class Recado {
     static final int POSICAO = 17, REGISTRO = 19, DOS_BOTOES = (1 << POSICAO) - 1 | CLIQUE2;
 
     /** Os desenhos de botões que o jogo pede ao celular */
-    public static final int WII = 0, WII_NUNCHUK = 1, WIIU = 2, SWITCH = 3, SNES = 4, N64 = 5, GAMECUBE = 6, PS2 = 7, COMPLETO = 8;
+    public static final int WII = 0, WII_NUNCHUK = 1, WIIU = 2, SWITCH = 3, SNES = 4, N64 = 5, GAMECUBE = 6, PS2 = 7, COMPLETO = 8, GAMEPAD = 9;
     /**
      * Os que se seguram deitados, com as duas mãos: só botões e direcionais, sem movimento. Os nomes dos botões de cada um:
      * SNES e COMPLETO (GamePad do Wii U, Pro Controller): X é UM, Y é DOIS, L e R são C e Z. N64: os C são UM (cima), DOIS (baixo), CLIQUE (esquerda) e CLIQUE2 (direita), L e R são C e Z, e o Z é ZL.
      * GAMECUBE: X é UM, Y é DOIS, L e R são ZL e ZR, e o Z é Z. PS2: ✕ A, ○ B, △ UM, □ DOIS, L1 C, R1 Z, L2 ZL, R2 ZR, L3 CLIQUE, R3 CLIQUE2
      */
-    public static boolean deitado(int desenho) { return desenho >= SNES && desenho <= COMPLETO; }
+    public static boolean deitado(int desenho) { return desenho >= SNES && desenho <= GAMEPAD; }
+    /** O celular manda as medidas dos sensores. O GAMEPAD é o único deitado que se mexe: os botões são os do COMPLETO, e as medidas vão nos eixos dele, x para a direita e y para o alto da tela */
+    public static boolean mexe(int desenho) { return !deitado(desenho) || desenho == GAMEPAD; }
 
     static ByteBuffer novo(int tipo) { return ByteBuffer.allocate(MAXIMO).put((byte) 'F').put((byte) 'J').put((byte) 'C').put((byte) VERSAO).put((byte) tipo); }
     static void poe(ByteBuffer b, String s) {

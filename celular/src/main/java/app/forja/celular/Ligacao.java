@@ -157,12 +157,18 @@ final class Ligacao implements SensorEventListener {
 
     // ---- Os sensores ----
 
+    /** 1 com o topo do celular para a esquerda de quem o segura deitado, e -1 para a direita */
+    volatile int lado = 1;
+    /** Nos eixos do GamePad: x para a direita e y para o alto da tela deitada */
+    private float[] deitados(float[] v) { int l = lado; return new float[] {-l * v[1], l * v[0], v[2]}; }
+    private void mede(long t, float[] a, float[] g) { if (controle.desenho() == Recado.GAMEPAD) controle.mede(t, deitados(a), deitados(g)); else controle.mede(t, a, g); }
+
     @Override public void onSensorChanged(SensorEvent e) {
         if (e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
             System.arraycopy(e.values, 0, forca, 0, 3);
             if (temGiro) return;
-            controle.mede(e.timestamp, forca, new float[3]);
-        } else controle.mede(e.timestamp, forca, e.values);
+            mede(e.timestamp, forca, new float[3]);
+        } else mede(e.timestamp, forca, e.values);
         controle.esperou(SystemClock.elapsedRealtimeNanos() - e.timestamp);
         // alguns aparelhos medem mais vezes do que se pede: as medidas vão todas, em no máximo 250 pacotes por segundo
         if (e.timestamp - mandei < 3_500_000L && e.timestamp >= mandei) return;

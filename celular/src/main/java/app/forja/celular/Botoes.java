@@ -110,6 +110,7 @@ final class Botoes extends View {
                 alavanca(w * .31f, h * .73f, Math.min(h * .22f, w * .1f)); alavanca(1, w * .69f, h * .73f, Math.min(h * .22f, w * .1f));
                 if (ps2) { barra("Select", MENOS, m - d(84), h * .28f, m - d(8), h * .28f + d(40)); barra("Start", MAIS, m + d(8), h * .28f, m + d(84), h * .28f + d(40)); }
                 else { bola("−", MENOS, m - d(40), h * .34f, p); bola("+", MAIS, m + d(40), h * .34f, p); }
+                if (desenho == GAMEPAD) bola("Centro", CENTRALIZA, m, h * .34f + d(62), d(30));
                 bola(ps2 ? "L3" : "LS", CLIQUE, w * .12f, h * .87f, p); bola(ps2 ? "R3" : "RS", CLIQUE2, w * .88f, h * .87f, p);
         }
     }

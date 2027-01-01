@@ -17,7 +17,7 @@ import dev.peanuts.ui.Sheet;
  */
 public final class ComCelular {
     private ComCelular() {}
-    private static final String CONTROLE = "camera-controle", CELULAR = "celular", QUANTOS = "celular-pessoas", NUNCHUK = "celular-nunchuk", TIPO = "celular-tipo";   // o primeiro nome é de quando havia a câmera, e fica para não perder a escolha
+    private static final String CONTROLE = "camera-controle", CELULAR = "celular", QUANTOS = "celular-pessoas", NUNCHUK = "celular-nunchuk", TIPO = "celular-tipo", IP = "celular-ip";   // o primeiro nome é de quando havia a câmera, e fica para não perder a escolha
     public static final String TITULO = "Celular como controle";
 
     /** O que vale num jogo aberto com celular */
@@ -31,8 +31,10 @@ public final class ComCelular {
         public final boolean danca;
         /** Só botões e direcionais, com o celular deitado: o controle do console, sem movimento */
         public final boolean completo;
-        public Escolha(int pessoas, boolean ajuda, boolean nunchuk, boolean danca, boolean completo) { this.pessoas = pessoas; this.ajuda = ajuda; this.nunchuk = nunchuk; this.danca = danca; this.completo = completo; }
-        public Escolha semMovimento() { return new Escolha(pessoas, ajuda, false, false, true); }
+        /** O controle por IP está ligado neste console: o jogo mostra o endereço, e qualquer navegador entra (app.forja.core.celular.Navegador) */
+        public final boolean ip;
+        public Escolha(int pessoas, boolean ajuda, boolean nunchuk, boolean danca, boolean completo, boolean ip) { this.pessoas = pessoas; this.ajuda = ajuda; this.nunchuk = nunchuk; this.danca = danca; this.completo = completo; this.ip = ip; }
+        public Escolha semMovimento() { return new Escolha(pessoas, ajuda, false, false, true, ip); }
     }
 
     private static Opcoes daSwitch, doPs2;
@@ -46,6 +48,15 @@ public final class ComCelular {
     }
     /** Os consoles em que o mesmo jogo pode ser jogado dos dois jeitos */
     private static boolean doisJeitos(Console k) { return k == Console.WIIU || k == Console.SWITCH; }
+    // ---- O controle por IP, uma chave para cada console ----
+
+    /** Só os consoles com jogos que usam o movimento do controle */
+    public static final Console[] COM_IP = {Console.SWITCH, Console.WII, Console.WIIU};
+    public static boolean temIp(Console k) { return java.util.Arrays.asList(COM_IP).contains(k); }
+    public static boolean porIp(Context c, Console k) { return temIp(k) && "1".equals(opcoes(c, k).proprio(null, IP)); }
+    /** Ligado, todo jogo deste console abre esperando o celular, e mostra o endereço */
+    public static void porIp(Context c, Console k, boolean liga) { opcoes(c, k).escreve(null, IP, liga ? "1" : null); }
+
     private static boolean completo(Context c, Console k, String chave, JogosDeMovimento.Perfil p) {
         if (k == Console.WII) return false;
         if (!doisJeitos(k)) return true;
@@ -53,15 +64,17 @@ public final class ComCelular {
         return v == null ? p == null : v.equals("botoes");
     }
 
-    /** null quando este jogo abre sem celular. Só vale o que a pessoa ligou neste jogo: não há um valor para todos */
+    /** null quando este jogo abre sem celular. Vale o que a pessoa escolheu neste jogo; sem escolha, o celular só entra onde o controle por IP está ligado no console */
     public static Escolha escolha(Context c, Console k, String chave, String nome) {
         if (chave == null || chave.isEmpty()) return null;
         Opcoes o = opcoes(c, k);
-        if (!"1".equals(o.proprio(chave, CELULAR))) return null;
+        String liga = o.proprio(chave, CELULAR);
+        boolean ip = porIp(c, k);
+        if (liga == null ? !ip : !liga.equals("1")) return null;
         JogosDeMovimento.Perfil p = perfil(k, chave, nome);
         boolean completo = completo(c, k, chave, p);
         int n = "234".indexOf(String.valueOf(o.proprio(chave, QUANTOS))) + 2;   // sem escolha, um
-        return new Escolha(n, !"outro".equals(o.proprio(chave, CONTROLE)), k == Console.WII && comNunchuk(o, chave, nome, p), !completo && p != null && p.danca, completo);
+        return new Escolha(n, !"outro".equals(o.proprio(chave, CONTROLE)), k == Console.WII && comNunchuk(o, chave, nome, p), !completo && p != null && p.danca, completo, ip);
     }
 
     /** Quase todo jogo de Wii vinha com o Nunchuk; os de festa e de dança, sem ele */
@@ -77,10 +90,11 @@ public final class ComCelular {
         Escolha e = escolha(a, k, chave, nome);
         boolean completo = completo(a, k, chave, perfil(k, chave, nome));
         Tela.linha(c, "motion", TITULO, completo ? "Ele fica deitado, com os botões deste console. Use o Forja Controle, no mesmo Wi-Fi" : "Ele vira o controle, com giroscópio e botões. Use o Forja Controle, no mesmo Wi-Fi", null).toggle(c.getContext(), e != null, (x, liga) -> {
-            opcoes(a, k).escreve(chave, CELULAR, liga ? "1" : null);
+            opcoes(a, k).escreve(chave, CELULAR, liga ? "1" : porIp(a, k) ? "0" : null);
             refaz.run();
         });
         if (e == null) return;
+        if (temIp(k)) Tela.linha(c, "link", "Controle por IP", e.ip ? "Ligado em todos os jogos deste console. O endereço e o código QR aparecem na tela do jogo" : "Para iPhone ou Android, sem instalar nada. Vale para todos os jogos deste console", null).toggle(c.getContext(), e.ip, (x, liga) -> { porIp(a, k, liga); if (!liga) opcoes(a, k).escreve(chave, CELULAR, "1"); refaz.run(); });
         if (e.danca && k != Console.WIIU) Tela.linha(c, "info", "Como segurar para dançar", "Na mão direita, braço solto, celular de lado, com o topo para a frente. " + (k == Console.WII ? "Nos menus, aponte o topo para a tela do jogo" : "Nos menus, use o direcional na tela dele"), null);
         escolhe(a, c, "users", "Celulares", new String[] {"Um", "Dois, um por jogador", "Três, um por jogador", "Quatro, um por jogador"}, e.pessoas - 1, w -> opcoes(a, k).escreve(chave, QUANTOS, w == 0 ? null : String.valueOf(w + 1)), refaz);
         if (doisJeitos(k)) escolhe(a, c, "motion", "Jeito de jogar", new String[] {"Com movimento, celular na mão", "Com todos os botões, celular deitado"}, e.completo ? 1 : 0, w -> opcoes(a, k).escreve(chave, TIPO, w == 1 ? "botoes" : "mexe"), refaz);

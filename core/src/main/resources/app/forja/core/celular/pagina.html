@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+O controle no navegador. Os desenhos dos botões são os do Forja Controle (celular/Botoes.java): quem muda um muda o outro. -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A1420"><title>Controle do Forja</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0A1420;color:#EAF4FF;font:16px/1.45 system-ui,-apple-system,Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#inicio{position:fixed;inset:0;overflow:auto;touch-action:pan-y;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;gap:14px}
+#inicio>*{max-width:440px;width:100%}
+h1{font-size:24px;margin:0;line-height:1.25}p{margin:0;color:#A9C3DD}
+button{font:600 17px system-ui,-apple-system,Roboto,sans-serif;color:#EAF4FF;background:#16293F;border:1px solid #2C4D70;border-radius:16px;padding:15px 18px;touch-action:manipulation}
+button.sim{background:#2E9BFF;border-color:#2E9BFF;color:#07121F}button:active{opacity:.8}
+#codigo{font-size:52px;font-weight:700;letter-spacing:10px;color:#EAF4FF}
+ol{margin:0;padding:14px 14px 14px 34px;text-align:left;background:#101E30;border-radius:16px;color:#C9DDF0}li+li{margin-top:6px}
+#mesa{position:fixed;left:0;top:0;transform-origin:0 0;display:none}
+#topo{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 10px}
+#diz{flex:1;font-size:13px;line-height:1.3;color:#A9C3DD;overflow:hidden}
+#topo button{font-size:14px;padding:8px 14px;border-radius:12px;min-height:38px;touch-action:none}
+canvas{position:absolute;left:0;top:46px;touch-action:none}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="inicio"><h1 id="titulo">Procurando o jogo…</h1><p id="texto"></p><div id="codigo" hidden></div><ol id="passos" hidden></ol><button id="um" class="sim" hidden></button><button id="dois" hidden></button></div>
+<div id="mesa"><div id="topo"><div id="diz"></div><button id="menor" hidden>Menor</button><button id="maior" hidden>Maior</button><button id="original" hidden>Original</button><button id="ajuste" aria-label="Mudar o lugar e o tamanho dos botões">✎</button><button id="sair">Sair</button></div><canvas id="tela"></canvas></div>
+<script>
+"use strict";
+const $=q=>document.getElementById(q), E=document.documentElement;
+const A=1,B=2,UM=4,DOIS=8,MENOS=16,MAIS=32,CASA=64,CIMA=128,BAIXO=256,ESQ=512,DIR=1024,C=2048,Z=4096,CENTRO=8192,ZL=16384,ZR=32768,CLIQUE=65536,CLIQUE2=1<<21;
+const WII=0,WII_NUNCHUK=1,SWITCH=3,SNES=4,N64=5,GAMECUBE=6,PS2=7,COMPLETO=8,GAMEPAD=9,ALAVANCA=1<<30,ALAVANCA2=1<<29,CRUZ=CIMA|BAIXO|ESQ|DIR;
+const deitado=d=>d>=SNES&&d<=GAMEPAD, mexe=d=>!deitado(d)||d===GAMEPAD;
+const segura=location.protocol==="https:", apple=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1;
+const guarda={le:k=>{try{return localStorage.getItem(k)}catch(e){return null}},poe:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+// ---- Quem é este navegador ----
+const daqui=new URLSearchParams(location.hash.slice(1)), hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+let eu=daqui.get("e")||guarda.le("eu"); if(!/^[0-9a-f]{32}$/.test(eu||"")) eu=hex(); guarda.poe("eu",eu);
+const senha=(daqui.get("k")||guarda.le("senha")||"").replace(/[^a-z0-9]/g,""); guarda.poe("senha",senha);
+const nome=apple?(/iPad|Mac/.test(navigator.userAgent)?"iPad":"iPhone"):((/Android[^;]*; ([^;)]+?)( Build|[;)])/.exec(navigator.userAgent)||[])[1]||"Celular").replace(/^K$/,"Android");
+
+// ---- A conversa: WebSocket, ou pedidos curtos onde ele não abre ----
+let ws=null,curto=false,sessao=hex(),noAr=false,fila=[],falhas=0,ultimoEstado=null,vivo=0;
+const letras=new TextEncoder();
+function abre(){
+  if(curto) return;
+  let w,ok=false;
+  try{w=new WebSocket((segura?"wss://":"ws://")+location.host+"/ws")}catch(e){curto=true;apresenta();return}
+  w.binaryType="arraybuffer"; ws=w;
+  const prazo=setTimeout(()=>{if(!ok){w.onclose=null;try{w.close()}catch(e){}naoAbriu()}},3000);
+  w.onopen=()=>{ok=true;falhas=0;clearTimeout(prazo);apresenta()};
+  w.onmessage=e=>{vivo=performance.now();chegou(JSON.parse(e.data))};
+  w.onclose=()=>{clearTimeout(prazo);ws=null;if(ok){caiu();setTimeout(abre,500)}else naoAbriu()};
+}
+/** O navegador não abriu o WebSocket ou o jogo saiu do ar? Um pedido curto diz qual dos dois */
+async function naoAbriu(){ws=null;if(jogo&&!quero){jogo=null;espera()}
+  if(++falhas>=2)try{const r=await fetch("/x?"+sessao,{method:"POST",body:new Uint8Array(0),cache:"no-store"});if(r.ok){curto=true;falhas=0;apresenta();return}}catch(e){}
+  setTimeout(abre,700)}
+function apresenta(){texto("ola\t"+eu+"\t"+senha+"\t"+nome)}
+function poe(tipo,b){const r=new Uint8Array(3+b.length);r[0]=tipo;r[1]=b.length>>8;r[2]=b.length;r.set(b,3);return r}
+function texto(s){if(ws){if(ws.readyState===1)ws.send(s)}else if(curto){fila.push(poe(1,letras.encode(s)));leva()}}
+function estado(b){
+  if(ws){if(ws.readyState===1&&ws.bufferedAmount<4000){ws.send(b);return true}return false}
+  if(!curto)return false;
+  ultimoEstado=new Uint8Array(b);leva();return true}
+async function leva(){
+  if(noAr)return; noAr=true;
+  try{while(fila.length||ultimoEstado){
+    const l=fila;fila=[];if(ultimoEstado){l.push(poe(2,ultimoEstado));ultimoEstado=null}
+    const t=new Uint8Array(l.reduce((n,x)=>n+x.length,0));let i=0;for(const x of l){t.set(x,i);i+=x.length}
+    const r=await fetch("/x?"+sessao,{method:"POST",body:t,cache:"no-store"});if(!r.ok)throw 0;
+    const ms=await r.json();vivo=performance.now();falhas=0;for(const m of ms)chegou(m)}
+  }catch(e){if(++falhas>=3){falhas=0;sessao=hex();caiu();setTimeout(apresenta,1000)}}
+  noAr=false;
+}
+
+// ---- Os sensores ----
+let liberado=false,temMedida=false,temGiro=false,medidas=[],lembra=[],tranca=null;
+function mede(e){
+  const a=e.accelerationIncludingGravity,g=e.rotationRate;if(!a||a.x==null)return;
+  // o iPhone dá a força com o sinal trocado: parado na mesa, z é -9,8 nele e +9,8 no Android
+  const s=apple?-1:1,k=Math.PI/180,ok=g&&g.alpha!=null&&!isNaN(g.alpha),v=[a.x*s,a.y*s,a.z*s,ok?g.alpha*k:0,ok?g.beta*k:0,ok?g.gamma*k:0];
+  if(v.some(x=>!isFinite(x)))return;
+  temMedida=true;temGiro=temGiro||ok;
+  let t=e.timeStamp;const agora=performance.now();if(!(t>agora-500&&t<=agora))t=agora;
+  const u=lembra[lembra.length-1];if(u&&t<=u.t)t=u.t+.01;
+  lembra.push({t,v});while(lembra.length>90)lembra.shift();
+  if(dentro){medidas.push({t,v});while(medidas.length>12)medidas.shift();manda()}
+}
+/** A força de logo antes do toque, que empurra o celular */
+function posicao(){
+  if(!lembra.length)return null;const fim=lembra[lembra.length-1].t;
+  let l=lembra.filter(x=>fim-x.t<400&&fim-x.t>=60);if(!l.length)l=lembra;
+  return[0,1,2].map(i=>l.reduce((s,x)=>s+x.v[i],0)/l.length)}
+function ouve(){if(!liberado){liberado=true;addEventListener("devicemotion",mede)}}
+const pedeLicenca=segura&&typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function";
+async function licenca(){
+  if(!segura||typeof DeviceMotionEvent==="undefined")return false;
+  if(pedeLicenca){let r;try{r=await DeviceMotionEvent.requestPermission()}catch(e){r="?"}if(r!=="granted")return false}
+  ouve();for(let i=0;i<15&&!temMedida;i++)await new Promise(f=>setTimeout(f,60));
+  return temMedida}
+async function acordado(){try{tranca=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dentro)acordado();if(document.hidden)solta()});
+
+// ---- As telas ----
+let jogo=null,quero=false,dentro=false,minha=null,desenho=-1,jogador=0,soBotoes=false,entrou=0,atraso=-1,volta=[];
+function mostra(t,x,um,dois,passos,codigo){
+  $("inicio").hidden=false;$("mesa").style.display="none";$("titulo").textContent=t;$("texto").textContent=x||"";$("texto").hidden=!x;
+  $("codigo").hidden=!codigo;$("codigo").textContent=codigo||"";$("passos").hidden=!passos;$("passos").replaceChildren(...(passos||[]).map(s=>{const l=document.createElement("li");l.textContent=s;return l}));
+  for(const[q,b]of[["um",um],["dois",dois]]){const e=$(q);e.hidden=!b;e.onclick=null;if(b){e.textContent=b[0];e.onclick=b[1]}}}
+function espera(){
+  if(!jogo){mostra("Procurando o jogo…","Deixe o jogo aberto no tablet, com o controle por IP ligado, e os dois no mesmo Wi-Fi.");return}
+  const t=jogo.jogo?jogo.jogo:"Jogo aberto em "+jogo.aparelho;
+  if(!mexe(jogo.d)){mostra(t,"Segure o celular deitado, com as duas mãos.",["Entrar",entra]);return}
+  if(soBotoes){mostra(t,"Sem movimento: só os botões e os direcionais.",["Entrar",entra],["Usar o movimento",()=>{soBotoes=false;espera()}]);return}
+  if(!segura&&jogo.segura){
+    mostra(t,"Este jogo usa o movimento do celular, e o navegador só o libera numa página segura. Ele vai avisar que a conexão não é particular: o endereço é o do seu próprio tablet, dentro da sua casa.",
+      ["Continuar",()=>{location.href="https://"+location.hostname+":"+jogo.segura+"/#k="+senha+"&e="+eu}],["Jogar só com os botões",()=>{soBotoes=true;espera()}],
+      apple?["Toque em Continuar.","No aviso, toque em Mostrar Detalhes.","Toque em visitar este site e confirme."]:["Toque em Continuar.","No aviso, toque em Avançado.","Toque em Ir para o endereço do tablet."]);return}
+  if(!liberado||!temMedida){mostra(t,apple?"Toque em Liberar o movimento e depois em Permitir.":"",["Liberar o movimento",async()=>{
+      if(await licenca())espera();else mostra(t,apple?"O iPhone não liberou o movimento. Feche esta aba, abra o endereço de novo e toque em Permitir.":"Este celular não entregou o movimento ao navegador. Use o Forja Controle, ou jogue só com os botões.",["Tentar de novo",espera],["Jogar só com os botões",()=>{soBotoes=true;espera()}])}],
+      ["Jogar só com os botões",()=>{soBotoes=true;espera()}]);return}
+  mostra(t,jogo.d===GAMEPAD?"Toque em Entrar e segure o celular deitado, como vai jogar. A posição em que ele ficar é o centro, e o botão Centro acerta de novo.":"Fique na posição de jogar e toque em Entrar. Ela vira o meio da tela até você sair.",["Entrar",entra])}
+function entra(){
+  minha=mexe(jogo.d)&&!soBotoes?posicao():null;quero=true;dentro=false;volta=[];atraso=-1;medidas=[];
+  if(!apple&&E.requestFullscreen)E.requestFullscreen({navigationUI:"hide"}).catch(()=>{});
+  acordado();pede();mostra("Entrando…","",null,["Voltar",sai])}
+const pede=()=>texto("entra\t"+(minha?minha.map(x=>x.toFixed(4)).join(","):""));
+function sai(){solta();texto("sai");quero=dentro=false;ajusta(false);try{tranca&&tranca.release()}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});espera()}
+function caiu(){dentro=false;if(quero)mostra("Voltando ao jogo…","O Wi-Fi ou o jogo parou de responder. Você entra de novo sozinho, na mesma posição.",null,["Sair",sai]);else{jogo=null;espera()}}
+function chegou(m){
+  if(m.t==="jogo"){
+    const mudou=!jogo||jogo.d!==m.d||jogo.jogo!==m.jogo;jogo=m;
+    if(quero&&!dentro)pede();else if(!quero&&mudou)espera();return}
+  if(m.t==="eco"){const v=performance.now()-m.h;if(v>=0&&v<2000){volta.push(v/2+m.fila);if(volta.length>20)volta.shift();atraso=Math.round([...volta].sort((a,b)=>a-b)[volta.length>>1]);cabeca()}return}
+  if(m.t==="fim"){dentro=false;return}
+  if(m.t!=="estado"||!quero)return;
+  if(m.e==="LIGADO"){const novo=!dentro;dentro=true;jogador=m.j;entrou=novo?performance.now():entrou;if(novo||desenho!==m.d){desenho=m.d;$("inicio").hidden=true;$("mesa").style.display="block";vira()}cabeca();manda()}
+  else if(m.e==="PEDINDO"){if(m.codigo)mostra("Confira o código","Ele também aparece na tela do jogo. Se for igual, toque em Usar lá. É só na primeira vez.",null,["Cancelar",sai],null,m.codigo)}
+  else if(m.e==="ACABOU"||m.e==="PROCURANDO"){dentro=false;caiu();setTimeout(()=>{if(quero&&!dentro)pede()},1500)}
+  else{quero=dentro=false;mostra(m.e==="CHEIO"?"Os lugares já têm dono":m.e==="RECUSADO"?"O jogo recusou este celular":"Versão diferente",m.e==="CHEIO"?"Aumente o número de celulares no menu do jogo, em Celular como controle.":m.e==="RECUSADO"?"Abra o endereço de novo, pelo código QR que aparece na tela do jogo.":"Atualize o Forja no tablet.",["Voltar",espera])}}
+function cabeca(){
+  const d=atraso<0?"":" · "+atraso+" ms",n=performance.now()-entrou<8000&&minha&&desenho!==GAMEPAD;
+  $("diz").textContent=arruma_?"Arraste um botão. Use dois dedos para o tamanho.":"Jogador "+jogador+(jogo&&jogo.aparelho?" em "+jogo.aparelho:"")+d+(n?". Esta posição é o meio da tela":"")}
+setInterval(()=>{if(dentro){texto("eco\t"+performance.now().toFixed(2));cabeca()}else if(curto)texto("vivo")},500);
+setInterval(()=>{if(dentro)manda();else if(ws&&ws.readyState===1)texto("vivo")},200);
+setInterval(()=>{if(quero&&!dentro&&(ws||curto)&&jogo)pede()},4000);
+
+// ---- O desenho dos botões ----
+let W=0,H=0,giro=0,pecas=[],ajustando=false,arruma_=false,escolhida=null,dedo=null,pinca=0,tamAntes=1;
+const cv=$("tela"),cx=cv.getContext("2d"),al=[{q:null,id:null,x:0,y:0},{q:null,id:null,x:0,y:0}];let botoes=0,enviado="",dedos=new Map();
+const angulo=()=>{const a=screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation||0;return(a+360)%360};
+/** A tela acompanha a mão, e não o giro automático: em pé para o Wii e o Joy-Con, deitada para os outros */
+function vira(){
+  const w=innerWidth,h=innerHeight,deita=deitado(desenho),larga=w>h,m=$("mesa").style;
+  if(deita===larga){giro=0;W=w;H=h;m.transform="none"}
+  else if(deita||angulo()===270){giro=90;W=h;H=w;m.transform="translate("+w+"px,0) rotate(90deg)"}
+  else{giro=-90;W=h;H=w;m.transform="translate(0,"+h+"px) rotate(-90deg)"}
+  m.width=W+"px";m.height=H+"px";
+  const e=getComputedStyle(E),s=q=>parseFloat(e.getPropertyValue(q))||0,f={t:s("--t"),r:s("--r"),b:s("--b"),l:s("--l")},l=giro===0?f:giro===90?{t:f.r,r:f.b,b:f.l,l:f.t}:{t:f.l,r:f.t,b:f.r,l:f.b};
+  const t=$("topo").style;t.top=l.t+"px";t.paddingLeft=10+l.l+"px";t.paddingRight=10+l.r+"px";
+  const cw=W-l.l-l.r,ch=H-46-l.t-l.b,p=devicePixelRatio||1;
+  cv.style.left=l.l+"px";cv.style.top=46+l.t+"px";cv.style.width=cw+"px";cv.style.height=ch+"px";cv.width=Math.round(cw*p);cv.height=Math.round(ch*p);cx.setTransform(p,0,0,p,0,0);
+  L={x:l.l,y:46+l.t,w:cw,h:ch};arruma()}
+let L={x:0,y:0,w:0,h:0};
+E.style.setProperty("--t","env(safe-area-inset-top)");E.style.setProperty("--r","env(safe-area-inset-right)");E.style.setProperty("--b","env(safe-area-inset-bottom)");E.style.setProperty("--l","env(safe-area-inset-left)");
+const local=(x,y)=>{let a=x,b=y;if(giro===90){a=y;b=innerWidth-x}else if(giro===-90){a=innerHeight-y;b=x}return[a-L.x,b-L.y]};
+for(const q of["resize","orientationchange"])addEventListener(q,()=>{if(dentro)setTimeout(vira,80)});
+
+function peca(chave,x,y){const q={chave,x0:x,y0:y,x,y,tam:1,um:[],b:[1e9,1e9,-1e9,-1e9]};pecas.push(q);return q}
+function poeUm(q,n,bit,r,red){q.um.push({n,bit,b:r,red,r:r});q.b=[Math.min(q.b[0],r[0]),Math.min(q.b[1],r[1]),Math.max(q.b[2],r[2]),Math.max(q.b[3],r[3])]}
+const bola=(n,bit,x,y,r)=>poeUm(peca(bit,x,y),n,bit,[-r,-r,r,r],true);
+const barra=(n,bit,x0,y0,x1,y1)=>{const w=(x1-x0)/2,h=(y1-y0)/2;poeUm(peca(bit,x0+w,y0+h),n,bit,[-w,-h,w,h],false)};
+function cruz(x,y,k){const q=peca(CRUZ,x,y);poeUm(q,"▲",CIMA,[-k,-3*k,k,-k]);poeUm(q,"▼",BAIXO,[-k,k,k,3*k]);poeUm(q,"◀",ESQ,[-3*k,-k,-k,k]);poeUm(q,"▶",DIR,[k,-k,3*k,k])}
+const alav=(i,x,y,r)=>{const q=al[i].q=peca(i?ALAVANCA2:ALAVANCA,x,y);q.b=[-r,-r,r,r]};
+const quatro=(x,y,r,k,c,b,e,d,bc,bb,be,bd)=>{bola(c,bc,x,y-k,r);bola(b,bb,x,y+k,r);bola(e,be,x-k,y,r);bola(d,bd,x+k,y,r)};
+const min=Math.min,max=Math.max;
+function arruma(){
+  pecas=[];escolhida=null;for(const a of al){a.q=null;a.id=null;a.x=a.y=0}dedos.clear();
+  const w=L.w,h=L.h,m=w/2;if(w<50||h<50||desenho<0)return;let g=14;
+  if(deitado(desenho)){
+    g=10;const t=h*.14,b=min(w*.17,150),r=min(h*.095,w*.05),k=r*1.75,p=22,ps=desenho===PS2;
+    if(desenho===SNES){barra("L",C,g,g,g+1.4*b,g+t);barra("R",Z,w-g-1.4*b,g,w-g,g+t);cruz(w*.17,h*.58,min(h*.11,w*.05));quatro(w*.83,h*.58,r*1.15,k*1.15,"X","B","Y","A",UM,B,DOIS,A);barra("Select",MENOS,m-84,h*.82,m-8,h*.82+40);barra("Start",MAIS,m+8,h*.82,m+84,h*.82+40)}
+    else if(desenho===N64){barra("Z",ZL,g,g,g+b,g+t);barra("L",C,2*g+b,g,2*g+1.7*b,g+t);barra("R",Z,w-g-b,g,w-g,g+t);cruz(w*.12,h*.42,min(h*.07,w*.032));alav(0,w*.31,h*.7,min(h*.25,w*.12));quatro(w*.87,h*.42,r*.85,k*.85,"C▲","C▼","C◀","C▶",UM,DOIS,CLIQUE,CLIQUE2);bola("A",A,w*.74,h*.82,r*1.2);bola("B",B,w*.65,h*.62,r*1.2);barra("Start",MAIS,m-40,h*.3,m+40,h*.3+40)}
+    else if(desenho===GAMECUBE){barra("L",ZL,g,g,g+b,g+t);barra("R",ZR,w-g-b,g,w-g,g+t);barra("Z",Z,w-2*g-1.7*b,g,w-2*g-b,g+t);alav(0,w*.14,h*.45,min(h*.23,w*.11));cruz(w*.32,h*.77,min(h*.068,w*.032));bola("A",A,w*.85,h*.5,r*1.35);bola("B",B,w*.76,h*.64,r*.9);bola("X",UM,w*.945,h*.44,r*.9);bola("Y",DOIS,w*.83,h*.26,r*.9);alav(1,w*.64,h*.78,min(h*.19,w*.09));barra("Start",MAIS,m-40,h*.3,m+40,h*.3+40)}
+    else{barra(ps?"L2":"ZL",ZL,g,g,g+b,g+t);barra(ps?"L1":"L",C,2*g+b,g,2*g+2*b,g+t);barra(ps?"R1":"R",Z,w-2*g-2*b,g,w-2*g-b,g+t);barra(ps?"R2":"ZR",ZR,w-g-b,g,w-g,g+t);cruz(w*.12,h*.44,min(h*.07,w*.032));
+      if(ps)quatro(w*.87,h*.44,r,k,"△","✕","□","○",UM,A,DOIS,B);else quatro(w*.87,h*.44,r,k,"X","B","Y","A",UM,B,DOIS,A);
+      alav(0,w*.31,h*.73,min(h*.22,w*.1));alav(1,w*.69,h*.73,min(h*.22,w*.1));
+      if(ps){barra("Select",MENOS,m-84,h*.28,m-8,h*.28+40);barra("Start",MAIS,m+8,h*.28,m+84,h*.28+40)}else{bola("−",MENOS,m-40,h*.34,p);bola("+",MAIS,m+40,h*.34,p)}
+      if(desenho===GAMEPAD)bola("Centro",CENTRO,m,h*.34+62,30);
+      bola(ps?"L3":"LS",CLIQUE,w*.12,h*.87,p);bola(ps?"R3":"RS",CLIQUE2,w*.88,h*.87,p)}
+  }else if(desenho===SWITCH){
+    const t=(w-5*g)/4;barra("ZL",ZL,g,h*.01,g+t,h*.085);barra("L",C,2*g+t,h*.01,2*g+2*t,h*.085);barra("R",Z,3*g+2*t,h*.01,3*g+3*t,h*.085);barra("ZR",ZR,4*g+3*t,h*.01,w-g,h*.085);
+    bola("−",MENOS,w*.13,h*.16,25);bola("+",MAIS,w*.87,h*.16,25);alav(0,m,h*.78,min(w*.32,h*.17));bola("Clique",CLIQUE,w*.89,h*.95,25);
+    const r=min(w*.13,h*.07),k=r*1.75,y=h*.36;bola("X",UM,m,y-k,r);bola("Y",DOIS,m-k,y,r);bola("A",A,m+k,y,r);bola("B",B,m,y+k,r)
+  }else if(desenho===WII_NUNCHUK){
+    alav(0,w*.3,h*.14,min(w*.22,h*.11));bola("C",C,w*.76,h*.07,32);barra("Z",Z,w*.58,h*.15,w-g,h*.25);cruz(w*.27,h*.42,min(w*.08,h*.04));bola("A",A,w*.74,h*.42,min(w*.19,h*.1));
+    bola("−",MENOS,w*.2,h*.6,24);bola("Home",CASA,m,h*.6,26);bola("+",MAIS,w*.8,h*.6,24);barra("B",B,g,h*.68,w-g,h*.82);bola("1",UM,w*.2,h*.92,28);bola("Centro",CENTRO,m,h*.92,30);bola("2",DOIS,w*.8,h*.92,28)
+  }else{
+    cruz(m,h*.14,min(w*.1,h*.043));bola("A",A,m,h*.4,min(w*.23,h*.115));bola("−",MENOS,w*.2,h*.59,26);bola("Home",CASA,m,h*.59,28);bola("+",MAIS,w*.8,h*.59,26);barra("B",B,g,h*.68,w-g,h*.82);
+    bola("1",UM,w*.2,h*.92,30);bola("Centro",CENTRO,m,h*.92,30);bola("2",DOIS,w*.8,h*.92,30)}
+  let l=[];try{l=JSON.parse(guarda.le("desenho "+desenho)||"[]")}catch(e){}
+  for(const[c,x,y,t]of l)for(const q of pecas)if(q.chave===c&&isFinite(x+y+t)){q.x=x*w;q.y=y*h;q.tam=max(.6,min(1.8,t))}
+  for(const q of pecas)assenta(q);pinta()}
+const naTela=(b,q)=>[q.x+b[0]*q.tam,q.y+b[1]*q.tam,q.x+b[2]*q.tam,q.y+b[3]*q.tam];
+function assenta(q){
+  q.tam=min(q.tam,L.w/(q.b[2]-q.b[0]),L.h/(q.b[3]-q.b[1]));const t=q.tam;
+  q.x=max(-q.b[0]*t,min(L.w-q.b[2]*t,q.x));q.y=max(-q.b[1]*t,min(L.h-q.b[3]*t,q.y));q.r=naTela(q.b,q);for(const u of q.um)u.r=naTela(u.b,q)}
+function guardaDesenho(){guarda.poe("desenho "+desenho,JSON.stringify(pecas.filter(q=>Math.abs(q.x-q.x0)>.5||Math.abs(q.y-q.y0)>.5||q.tam!==1).map(q=>[q.chave,q.x/L.w,q.y/L.h,q.tam])))}
+/** Quanto falta para o dedo chegar ao botão; dentro dele, menos do que zero */
+function fora(r,x,y,red){const X=(r[0]+r[2])/2,Y=(r[1]+r[3])/2;if(red)return Math.hypot(x-X,y-Y)-(r[2]-r[0])/2;const a=Math.abs(x-X)-(r[2]-r[0])/2,b=Math.abs(y-Y)-(r[3]-r[1])/2;return a<=0&&b<=0?max(a,b):Math.hypot(max(0,a),max(0,b))}
+function pinta(){
+  cx.clearRect(0,0,L.w,L.h);cx.textAlign="center";cx.textBaseline="middle";
+  const forma=(r,red,k)=>{cx.beginPath();if(red)cx.arc((r[0]+r[2])/2,(r[1]+r[3])/2,(r[2]-r[0])/2,0,7);else{const a=min(k,(r[3]-r[1])/3);cx.moveTo(r[0]+a,r[1]);cx.arcTo(r[2],r[1],r[2],r[3],a);cx.arcTo(r[2],r[3],r[0],r[3],a);cx.arcTo(r[0],r[3],r[0],r[1],a);cx.arcTo(r[0],r[1],r[2],r[1],a);cx.closePath()}};
+  for(const q of pecas){
+    for(const u of q.um){const s=botoes&u.bit,h=u.r[3]-u.r[1];forma(u.r,u.red,16);cx.fillStyle=s?"#2E9BFF":"#16293F";cx.fill();cx.lineWidth=1.5;cx.strokeStyle=s?"#9ED2FF":"#2C4D70";cx.stroke();
+      cx.fillStyle=s?"#07121F":"#EAF4FF";cx.font="500 "+(u.n.length>2?13*q.tam:min(30*q.tam,h*.42))+"px system-ui,-apple-system,Roboto,sans-serif";cx.fillText(u.n+(/[▲▼◀▶]/.test(u.n)?"\uFE0E":""),(u.r[0]+u.r[2])/2,(u.r[1]+u.r[3])/2)}
+    for(const a of al)if(a.q===q){const R=(q.r[2]-q.r[0])/2;cx.beginPath();cx.arc(q.x,q.y,R,0,7);cx.fillStyle="#101E30";cx.fill();cx.lineWidth=1.5;cx.strokeStyle="#2C4D70";cx.stroke();cx.beginPath();cx.arc(q.x+a.x*R*.6,q.y-a.y*R*.6,R*.45,0,7);cx.fillStyle=a.id!=null?"#2E9BFF":"#2C4D70";cx.fill()}
+    if(arruma_){forma([q.r[0]-4,q.r[1]-4,q.r[2]+4,q.r[3]+4],false,10);cx.lineWidth=q===escolhida?3:1;cx.strokeStyle=q===escolhida?"#FFB020":"#5C86B0";cx.stroke()}}}
+function dedosNaMesa(e){
+  e.preventDefault();
+  if(arruma_){arrasta(e);return}
+  for(const t of e.changedTouches){const[x,y]=local(t.clientX,t.clientY);
+    if(e.type==="touchstart"){for(const a of al){if(!a.q||a.id!=null)continue;const f=fora(a.q.r,x,y,true);let dela=f<(a.q.r[2]-a.q.r[0])*.2;if(dela&&f>0)for(const o of pecas)for(const u of o.um)if(fora(u.r,x,y,u.red)<=0)dela=false;if(dela){a.id=t.identifier;break}}dedos.set(t.identifier,[x,y])}
+    else if(e.type==="touchmove"){if(dedos.has(t.identifier))dedos.set(t.identifier,[x,y])}
+    else{dedos.delete(t.identifier);for(const a of al)if(a.id===t.identifier){a.id=null;a.x=a.y=0}}}
+  let b=0;
+  for(const[i,[x,y]]of dedos){const a=al.find(a=>a.id===i);
+    if(a&&a.q){const R=(a.q.r[2]-a.q.r[0])/2;let u=(x-a.q.x)/R,v=(a.q.y-y)/R;const n=Math.hypot(u,v);if(n>1){u/=n;v/=n}a.x=u;a.y=v;continue}
+    let perto=null,falta=14;for(const o of pecas)for(const u of o.um){const f=fora(u.r,x,y,u.red);if(f<falta){falta=f;perto=u}}if(perto)b|=perto.bit}
+  if(b&~botoes&&navigator.vibrate)navigator.vibrate(8);
+  botoes=b;pinta();manda()}
+function solta(){dedos.clear();for(const a of al){a.id=null;a.x=a.y=0}botoes=0;if(dentro){pinta();manda()}}
+for(const q of["touchstart","touchmove","touchend","touchcancel"])cv.addEventListener(q,dedosNaMesa,{passive:false});
+for(const q of["gesturestart","contextmenu","dblclick"])document.addEventListener(q,e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(dentro)e.preventDefault()},{passive:false});
+
+/** No ajuste o jogo não recebe botão nenhum */
+function ajusta(s){if(s===arruma_)return;solta();if(arruma_)guardaDesenho();arruma_=s;escolhida=null;for(const q of["menor","maior","original"])$(q).hidden=!s;$("sair").hidden=s;$("ajuste").textContent=s?"Pronto":"✎";cabeca();pinta()}
+const cresce=v=>{if(!escolhida){$("diz").textContent="Toque primeiro num botão.";return}escolhida.tam=max(.6,min(1.8,escolhida.tam*v));assenta(escolhida);pinta()};
+$("ajuste").onclick=()=>ajusta(!arruma_);$("menor").onclick=()=>cresce(.9);$("maior").onclick=()=>cresce(1.1);$("original").onclick=()=>{guarda.poe("desenho "+desenho,null);arruma()};$("sair").onclick=sai;
+function arrasta(e){
+  const t=[...e.targetTouches].map(x=>local(x.clientX,x.clientY)),entre=()=>Math.hypot(t[0][0]-t[1][0],t[0][1]-t[1][1]);
+  if(e.type==="touchstart"){if(t.length===1){let f=20;escolhida=null;for(const q of pecas){const d=fora(q.r,t[0][0],t[0][1],q.um.length<2&&(!q.um[0]||q.um[0].red));if(d<f){f=d;escolhida=q}}dedo=t[0]}else if(t.length===2&&escolhida){pinca=entre();tamAntes=escolhida.tam}}
+  else if(e.type==="touchmove"&&escolhida){if(t.length>1){if(pinca){escolhida.tam=max(.6,min(1.8,tamAntes*entre()/pinca));assenta(escolhida)}}else if(dedo){escolhida.x+=t[0][0]-dedo[0];escolhida.y+=t[0][1]-dedo[1];dedo=t[0];assenta(escolhida)}}
+  else if(e.type==="touchend"||e.type==="touchcancel"){pinca=0;dedo=t[0]||null;guardaDesenho()}
+  pinta()}
+
+/** Os botões saem na hora; as medidas, assim que o sensor as entrega */
+function manda(){
+  if(!dentro)return;
+  const pad=desenho===GAMEPAD,l=mexe(desenho)?medidas:[],b=new DataView(new ArrayBuffer(9+l.length*32)),q=x=>Math.round(max(-1,min(1,x))*127);
+  b.setUint32(0,arruma_?0:botoes>>>0);b.setInt8(4,q(al[0].x));b.setInt8(5,q(al[0].y));b.setInt8(6,q(al[1].x));b.setInt8(7,q(al[1].y));b.setInt8(8,l.length);
+  // no GamePad, x é para a direita de quem segura o celular deitado
+  const s=angulo()===270?1:-1;
+  l.forEach((m,i)=>{const o=9+i*32,v=m.v,r=pad?[s*v[1],-s*v[0],v[2],s*v[4],-s*v[3],v[5]]:v;b.setFloat64(o,m.t);for(let k=0;k<6;k++)b.setFloat32(o+8+k*4,r[k])});
+  if(estado(b.buffer))medidas=[]}
+if(segura&&!pedeLicenca)licenca().then(()=>{if(!quero)espera()});
+espera();abre();
+</script></body></html>

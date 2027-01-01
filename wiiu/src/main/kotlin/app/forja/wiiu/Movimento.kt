@@ -131,15 +131,25 @@ object Movimento : app.forja.movimento.Console {
     fun para() { cena?.para() }
 
     override fun manda(j: Celulares, nanos: Long) {
-        if (e?.completo != false) return
+        if (e?.completo != false) { giraOGamePad(j, nanos); return }
         for (i in 0 until j.quantos()) {
             j.le(i, nanos, g)
             // o motor troca o sinal do primeiro eixo; o giro ele ainda não entrega aos jogos
             NativeInput.onControllerMotion(nome(i), nanos, 0f, 0f, 0f, -g[0], g[1], g[2])
         }
     }
+    private val m = FloatArray(6)
+    @Volatile private var girando = false
+    /** O primeiro celular é o GamePad, com a força e o giro dele. O motor quer a força em g e o giro em rad/s, nos eixos da tela deitada, com a posição de quem joga virada para a que mira reto: é como o celular já manda */
+    private fun giraOGamePad(j: Celulares, nanos: Long) {
+        if (!j.ligado(0)) { if (girando) { girando = false; NativeInput.setDeviceMotionEnabled(false) }; return }
+        if (!girando) { girando = true; NativeInput.setDeviceMotionEnabled(true); NativeInput.resetDeviceMotion(); Log.i("Forja", "movimento: o giro do celular é o do GamePad") }
+        j.direto(0, nanos, m)
+        NativeInput.onDeviceMotion(nanos, m[3], m[4], m[5], m[0] / G, m[1] / G, m[2] / G)
+    }
+    private const val G = 9.80665f
     override val naHora get() = e?.completo == true
-    override fun desenho() = if (e?.completo == true) Recado.COMPLETO else Recado.WIIU
+    override fun desenho() = if (e?.completo == true) Recado.GAMEPAD else Recado.WIIU
     override fun ligados(l: BooleanArray) {}
     override fun celular(jogador: Int, antes: Int, agora: Int, x: Float, y: Float, x2: Float, y2: Float) {
         val inteiro = e?.completo == true

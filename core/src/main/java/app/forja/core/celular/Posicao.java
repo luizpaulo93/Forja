@@ -29,6 +29,18 @@ public final class Posicao {
         return new Posicao(FRENTE, new double[][] {{c, 0, -s}, {-y * s, h, -y * c}, {h * s, y, h * c}});
     }
 
+    /** O alto, nos eixos do GamePad, quando ele mira reto: em pé, com o topo 30 graus para a pessoa. Medido num jogo que mira com ele (DeviceMotionHandler, no motor do Wii U) */
+    private static final double[] RETO = {0, 0.8660254, -0.5};
+    /** O GamePad do Wii U: a posição de agora passa a ser a que mira reto, pelo menor giro. f: nos eixos dele */
+    static Posicao mira(float[] f) {
+        double n = Math.sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
+        if (!(n > 0.6 * NaMao.G && n < 1.4 * NaMao.G)) return null;
+        double a = f[0] / n, b = f[1] / n, d = f[2] / n, c = a * RETO[0] + b * RETO[1] + d * RETO[2];
+        double x = b * RETO[2] - d * RETO[1], y = d * RETO[0] - a * RETO[2], z = a * RETO[1] - b * RETO[0], k = 1 / (1 + c);
+        if (c < -0.999) return new Posicao(FRENTE, new double[][] {{1, 0, 0}, {0, -1, 0}, {0, 0, -1}});
+        return new Posicao(FRENTE, new double[][] {{1 - (y * y + z * z) * k, -z + x * y * k, y + x * z * k}, {z + x * y * k, 1 - (x * x + z * z) * k, -x + y * z * k}, {-y + x * z * k, x + y * z * k, 1 - (x * x + y * y) * k}});
+    }
+
     /** v: três valores nos eixos do celular, a partir de i; ficam nos do controle */
     public void gira(float[] v, int i) {
         double a = v[i], b = v[i + 1], c = v[i + 2];

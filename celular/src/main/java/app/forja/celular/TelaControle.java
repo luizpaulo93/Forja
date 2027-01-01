@@ -166,7 +166,7 @@ public final class TelaControle extends Activity {
                 + (!ligacao.temGiro ? "Este celular não tem giroscópio" : SystemClock.elapsedRealtime() - entrou < 8000 && k.posicao() != 0 ? "Posição: topo para " + (k.posicao() == Posicao.BAIXO ? "baixo" : k.posicao() == Posicao.CIMA ? "cima" : "a frente") : lento ? "Wi-Fi lento. Use a rede de 5 GHz" : k.desenho() == Recado.SWITCH ? "Nos menus, use o direcional" : "Topo para a tela. O volume é o B"));
     }
     private final Runnable relogio = new Runnable() {
-        @Override public void run() { if (ligacao.controle.estado() == Controle.Estado.LIGADO) diz(); quem.postDelayed(this, 1000); }
+        @SuppressWarnings("deprecation") @Override public void run() { ligacao.lado = getWindowManager().getDefaultDisplay().getRotation() == android.view.Surface.ROTATION_270 ? -1 : 1; if (ligacao.controle.estado() == Controle.Estado.LIGADO) diz(); quem.postDelayed(this, 1000); }
     };
 
     private void digita() {
