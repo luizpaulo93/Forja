@@ -65,7 +65,7 @@ public final class JogoReserva extends Activity {
     private Emulador.Jogo jogo() {
         File saves = new File(Funcoes.saves(this), titulo.toUpperCase(java.util.Locale.ROOT)), dados = new File(getFilesDir(), "funcoes-dados/app");
         saves.mkdirs(); dados.mkdirs();
-        return new Emulador.Jogo(titulo, getIntent().getStringExtra("nome"), arquivo("base"), arquivos("atualizacoes"), arquivos("dlcs"), arquivo("chaves"), arquivo("firmware"), saves, dados);
+        return new Emulador.Jogo(titulo, getIntent().getStringExtra("nome"), arquivo("base"), arquivos("atualizacoes"), arquivos("dlcs"), arquivo("chaves"), arquivo("firmware"), saves, dados, m -> runOnUiThread(() -> { if (emulador != null && !isFinishing() && !isDestroyed()) falhou(new Exception(m)); }));
     }
     private File arquivo(String n) { String s = getIntent().getStringExtra(n); return s == null ? null : new File(s); }
     private List<File> arquivos(String n) { List<File> l = new ArrayList<>(); ArrayList<String> s = getIntent().getStringArrayListExtra(n); if (s != null) for (String x : s) l.add(new File(x)); return l; }

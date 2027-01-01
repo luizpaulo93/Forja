@@ -1,3 +1,11 @@
+## Forja 0.1.27
+
+- Adicionar funções: uma pasta nova em Forja. O que você puser nela liga uma função a mais no app, sem reinstalar. A primeira é o emulador de reserva do Switch, para os jogos que ainda não têm receita de montagem.
+- Em Ajustes, Adicionar funções, o botão Baixar o emulador abre a página. Baixe o emulador.zip e volte ao Forja: ele acha o arquivo em Downloads, confere e põe na pasta certa sozinho.
+- Com o emulador ligado, a página de um jogo de Switch sem receita ganha o botão Jogar. Os jogos que têm receita continuam sendo montados, que é o jeito mais rápido.
+- É uma prova: nem todo jogo abre, e ele foi pensado para aparelhos com placa Adreno. As chaves e o firmware são os do seu console, da pasta Sistema.
+- Os saves feitos no emulador de reserva entram no histórico e na sincronização, como os outros.
+
 ## Forja 0.1.26
 
 - Controle por IP: o iPhone e o Android viram controle pelo navegador, sem instalar nada e sem internet. Em Ajustes, Controles, ligue a chave do Switch, do Wii ou do Wii U. Cada jogo desse console abre com um endereço e um código QR: aponte a câmera do celular para o código, ou escreva o endereço no navegador. Até quatro celulares: cada um que entra abre o lugar do próximo jogador, e ninguém troca de número.

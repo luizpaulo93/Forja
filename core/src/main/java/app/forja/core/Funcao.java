@@ -136,7 +136,7 @@ public final class Funcao {
     /** O texto da licença e do código-fonte, para a pessoa ler no app */
     public String licenca() {
         StringBuilder s = new StringBuilder();
-        for (String n : new String[] {"LICENCA.txt", "CODIGO-FONTE.txt"}) try { s.append(new String(Files.readAllBytes(new File(pasta, n).toPath()), StandardCharsets.UTF_8).trim()).append("\n\n"); } catch (IOException e) { /* conferida ao abrir */ }
+        for (String n : new String[] {"CODIGO-FONTE.txt", "LICENCA.txt"}) try { s.append(new String(Files.readAllBytes(new File(pasta, n).toPath()), StandardCharsets.UTF_8).trim()).append("\n\n"); } catch (IOException e) { /* conferida ao abrir */ }
         return s.toString().trim();
     }
 
