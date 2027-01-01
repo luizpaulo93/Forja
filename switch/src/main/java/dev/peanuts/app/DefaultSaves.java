@@ -241,7 +241,7 @@ public final class DefaultSaves {
     /** A game's name for the summary: its name, else its title ID */
     private static String label(Map.Entry<String, String> e) { return e.getValue() != null && !e.getValue().isEmpty() ? e.getValue() : e.getKey(); }
 
-    private static String where(String root) { return root != null ? root : "the app's storage"; }
+    private static String where(String root) { return root != null ? root : "memória interna (pasta do app)"; }
 
     /**
      * The saves folder goes from {@code from} to {@code to} (either null: the app's storage): every game's save copied across (see the class comment), then a
@@ -348,7 +348,7 @@ public final class DefaultSaves {
     }
 
     static String when(long t) {
-        return t <= 0 ? "never" : new java.text.SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()).format(new java.util.Date(t));
+        return t <= 0 ? "data desconhecida" : new java.text.SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()).format(new java.util.Date(t));
     }
 
     /** Title ID folders in a saves folder (its Settings row's line), without looking inside them */
