@@ -14,6 +14,6 @@ try {
   console.log("entrou por " + await p.evaluate(() => curto ? "pedidos curtos" : "WebSocket") + ", jogador " + await p.evaluate(() => jogador)); await p.screenshot({ path: fotos + "-pagina.png" });
   const [x, y] = await p.evaluate(() => { let c; for (const q of pecas) for (const u of q.um) if (u.n === "A") c = [(u.r[0] + u.r[2]) / 2, (u.r[1] + u.r[3]) / 2]; const a = c[0] + L.x, b = c[1] + L.y; return giro === 90 ? [innerWidth - b, a] : giro === -90 ? [b, innerHeight - a] : [a, b]; });
   const manda = tipo => p.evaluate(([tipo, x, y]) => { const c = document.getElementById("tela"), t = [{ identifier: 0, clientX: x, clientY: y, target: c }], e = new Event(tipo, { cancelable: true, bubbles: true }); Object.defineProperties(e, { changedTouches: { value: t }, touches: { value: tipo === "touchend" ? [] : t }, targetTouches: { value: tipo === "touchend" ? [] : t } }); c.dispatchEvent(e); }, [tipo, x, y]);
-  await manda("touchstart"); await espera(1000); console.log("apertado"); await espera(14000); await manda("touchend"); await espera(500); console.log("soltou, ainda dentro: " + await p.evaluate(() => dentro));
+  await manda("touchstart"); await espera(1000); console.log("apertado"); await espera(32000); await manda("touchend"); await espera(500); console.log("soltou, ainda dentro: " + await p.evaluate(() => dentro));
 } catch (e) { console.log("parou: " + e); await p.screenshot({ path: fotos + "-parou.png" }).catch(() => {}); }
 await n.close(); process.exit(0);
