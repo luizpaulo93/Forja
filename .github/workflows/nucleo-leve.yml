@@ -1,0 +1,55 @@
+# 0.1.28: o motor de Switch montado do código, para comparar com o oficial e, depois, com os patches de nativo/switch-leve. Não entra em nenhum APK por aqui:
+# guarda tudo num rascunho próprio (nucleos-leve) e não toca no nucleos-novos.
+name: Núcleo leve
+on:
+  push:
+    branches: [leve]
+    paths: ['nativo/switch-leve/**', '.github/workflows/nucleo-leve.yml']
+  workflow_dispatch:
+concurrency: { group: nucleo-leve, cancel-in-progress: true }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-leve
+  PEANUTS: cd676cc6d68df43675f784ad2942ad8f6ce42a57
+  OFICIAL: c4155d4eff2910bfb1953eab5c0eb49ae7a78eca31fba0151b5e867199eb64bd
+jobs:
+  motor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - name: Compila
+        run: |
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null || true
+          sudo apt-get install -y -qq ninja-build clang > /dev/null
+          git clone -q --filter=blob:none https://github.com/igawa6/peanuts-native pn && cd pn && git checkout -q $PEANUTS && git submodule update -q --init --recursive
+          N=$ANDROID_HOME/ndk/28.2.13676358; set -o pipefail
+          monta() { { cmake -S app/host -B $1 -G Ninja -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=33 \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DNX_GENERIC_HOST=ON -DNX_LSFG=ON -DNX_ZEROFG=ON && cmake --build $1 --target nxhost; } 2>&1 | tee ../$1.log | tail -25; }
+          monta igual
+          if ls ../forja/nativo/switch-leve/*.patch > /dev/null 2>&1; then git apply -v ../forja/nativo/switch-leve/*.patch && monta leve; fi
+      - name: Compara com o oficial
+        run: |
+          B=$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin; mkdir -p s
+          curl -sSfL -o of.apk https://github.com/igawa6/peanuts-native/releases/download/v0.2.3-1/PeanutsNative-0.2.3.apk && echo "$OFICIAL  of.apk" | sha256sum -c
+          unzip -q -p of.apk lib/arm64-v8a/libnxhost.so > s/oficial.so
+          for v in igual leve; do f=$(find pn/$v -name libnxhost.so 2>/dev/null | head -1); [ -n "$f" ] && $B/llvm-strip --strip-unneeded -o s/$v.so $f || true; done
+          {
+            for f in s/*.so; do echo "== $f $(stat -c %s $f)"; $B/llvm-readelf -SW $f | awk '{for(i=1;i<=NF;i++) if($i ~ /^\.(text|rodata|data|bss|data\.rel\.ro|plt|init_array)$/) print "  "$i,$(i+4)}'; done
+            for f in s/*.so; do $B/llvm-nm -D $f | awk '{print $(NF-1),$NF}' | sort > $f.sim; strings -n 6 $f | sort -u > $f.txt; $B/llvm-objdump -d --no-show-raw-insn --no-leading-addr $f | sed -E 's/0x[0-9a-f]+|<[^>]*>|#-?[0-9]+//g' | sort | uniq -c > $f.ins; done
+            for v in igual leve; do [ -f s/$v.so ] || continue; echo "== oficial x $v"; echo "símbolos diferentes: $(diff s/oficial.so.sim s/$v.so.sim | grep -c '^[<>]')"; echo "textos diferentes:"; diff s/oficial.so.txt s/$v.so.txt | grep '^[<>]' | head -60; echo "instruções diferentes: $(diff s/oficial.so.ins s/$v.so.ins | grep -c '^[<>]') de $(wc -l < s/oficial.so.ins)"; done
+          } | tee compara.txt
+      - name: Testes do motor no computador
+        continue-on-error: true
+        run: |
+          cd pn/engine/host/tests && set +e; timeout 2400 make -k -j4 GAME=0100000000010000 run > $GITHUB_WORKSPACE/testes.txt 2>&1; echo "saiu com $?" >> $GITHUB_WORKSPACE/testes.txt; tail -40 $GITHUB_WORKSPACE/testes.txt
+      - name: Guarda no rascunho
+        if: always()
+        run: |
+          gh release view $RASCUNHO > /dev/null 2>&1 || gh release create $RASCUNHO --draft --title "Motor de Switch do 0.1.28 (rascunho)" --notes "Não é um lançamento."
+          touch compara.txt testes.txt; gzip -kf *.log testes.txt || true
+          (cd s && touch -d 2026-01-01T00:00:00Z *.so && zip -X -9 -q ../motor-leve.zip igual.so leve.so 2>/dev/null; cd .. && sha256sum motor-leve.zip > motor-leve.sha256) || true
+          gh release upload $RASCUNHO compara.txt *.gz motor-leve.zip motor-leve.sha256 --clobber
