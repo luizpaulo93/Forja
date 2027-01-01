@@ -327,7 +327,7 @@ def camera():
     recomeca(); toca("Wii U", False, 3); toca("Prova Just Dance, Wii U", espera=4); confere("camera-pagina", "Jogar com a câmera")
     toca("Jogar com a câmera", espera=3); foto("camera-permissao"); diz(f"      permissão: {textos()[:20]}")
     if not toca("While using the app|Durante o uso do app", False, 4): return
-    confere("camera-ligada", "Mão que segura o controle"); diz(f"câmera em uso na página: {cameras()}")
+    foto("camera-ligada"); acha("Mão que segura o controle") or falhas.append("camera-ligada: sem a escolha da mão"); diz(f"câmera em uso na página: {cameras()}")
     if cameras(): falhas.append("camera: em uso fora do jogo")
     recomeca(); toca("Wii U", False, 3); toca("Prova Just Dance, Wii U", espera=4); toca("Jogar", False, 45)
     if not jogo_na_tela("wiiu"): return
