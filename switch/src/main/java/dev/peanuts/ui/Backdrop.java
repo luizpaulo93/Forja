@@ -37,7 +37,8 @@ public final class Backdrop {
     private static final java.util.Set<View> SHOWN = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     /** Forja: o fundo do próprio app (Classic) não se mexe */
-    public static boolean parado(View v) { return Themes.CLASSIC.equals(Themes.current(v.getContext())); }
+    public static boolean parado(View v) { return classico(v.getContext()); }
+    static boolean classico(Context c) { return Themes.CLASSIC.equals(Themes.current(c)); }
 
     /** PeanutBackgroundView.onDraw's first line: true when the theme drew the background (then the peanuts are not drawn) */
     public static boolean draw(View v, Canvas c) {

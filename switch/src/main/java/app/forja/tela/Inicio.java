@@ -64,7 +64,7 @@ public final class Inicio {
     /** Na aba do Switch, uma linha só: ao tocar, a lista dos jogos que o app monta, com a versão de cada um e a busca */
     private static View aceitos(Activity a) {
         LinearLayout c = PUi.listCard(a);
-        Tela.linha(c, "list", "Jogos de Switch aceitos", dev.peanuts.ui.Aceitos.quantos(a) + " jogos e a versão que cada um precisa ter", v -> JogosAceitos.abre(a, null));
+        Tela.linha(c, "list", "Jogos de Switch aceitos", "A lista completa, com a versão que cada um precisa ter", v -> JogosAceitos.abre(a, null));
         return c;
     }
 
@@ -201,7 +201,7 @@ public final class Inicio {
         } else if (!falta.isEmpty()) {
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", falta.size() == 1 ? "Falta: " + falta.get(0) : "Faltam " + falta.size() + " arquivos seus",
-                    (falta.size() == 1 ? "" : String.join(", ", falta) + ". ") + "Coloque em Forja/Sistema e toque aqui para conferir.", v -> a.startActivity(new Intent(a, PaginaSistema.class)));
+                    (falta.size() == 1 ? "" : falta.get(0).substring(0, 1).toUpperCase(java.util.Locale.ROOT) + String.join(", ", falta).substring(1) + ". ") + "Coloque em Forja/Sistema e toque aqui para conferir.", v -> a.startActivity(new Intent(a, PaginaSistema.class)));
             Tela.linha(c, "question", "Como conseguir", "O passo a passo no tutorial", v -> Tutorial.abre(a, falta.get(0).startsWith("BIOS") ? "bios" : "chaves"));
             PUi.add(avisos, c, parada == null ? 0 : 8);
         }

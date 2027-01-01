@@ -133,7 +133,7 @@ def pisca():
     if t: grava("ajustes", *[linha(r) for r in t])
     recomeca(); q = acha("Tutorial"); grava("tutorial", abre, fecha)
     # o tablet deitado, onde a lista e a página dos ajustes ficam lado a lado
-    sh("wm size 1600x2560; wm density 320; wm user-rotation lock 1", ok=False); time.sleep(4); recomeca(); foto("tablet"); onde.clear()
+    sh("wm size 1600x2560; wm density 320; wm user-rotation lock 1; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(4); recomeca(); foto("tablet"); onde.clear()
     for x in ("Todos", "PS2", "SNES", r"Ajustes \(X\)"):
         r = acha(x, False)
         if r: onde[x] = r[:2]
@@ -149,13 +149,14 @@ def visual():
     sh(f"mkdir -p '{D}/Nintendo 64/Jogos'")
     for n in ("Super Mario World (USA)", "Chrono Trigger (USA)", "Super Metroid (Japan, USA) (En,Ja)"): poe(f"{D}/Super Nintendo/Jogos/{n}.sfc", baixa("snes", "PPU/Rings/Rings.sfc") + n.encode())
     for n in ("Super Mario 64 (USA)", "Mario Kart 64 (USA)"): poe(f"{D}/Nintendo 64/Jogos/{n}.z64", baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64") + n.encode().ljust(64))
-    poe(f"{RAIZ}/Sistema/scph-teste.bin", bios()); recomeca(); time.sleep(25); textos()
+    adb("push", "mentira/novas.keys", RAIZ + "/Sistema/prod.keys"); adb("push", "mentira/fw", RAIZ + "/Sistema/Firmware.23.6.0"); [adb("push", "mentira/jogo/" + x, RAIZ + "/Jogos/") for x in sorted(os.listdir("mentira/jogo"))]
+    poe(f"{RAIZ}/Sistema/scph-teste.bin", bios()); recomeca(); time.sleep(40); textos()
     toca("PS2", False, 3); p = acha("God of War II, PlayStation 2")
     if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(3); toca("Jogar", False, 8)   # para haver o cartão Continuar
     adb("root", ok=False); time.sleep(6); adb("wait-for-device")
     def tela(a): sh(f"am start -W -n {PAC}/app.forja.tela.{a}", ok=False); time.sleep(3)
     for nome, tam, dens, giro, noite in (("tablet", "1600x2560", 340, 1, "yes"), ("celular", "1080x2340", 450, 0, "yes"), ("celular-dia", "1080x2340", 450, 0, "no"), ("tablet-dia", "1600x2560", 340, 1, "no")):
-        sh(f"cmd uimode night {noite}; wm size {tam}; wm density {dens}; settings put system accelerometer_rotation 0; settings put system user_rotation {giro}", ok=False); time.sleep(4); recomeca()
+        sh(f"cmd uimode night {noite}; wm size {tam}; wm density {dens}; wm user-rotation lock {giro}; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(4); recomeca()
         for x in ("Todos", "PS2", "Wii", "SNES", "Switch"): toca(x, False, 3); foto(f"v-{nome}-aba-{x}")
         toca("Wii", False, 3); toca("Wii Sports, Wii", False, 4); foto(f"v-{nome}-jogo-wii"); volta()
         toca("PS2", False, 3); toca("God of War II, PlayStation 2", False, 4); foto(f"v-{nome}-jogo-ps2"); toca("Qualidade", False, 3); foto(f"v-{nome}-qualidade"); volta(); volta()

@@ -91,7 +91,7 @@ public final class Visual {
         int n = 0;
         for (CharSequence s : itens) if (corte(s) > 0) n++;
         if (n < 2 || n * 2 < itens.length) return itens;
-        CharSequence[] r = itens.clone();
+        CharSequence[] r = java.util.Arrays.copyOf(itens, itens.length, CharSequence[].class);   // um String[] não guarda texto com formato
         for (int i = 0; i < r.length; i++) {
             int k = corte(r[i]);
             if (k < 0) continue;

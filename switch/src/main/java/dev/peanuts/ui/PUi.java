@@ -334,7 +334,9 @@ public final class PUi {
         // consumes the insets, so the listener below never ran and the column had no gutter and no width limit (cards from edge to edge on Android 13)
         a.getWindow().setDecorFitsSystemWindows(false);
         View scrim = new View(a);
-        ThemeParts.paint(scrim, ThemeParts.Part.TOPBAR, (col(a, R.color.pn_bg) & 0x00FFFFFF) | 0xEE000000);
+        int topo = col(a, R.color.pn_bg) & 0x00FFFFFF;   // Forja: some aos poucos, sem uma faixa marcada embaixo do relógio
+        if (Backdrop.classico(a)) scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {topo | 0xE6000000, topo | 0xB3000000, topo}));
+        else ThemeParts.paint(scrim, ThemeParts.Part.TOPBAR, topo | 0xEE000000);
         ScrollView scroll = new ScrollView(a);
         scroll.setFillViewport(true);
         scroll.setClipToPadding(false);
@@ -582,7 +584,7 @@ public final class PUi {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(c, 14), 0, dp(c, 8), 0);
             TextView t = text(c, title, 16, R.color.pn_text, 600);
-            t.setSingleLine(true);
+            t.setMaxLines(2);
             t.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(t);
             value = small(c, "");

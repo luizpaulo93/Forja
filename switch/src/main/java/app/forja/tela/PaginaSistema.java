@@ -31,8 +31,8 @@ public final class PaginaSistema extends Activity {
         PUi.add(t, PUi.body(this, "Coloque os seus arquivos em Forja/Sistema, soltos ou em pastas. O app acha cada um, confere e guarda o que precisa."), 0);
         PUi.add(t, PUi.pair(this, PUi.button(this, "Conferir", PUi.Kind.PRIMARY, v -> { ForjaSwitch.esquece(this); Forja.confere(this, null); }),
                 PUi.button(this, "Abrir a pasta", PUi.Kind.TONAL, v -> Forja.abrePasta(this, Forja.PASTAS.sistema()))), 14);
-        PUi.add(t, PUi.pair(this, PUi.button(this, "Tutorial da BIOS", PUi.Kind.QUIET, v -> Tutorial.abre(this, "bios")),
-                PUi.button(this, "Tutorial das chaves", PUi.Kind.QUIET, v -> Tutorial.abre(this, "chaves"))), 6);
+        PUi.add(t, PUi.pair(this, PUi.button(this, "Ajuda: BIOS", PUi.Kind.QUIET, v -> Tutorial.abre(this, "bios")),
+                PUi.button(this, "Ajuda: chaves", PUi.Kind.QUIET, v -> Tutorial.abre(this, "chaves"))), 6);
         PUi.add(c, t, 12);
         Sistema s = Forja.sistema;
         if (s == null) return;
