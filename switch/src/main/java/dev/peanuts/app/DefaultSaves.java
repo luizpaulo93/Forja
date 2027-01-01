@@ -97,6 +97,31 @@ public final class DefaultSaves {
         for (String id : living(c, root)) lives(c, id, root, false);
     }
 
+    // ---- Forja: o cartão dos saves não está no aparelho ----
+
+    /** Jogar com os saves do aparelho até o cartão voltar. Nada é copiado nem apagado, e a pasta do cartão fica lembrada */
+    static void comOsDoAparelho(Context c, String root) {
+        forget(c, root);
+        dev.peanuts.PeanutsPrefs.savesNoCartao(c, root);
+        dev.peanuts.PeanutsPrefs.saveDir(c, null);
+        android.util.Log.i("nxnative", "saves: " + root + " fora de alcance, valem os do aparelho");
+    }
+
+    private static boolean perguntando;
+    /** A pasta de saves do cartão voltou: usar os de lá de novo? Cada jogo com um save diferente em cada lugar pergunta qual vale (changed) */
+    public static void voltou(Activity a) {
+        String root = dev.peanuts.PeanutsPrefs.savesNoCartao(a);
+        if (root == null || perguntando || gone(a)) return;
+        if (dev.peanuts.PeanutsPrefs.saveDir(a) != null) { dev.peanuts.PeanutsPrefs.savesNoCartao(a, null); return; }   // a pessoa já escolheu outra
+        if (unreachable(a, root) != null) return;
+        perguntando = true;
+        new dev.peanuts.ui.Sheet(a).setTitle("O cartão com os saves voltou").setMessage("Usar de novo os saves de Switch que estão no cartão? Se um jogo tiver um save diferente em cada lugar, o app mostra as datas e você escolhe qual vale. Nada é apagado.")
+                .setPositiveButton("Usar os do cartão", (d, w) -> changed(a, null, root, ok -> { if (ok) { dev.peanuts.PeanutsPrefs.saveDir(a, root); dev.peanuts.PeanutsPrefs.savesNoCartao(a, null); } }))
+                .setNeutralButton("Ficar com os do aparelho", (d, w) -> dev.peanuts.PeanutsPrefs.savesNoCartao(a, null))
+                .setNegativeButton("Agora não", null)
+                .setOnDismissListener(d -> perguntando = false).show();
+    }
+
     // ---- out of reach ----
 
     /**

@@ -113,7 +113,7 @@ public final class FolderKinds {
                         if (folder) b.setNeutralButton("Desligar assim mesmo", (d, w) -> PUi.confirmDanger(a, "Desligar sem copiar?",
                                         "Os saves em " + path + " não podem ser lidos agora, então nenhum é copiado de volta. Cada jogo usa a cópia que está no app, que pode ser "
                                         + "mais antiga, ou um save novo e vazio. Nada é apagado: quando a pasta voltar, defina de novo, e o app pergunta sobre cada jogo com dois saves diferentes.",
-                                        "Desligar assim mesmo", () -> { dev.peanuts.app.DefaultSaves.forget(a, path); remove.run(); }));
+                                        "Desligar assim mesmo", () -> { dev.peanuts.app.DefaultSaves.forget(a, path); remove.run(); PeanutsPrefs.savesNoCartao(a, path); }));
                         b.show();
                         return;
                     }

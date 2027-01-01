@@ -38,6 +38,19 @@ def pagina_do_jogo():
             b = list(map(int, re.findall(r"\d+", e.get("bounds")))); x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
             a.sh(f"input swipe {x} {y} {x} {y} 1200"); time.sleep(6); return True
     return certo("achei a capa do jogo", False)
+def saves_no_cartao():
+    """A pasta de saves apontada para um cartão que não está no aparelho: joga com os do aparelho num toque, e quando ela volta o app pergunta"""
+    P = f"/data/data/{PAC}/shared_prefs/peanuts.xml"; X = a.sh(f"find /storage/emulated/0/Android/data/{PAC}/files /data/data/{PAC}/files -type d -path '*saves/{W}' 2>/dev/null | head -1", ok=False).strip()
+    pref = lambda n: (re.findall(rf'name="{n}">([^<]*)', a.sh(f"cat {P}", ok=False)) or [""])[0]
+    def poe(n, v): a.sh(f"am force-stop {PAC}"); a.sh(f"sed -i '/name=\"{n}\"/d; s#</map>#<string name=\"{n}\">{v}</string></map>#' {P}")
+    poe("save_dir", "/storage/26E2-CC6D/Forja/Saves"); switch(); pagina_do_jogo(); a.toca("Jogar|Corrigir a pasta dos saves", False, 5)
+    a.confere("saves-sem-cartao", "O cartão com os saves não está no aparelho", "Jogar com os do aparelho", "Tentar de novo"); a.toca("Jogar com os do aparelho", False, 8); a.foto("saves-do-aparelho")
+    certo("saves: valem os do aparelho", pref("save_dir") == ""); certo("saves: a pasta do cartão fica lembrada", pref("save_dir_cartao").endswith("26E2-CC6D/Forja/Saves")); certo("saves: o aviso não volta", not any("não está no aparelho" in x and "saves" in x for x in a.textos()))
+    V = "/storage/emulated/0/CartaoQueVoltou"; a.sh(f"mkdir -p {V}/{W}; echo do-cartao > {V}/{W}/save.bin"); h = a.sha(f"{V}/{W}/save.bin"); poe("save_dir_cartao", V); a.abre(20)
+    a.confere("saves-cartao-voltou", "O cartão com os saves voltou", "Usar os do cartão", "Ficar com os do aparelho"); a.toca("Usar os do cartão", False, 8); a.foto("saves-juntou"); a.toca("OK", False, 5)
+    if any("Dois saves diferentes" in x for x in a.textos()): a.foto("saves-dois"); a.toca("Manter o mais novo", False, 6); a.toca("OK", False, 4)
+    certo("saves: voltam os do cartão", pref("save_dir") == V and pref("save_dir_cartao") == ""); certo("saves: o do cartão ficou inteiro", a.sha(f"{V}/{W}/save.bin") == h)
+    a.sh(f"am force-stop {PAC}"); a.sh(f"sed -i '/name=\"save_dir\"/d' {P}; rm -r {V}"); diz(f"      no aparelho: {X or 'sem save ainda'}")
 def solta(d): a.sh(f"mkdir -p '{d}'"); [a.adb("push", "mentira/jogo/" + f, d + "/") for f in sorted(os.listdir("mentira/jogo"))]
 
 
@@ -62,6 +75,7 @@ try:
         if vez == 0: a.toca("Apagar", False, 3); a.confere("confirma", "Apagar o original", "guarde uma antes"); a.toca("Apagar", False, 8); certo("solto: o original saiu pelo app", not any(n in a.sh(f"ls {J}") for n in nomes if n.endswith(".xci") or "base" in n.lower() or len(nomes) == 1)); a.sh(f"cd {J}; rm -f " + " ".join(f"'{n}'" for n in nomes))
         else: a.sh(f"rm -r '{pasta}'")   # a pessoa apaga a pasta inteira
         switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); pagina_do_jogo(); a.confere(nome + "-sozinho", "Jogar"); certo(f"{nome}: a página não sente falta de nada", not any("Falta um arquivo" in x or "original" in x for x in a.textos()))
+        if vez == 1: saves_no_cartao()
         if vez < 2: a.sh(f"rm -r '{os.path.dirname(nup)}'"); a.abre(20); a.adb("shell", f"am force-stop {PAC}"); a.sh(f"pm clear {PAC}"); time.sleep(4); a.instala()
     # some também a cópia: o jogo continua na lista e diz o que falta
     d = os.path.dirname(nup); switch(); a.sh(f"rm '{nup}'"); time.sleep(110); a.foto("sem-a-copia"); t = a.textos(); diz(f"      {t[:30]}"); certo("sem a cópia: o jogo continua na lista", any(re.match(JOGO, x) for x in t)); certo("e diz que o arquivo sumiu", any("Arquivo sumiu" in x for x in t))

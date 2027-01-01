@@ -124,6 +124,11 @@ public final class PeanutsPrefs {
         if (l != null) for (String n : l) if (validTitleId(n)) return true;
         return false;
     }
+    /** Forja: a pasta de saves que ficou num cartão ausente, deixada de lado para jogar com os saves do aparelho. Quando ela volta, o app pergunta (DefaultSaves.voltou) */
+    public static String savesNoCartao(Context c) { return of(c).getString("save_dir_cartao", null); }
+    public static void savesNoCartao(Context c, String dir) { of(c).edit().putString("save_dir_cartao", dir).commit(); }
+    /** Forja: o caminho é de um cartão que o Android não mostra agora */
+    public static boolean noCartaoAusente(String d) { return d != null && !d.isEmpty() && foraDoLugar(d); }
     /** The default remains in the original build_dir preference. Other folders follow in the order added. */
     public static List<String> buildDirs(Context c) {
         SharedPreferences prefs = of(c);
