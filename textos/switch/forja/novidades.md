@@ -1,5 +1,10 @@
 ## Forja 0.1.24
 
+- Trocar de jogo: sair de um jogo de Wii e abrir outro não prende mais o app. Se o jogo de antes não fechar sozinho, o Forja fecha e abre o que você pediu. Vale para todos os consoles.
+- As telas não piscam mais ao trocar de aba ou abrir um menu: cada página muda só o que mudou, e continua no ponto em que você estava.
+- Visual revisto: fundo limpo no lugar dos desenhos, capas em pé, e no tablet deitado a tela usa a largura toda, com a página do jogo em duas colunas. O botão Tutorial fica no alto.
+- Saves de Switch num cartão SD que não está no aparelho: o aviso agora deixa jogar com os saves do aparelho num toque. Quando o cartão volta, o app pergunta qual save vale. Nada é apagado.
+- Sonic Racing CrossWorlds: a versão 2.00 continua igual. Outras versões podem ser montadas em teste, por um caminho à parte, a 30 quadros.
 - A câmera saiu do app. O movimento, o ponteiro e os menus agora são do celular.
 - Just Dance e outros jogos de dança, no Wii e no Switch: segure o celular de um jeito natural, de lado na mão, como um Joy-Con. O Forja percebe a posição e a mão, e o jogo recebe o movimento como se fosse o controle dele. No Wii, aponte para a tela só para escolher nos menus.
 - Jogar com o celular: agora com até quatro ao mesmo tempo, um por jogador, no Wii e nos jogos de movimento de Wii U e de Switch que aceitam quatro. Escolha quantos na página do jogo, em Celulares.
