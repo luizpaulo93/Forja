@@ -105,7 +105,7 @@ final class AboutPage {
             tag.setTextIsSelectable(true);
             PUi.add(info, tag, 10, PUi.wrap());
         }
-        TextView what = PUi.body(a, "Roda os seus próprios jogos de PS2 e de Switch neste aparelho.");
+        TextView what = PUi.body(a, "Roda os seus próprios jogos de Switch, Wii U, PS2, Wii, GameCube, Nintendo 64 e Super Nintendo neste aparelho.");
         what.setLineSpacing(0, 1.3f);
         PUi.add(info, what, 12);
         Flow buttons = new Flow(a, PUi.dp(a, 8));
