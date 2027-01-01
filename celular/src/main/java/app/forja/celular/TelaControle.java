@@ -53,7 +53,7 @@ public final class TelaControle extends Activity {
 
         jogo = coluna();
         alto = new LinearLayout(this); alto.setGravity(Gravity.CENTER_VERTICAL); alto.setPadding(dp(16), dp(6), dp(10), dp(6));
-        quem = texto(15, FRACO); quem.setGravity(Gravity.START); alto.addView(quem, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        quem = texto(15, FRACO); quem.setGravity(Gravity.START); quem.setLines(3); alto.addView(quem, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         ImageView lapis = new ImageView(this);
         lapis.setImageResource(R.drawable.ic_lapis); lapis.setScaleType(ImageView.ScaleType.CENTER); lapis.setContentDescription("Mudar o lugar e o tamanho dos botões");
         lapis.setOnClickListener(v -> ajusta(true));
@@ -136,9 +136,10 @@ public final class TelaControle extends Activity {
         Controle k = ligacao.controle; Controle.Achado a = k.alvo();
         int ms = k.atraso(), pior = k.pior();
         boolean lento = ms > 30 || pior > 80;
-        quem.setText("Jogador " + k.jogador() + (a == null ? "" : " em " + a.aparelho) + (ms < 0 ? "" : ". Atraso: " + ms + " ms" + (pior > ms + 10 ? ", às vezes " + pior : ""))
-                + (lento ? "\nO Wi-Fi está lento. Chegue perto do roteador ou use a rede de 5 GHz" : k.desenho() == Recado.SWITCH ? "\nControle do Switch. Nos menus, use o direcional" : "\nTopo do celular para a tela. O volume também é o B")
-                + (ligacao.temGiro ? "" : ". Este celular não tem giroscópio, e o jogo só recebe a força"));
+        String onde = a == null ? "" : " em " + (a.aparelho.length() > 18 ? a.aparelho.substring(0, 17).trim() + "…" : a.aparelho);
+        // sempre três linhas curtas: se a altura mudasse, os botões sairiam do lugar debaixo do dedo
+        quem.setText("Jogador " + k.jogador() + onde + "\n" + (ms < 0 ? "Medindo o atraso" : "Atraso: " + ms + " ms" + (pior > ms + 10 ? ", às vezes " + pior + " ms" : "")) + "\n"
+                + (!ligacao.temGiro ? "Este celular não tem giroscópio" : lento ? "Wi-Fi lento. Use a rede de 5 GHz" : k.desenho() == Recado.SWITCH ? "Nos menus, use o direcional" : "Topo para a tela. O volume é o B"));
     }
     private final Runnable relogio = new Runnable() {
         @Override public void run() { if (ligacao.controle.estado() == Controle.Estado.LIGADO) diz(); quem.postDelayed(this, 1000); }
