@@ -59,6 +59,47 @@ public final class Controle {
     /** A chave que acabou de ser combinada, para guardar; null se já era conhecida */
     public synchronized byte[] chaveNova() { return nova; }
 
+    // ---- A posição de jogar ----
+
+    private static final int LEMBRA = 128;   // mais de meio segundo de força, a 200 por segundo
+    private final long[] quandoForca = new long[LEMBRA];
+    private final float[][] forca = new float[LEMBRA][3];
+    private int viu;
+    private Posicao posicao, tocada;
+    private int registro;
+    private long quieto = Long.MIN_VALUE;
+
+    /** O dedo desceu sobre o aparelho da lista: vale como o celular estava logo antes, porque o toque o empurra */
+    public synchronized void tocou() {
+        tocada = null;
+        if (viu == 0) return;
+        long agora = quandoForca[(viu - 1) % LEMBRA];
+        float[] s = new float[3]; int k = 0;
+        for (int i = viu - 1; i >= Math.max(0, viu - LEMBRA) && agora - quandoForca[i % LEMBRA] < 400_000_000L; i--) {
+            if (agora - quandoForca[i % LEMBRA] < 60_000_000L && viu > 20) continue;
+            for (int e = 0; e < 3; e++) s[e] += forca[i % LEMBRA][e];
+            k++;
+        }
+        if (k == 0) return;
+        for (int e = 0; e < 3; e++) s[e] /= k;
+        tocada = Posicao.de(s);
+    }
+    /** O toque valeu: esta é a posição até a pessoa sair */
+    public synchronized void registra() { if (tocada == null) tocou(); posicao = tocada; tocada = null; registro = (registro + 1) & 3; tem = 0; }
+    public synchronized void esquecePosicao() { posicao = tocada = null; }
+    /** Posicao.FRENTE, BAIXO ou CIMA; 0 sem registro */
+    public synchronized int posicao() { return posicao == null ? 0 : posicao.qual; }
+
+    /**
+     * Na mesa, parado como mão nenhuma fica. O Wii Sports Resort pede isso para acertar o sensor, com os botões para baixo: ali o jogo precisa ver o celular como ele está
+     */
+    private boolean naMesa(long quando, float[] a, float[] g) {
+        double n = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), w = Math.sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+        if (Math.abs(a[2]) < 0.985 * n || w > 0.03 || w == 0) { quieto = Long.MIN_VALUE; return false; }   // zero exato é um celular sem giroscópio
+        if (quieto == Long.MIN_VALUE) quieto = quando;
+        return quando - quieto > 800_000_000L;
+    }
+
     /** chave: a que ficou guardada da outra vez, ou null */
     public synchronized void pede(Achado a, byte[] chave) {
         alvo = a; guardada = chave; vez = new byte[8]; sorte.nextBytes(vez);
@@ -106,6 +147,9 @@ public final class Controle {
 
     /** Uma medida dos sensores: força em m/s² e giro em rad/s, nos eixos do Android, e a hora dela em ns */
     public synchronized void mede(long quando, float[] a, float[] g) {
+        quandoForca[viu % LEMBRA] = quando; System.arraycopy(a, 0, forca[viu % LEMBRA], 0, 3);
+        if (++viu == 2 * LEMBRA) viu = LEMBRA;
+        boolean mesa = naMesa(quando, a, g);
         if (tem == MEDIDAS) {
             float[] velha = m[0];
             for (int i = 1; i < MEDIDAS; i++) { t[i - 1] = t[i]; m[i - 1] = m[i]; }
@@ -113,13 +157,17 @@ public final class Controle {
         }
         t[tem] = quando;
         for (int i = 0; i < 3; i++) { m[tem][i] = a[i]; m[tem][3 + i] = g[i]; }
+        if (posicao != null && !mesa) { posicao.gira(m[tem], 0); posicao.gira(m[tem], 3); }
         tem++;
     }
+
+    /** A medida mais nova, como ela vai ao jogo */
+    synchronized float[] ultima() { return m[tem - 1].clone(); }
 
     /** O pacote com as últimas medidas e os botões de agora. null se não está ligado */
     public synchronized byte[] mexe(int botoes, float x, float y) {
         if (estado != Estado.LIGADO) return null;
-        ByteBuffer b = novo(MEXE).putInt(++numero).putInt(botoes).put((byte) Math.round(limita(x) * 127)).put((byte) Math.round(limita(y) * 127)).put((byte) tem).putLong(tem == 0 ? 0 : t[0]);
+        ByteBuffer b = novo(MEXE).putInt(++numero).putInt(botoes & DOS_BOTOES | (posicao == null ? 0 : posicao.qual << POSICAO | registro << REGISTRO)).put((byte) Math.round(limita(x) * 127)).put((byte) Math.round(limita(y) * 127)).put((byte) tem).putLong(tem == 0 ? 0 : t[0]);
         for (int i = 0; i < tem; i++) {
             b.putInt((int) ((t[i] - t[0]) / 1000));
             for (int e = 0; e < 6; e++) b.putShort((short) Math.max(-32767, Math.min(32767, Math.round(m[i][e] * (e < 3 ? POR_FORCA : POR_GIRO)))));

@@ -25,7 +25,7 @@ public final class Celulares {
         final NaMao mao = new NaMao();
         String quem, nome = "", de;
         byte[] pediu, chave, daVez, respostaNova;
-        int ultimo, botoes;
+        int ultimo, botoes, registro;
         float x, y;
         boolean ligado;
         long visto;
@@ -128,7 +128,7 @@ public final class Celulares {
                 if (u == null) return pronto(novo(NAO).put((byte) CHEIO));
                 byte[] chave = guardada;
                 if (!provou) { chave = new byte[16]; sorte.nextBytes(chave); perguntado = null; }
-                u.quem = quem; u.nome = nome; u.de = de; u.pediu = vez; u.chave = chave; u.daVez = daVez(chave, sorteado, vez); u.ultimo = 0; u.botoes = 0; u.x = u.y = 0; u.ligado = true; u.visto = nanos;
+                u.quem = quem; u.nome = nome; u.de = de; u.pediu = vez; u.chave = chave; u.daVez = daVez(chave, sorteado, vez); u.ultimo = 0; u.botoes = 0; u.registro = 0; u.x = u.y = 0; u.ligado = true; u.visto = nanos;
                 u.mao.recomeca();
                 ByteBuffer x = novo(ACEITO).put((byte) numero(u)).put((byte) desenho).put((byte) (provou ? 0 : 1));
                 if (!provou) x.put(chave);
@@ -166,7 +166,8 @@ public final class Celulares {
     private byte[] mexe(byte[] p, int n, ByteBuffer b, String de, long nanos) {
         Um u = de(p, n, de);
         if (u == null) return null;
-        int numero = b.getInt(), bot = b.getInt();
+        int numero = b.getInt(), bot = b.getInt(), registro = bot >>> POSICAO;
+        bot &= DOS_BOTOES;
         float x = b.get() / 127f, y = b.get() / 127f;
         int k = b.get();
         if (k < 0 || k > MEDIDAS) return null;
@@ -180,6 +181,7 @@ public final class Celulares {
         synchronized (this) {
             if (!u.ligado) return null;
             u.visto = nanos;
+            if (numero > u.ultimo && registro != u.registro) { u.registro = registro; u.mao.registra(registro & 3); }
             if (numero > u.ultimo) {   // os botões, só do pacote mais novo; as medidas se arrumam pela hora
                 if ((bot & CENTRALIZA) != 0 && (u.botoes & CENTRALIZA) == 0) u.mao.centraliza();
                 u.ultimo = numero; u.botoes = bot; u.x = Math.max(-1, x); u.y = Math.max(-1, y);

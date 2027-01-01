@@ -1331,7 +1331,7 @@ conferir: Sem movimento nenhum, os gestos mais comuns também saem pelos botões
 # Mais: Jogar com o celular
 faz: O celular vira o controle do jogo: a força, o giro e os botões dele vão pelo Wi-Fi da casa. Use o Forja Controle, ou o Forja em Ajustes, Controles.
 quando: Para dançar, jogar boliche ou sacar no tênis sem um controle de movimento, e para apontar nos menus.
-melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador. Se a mira sair do lugar, aponte para o meio da tela e toque em Centro.
+melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador. Fique na posição de jogar quando tocar no nome do tablet, no celular: ela é o meio da tela até você sair. Para mudar, saia e entre de novo.
 
 # Mais: Celulares
 faz: Quantos celulares entram no jogo, cada um como um jogador.

@@ -23,6 +23,7 @@ import android.widget.Toast;
 import java.util.List;
 
 import app.forja.core.celular.Controle;
+import app.forja.core.celular.Posicao;
 import app.forja.core.celular.Recado;
 
 /** Este celular como o controle de um jogo aberto no Forja de outro aparelho, na mesma rede Wi-Fi */
@@ -33,7 +34,7 @@ public final class TelaControle extends Activity {
     private TextView titulo, conta, codigo, quem;
     private View outroNumero;
     private Botoes botoes;
-    private long voltou;
+    private long voltou, entrou;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -98,6 +99,7 @@ public final class TelaControle extends Activity {
         Controle.Estado e = k.estado();
         Controle.Achado a = k.alvo();
         boolean ligado = e == Controle.Estado.LIGADO;
+        if (!ligado) entrou = 0; else if (entrou == 0) entrou = SystemClock.elapsedRealtime();
         jogo.setVisibility(ligado ? View.VISIBLE : View.GONE); espera.setVisibility(ligado ? View.GONE : View.VISIBLE);
         if (ligado) {
             diz();
@@ -111,9 +113,15 @@ public final class TelaControle extends Activity {
         outroNumero.setVisibility(e == Controle.Estado.PROCURANDO ? View.VISIBLE : View.GONE);
         if (e == Controle.Estado.PROCURANDO) {
             List<Controle.Achado> l = ligacao.achados();
-            titulo.setText(l.isEmpty() ? "Procurando o jogo" : "Em qual aparelho?");
-            conta.setText(l.isEmpty() ? "No tablet, abra a página do jogo no Forja, ligue Jogar com o celular e abra o jogo. Os dois precisam estar no mesmo Wi-Fi.\n\nSe não aparecer nada aqui, toque em Digitar o endereço: ele fica no alto da tela do jogo." : "Toque no aparelho onde o jogo está aberto.");
-            for (Controle.Achado x : l) lista.addView(botao(x.aparelho + (x.jogo.isEmpty() ? "" : "\n" + x.jogo), true, v -> ligacao.entra(x)), cabe(10));
+            titulo.setText(l.isEmpty() ? "Procurando o jogo" : "Fique na posição de jogar");
+            conta.setText(l.isEmpty() ? "No tablet, abra a página do jogo no Forja, ligue Jogar com o celular e abra o jogo. Os dois precisam estar no mesmo Wi-Fi.\n\nSe não aparecer nada aqui, toque em Digitar o endereço: ele fica no alto da tela do jogo." : "Segure o celular como vai usar no jogo e toque no aparelho. Essa posição vale como o meio da tela até você sair.\n\nPing-pong: topo para a tela. Golfe: topo para baixo.");
+            for (Controle.Achado x : l) {
+                TextView b = botao(x.aparelho + (x.jogo.isEmpty() ? "" : "\n" + x.jogo), true, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); ligacao.escolhe(x); });
+                b.setMinHeight(dp(84)); b.setMinWidth(dp(260));
+                // a posição é a de antes do toque, que sempre empurra o celular um pouco
+                b.setOnTouchListener((v, e1) -> { if (e1.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) ligacao.controle.tocou(); return false; });
+                lista.addView(b, cabe(10));
+            }
             return;
         }
         String onde = a == null ? "o tablet" : a.aparelho;
@@ -139,7 +147,7 @@ public final class TelaControle extends Activity {
         String onde = a == null ? "" : " em " + (a.aparelho.length() > 18 ? a.aparelho.substring(0, 17).trim() + "…" : a.aparelho);
         // sempre três linhas curtas: se a altura mudasse, os botões sairiam do lugar debaixo do dedo
         quem.setText("Jogador " + k.jogador() + onde + "\n" + (ms < 0 ? "Medindo o atraso" : "Atraso: " + ms + " ms" + (pior > ms + 10 ? ", às vezes " + pior + " ms" : "")) + "\n"
-                + (!ligacao.temGiro ? "Este celular não tem giroscópio" : lento ? "Wi-Fi lento. Use a rede de 5 GHz" : k.desenho() == Recado.SWITCH ? "Nos menus, use o direcional" : "Topo para a tela. O volume é o B"));
+                + (!ligacao.temGiro ? "Este celular não tem giroscópio" : SystemClock.elapsedRealtime() - entrou < 8000 && k.posicao() != 0 ? "Posição: topo para " + (k.posicao() == Posicao.BAIXO ? "baixo" : k.posicao() == Posicao.CIMA ? "cima" : "a frente") : lento ? "Wi-Fi lento. Use a rede de 5 GHz" : k.desenho() == Recado.SWITCH ? "Nos menus, use o direcional" : "Topo para a tela. O volume é o B"));
     }
     private final Runnable relogio = new Runnable() {
         @Override public void run() { if (ligacao.controle.estado() == Controle.Estado.LIGADO) diz(); quem.postDelayed(this, 1000); }

@@ -167,7 +167,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         pilula.removeCallbacks(some)
         pilula.visibility = if (descansa) View.GONE else View.VISIBLE
         if (falta.isEmpty()) {
-            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle. Aponte o topo dele para a tela" else quem()
+            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle. A posição de agora é o meio da tela" else quem()
             pilula.postDelayed(some, 5000)
         } else {
             val ip = numero()

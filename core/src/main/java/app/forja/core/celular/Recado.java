@@ -37,6 +37,12 @@ public final class Recado {
     /** Os botões, um bit cada. Cada console dá a eles o nome dele */
     public static final int A = 1, B = 2, UM = 4, DOIS = 8, MENOS = 16, MAIS = 32, CASA = 64, CIMA = 128, BAIXO = 256, ESQUERDA = 512, DIREITA = 1024, C = 2048, Z = 4096, CENTRALIZA = 8192, ZL = 16384, ZR = 32768, CLIQUE = 65536;
 
+    /**
+     * Junto dos botões, em todo pacote: a posição que a pessoa registrou ao entrar (Posicao, 0 sem ela), e qual registro é, de 0 a 3, para o jogo ver um novo. As medidas já vêm
+     * giradas por ela. Um Forja de antes disso não olha estes bits
+     */
+    static final int POSICAO = 17, REGISTRO = 19, DOS_BOTOES = (1 << POSICAO) - 1;
+
     /** Os desenhos de botões que o jogo pede ao celular */
     public static final int WII = 0, WII_NUNCHUK = 1, WIIU = 2, SWITCH = 3;
 

@@ -55,14 +55,52 @@ public final class NaMao {
     public synchronized boolean vivo(long nanos) { return chegou != Long.MIN_VALUE && nanos - chegou < 1_000_000_000L; }
     /** Quanto a fila atrasa agora, em ms, sem contar a rede */
     public synchronized float folgaMs() { return (float) (folga / 1e6); }
-    public synchronized void recomeca() { tem = 0; comRelogio = false; comPosicao = false; chegou = saiu = Long.MIN_VALUE; folga = 12_000_000; comDireto = false; para(); }
+    public synchronized void recomeca() { tem = 0; comRelogio = false; comPosicao = false; chegou = saiu = Long.MIN_VALUE; folga = 12_000_000; comDireto = false; registrada = 0; comMeio = false; para(); }
     private void para() { agora[0] = agora[1] = 0; agora[2] = G; agora[3] = agora[4] = agora[5] = 0; }
 
+    /** A posição que a pessoa registrou (Posicao), e o mundo visto do controle nela: o meio da tela fica à frente do topo do celular, esteja ele apontado para onde for */
+    private int registrada;
+    private final double[][] meio = new double[3][3];
+    private boolean comMeio, pedeMeio;
+    private long golpeou = Long.MIN_VALUE;
+
+    /** Uma posição nova: as medidas dela já chegam giradas, e as de antes não servem */
+    synchronized void registra(int qual) {
+        registrada = qual; comMeio = false; pedeMeio = qual != 0;
+        tem = 0; comPosicao = comDireto = false; ate = Long.MIN_VALUE;
+    }
+    /** O rumo de agora, com a inclinação da posição registrada: o que a mão tremeu no toque não entra */
+    private void poeMeio() {
+        double[] u = mundo[2], v = Posicao.alto(registrada), e = cruz(u, v);
+        double c = u[0] * v[0] + u[1] * v[1] + u[2] * v[2], k = c > -0.999 ? 1 / (1 + c) : 0;
+        for (int w = 0; w < 3; w++) { double[] a = mundo[w], x = cruz(e, a), y = cruz(e, x); for (int i = 0; i < 3; i++) meio[w][i] = a[i] + x[i] + y[i] * k; }
+        comMeio = true; pedeMeio = false; forade = 0;
+    }
+    /** Os eixos do controle na posição registrada, no mundo */
+    private double meio(int eixo, int w) { return meio[w][eixo]; }
+    /** Gira o meio em torno do alto do mundo */
+    private void viraMeio(double a) {
+        double c = Math.cos(a), s = Math.sin(a);
+        for (int i = 0; i < 3; i++) { double x = meio[0][i], y = meio[1][i]; meio[0][i] = c * x + s * y; meio[1][i] = c * y - s * x; }
+    }
+    /** O celular voltou à inclinação registrada */
+    private boolean naPosicao() { double d = 0; for (int i = 0; i < 3; i++) d += mundo[2][i] * meio[2][i]; return d > 0.96; }
+    /** Quanto o rumo de agora passou do meio, para a direita, só com a inclinação perto da registrada */
+    private double passou() {
+        double c = 0, s = 0;
+        for (int i = 0; i < 3; i++) { c += mundo[0][i] * meio[0][i] + mundo[1][i] * meio[1][i]; s += mundo[0][i] * meio[1][i] - mundo[1][i] * meio[0][i]; }
+        return Math.atan2(s, c);
+    }
+
     /** O ponto da frente passa a ser o meio da tela */
-    public synchronized void centraliza() { centro = rumo(); altura = subida(); forade = 0; }
+    public synchronized void centraliza() {
+        if (comMeio) { for (int w = 0; w < 3; w++) System.arraycopy(mundo[w], 0, meio[w], 0, 3); forade = 0; return; }
+        centro = rumo(); altura = subida(); forade = 0; }
 
     /** Só para os lados: a altura a gravidade já segura */
-    synchronized void alinha() { centro = rumo(); forade = 0; }
+    synchronized void alinha() {
+        if (comMeio) { viraMeio(passou()); forade = 0; return; }
+        centro = rumo(); forade = 0; }
 
     /** Leva tudo até o instante nanos. Os três motores leem em passos de uns 8 ms */
     private void anda(long nanos) {
@@ -112,7 +150,7 @@ public final class NaMao {
             double d = f[0] * alto[0] + f[1] * alto[1] + f[2] * alto[2];
             for (int i = 0; i < 3; i++) mundo[1][i] = f[i] - d * alto[i];
             arruma();
-            centraliza();
+            if (pedeMeio) poeMeio(); else centraliza();
             return;
         }
         if (dt <= 0) return;
@@ -135,9 +173,12 @@ public final class NaMao {
             arruma();
         }
         // o giro somado foge devagar, e a pessoa se vira: se a mira fica parada fora da tela, o meio vai até ela
-        double falta = volta(rumo() - centro), limite = Math.toRadians(14);
+        double falta = comMeio ? passou() : volta(rumo() - centro), limite = Math.toRadians(14);
         forade = Math.abs(falta) > limite && r < 1 ? forade + dt : 0;
-        if (forade > 0.7) centro = volta(centro + (falta - Math.copySign(limite, falta)) * (1 - Math.exp(-dt / 0.15)));
+        if (comMeio) {   // a posição registrada não muda: só quando a mão está de volta nela o meio vai até onde ela aponta
+            if (!naPosicao()) forade = 0;
+            if (forade > 0.7) viraMeio((falta - Math.copySign(limite, falta)) * (1 - Math.exp(-dt / 0.15)));
+        } else if (forade > 0.7) centro = volta(centro + (falta - Math.copySign(limite, falta)) * (1 - Math.exp(-dt / 0.15)));
     }
     private void arruma() {
         double[] d = mundo[0], f = mundo[1], u = mundo[2];
@@ -211,15 +252,24 @@ public final class NaMao {
      */
     public synchronized void barra(long nanos, float[] p) {
         anda(nanos);
+        // com o celular registrado em pé, um golpe passa longe da tela: a câmera do controle não a veria
+        double golpe = Math.sqrt(agora[3] * agora[3] + agora[4] * agora[4] + agora[5] * agora[5]);
+        if (comMeio && registrada != Posicao.FRENTE && (golpe > 4 || tranco(agora) > 8)) golpeou = nanos;
+        boolean some = comMeio && golpeou != Long.MIN_VALUE && nanos - golpeou < 400_000_000L;
         double c = Math.cos(centro), s = Math.sin(centro);
         for (int k = 0; k < 2; k++) {
             double lado = k == 0 ? -0.1 : 0.1, frente = 2 * Math.cos(altura) + 0.1 * Math.sin(altura), alto = 2 * Math.sin(altura) - 0.1 * Math.cos(altura);
             double wx = lado * c + frente * s, wy = -lado * s + frente * c;
+            if (comMeio) {   // a 2 m do topo do celular na posição registrada, com a barra embaixo da tela
+                double[] q = new double[3];
+                for (int w = 0; w < 3; w++) q[w] = lado * meio(0, w) + 2 * meio(1, w) - 0.1 * meio(2, w);
+                wx = q[0]; wy = q[1]; alto = q[2];
+            }
             double x = mundo[0][0] * wx + mundo[1][0] * wy + mundo[2][0] * alto;
             double y = mundo[0][1] * wx + mundo[1][1] * wy + mundo[2][1] * alto;
             double z = mundo[0][2] * wx + mundo[1][2] * wy + mundo[2][2] * alto;
             float h = (float) (0.5 + 1.33 * x / y), v = (float) (0.5 + 1.773 * z / y);
-            boolean vista = comPosicao && y > 0.1 && h >= 0 && h < 1 && v >= 0 && v < 1;
+            boolean vista = comPosicao && !some && y > 0.1 && h >= 0 && h < 1 && v >= 0 && v < 1;
             p[k * 3] = vista ? h : 0; p[k * 3 + 1] = vista ? v : 0; p[k * 3 + 2] = vista ? 0.14f : 0;
         }
     }

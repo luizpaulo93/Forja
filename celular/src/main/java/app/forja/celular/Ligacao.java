@@ -53,8 +53,8 @@ final class Ligacao implements SensorEventListener {
     private volatile int botoes;
     private volatile float x, y;
     private volatile String digitado;
-    /** O que a pessoa largou não volta sozinho */
-    private volatile boolean automatico = true;
+    /** Entrar é sempre um toque na lista, que também registra a posição de jogar. Depois dele, até a pessoa sair, o próximo jogo e a volta da rede são por conta própria */
+    private volatile boolean automatico;
     private HandlerThread linha;
     private Handler h;
     private Thread rede;
@@ -79,6 +79,7 @@ final class Ligacao implements SensorEventListener {
 
     void liga() {
         if (rede != null) return;
+        automatico = false;
         WifiManager w = c.getSystemService(WifiManager.class);
         try {
             wifi = w.createWifiLock(Build.VERSION.SDK_INT >= 29 ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "forja:controle");
@@ -116,7 +117,7 @@ final class Ligacao implements SensorEventListener {
         linha.quitSafely();
         rede.interrupt();
         rede = null;
-        controle.larga(); alvo = null; botoes = 0;
+        controle.larga(); controle.esquecePosicao(); alvo = null; botoes = 0;
         if (wifi != null && wifi.isHeld()) wifi.release();
         if (todos != null && todos.isHeld()) todos.release();
     }
@@ -132,9 +133,11 @@ final class Ligacao implements SensorEventListener {
     List<Controle.Achado> achados() { synchronized (achados) { return new ArrayList<>(achados.values()); } }
     String digitado() { return digitado == null ? "" : digitado; }
     /** O número do aparelho na rede, para quando a procura não o acha */
-    void digita(String s) { digitado = s.isEmpty() ? null : s; automatico = true; guardado.edit().putString("endereco", digitado).apply(); controle.larga(); }
+    void digita(String s) { digitado = s.isEmpty() ? null : s; guardado.edit().putString("endereco", digitado).apply(); controle.larga(); }
 
-    void entra(Controle.Achado a) {
+    /** A pessoa tocou no aparelho, na posição em que vai jogar */
+    void escolhe(Controle.Achado a) { controle.registra(); automatico = true; entra(a); }
+    private void entra(Controle.Achado a) {
         String k = guardado.getString("chave " + a.aparelho, null);
         alvo = endereco(a.endereco);
         controle.pede(a, k == null ? null : Base64.decode(k, Base64.NO_WRAP));
@@ -144,7 +147,7 @@ final class Ligacao implements SensorEventListener {
         byte[] t = controle.tchau(); InetSocketAddress a = alvo; Handler q = h;
         if (t != null && a != null && q != null) q.post(() -> manda(t, a));
         automatico = false;
-        controle.larga(); alvo = null;
+        controle.larga(); controle.esquecePosicao(); alvo = null;
         ouve.mudou();
     }
     private static InetSocketAddress endereco(String s) { int i = s.lastIndexOf(':'); return new InetSocketAddress(s.substring(0, i), Integer.parseInt(s.substring(i + 1))); }
@@ -216,7 +219,7 @@ final class Ligacao implements SensorEventListener {
     private void achou(Controle.Achado a) {
         boolean novo;
         synchronized (achados) { novo = achados.put(a.endereco, a) == null; vistos.put(a.endereco, System.nanoTime()); }
-        // o conhecido volta sozinho; e o que a pessoa digitou é o que ela quer
+        // com a pessoa já no controle, o conhecido volta sozinho, com a mesma posição
         if (automatico && controle.estado() == Controle.Estado.PROCURANDO && (guardado.contains("chave " + a.aparelho) || digitado != null && a.endereco.startsWith(digitado + ":"))) entra(a);
         else if (novo) ouve.mudou();
     }
