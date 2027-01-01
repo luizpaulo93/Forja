@@ -64,7 +64,7 @@ for (const [nome, motor, aparelho] of [["iphone", webkit, devices["iPhone 14"]],
     e = await segura(p, [await onde(p, "A")]); certo(`${nome}: o A do Wii chega: ${e.b}`, e.b === A);
     for (const q of [1, 3]) { await ordem("desenho " + q); await espera(900); await foto(p, "desenho-" + q); }
     // o celular virou e o navegador girou a página: os botões acompanham a mão
-    const v = p.viewportSize(); await p.setViewportSize({ width: v.height, height: v.width }); await espera(600); await foto(p, "8-girou"); e = await segura(p, [await onde(p, "A")]); certo(`${nome}: com a página girada, o A chega: ${e.b}`, e.b === A); await p.setViewportSize(v);
+    const v = p.viewportSize(); await p.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await espera(400); await p.setViewportSize({ width: v.height, height: v.width }); await espera(600); await foto(p, "8-girou"); e = await segura(p, [await onde(p, "A")]); certo(`${nome}: com a página girada, o A chega: ${e.b}`, e.b === A); await p.setViewportSize(v);
     // outro jogo: entra sozinho, na mesma posição
     await ordem("reinicia 0"); for (let i = 0; i < 40 && !(e = await estado()).ligado; i++) await espera(300); await espera(900); e = await estado(); certo(`${nome}: no jogo seguinte entrou sozinho, na mesma posição: ${e.m}`, e.ligado && perto(e.m.slice(0, 3), [0, -9.8, 0], .35));
     // sair e entrar de novo registra outra
