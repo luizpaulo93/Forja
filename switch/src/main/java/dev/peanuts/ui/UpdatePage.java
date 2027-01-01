@@ -392,9 +392,9 @@ public final class UpdatePage extends Activity {
         long all = Math.max(1, Updates.total()), n = Math.min(Updates.done(), all);
         bar.setProgress((int) (n * 1000 / all));
         if (percent != null) percent.setText(n * 100 / all + "%");
-        amount.setText((wide ? "" : n * 100 / all + "%, ") + Math.round(n / 1048576.0) + " of " + Problem.mb(all));
+        amount.setText((wide ? "" : n * 100 / all + "%, ") + Math.round(n / 1048576.0) + " de " + Problem.mb(all));
         long s = Updates.left();
-        left.setText(s < 0 ? "" : s < 50 ? "Falta menos de um minuto" : s < 90 ? "About a minute left" : "Cerca de " + (s + 30) / 60 + " minutes left");
+        left.setText(s < 0 ? "" : s < 50 ? "Falta menos de um minuto" : s < 90 ? "Falta cerca de um minuto" : "Faltam cerca de " + (s + 30) / 60 + " minutos");
         left.setVisibility(s < 0 ? View.GONE : View.VISIBLE);
         explain(Updates.offer(), Updates.problem());
     }

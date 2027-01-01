@@ -64,6 +64,19 @@ public final class Visual {
     }
     private static LinearLayout coluna(Context c) { LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); return l; }
 
+    // ---- Os botões ----
+
+    /** O ícone de um botão largo junto da palavra, no meio, e não na beira do botão */
+    public static void noMeio(android.widget.Button b) {
+        int lado = b.getPaddingStart();
+        b.addOnLayoutChangeListener((v, l, t, r, base, ol, ot, or, ob) -> {
+            android.graphics.drawable.Drawable d = b.getCompoundDrawablesRelative()[0];
+            float texto = b.getPaint().measureText(b.getTransformationMethod() == null ? b.getText().toString() : b.getTransformationMethod().getTransformation(b.getText(), b).toString());
+            int p = d == null ? lado : Math.max(lado, (int) (r - l - texto - d.getIntrinsicWidth() - b.getCompoundDrawablePadding()) / 2);
+            if (p != b.getPaddingStart()) b.setPaddingRelative(p, b.getPaddingTop(), d == null ? p : Math.max(lado, p - 6), b.getPaddingBottom());
+        });
+    }
+
     // ---- O fundo ----
 
     private static final class Luz { int w, h; boolean noite; final Paint[] p = {new Paint(), new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG), new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG)}; }

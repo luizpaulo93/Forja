@@ -302,8 +302,9 @@ public final class GamePage {
         box.setOrientation(LinearLayout.VERTICAL);
         Button b = PUi.button(a, pr.label, PUi.Kind.PRIMARY, Feel.heavy(v -> pr.run.run()));
         b.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, pr.icon, R.color.pn_on_primary), null, null, null);
-        b.setCompoundDrawablePadding(PUi.dp(a, 4));
+        b.setCompoundDrawablePadding(PUi.dp(a, 8));
         b.setGravity(Gravity.CENTER);
+        app.forja.tela.Visual.noMeio(b);
         b.setEnabled(pr.enabled);
         box.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(a, 48)));
         if (pr.line != null && !pr.line.isEmpty()) {
@@ -321,8 +322,9 @@ public final class GamePage {
         playLabel = "Jogar";
         Button b = PUi.button(a, "Jogar", PUi.Kind.PRIMARY, Feel.launch(v -> { dev.peanuts.local.LocalStart.clear(a); f.play.run(); }));   // a plain start: no Local start armed
         b.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.pn_on_primary), null, null, null);
-        b.setCompoundDrawablePadding(PUi.dp(a, 4));
+        b.setCompoundDrawablePadding(PUi.dp(a, 8));
         b.setGravity(Gravity.CENTER);
+        app.forja.tela.Visual.noMeio(b);
         return b;
     }
 
