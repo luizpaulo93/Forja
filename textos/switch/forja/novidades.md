@@ -5,6 +5,7 @@
 - Quem usa a pasta Forja inteira no cartão tem agora o botão Usar a memória interna quando ele não está no aparelho.
 - Quem já salvava no cartão é perguntado uma vez se quer trazer tudo para a memória interna. Nada do cartão é apagado, e todos os saves ficam guardados.
 - Switch: quando a pasta só tem a atualização ou DLC de um jogo, ele aparece na tela inicial com o que falta. Um jogo que ainda não tem receita também diz isso, em vez de sumir.
+- Wii: escolher voltar ao menu do Wii, no menu do próprio jogo, agora volta à biblioteca com o save guardado, em vez de travar na tela preta. Um jogo que trava avisa e deixa voltar ou abrir de novo, e o ponto bom de antes não é trocado pelo do jogo travado.
 - Corrigido: trocar os saves do cartão pelos do aparelho, no 0.1.24, podia deixar um save antigo na frente do mais novo. O app encontra esse caso e põe o mais novo de volta.
 
 ## Forja 0.1.24

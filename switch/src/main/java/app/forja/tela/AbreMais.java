@@ -120,6 +120,8 @@ final class AbreMais {
         File[] l = d == null ? null : new File(d, Pastas.SAVES + "/Estados").listFiles((x, n) -> n.startsWith("auto."));
         long t = 0;
         if (l != null) for (File f : l) t = Math.max(t, f.lastModified());
+        try { if (t > 0 && String.valueOf(t).equals(new String(java.nio.file.Files.readAllBytes(new File(d, Pastas.SAVES + "/Estados/deixado").toPath())).trim())) return 0; }   // a pessoa saiu pelo menu do jogo, ou o ponto não andou
+        catch (IOException e) { /* o ponto vale */ }
         return t;
     }
 

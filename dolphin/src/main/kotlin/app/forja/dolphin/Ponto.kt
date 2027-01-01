@@ -22,6 +22,8 @@ object Ponto {
     private val marca get() = File(dir, "auto.txt")
     /** Existe enquanto o jogo abre num ponto: se o app cair, na próxima vez ele abre pelo save */
     private val tentando get() = File(dir, "tentando")
+    /** Diz que este ponto não serve para continuar, pela hora dele: o jogo parou logo depois, ou a pessoa saiu pelo menu do próprio jogo. O ponto fica guardado, e um mais novo volta a valer */
+    private val deixado get() = File(dir, "deixado")
     private fun agora() = Dolphin.NUCLEO + "\n" + (tela.mods ?: "")
 
     @Volatile var retomou = false
@@ -43,6 +45,7 @@ object Ponto {
                 return null
             }
             runCatching { marca.readText() }.getOrDefault(agora()) != agora() -> { t.avisa("O ponto guardado é de outra versão do motor ou do jogo, então ele abriu pelo save"); return null }
+            runCatching { deixado.readText().trim() }.getOrNull() == f.lastModified().toString() -> { tentando.delete(); return null }
             saveMaisNovo(f) -> { t.avisa("O save do jogo é mais novo que o ponto em que você parou, então ele abriu por esse save"); return null }
         }
         runCatching { tentando.createNewFile() }
@@ -53,6 +56,16 @@ object Ponto {
 
     /** O jogo está andando: o ponto entrou bem */
     fun entrou() { tentando.delete() }
+
+    /** O jogo está parado, com a tela preta: guardar agora seria trocar o ponto bom por um que não anda */
+    @Volatile var parado = false
+
+    /** Da próxima vez o jogo abre pelo save dele. Nada é apagado */
+    fun deixa() {
+        if (!::tela.isInitialized) return
+        entrou()
+        if (ponto.isFile) runCatching { deixado.writeText(ponto.lastModified().toString()) }
+    }
 
     private fun saveMaisNovo(f: File): Boolean {
         val s = if (SoDoJogo.console == Console.WII) Dolphin.saveWii(tela.chave)?.walkTopDown() else File(tela.pasta, Pastas.SAVES).walkTopDown().maxDepth(1)
@@ -66,6 +79,7 @@ object Ponto {
     @Synchronized
     fun guarda(): Boolean {
         if (!::tela.isInitialized || tentando.isFile || !pode()) return false
+        if (parado) { Log.w(TAG, "dolphin: o jogo está parado, o ponto de antes ficou"); return false }
         val novo = File(dir, "novo.dolphin")
         novo.delete()
         val t0 = System.nanoTime()

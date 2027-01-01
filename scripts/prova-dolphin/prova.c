@@ -61,6 +61,23 @@ void *__wrap___lwp_heap_allocate(void *h, u32 n) {
 }
 #endif
 
+#ifdef SAIDA
+/* Como os jogos saem pelo menu deles. 1: "Voltar ao menu do Wii", que pergunta antes se o menu está instalado e, sem ele, fica parado para sempre. 2: abre direto um título que
+ * não existe. 3: só para, como um jogo que travou. Antes, a tela escurece */
+static void sai(int como) {
+    static tikview v[4] ATTRIBUTE_ALIGN(32); u32 n = 0, l; static int qual; GXColor preto = {0, 0, 0, 255};
+    for (int i = 0; i < 10; i++) {
+        GX_SetCopyClear(preto, GX_MAX_Z24); GX_CopyDisp(tela[qual], GX_TRUE); GX_DrawDone(); GX_CopyDisp(tela[qual], GX_TRUE); GX_DrawDone();
+        VIDEO_SetNextFramebuffer(tela[qual]); VIDEO_Flush(); VIDEO_WaitVSync(); qual ^= 1;
+    }
+    u64 t = como == 1 ? 0x100000002ULL : 0x000100005A5A5A5AULL;
+    WPAD_Shutdown();
+    if (como == 2) ES_LaunchTitle(t, v);
+    if (como == 1 && ES_GetNumTicketViews(t, &n) >= 0 && n > 0 && n <= 4 && ES_GetTicketViews(t, v, n) >= 0) ES_LaunchTitle(t, v);
+    _CPU_ISR_Disable(l); (void)l; while (1);
+}
+#endif
+
 #ifdef GIRO
 /* O MotionPlus leva um instante para acordar, no console e no Dolphin. A libogc pergunta cedo demais quem é, e quando ele acorda começa a preparar uma extensão comum, o que o
  * desliga outra vez. Aqui, sem outra extensão, a pergunta é refeita nessa hora. Os jogos não usam esta biblioteca */
@@ -165,6 +182,10 @@ int main(void) {
         for (int i = 0; i < 4; i++) { u32 t; int ha = WPAD_Probe(i, &t) == WPAD_ERR_NONE; quadrado(200 + i * 80, 350, 16, ha ? 0 : 220, ha ? 220 : 0, 0); }   /* verde: o jogo vê este Wii Remote */
 #endif
         a = APERTA(0); bb = APERTA(1); dir = APERTA(2); cima = APERTA(3);
+#endif
+#ifdef SAIDA
+        if (quadro > 60 && a) sai(SAIDA);
+        if (quadro > 60 && bb) sai(3);
 #endif
         liga(0, a); liga(1, bb); liga(2, dir); liga(3, cima);
 #ifdef DOIS   /* os pontos crus da barra, como a câmera do Wii Remote os vê, e o giro que a biblioteca acha que o controle tem: servem para entender uma mira errada pela foto */
