@@ -11,7 +11,7 @@ TODOS = list(ITENS)
 def base(r):
     """Onde estão as pastas dos consoles: dentro de Sistema ou, até o 0.1.9, direto em Forja"""
     return r + "/Sistema/Dados do app" if "Dados do app" in a.sh(f"ls '{r}/Sistema' 2>/dev/null", ok=False) else r
-def tres(r, nome): v = sorted(a.sh(f"ls '{r}'", ok=False).split()); certo(f"{nome}: à vista só as três pastas: {v}", v == ["Jogos", "Saves", "Sistema"])
+def tres(r, nome): v = sorted(a.sh(f"ls '{r}'", ok=False).splitlines()); certo(f"{nome}: à vista só as três pastas: {v}", v == ["Adicionar funções", "Jogos", "Saves", "Sistema"])
 def onde(r, k):
     c = ITENS[k]; r = base(r)
     if "*" not in c: return f"{r}/{c}"

@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
  * Forja/
  *   Jogos/                        the games of every console and everything of theirs, together: the app tells which file is of which game (Mistura, Separador)
  *   Saves/                        every save of every game, a folder each (Historico)
+ *   Adicionar funções/            um ZIP que liga uma função a mais, com a assinatura do app (Funcao)
  *   Sistema/                      one place for the player's own PS2 BIOS, prod.keys, firmware and Lossless.dll: the app finds and checks them (Sistema)
  *     LEIA-ME.txt
  *     Dados do app/               what is the app's own, a folder for each console:
@@ -32,7 +33,7 @@ import java.util.regex.Pattern;
  * The key in brackets is what ties a folder to its game: the player may rename the rest. Nothing here ever deletes or renames a folder.
  */
 public final class Pastas {
-    public static final String RAIZ = "Forja", POR_JOGO = "Por jogo", JOGOS = "Jogos", SISTEMA = "Sistema", /** Dentro de Sistema: o que é do próprio app */ APP = "Dados do app", DADOS = "Dados", DLL = "DLL", SAVES = "Saves", MODS = "Mods", TEXTURAS = "Texturas", TRADUCOES = "Traducoes", DUBLAGEM = "Dublagem",
+    public static final String RAIZ = "Forja", POR_JOGO = "Por jogo", JOGOS = "Jogos", SISTEMA = "Sistema", /** Dentro de Sistema: o que é do próprio app */ APP = "Dados do app", DADOS = "Dados", DLL = "DLL", SAVES = "Saves", FUNCOES = "Adicionar funções", MODS = "Mods", TEXTURAS = "Texturas", TRADUCOES = "Traducoes", DUBLAGEM = "Dublagem",
             UPDATES = "Updates", DLC = "DLC";
 
     public enum Console {
@@ -74,6 +75,8 @@ public final class Pastas {
     /** Uma pasta para os jogos de todos os consoles e tudo deles: atualizações, DLC, patches, traduções, dublagens, mods e texturas. O app descobre de que é cada arquivo */
     public File tudo() { return new File(raiz, JOGOS); }
     public File saves() { return new File(raiz, SAVES); }
+    /** Um ZIP posto aqui liga uma função a mais (Funcao) */
+    public File funcoes() { return new File(raiz, FUNCOES); }
     /** BIOS, keys and firmware of both consoles, dropped here once */
     public File sistema() { return new File(raiz, SISTEMA); }
     public File dadosPs2() { return new File(console(Console.PS2), DADOS); }
@@ -85,7 +88,7 @@ public final class Pastas {
         for (Console c : new Console[] {Console.SNES, Console.N64, Console.WIIU, Console.GAMECUBE, Console.WII}) novos.add(porJogo(c));
         for (File d : novos) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
         // as pastas Jogos de cada console são de até o 0.1.8: quem as tem continua com elas. A do Switch é também onde os jogos montados ficam
-        for (File d : new File[] {raiz, sistema(), tudo(), saves(), app(), dadosPs2(), porJogo(Console.PS2), jogos(Console.SWITCH),
+        for (File d : new File[] {raiz, sistema(), tudo(), saves(), funcoes(), app(), dadosPs2(), porJogo(Console.PS2), jogos(Console.SWITCH),
                 porJogo(Console.SWITCH)}) if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) faltou.add(d);
         if (faltou.isEmpty()) {
             File leia = new File(sistema(), "LEIA-ME.txt");

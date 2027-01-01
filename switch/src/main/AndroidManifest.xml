@@ -220,6 +220,9 @@
         <!-- Forja -->
         <service android:name="app.forja.tela.Passagem" android:exported="false" android:foregroundServiceType="dataSync" />   <!-- a cópia entre o aparelho e o cartão SD, com a tela apagada -->
         <activity android:name="app.forja.tela.JogosAceitos" android:exported="false" android:theme="@style/Theme.Peanuts" android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity android:name="app.forja.tela.PaginaFuncoes" android:label="Adicionar funções" android:exported="false" android:theme="@style/Theme.Peanuts" />
+        <!-- O emulador que a pessoa adicionou, num processo só dele -->
+        <activity android:name="app.forja.funcao.JogoReserva" android:exported="false" android:process=":funcao" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true" android:screenOrientation="sensorLandscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|touchscreen" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.PaginaSistema" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.Tutorial" android:label="Tutorial" android:exported="false" android:theme="@style/Theme.Peanuts" />
         <activity android:name="app.forja.tela.PaginaPs2" android:exported="false" android:theme="@style/Theme.Peanuts" />

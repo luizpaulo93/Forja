@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Forja/Adicionar funções com uma função de mentira: os ZIPs que o app recusa, o bom, um jogo sem receita que abre por ela, o save, a queda e o erro dela, e tirar.
+Uso: teste_funcao.py forja.apk saida/ , com os ZIPs de prova-funcao/monta.sh em ./funcoes"""
+import os, sys
+_s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_saves.py"), encoding="utf-8").read()
+exec(_s[:_s.index("def dois_aparelhos")])
+PASTA, X = RAIZ + "/Adicionar funções", f"/data/data/{PAC}/files"
+def poe(nome, como="emulador.zip"):
+    a.sh(f"rm -f '{PASTA}'/*.zip", ok=False); a.adb("push", "funcoes/" + nome, f"{PASTA}/{como}"); a.sh(f"touch '{PASTA}/{como}'")
+def guardadas(): return [x for x in a.sh(f"ls {X}/funcoes 2>/dev/null", ok=False).split() if x]
+def ate(alvo, t=40):
+    t0 = time.time()
+    while time.time() - t0 < t:
+        if any(re.search(alvo, x) for x in a.textos()): return True
+        time.sleep(2)
+    return False
+def jogo(nome): a.abre(20); a.toca("Switch", False, 6); return a.toca(nome + ".*", True, 6)
+def cor():
+    from PIL import Image
+    a.foto("cor"); im = Image.open(f"{SAIDA}/{fotos[0]:02d}-{a.nome}-cor.png").convert("RGB"); return im.getpixel((im.width // 2, im.height // 2))
+def vivo(): return bool(a.sh(f"pidof {PAC}:funcao", ok=False).strip())
+def sai(): a.sh("input keyevent 4"); time.sleep(3); a.confere("sair", r"Sair do jogo\?"); a.toca("Sair", False, 8)
+
+try:
+    a = Celular("emulator-5554", "tablet"); a.adb("root", ok=False); time.sleep(5); a.adb("wait-for-device"); a.instala(); a.abre(16)
+    a.adb("push", "mentira/novas.keys", RAIZ + "/Sistema/prod.keys"); a.adb("push", "mentira/fw", RAIZ + "/Sistema/Firmware.23.6.0")
+    for i, n in enumerate(("Jogo de Prova", "Jogo que Trava", "Jogo com Erro")): a.poe(f"{RAIZ}/Jogos/{n} [0100ABCDABC{i}0000][v0].nsp", os.urandom(90000 + i))
+    certo("o app criou a pasta Adicionar funções", "funções" in a.sh(f"ls {RAIZ}"))
+    jogo("Jogo de Prova"); a.confere("sem-funcao", "ainda não tem a receita"); certo("sem a função, não há Jogar", "Jogar" not in a.textos())
+
+    for zip_, frase in (("outra-chave.zip", "assinado por outra pessoa"), ("mexido.zip", "não é o que foi assinado"), ("com-chaves.zip", "traz chaves, firmware ou jogos"), ("nova-demais.zip", "versão mais nova do Forja"), ("cortado.zip", "incompleto")):
+        poe(zip_); a.abre(16); certo(f"{zip_}: recusado, com o motivo", ate(frase)); a.foto(zip_[:-4]); certo(f"{zip_}: nada dele ficou no app", not guardadas()); a.toca("OK", False, 3)
+    a.toca(r"Ajustes \(X\)", False, 4); a.toca("Adicionar funções", True, 5); a.confere("pagina-recusa", "O ZIP da pasta não foi usado", "incompleto", "Abrir a pasta")
+
+    poe("boa.zip", "emulador (1).zip"); a.abre(16); certo("o bom foi aceito", ate("Emulador de prova ligado")); a.foto("aceito"); a.toca("OK", False, 3); certo("uma função guardada", len(guardadas()) == 1)
+    a.sh(f"rm '{PASTA}/emulador (1).zip'")   # a pessoa pode apagar o ZIP
+    for vez in (1, 2):
+        jogo("Jogo de Prova"); a.confere(f"com-funcao-{vez}", "Jogar", "emulador de reserva"); a.toca("Jogar", False, 10)
+        a.confere(f"aberto-{vez}", "Prova de Jogo de Prova", "0100ABCDABC00000", "87 KB", "chaves: sim", f"vez {vez}"); certo("num processo só dela", vivo()); c = cor(); certo(f"a tela vem do código nativo {c}", c[0] < 200 and abs(c[0] - 0x80) < 12 and c[1] < 60 and abs(c[2] - 0xA0) < 12)
+        q = [int(x) for x in re.findall(r"quadro (\d+)", "\n".join(a.textos()))]; time.sleep(4); r = [int(x) for x in re.findall(r"quadro (\d+)", "\n".join(a.textos()))]; certo(f"o jogo anda: {q} e depois {r}", bool(q and r and r[0] > q[0]))
+        sai(); certo("o processo acabou com o jogo", not vivo()); certo("voltou à biblioteca", any("Jogo de Prova" in t for t in a.textos())); certo("saída por bem: sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
+    certo("o save ficou", a.sh(f"cat {X}/funcoes-dados/saves/0100ABCDABC00000/vezes.txt", ok=False).strip() == "2")
+
+    jogo("Jogo que Trava"); a.toca("Jogar", False, 14); certo("a função caiu, e o app não", not vivo()); a.abre(14) if not any("fechou sozinho" in t for t in a.textos()) else None; a.confere("caiu", "O jogo fechou sozinho", "Nem todo jogo abre nele"); a.toca("OK", False, 3)
+    jogo("Jogo com Erro"); a.toca("Jogar", False, 10); a.confere("erro", "Este jogo não abriu", "pede uma atualização"); a.toca("Voltar", False, 6); certo("depois do erro, sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
+
+    d = guardadas()[0]; a.sh(f"am force-stop {PAC}; chmod 600 {X}/funcoes/{d}/classes.dex; echo x >> {X}/funcoes/{d}/classes.dex"); jogo("Jogo de Prova"); certo("mexida dentro do app: não é usada", "Jogar" not in a.textos()); a.foto("mexida")
+    poe("boa.zip"); a.abre(18); ate("Emulador de prova ligado"); a.toca("OK", False, 3); jogo("Jogo de Prova"); certo("com o ZIP de novo, volta", "Jogar" in a.textos())
+    a.abre(14); a.toca(r"Ajustes \(X\)", False, 4); a.toca("Adicionar funções", True, 5); a.confere("pagina-ligada", "Emulador de prova 1", "Licença e código-fonte"); a.toca("Desligar e tirar do app", True, 4); a.toca("Tirar", False, 6); a.confere("tirada", "Nenhum", "Usar o ZIP da pasta"); certo("tirar apaga o código, e não o save", not guardadas() and a.sh(f"ls {X}/funcoes-dados/saves", ok=False).strip() != "")
+    jogo("Jogo de Prova"); certo("tirada, não volta sozinha", "Jogar" not in a.textos())
+except Exception as e:
+    import traceback; falhas.append(repr(e)); diz("FALHA " + traceback.format_exc())
+finally:
+    open(f"{SAIDA}/logcat.txt", "w").write(a.adb("logcat", "-d", ok=False).decode(errors="replace")); diz("quedas: " + str(re.findall(r"FATAL EXCEPTION.*", open(f"{SAIDA}/logcat.txt").read())[:5]))
+    diz(f"{len(falhas)} falha(s): {falhas}"); open(f"{SAIDA}/resultado.txt", "w").write("\n".join(linhas))

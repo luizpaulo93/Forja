@@ -139,6 +139,10 @@ public final class GameSheet {
     /** The scan says this game is not supported (a page of the Build area's sentence only) */
     boolean unknown() { return title != null && title.status == LibraryScanner.Status.NO_PROFILE; }
 
+    /** Um jogo sem receita que a função adicionada pela pessoa abre: só os arquivos de jogo, como vieram do console */
+    private boolean reserva() { return app.forja.tela.Funcoes.ligada() != null && title.base != null && !title.base.isDump() && !title.base.isNup(); }
+    private static List<File> arquivos(List<LibraryScanner.Source> l) { List<File> r = new ArrayList<>(); for (LibraryScanner.Source s : l) r.add(s.file); return r; }
+
     // ---- The tile and the page's one button ----
 
     /** The Build tile's line: what happens now, else what was found or how it is built */
@@ -148,7 +152,7 @@ public final class GameSheet {
             dev.peanuts.build.PnkFeedClient.FeedEntry fe = KitsUi.cachedEntry(titleId);
             if (KitsUi.pnkCanDownload(fe)) return "Kit disponível";
             if (fe != null && !fe.compatible) return KitsUi.pnkImpactBadge(fe);
-            return a.getString(R.string.not_supported_yet);
+            return reserva() ? "Abre no emulador de reserva" : a.getString(R.string.not_supported_yet);
         }
         Library lib = Library.now();
         if (lib != null && lib.building(titleId)) {
@@ -205,6 +209,13 @@ public final class GameSheet {
         if (unknown()) {
             dev.peanuts.build.PnkFeedClient.FeedEntry fe = KitsUi.cachedEntry(titleId);
             Primary p = new Primary();
+            if (reserva()) {
+                p.label = "Jogar";
+                p.line = "No emulador de reserva, que você adicionou. Ainda não há receita para montar";
+                p.icon = R.drawable.ic_play;
+                p.run = () -> app.forja.tela.Funcoes.joga(a, titleId, title.name, title.base.file, arquivos(title.updates), arquivos(title.dlcs));
+                return p;
+            }
             if (KitsUi.pnkCanDownload(fe)) {
                 p.label = "Pegar kit";
                 p.line = KitsUi.pnkImpactDetail(fe);

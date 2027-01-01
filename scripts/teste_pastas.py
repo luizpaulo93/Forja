@@ -32,8 +32,8 @@ try:
         diz("instalar por cima: " + adb("install", "-r", APK, t=600).decode().strip()); sh(ABRE, ok=False); time.sleep(3); foto("arrumando"); time.sleep(12); textos(); foto("arrumado")
         diz(sh("logcat -d -s Forja | grep arruma", ok=False))
         if "Lossless.dll" not in sh(f"ls {RAIZ}/Sistema"): falhas.append("a DLL não foi para Sistema")
-    v = sorted(sh(f"ls {RAIZ}").split()); diz(f"à vista em Forja: {v}")
-    if v != ["Jogos", "Saves", "Sistema"]: falhas.append(f"à vista em Forja: {v}")
+    v = sorted(sh(f"ls {RAIZ}").splitlines()); diz(f"à vista em Forja: {v}")
+    if v != ["Adicionar funções", "Jogos", "Saves", "Sistema"]: falhas.append(f"à vista em Forja: {v}")
     if os.path.isfile("mentira/novas.keys"): adb("push", "mentira/novas.keys", f"{RAIZ}/Sistema/prod.keys")   # chaves inventadas, só para os arquivos de mentira
     poe(f"{RAIZ}/Sistema/scph-teste.bin", bios()); poe(f"{P2}/Jogo de teste.iso", iso("SCUS_974.81"))
     sh(f"am force-stop {PAC}"); entra(); time.sleep(8); textos(); toca("PS2", False, 3); espera("ps2-um", ["^1 jogo$", "God of War II"])

@@ -27,7 +27,7 @@ class ForjaApp : Application(), ImageLoaderFactory {
         super.onCreate()
         when (getProcessName().substringAfter(':', "")) {
             "ps2" -> ps2.onCreate()
-            "snes", "n64" -> NxApp.leve(this)   // só as peças de tela
+            "snes", "n64", "funcao" -> NxApp.leve(this)   // só as peças de tela
             "wiiu", "wiiulib" -> Iniciador.inicia(this)
             "dolphin" -> app.forja.dolphin.Iniciador.inicia(this)   // Wii e GameCube
             "restart" -> Unit                   // só espera o jogo de Wii U fechar e o abre de novo

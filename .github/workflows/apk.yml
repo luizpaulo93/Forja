@@ -87,7 +87,7 @@ jobs:
     if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_de) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"celular-todos\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"celular-todos\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\",\"funcao\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -143,9 +143,10 @@ jobs:
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           if [ ${{ matrix.parte }} = mistura ] || [ ${{ matrix.parte }} = cartao ]; then gh release download v0.1.8 -p Forja-0.1.8.apk -D anterior && prepara anterior/Forja-0.1.8.apk anterior.apk; fi   # o que muda para quem já tem jogos
           if [ ${{ matrix.parte }} = pastas ]; then rm -f anterior.apk; gh release download v0.1.9 -p Forja-0.1.9.apk -D anterior && prepara anterior/Forja-0.1.9.apk anterior.apk; fi   # quem acabou de instalar o 0.1.9
+          if [ ${{ matrix.parte }} = funcao ]; then printf so-teste > senha-teste.txt; bash scripts/prova-funcao/monta.sh funcoes teste.jks senha-teste.txt; fi
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [[ ${{ matrix.parte }} != @(abertura|pisca) ]] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in celular-todos) echo celular_todos;; snes|n64|wiiu|celular*|dolphin*) echo consoles;; trocas*|pisca|visual) echo estavel;; original-saves) echo original;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in celular-todos) echo celular_todos;; snes|n64|wiiu|celular*|dolphin*) echo consoles;; trocas*|pisca|visual) echo estavel;; original-saves) echo original;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma|funcao) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()

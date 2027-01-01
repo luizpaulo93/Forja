@@ -63,7 +63,7 @@ def de_antes():
 
     PERGUNTA = True
     diz("instalar o novo por cima: " + adb("install", "-r", APK, t=600).decode().strip()); sh(f"am start -W -n {PAC}/dev.peanuts.app.MainActivity", ok=False); time.sleep(2); foto("arrumando"); time.sleep(26)
-    diz(sh("logcat -d -s Forja | grep -i arruma", ok=False)); v = sorted(sh(f"ls {RAIZ}").split()); certo(f"à vista em Forja só as três: {v}", v == ["Jogos", "Saves", "Sistema"])
+    diz(sh("logcat -d -s Forja | grep -i arruma", ok=False)); v = sorted(sh(f"ls {RAIZ}").splitlines()); certo(f"à vista em Forja só as três: {v}", v == ["Adicionar funções", "Jogos", "Saves", "Sistema"])
     P2, SN, N6, WU, GC, WI, SW = (f"{D}/{c}/Jogos" for c in CONSOLES)
     x = sh(f"cat '{SW}/Montado/nsp-direct.tsv'", ok=False); certo("o jogo montado acha o arquivo dele no lugar novo", f"base\t{SW}/montado-base.nsp" in x); certo("o ajuste do motor fala do lugar novo", sh(f"cat '{D}/PS2/Dados/inis/prova.ini'", ok=False) == f"Pasta = {P2}\nOutra = /storage/emulated/0/Download\n")
     certo("a DLL foi para Sistema", "Lossless.dll" in lista(RAIZ + "/Sistema"))

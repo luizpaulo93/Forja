@@ -51,7 +51,7 @@ try:
 
     # 1. as pastas no cartão
     pagina("vazio-no-cartao", "Tudo está no aparelho", "Passar tudo para o cartão SD", "Só criar as pastas no cartão", "Sistema e Saves", "Nintendo Switch"); a.toca("Só criar as pastas no cartão", True, 6); a.confere("criadas", "Pastas criadas no cartão"); a.toca("OK", False, 3)
-    certo("no cartão, à vista só as três pastas", sorted(a.sh(f"ls {F}", ok=False).split()) == ["Jogos", "Saves", "Sistema"]); certo("nada mudou no aparelho", a.sha(J + "/Jogo A.iso") == sha(gow) and "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False))
+    certo("no cartão, à vista só as três pastas", sorted(a.sh(f"ls {F}", ok=False).splitlines()) == ["Adicionar funções", "Jogos", "Saves", "Sistema"]); certo("nada mudou no aparelho", a.sha(J + "/Jogo A.iso") == sha(gow) and "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False))
     # 2. jogos nos dois lugares
     a.poe(K + "/Jogo B.iso", nfs); t = aba("PS2", "2 jogos", "God of War", "Need for Speed"); pagina("nos-dois", "Parte no aparelho, parte no cartão", "1 no aparelho e 1 no cartão SD")
     # 3. só o PS2 para o cartão

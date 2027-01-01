@@ -252,8 +252,8 @@ try:
     sh(f"am force-stop {PAC}"); diz(sh(abre, ok=False).strip()); time.sleep(12)
     confere("inicio", "Todos", "Switch", "PS2")
     arv = sh(f"find {RAIZ} | sort"); diz(arv)
-    so = sorted(sh(f"ls {RAIZ}").split()); diz(f"      à vista em Forja: {so}")
-    if so != ["Jogos", "Saves", "Sistema"]: falhas.append(f"à vista em Forja: {so}")
+    so = sorted(sh(f"ls {RAIZ}").splitlines()); diz(f"      à vista em Forja: {so}")
+    if so != ["Adicionar funções", "Jogos", "Saves", "Sistema"]: falhas.append(f"à vista em Forja: {so}")
     for p in ("Sistema", "Jogos", "Saves", *("Sistema/Dados do app/" + x for x in ("PS2/Por jogo", "Switch/Jogos", "Switch/Por jogo", "Wii/Por jogo")), "Sistema/LEIA-ME.txt"):
         if f"{RAIZ}/{p}" not in arv: falhas.append("pasta " + p)
     NO_TUTORIAL = True
