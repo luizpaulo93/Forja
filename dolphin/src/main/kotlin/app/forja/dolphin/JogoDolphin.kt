@@ -226,7 +226,7 @@ class JogoDolphin : EmulationActivity() {
     }
     /** Nos jogos de esporte e de festa o pedido é comum, então o botão fica à mão, embaixo. Nos outros, está no menu */
     private fun mostraNunchuk() {
-        val t = if (JogosDeMovimento.wii(chave, nome)?.gestos == true) textoDoNunchuk else null
+        val t = if (JogosDeMovimento.wii(chave, nome)?.danca == false) textoDoNunchuk else null
         if (botaoNunchuk == null && t != null) botaoNunchuk = TextView(this).apply {
             setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(dp(14), dp(8), dp(14), dp(8)); alpha = .6f
             background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xD0101B2D.toInt()); setStroke(dp(1), 0xFF2E9BFF.toInt()) }
