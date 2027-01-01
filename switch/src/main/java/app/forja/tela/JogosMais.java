@@ -342,7 +342,7 @@ public final class JogosMais {
 
     // ---- Capas ----
 
-    private static final LruCache<String, Bitmap> CAPAS = new LruCache<String, Bitmap>(24 << 20) { @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); } };
+    private static final LruCache<String, Bitmap> CAPAS = new LruCache<String, Bitmap>((int) Math.min(64 << 20, Runtime.getRuntime().maxMemory() / 8)) { @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); } };
     private static final ExecutorService REDE = Executors.newFixedThreadPool(3, r -> { Thread t = new Thread(r, "forja-capas-mais"); t.setPriority(Thread.MIN_PRIORITY); return t; });
     private static final String[] IMAGENS = {"jpg", "png", "jpeg", "webp"};
 

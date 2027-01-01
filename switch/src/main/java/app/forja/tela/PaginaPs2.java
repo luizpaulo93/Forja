@@ -54,16 +54,8 @@ public final class PaginaPs2 extends Activity {
     @Override protected void onStop() { Forja.deixa(ouvinte); super.onStop(); }
     @Override protected void onResume() { super.onResume(); if (j != null) { Partida.voltou(this); monta(); Atualizar.arruma(Pastas.Console.PS2, j.pasta(), () -> { if (!isDestroyed()) monta(); }); } }
 
-    private int rolagem() { View v = findViewById(android.R.id.content); android.widget.ScrollView s = rola(v); return s == null ? 0 : s.getScrollY(); }
-    private static android.widget.ScrollView rola(View v) {
-        if (v instanceof android.widget.ScrollView) return (android.widget.ScrollView) v;
-        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) { android.widget.ScrollView s = rola(((android.view.ViewGroup) v).getChildAt(i)); if (s != null) return s; }
-        return null;
-    }
-
     private void monta() {
-        int y = rolagem();
-        LinearLayout c = Tela.pagina(this, j.nome, null);
+        LinearLayout c = Tela.paginaQuieta(this, j.nome, null);
         File pasta = j.pasta();
 
         LinearLayout topo = PUi.card(this), r = PUi.row(this);
@@ -132,7 +124,6 @@ public final class PaginaPs2 extends Activity {
         rota(s, "memory", "Cartões de memória", "Qual cartão este jogo usa", "cartoes");
         rota(s, "flask", "Patches e trapaças", "Tela larga, 60 quadros e códigos para este jogo", "Patches");
         rota(s, "cpu", "Avançado", "Processadores do PS2 e ajustes finos", "Advanced");
-        if (y > 0) { android.widget.ScrollView sv = rola(findViewById(android.R.id.content)); if (sv != null) sv.post(() -> sv.scrollTo(0, y)); }
     }
 
     private void rota(LinearLayout c, String icone, String t, String v, String rota) { Tela.linha(c, icone, t, v, x -> Partida.pagina(this, j, rota)); }

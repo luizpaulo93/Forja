@@ -58,12 +58,10 @@ public final class PaginaControles extends Activity {
 
     private void monta() {
         if (isFinishing() || isDestroyed()) return;
-        int y = rolo == null ? 0 : rolo.getScrollY();
         ligados = Controles.ligados(this);
         Guardados g = Guardados.le(getFilesDir());
         LinearLayout c = Tela.pagina(this, "Controles", "Ligue e jogue: vale para todos os consoles");
         rolo = c.getParent() instanceof ScrollView ? (ScrollView) c.getParent() : null;
-        if (rolo != null && y > 0) { ScrollView s = rolo; s.post(() -> s.scrollTo(0, y)); }
         estados.clear(); ids.clear();
         if (captura != null) { captura(c); return; }
         if (ligados.isEmpty()) {

@@ -45,10 +45,8 @@ public final class PaginaLugar extends Activity {
         if (Lugar.pronto()) for (Console k : Onde.ORDEM) m.append(Onde.linha(k)).append(Onde.de(this, k));
         if (m.toString().equals(montada)) return;   // a lista foi lida de novo e nada mudou: a página não pula
         montada = m.toString();
-        int y = rolo == null ? 0 : rolo.getScrollY();
         LinearLayout c = Tela.pagina(this, "Aparelho ou cartão SD", "Escolha onde ficam os jogos e o resto. O app abre os jogos dos dois lugares");
         rolo = c.getParent() instanceof ScrollView ? (ScrollView) c.getParent() : null;
-        if (rolo != null && y > 0) { ScrollView s = rolo; s.post(() -> s.scrollTo(0, y)); }
         if (!Lugar.pronto()) { Cartao.fora(this, c); outra(PUi.add(c, PUi.listCard(this), 14), l); return; }
         android.view.View parada = Passagem.cartao(this);
         if (parada != null) PUi.add(c, parada, 14);

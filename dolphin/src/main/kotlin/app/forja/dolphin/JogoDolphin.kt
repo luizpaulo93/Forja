@@ -16,6 +16,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import app.forja.core.Contrato
+import app.forja.core.Fim
 import app.forja.core.Pastas
 import app.forja.core.Pastas.Console
 import app.forja.core.movimento.JogosDeMovimento
@@ -29,7 +30,6 @@ import org.dolphinemu.dolphinemu.activities.EmulationActivity
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
 import org.dolphinemu.dolphinemu.features.riivolution.model.RiivolutionPatches
 import java.io.File
-import kotlin.system.exitProcess
 
 /** O jogo de Wii ou de GameCube: a tela do Dolphin, com o jeito do Forja de entrar, sair e voltar de onde parou */
 class JogoDolphin : EmulationActivity() {
@@ -270,11 +270,12 @@ class JogoDolphin : EmulationActivity() {
     override fun sai() {
         if (saindo) return
         saindo = true
-        Movimento.para()
-        closeMenu()
+        Fim.noMaximo(20_000, "dolphin")
+        runCatching { Movimento.para() }
+        runCatching { closeMenu() }
         cortina("Guardando onde você parou…")
         Thread {
-            runCatching { guardando?.join(9000) }
+            runCatching { guardando?.join(6000) }
             runCatching { Ponto.guarda() }
             fecha()
         }.start()
@@ -283,15 +284,20 @@ class JogoDolphin : EmulationActivity() {
     /** Desligar o motor direito é o que põe o save do jogo no disco. Quando ele acaba, chama finish() */
     private fun fecha() {
         AbertoMais.fechou(this, "dolphin")
-        if (Motor.estado() == Motor.DESLIGADO) { runOnUiThread { finish() }; return }
-        NativeLibrary.StopEmulation()
-        Thread.sleep(8000)
-        runOnUiThread { finish() }
+        if (Motor.estado() != Motor.DESLIGADO) {
+            val t0 = System.nanoTime()
+            NativeLibrary.StopEmulation()
+            for (i in 0 until 160) { if (isFinishing) break; Thread.sleep(50) }
+            Log.i("Forja", "dolphin: motor ${if (isFinishing) "desligado" else "ainda no estado ${Motor.estado()}"} em ${(System.nanoTime() - t0) / 1_000_000} ms")
+        }
+        runOnUiThread { if (!isFinishing) finish() }
     }
 
     override fun finish() {
         super.finish()
-        if (pronto) window.decorView.postDelayed({ exitProcess(0) }, 300)
+        if (!pronto) return
+        Fim.noMaximo(1500, "dolphin")
+        window.decorView.postDelayed({ Fim.ja() }, 300)
     }
 
     /** O ponto não deu certo: o mesmo jogo, num processo limpo, pelo save dele */
@@ -300,6 +306,7 @@ class JogoDolphin : EmulationActivity() {
         saindo = true
         Ponto.entrou()
         Log.w("Forja", "dolphin: o jogo parou depois do ponto")
+        Fim.noMaximo(12_000, "dolphin")
         startActivity(Intent(intent).setClassName(packageName, Contrato.REABRE).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(Contrato.RECOMECA, true).putExtra(Contrato.ATIVIDADE, javaClass.name).putExtra(Contrato.PROCESSO, ":dolphin")
             .putExtra(AVISO, "O jogo não continuou do ponto exato, então abriu pelo save dele. Me avise em qual jogo foi"))

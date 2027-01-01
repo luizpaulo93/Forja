@@ -10,7 +10,6 @@ import org.dolphinemu.dolphinemu.features.cheats.ui.CheatsActivity
 import org.dolphinemu.dolphinemu.features.riivolution.ui.RiivolutionBootActivity
 import org.dolphinemu.dolphinemu.features.settings.ui.MenuTag
 import org.dolphinemu.dolphinemu.features.settings.ui.SettingsActivity
-import kotlin.system.exitProcess
 
 /** As telas do próprio motor, abertas da biblioteca com o jogo fechado. O processo acaba junto com elas, para o jogo sempre abrir num limpo */
 
@@ -24,7 +23,7 @@ private fun Activity.prepara(): Boolean {
     Controles.aplica()
     return true
 }
-private fun Activity.acaba() { window.decorView.postDelayed({ exitProcess(0) }, 400) }
+private fun Activity.acaba() { window.decorView.postDelayed({ app.forja.core.Fim.ja() }, 400) }
 
 /** Todos os ajustes: de todos os jogos ou, com um jogo, só dele */
 class AjustesDolphin : SettingsActivity() {

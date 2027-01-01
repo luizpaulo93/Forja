@@ -55,17 +55,9 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
     @Override protected void onStop() { Forja.deixa(ouvinte); super.onStop(); }
     @Override protected void onResume() { super.onResume(); if (j != null) { AbreMais.voltou(this); monta(); Atualizar.arruma(j.console, j.pasta(), () -> { if (!isDestroyed()) monta(); }); } }
 
-    private static ScrollView rola(View v) {
-        if (v instanceof ScrollView) return (ScrollView) v;
-        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { ScrollView s = rola(((ViewGroup) v).getChildAt(i)); if (s != null) return s; }
-        return null;
-    }
-
     private void monta() {
         if (j == null) return;
-        ScrollView antes = rola(findViewById(android.R.id.content));
-        int y = antes == null ? 0 : antes.getScrollY();
-        LinearLayout c = Tela.pagina(this, j.nome, null);
+        LinearLayout c = Tela.paginaQuieta(this, j.nome, null);
         File pasta = j.pasta();
         boolean dolphin = Dolphin.meu(j.console), deitada = j.console != Console.WIIU && !dolphin;   // as caixas do SNES e do N64 são deitadas
 
@@ -138,7 +130,6 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
             Tela.linha(t, "settings", "Trapaças e correções", "Os códigos deste jogo, e os que o app já traz para consertar defeitos dele", x -> AjustesMais.motor(this, j, Dolphin.CODIGOS, null));
             Tela.linha(t, "controller", "Todos os ajustes deste jogo", "Cada botão do controle, o vídeo, o som e o resto. O que você mudar vale só para este jogo", x -> AjustesMais.motor(this, j, Dolphin.TUDO, null));
         }
-        if (y > 0) { ScrollView sv = rola(findViewById(android.R.id.content)); if (sv != null) sv.post(() -> sv.scrollTo(0, y)); }
     }
 
     private void versoes(List<File> vs, File agora) {

@@ -297,7 +297,7 @@ public final class Tutorial extends Activity {
         String p = getIntent().getStringExtra(PARTE);
         for (Capitulo c : TUDO) if (c.chave.equals(p)) { capitulo(c); return; }
         for (String[] x : SETORES) if ((SETOR + x[0]).equals(p)) { setor(x); return; }
-        LinearLayout t = Tela.pagina(this, "Tutorial", "O que o Forja precisa, onde pôr os jogos e como fazer cada coisa");
+        LinearLayout t = Tela.paginaQuieta(this, "Tutorial", "O que o Forja precisa, onde pôr os jogos e como fazer cada coisa");
         Pastas f = Forja.PASTAS;
         LinearLayout l = Tela.cartao(t, "Onde pôr cada coisa");
         Tela.linha(l, "key", "Forja/Sistema", "BIOS do PS2, chaves e firmware do Switch", v -> Forja.abrePasta(this, f.sistema()));
@@ -322,7 +322,7 @@ public final class Tutorial extends Activity {
     }
 
     private void setor(String[] x) {
-        LinearLayout t = Tela.pagina(this, x[x.length > 4 ? 4 : 2], x[3]);   // o nome inteiro não cabe no alto de um celular
+        LinearLayout t = Tela.paginaQuieta(this, x[x.length > 4 ? 4 : 2], x[3]);   // o nome inteiro não cabe no alto de um celular
         if (x[0].equals(PRECISA)) precisa(t);
         LinearLayout l = Tela.cartao(t, x[0].equals(PRECISA) ? "Como conseguir" : null);
         for (Capitulo c : TUDO) if (c.grupo.equals(x[0])) {
@@ -346,7 +346,7 @@ public final class Tutorial extends Activity {
     }
 
     private void capitulo(Capitulo c) {
-        LinearLayout t = Tela.pagina(this, c.titulo, c.linha);
+        LinearLayout t = Tela.paginaQuieta(this, c.titulo, c.linha);
         int n = 0;
         for (Passo p : c.passos) {
             n++;

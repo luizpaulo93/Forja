@@ -26,7 +26,7 @@ public final class PaginaSistema extends Activity {
     @Override protected void onRestart() { super.onRestart(); Forja.confere(this, null); }   // back from the file manager: what was just put there
 
     private void monta() {
-        LinearLayout c = Tela.pagina(this, "BIOS, chaves e firmware", Forja.conferindo ? "Conferindo…" : null);
+        LinearLayout c = Tela.paginaQuieta(this, "BIOS, chaves e firmware", Forja.conferindo ? "Conferindo…" : null);
         LinearLayout t = PUi.card(this);
         PUi.add(t, PUi.body(this, "Coloque os seus arquivos em Forja/Sistema, soltos ou em pastas. O app acha cada um, confere e guarda o que precisa."), 0);
         PUi.add(t, PUi.pair(this, PUi.button(this, "Conferir", PUi.Kind.PRIMARY, v -> { ForjaSwitch.esquece(this); Forja.confere(this, null); }),

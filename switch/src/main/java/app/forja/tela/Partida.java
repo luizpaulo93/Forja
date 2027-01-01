@@ -93,7 +93,9 @@ final class Partida {
                 if (m != null) Toasts.makeText(a, "Parte da pasta do jogo não entrou: " + m, Toast.LENGTH_LONG).show();
                 JogosPs2.jogou(a, j);
                 if (j.serial != null) Forja.prefs(a).edit().putString("ps2_aberto", j.serial).commit();
-                a.startActivity(intencao(a, j, bios).putExtra(Contrato.JOGO, d.getPath()).putExtra(Contrato.RETOMAR, retoma && ponto(a, j) != null));
+                Intent i = intencao(a, j, bios);
+                if (!Forja.ps2Aberto(a)) i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);   // se o Android fechou o processo no fundo, o jogo de antes não volta no lugar deste
+                a.startActivity(i.putExtra(Contrato.JOGO, d.getPath()).putExtra(Contrato.RETOMAR, retoma && ponto(a, j) != null));
             });
         });
     }

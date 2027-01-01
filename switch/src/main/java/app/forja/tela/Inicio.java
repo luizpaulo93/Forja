@@ -102,7 +102,7 @@ public final class Inicio {
         largo.addView(s, new LinearLayout.LayoutParams(PUi.dp(a, precisa), LinearLayout.LayoutParams.WRAP_CONTENT));
         h.addView(largo);
         int i = l.indexOf(k);
-        h.post(() -> h.scrollTo(Math.max(0, PUi.dp(a, i * 80 + 40 - cabe / 2)), 0));
+        Tela.antesDoQuadro(h, () -> h.scrollTo(Math.max(0, PUi.dp(a, i * 80 + 40 - cabe / 2)), 0));
         return h;
     }
 
@@ -186,20 +186,20 @@ public final class Inicio {
         int n = k == PS2 ? JogosPs2.lista.size() : k >= SNES ? JogosMais.de(de(k)).size() : (sw == null ? 0 : sw.size()) + (k == TODOS ? JogosPs2.lista.size() + JogosMais.lista.size() : 0);
         boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
         conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
-        String agora = k + "|" + Passagem.marca(a) + "|" + Onde.foraDoAlcance(a) + "|" + Forja.conferindo + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
-                + JogosPs2.varrendo + "|" + JogosMais.varrendo + "|" + System.identityHashCode(JogosMais.lista) + "|" + System.identityHashCode(JogosPs2.lista) + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + a.getResources().getConfiguration().screenWidthDp;
+        String agora = k + "|" + Passagem.marca(a) + "|" + Onde.foraDoAlcance(a) + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
+                + (n == 0 && lendo) + "|" + assina() + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
         avisos.removeAllViews();
         View parada = Passagem.cartao(a);
         if (parada != null) avisos.addView(parada);
         List<String> falta = new ArrayList<>();
-        if (Forja.sistema != null && !Forja.conferindo) {
+        if (Forja.sistema != null) {   // conferindo de novo, vale o que já se sabia: o aviso não some para voltar logo depois
             if ((k == PS2 || k == TODOS && !JogosPs2.lista.isEmpty()) && Forja.bios(a) == null) falta.add("BIOS do PS2");
             if (k <= SWITCH && !ForjaSwitch.temChaves(a)) falta.add("chaves do Switch");
             if (k <= SWITCH && !ForjaSwitch.temFirmware(a)) falta.add("firmware do Switch");
         }
-        String erro = k <= SWITCH && Forja.sistema != null && !Forja.conferindo && ForjaSwitch.temChaves(a) && !ForjaSwitch.temFirmware(a) && Forja.sistema.firmware != null ? Forja.erroFirmware : null;
+        String erro = k <= SWITCH && Forja.sistema != null && ForjaSwitch.temChaves(a) && !ForjaSwitch.temFirmware(a) && Forja.sistema.firmware != null ? Forja.erroFirmware : null;
         if (erro != null && falta.size() == 1) {   // found and refused: not the same as missing
             LinearLayout c = PUi.listCard(a);
             Tela.linha(c, "warning", "O firmware do Switch não abriu", (Sistema.revisaoQueFalta(erro) >= 0 ? "As suas chaves são mais antigas do que ele." : "Ele foi encontrado, mas algo impediu a leitura.") + " Toque para ver o que fazer.",
@@ -221,8 +221,28 @@ public final class Inicio {
         if (!Separa.pendentes.isEmpty()) { LinearLayout c = PUi.listCard(a); Separa.linhas(a, c, 3, null); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
         for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout c = PUi.listCard(a); PaginaSaves.linha(a, c, x, () -> { }); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
         avisos.setVisibility(avisos.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+        List<Integer> onde = new ArrayList<>();
+        fileiras(ps2, h -> onde.add(h.getScrollX())); fileiras(mais, h -> onde.add(h.getScrollX()));
         if (ps2 != null) { if (k == PS2) grade(); else fileira(); }
         if (mais != null) { mais.removeAllViews(); if (k == TODOS) for (Pastas.Console x : JogosMais.CONSOLES) fileira(x); else grade(de(k)); mais.setVisibility(mais.getChildCount() == 0 ? View.GONE : View.VISIBLE); }
+        List<HorizontalScrollView> hs = new ArrayList<>();
+        fileiras(ps2, hs::add); fileiras(mais, hs::add);
+        if (hs.size() == onde.size()) for (int i = 0; i < hs.size(); i++) { int x = onde.get(i); HorizontalScrollView h = hs.get(i); if (x > 0) Tela.antesDoQuadro(h, () -> h.scrollTo(x, 0)); }
+    }
+
+    private static void fileiras(LinearLayout l, java.util.function.Consumer<HorizontalScrollView> faz) { if (l != null) for (int i = 0; i < l.getChildCount(); i++) if (l.getChildAt(i) instanceof HorizontalScrollView) faz.accept((HorizontalScrollView) l.getChildAt(i)); }
+
+    /** O que as listas mostram, na ordem em que mostram: lidas de novo sem nada de novo, a tela fica como está */
+    private String assina() {
+        StringBuilder s = new StringBuilder();
+        if (ps2 != null) for (JogosPs2.Jogo j : recentes()) s.append(j.chave()).append(j.arquivo).append(j.nome).append(';');
+        if (mais != null) for (JogosMais.Jogo j : recentesMais(null)) s.append(j.id()).append(j.nome).append(';');
+        return s.toString();
+    }
+    private List<JogosMais.Jogo> recentesMais(Pastas.Console k) {
+        List<JogosMais.Jogo> l = k == null ? new ArrayList<>(JogosMais.lista) : JogosMais.de(k);
+        l.sort((x, y) -> Long.compare(JogosMais.jogado(a, y), JogosMais.jogado(a, x)));
+        return l;
     }
 
     /** A biblioteca do Switch diz qual foi o último jogo dela (Library.render) */
@@ -261,9 +281,8 @@ public final class Inicio {
 
     /** Um dos consoles novos em Todos: uma fileira que desliza, só quando há jogos dele */
     private void fileira(Pastas.Console k) {
-        List<JogosMais.Jogo> l = JogosMais.de(k);
+        List<JogosMais.Jogo> l = recentesMais(k);
         if (l.isEmpty() || Mais.de(k) == null) return;
-        l.sort((x, y) -> Long.compare(JogosMais.jogado(a, y), JogosMais.jogado(a, x)));
         PUi.add(mais, PUi.section(a, JogosMais.nome(k) + (k == Pastas.Console.WIIU ? " (experimental)" : "")), mais.getChildCount() == 0 ? 0 : 18);
         HorizontalScrollView h = new HorizontalScrollView(a);
         h.setHorizontalScrollBarEnabled(false);

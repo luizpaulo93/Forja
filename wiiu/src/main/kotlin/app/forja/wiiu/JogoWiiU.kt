@@ -16,6 +16,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import app.forja.core.Contrato
+import app.forja.core.Fim
 import app.forja.tela.AbertoMais
 import app.forja.tela.Abertura
 import app.forja.tela.WiiU
@@ -23,7 +24,6 @@ import dev.dfd.fractal.emulation.EmulationActivity
 import dev.dfd.fractal.nativeinterface.NativeEmulation
 import dev.dfd.fractal.nativeinterface.NativeSettings
 import java.io.File
-import kotlin.system.exitProcess
 
 /** O jogo de Wii U: a tela do Fractal, com o jeito do Forja de entrar, sair e voltar de onde parou */
 class JogoWiiU : EmulationActivity() {
@@ -129,7 +129,8 @@ class JogoWiiU : EmulationActivity() {
         if (saindo) return
         saindo = true
         Ponto.desistiu = true
-        Movimento.para()
+        Fim.noMaximo(40_000, "wiiu")   // o ponto do Wii U é grande
+        runCatching { Movimento.para() }
         cortina("Guardando onde você parou…", null, null)
         Thread {
             colhe()
@@ -139,8 +140,9 @@ class JogoWiiU : EmulationActivity() {
             AbertoMais.fechou(this, "wiiu")
             runOnUiThread {
                 finish()
-                window.decorView.postDelayed({ exitProcess(0) }, 250)
+                window.decorView.postDelayed({ Fim.ja() }, 250)
             }
+            Fim.noMaximo(1500, "wiiu")
         }.start()
     }
 

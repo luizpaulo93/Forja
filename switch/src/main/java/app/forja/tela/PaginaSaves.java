@@ -80,19 +80,11 @@ public final class PaginaSaves extends Activity {
     }
 
     private void desenha(Dados d) {
-        android.widget.ScrollView antes = rola(findViewById(android.R.id.content));
-        int y = antes == null ? 0 : antes.getScrollY();
         LinearLayout c = Tela.pagina(this, jogo == null ? "Saves" : nome == null ? "Saves guardados" : nome, jogo == null ? "Jogue em outro aparelho de onde parou" : "Todos os saves guardados deste jogo");
         andamento = PUi.small(this, "");
         PUi.add(c, andamento, 10);
         mostraAndamento();
         if (jogo == null) geral(c, d); else historia(c, d);
-        if (y > 0) { android.widget.ScrollView s = rola(findViewById(android.R.id.content)); if (s != null) s.post(() -> s.scrollTo(0, y)); }
-    }
-    private static android.widget.ScrollView rola(View v) {
-        if (v instanceof android.widget.ScrollView) return (android.widget.ScrollView) v;
-        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) { android.widget.ScrollView s = rola(((android.view.ViewGroup) v).getChildAt(i)); if (s != null) return s; }
-        return null;
     }
     private void mostraAndamento() {
         String s = SavesForja.fazendo != null ? SavesForja.fazendo : SavesForja.erro != null ? SavesForja.erro : "";

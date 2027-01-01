@@ -36,6 +36,12 @@ final class AbreMais {
         return false;
     }
 
+    /** Encerra um processo de jogo que não acabou sozinho */
+    static void encerra(Context c, String processo) {
+        List<ActivityManager.RunningAppProcessInfo> l = c.getSystemService(ActivityManager.class).getRunningAppProcesses();
+        if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if ((c.getPackageName() + processo).equals(p.processName)) { Log.w(Forja.TAG, processo + " não acabou sozinho: encerrado"); android.os.Process.killProcess(p.pid); }
+    }
+
     /** Uma tela do Forja voltou à frente: quando o processo do jogo acabar, os saves dele entram no histórico e no arquivo de sincronização */
     static void voltou(Context c) { olha(c.getApplicationContext(), 0); }
     private static void olha(Context c, int vez) {
@@ -143,8 +149,10 @@ final class AbreMais {
                     if (a.isFinishing()) return;
                     JogosMais.jogou(a, j);
                     Forja.prefs(a).edit().putString("mais_aberto", processo(j.console)).commit();
-                    if (!aberto(a, processo(j.console)) || !doInicio && j.chave.equals(AbertoMais.qual(a, processo(j.console).substring(1)))) { a.startActivity(i); return; }   // fechado, ou aberto neste mesmo jogo: volta para ele
-                    a.startActivity(i.setClassName(c.getPackageName(), Contrato.REABRE).putExtra(Contrato.ATIVIDADE, atividade(j.console)).putExtra(Contrato.PROCESSO, processo(j.console)));
+                    String p = processo(j.console);
+                    if (!aberto(a, p)) { a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)); return; }   // sem isto, se o Android fechou o processo no fundo, voltaria o jogo de antes
+                    if (!doInicio && j.chave.equals(AbertoMais.qual(a, p.substring(1)))) { a.startActivity(i); return; }   // aberto neste mesmo jogo: volta para ele
+                    a.startActivity(i.setClassName(c.getPackageName(), Contrato.REABRE).putExtra(Contrato.ATIVIDADE, atividade(j.console)).putExtra(Contrato.PROCESSO, p));
                 });
             } catch (Patch.Parou x) { Forja.TELA.post(e::fecha); }
             catch (IOException | RuntimeException | OutOfMemoryError x) {

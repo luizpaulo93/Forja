@@ -154,6 +154,9 @@ final class Motion {
 
     // ---- Things that appear ----
 
+    /** Forja: uma página que entra some por um instante antes de aparecer, e isso se vê como a tela piscando. Ela aparece pronta */
+    private static final boolean PARADO = true;
+
     private static final View.OnAttachStateChangeListener CANCEL_ON_DETACH = new View.OnAttachStateChangeListener() {
         @Override public void onViewAttachedToWindow(View v) {}
         @Override public void onViewDetachedFromWindow(View v) { v.animate().cancel(); v.removeOnAttachStateChangeListener(this); }
@@ -165,7 +168,7 @@ final class Motion {
      * grid would need a layer taller than any texture, or blend every cover every frame).
      */
     static void enterRows(ViewGroup box, int first) {
-        if (!on() || first >= box.getChildCount()) return;
+        if (PARADO || !on() || first >= box.getChildCount()) return;
         box.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
                 ViewTreeObserver o = box.getViewTreeObserver();
@@ -194,7 +197,7 @@ final class Motion {
      * layer is smaller than the window; at most twelve pieces, and what is under the fold just shows. Never called for a page built again after a choice.
      */
     static void enterPage(ViewGroup column, int first) {
-        if (!enabled || first >= column.getChildCount()) return;
+        if (PARADO || !enabled || first >= column.getChildCount()) return;
         column.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
                 ViewTreeObserver o = column.getViewTreeObserver();
