@@ -262,7 +262,7 @@ final class Updater {
         int[] cur = UpdateCheck.appVersion(version(a));
         if (cur == null) { msg(a, "Atualizações", "This build's version (" + version(a) + ") is not a release version: nothing to compare."); return; }
         if (dev.peanuts.ui.UpdatePage.checkNow(a, peanuts(a))) return;
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Checking for updates…").setCancelable(false).create();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Procurando atualizações…").setCancelable(false).create();
         wait.show();
         Context app = a.getApplicationContext();
         new Thread(() -> {
@@ -273,8 +273,8 @@ final class Updater {
             UI.post(() -> {
                 if (gone(a)) return;
                 wait.dismiss();
-                if (fail != null) dev.peanuts.ui.Toasts.makeText(a, "Update check failed: " + fail, Toast.LENGTH_LONG).show();
-                else if (got == null) dev.peanuts.ui.Toasts.makeText(a, "You're up to date (v" + UpdateCheck.text(cur) + ")", Toast.LENGTH_LONG).show();
+                if (fail != null) dev.peanuts.ui.Toasts.makeText(a, "Não deu para procurar atualizações: " + fail, Toast.LENGTH_LONG).show();
+                else if (got == null) dev.peanuts.ui.Toasts.makeText(a, "Você tem a versão mais nova (" + UpdateCheck.text(cur) + ")", Toast.LENGTH_LONG).show();
                 else popup(a, got);
             });
         }, "nx-update-check").start();
@@ -288,7 +288,7 @@ final class Updater {
         try { ReleasePage.show(a, u, version(a), () -> download(a, u)); }
         catch (Throwable e) {   // the page is shown at every start when a release is newer, so nothing in it may close the app (0.1.1 and 0.1.2 did, on Android 13: a NoSuchMethodError in the notes)
             Log.e(TAG, "the update page did not open for " + u.tag(), e);
-            try { dev.peanuts.ui.Toasts.makeText(a, "Versão " + UpdateCheck.text(u.version) + " is available, but its page could not be shown. Get it from the project's releases page.", Toast.LENGTH_LONG).show(); }
+            try { dev.peanuts.ui.Toasts.makeText(a, "Versão " + UpdateCheck.text(u.version) + " disponível, mas a página dela não abriu. Ela está na página do Forja no GitHub.", Toast.LENGTH_LONG).show(); }
             catch (Throwable ignored) { }
         }
     }
@@ -481,8 +481,8 @@ final class Updater {
     private static void install(Activity a, File apk) {
         if (!a.getPackageManager().canRequestPackageInstalls()) {
             pending = apk;
-            new dev.peanuts.ui.Sheet(a).setTitle("Allow installs")
-                    .setMessage("To install the update, allow Peanuts Native to install apps (\"Install unknown apps\"), then come back.")   // rebrand
+            new dev.peanuts.ui.Sheet(a).setTitle("Permitir a instalação")
+                    .setMessage("Para instalar a atualização, permita que o Forja instale apps (Instalar apps desconhecidos) e volte para cá.")   // rebrand
                     .setPositiveButton("Abrir ajustes", (d, w) -> a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()))))
                     .setNegativeButton("Cancelar", (d, w) -> { pending = null; apk.delete(); })
                     .setCancelable(false).show();
@@ -500,7 +500,7 @@ final class Updater {
         if (f == null) return;
         if (!f.isFile()) { pending = null; return; }
         if (a.getPackageManager().canRequestPackageInstalls()) install(a, f);
-        else { pending = null; f.delete(); dev.peanuts.ui.Toasts.makeText(a, "Installs from this app are not allowed: the update was not installed", Toast.LENGTH_LONG).show(); }
+        else { pending = null; f.delete(); dev.peanuts.ui.Toasts.makeText(a, "A instalação não foi permitida, e a atualização não foi instalada", Toast.LENGTH_LONG).show(); }
     }
 
     private static void commit(Activity a, File apk) throws IOException {

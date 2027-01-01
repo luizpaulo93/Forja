@@ -44,7 +44,7 @@ public final class UpdatePage extends Activity {
     public static boolean onStart(Activity a, Updates.Source src, boolean available) {
         source = src;
         Updates.onStart(a, src, available && dev.peanuts.PeanutsPrefs.setupDone(a), () -> { Updates.shown(a); open(a); });   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
-        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Forja " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) + " is installed. Its changelog is in Settings, App.", "updated"));
+        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Forja " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) + " instalado. O que mudou está em Ajustes, App.", "updated"));
         return true;
     }
 
@@ -90,7 +90,7 @@ public final class UpdatePage extends Activity {
         try { build(); }
         catch (RuntimeException | LinkageError e) {   // the page comes at a start: nothing in it may close the app
             Log.e(TAG, "the update page did not open", e);
-            android.widget.Toast.makeText(this, "The update page could not be shown. The newest version is on the project's releases page.", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, "A página da atualização não abriu. A versão mais nova está na página do Forja no GitHub.", android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -243,8 +243,8 @@ public final class UpdatePage extends Activity {
         LinearLayout c = PUi.inner(this, R.color.pn_warn_tint);
         c.setPadding(PUi.dp(this, 14), PUi.dp(this, 12), PUi.dp(this, 14), PUi.dp(this, 12));
         c.addView(PUi.text(this, "Beta", 15, R.color.pn_text, 700));
-        PUi.add(c, PUi.small(this, "A pre-release: it becomes a full release after about a day without problems, and until then it may still have a fault. "
-                + "You get it because Beta updates is on in Settings, App."), 4);
+        PUi.add(c, PUi.small(this, "Uma versão de teste: pode ter alguma falha até virar a definitiva. "
+                + "Ela aparece porque Atualizações beta está ligado em Ajustes, App."), 4);
         c.setFocusable(false);
         return c;
     }
@@ -257,12 +257,12 @@ public final class UpdatePage extends Activity {
 
     private static String version(Offer o) { return offered(o.version) + (o.beta ? " (beta)" : ""); }
 
-    private static String have() { return "Você tem a " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) + (Updates.runningBeta() ? ", a beta." : "."); }
+    private static String have() { return "Você tem a " + dev.peanuts.update.Shown.version(BuildConfig.VERSION_NAME) + (Updates.runningBeta() ? ", uma beta." : "."); }
 
     /** Nothing newer: the version that runs, and with a beta, where its next update comes from */
     private String newest() {
         if (!Updates.runningBeta()) return have();
-        return have() + (dev.peanuts.PeanutsPrefs.betaUpdates(this) ? "" : " Beta updates is off, so the next update is a full release.");
+        return have() + (dev.peanuts.PeanutsPrefs.betaUpdates(this) ? "" : "");
     }
 
     private void update() {
@@ -282,7 +282,7 @@ public final class UpdatePage extends Activity {
         else if (o == null && notesOf == null && Updates.phase() != Updates.Phase.CHECKING) { notesOf = ""; changelog(); }
     }
 
-    private String facts(Offer o) { return have() + " " + Problem.mb(o.apk.size) + " from " + o.sourceName + ". Games, builds, saves, mods and settings stay."; }
+    private String facts(Offer o) { return have() + " " + Problem.mb(o.apk.size) + " do " + o.sourceName + ". Jogos, montagens, saves, mods e ajustes ficam."; }
 
     // ---- The state: its words and its buttons
 
@@ -307,27 +307,27 @@ public final class UpdatePage extends Activity {
                 break;
             case FOUND:
                 if (wide) words("Versão " + version(o), facts(o));   // else the card over the notes says it
-                buttons(main("Atualização", () -> Updates.download(this, false)), other("Depois", this::finish), other("Pular " + offered(o.version), () -> { Updates.skip(this); finish(); }));
+                buttons(main("Atualizar", () -> Updates.download(this, false)), other("Depois", this::finish), other("Pular " + offered(o.version), () -> { Updates.skip(this); finish(); }));
                 break;
             case RUNNING:
                 words("Baixando " + offered(o.version), null);
                 progress();
-                PUi.add(state, PUi.small(this, "You can leave this page. The download goes on while the app is open."), 10);
+                PUi.add(state, PUi.small(this, "Você pode sair desta página. O download continua enquanto o app estiver aberto."), 10);
                 buttons(other("Pausar", Updates::pause));
                 primaryWord = "Pausar";
                 break;
             case PAUSED:
-                words("Em pausa", "What is downloaded is kept, also when you close the app.");
+                words("Em pausa", "O que já foi baixado fica guardado, mesmo se você fechar o app.");
                 progress();
-                buttons(main("Continuar", () -> Updates.download(this, false)), other("Delete download", () -> Updates.discard(this)));
+                buttons(main("Continuar", () -> Updates.download(this, false)), other("Apagar o download", () -> Updates.discard(this)));
                 break;
             case READY:
-                words("Downloaded and checked", "Android asks once. Then the app closes, and the next start is " + offered(o.version) + ".");
+                words("Baixado e conferido", "O Android pergunta uma vez. Depois o app fecha, e na próxima abertura já é a " + offered(o.version) + ".");
                 buttons(main("Instalar", () -> Updates.install(this)), other("Depois", this::finish));
                 break;
             case INSTALLING:
-                words(Updates.asks() ? "Android asks you now" : "Handing it to Android", Updates.asks() ? "Confirm the installation there. Nothing is installed without your yes." : "The download is checked once more.");
-                if (Updates.asks()) buttons(main("Ask again", () -> Updates.install(this)));
+                words(Updates.asks() ? "O Android está perguntando" : "Passando para o Android", Updates.asks() ? "Confirme a instalação lá. Nada é instalado sem o seu sim." : "O arquivo é conferido mais uma vez.");
+                if (Updates.asks()) buttons(main("Perguntar de novo", () -> Updates.install(this)));
                 else { ProgressBar w = Strip.card(this); w.setIndeterminate(true); PUi.add(state, w, 14); }
                 break;
             default:
@@ -345,14 +345,14 @@ public final class UpdatePage extends Activity {
         if (!check && !install && Updates.done() > 0 && Updates.done() < Updates.total()) progress();
         Runnable again = check ? () -> { if (source != null) Updates.check(this, source); } : install ? () -> Updates.install(this) : () -> Updates.download(this, false);
         String word = check ? "Procurar de novo" : install ? "Instalar" : Updates.done() > 0 ? "Continuar" : "Tentar de novo";
-        View page = o != null && o.page != null ? other("Open release page", () -> Updates.openPage(this)) : null;
+        View page = o != null && o.page != null ? other("Abrir a página da versão", () -> Updates.openPage(this)) : null;
         switch (p.why.next) {
-            case ANYWAY: buttons(main("Download now", () -> Updates.download(this, true)), other("Agora não", this::finish)); break;
-            case STORAGE: buttons(main("Open storage", () -> Updates.openStorage(this)), other(word, again)); break;
-            case AGAIN: buttons(main("Download again", () -> Updates.download(this, false)), page); break;
-            case PAGE: buttons(page != null ? main("Open release page", () -> Updates.openPage(this)) : main(word, again), p.why == Problem.Why.BLOCKED ? other("Instalar", again) : null); break;
+            case ANYWAY: buttons(main("Baixar agora", () -> Updates.download(this, true)), other("Agora não", this::finish)); break;
+            case STORAGE: buttons(main("Abrir o armazenamento", () -> Updates.openStorage(this)), other(word, again)); break;
+            case AGAIN: buttons(main("Baixar de novo", () -> Updates.download(this, false)), page); break;
+            case PAGE: buttons(page != null ? main("Abrir a página da versão", () -> Updates.openPage(this)) : main(word, again), p.why == Problem.Why.BLOCKED ? other("Instalar", again) : null); break;
             default:
-                if (p.why == Problem.Why.NOT_ALLOWED) buttons(main("Open Android settings", () -> Updates.openPermission(this)));
+                if (p.why == Problem.Why.NOT_ALLOWED) buttons(main("Abrir os ajustes do Android", () -> Updates.openPermission(this)));
                 else if (p.why == Problem.Why.BUILD_RUNS) buttons(main("Instalar", again), other("Abrir Montagens", this::builds));
                 else buttons(main(word, again), p.why == Problem.Why.ABORTED || p.why == Problem.Why.GAME_RUNS ? null : page);
                 break;
@@ -438,19 +438,19 @@ public final class UpdatePage extends Activity {
         e.place = "Atualização";
         switch (Updates.phase()) {
             case FOUND:
-                e.title = "Download and install " + version(o);
-                e.text = (o.beta ? "A beta: it becomes a full release after about a day. " : "") + "Downloads " + Problem.mb(o.apk.size) + " and checks the file. Android then asks once before it installs. Nothing is installed without your yes.";
+                e.title = "Baixar e instalar " + version(o);
+                e.text = (o.beta ? "Uma versão de teste. " : "") + "Baixa " + Problem.mb(o.apk.size) + " e confere o arquivo. Depois o Android pergunta uma vez antes de instalar. Nada é instalado sem o seu sim.";
                 break;
             case RUNNING:
                 e.title = "Baixando " + offered(o.version);
                 e.value = Updates.done() * 100 / Math.max(1, Updates.total()) + " %";
-                e.text = "If the app or the network closes, the download goes on from here next time. The file is checked before Android gets it.";
+                e.text = "Se o app fechar ou a internet cair, o download continua daqui na próxima vez. O arquivo é conferido antes de ir para o Android.";
                 break;
-            case READY: e.title = "Instalar " + offered(o.version); e.text = "Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version."; break;
+            case READY: e.title = "Instalar " + offered(o.version); e.text = "Jogos, montagens, saves, mods e ajustes ficam. O app fecha, e na próxima abertura já é a versão nova."; break;
             case FAILED: e.title = p.why.title; e.text = p.text; break;
-            case PAUSED: e.title = "Em pausa"; e.text = "What is downloaded is kept, also when you close the app."; break;
-            case INSTALLING: e.title = "Android asks you"; e.text = "Confirm the installation there. Nothing is installed without your yes."; break;
-            case CHECKING: e.title = "Procurando atualizações"; e.text = "The app asks GitHub for a newer version."; break;
+            case PAUSED: e.title = "Em pausa"; e.text = "O que já foi baixado fica guardado, mesmo se você fechar o app."; break;
+            case INSTALLING: e.title = "O Android está perguntando"; e.text = "Confirme a instalação lá. Nada é instalado sem o seu sim."; break;
+            case CHECKING: e.title = "Procurando atualizações"; e.text = "O app pergunta ao GitHub se há uma versão mais nova."; break;
             default: e.title = "Você tem a versão mais nova"; e.text = newest(); break;
         }
         List<String[]> keys = new ArrayList<>();
@@ -481,7 +481,7 @@ public final class UpdatePage extends Activity {
             if (bad == null) { notes(md, BuildConfig.VERSION_NAME); return; }
             notes.removeAllViews();
             PUi.add(notes, PUi.heading(this, bad.why.title), 0);
-            PUi.add(notes, PUi.body(this, bad.why == Problem.Why.CHECK_OFFLINE ? "The changelog comes from GitHub and is kept after that. Connect, then try again." : bad.text), 4);
+            PUi.add(notes, PUi.body(this, bad.why == Problem.Why.CHECK_OFFLINE ? "As novidades vêm do GitHub e depois ficam guardadas. Conecte à internet e tente de novo." : bad.text), 4);
             PUi.add(notes, main("Tentar de novo", this::changelog), 14, PUi.wrap());
         });
     }
@@ -489,7 +489,7 @@ public final class UpdatePage extends Activity {
     private void notes(String md, String of) {
         notes.removeAllViews();
         if (md == null || md.trim().isEmpty()) {
-            notes.addView(PUi.small(this, notesOnly || of.isEmpty() || Updates.offer() == null ? "The notes of this version are on its release page." : "Esta versão não tem notas."));
+            notes.addView(PUi.small(this, notesOnly || of.isEmpty() || Updates.offer() == null ? "As novidades desta versão estão na página dela." : "Esta versão não tem notas."));
             return;
         }
         ProgressBar wait = Strip.card(this);
@@ -505,7 +505,7 @@ public final class UpdatePage extends Activity {
                 catch (RuntimeException e) {   // the notes are extra: whatever is in them, the page and its buttons stay
                     Log.e(TAG, "the notes did not show", e);
                     into.removeAllViews();
-                    into.addView(PUi.small(this, "The notes could not be shown. They are on the release page."));
+                    into.addView(PUi.small(this, "Não deu para mostrar as novidades. Elas estão na página da versão."));
                 }
             });
         }, "release-notes").start();

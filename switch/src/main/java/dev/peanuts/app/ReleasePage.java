@@ -52,8 +52,8 @@ final class ReleasePage {
 
         content.addView(Ui.header(a, Ui.back(a, v -> close.run()), "Atualização disponível", a.getString(R.string.app_name) + " " + UpdateCheck.text(u.version), null));   // the app's own name on its update page
         LinearLayout head = Ui.add(content, Ui.card(a), 8);
-        head.addView(Ui.heading(a, "Versão " + UpdateCheck.text(u.version) + " is available"));
-        Ui.add(head, Ui.body(a, "Você tem a " + have + ". Install over it: saves, packs and settings are kept."), 4);
+        head.addView(Ui.heading(a, "Versão " + UpdateCheck.text(u.version) + " disponível"));
+        Ui.add(head, Ui.body(a, "Você tem a " + have + ". Instale por cima: saves, montagens e ajustes ficam."), 4);
         Ui.add(head, Ui.small(a, u.apk.name + " · " + UpdateCheck.mb(u.apk.size) + " · from " + u.release.source.name), 8);
 
         List<ReleaseNotes.Block> blocks = ReleaseNotes.parse(u.release.body);
@@ -156,7 +156,7 @@ final class ReleasePage {
         ImageView v = new ImageView(a);
         v.setImageBitmap(pic.bitmap);
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setContentDescription(alt != null ? alt : "Picture from the release notes");
+        v.setContentDescription(alt != null ? alt : "Imagem das novidades");
         float r = Ui.dp(a, 12);
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline o) { o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), r); }
