@@ -34,7 +34,7 @@ public class ArrumacaoTest {
         assertEquals("antes de arrumar, valem onde estão", new File(r, "PS2"), p.console(Console.PS2)); assertEquals(new File(r, "PS2/Dados"), p.dadosPs2());
         List<Passo> l = Arrumacao.plano(r);
         assertEquals(l.size(), Arrumacao.faz(r, l, "q").size()); assertTrue(p.criarBase().isEmpty());
-        assertEquals(Set.of("Sistema", "Jogos", "Saves"), vista(r));
+        assertEquals(Set.of("Sistema", "Jogos", "Saves", "Adicionar funções"), vista(r));
         assertEquals(new File(r, D + "PS2"), p.console(Console.PS2));
         for (String[] x : new String[][] {{"PS2/Dados/memcards/A.ps2", "cartao"}, {"PS2/Jogos/gow.iso", "gow"}, {"PS2/Por jogo/God of War [SCUS-97399]/Mods/a.pnach", "a"}, {"Switch/Jogos/Zelda/Zelda.nup", "nup"}, {"Switch/Jogos/zelda.xci", "xci"}, {"Wii/Dados/Wii/title/x", "w"}, {"Antes da troca/q/x", "x"}}) assertEquals(x[1], le(r, D + x[0]));
         assertEquals("MZ", le(r, "Sistema/Lossless.dll")); assertEquals("k", le(r, "Sistema/prod.keys")); assertEquals("z", le(r, "Saves/savesforja-2026-12-28_14-47.zip")); assertEquals(Pastas.LEIAME, le(r, "Sistema/LEIA-ME.txt"));

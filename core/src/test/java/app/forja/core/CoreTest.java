@@ -291,7 +291,7 @@ public class CoreTest {
     @Test public void pastasDosConsolesNovos() throws Exception {
         Pastas p = new Pastas(tmp.getRoot()); assertTrue(p.criarBase().isEmpty());
         for (String x : new String[] {"Sistema", "Jogos", "Saves", "Sistema/Dados do app/Super Nintendo/Por jogo", "Sistema/Dados do app/Nintendo 64/Por jogo", "Sistema/Dados do app/Wii U/Por jogo", "Sistema/Dados do app/Wii/Por jogo", "Sistema/Dados do app/GameCube/Por jogo", "Sistema/Dados do app/PS2/Dados", "Sistema/Dados do app/Switch/Jogos"}) assertTrue(x, new File(p.raiz, x).isDirectory());
-        assertEquals("à vista, só as três", java.util.Set.of("Sistema", "Jogos", "Saves"), new java.util.HashSet<>(java.util.Arrays.asList(p.raiz.list()))); assertTrue(new File(p.sistema(), "LEIA-ME.txt").isFile());
+        assertEquals("à vista, só as quatro", java.util.Set.of("Sistema", "Jogos", "Saves", "Adicionar funções"), new java.util.HashSet<>(java.util.Arrays.asList(p.raiz.list()))); assertTrue(new File(p.sistema(), "LEIA-ME.txt").isFile());
         File d = p.criarJogo(Pastas.Console.SNES, "Jogo: um", "0011AABB"); assertEquals(d, p.achar(Pastas.Console.SNES, "0011aabb")); assertTrue(new File(d, "Saves").isDirectory());
     }
 
