@@ -33,6 +33,13 @@ try:
         poe(zip_); a.abre(16); certo(f"{zip_}: recusado, com o motivo", ate(frase)); a.foto(zip_[:-4]); certo(f"{zip_}: nada dele ficou no app", not guardadas()); a.toca("OK", False, 3)
     a.toca(r"Ajustes \(X\)", False, 4); a.toca("Adicionar funções", True, 5); a.confere("pagina-recusa", "O ZIP da pasta não foi usado", "incompleto", "Abrir a pasta")
 
+    # o que a pessoa baixa: um ZIP alheio com o mesmo nome fica onde está, e sem aviso se ela não veio da página; o do Forja vai sozinho para a pasta
+    a.sh(f"rm -f '{PASTA}'/*.zip", ok=False); B = "/storage/emulated/0/Download/emulador.zip"; a.adb("push", "funcoes/outra-chave.zip", B); a.sh(f"touch {B}"); h = a.sha(B); a.abre(18); a.foto("alheio"); certo("ZIP alheio em Downloads: nem tocado, nem avisado", a.sha(B) == h and not any("Não usei" in t for t in a.textos()))
+    a.toca(r"Ajustes \(X\)", False, 4); a.toca("Adicionar funções", True, 5); a.confere("pagina-baixar", "Baixar o emulador", "ele acha o arquivo em Downloads"); a.toca("Baixar o emulador", False, 8); a.foto("foi-a-pagina"); diz("      na frente: " + a.sh("dumpsys activity activities | grep -m1 ResumedActivity", ok=False).strip())
+    a.sh(f"touch {B}"); a.abre(18); certo("veio da página com um ZIP ruim: diz por quê", ate("não tem a assinatura do Forja")); a.foto("baixou-ruim"); certo("e ele continua em Downloads", a.sha(B) == h); a.toca("OK", False, 3)
+    a.adb("push", "funcoes/boa.zip", B); a.sh(f"touch {B}"); a.abre(18); certo("o que baixou foi aceito, sem nenhum toque", ate("Emulador de prova ligado")); a.foto("baixou-bom"); certo("e saiu de Downloads para a pasta certa", "No such" in a.sh(f"ls {B} 2>&1", ok=False) and "emulador.zip" in a.sh(f"ls '{PASTA}'")); a.toca("OK", False, 3)
+    a.toca(r"Ajustes \(X\)", False, 4); a.toca("Adicionar funções", True, 5); a.toca("Desligar e tirar do app", True, 4); a.toca("Tirar", False, 6)
+
     poe("boa.zip", "emulador (1).zip"); a.abre(16); certo("o bom foi aceito", ate("Emulador de prova ligado")); a.foto("aceito"); a.toca("OK", False, 3); certo("uma função guardada", len(guardadas()) == 1)
     a.sh(f"rm '{PASTA}/emulador (1).zip'")   # a pessoa pode apagar o ZIP
     for vez in (1, 2):

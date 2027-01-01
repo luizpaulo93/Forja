@@ -62,6 +62,35 @@ public final class Funcoes {
         return k == null ? null : Funcao.guardada(new File(destino(c), marca), k, Build.SUPPORTED_ABIS);
     }
 
+    /** A página de quem guarda o ZIP. O app só a abre no navegador: quem baixa é a pessoa */
+    static void pagina(Activity a) {
+        try { a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(a.getString(dev.peanuts.app.R.string.forja_pagina_do_emulador))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); prefs(a).edit().putLong("funcao_foi", System.currentTimeMillis()).apply(); }
+        catch (RuntimeException e) { dev.peanuts.ui.Toasts.makeText(a, "Este aparelho não tem um navegador para abrir a página", android.widget.Toast.LENGTH_LONG).show(); }
+    }
+
+    /** O ZIP que a pessoa acabou de baixar vai sozinho para Adicionar funções. Só o que tem a assinatura do Forja sai do lugar. Devolve o que um download recente tem de errado */
+    private static Aviso dosBaixados(Context c) {
+        File[] l = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).listFiles(f -> f.isFile() && Funcao.meuNome(f.getName()));
+        if (l == null || l.length == 0) return null;
+        java.util.Arrays.sort(l, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
+        PublicKey k = chave(c);
+        File z = l[0];
+        if (k == null || System.currentTimeMillis() - z.lastModified() < 3000 || !parado(z)) return null;
+        String m = marca(z);
+        if (!Funcao.nossa(z, k)) {
+            if (prefs(c).getLong("funcao_foi", 0) > z.lastModified() + 60_000 || prefs(c).getLong("funcao_foi", 0) == 0 || m.equals(prefs(c).getString("funcao_alheio", null))) return null;   // não é do Forja, e a pessoa não veio da página: fica quieto
+            prefs(c).edit().putString("funcao_alheio", m).apply();
+            return new Aviso("Não usei o " + z.getName(), "O arquivo que você baixou está incompleto ou não tem a assinatura do Forja. Ele continua em Downloads. Baixe de novo pela página.");
+        }
+        File d = pasta(), vai = new File(d, "emulador.zip");
+        try {
+            if (!d.isDirectory()) Files.createDirectories(d.toPath());
+            Files.move(z.toPath(), vai.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);   // entre a memória e o cartão, copia e depois apaga
+            Log.i(Forja.TAG, "função: veio de Downloads");
+        } catch (IOException e) { Log.w(Forja.TAG, "função: " + e); return new Aviso("Não consegui mover o " + z.getName(), "Ele está em Downloads. Passe o arquivo para Forja/Adicionar funções pelo gerenciador de arquivos."); }
+        return null;
+    }
+
     /** Ao abrir o app e ao voltar para ele */
     static void olha(Activity a) {
         if (!Forja.acesso() || vendo) return;
@@ -71,13 +100,14 @@ public final class Funcoes {
             Aviso v = null; long denovo = 0;
             try {
                 caiu(a);
+                v = dosBaixados(c);
                 File z = zip();
                 String visto = prefs(c).getString("funcao_visto", null), agora = z == null ? null : marca(z), marca = prefs(c).getString("funcao", null);
                 if (!lida) { lida = true; pronta = marca == null ? null : confere(c, marca); if (marca != null && pronta == null) visto = null; recusa = prefs(c).getString("funcao_recusa", null); }
                 if (z == null) { if (recusa != null) recusa(c, null, null); }
                 else if (!agora.equals(visto)) {
                     if (System.currentTimeMillis() - z.lastModified() < 3000 || !parado(z)) denovo = 3000;   // ainda está sendo copiado
-                    else v = usa(c, z, agora);
+                    else { Aviso u = usa(c, z, agora); if (u != null) v = u; }
                 }
             } catch (RuntimeException e) { Log.w(Forja.TAG, "função: " + e); }
             Aviso aviso = v; long espera = denovo;

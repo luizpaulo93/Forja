@@ -112,6 +112,14 @@ public final class Funcao {
         catch (IllegalArgumentException e) { throw new Recusa(Porque.QUEBRADO, String.valueOf(e.getMessage())); }   // nomes que não são texto
     }
 
+    /** Só a assinatura, sem abrir o resto: um arquivo de outra coisa, com o mesmo nome, não é tocado */
+    public static boolean nossa(File zip, PublicKey chave) {
+        try (ZipFile z = abre(zip)) {
+            ZipEntry l = z.getEntry(LISTA), a = z.getEntry(ASSINATURA);
+            return l != null && a != null && assinada(le(z, l, LISTA_MAX), le(z, a, 4096), chave);
+        } catch (IOException | RuntimeException e) { return false; }
+    }
+
     /** A que já foi aberta aqui, conferida de novo da assinatura a cada arquivo. null quando não há, ou quando algo dela mudou */
     public static Funcao guardada(File pasta, PublicKey chave, String... abis) {
         try {

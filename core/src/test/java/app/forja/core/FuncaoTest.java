@@ -82,6 +82,10 @@ public class FuncaoTest {
         base(); byte[] z = Files.readAllBytes(zip(lista(""), forja).toPath()); File f = tmp.newFile(); Files.write(f.toPath(), java.util.Arrays.copyOf(z, z.length / 2)); recusa(Funcao.Porque.QUEBRADO, f);
         Files.write(f.toPath(), "oi".getBytes()); recusa(Funcao.Porque.QUEBRADO, f); Files.write(f.toPath(), new byte[0]); recusa(Funcao.Porque.QUEBRADO, f);
     }
+    @Test public void nossa() throws Exception {
+        assertTrue(Funcao.nossa(zip(lista(""), forja), forja.getPublic())); assertFalse(Funcao.nossa(zip(lista(""), outra), forja.getPublic())); assertFalse(Funcao.nossa(zip(lista(""), null), forja.getPublic()));
+        File f = tmp.newFile(); Files.write(f.toPath(), "outra coisa".getBytes()); assertFalse(Funcao.nossa(f, forja.getPublic()));
+    }
     @Test public void nomes() {
         for (String n : new String[] {"emulador.zip", "Emulador.ZIP", "emulador (1).zip", "emulador-2.zip"}) assertTrue(n, Funcao.meuNome(n));
         for (String n : new String[] {"emulador.zip.part", "meu emulador.zip", "emulador.rar", "emulador-codigo.zip"}) assertFalse(n, Funcao.meuNome(n));
