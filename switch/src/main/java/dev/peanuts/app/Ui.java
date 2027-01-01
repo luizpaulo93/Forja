@@ -298,7 +298,9 @@ final class Ui {
         // consumes the insets, so the listener below never ran and the column had no gutter and no width limit (cards from edge to edge on Android 13)
         a.getWindow().setDecorFitsSystemWindows(false);
         View scrim = new View(a);
-        ThemeParts.paint(scrim, ThemeParts.Part.TOPBAR, (col(a, R.color.pn_bg) & 0x00FFFFFF) | 0xEE000000);
+        int topo = col(a, R.color.pn_bg) & 0x00FFFFFF;   // Forja: some aos poucos, como nas outras páginas (PUi.page), sem uma faixa marcada embaixo do relógio
+        if (dev.peanuts.ui.Backdrop.classico(a)) scrim.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[] {topo | 0xE6000000, topo | 0xB3000000, topo}));
+        else ThemeParts.paint(scrim, ThemeParts.Part.TOPBAR, topo | 0xEE000000);
         ScrollView scroll = new ScrollView(a);
         scroll.setFillViewport(true);
         scroll.setClipToPadding(false);

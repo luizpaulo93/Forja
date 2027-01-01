@@ -38,7 +38,7 @@ public final class Backdrop {
 
     /** Forja: o fundo do próprio app (Classic) não se mexe */
     public static boolean parado(View v) { return classico(v.getContext()); }
-    static boolean classico(Context c) { return Themes.CLASSIC.equals(Themes.current(c)); }
+    public static boolean classico(Context c) { return Themes.CLASSIC.equals(Themes.current(c)); }
 
     /** PeanutBackgroundView.onDraw's first line: true when the theme drew the background (then the peanuts are not drawn) */
     public static boolean draw(View v, Canvas c) {
