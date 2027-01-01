@@ -62,6 +62,8 @@ public final class Funcoes {
         return k == null ? null : Funcao.guardada(new File(destino(c), marca), k, Build.SUPPORTED_ABIS);
     }
 
+    /** Há um endereço para o botão. Sem ele, a pessoa traz o ZIP de onde o tiver */
+    static boolean temPagina(Context c) { return c.getString(dev.peanuts.app.R.string.forja_pagina_do_emulador).startsWith("https://"); }
     /** A página de quem guarda o ZIP. O app só a abre no navegador: quem baixa é a pessoa */
     static void pagina(Activity a) {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(a.getString(dev.peanuts.app.R.string.forja_pagina_do_emulador))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); prefs(a).edit().putLong("funcao_foi", System.currentTimeMillis()).apply(); }
