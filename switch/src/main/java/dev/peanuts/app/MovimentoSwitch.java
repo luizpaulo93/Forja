@@ -40,7 +40,7 @@ final class MovimentoSwitch implements app.forja.movimento.Console {
     static int de(int device) { int j = quem(device); return j < 0 ? device : aparelho(j); }
 
     private final ComCelular.Escolha e;
-    private final float[] m = new float[6], p = new float[6];
+    private final float[] m = new float[6];
     private final Pegada[] pegadas = {new Pegada(), new Pegada(), new Pegada(), new Pegada()};
     private CenaCelular cena;
     private String nome = "";
@@ -83,7 +83,7 @@ final class MovimentoSwitch implements app.forja.movimento.Console {
         for (int i = 0; i < j.quantos(); i++) {
             int d = aparelho(i);
             j.sensores(i, nanos, m);
-            if (e.danca && j.ligado(i)) { j.barra(i, nanos, p); pegadas[i].arruma(nanos, m, null, p[2] > 0 || p[5] > 0); }
+            if (e.danca && j.ligado(i)) pegadas[i].arruma(nanos, m, null);
             Native.padMotion(d, m[0], m[1], m[2], m[3], m[4], m[5]);
             j.outraMao(i, nanos, m); Native.padMotion(d | 1, m[0], m[1], m[2], m[3], m[4], m[5]);
         }

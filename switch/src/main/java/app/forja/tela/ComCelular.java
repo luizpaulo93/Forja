@@ -63,7 +63,7 @@ public final class ComCelular {
             refaz.run();
         });
         if (e == null) return;
-        if (e.danca && k != Console.WIIU) Tela.linha(c, "info", "Como segurar para dançar", "Na mão direita, com o braço solto e o celular deitado de lado, o topo para a frente. " + (k == Console.WII ? "Para escolher nos menus, aponte o topo para a tela do jogo, com a tela do celular para cima" : "Os menus são pelo direcional e pelos botões na tela dele"), null);
+        if (e.danca && k != Console.WIIU) Tela.linha(c, "info", "Como segurar para dançar", "Na mão direita, braço solto, celular de lado, com o topo para a frente. " + (k == Console.WII ? "Nos menus, aponte o topo para a tela do jogo" : "Nos menus, use o direcional na tela dele"), null);
         escolhe(a, c, "users", "Celulares", new String[] {"Um", "Dois, um por jogador", "Três, um por jogador", "Quatro, um por jogador"}, e.pessoas - 1, w -> opcoes(a, k).escreve(chave, QUANTOS, w == 0 ? null : String.valueOf(w + 1)), refaz);
         if (k == Console.WII) escolhe(a, c, "controller", "Nunchuk", new String[] {"Sem ele", "Com ele, na tela do celular"}, e.nunchuk ? 1 : 0, w -> opcoes(a, k).escreve(chave, NUNCHUK, w == 1 ? "1" : "0"), refaz);
         escolhe(a, c, "buttons", "Controle ligado", new String[] {"Ajuda quem está com o celular", "É outro jogador"}, e.ajuda ? 0 : 1, w -> opcoes(a, k).escreve(chave, CONTROLE, w == 0 ? null : "outro"), refaz);

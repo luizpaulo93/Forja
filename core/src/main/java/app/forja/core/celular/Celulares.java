@@ -68,6 +68,8 @@ public final class Celulares {
     }
     /** O celular é um só: a outra mão fica parada */
     public void outraMao(int j, long nanos, float[] m) { m[0] = m[1] = 0; m[2] = NaMao.G; m[3] = m[4] = m[5] = 0; }
+    /** Para onde o celular aponta agora passa a ser o meio da tela, só para os lados */
+    public void alinha(int j) { um[j].mao.alinha(); }
     public void barra(int j, long nanos, float[] p) { um[j].mao.barra(nanos, p); }
 
     /** Um pacote que chegou de um endereço. Devolve a resposta para ele, ou null */
