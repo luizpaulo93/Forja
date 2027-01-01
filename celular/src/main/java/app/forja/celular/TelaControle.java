@@ -75,9 +75,9 @@ public final class TelaControle extends Activity {
         setContentView(f);
         mostra();
     }
-    @Override protected void onStart() { super.onStart(); ligacao.liga(); mostra(); }
+    @Override protected void onStart() { super.onStart(); ligacao.liga(); mostra(); quem.postDelayed(relogio, 1000); }
     /** Fora da tela, o celular não é mais controle: nada de sensores nem de rede */
-    @Override protected void onStop() { super.onStop(); ajusta(false); botoes.solta(); ligacao.desliga(); }
+    @Override protected void onStop() { super.onStop(); quem.removeCallbacks(relogio); ajusta(false); botoes.solta(); ligacao.desliga(); }
 
     /** A barra do ajuste cobre a linha do alto, que some mas guarda o lugar */
     private void ajusta(boolean sim) {
@@ -100,7 +100,7 @@ public final class TelaControle extends Activity {
         boolean ligado = e == Controle.Estado.LIGADO;
         jogo.setVisibility(ligado ? View.VISIBLE : View.GONE); espera.setVisibility(ligado ? View.GONE : View.VISIBLE);
         if (ligado) {
-            quem.setText("Jogador " + k.jogador() + (a == null ? "" : " em " + a.aparelho) + (k.desenho() == Recado.SWITCH ? "\nControle do Switch. Nos menus, use o direcional" : "\nTopo do celular para a tela. O volume também é o B") + (ligacao.temGiro ? "" : ". Este celular não tem giroscópio, e o jogo só recebe a força"));
+            diz();
             botoes.desenho(k.desenho());
             return;
         }
@@ -130,6 +130,19 @@ public final class TelaControle extends Activity {
         }
         lista.addView(botao(e == Controle.Estado.PEDINDO ? "Cancelar" : "Procurar", e != Controle.Estado.PEDINDO, v -> { ligacao.larga(); if (e != Controle.Estado.PEDINDO) ligacao.digita(ligacao.digitado()); mostra(); }), cabe(10));
     }
+
+    /** A linha do alto: quem é, quanto o movimento demora a chegar ao jogo, e o que mais ajuda agora */
+    private void diz() {
+        Controle k = ligacao.controle; Controle.Achado a = k.alvo();
+        int ms = k.atraso(), pior = k.pior();
+        boolean lento = ms > 30 || pior > 80;
+        quem.setText("Jogador " + k.jogador() + (a == null ? "" : " em " + a.aparelho) + (ms < 0 ? "" : ". Atraso: " + ms + " ms" + (pior > ms + 10 ? ", às vezes " + pior : ""))
+                + (lento ? "\nO Wi-Fi está lento. Chegue perto do roteador ou use a rede de 5 GHz" : k.desenho() == Recado.SWITCH ? "\nControle do Switch. Nos menus, use o direcional" : "\nTopo do celular para a tela. O volume também é o B")
+                + (ligacao.temGiro ? "" : ". Este celular não tem giroscópio, e o jogo só recebe a força"));
+    }
+    private final Runnable relogio = new Runnable() {
+        @Override public void run() { if (ligacao.controle.estado() == Controle.Estado.LIGADO) diz(); quem.postDelayed(this, 1000); }
+    };
 
     private void digita() {
         EditText t = new EditText(this);

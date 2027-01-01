@@ -2,7 +2,7 @@
 """Os dois lados da conversa de app.forja.core.celular.Recado, em Python, para o teste em Android virtual: um celular que não existe, para o jogo; e um jogo que não existe, para o
 Forja Controle. Os pacotes são montados aqui de novo, e não copiados do app: se um dos dois mudar sozinho, o teste vê"""
 import hashlib, hmac, math, os, socket, struct, threading, time
-PROCURA, ACHEI, PEDE, ESPERA, ACEITO, NAO, MEXE, VIVO, TCHAU = range(1, 10)
+PROCURA, ACHEI, PEDE, ESPERA, ACEITO, NAO, MEXE, VIVO, TCHAU, ECO = range(1, 11)
 BITS = {n: 1 << i for i, n in enumerate("A B 1 2 - + casa cima baixo esquerda direita C Z centro".split())}
 def pac(t, d=b""): return b"FJC" + bytes([1, t]) + d
 def txt(s): s = s.encode(); return bytes([len(s)]) + s
@@ -28,7 +28,7 @@ class Celular:
     def __init__(self, nome="Celular de teste", porta=47900):
         self.s = Ponte(porta); self.s.settimeout(.02)
         self.id = os.urandom(8); self.nome = nome; self.k = None; self.v = None; self.jogador = 0; self.desenho = None; self.botoes = 0; self.x = self.y = 0; self.aparelho = self.jogo = self.codigo = ""
-        self.mexe = lambda t: (0, 0, 9.81, 0, 0, 0); self.vivos = 0; self.fim = False
+        self.mexe = lambda t: (0, 0, 9.81, 0, 0, 0); self.vivos = 0; self.ecos = []; self.fim = False
     def le(self):
         try: return self.s.recv(600)
         except (socket.timeout, ConnectionRefusedError): return b""
@@ -63,7 +63,9 @@ class Celular:
             for q, v in l: m += struct.pack(">i6h", int((q - l[0][0]) * 1e6), *[max(-32767, min(32767, round(a * (400 if i < 3 else 900)))) for i, a in enumerate(v)])
             try:
                 self.s.send(m + selo(self.v, m)); self.s.settimeout(.0005)
+                if n % 50 == 0: e = pac(ECO, struct.pack(">qhh", int(t * 1e9), 7, 9)); self.s.send(e + selo(self.v, e))
                 p = self.s.recv(600)
+                if p[4] == ECO and selo(self.v, p[:-8]) == p[-8:]: o, f = struct.unpack(">qh", p[5:15]); self.ecos.append((time.monotonic() * 1e3 - o / 1e6, f / 10))
                 if p[4] == VIVO and selo(self.v, p[:-8]) == p[-8:]: self.vivos += 1; self.desenho = p[6]
             except OSError: pass
             time.sleep(max(0, t + .005 - time.monotonic()))
@@ -92,6 +94,7 @@ class Jogo:
                 if selo(self.v, p[:-8]) != p[-8:]: self.maus += 1; continue
                 self.pacotes += 1; n, b, x, y, c, t0 = struct.unpack(">iibbbq", p[5:24]); self.botoes = b; self.vistos |= b; self.eixo = (x / 127, y / 127)
                 if c: v = struct.unpack(">i6h", p[24 + 16 * (c - 1):24 + 16 * c]); self.medida = [a / (400 if i < 3 else 900) for i, a in enumerate(v[1:])]
+            elif t == ECO and self.v and selo(self.v, p[:-8]) == p[-8:]: m = pac(ECO, p[5:13] + struct.pack(">h", 40)); self.s.sendto(m + selo(self.v, m), q)
             elif t == TCHAU: self.tchau = True
     def outro(self, desenho):
         """Este jogo fecha, e três segundos depois abre outro, com um número sorteado novo. Daí só entra quem já era conhecido"""

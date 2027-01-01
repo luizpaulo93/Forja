@@ -554,7 +554,7 @@ final class SidePanel extends FrameLayout {
         // mode, hle_oe.c nxhost_graphics_mode_set); the choice is kept for the game
         if (console) k.choice(ID_CONSOLE, "docked", "Modo do console", "Como quando o Switch sai da base. Alguns jogos só mudam na próxima cena.", ScreenMode.SHORT, ScreenMode.mode(act, g), m -> {
             ScreenMode.set(act, g, m);
-            if (act instanceof GameActivity && !Native.graphicsModeSet(-1, 1 - m)) Native.note("Console mode: this host cannot change it while the game runs; it applies at the next start");
+            if (act instanceof GameActivity && !ScreenMode.muda(-1, 1 - m)) Native.note("Console mode: this host cannot change it while the game runs; it applies at the next start");
         });
         if (res) resolution(k, p, simple);
         k.open(ID_ESCALA, "resolution", "Escala da resolução", ResScale.NOTE, ResScale.curtos()[ResScale.posicao(act, g)], () ->
@@ -625,7 +625,7 @@ final class SidePanel extends FrameLayout {
         }).sub(now ? null : next);
     }
 
-    private static void window(int[] m) { if (m != null && !Native.graphicsModeSet(m[0], m[1])) Native.note("Resolution: this host cannot change the window live; it applies at the next start"); }
+    private static void window(int[] m) { if (m != null && !ScreenMode.muda(m[0], m[1])) Native.note("Resolution: this host cannot change the window live; it applies at the next start"); }
     private static String shortWindow(String w) { int i = java.util.Arrays.asList(Prefs.WINDOWS).indexOf(w); return i < 0 ? w : Prefs.WINDOW_SHORT[i]; }
 
     /** "Bilinear (fastest, softest)" as a name and its line: "Bilinear", "Fastest, softest" */

@@ -730,12 +730,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Qualidade.abre(this, id);   // o nível de Qualidade do jogo, nos ajustes que as linhas abaixo leem
         Qualidade.env(this, id, env);
         ScreenMode.env(this, id, env);   // Console mode (DM_OPMODE) for a game whose Resolution does not set it
-        if (MovimentoSwitch.ativo()) { env.removeIf(l -> l.startsWith("DM_OPMODE=")); env.add("DM_OPMODE=1"); }   // Forja: com o celular na mão, longe do aparelho, o jogo está na TV; no modo portátil o Joy-Con fica preso nele
         ResScale.env(this, id, env);   // Resolution scale (DM_RES_SCALE) when it is not 1x
         dev.peanuts.companion.Companion.env(this, id, env);   // companions off (PN_COMPANION=off) when the title's Second screen is Off
         dev.peanuts.amiibo.AmiiboSwitch.env(this, id, env);   // amiibo (PN_AMIIBO=1) only for a game the player turned it on for (#582); any other keeps hle_sdk16.c's nfc and nfp
         dev.peanuts.shaders.HostWatch.env(this, id, env);   // Smoother next start: the Peanuts tab's backend (ShaderWatch) in the game's process
         if (prof != null) env.addAll(prof.resolutionEnv(Prefs.startWindow(this, id)));   // a Resolution preset's window, else Game resolution's (Prefs.startWindow, ResPresets)
+        if (MovimentoSwitch.ativo()) {   // Forja: com o celular na mão, longe do aparelho, o jogo está na TV; no modo portátil o Joy-Con fica preso nele, e o giro não chega (ScreenMode.muda)
+            env.removeIf(l -> l.startsWith("DM_OPMODE=")); env.add("DM_OPMODE=1");
+            // o nível que pediria o modo portátil pede uma imagem mais leve: aqui ela vem da escala
+            if (ScreenMode.fixed(id) == null && ScreenMode.mode(this, id) == 1 && ResScale.quarters(this, id) == ResScale.ONE) env.add("DM_RES_SCALE=0.75");
+        }
         {   // Time of day (the launcher's System › Time of day): the host's DM_TIME, so a game with a day/night cycle can be started at a chosen time
             String tod = Prefs.timeOverride(this);
             if (!tod.isEmpty()) env.add("DM_TIME=" + tod);
@@ -1791,7 +1795,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public boolean consoleMode(int m) {
                 if (ScreenMode.fixed(titleId()) != null) return false;
                 ScreenMode.set(act, titleId(), m);
-                if (Native.graphicsModeSet(-1, 1 - m)) return true;
+                if (ScreenMode.muda(-1, 1 - m)) return true;
                 Native.note("Console mode: this host cannot change it while the game runs; it applies at the next start");
                 return false;
             }

@@ -201,4 +201,33 @@ public class CelularTest {
         Pegada p = new Pegada(); double[] t = {0}; anda(p, t, 2, x -> solto.clone(), null);
         for (int i = 0; i < 2500; i++) { float[] w = controle(t[0]), m = w.clone(); p.arruma((long) ((t[0] += 0.004) * 1e9), m, null); assertArrayEquals(w, m, 0.01f); }
     }
+
+    /** O mesmo gesto por uma rede que para por até 70 ms: sem fila, o jogo recebe o giro inteiro e quase sem atraso */
+    @Test public void semFilaOGiroChegaInteiroENaHora() {
+        Random sorte = new Random(3); NaMao n = new NaMao();
+        float[] m = new float[6]; double soma = 0, pior = 0; int i = 0; long antes = 0, presa = 0;
+        double[] hora = new double[4000]; for (int k = 0; k < hora.length; k++) { double t = k * 5; if (t >= presa && sorte.nextInt(80) == 0) presa = (long) t + 20 + sorte.nextInt(50); hora[k] = Math.max(t < presa ? presa : t + 2, k == 0 ? 0 : hora[k - 1]); }
+        for (long t = 0; t < 19_000; t += 4) {
+            for (; i < hora.length && hora[i] <= t; i++) {
+                int q = Math.min(6, i + 1); long[] h = new long[q]; float[][] v = new float[q][];
+                for (int k = 0; k < q; k++) { int w = i - q + 1 + k; h[k] = w * 5 * MS; v[k] = new float[] {0, 0, G, 0, 0, (float) (2 * Math.cos(w * 0.005 * 4))}; }
+                n.chega(h, v, q, (long) (hora[i] * MS));
+            }
+            n.direto(t * MS, m); soma += m[5] * (t - antes) / 1000.0; antes = t;
+            if (t > 1000) pior = Math.max(pior, Math.abs(soma - 0.5 * Math.sin(t * 0.001 * 4)));
+        }
+        assertEquals(0, pior, 0.08);
+        // a mão para, e a rede some: o controle fica parado, com o chão no lugar
+        n.direto(antes * MS + 400 * MS, m); n.direto(antes * MS + 404 * MS, m);
+        assertArrayEquals(new float[] {0, 0, G, 0, 0, 0}, m, 0.01f);
+    }
+
+    @Test public void oCelularMedeOAtraso() {
+        Casa casa = new Casa(); Celulares c = new Celulares(1, "Tab", "Jogo", Recado.SWITCH, casa); Controle x = novo(1, "um");
+        assertNull(x.eco(0)); x.pede(acha(c), null); entrega(c, x, x.pedido(), "a", 0); c.responde(casa.quem, true); entrega(c, x, x.pedido(), "a", MS);
+        assertEquals(-1, x.atraso()); c.direto(0, 2 * MS, new float[6]);
+        for (int k = 1; k <= 30; k++) { byte[] p = x.eco(k * 250 * MS), r = c.chegou(p, p.length, "a", k * 250 * MS + 5 * MS); x.chegou(r, r.length, "tablet", k * 250 * MS + (k % 10 == 0 ? 100 : 10) * MS); }
+        assertEquals(5, x.atraso()); assertEquals(50, x.pior()); assertEquals(5, c.atraso(0));
+        byte[] p = x.eco(0); assertNull("de outro endereço, nada", c.chegou(p, p.length, "b", 0));
+    }
 }

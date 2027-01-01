@@ -28,6 +28,7 @@ import java.net.NetworkInterface
 import java.net.SocketTimeoutException
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.LockSupport
 
 /**
  * Celulares como controles num jogo aberto, igual nos três consoles: a rede, a pergunta sobre um celular novo, uma linha por cima do jogo que diz quem falta, e a linha que
@@ -49,6 +50,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
     private var todos: WifiManager.MulticastLock? = null
     private var pergunta: AlertDialog? = null
     @Volatile private var descansa = false
+    @Volatile private var entregador: Thread? = null
     private val enderecos = ConcurrentHashMap<String, InetSocketAddress>()
 
     init { a.addContentView(pilula, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) }) }
@@ -104,7 +106,9 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
             // quem está fora da rede da casa não é controle
             if (!(de.isSiteLocalAddress || de.isLinkLocalAddress || de.isLoopbackAddress) || p.length > Recado.MAXIMO) continue
             val quem = "${de.hostAddress}:${p.port}"
-            val r = celulares.chegou(b, p.length, quem, System.nanoTime()) ?: continue
+            val r = celulares.chegou(b, p.length, quem, System.nanoTime())
+            if (console.naHora) entregador?.let(LockSupport::unpark)
+            if (r == null) continue
             if (enderecos.size > 64) enderecos.clear()
             enderecos[quem] = InetSocketAddress(de, p.port)
             manda(s, quem, r)
@@ -113,9 +117,11 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
     }
 
     private fun entrega() {
-        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY) }
+        runCatching { Process.setThreadPriority(if (console.naHora) Process.THREAD_PRIORITY_URGENT_DISPLAY else Process.THREAD_PRIORITY_DISPLAY) }
+        entregador = Thread.currentThread()
         val antes = IntArray(e.pessoas)
         var anotei = System.nanoTime()
+        var vezes = 0
         try {
             while (!Thread.interrupted()) {
                 val t = System.nanoTime()
@@ -125,8 +131,10 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
                     console.celular(j, antes[j], agora, if (descansa) 0f else celulares.x(j), if (descansa) 0f else celulares.y(j))
                     antes[j] = agora
                 }
-                if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, folga do Wi-Fi %.0f ms".format(java.util.Locale.ROOT, celulares.folgaMs(j))) }
-                Thread.sleep(PASSO)
+                if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, folga do Wi-Fi %.0f ms, atraso medido ${celulares.atraso(j)} ms, pior ${celulares.pior(j)} ms, $vezes entregas".format(java.util.Locale.ROOT, celulares.folgaMs(j))); vezes = 0 }
+                vezes++
+                // na hora: dorme o passo inteiro, mas uma medida que chega acorda a linha; nunca mais do que uma vez a cada 2 ms, com quatro celulares mandando
+                if (console.naHora) { Thread.sleep(MENOS); LockSupport.parkNanos((PASSO - MENOS) * 1_000_000) } else Thread.sleep(PASSO)
             }
         } catch (_: InterruptedException) {}
         for (j in antes.indices) console.celular(j, antes[j], 0, 0f, 0f)
@@ -175,5 +183,5 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
     }.getOrNull()
 
-    private companion object { const val PASSO = 4L }
+    private companion object { const val PASSO = 4L; const val MENOS = 2L }
 }

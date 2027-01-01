@@ -29,6 +29,10 @@ public final class Controle {
     private final long[] t = new long[MEDIDAS];
     private final float[][] m = new float[MEDIDAS][6];
     private int tem;
+    /** As últimas voltas do ECO, em ms, e quanto a fila do jogo acrescenta */
+    private final float[] voltas = new float[24];
+    private int deu;
+    private float fila, idade;
 
     /** id: 8 bytes sorteados uma vez neste celular. nome: como ele aparece na tela do jogo */
     public Controle(byte[] id, String nome) { this.id = id.clone(); this.nome = nome; }
@@ -59,7 +63,7 @@ public final class Controle {
     public synchronized void pede(Achado a, byte[] chave) {
         alvo = a; guardada = chave; vez = new byte[8]; sorte.nextBytes(vez);
         daVez = chave == null ? null : daVez(chave, a.sorteado, vez);
-        estado = Estado.PEDINDO; numero = 0; tem = 0; nova = null;
+        estado = Estado.PEDINDO; numero = 0; tem = 0; deu = 0; nova = null;
     }
     public synchronized void larga() { estado = Estado.PROCURANDO; alvo = null; }
 
@@ -90,6 +94,11 @@ public final class Controle {
                 if (combina) nova = c;
                 guardada = c; daVez = v; jogador = j; desenho = qual; visto = nanos; estado = Estado.LIGADO;
             } else if (t == VIVO && estado == Estado.LIGADO && confere(daVez, p, n)) { jogador = b.get(); desenho = b.get(); visto = nanos; }
+            else if (t == ECO && estado == Estado.LIGADO && confere(daVez, p, n)) {
+                float volta = (nanos - b.getLong()) / 1e6f;
+                if (volta >= 0 && volta < 2000) { voltas[deu++ % voltas.length] = volta; fila = b.getShort() / 10f; }
+                return false;
+            }
             else if (t == TCHAU && estado == Estado.LIGADO && confere(daVez, p, n)) estado = Estado.ACABOU;
             return antes != estado || d != desenho;
         } catch (BufferUnderflowException | IllegalArgumentException e) { return false; }
@@ -116,6 +125,20 @@ public final class Controle {
             for (int e = 0; e < 6; e++) b.putShort((short) Math.max(-32767, Math.min(32767, Math.round(m[i][e] * (e < 3 ? POR_FORCA : POR_GIRO)))));
         }
         return selado(b, daVez);
+    }
+    /** A pergunta que mede o caminho, com o que já se mediu; null se não está ligado */
+    public synchronized byte[] eco(long nanos) { return estado != Estado.LIGADO ? null : selado(novo(ECO).putLong(nanos).putShort((short) Math.min(9999, atraso())).putShort((short) Math.min(9999, pior())), daVez); }
+    /** Quanto o Android demorou a entregar uma medida do sensor, em ns */
+    public synchronized void esperou(long nanos) { if (nanos >= 0 && nanos < 1_000_000_000L) idade += (nanos / 1e6f - idade) * 0.02f; }
+    /** Do movimento da mão até o jogo, em ms: o sensor, a ida pela rede e a fila do jogo. -1 enquanto não se sabe */
+    public synchronized int atraso() { return quanto(0.5f); }
+    public synchronized int pior() { return quanto(0.95f); }
+    private int quanto(float parte) {
+        int k = Math.min(deu, voltas.length);
+        if (k < 4) return -1;
+        float[] v = java.util.Arrays.copyOf(voltas, k);
+        java.util.Arrays.sort(v);
+        return Math.round(v[Math.min(k - 1, (int) (k * parte))] / 2 + fila + idade);
     }
     private static float limita(float x) { return Math.max(-1, Math.min(1, x)); }
 

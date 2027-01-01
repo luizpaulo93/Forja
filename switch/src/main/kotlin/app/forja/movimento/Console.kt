@@ -13,4 +13,6 @@ interface Console {
     fun ligados(l: BooleanArray)
     /** O desenho dos botões no celular: Recado.WII e os outros */
     fun desenho(): Int
+    /** O movimento vai ao motor assim que chega da rede, e não só no passo certo de cada vez */
+    val naHora: Boolean get() = false
 }
