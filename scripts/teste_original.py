@@ -137,7 +137,7 @@ try:
             switch(); pagina_do_jogo(); a.foto("montado-botoes"); certo(f"montado: só Jogar {botoes()}", botoes() == ["Jogar"])
             L = f"{J}/Super Mario Bros. Wonder DLC [010015100B515001][v0].nsp"; a.poe(L, os.urandom(70000)); switch(40); pagina_do_jogo(); a.confere("montado-mais-arquivos", "Jogar abre a montagem atual"); certo(f"montado, com mais arquivos: Jogar e Montar {botoes()}", botoes() == ["Jogar", "Montar"]); a.sh(f"rm '{L}'"); a.abre(20)
         switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); pagina_do_jogo(); a.confere(nome + "-sozinho", "Jogar"); certo(f"{nome}: a página não sente falta de nada", not any("Falta um arquivo" in x or "original" in x for x in a.textos()))
-        if vez == 1: sem_o_jogo(); saves_no_cartao()
+        if vez == 1: (saves_no_cartao if SO_SAVES else sem_o_jogo)()   # o cartão dos saves tem a sua própria parte, original-saves
         if SO_SAVES: raise SystemExit
         if vez < 2: a.sh(f"rm -r '{os.path.dirname(nup)}'"); a.abre(20); a.adb("shell", f"am force-stop {PAC}"); a.sh(f"pm clear {PAC}"); time.sleep(4); a.instala()
     # some também a cópia: o jogo continua na lista e diz o que falta
