@@ -58,7 +58,7 @@ public final class ComCelular {
         if (p == null && k != Console.WII) return;
         LinearLayout c = Tela.cartao(pagina, "Movimento");
         Escolha e = escolha(a, k, chave, nome);
-        Tela.linha(c, "motion", "Jogar com o celular", "Ele vira o controle, com giroscópio e botões. Use o Forja Controle nele, no mesmo Wi-Fi. Vale ao abrir o jogo", null).toggle(a, e != null, (x, liga) -> {
+        Tela.linha(c, "motion", "Jogar com o celular", "Ele vira o controle, com giroscópio e botões. Use o Forja Controle, no mesmo Wi-Fi", null).toggle(a, e != null, (x, liga) -> {
             opcoes(a, k).escreve(chave, CELULAR, liga ? "1" : null);
             refaz.run();
         });

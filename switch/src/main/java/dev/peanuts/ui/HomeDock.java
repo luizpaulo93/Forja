@@ -140,6 +140,14 @@ final class HomeDock extends FrameLayout {
         requestApplyInsets();
     }
 
+    /** Forja: uma página nova entra pronta (app.forja.tela.Inicio), e o que nasce fora da janela não recebe as medidas das barras. Sem isto a barra ficava em cima da linha de gestos */
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        WindowInsets in = getRootWindowInsets();
+        if (in != null) dispatchApplyWindowInsets(in);
+        requestApplyInsets();
+    }
+
     /** The dock's buttons (Library makes them: the same actions as the header's) */
     void buttons(View... tools) {
         bar.removeAllViews();
