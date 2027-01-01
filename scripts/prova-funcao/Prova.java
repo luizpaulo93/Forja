@@ -28,10 +28,12 @@ public final class Prova implements Emulador, SurfaceHolder.Callback {
 
     @Override public void abre(Activity a, FrameLayout tela, Jogo j) throws Exception {
         if (j.nome.contains("Erro")) throw new Exception("Este jogo pede uma atualização que não está na pasta.");
-        File f = new File(j.saves, "vezes.txt");
+        File f = new File(j.saves, "user/vezes.txt"); f.getParentFile().mkdirs();
+        Files.write(new File(j.dados, "registro.txt").toPath(), ("prova de " + j.nome).getBytes());
         int vezes = f.isFile() ? Integer.parseInt(new String(Files.readAllBytes(f.toPath())).trim()) : 0;
         Files.write(f.toPath(), String.valueOf(vezes + 1).getBytes());
         texto = "Prova de " + j.nome + "\n" + j.titulo + ", " + (j.base.length() >> 10) + " KB, " + j.atualizacoes.size() + " atualização\nchaves: " + (j.chaves != null && j.chaves.canRead() ? "sim" : "não") + ", firmware: " + (j.firmware != null && j.firmware.exists() ? "sim" : "não") + "\nvez " + (vezes + 1);
+        android.util.Log.i("ForjaProva", texto.replace('\n', ';'));
         SurfaceView v = new SurfaceView(a);
         v.getHolder().addCallback(this);
         v.setOnTouchListener((x, e) -> { toque = e.getActionMasked() != MotionEvent.ACTION_UP; return true; });
@@ -43,7 +45,7 @@ public final class Prova implements Emulador, SurfaceHolder.Callback {
     }
     private final Runnable passo = new Runnable() {
         @Override public void run() {
-            if (onde != null && !parado) { pinta(onde.getSurface(), quadros++, toque); diz.setText(texto + "\nquadro " + quadros); }
+            if (onde != null && !parado) { pinta(onde.getSurface(), quadros++, toque); if (quadros % 30 == 0) android.util.Log.i("ForjaProva", "quadro " + quadros); diz.setText(texto + "\nquadro " + quadros); }
             relogio.postDelayed(this, 33);
         }
     };

@@ -44,6 +44,21 @@ final class SavesMais {
             out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), false));
             out.add(new DeCartucho(c, j, new File(d, Pastas.SAVES), true));
         }
+        java.util.Map<String, String> reserva = new java.util.TreeMap<>();
+        for (String i : SavesForja.historico().itens()) if (i.startsWith("switch/") && i.endsWith(RESERVA)) { app.forja.core.Historico.Registro r = SavesForja.historico().vale(i); if (r != null) reserva.put(i.split("/")[1], r.nome); }
+        String[] l = Funcoes.saves(c).list();
+        if (l != null) for (String t : l) if (t.matches("[0-9A-F]{16}")) reserva.put(t, Funcoes.nome(c, t, reserva.get(t)));
+        for (java.util.Map.Entry<String, String> e : reserva.entrySet()) out.add(new DeReserva(c, e.getKey(), e.getValue()));
+    }
+
+    /** O save de um jogo de Switch aberto pelo emulador de reserva. Não é o do jogo montado: cada um tem o seu */
+    static final String RESERVA = "/reserva";
+    private static final class DeReserva extends SavesForja.Local {
+        final Context c; final File saves;
+        DeReserva(Context c, String titulo, String nome) { super("switch/" + titulo + RESERVA, nome, null, true); this.c = c; saves = new File(Funcoes.saves(c), titulo); }
+        @Override Map<String, File> arquivos() { Map<String, File> m = new java.util.LinkedHashMap<>(); DeWiiU.junta(new File(saves, "user"), "user", m); return m; }
+        @Override boolean aberto() { return AbreMais.aberto(c, ":funcao"); }
+        @Override void entra(File de, File trabalho) throws IOException { if (aberto()) throw new IOException("o jogo está aberto"); DeWiiU.troca(de, saves, "o save guardado não é do emulador de reserva"); }
     }
 
     private static final class DeCartucho extends SavesForja.Local {
@@ -97,8 +112,12 @@ final class SavesMais {
         @Override void entra(File de, File trabalho) throws IOException {
             if (aberto()) throw new IOException("o jogo está aberto");
             if (ponto) { copia(new File(de, "ponto.fsst"), WiiU.ponto(j.chave)); return; }
-            File novo = new File(de, "user"), d = WiiU.save(j.chave), n = new File(d, ".user.parte"), v = new File(d, ".user.antes"), u = new File(d, "user");
-            if (!novo.isDirectory()) throw new IOException("o save guardado não é de Wii U");
+            troca(de, WiiU.save(j.chave), "o save guardado não é de Wii U");
+        }
+        /** A pasta user do save guardado no lugar da que está no jogo, inteira ou nada */
+        static void troca(File de, File d, String senao) throws IOException {
+            File novo = new File(de, "user"), n = new File(d, ".user.parte"), v = new File(d, ".user.antes"), u = new File(d, "user");
+            if (!novo.isDirectory()) throw new IOException(senao);
             AbreMais.apaga(n); n.delete(); AbreMais.apaga(v); v.delete();
             copiaPasta(novo, n);
             if (u.exists() && !u.renameTo(v)) throw new IOException("não consegui trocar o save");

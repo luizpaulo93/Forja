@@ -225,6 +225,7 @@ public final class PaginaSaves extends Activity {
         if (p.equals("cartucho") || p.equals("save")) return "Save do jogo";
         if (p.startsWith("estado ")) { String n = p.substring(p.lastIndexOf('.') + 1); return n.matches("\\d+") ? "Estado salvo, posição " + Integer.parseInt(n) : n.equals("autosave") ? "Ponto exato em que o jogo parou" : "Estado salvo automático"; }
         if (item.startsWith("ps2/")) return p;
+        if (item.endsWith(SavesMais.RESERVA)) return "Save do emulador de reserva";
         return p.equals("principal") ? "Save do jogo" : r.quem.isEmpty() ? "Outro usuário" : "Save de " + r.quem;
     }
 

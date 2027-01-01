@@ -405,7 +405,7 @@ final class SavesForja {
         File base = DefaultSaves.deAgora(c, titulo), marca = new File(c.getFilesDir(), "pasta-vazia"), trabalho = new File(c.getExternalFilesDir(null), "forja-save");
         if (DefaultSaves.tem(base)) return;
         List<SavesSwitch.Save> l = SavesSwitch.daPasta(c, titulo, base);
-        for (String i : h.itens()) if (i.startsWith("switch/" + titulo + "/") && h.duvida(i, System.currentTimeMillis()).isEmpty()) {
+        for (String i : h.itens()) if (i.startsWith("switch/" + titulo + "/") && !i.endsWith(SavesMais.RESERVA) && h.duvida(i, System.currentTimeMillis()).isEmpty()) {
             Registro r = h.vale(i);
             String parte = i.substring(i.lastIndexOf('/') + 1);
             if (r == null) continue;
@@ -498,7 +498,7 @@ final class SavesForja {
             ForjaSwitch.leSemTela(c);
             guarda(c);
             Historico h = historico();
-            for (String i : h.itens()) if (i.startsWith("switch/")) {
+            for (String i : h.itens()) if (i.startsWith("switch/") && !i.endsWith(SavesMais.RESERVA)) {
                 String aqui = noJogo(c, i);
                 Registro r = h.cobriu(i, aqui);
                 if (r != null) { h.volta(r, aqui, aparelho(c), System.currentTimeMillis()); Log.i(Forja.TAG, i + ": volta o save mais novo, " + r.chave); out.add(r.nome); }

@@ -75,7 +75,8 @@ public final class Funcoes {
         java.util.Arrays.sort(l, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
         PublicKey k = chave(c);
         File z = l[0];
-        if (k == null || System.currentTimeMillis() - z.lastModified() < 3000 || !parado(z)) return null;
+        if (k == null) return null;
+        if (System.currentTimeMillis() - z.lastModified() < 3000 || !parado(z)) return ESPERA;   // ainda está chegando
         String m = marca(z);
         if (!Funcao.nossa(z, k)) {
             if (prefs(c).getLong("funcao_foi", 0) > z.lastModified() + 60_000 || prefs(c).getLong("funcao_foi", 0) == 0 || m.equals(prefs(c).getString("funcao_alheio", null))) return null;   // não é do Forja, e a pessoa não veio da página: fica quieto
@@ -101,6 +102,7 @@ public final class Funcoes {
             try {
                 caiu(a);
                 v = dosBaixados(c);
+                if (v == ESPERA) { v = null; denovo = 3000; }
                 File z = zip();
                 String visto = prefs(c).getString("funcao_visto", null), agora = z == null ? null : marca(z), marca = prefs(c).getString("funcao", null);
                 if (!lida) { lida = true; pronta = marca == null ? null : confere(c, marca); if (marca != null && pronta == null) visto = null; recusa = prefs(c).getString("funcao_recusa", null); }
@@ -120,6 +122,7 @@ public final class Funcoes {
             });
         });
     }
+    private static final Aviso ESPERA = new Aviso(null, null);
     private static final class Aviso { final String titulo, texto; Aviso(String t, String x) { titulo = t; texto = x; } }
 
     private static File zip() {
@@ -166,22 +169,41 @@ public final class Funcoes {
     public static void joga(Activity a, String titulo, String nome, File base, List<File> atualizacoes, List<File> dlcs) {
         Funcao f = pronta;
         if (f == null || base == null) return;
+        List<File> l = new ArrayList<>(dlcs); l.add(0, base); if (!atualizacoes.isEmpty()) l.add(1, atualizacoes.get(0));
+        for (File x : l) if (dev.peanuts.build.Compressed.is(x)) {
+            new Sheet(a).setTitle("Este arquivo está compactado").setMessage("O emulador de reserva abre .nsp e .xci. " + x.getName() + " é .nsz ou .xcz: passe para .nsp ou .xci e ponha na pasta Jogos.").setPositiveButton("OK", null).show();
+            return;
+        }
         Sistema s = Forja.sistema;
+        prefs(a).edit().putString("funcao_nome " + titulo.toUpperCase(java.util.Locale.ROOT), nome).commit();
         a.startActivity(new Intent(a, JogoReserva.class).putExtra("funcao", f.marca).putExtra("titulo", titulo).putExtra("nome", nome).putExtra("base", base.getPath())
-                .putStringArrayListExtra("atualizacoes", nomes(atualizacoes)).putStringArrayListExtra("dlcs", nomes(dlcs))
+                .putStringArrayListExtra("atualizacoes", nomes(atualizacoes.subList(0, Math.min(1, atualizacoes.size()))))   // só a mais nova
+                .putStringArrayListExtra("dlcs", nomes(dlcs))
                 .putExtra("chaves", s == null || s.chaves == null ? null : s.chaves.getPath()).putExtra("firmware", s == null || s.firmware == null ? null : s.firmware.getPath()));
     }
     private static ArrayList<String> nomes(List<File> l) { ArrayList<String> r = new ArrayList<>(); for (File f : l) r.add(f.getPath()); return r; }
 
+    /** Os saves que a função faz, uma pasta por jogo. Entram no histórico como os outros (SavesMais) */
+    public static File saves(Context c) { return new File(c.getFilesDir(), "funcoes-dados/saves"); }
+    static String nome(Context c, String titulo, String senao) { return prefs(c).getString("funcao_nome " + titulo, senao == null ? titulo : senao); }
+
     private static File nota(Context c) { return new File(c.getFilesDir(), "funcoes-aberto"); }
     public static void aberto(Context c, String titulo) { try { Files.write(nota(c).toPath(), titulo.getBytes(java.nio.charset.StandardCharsets.UTF_8)); } catch (IOException e) { Log.w(Forja.TAG, "função: " + e); } }
     public static void fechado(Context c) { nota(c).delete(); }
+    static final String REGISTRO = "registro.txt";
+    /** O que a função anotou (dados/registro.txt), ao lado do ZIP, para a pessoa poder mandar. Devolve a frase que diz onde está */
+    public static String registro(Context c) {
+        File f = new File(c.getFilesDir(), "funcoes-dados/app/" + REGISTRO);
+        try { if (f.length() > 0) { Files.copy(f.toPath(), new File(pasta(), REGISTRO).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); return "\n\nO que ele anotou está em Forja/Adicionar funções/" + REGISTRO + "."; } } catch (IOException e) { Log.w(Forja.TAG, "função: " + e); }
+        return "";
+    }
     /** A nota de um jogo aberto, sem o processo dele: a função caiu */
     private static void caiu(Activity a) {
         if (!nota(a).isFile()) return;
         List<android.app.ActivityManager.RunningAppProcessInfo> l = a.getSystemService(android.app.ActivityManager.class).getRunningAppProcesses();
         if (l != null) for (android.app.ActivityManager.RunningAppProcessInfo p : l) if ((a.getPackageName() + ":funcao").equals(p.processName)) return;
         fechado(a);
-        Forja.TELA.post(() -> { if (!a.isFinishing() && !a.isDestroyed()) new Sheet(a).setTitle("O jogo fechou sozinho").setMessage("O emulador de reserva parou neste jogo. Nem todo jogo abre nele. Os outros jogos e os saves continuam como estavam.").setPositiveButton("OK", null).show(); });
+        String registro = registro(a);
+        Forja.TELA.post(() -> { if (!a.isFinishing() && !a.isDestroyed()) new Sheet(a).setTitle("O jogo fechou sozinho").setMessage("O emulador de reserva parou neste jogo. Nem todo jogo abre nele. Os outros jogos e os saves continuam como estavam." + registro).setPositiveButton("OK", null).show(); });
     }
 }

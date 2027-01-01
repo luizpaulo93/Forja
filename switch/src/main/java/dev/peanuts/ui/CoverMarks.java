@@ -288,7 +288,7 @@ final class CoverMarks {
     static final class Tape extends View {
         private static final android.util.LruCache<String, android.graphics.Bitmap> DRAWN = new android.util.LruCache<>(6);   // by size and colours
         private static final Paint PICTURE = new Paint(Paint.FILTER_BITMAP_FLAG);
-        private static final String WORDS = "NO SUPPORT";
+        private static final String WORDS = "SEM RECEITA";
         private final Paint band = new Paint(Paint.ANTI_ALIAS_FLAG), letters = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Drawable peanut;
         private final Path shape = new Path(), round = new Path();

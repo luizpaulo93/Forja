@@ -36,6 +36,7 @@ public final class JogoReserva extends Activity {
         tela = new FrameLayout(this);
         tela.setBackgroundColor(0xFF000000);
         tela.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        WindowManager.LayoutParams w = getWindow().getAttributes(); w.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; getWindow().setAttributes(w);   // a tela toda, sem a faixa preta da câmera
         setContentView(tela);
         titulo = getIntent().getStringExtra("titulo");
         String marca = getIntent().getStringExtra("funcao");
@@ -62,7 +63,7 @@ public final class JogoReserva extends Activity {
         try { e.abre(this, tela, jogo()); } catch (Throwable t) { falhou(t); }
     }
     private Emulador.Jogo jogo() {
-        File saves = new File(getFilesDir(), "funcoes-dados/saves/" + titulo), dados = new File(getFilesDir(), "funcoes-dados/app");
+        File saves = new File(Funcoes.saves(this), titulo.toUpperCase(java.util.Locale.ROOT)), dados = new File(getFilesDir(), "funcoes-dados/app");
         saves.mkdirs(); dados.mkdirs();
         return new Emulador.Jogo(titulo, getIntent().getStringExtra("nome"), arquivo("base"), arquivos("atualizacoes"), arquivos("dlcs"), arquivo("chaves"), arquivo("firmware"), saves, dados);
     }
@@ -74,7 +75,7 @@ public final class JogoReserva extends Activity {
         emulador = null;
         Funcoes.fechado(this);
         String m = t.getMessage();
-        new Sheet(this).setTitle("Este jogo não abriu").setMessage(m == null || m.isEmpty() || t instanceof LinkageError || t instanceof ReflectiveOperationException ? "A função não funcionou neste aparelho." : m)
+        new Sheet(this).setTitle("Este jogo não abriu").setMessage((m == null || m.isEmpty() || t instanceof LinkageError || t instanceof ReflectiveOperationException ? "A função não funcionou neste aparelho." : m) + Funcoes.registro(this))
                 .setPositiveButton("Voltar", null).setOnDismissListener(d -> finish()).show();
     }
 

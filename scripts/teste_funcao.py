@@ -19,6 +19,8 @@ def jogo(nome): a.abre(20); a.toca("Switch", False, 6); return a.toca(nome + ".*
 def cor():
     from PIL import Image
     a.foto("cor"); im = Image.open(f"{SAIDA}/{fotos[0]:02d}-{a.nome}-cor.png").convert("RGB"); return im.getpixel((im.width // 2, im.height // 2))
+def prova(): return [x for x in a.adb("logcat", "-d", "-s", "ForjaProva", ok=False).decode(errors="replace").splitlines() if "ForjaProva" in x]
+def quadro(): q = re.findall(r"quadro (\d+)", "\n".join(prova())); return int(q[-1]) if q else 0
 def vivo(): return bool(a.sh(f"pidof {PAC}:funcao", ok=False).strip())
 def sai(): a.sh("input keyevent 4"); time.sleep(3); a.confere("sair", r"Sair do jogo\?"); a.toca("Sair", False, 8)
 
@@ -44,12 +46,12 @@ try:
     a.sh(f"rm '{PASTA}/emulador (1).zip'")   # a pessoa pode apagar o ZIP
     for vez in (1, 2):
         jogo("Jogo de Prova"); a.confere(f"com-funcao-{vez}", "Jogar", "emulador de reserva"); a.toca("Jogar", False, 10)
-        a.confere(f"aberto-{vez}", "Prova de Jogo de Prova", "0100ABCDABC00000", "87 KB", "chaves: sim", f"vez {vez}"); certo("num processo só dela", vivo()); c = cor(); certo(f"a tela vem do código nativo {c}", c[0] < 200 and abs(c[0] - 0x80) < 12 and c[1] < 60 and abs(c[2] - 0xA0) < 12)
-        q = [int(x) for x in re.findall(r"quadro (\d+)", "\n".join(a.textos()))]; time.sleep(4); r = [int(x) for x in re.findall(r"quadro (\d+)", "\n".join(a.textos()))]; certo(f"o jogo anda: {q} e depois {r}", bool(q and r and r[0] > q[0]))
+        a.foto(f"aberto-{vez}"); l = prova(); [certo(f"aberto {vez}: {x}", any(x in y for y in l)) for x in ("Prova de Jogo de Prova", "0100ABCDABC00000", "87 KB", "chaves: sim", f"vez {vez}")]; certo("num processo só dela", vivo()); c = cor(); certo(f"a tela vem do código nativo {c}", c[0] < 200 and abs(c[0] - 0x80) < 12 and c[1] < 60 and abs(c[2] - 0xA0) < 12)
+        q = quadro(); time.sleep(4); r = quadro(); certo(f"o jogo anda: {q} e depois {r}", r > q > 0)
         sai(); certo("o processo acabou com o jogo", not vivo()); certo("voltou à biblioteca", any("Jogo de Prova" in t for t in a.textos())); certo("saída por bem: sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
-    certo("o save ficou", a.sh(f"cat {X}/funcoes-dados/saves/0100ABCDABC00000/vezes.txt", ok=False).strip() == "2")
+    certo("o save ficou", a.sh(f"cat {X}/funcoes-dados/saves/0100ABCDABC00000/user/vezes.txt", ok=False).strip() == "2"); a.abre(25); s = a.sh(f"find {RAIZ}/Saves | grep 'Jogo de Prova'", ok=False); certo("e entrou no histórico de saves", bool(s.strip())); diz("      " + s.replace("\n", " "))
 
-    jogo("Jogo que Trava"); a.toca("Jogar", False, 14); certo("a função caiu, e o app não", not vivo()); a.abre(14) if not any("fechou sozinho" in t for t in a.textos()) else None; a.confere("caiu", "O jogo fechou sozinho", "Nem todo jogo abre nele"); a.toca("OK", False, 3)
+    jogo("Jogo que Trava"); a.toca("Jogar", False, 14); certo("a função caiu, e o app não", not vivo()); a.abre(14) if not any("fechou sozinho" in t for t in a.textos()) else None; a.confere("caiu", "O jogo fechou sozinho", "Nem todo jogo abre nele", "registro.txt"); certo("o registro está na pasta", "prova de Jogo que Trava" in a.sh(f"cat '{PASTA}/registro.txt'", ok=False)); a.toca("OK", False, 3)
     jogo("Jogo com Erro"); a.toca("Jogar", False, 10); a.confere("erro", "Este jogo não abriu", "pede uma atualização"); a.toca("Voltar", False, 6); certo("depois do erro, sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
 
     d = guardadas()[0]; a.sh(f"am force-stop {PAC}; chmod 600 {X}/funcoes/{d}/classes.dex; echo x >> {X}/funcoes/{d}/classes.dex"); jogo("Jogo de Prova"); certo("mexida dentro do app: não é usada", "Jogar" not in a.textos()); a.foto("mexida")

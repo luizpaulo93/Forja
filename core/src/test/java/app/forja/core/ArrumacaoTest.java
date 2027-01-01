@@ -30,7 +30,7 @@ public class ArrumacaoTest {
         File r = new File(t.getRoot(), "Forja"); Pastas p = new Pastas(t.getRoot());
         poe(r, "PS2/Dados/memcards/A.ps2", "cartao", H); poe(r, "PS2/Jogos/gow.iso", "gow", H); poe(r, "PS2/Por jogo/God of War [SCUS-97399]/Mods/a.pnach", "a", H);
         poe(r, "Switch/Jogos/Zelda/Zelda.nup", "nup", H); poe(r, "Switch/Jogos/zelda.xci", "xci", H); poe(r, "Wii/Dados/Wii/title/x", "w", H); poe(r, "DLL/Lossless.dll", "MZ", H); poe(r, "Sistema/prod.keys", "k", H);
-        poe(r, "Antes da troca/q/x", "x", H); poe(r, "savesforja-2026-12-28_14-47.zip", "z", H); poe(r, "LEIA-ME.txt", Pastas.LEIAME.replace("Sao tres", "Eram tres"), H); for (Console c : Console.values()) new File(r, c.pasta + "/Por jogo").mkdirs();
+        poe(r, "Antes da troca/q/x", "x", H); poe(r, "savesforja-2026-12-28_14-47.zip", "z", H); poe(r, "LEIA-ME.txt", Pastas.LEIAME.replace("Sao quatro", "Sao tres"), H); for (Console c : Console.values()) new File(r, c.pasta + "/Por jogo").mkdirs();
         assertEquals("antes de arrumar, valem onde estão", new File(r, "PS2"), p.console(Console.PS2)); assertEquals(new File(r, "PS2/Dados"), p.dadosPs2());
         List<Passo> l = Arrumacao.plano(r);
         assertEquals(l.size(), Arrumacao.faz(r, l, "q").size()); assertTrue(p.criarBase().isEmpty());

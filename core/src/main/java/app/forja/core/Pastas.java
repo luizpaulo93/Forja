@@ -151,7 +151,7 @@ public final class Pastas {
     }
 
     static final String LEIAME = "FORJA: onde colocar cada coisa\n\n"
-            + "Sao tres pastas:\n\n"
+            + "Sao quatro pastas:\n\n"
             + "Sistema ... a BIOS do seu PS2 (.bin), o prod.keys e o firmware do seu Switch (pasta ou .zip).\n"
             + "            Pode soltar tudo junto: o app acha cada um, confere e mostra o que falta.\n"
             + "            Wii U em WUD ou WUX: a chave do disco, tirada do seu console, vai num keys.txt aqui.\n"
@@ -160,7 +160,9 @@ public final class Pastas {
             + "            legenda, dublagem, mod e textura. O app descobre o console e o jogo de cada arquivo.\n"
             + "            Quando nao da para ter certeza, ele pergunta na tela inicial\n"
             + "Saves ..... os saves de todos os jogos, uma pasta para cada um, com data e hora no nome de cada save.\n"
-            + "            Copie esta pasta para dentro da pasta Forja de outro aparelho e abra o app la\n\n"
+            + "            Copie esta pasta para dentro da pasta Forja de outro aparelho e abra o app la\n"
+            + "Adicionar funções ... so para o emulador.zip, que liga o emulador de reserva do Switch. Nao precisa dela\n"
+            + "            para jogar\n\n"
             + "Formatos em Jogos:\n"
             + "PS2 ............ ISO, BIN/CUE, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, ELF e M3U\n"
             + "Switch ......... NSP, NSZ, XCI, XCZ, NUP ou pasta do jogo\n"
