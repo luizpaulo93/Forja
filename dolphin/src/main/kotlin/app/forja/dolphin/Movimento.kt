@@ -75,6 +75,7 @@ object Movimento : app.forja.movimento.Console {
     fun volta() { cena?.volta() }
     fun para() { cena?.para() }
 
+    override fun maisUm() { tela?.maisUmCelular() }
     override fun desenho() = if (!noWii) Recado.GAMECUBE else if (Controles.nunchuk() == true) Recado.WII_NUNCHUK else Recado.WII
     override fun ligados(l: BooleanArray) {
         val novo = BooleanArray(4) { it < l.size && l[it] }

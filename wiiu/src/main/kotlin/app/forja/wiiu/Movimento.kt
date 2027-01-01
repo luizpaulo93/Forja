@@ -148,6 +148,7 @@ object Movimento : app.forja.movimento.Console {
         NativeInput.onDeviceMotion(nanos, m[3], m[4], m[5], m[0] / G, m[1] / G, m[2] / G)
     }
     private const val G = 9.80665f
+    override fun maisUm() { val a = tela ?: return; ComCelular.maisUm(a, Console.WIIU, a.chave, a.intent.getStringExtra(Contrato.NOME)); muda(a) }
     override val naHora get() = e?.completo == true
     override fun desenho() = if (e?.completo == true) Recado.GAMEPAD else Recado.WIIU
     override fun ligados(l: BooleanArray) {}

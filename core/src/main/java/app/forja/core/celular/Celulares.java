@@ -17,6 +17,8 @@ public final class Celulares {
         void guarda(String quem, String nome, byte[] chave);
         /** Um celular novo quer entrar. A resposta vem depois, por {@link #responde} */
         void pergunta(String quem, String nome, String codigo);
+        /** Chegou mais um celular aceito e não há lugar para ele. Verdadeiro: o dono abre outro, e ele tenta de novo daqui a pouco */
+        default boolean maisUm(boolean agora) { return false; }
         /** Um lugar ganhou ou perdeu o celular */
         void mudou();
     }
@@ -122,15 +124,20 @@ public final class Celulares {
             if (!provou) {
                 if (quem.equals(recusado)) return pronto(novo(NAO).put((byte) RECUSADO));
                 if (perguntado != null && !perguntado.equals(quem) && nanos - perguntadoEm < 60_000_000_000L) return pronto(novo(ESPERA));
-                if (livre(quem) == null) return pronto(novo(NAO).put((byte) CHEIO));
+                if (livre(quem) == null && !(Navegador.meu(de) && dono.maisUm(false))) return pronto(novo(NAO).put((byte) CHEIO));
                 if (!quem.equals(perguntado)) { perguntado = quem; resposta = 0; codigo = codigo(id, sorteado, vez); }
                 perguntadoEm = nanos;
             }
             if (provou || resposta == 1 && quem.equals(perguntado)) {
                 u = livre(quem);
-                if (u == null) return pronto(novo(NAO).put((byte) CHEIO));
                 byte[] chave = guardada;
                 if (!provou) { chave = new byte[16]; sorte.nextBytes(chave); perguntado = null; }
+                if (u == null) {
+                    // a página se lembra por aqui: aceita agora, ela entra sem outra pergunta quando o lugar abrir
+                    if (!provou && Navegador.meu(de)) dono.guarda(quem, nome, chave);
+                    dono.maisUm(true);
+                    return pronto(novo(NAO).put((byte) CHEIO));
+                }
                 u.quem = quem; u.nome = nome; u.de = de; u.pediu = vez; u.chave = chave; u.daVez = daVez(chave, sorteado, vez); u.ultimo = 0; u.botoes = 0; u.registro = 0; u.x = u.y = u.x2 = u.y2 = 0; u.ligado = true; u.visto = nanos;
                 u.mao.recomeca();
                 ByteBuffer x = novo(ACEITO).put((byte) numero(u)).put((byte) desenho).put((byte) (provou ? 0 : 1));
@@ -150,6 +157,10 @@ public final class Celulares {
         if (!quem.equals(perguntado)) return;
         if (sim) resposta = 1; else { recusado = quem; perguntado = null; }
     }
+    /** De quem é cada lugar, e os lugares guardados para quem já jogava quando o jogo abre outros: ninguém troca de número */
+    public synchronized String[] lugares() { String[] l = new String[um.length]; for (int i = 0; i < l.length; i++) l[i] = um[i].quem; return l; }
+    public synchronized void guardados(String[] l) { for (int i = 0; i < Math.min(l.length, um.length); i++) um[i].quem = l[i]; }
+
     /** Quem foi recusado sem querer pode tentar de novo */
     public synchronized void perdoa() { recusado = null; }
 

@@ -348,6 +348,8 @@ class JogoDolphin : EmulationActivity() {
         ComCelular.noMenu(this, SoDoJogo.console, chave, nome) { Movimento.muda(naFrente, menuAberto); mostraNunchuk() }
     }
 
+    fun maisUmCelular() { ComCelular.maisUm(this, SoDoJogo.console, chave, nome); Movimento.muda(naFrente, menuAberto); mostraNunchuk() }
+
     override fun ajustesDoJogo() {
         closeMenu()
         startActivity(AjustesMais.intencao(this, SoDoJogo.console, chave, nome))

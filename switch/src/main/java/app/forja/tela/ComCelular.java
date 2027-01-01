@@ -50,6 +50,12 @@ public final class ComCelular {
     private static boolean doisJeitos(Console k) { return k == Console.WIIU || k == Console.SWITCH; }
     // ---- O controle por IP, uma chave para cada console ----
 
+    /** Mais um celular leu o código: o jogo ganha outro lugar, até quatro */
+    public static void maisUm(Context c, Console k, String chave, String nome) {
+        Escolha e = escolha(c, k, chave, nome);
+        if (e != null && e.ip && e.pessoas < 4) opcoes(c, k).escreve(chave, QUANTOS, String.valueOf(e.pessoas + 1));
+    }
+
     /** Só os consoles com jogos que usam o movimento do controle */
     public static final Console[] COM_IP = {Console.SWITCH, Console.WII, Console.WIIU};
     public static boolean temIp(Console k) { return java.util.Arrays.asList(COM_IP).contains(k); }
@@ -121,11 +127,19 @@ public final class ComCelular {
         Runnable[] monta = {null};
         monta[0] = () -> { c.removeAllViews(); linhas(a, c, k, chave, nome, () -> { mexeu[0] = true; monta[0].run(); }); };
         monta[0].run();
-        new Sheet(tema).setTitle(TITULO).setView(c).setPositiveButton("Pronto", null).setOnDismissListener(d -> { if (mexeu[0]) mudou.run(); }).show();
+        android.app.AlertDialog.Builder f = new Sheet(tema).setTitle(TITULO).setView(c).setPositiveButton("Pronto", null).setOnDismissListener(d -> { if (mexeu[0]) mudou.run(); });
+        botoes(f, tema);
+    }
+
+    /** O motor do Wii, do GameCube e do Wii U troca os botões das janelas pelos do tema dele, que são escuros como o fundo */
+    private static void botoes(android.app.AlertDialog.Builder f, Context tema) {
+        android.app.AlertDialog d = f.show();
+        if (d == null || tema instanceof Activity) return;
+        for (int b : new int[] {-1, -2, -3}) { android.widget.Button x = d.getButton(b); if (x != null) x.setTextColor(0xFF6DB3FF); }
     }
 
     private interface Poe { void poe(int qual); }
     private static void escolhe(Activity a, LinearLayout c, String icone, String titulo, String[] nomes, int agora, Poe p, Runnable refaz) {
-        Tela.linha(c, icone, titulo, nomes[agora], x -> new Sheet(c.getContext()).setTitle(titulo).setSingleChoiceItems(nomes, agora, (q, w) -> { p.poe(w); q.dismiss(); refaz.run(); }).setNegativeButton("Cancelar", null).show());
+        Tela.linha(c, icone, titulo, nomes[agora], x -> botoes(new Sheet(c.getContext()).setTitle(titulo).setSingleChoiceItems(nomes, agora, (q, w) -> { p.poe(w); q.dismiss(); refaz.run(); }).setNegativeButton("Cancelar", null), c.getContext()));
     }
 }

@@ -74,13 +74,16 @@ final class MovimentoSwitch implements app.forja.movimento.Console {
     private final boolean[] toque = new boolean[4], toque2 = new boolean[4];
     private long olhei;
 
+    private GameActivity tela;
     private MovimentoSwitch(ComCelular.Escolha e) { this.e = e; }
+    @Override public void maisUm() { if (tela == null) return; ComCelular.maisUm(tela, Console.SWITCH, tela.titleId(), nome); tela.celularMudou(); }
     private int aparelho(int j) { return (e.completo ? COMPLETO : COM_MOVIMENTO) | j << 2 | 2; }
 
     /** O motor já roda: quem joga com o celular entra antes dos controles, para serem os primeiros */
     static void comecou(GameActivity a, boolean naFrente, boolean parado) {
         if (este == null) return;
         MovimentoSwitch t = este;
+        t.tela = a;
         int[] vaga = new int[t.e.pessoas];
         for (int j = 0; j < vaga.length; j++) vaga[j] = Native.deviceAdded(t.aparelho(j), "Celular " + (j + 1), true);
         Log.i("Forja", "movimento: Switch, " + t.e.pessoas + " com celular, vagas " + Arrays.toString(vaga) + ", " + (t.e.completo ? "com todos os botões" : "com movimento") + ", controle " + (t.e.ajuda ? "ajuda" : "outro jogador"));

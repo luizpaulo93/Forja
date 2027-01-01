@@ -121,7 +121,9 @@ function espera(){
       if(await licenca())espera();else mostra(t,apple?"O iPhone não liberou o movimento. Feche esta aba, abra o endereço de novo e toque em Permitir.":"Este celular não entregou o movimento ao navegador. Use o Forja Controle, ou jogue só com os botões.",["Tentar de novo",espera],["Jogar só com os botões",()=>{soBotoes=true;espera()}])}],
       ["Jogar só com os botões",()=>{soBotoes=true;espera()}]);return}
   mostra(t,jogo.d===GAMEPAD?"Toque em Entrar e segure o celular deitado, como vai jogar. A posição em que ele ficar é o centro, e o botão Centro acerta de novo.":"Fique na posição de jogar e toque em Entrar. Ela vira o meio da tela até você sair.",["Entrar",entra])}
+let cheio=0;
 function entra(){
+  cheio=0;
   minha=mexe(jogo.d)&&!soBotoes?posicao():null;quero=true;dentro=false;volta=[];atraso=-1;medidas=[];
   if(!apple&&E.requestFullscreen)E.requestFullscreen({navigationUI:"hide"}).catch(()=>{});
   acordado();pede();mostra("Entrando…","",null,["Voltar",sai])}
@@ -135,7 +137,8 @@ function chegou(m){
   if(m.t==="eco"){const v=performance.now()-m.h;if(v>=0&&v<2000){volta.push(v/2+m.fila);if(volta.length>20)volta.shift();atraso=Math.round([...volta].sort((a,b)=>a-b)[volta.length>>1]);cabeca()}return}
   if(m.t==="fim"){dentro=false;return}
   if(m.t!=="estado"||!quero)return;
-  if(m.e==="LIGADO"){const novo=!dentro;dentro=true;jogador=m.j;entrou=novo?performance.now():entrou;if(novo||desenho!==m.d){desenho=m.d;$("inicio").hidden=true;$("mesa").style.display="block";vira()}cabeca();manda()}
+  if(m.e==="CHEIO"&&++cheio<5){mostra("Abrindo um lugar…","O jogo está abrindo espaço para mais um jogador.",null,["Cancelar",sai]);setTimeout(()=>{if(quero&&!dentro)pede()},2500);return}
+  if(m.e==="LIGADO"){cheio=0;const novo=!dentro;dentro=true;jogador=m.j;entrou=novo?performance.now():entrou;if(novo||desenho!==m.d){desenho=m.d;$("inicio").hidden=true;$("mesa").style.display="block";vira()}cabeca();manda()}
   else if(m.e==="PEDINDO"){if(m.codigo)mostra("Confira o código","Ele também aparece na tela do jogo. Se for igual, toque em Usar lá. É só na primeira vez.",null,["Cancelar",sai],null,m.codigo)}
   else if(m.e==="ACABOU"||m.e==="PROCURANDO"){dentro=false;caiu();setTimeout(()=>{if(quero&&!dentro)pede()},1500)}
   else{quero=dentro=false;mostra(m.e==="CHEIO"?"Os lugares já têm dono":m.e==="RECUSADO"?"O jogo recusou este celular":"Versão diferente",m.e==="CHEIO"?"Aumente o número de celulares no menu do jogo, em Celular como controle.":m.e==="RECUSADO"?"Abra o endereço de novo, pelo código QR que aparece na tela do jogo.":"Atualize o Forja no tablet.",["Voltar",espera])}}
@@ -179,7 +182,7 @@ function arruma(){
   pecas=[];escolhida=null;for(const a of al){a.q=null;a.id=null;a.x=a.y=0}dedos.clear();
   const w=L.w,h=L.h,m=w/2;if(w<50||h<50||desenho<0)return;let g=14;
   if(deitado(desenho)){
-    g=10;const t=h*.14,b=min(w*.17,150),r=min(h*.095,w*.05),k=r*1.75,p=22,ps=desenho===PS2;
+    g=10;const t=h*.14,b=min(w*.17,150),r=min(h*.095,w*(desenho===GAMECUBE?.043:.048)),k=r*1.75,p=22,ps=desenho===PS2;
     if(desenho===SNES){barra("L",C,g,g,g+1.4*b,g+t);barra("R",Z,w-g-1.4*b,g,w-g,g+t);cruz(w*.17,h*.58,min(h*.11,w*.05));quatro(w*.83,h*.58,r*1.15,k*1.15,"X","B","Y","A",UM,B,DOIS,A);barra("Select",MENOS,m-84,h*.82,m-8,h*.82+40);barra("Start",MAIS,m+8,h*.82,m+84,h*.82+40)}
     else if(desenho===N64){barra("Z",ZL,g,g,g+b,g+t);barra("L",C,2*g+b,g,2*g+1.7*b,g+t);barra("R",Z,w-g-b,g,w-g,g+t);cruz(w*.12,h*.42,min(h*.07,w*.032));alav(0,w*.31,h*.7,min(h*.25,w*.12));quatro(w*.87,h*.42,r*.85,k*.85,"C▲","C▼","C◀","C▶",UM,DOIS,CLIQUE,CLIQUE2);bola("A",A,w*.74,h*.82,r*1.2);bola("B",B,w*.65,h*.62,r*1.2);barra("Start",MAIS,m-40,h*.3,m+40,h*.3+40)}
     else if(desenho===GAMECUBE){barra("L",ZL,g,g,g+b,g+t);barra("R",ZR,w-g-b,g,w-g,g+t);barra("Z",Z,w-2*g-1.7*b,g,w-2*g-b,g+t);alav(0,w*.14,h*.45,min(h*.23,w*.11));cruz(w*.32,h*.77,min(h*.068,w*.032));bola("A",A,w*.85,h*.5,r*1.35);bola("B",B,w*.76,h*.64,r*.9);bola("X",UM,w*.945,h*.44,r*.9);bola("Y",DOIS,w*.83,h*.26,r*.9);alav(1,w*.64,h*.78,min(h*.19,w*.09));barra("Start",MAIS,m-40,h*.3,m+40,h*.3+40)}
