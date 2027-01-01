@@ -6,8 +6,9 @@ Um aplicativo Android que junta projetos livres num só: jogos de **PlayStation 
 
 ## Baixar
 
-- [Forja 0.1.25](https://github.com/luizpaulo93/Forja/releases/download/v0.1.25/Forja-0.1.25.apk): o app, para o tablet ou o celular em que você joga. Android 13 ou mais novo.
-- [Forja Controle 0.1.25](https://github.com/luizpaulo93/Forja/releases/download/v0.1.25/Forja-Controle-0.1.25.apk): o celular vira o controle, **para jogos que usam giroscópio**, como os de movimento de Wii e de Switch. É opcional, pequeno, e vai só no celular que será o controle. Até quatro jogam ao mesmo tempo, no mesmo Wi-Fi. Android 8 ou mais novo.
+- [Forja 0.1.26](https://github.com/luizpaulo93/Forja/releases/download/v0.1.26/Forja-0.1.26.apk): o app, para o tablet ou o celular em que você joga. Android 13 ou mais novo.
+- [Forja Controle 0.1.26](https://github.com/luizpaulo93/Forja/releases/download/v0.1.26/Forja-Controle-0.1.26.apk): o celular vira o controle, **para jogos que usam giroscópio**, como os de movimento de Wii e de Switch. É opcional, pequeno, e vai só no celular que será o controle. Até quatro jogam ao mesmo tempo, no mesmo Wi-Fi. Android 8 ou mais novo.
+- **iPhone, ou Android sem instalar nada**: o controle também abre no navegador. Em Ajustes, Controles, ligue a chave do Switch, do Wii ou do Wii U, abra o jogo e aponte a câmera do celular para o código QR da tela.
 
 Todas as versões, com o código de cada uma, estão em [Releases](https://github.com/luizpaulo93/Forja/releases).
 
