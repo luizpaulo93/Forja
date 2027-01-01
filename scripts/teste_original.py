@@ -103,7 +103,7 @@ def sem_o_jogo():
     J = RAIZ + "/Jogos"; l = ("Nintendo Switch Sports [0100D2F00D5C0800][v589824].nsp", "Jogo de Prova [0100ABCDABCD0000][v0].nsp")
     for x in l: a.poe(f"{J}/{x}", os.urandom(90000))
     switch(30); a.confere("falta-o-jogo", "Nintendo Switch Sports: falta o jogo", "Na pasta só há a atualização", "ainda não tem a receita", "Jogo de Prova")
-    if a.toca("Nintendo Switch Sports: falta o jogo.*", False, 4): a.confere("falta-explica", "termina em 000", r"\\[0100D2F00D5C0800\\]", "Jogos aceitos"); a.toca("OK", False, 3)
+    if a.toca("Nintendo Switch Sports: falta o jogo.*", False, 4): a.confere("falta-explica", "termina em 000", "0100D2F00D5C0800", "Jogos aceitos"); a.toca("OK", False, 3)
     a.toca("Jogo de Prova.*", True, 6); a.confere("sem-receita", "ainda não tem a receita"); a.abre(16)
     if a.toca("Atualizar", False, 14): a.confere("falta-no-atualizar", "falta o jogo")
     for x in l: a.sh(f"rm '{J}/{x}'")
