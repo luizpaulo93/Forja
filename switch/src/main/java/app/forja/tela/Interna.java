@@ -78,6 +78,7 @@ public final class Interna {
     private static void oferece(Activity a, String titulo, String texto, Runnable sim) {
         if (perguntando || Cartao.falando) return;
         perguntando = true;
+        Log.i(Forja.TAG, "memória interna: pergunta: " + titulo);
         Sheet s = new Sheet(a).setTitle(titulo).setMessage(texto).setPositiveButton("Usar a memória interna", (d, w) -> { viu(a); sim.run(); }).setNegativeButton("Deixar no cartão", (d, w) -> viu(a));
         s.setOnDismissListener(d -> perguntando = false);
         s.show();

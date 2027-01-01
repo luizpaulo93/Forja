@@ -43,7 +43,7 @@ def saves_no_cartao():
     """Os saves de Switch num cartão de verdade, como quem escolheu isso antes: ele sai, volta, fica só para leitura, e a pasta Forja inteira também. Nenhum save se perde, e nenhum jogo fica parado"""
     X = f"/data/data/{PAC}/shared_prefs"; APP = f"/storage/emulated/0/Android/data/{PAC}/files"; AQUI = f"{APP}/saves/{W}/save.bin"
     def pref(n, arq="peanuts"): return (re.findall(rf'name="{n}">([^<]*)', a.sh(f"cat {X}/{arq}.xml", ok=False)) or [""])[0]
-    def poe(n, v, arq="peanuts"): a.sh(f"am force-stop {PAC}"); a.sh(f"sed -i '/name=\"{n}\"/d" + (f"; s#</map>#<string name=\"{n}\">{v}</string></map>#" if v else "") + f"' {X}/{arq}.xml", ok=False)
+    def poe(n, v, arq="peanuts"): a.sh(f"am force-stop {PAC}"); a.sh(f"sed -i '/name=\"{n}\"/d" + (f"; s#</map>#<string name=\"{n}\">{v}</string>\\n</map>#" if v else "") + f"' {X}/{arq}.xml", ok=False)
     def save(caminho, texto, dias):
         a.poe(caminho, texto.encode() * 50, int(time.time() - dias * 86400))
         if caminho.startswith(APP): a.sh(f"chown -R $(stat -c %u {APP}) {APP}/saves", ok=False)
@@ -60,6 +60,8 @@ def saves_no_cartao():
     def sai(): a.sh(f"am force-stop {PAC}"); a.sh(f"sm unmount {VOL}", t=60, ok=False); time.sleep(6); certo("o cartão saiu", "No such file" in a.sh(f"ls {SD} 2>&1", ok=False))
     def entra(): a.sh(f"sm mount {VOL}", t=60, ok=False); time.sleep(8); certo("o cartão voltou", "No such file" not in a.sh(f"ls {SD} 2>&1", ok=False))
     diz("      as preferências do app: " + a.sh(f"ls {X}", ok=False).replace("\n", " "))
+
+    def cartao_raiz(): a.sh(f"am force-stop {PAC}; mkdir -p {SD}/Forja/Sistema {SD}/Forja/Jogos {SD}/Forja/Saves; printf '{SD}/Forja' > /data/data/{PAC}/files/lugar.txt; chown $(stat -c %u /data/data/{PAC}/files) /data/data/{PAC}/files/lugar.txt; restorecon /data/data/{PAC}/files/lugar.txt")
 
     # 1. o cartão no lugar: o app pergunta uma vez, e quem quer ficar com ele fica
     limpo(); velho = save(AQUI, "velho, da memória interna. ", 9); do1 = save(f, "do cartão, primeiro. ", 5); poe("save_dir", LA); poe("build_dir", SD + "/Montagens"); a.sh(f"mkdir -p '{SD}/Montagens'"); a.abre(20)
@@ -79,17 +81,23 @@ def saves_no_cartao():
     a.toca("Usar a memória interna", False, 14); a.confere("trouxe", "Saves na memória interna", "Os do cartão continuam lá"); certo("trazer: entrou o mais novo", espera(do3)); a.toca("OK", False, 4); certo("trazer: o do cartão ficou inteiro, e nenhum save saiu da lista", a.sha(f) == do3 and guardados() >= m + 1 and pref("save_dir") == "")
 
     # 5. na memória interna está o mais novo: o do cartão não passa por cima
-    limpo(); novo = save(AQUI, "jogado hoje, na memória interna. ", 0.001); poe("save_dir", LA); a.sh(f"sed -i 's#</map>#<boolean name=\"interna_viu\" value=\"true\" /></map>#' {X}/forja.xml", ok=False); sai(); a.abre(24); a.toca("OK", False, 4); time.sleep(6); certo("o mais novo já era o da memória interna, e ficou", a.sha(AQUI) == novo); entra(); a.abre(24); time.sleep(10); a.foto("separados"); certo("e continua valendo com o cartão de volta", a.sha(AQUI) == novo and a.sha(f) == do3)
+    limpo(); novo = save(AQUI, "jogado hoje, na memória interna. ", 0.001); poe("save_dir", LA); a.sh(f"sed -i 's#</map>#<boolean name=\"interna_viu\" value=\"true\" />\\n</map>#' {X}/forja.xml", ok=False); sai(); a.abre(24); a.toca("OK", False, 4); time.sleep(6); certo("o mais novo já era o da memória interna, e ficou", a.sha(AQUI) == novo); entra(); a.abre(24); time.sleep(10); a.foto("separados"); certo("e continua valendo com o cartão de volta", a.sha(AQUI) == novo and a.sha(f) == do3)
 
     # 6. o cartão só para leitura
     limpo(); do4 = save(f, "do cartão que estragou. ", 0.0005); time.sleep(45); poe("save_dir", LA); a.sh(f"mount -o remount,ro /mnt/media_rw/{N}", ok=False); diz(a.sh(f"mount | grep {N}", ok=False)); a.abre(26); a.confere("so-leitura", "Saves na memória interna"); certo("cartão só para leitura: o save dele veio", espera(do4)); a.toca("OK", False, 4); certo("cartão só para leitura: os saves novos vão para a memória interna", pref("save_dir") == ""); a.sh(f"mount -o remount,rw /mnt/media_rw/{N}", ok=False); time.sleep(3)
 
     # 7. a pasta Forja inteira no cartão, e ele sai: um toque, e o app segue na memória interna
-    limpo(); a.sh(f"am force-stop {PAC}; mkdir -p {SD}/Forja/Sistema {SD}/Forja/Jogos {SD}/Forja/Saves; printf '{SD}/Forja' > /data/data/{PAC}/files/lugar.txt; chown $(stat -c %u /data/data/{PAC}/files) /data/data/{PAC}/files/lugar.txt; restorecon /data/data/{PAC}/files/lugar.txt"); certo("a pasta Forja do cartão tem um save que só ela tem", True)
+    limpo(); cartao_raiz()
     a.sh(f"cp -r {RAIZ}/Saves/. {SD}/Forja/Saves/", ok=False); a.abre(20); a.confere("forja-no-cartao", r"Salvar tudo na memória interna\?", "Os jogos continuam no cartão"); a.toca("Deixar no cartão", False, 6); so_la = guardados(); sai(); a.abre(16)
     a.confere("forja-sem-cartao", "O cartão SD não está no aparelho", "Usar a memória interna", "Procurar de novo"); a.toca("Usar a memória interna", False, 24); a.foto("forja-na-interna"); certo("o Forja está na memória interna", "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False)); a.toca("OK", False, 4); certo("e mostra a biblioteca", not any("O cartão SD não está no aparelho" == t for t in a.textos()))
     a.abre(20); a.toca(r"Ajustes \(X\)", False, 4); a.toca("Aparelho ou cartão SD", True, 5); a.confere("pagina-interna", "O app salva tudo na memória interna", "Só muda se você escolher")
-    certo("nenhum save saiu da lista", guardados() >= so_la); entra(); a.sh(f"am force-stop {PAC}"); limpo()
+    certo("nenhum save saiu da lista", guardados() >= so_la); entra()
+
+    # 8. a pasta Forja inteira num cartão que estragou: o app avisa e traz Sistema e Saves, lendo do cartão
+    so = f"{SD}/Forja/Saves/so-no-cartao.txt"; a.sh(f"am force-stop {PAC}; echo nota > {so}"); cartao_raiz(); a.sh(f"mount -o remount,ro /mnt/media_rw/{N}; mount -o remount,ro /mnt/pass_through/0/{N}", ok=False); diz(a.sh(f"touch {SD}/x 2>&1; touch /mnt/media_rw/{N}/x 2>&1", ok=False)); a.abre(20)
+    a.confere("forja-so-leitura", "O cartão SD não aceita gravações", "sinal de defeito", "Usar a memória interna"); a.toca("Usar a memória interna", False, 20); a.confere("trazer-sistema", "Trazer Sistema e Saves para o aparelho|Trazer Sistema"); a.toca("Passar", False, 45); a.foto("trouxe-sistema")
+    certo("do cartão que estragou, o Forja veio para a memória interna", "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False)); certo("com o que só estava no cartão", "nota" in a.sh(f"cat {RAIZ}/Saves/so-no-cartao.txt 2>&1", ok=False)); certo("e nenhum save saiu da lista", guardados() >= so_la)
+    a.sh(f"mount -o remount,rw /mnt/pass_through/0/{N}; mount -o remount,rw /mnt/media_rw/{N}; rm -f {so} {RAIZ}/Saves/so-no-cartao.txt", ok=False); a.sh(f"am force-stop {PAC}"); limpo()
 def solta(d): a.sh(f"mkdir -p '{d}'"); [a.adb("push", "mentira/jogo/" + f, d + "/") for f in sorted(os.listdir("mentira/jogo"))]
 
 

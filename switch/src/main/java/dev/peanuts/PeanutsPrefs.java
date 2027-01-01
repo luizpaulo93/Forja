@@ -113,7 +113,21 @@ public final class PeanutsPrefs {
     public static String semCartao(Context c) { String d = of(c).getString("build_dir", null); return d != null && !d.isEmpty() && foraDoLugar(d) ? d : null; }
     private static boolean foraDoLugar(String d) { File f = new File(d), k = app.forja.core.Lugar.cartao(f); return k != null && (!k.isDirectory() || soLeitura(f)); }
     /** Forja: um cartão com defeito, que o Android deixou só para leitura: serve para ler, e nada novo pode ir para ele */
-    public static boolean soLeitura(File f) { return app.forja.core.Lugar.cartao(f) != null && f.isDirectory() && !f.canWrite() && android.os.Environment.isExternalStorageManager(); }
+    public static boolean soLeitura(File f) {
+        File k = app.forja.core.Lugar.cartao(f);
+        if (k == null || !android.os.Environment.isExternalStorageManager() || !f.isDirectory()) return false;
+        long t = android.os.SystemClock.elapsedRealtime();
+        Long[] x = PROVADOS.get(f.getPath());
+        if (x != null && t - x[0] < 30_000) return x[1] != 0;
+        boolean ruim = true;
+        // canWrite() says yes on a card the kernel made read-only: only writing tells
+        File p = new File(f, ".forja-prova-" + android.os.Process.myPid() + "-" + Thread.currentThread().getId());
+        try { ruim = !p.createNewFile() && !p.exists(); } catch (java.io.IOException | SecurityException e) { android.util.Log.w("Forja", f + " não aceita gravações: " + e.getMessage()); } finally { p.delete(); }
+        if (ruim && !f.isDirectory()) return false;   // the card left meanwhile: that is another thing
+        PROVADOS.put(f.getPath(), new Long[] {t, ruim ? 1L : 0L});
+        return ruim;
+    }
+    private static final java.util.Map<String, Long[]> PROVADOS = new java.util.concurrent.ConcurrentHashMap<>();
     /** Forja: as montagens novas passam a ir para a memória interna. As que já estão no cartão continuam valendo de lá */
     public static void montaNaInterna(Context c) {
         List<String> ficam = new ArrayList<>(), antigas = montagensAntigas(c);
