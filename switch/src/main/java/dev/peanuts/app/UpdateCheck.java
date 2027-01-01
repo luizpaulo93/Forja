@@ -203,6 +203,7 @@ final class UpdateCheck {
         for (Asset a : r.assets) {
             if (a == null || a.name == null || a.url == null) continue;
             if (!a.name.toLowerCase(Locale.ROOT).endsWith(".apk") || !allowedAsset(a.url, r.source)) continue;
+            if (a.name.toLowerCase(Locale.ROOT).startsWith("forja-controle")) continue;   // o APK do celular que vira controle é outro app
             if (BAD_DIGEST.equals(sha256(a.digest))) continue;
             return a;
         }

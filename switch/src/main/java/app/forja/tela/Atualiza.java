@@ -36,7 +36,7 @@ public final class Atualiza {
                 Sheet s = new Sheet(a);
                 if (n == null) s.setTitle("Não deu para procurar").setMessage("O GitHub não respondeu. Confira a internet e tente de novo.").setPositiveButton("OK", null);
                 else if (compara(n, minha) <= 0) s.setTitle("Você tem a versão mais nova").setMessage("Forja " + minha + ".").setPositiveButton("OK", null);
-                else s.setTitle("Saiu o Forja " + n).setMessage("Você tem a " + minha + ". A nova instala por cima, sem perder jogos, saves nem ajustes. Na página dela, baixe o arquivo que termina em .apk e abra.")
+                else s.setTitle("Saiu o Forja " + n).setMessage("Você tem a " + minha + ". A nova instala por cima, sem perder jogos, saves nem ajustes. Na página dela, baixe o Forja-" + n + ".apk e abra. O Forja Controle, que também fica lá, é outro app: o do celular que vira controle.")
                         .setPositiveButton("Abrir a página", (d, w) -> {
                             try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + REPO + "/releases/tag/v" + n))); }
                             catch (RuntimeException e) { Toasts.makeText(a, "Este aparelho não tem um navegador", Toast.LENGTH_LONG).show(); }
