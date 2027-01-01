@@ -95,7 +95,7 @@ object Movimento : app.forja.movimento.Console {
             if (j.ligado(i)) {
                 j.sensores(i, nanos, m); j.barra(i, nanos, pontos)
                 if (escolha?.danca == true) {
-                    val g = pegadas[i]; g.arruma(nanos, m, pontos, pontos[2] > 0 || pontos[5] > 0)
+                    val g = pegadas[i]; if (g.arruma(nanos, m, pontos)) j.alinha(i)
                     if (g.lado() != lados[i]) { lados[i] = g.lado(); Log.i("Forja", "movimento: o celular ${i + 1} ${when (g.lado()) { 0 -> "aponta"; 1 -> "dança, na mão direita"; else -> "dança, na mão esquerda" }}") }
                 }
             } else { parado.copyInto(m); pontos.fill(0f) }

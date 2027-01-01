@@ -60,6 +60,9 @@ public final class NaMao {
     /** O ponto da frente passa a ser o meio da tela */
     public synchronized void centraliza() { centro = rumo(); altura = subida(); forade = 0; }
 
+    /** Só para os lados: a altura a gravidade já segura */
+    synchronized void alinha() { centro = rumo(); forade = 0; }
+
     /** Leva tudo até o instante nanos. Os três motores leem em passos de uns 8 ms */
     private void anda(long nanos) {
         if (saiu != Long.MIN_VALUE && nanos <= saiu) return;
