@@ -67,7 +67,7 @@ def joga(nome, proc, navs, ve, quer):
     k = senha_ip(); um, dois = navs
     um.abre(k); time.sleep(2); o_mesmo(nome, proc, "o navegador abriu a página")
     certo(f"{nome}: {um.nome} entrou", um.entra(True)); um.foto(nome + "-controle"); time.sleep(6); foto(nome + "-ligado")
-    diz(f"{nome}: {um.nome}, pedidos curtos: {um.ve('curto')}, WebSocket aberto: {um.ve('window.__abriu || 0')}")
+    diz(f"{nome}: {um.nome}, pedidos curtos: {um.ve('curto')}, WebSocket aberto: {um.ve('window.__abriu || 0')}, atraso na página: {um.ve('atraso')} ms")
     if not um.apple: certo(f"{nome}: a conversa do Android é um WebSocket", um.ve("window.__abriu > 0 && !curto"))
     if not o_mesmo(nome, proc, "o controle entrou"): return False
     for q in range(4):

@@ -3,15 +3,15 @@ package app.forja.core.celular;
 
 /**
  * Um celular na mão, no lugar do controle: em pé na palma, com o topo apontado para a TV e a tela para cima, como um Wii Remote. Os eixos dos sensores do Android são os
- * mesmos do controle nessa posição, então a força e o giro passam direto. Aqui o que falta é o tempo e a mira. O Wi-Fi entrega aos trancos: as medidas entram numa fila e
- * saem no ritmo em que foram feitas, com um atraso pequeno que se ajusta à rede. A mira sai do giro somado, com a gravidade segurando a altura.
+ * mesmos do controle nessa posição, então a força e o giro passam direto. Aqui o que falta é o tempo e a mira. O Wi-Fi entrega aos trancos: vale
+ * sempre a última medida que chegou, sem esperar por outra, e o giro que a rede atrasou entra em seguida. A mira sai do giro somado, com a gravidade segurando a altura.
  */
 public final class NaMao {
     static final float G = 9.80665f;
     /** Medidas guardadas: mais de um segundo, a 200 por segundo */
     private static final int FILA = 256;
-    /** O menor e o maior atraso que a fila põe, em ns, e até quando a última medida vale se a rede parar */
-    static final long MENOR = 4_000_000, MAIOR = 45_000_000, VALE = 120_000_000;
+    /** O menor e o maior tranco da rede que se anota, em ns */
+    static final long MENOR = 4_000_000, MAIOR = 45_000_000;
 
     private final long[] quando = new long[FILA];
     private final float[][] medida = new float[FILA][6];
@@ -20,7 +20,7 @@ public final class NaMao {
     private long relogio;
     private boolean comRelogio;
     private double folga = 12_000_000;
-    private long chegou = Long.MIN_VALUE, saiu = Long.MIN_VALUE, ate;
+    private long chegou = Long.MIN_VALUE, saiu = Long.MIN_VALUE;
 
     private final float[] agora = {0, 0, G, 0, 0, 0};
     /** As linhas são a direita, a frente e o alto do mundo, vistos do celular */
@@ -42,7 +42,7 @@ public final class NaMao {
         }
         if (tem == 0) return;
         long d = nanos - quando[(int) ((tem - 1) % FILA)];
-        if (!comRelogio || Math.abs(d - relogio) > 5_000_000_000L) { relogio = d; comRelogio = true; ate = Long.MIN_VALUE; }
+        if (!comRelogio || Math.abs(d - relogio) > 5_000_000_000L) { relogio = d; comRelogio = true; }
         // os relógios andam em ritmos um pouco diferentes: a menor diferença sobe devagar, para seguir
         else if (d < relogio) relogio = d; else relogio += Math.min(d - relogio, chegou == Long.MIN_VALUE ? 0 : (nanos - chegou) / 5000);
         double tarde = d - relogio + 2_000_000, dt = chegou == Long.MIN_VALUE ? 0 : (nanos - chegou) / 1e9;
@@ -53,7 +53,7 @@ public final class NaMao {
 
     /** O celular está mandando */
     public synchronized boolean vivo(long nanos) { return chegou != Long.MIN_VALUE && nanos - chegou < 1_000_000_000L; }
-    /** Quanto a fila atrasa agora, em ms, sem contar a rede */
+    /** Quanto a rede varia agora, em ms: só para o registro, porque o jogo não espera por isso */
     public synchronized float folgaMs() { return (float) (folga / 1e6); }
     public synchronized void recomeca() { tem = 0; comRelogio = false; comPosicao = false; chegou = saiu = Long.MIN_VALUE; folga = 12_000_000; comDireto = false; registrada = 0; comMeio = false; para(); }
     private void para() { agora[0] = agora[1] = 0; agora[2] = G; agora[3] = agora[4] = agora[5] = 0; }
@@ -67,7 +67,7 @@ public final class NaMao {
     /** Uma posição nova: as medidas dela já chegam giradas, e as de antes não servem */
     synchronized void registra(int qual) {
         registrada = qual; comMeio = false; pedeMeio = qual != 0;
-        tem = 0; comPosicao = comDireto = false; ate = Long.MIN_VALUE;
+        tem = 0; comPosicao = comDireto = false;
     }
     /** O rumo de agora, com a inclinação da posição registrada: o que a mão tremeu no toque não entra */
     private void poeMeio() {
@@ -107,35 +107,9 @@ public final class NaMao {
         if (saiu != Long.MIN_VALUE && nanos <= saiu) return;
         double dt = saiu == Long.MIN_VALUE ? 0 : Math.min(0.1, (nanos - saiu) / 1e9);
         saiu = nanos;
-        if (tem == 0 || !comRelogio) { para(); return; }
-        long fim = nanos - relogio - (long) folga, ultima = quando[(int) ((tem - 1) % FILA)];
-        if (fim - ultima > VALE) {   // a rede parou: o controle fica parado como estava, sem girar
-            for (int i = 0; i < 3; i++) { agora[i] = (float) mundo[2][i] * G; agora[3 + i] = 0; }
-            ate = fim;
-            return;
-        }
-        // a média do que houve desde a última saída, e não uma medida só: o giro somado pelo jogo dá certo
-        long de = ate == Long.MIN_VALUE || fim - ate > 60_000_000L ? fim - 4_000_000L : ate;
-        if (fim > de) {
-            float[] soma = new float[6], x = new float[6];
-            int partes = 4;
-            for (int p = 0; p < partes; p++) { em(de + (fim - de) * (2 * p + 1) / (2 * partes), x); for (int i = 0; i < 6; i++) soma[i] += x[i] / partes; }
-            System.arraycopy(soma, 0, agora, 0, 6);
-            ate = fim;
-        }
+        if (tem == 0 || !comRelogio) { para(); comDireto = false; return; }
+        direto(nanos, agora);
         vira(dt);
-    }
-
-    /** A medida no instante t do celular, entre as duas vizinhas */
-    private void em(long t, float[] x) {
-        long i = tem - 1, primeiro = Math.max(0, tem - FILA);
-        while (i > primeiro && quando[(int) (i % FILA)] > t) i--;
-        float[] a = medida[(int) (i % FILA)];
-        long ta = quando[(int) (i % FILA)];
-        if (i == tem - 1 || t <= ta) { System.arraycopy(a, 0, x, 0, 6); return; }
-        float[] b = medida[(int) ((i + 1) % FILA)];
-        float k = (float) ((double) (t - ta) / (quando[(int) ((i + 1) % FILA)] - ta));
-        for (int q = 0; q < 6; q++) x[q] = a[q] + (b[q] - a[q]) * k;
     }
 
     private void vira(double dt) {
@@ -196,7 +170,7 @@ public final class NaMao {
     private static double[] cruz(double[] a, double[] b) { return new double[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
     private static double volta(double a) { return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; }
 
-    // ---- Sem fila, para o Switch: lá o jogo soma o giro, e a mão vê qualquer espera ----
+    // ---- Sem fila: o jogo soma o giro, e a mão vê qualquer espera ----
 
     /** Quanto a última medida vale sozinha quando a rede falha: inteira até aqui, e cada vez menos até o fim */
     private static final double SEGUE = 0.035, LARGA = 0.100;

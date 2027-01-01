@@ -54,9 +54,21 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
     /** O endereço do controle por IP, para a câmera de qualquer celular */
     private val quadro = ImageView(a).apply { visibility = View.GONE; contentDescription = "Código QR do controle por IP"; setBackgroundColor(-1); setPadding(dp(8), dp(8), dp(8), dp(8)) }
     private var noQuadro = ""
+    /** O que a pessoa pode fazer quando o código não está na tela: ligar a chave, ou tentar de novo */
+    private val botao = TextView(a).apply {
+        visibility = View.GONE; setTextColor(0xFF06121F.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER; minHeight = dp(44); setPadding(dp(20), dp(8), dp(20), dp(8)); isFocusable = false
+        background = GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(0xFF6DB3FF.toInt()) }
+    }
+    /** A chave do console pode mudar em Ajustes com o jogo aberto: vale a de quando o jogo volta para a frente */
+    @Volatile private var ip = e.ip
+    /** Por que a página não abriu, em palavras para quem joga. null: está abrindo, ou já abriu */
+    @Volatile private var motivo: String? = null
+    private var abrindo: Thread? = null
+    private val deNovo = Runnable { if (porta != null) mostra() }
     private val pilula = LinearLayout(a).apply {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
         addView(frase, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)); addView(quadro, LinearLayout.LayoutParams(dp(148), dp(148)).apply { topMargin = dp(8) })
+        addView(botao, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8); bottomMargin = dp(4) })
         setPadding(dp(16), dp(8), dp(16), dp(8)); isFocusable = false
         background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(0xD8101B2D.toInt()); setStroke(dp(1), 0xFF24405F.toInt()) }
     }
@@ -85,10 +97,11 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
             todos = w.createMulticastLock("forja:celular").apply { acquire() }
         }.onFailure { Log.w("Forja", "celular: Wi-Fi", it) }
         val s = runCatching { DatagramSocket(null).apply { reuseAddress = true; broadcast = true; soTimeout = 200; bind(InetSocketAddress(Recado.PORTA)) } }
-            .getOrElse { Log.w("Forja", "celular: porta", it); diz("O Wi-Fi não abriu para o celular. Feche e abra o jogo"); return }
+            .getOrElse { Log.w("Forja", "celular: porta", it); diz("O Wi-Fi não abriu para o celular"); oferece("Tentar de novo") { volta() }; return }
         porta = s
         celulares.desenho(desenho)
-        if (e.ip) Thread({ serve(s) }, "forja-paginas").start()   // o certificado nasce na primeira vez, e demora um pouco
+        ip = ComCelular.porIp(a, e.console)
+        if (ip) abre(s)
         linhas = listOf(Thread({ escuta(s) }, "forja-celular"), Thread(::entrega, "forja-movimento")).onEach { it.start() }
         mostra()
     }
@@ -99,32 +112,55 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         porta = null
         linhas.forEach { it.interrupt() }; linhas = emptyList()
         val n = synchronized(this) { paginas.also { paginas = null } }
-        Thread { celulares.tchau { q, p -> manda(s, q, p) }; s.close(); n?.close() }.start()
+        abrindo?.interrupt(); abrindo = null
+        pilula.post { pilula.removeCallbacks(deNovo) }
+        // as portas primeiro: a despedida fala com cada celular, e a próxima cena não pode esperar por ela. As páginas sabem do fim pelo close
+        Thread { n?.largaPortas(); celulares.tchau { q, p -> if (!Navegador.meu(q)) manda(s, q, p) }; s.close(); n?.close() }.start()
         runCatching { wifi?.release() }; runCatching { todos?.release() }; wifi = null; todos = null
         a.runOnUiThread { runCatching { pergunta?.dismiss() }; pergunta = null }
         console.ligados(BooleanArray(e.pessoas))
     }
 
     /** A pessoa desligou o celular no menu, ou mudou como ele joga: outra cena toma o lugar desta */
-    fun fecha() { donos = jogo to celulares.lugares(); para(); a.runOnUiThread { pilula.removeCallbacks(some); (pilula.parent as? ViewGroup)?.removeView(pilula) } }
+    fun fecha() { donos = jogo to celulares.lugares(); para(); a.runOnUiThread { pilula.removeCallbacks(some); pilula.removeCallbacks(deNovo); (pilula.parent as? ViewGroup)?.removeView(pilula) } }
 
     /** O Nunchuk entrou ou saiu: os botões do celular mudam junto */
     fun refaz() { celulares.desenho(desenho); paginas?.desenho(desenho) }
 
     // ---- A rede ----
 
-    /** O controle por IP: a página e a conversa dela com o jogo, só enquanto este jogo está na frente */
+    /** O controle por IP: a página e a conversa dela com o jogo, só enquanto este jogo está na frente. Chamado na linha da tela */
+    private fun abre(s: DatagramSocket) {
+        abrindo?.interrupt()
+        motivo = null
+        abrindo = Thread({ serve(s) }, "forja-paginas").also { it.start() }   // o certificado nasce na primeira vez, e demora um pouco
+        mostra()
+    }
+    /** Não desiste: enquanto o jogo está na frente, a página ou abre, ou a tela diz por que não e continua tentando */
     private fun serve(s: DatagramSocket) {
-        runCatching {
-            val p = Navegador::class.java.getResourceAsStream("pagina.html")!!.use { it.readBytes() }
-            val tls = runCatching { Certificado.contexto(File(a.filesDir, "controle-ip.p12")) }.onFailure { Log.w("Forja", "celular: página segura", it) }.getOrNull()
-            val n = Navegador(celulares, this, aparelho, jogo, desenho, senha(), p, tls) { if (console.naHora) entregador?.let(LockSupport::unpark) }
-            // o jogo de antes pode estar fechando a porta neste instante
-            for (i in 0..9) try { n.liga(); break } catch (x: java.net.BindException) { if (i == 9) throw x; Thread.sleep(300) }
-            val vale = synchronized(this) { (porta === s).also { if (it) paginas = n } }
-            if (!vale) { n.close(); return }
-            Log.i("Forja", "celular: controle por IP em ${endereco()}, página segura ${tls != null}")
-        }.onFailure { Log.w("Forja", "celular: controle por IP", it) }
+        val eu = Thread.currentThread()
+        fun vale() = porta === s && !eu.isInterrupted
+        try {
+            while (vale()) {
+                val x = runCatching { umaVez(s, ::vale) }.exceptionOrNull() ?: return
+                if (x is InterruptedException) return
+                Log.w("Forja", "celular: controle por IP", x)
+                motivo = if (x is java.net.BindException) "outro programa está usando a porta do aparelho" else "o aparelho recusou a conexão"
+                a.runOnUiThread { if (vale()) mostra() }
+                Thread.sleep(5000)
+            }
+        } catch (_: InterruptedException) {}
+    }
+    private fun umaVez(s: DatagramSocket, vale: () -> Boolean) {
+        val p = Navegador::class.java.getResourceAsStream("pagina.html")!!.use { it.readBytes() }
+        val tls = runCatching { Certificado.contexto(File(a.filesDir, "controle-ip.p12")) }.onFailure { Log.w("Forja", "celular: página segura", it) }.getOrNull()
+        val n = Navegador(celulares, this, aparelho, jogo, desenho, senha(), p, tls) { if (console.naHora) entregador?.let(LockSupport::unpark) }
+        n.pressa { runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY) } }
+        // o jogo de antes pode estar fechando a porta neste instante. Se ninguém a larga, serve outra: o endereço da tela é sempre o que vale
+        for (i in 0..10) try { if (i < 10) n.liga() else { Log.w("Forja", "celular: a porta de sempre está ocupada"); n.ligaEmOutra() }; break } catch (x: java.net.BindException) { if (i == 10) throw x; Thread.sleep(300) }
+        if (!synchronized(this) { vale().also { if (it) paginas = n } }) { n.close(); return }
+        motivo = null
+        Log.i("Forja", "celular: controle por IP em ${endereco()}, página segura ${tls != null}")
         a.runOnUiThread { if (porta === s) mostra() }
     }
     /** Vai dentro do código QR: quem o lê está diante da tela, e entra sem outra pergunta. É a mesma sempre, para o endereço guardado no celular continuar valendo */
@@ -136,7 +172,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         runCatching { guardados.outputStream().use { p.store(it, null) } }
         return s
     }
-    private fun endereco() = numero()?.let { "http://$it:${Navegador.PORTA}" }
+    private fun endereco() = paginas?.let { n -> numero()?.let { "http://$it:${n.porta()}" } }
     private fun desenha(s: String) {
         if (s == noQuadro) return
         noQuadro = s
@@ -187,7 +223,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
                     if (descansa) console.celular(j, antes[j], 0, 0f, 0f, 0f, 0f) else console.celular(j, antes[j], agora, celulares.x(j), celulares.y(j), celulares.x2(j), celulares.y2(j))
                     antes[j] = agora
                 }
-                if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, folga do Wi-Fi %.0f ms, atraso medido ${celulares.atraso(j)} ms, pior ${celulares.pior(j)} ms, $vezes entregas".format(java.util.Locale.ROOT, celulares.folgaMs(j))); vezes = 0 }
+                if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, o Wi-Fi varia %.0f ms, atraso medido ${celulares.atraso(j)} ms, pior ${celulares.pior(j)} ms, $vezes entregas".format(java.util.Locale.ROOT, celulares.folgaMs(j))); vezes = 0 }
                 vezes++
                 // na hora: dorme o passo inteiro, mas uma medida que chega acorda a linha; nunca mais do que uma vez a cada 2 ms, com quatro celulares mandando
                 if (console.naHora) { Thread.sleep(MENOS); LockSupport.parkNanos((PASSO - MENOS) * 1_000_000) } else Thread.sleep(PASSO)
@@ -215,7 +251,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
     }
     /** No controle por IP ninguém escolhe quantos jogam: cada celular que entra abre o lugar do próximo */
     override fun maisUm(agora: Boolean): Boolean {
-        if (!e.ip || e.pessoas >= 4) return false
+        if (!ip || e.pessoas >= 4) return false
         if (agora) a.runOnUiThread { if (!crescendo && porta != null) { crescendo = true; Log.i("Forja", "celular: mais um lugar, ${e.pessoas + 1}"); console.maisUm() } }
         return true
     }
@@ -227,27 +263,36 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
 
     private fun mostra() {
         val falta = (0 until e.pessoas).filter { !celulares.ligado(it) }
-        pilula.removeCallbacks(some)
+        pilula.removeCallbacks(some); pilula.removeCallbacks(deNovo)
         pilula.visibility = if (descansa) View.GONE else View.VISIBLE
-        val site = if (e.ip && paginas != null && falta.isNotEmpty()) endereco() else null
+        val site = if (ip && falta.isNotEmpty()) endereco() else null
+        botao.visibility = View.GONE
         quadro.visibility = if (site == null) View.GONE else View.VISIBLE
         if (site != null) desenha(site + "/#k=" + senha())
         if (falta.isEmpty()) {
             frase.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle" + if (Recado.deitado(desenho)) "" else ". A posição de agora é o meio da tela" else quem()
-            if (e.ip && e.pessoas < 4 && paginas != null) endereco()?.let { frase.text = "${frase.text}\nPara mais um jogador, abra $it" }
+            if (ip && e.pessoas < 4) endereco()?.let { frase.text = "${frase.text}\nPara mais um jogador, abra $it" }
             pilula.postDelayed(some, 5000)
         } else {
-            val ip = numero()
+            val eu = numero()
             val ligados = e.pessoas - falta.size
             if (site != null) {
                 val n = if (e.pessoas == 1) "Aponte a câmera do celular para o código" else if (ligados == 0) "Até ${e.pessoas} celulares: aponte a câmera de cada um para o código" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular" else "m mais ${falta.size} celulares"}: aponte a câmera para o código"
                 frase.text = "$n\nou abra no navegador $site"
-            } else frase.text = (if (e.pessoas == 1) "Esperando o celular. Abra nele o Forja Controle, no mesmo Wi-Fi" else if (ligados == 0) "Esperando os celulares, até ${e.pessoas}. Abra em cada um o Forja Controle, no mesmo Wi-Fi" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular. Abra nele" else "m mais ${falta.size} celulares. Abra neles"} o Forja Controle") +
-                if (ip == null) "" else "\nSe o celular não achar este aparelho, digite nele o endereço $ip"
+            } else if (ip) {
+                val m = motivo
+                frase.text = if (paginas != null) "Este aparelho está sem Wi-Fi. O código QR aparece aqui quando ele voltar" else if (m == null) "Abrindo o controle pelo navegador. O código QR aparece aqui" else "O controle pelo navegador não abriu: $m. Continuo tentando"
+                if (paginas != null) pilula.postDelayed(deNovo, 2000) else if (m != null) oferece("Tentar de novo") { porta?.let(::abre) }
+            } else {
+                if (ComCelular.temIp(e.console)) oferece("Ligar o controle pelo navegador") { ComCelular.porIp(a, e.console, true); ip = true; porta?.let(::abre) }
+                frase.text = (if (e.pessoas == 1) "Esperando o celular. Abra nele o Forja Controle, no mesmo Wi-Fi" else if (ligados == 0) "Esperando os celulares, até ${e.pessoas}. Abra em cada um o Forja Controle, no mesmo Wi-Fi" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular. Abra nele" else "m mais ${falta.size} celulares. Abra neles"} o Forja Controle") +
+                if (eu == null) "" else "\nSe o celular não achar este aparelho, digite nele o endereço $eu"
+            }
             if (ligados > 0) pilula.postDelayed(some, 10_000)   // quem já ligou pode jogar, com o aviso fora da frente
         }
     }
     private fun quem() = (0 until e.pessoas).filter { celulares.ligado(it) }.joinToString { "Jogador ${it + 1}: ${celulares.nome(it)}" }
+    private fun oferece(s: String, faz: () -> Unit) { a.runOnUiThread { botao.text = s; botao.setOnClickListener { faz() }; botao.visibility = View.VISIBLE } }
     private fun diz(s: String) = a.runOnUiThread { pilula.removeCallbacks(some); pilula.visibility = View.VISIBLE; quadro.visibility = View.GONE; frase.text = s }
     private fun numero(): String? = runCatching {
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress

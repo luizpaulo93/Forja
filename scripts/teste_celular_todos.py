@@ -45,18 +45,17 @@ class Pagina:
     def __init__(s, segura):
         import http.client, ssl
         c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE   # o certificado é do próprio aparelho: a pessoa aceita o aviso
-        s.h = http.client.HTTPSConnection("127.0.0.1", 47914, context=c, timeout=10) if segura else http.client.HTTPConnection("127.0.0.1", 47913, timeout=10); s.s = os.urandom(16).hex(); s.l = []; s.entrada = ()
+        s.h = http.client.HTTPSConnection("127.0.0.1", 47914, context=c, timeout=10) if segura else http.client.HTTPConnection("127.0.0.1", 47913, timeout=10); s.s = os.urandom(16).hex(); s.l = []; s.entrada = (); s.fora = False
     def abre(s): s.h.request("GET", "/"); return s.h.getresponse().read().decode()
     def manda(s, *l):
         b = b"".join(struct.pack(">BH", t, len(x)) + x for t, x in l); s.h.request("POST", "/x?" + s.s, b); r = json.loads(s.h.getresponse().read()); s.l += r; return r
     def parada(s): s.manda((2, struct.pack(">Ibbbbb", 0, 0, 0, 0, 0, 0)))
     def insiste(s, *l):
         """Como a página: se o jogo caiu, entra de novo sozinha"""
-        try: s.diz(*l) if l else s.parada()
-        except Exception:
-            s.h.close(); time.sleep(.5)
-            try: s.diz(*s.entrada)
-            except Exception: s.h.close()
+        try:
+            if s.fora: s.diz(*s.entrada); s.fora = False   # o jogo novo ainda não a conhece
+            s.diz(*l) if l else s.parada()
+        except Exception: s.h.close(); s.fora = True; time.sleep(.5)
     def diz(s, *l): return s.manda(*[(1, x.encode()) for x in l])
     def segura(s, bits, f): # f: o que olhar com o botão apertado
         fim = time.time() + 3

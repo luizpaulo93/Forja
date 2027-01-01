@@ -105,6 +105,30 @@ public class NavegadorTest {
         // da segunda vez, o mesmo navegador é conhecido
         p.diz("sai"); Pagina r = new Pagina(); r.diz("ola\t" + OUTRO + "\t\tAndroid"); r.diz("entra\t"); r.espera("LIGADO"); assertEquals(1, perguntas.size());
     }
+    /** Quem está na porta de sempre não a larga: a página abre em outra, e quando as portas são largadas a seguinte já pode usá-las */
+    @Test(timeout = 20_000) public void comAPortaOcupadaAbreEmOutra() throws Exception {
+        try (java.net.ServerSocket presa = new java.net.ServerSocket()) {
+            try { presa.bind(new java.net.InetSocketAddress(Navegador.PORTA)); } catch (java.net.BindException e) { /* já estava ocupada: serve igual */ }
+            Navegador m = new Navegador(jogo, dono, "T", "J", Recado.WII, "abc123", new byte[0], Certificado.contexto(arquivo), () -> {});
+            try { m.liga(); throw new AssertionError("a porta não estava ocupada"); } catch (java.net.BindException e) { /* é o que se quer */ }
+            m.ligaEmOutra(); int a = m.porta(), b = m.portaSegura(); assertTrue(a > 0 && a != Navegador.PORTA && b > 0);
+            m.largaPortas();
+            Navegador o = new Navegador(jogo, dono, "T", "J", Recado.WII, "abc123", new byte[0], Certificado.contexto(arquivo), () -> {});
+            o.liga(a, b); assertEquals(a, o.porta()); o.close(); m.close();
+        }
+    }
+    /** Ninguém entrega um recado com o cadeado do jogo na mão: uma página que pergunta nesse instante travaria os dois */
+    @Test(timeout = 20_000) public void oRecadoSaiSemOCadeado() throws Exception {
+        Pagina p = new Pagina(); p.diz("ola\t" + EU + "\tabc123\tC"); p.diz("entra\t"); p.espera("LIGADO");
+        int[] vezes = {0};
+        java.util.function.BiConsumer<String, byte[]> manda = (q, m) -> {
+            vezes[0]++;
+            Thread t = new Thread(() -> jogo.ligado(0)); t.setDaemon(true); t.start();
+            try { t.join(3000); } catch (InterruptedException e) { throw new AssertionError(e); }
+            assertFalse("o cadeado ficou preso", t.isAlive());
+        };
+        jogo.cuida(System.nanoTime(), manda); jogo.tchau(manda); assertEquals(2, vezes[0]);
+    }
     @Test public void osLugaresAcabam() throws Exception {
         for (int i = 1; i <= 3; i++) { Pagina p = new Pagina(); p.diz("ola\t" + EU.replace('0', (char) ('0' + i)) + "\tabc123\tC" + i); p.diz("entra\t"); p.espera(i < 3 ? "LIGADO" : "CHEIO"); }
     }

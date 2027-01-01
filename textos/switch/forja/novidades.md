@@ -8,6 +8,8 @@
 - É uma prova: nem todo jogo abre, e ele foi pensado para aparelhos com placa Adreno. As chaves e o firmware são os do seu console, da pasta Sistema.
 - No menu do emulador, o ≡ no alto da tela, dá para escolher o jeito de rodar (como o Eden vem, do Forja ou rápido, em teste) e medir o desempenho por 1 minuto: média, 1% pior e o quadro mais demorado.
 - Os saves feitos no emulador de reserva entram no histórico e na sincronização, como os outros.
+- Controle por IP: o código QR aparece também quando você liga a chave com o jogo já aberto. Se alguma coisa impedir, a tela diz o que houve e tem um botão para ligar ou tentar de novo.
+- Controle pelo navegador: o jogo usa sempre o último movimento que chegou, sem esperar pela fila, e o atraso fica menor.
 
 ## Forja 0.1.26.1
 
