@@ -19,9 +19,13 @@ def jogo(nome): a.abre(20); a.toca("Switch", False, 6); return a.toca(nome + ".*
 def botoes():
     """Os botões de abrir e montar que a página mostra. O título da área também se chama Montar, e não conta"""
     t = {e.get("text") for e in a.telas().iter("node") if e.get("class") == "android.widget.Button"}; return [x for x in ("Jogar", "Montar", "Emular") if x in t]
+def paradas(): return a.sh(f"grep -c stopped {X}/build-history.tsv", ok=False).strip() + a.sh(f"tail -1 {X}/build-history.tsv", ok=False)
 def monta():
     e = [e for e in a.telas().iter("node") if e.get("class") == "android.widget.Button" and e.get("text") == "Montar"]
-    if certo("o botão Montar está na tela", bool(e)): a.toque(e[0]); time.sleep(25)
+    if certo("o botão Montar está na tela", bool(e)):
+        a.toque(e[0]); t0 = time.time(); n = paradas()
+        while time.time() - t0 < 150 and paradas() == n: time.sleep(4)   # o arquivo é de mentira: a montagem para sozinha
+        diz(f"      parou em {time.time() - t0:.0f} s"); time.sleep(3)
 def cor():
     from PIL import Image
     a.foto("cor"); im = Image.open(f"{SAIDA}/{fotos[0]:02d}-{a.nome}-cor.png").convert("RGB"); return im.getpixel((im.width // 2, im.height // 2))
@@ -63,16 +67,16 @@ try:
         sai(); certo("o processo acabou com o jogo", not vivo()); certo("voltou à biblioteca", any("Jogo de Prova" in t for t in a.textos())); certo("saída por bem: sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
     certo("o save ficou", a.sh(f"cat {X}/funcoes-dados/saves/0100ABCDABC00000/user/vezes.txt", ok=False).strip() == "2"); a.abre(25); s = a.sh(f"find {RAIZ}/Saves | grep 'Jogo de Prova'", ok=False); certo("e entrou no histórico de saves", bool(s.strip())); diz("      " + s.replace("\n", " "))
 
-    # Montar ou Emular. Com receita, os dois; outra versão sem receita, só Emular; a versão de volta, os dois
-    R, JG = "0100F2C0115B6000", RAIZ + "/Jogos"; C = f"{JG}/Jogo com Receita [{R}][v0].nsp"; a.poe(C, os.urandom(90100)); jogo("Jogo com Receita")
+    # Montar ou Emular. Com receita, os dois (um jogo que o app conhece na versão 1.0.0); outra versão sem receita, só Emular; a versão de volta, os dois
+    R, JG = "010038600B27E000", RAIZ + "/Jogos"; C = f"{JG}/Bastion [{R}][v0].nsp"; a.poe(C, os.urandom(90100)); jogo("Bastion")
     certo("com receita: Montar e Emular", botoes() == ["Montar", "Emular"]); a.confere("com-receita", "cada um o seu save"); a.toca("Emular", False, 10); a.foto("com-receita-aberto"); certo("Emular abre sem montar", any(R in x for x in prova())); sai()
-    U = f"{JG}/Jogo com Receita [0100F2C0115B6800][v99942400].nsp"; a.poe(U, os.urandom(90200)); jogo("Jogo com Receita"); a.confere("outra-versao", "Emular", "Sem receita para a versão", "O app monta a"); certo("versão sem receita: só Emular", botoes() == ["Emular"] and "Montar assim mesmo" not in a.textos())
-    a.sh(f"rm '{U}'"); jogo("Jogo com Receita"); certo("trocou a versão: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("versao-de-volta")
+    U = f"{JG}/Bastion [010038600B27E800][v99942400].nsp"; a.poe(U, os.urandom(90200)); jogo("Bastion"); a.confere("outra-versao", "Emular", "Sem receita para a versão", "O app monta a"); certo("versão sem receita: só Emular", botoes() == ["Emular"] and "Montar assim mesmo" not in a.textos())
+    a.sh(f"rm '{U}'"); jogo("Bastion"); certo("trocou a versão: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("versao-de-volta")
     # a montagem recusa o arquivo, que é de mentira: só Emular, com o motivo; mais um arquivo do jogo, e Montar volta
     monta(); a.foto("recusada"); diz("      " + a.sh(f"cut -f5,6,7 {X}/build-history.tsv", ok=False).strip().replace("\n", " / "))
-    jogo("Jogo com Receita"); a.confere("recusada-so-emular", "Emular", "A montagem não aceitou estes arquivos"); certo("recusada: só Emular", botoes() == ["Emular"])
-    M = a.sh(f"ls -d {RAIZ}/*/*/*{R}* {RAIZ}/*/*/*/*{R}* {RAIZ}/*/*/*/*/*{R}* 2>/dev/null | grep -v nsp | head -1", ok=False).strip(); diz("      a pasta do jogo: " + M); a.sh(f"mkdir -p '{M}/Mods/Um mod/romfs'; echo x > '{M}/Mods/Um mod/romfs/a.txt'"); jogo("Jogo com Receita"); certo("mais um arquivo do jogo: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("montar-voltou")
-    monta(); jogo("Jogo com Receita"); certo("recusada com o mod também: só Emular", botoes() == ["Emular"]); a.sh(f"rm '{C}'; rm -r '{M}/Mods/Um mod'")
+    jogo("Bastion"); a.confere("recusada-so-emular", "Emular", "A montagem não aceitou estes arquivos"); certo("recusada: só Emular", botoes() == ["Emular"])
+    M = a.sh(f"ls -d {RAIZ}/*/*/*{R}* {RAIZ}/*/*/*/*{R}* {RAIZ}/*/*/*/*/*{R}* 2>/dev/null | grep -v nsp | head -1", ok=False).strip(); diz("      a pasta do jogo: " + M); a.sh(f"mkdir -p '{M}/Mods/Um mod/romfs'; echo x > '{M}/Mods/Um mod/romfs/a.txt'"); jogo("Bastion"); certo("mais um arquivo do jogo: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("montar-voltou")
+    monta(); jogo("Bastion"); certo("recusada com o mod também: só Emular", botoes() == ["Emular"]); a.sh(f"rm '{C}'; rm -r '{M}/Mods/Um mod'")
     jogo("Jogo que Trava"); a.toca("Emular", False, 14); certo("a função caiu, e o app não", not vivo()); a.abre(14) if not any("fechou sozinho" in t for t in a.textos()) else None; a.confere("caiu", "O jogo fechou sozinho", "Nem todo jogo abre nele", "registro.txt"); certo("o registro está na pasta", "prova de Jogo que Trava" in a.sh(f"cat '{PASTA}/registro.txt'", ok=False)); a.toca("OK", False, 3)
     jogo("Jogo com Erro"); a.toca("Emular", False, 10); a.confere("erro", "Este jogo não abriu", "pede uma atualização"); a.toca("Voltar", False, 6); certo("depois do erro, sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
 
