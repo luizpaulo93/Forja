@@ -54,7 +54,7 @@ public final class InGamePanel {
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static GameMenu menu;
     private static SidePanel panelOf;
-    private static GameMenu.Item backupRow, companionRow, arrangeRow, controllersRow;   // companionRow and arrangeRow, the game's companion on one screen
+    private static GameMenu.Item backupRow, companionRow, arrangeRow, controllersRow, celularRow;   // companionRow and arrangeRow, the game's companion on one screen
     private static boolean fromGame;     // the quick menu was opened from the game menu: B goes back there
     private static boolean padOpened;    // ... with a controller
     private static final java.util.Map<SidePanel, Rail> rails = new java.util.WeakHashMap<>();
@@ -64,6 +64,8 @@ public final class InGamePanel {
     private static int shownTab = -1;    // the tab the quick menu's rows show (a new one fades in)
 
     // ---- GameActivity ----
+
+    private static void ligado(Activity a, String id, String name) { if (celularRow != null) celularRow.value(app.forja.tela.ComCelular.escolha(a, app.forja.core.Pastas.Console.SWITCH, id, name) == null ? "Desligado" : "Ligado", false); }
 
     /** onCreate, once the panel and its handle are in place: the game menu over the panel, a handle at the left edge, the rows' work */
     static void attach(Activity a, FrameLayout root, SidePanel panel) {
@@ -122,6 +124,14 @@ public final class InGamePanel {
             });
         });
         rows.add(controllersRow);
+        GameMenu.Item celular = new GameMenu.Item("controller", app.forja.tela.ComCelular.TITULO, false, () -> {   // Forja
+            SidePanel open = one();
+            if (open != null) open.close();
+            menu.close(() -> app.forja.tela.ComCelular.noMenu(a, app.forja.core.Pastas.Console.SWITCH, id, name, () -> { if (a instanceof GameActivity) ((GameActivity) a).celularMudou(); ligado(a, id, name); }));
+        });
+        celularRow = celular;
+        ligado(a, id, name);
+        rows.add(celular);
         rows.add(new GameMenu.Item("log", "Compartilhar relatório", false, () -> {
             SidePanel open = one();
             if (open != null) open.close();

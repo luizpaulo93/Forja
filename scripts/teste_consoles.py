@@ -326,8 +326,8 @@ def celular():
     sh(f"mkdir -p '{D}/Wii/Jogos'")
     for n in ("Prova de Wii", J): adb("push", f"{PROVAS}/{n}.dol", D + "/Wii/Jogos/", t=300)
     recomeca(); toca("Wii", False, 3); procura(12); toca("Prova de Wii, Wii", espera=4)
-    if not acha("Jogar com o celular"): falhas.append("celular: a opção não apareceu num jogo de Wii sem movimento")
-    recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar com o celular", espera=3); confere("celular-opcoes", "Celulares", "Nunchuk", "Controle ligado")
+    if not acha("Celular como controle"): falhas.append("celular: a opção não apareceu num jogo de Wii sem movimento")
+    recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Celular como controle", espera=3); confere("celular-opcoes", "Celulares", "Nunchuk", "Controle ligado")
     recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
     if not jogo_na_tela("dolphin"): return
     adb("emu", "sensor", "set", "acceleration", "9.81:0:0"); time.sleep(20); foto("celular-espera")
@@ -443,7 +443,7 @@ def danca():
     J = "Prova Just Dance"
     if not os.path.isfile(f"{PROVAS}/Prova Wii Sports.dol"): falhas.append("danca: a prova não compilou"); return
     shutil.copy(f"{PROVAS}/Prova Wii Sports.dol", f"{PROVAS}/{J}.dol"); sh(f"mkdir -p '{D}/Wii/Jogos'"); adb("push", f"{PROVAS}/{J}.dol", D + "/Wii/Jogos/", t=300)
-    recomeca(); toca("Wii", False, 3); procura(12); toca(J + ", Wii", espera=4); toca("Jogar com o celular", espera=3); confere("danca-pagina", "Como segurar para dançar", "Celulares")
+    recomeca(); toca("Wii", False, 3); procura(12); toca(J + ", Wii", espera=4); toca("Celular como controle", espera=3); confere("danca-pagina", "Como segurar para dançar", "Celulares")
     acha("Tudo numa pasta só")
     if any("câmera" in t for t in textos()): falhas.append("danca: a câmera ainda aparece na página")
     recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
@@ -476,7 +476,7 @@ def quatro_celulares():
     """Quatro celulares de uma vez, cada um um jogador: no Wii e no Wii U com um programa de teste, e no Switch só o motor, porque nenhum jogo roda aqui"""
     import celular_de_mentira as C
     def abre(aba, jogo, proc, espera):
-        recomeca(); toca(aba, False, 3); procura(12); toca(jogo, espera=4); toca("Jogar com o celular", espera=3); toca("Celulares", espera=2); foto(f"quatro-{proc}-escolha"); toca("Quatro, um por jogador", False, 3)
+        recomeca(); toca(aba, False, 3); procura(12); toca(jogo, espera=4); toca("Celular como controle", espera=3); toca("Celulares", espera=2); foto(f"quatro-{proc}-escolha"); toca("Quatro, um por jogador", False, 3)
         recomeca(); toca(aba, False, 3); toca(jogo, espera=4); toca("Jogar", False, espera); return jogo_na_tela(proc)
     def liga():
         adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); p = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); p.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")

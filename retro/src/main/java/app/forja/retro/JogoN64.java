@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 
 import app.forja.core.Pastas;
+import app.forja.core.celular.Recado;
 import app.forja.tela.Mais;
 import app.forja.tela.N64;
 import app.forja.tela.Opcoes;
@@ -90,7 +91,7 @@ public final class JogoN64 extends JogoRetro {
     // ---- Controles: o analógico é de verdade, e os C ficam no analógico direito ----
 
     private float tx, ty;
-    private final float[][] ex = new float[5][2];
+    private final float[][] ex = new float[5][2], fx = new float[5][2];   // o do controle e o do celular
 
     @Override int analogico(int j, MotionEvent e) {
         float x = e.getAxisValue(MotionEvent.AXIS_X), y = e.getAxisValue(MotionEvent.AXIS_Y), folga = num("folga") / 100f, q = (float) Math.hypot(x, y);
@@ -103,10 +104,17 @@ public final class JogoN64 extends JogoRetro {
                 | (cx < -.5f ? 1 << C_ESQ : cx > .5f ? 1 << C_DIR : 0) | (cy < -.5f ? 1 << C_CIMA : cy > .5f ? 1 << C_BAIXO : 0) | (gz > .4f ? 1 << Z : 0);
     }
     private void manda(int j) {
-        float x = ex[j][0] + (j == 0 ? tx : 0), y = ex[j][1] + (j == 0 ? ty : 0), k = num("curso") / 100f;
+        float x = ex[j][0] + fx[j][0] + (j == 0 ? tx : 0), y = ex[j][1] + fx[j][1] + (j == 0 ? ty : 0), k = num("curso") / 100f;
         Motor.eixos(j, eixo(x * k), eixo(y * k), 0, 0);
     }
     private static int eixo(float v) { return Math.round(Math.max(-1, Math.min(1, v)) * 32767); }
+
+    private static final int[][] CELULAR = {{Recado.A, A}, {Recado.B, B}, {Recado.ZL, Z}, {Recado.C, L}, {Recado.Z, R}, {Recado.MAIS, Toque.START}, {Recado.UM, C_CIMA}, {Recado.DOIS, C_BAIXO}, {Recado.CLIQUE, C_ESQ}, {Recado.CLIQUE2, C_DIR},
+            {Recado.CIMA, Toque.CIMA}, {Recado.BAIXO, Toque.BAIXO}, {Recado.ESQUERDA, Toque.ESQ}, {Recado.DIREITA, Toque.DIR}};
+    @Override int[][] botoesDoCelular() { return CELULAR; }
+    @Override int desenhoDoCelular() { return Recado.N64; }
+    /** Os eixos do núcleo crescem para baixo */
+    @Override void alavancaDoCelular(int j, float x, float y) { fx[j][0] = x; fx[j][1] = -y; manda(j); }
 
     @Override int botao(int tecla) {
         switch (tecla) {

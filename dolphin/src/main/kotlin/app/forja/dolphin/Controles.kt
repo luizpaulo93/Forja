@@ -87,6 +87,7 @@ object Controles {
         Movimento.escolha?.let { return trocado ?: it.nunchuk }
         return when (tipo()) { "nunchuk" -> true; "remoto" -> false; else -> null }
     }
+    fun esqueceTroca() { trocado = null }
     fun trocaNunchuk() { trocado = !(nunchuk() ?: return); aplica() }
 
     private fun escolhido(): String {
@@ -223,11 +224,11 @@ object Controles {
         val noWii = SoDoJogo.console == Console.WII
         val tipo = if (noWii) tipo() else "gc"
         val l = ArrayList<Um>()
-        for (i in 0..3) l += Um("gc$i", EmulatedController.getGcPad(i), gc(ps.getOrNull(i)))
         // quem joga com o celular vem primeiro, e cada controle de verdade é o jogador seguinte, ou empresta os botões a ele
         val cel = Movimento.escolha
         val comCelular = cel?.pessoas ?: 0
         fun pad(i: Int) = ps.getOrNull(if (comCelular > 0 && !cel!!.ajuda) i - comCelular else i)
+        for (i in 0..3) l += Um("gc$i", EmulatedController.getGcPad(i), gc(if (noWii) ps.getOrNull(i) else pad(i)))
         if (noWii) for (i in 0..3) l += if (i < comCelular) {
             // "camera" fica nos nomes: são os dos ajustes que a pessoa já guardou
             val t = if (trocado ?: cel!!.nunchuk) "nunchuk" else "camera"
@@ -247,7 +248,7 @@ object Controles {
         MappingCommon.save()      // o motor lê estes arquivos de novo quando o jogo liga
         val agora = NativeConfig.LAYER_CURRENT
         for (i in 1..3) {
-            if ((!noWii || tipo == "gc" || i >= comCelular) && pad(i) == null) continue
+            if (((noWii && tipo == "gc") || i >= comCelular) && pad(i) == null) continue
             if (!noWii || tipo == "gc") { if (NativeConfig.getInt(NativeConfig.LAYER_ACTIVE, "Dolphin", "Core", "SIDevice$i", 0) == 0) NativeConfig.setInt(agora, "Dolphin", "Core", "SIDevice$i", 6) }
             else if (NativeConfig.getInt(NativeConfig.LAYER_ACTIVE, "WiimoteNew", "Wiimote${i + 1}", "Source", 0) == 0) NativeConfig.setInt(agora, "WiimoteNew", "Wiimote${i + 1}", "Source", 1)
         }

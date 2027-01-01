@@ -60,7 +60,7 @@ def com_celular(A, B):
     """Um celular ligado, mandando movimento sem parar, enquanto a pessoa sai de um jogo e abre o outro"""
     import celular_de_mentira as C
     for x in (A, B):
-        if not (pagina(*x) and toca("Jogar com o celular", espera=3) and acha("Celulares")): falhas.append(f"celular: não deu para ligar em {x[1]}"); return
+        if not (pagina(*x) and toca("Celular como controle", espera=3) and acha("Celulares")): falhas.append(f"celular: não deu para ligar em {x[1]}"); return
     joga("celular-1", *B); adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE)
     diz("ponte: " + ponte.stdout.readline().decode().strip()); adb("forward", "tcp:47900", "tcp:47900"); c = C.Celular(); achou = c.acha(); certo("celular: o jogo respondeu", achou)
     if not achou: return

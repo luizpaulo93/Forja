@@ -51,7 +51,7 @@ final class Ligacao implements SensorEventListener {
     private volatile DatagramSocket porta;
     private volatile InetSocketAddress alvo, ultimo;
     private volatile int botoes;
-    private volatile float x, y;
+    private volatile float x, y, x2, y2;
     private volatile String digitado;
     /** Entrar é sempre um toque na lista, que também registra a posição de jogar. Depois dele, até a pessoa sair, o próximo jogo e a volta da rede são por conta própria */
     private volatile boolean automatico;
@@ -103,6 +103,8 @@ final class Ligacao implements SensorEventListener {
         @Override public void run() {
             byte[] p = controle.eco(System.nanoTime()); InetSocketAddress a = alvo; Handler q = h;
             if (p != null && a != null) manda(p, a);
+            p = controle.mexe(botoes, x, y, x2, y2);   // também sem sensor nenhum o jogo sabe que o controle continua aqui
+            if (p != null && a != null) manda(p, a);
             if (q != null) q.postDelayed(this, 250);
         }
     };
@@ -123,11 +125,12 @@ final class Ligacao implements SensorEventListener {
     }
 
     /** Os botões mudaram: o pacote sai já, sem esperar a próxima medida */
-    void botoes(int b, float px, float py) {
-        boolean novo = b != botoes;
-        botoes = b; x = px; y = py;
+    void botoes(int b, float px, float py, float px2, float py2) {
+        // no desenho deitado não há medida a esperar: o direcional também sai na hora
+        boolean novo = b != botoes || Recado.deitado(controle.desenho()) && (px != x || py != y || px2 != x2 || py2 != y2);
+        botoes = b; x = px; y = py; x2 = px2; y2 = py2;
         Handler q = h;
-        if (novo && q != null) q.post(() -> { byte[] p = controle.mexe(botoes, x, y); InetSocketAddress a = alvo; if (p != null && a != null) manda(p, a); });
+        if (novo && q != null) q.post(() -> { byte[] p = controle.mexe(botoes, x, y, x2, y2); InetSocketAddress a = alvo; if (p != null && a != null) manda(p, a); });
     }
 
     List<Controle.Achado> achados() { synchronized (achados) { return new ArrayList<>(achados.values()); } }
@@ -136,7 +139,7 @@ final class Ligacao implements SensorEventListener {
     void digita(String s) { digitado = s.isEmpty() ? null : s; guardado.edit().putString("endereco", digitado).apply(); controle.larga(); }
 
     /** A pessoa tocou no aparelho, na posição em que vai jogar */
-    void escolhe(Controle.Achado a) { controle.registra(); automatico = true; entra(a); }
+    void escolhe(Controle.Achado a) { if (a.deitado) controle.esquecePosicao(); else controle.registra(); automatico = true; entra(a); }
     private void entra(Controle.Achado a) {
         String k = guardado.getString("chave " + a.aparelho, null);
         alvo = endereco(a.endereco);
@@ -164,7 +167,7 @@ final class Ligacao implements SensorEventListener {
         // alguns aparelhos medem mais vezes do que se pede: as medidas vão todas, em no máximo 250 pacotes por segundo
         if (e.timestamp - mandei < 3_500_000L && e.timestamp >= mandei) return;
         mandei = e.timestamp;
-        byte[] p = controle.mexe(botoes, x, y);
+        byte[] p = controle.mexe(botoes, x, y, x2, y2);
         InetSocketAddress a = alvo;
         if (p != null && a != null) manda(p, a);
     }

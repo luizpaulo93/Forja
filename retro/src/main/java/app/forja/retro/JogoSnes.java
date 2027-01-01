@@ -7,6 +7,7 @@ import android.view.KeyEvent;
 import java.io.File;
 import java.util.List;
 
+import app.forja.core.celular.Recado;
 import app.forja.tela.Mais;
 import app.forja.tela.Opcoes;
 import app.forja.tela.Snes;
@@ -21,10 +22,10 @@ public final class JogoSnes extends JogoRetro {
     @Override boolean aoVivo(String o) { return !o.startsWith("bsnes_mode7_w") && !o.equals("bsnes_ppu_fast"); }   // trocar de modo de tela com o jogo aberto não é seguro
     @Override void abriu() { posta = -1; controles(); }
     @Override int jogadores() { return 5; }
-    /** Automático: um controle na segunda entrada, e o adaptador do Super Nintendo quando há mais de dois ligados */
+    /** Automático: um controle na segunda entrada, e o adaptador do Super Nintendo quando há mais de dois jogadores */
     @Override void controles() {
         String v = valor(Snes.PORTA2);
-        int p = v.equals("auto") ? app.forja.core.controle.Controles.quantos() > 2 ? 257 : 1 : num("porta2");
+        int p = v.equals("auto") ? quantosJogam() > 2 ? 257 : 1 : num("porta2");
         if (p != posta) Motor.porta(1, posta = p);
     }
     private int posta = -1;
@@ -49,6 +50,11 @@ public final class JogoSnes extends JogoRetro {
         Motor.opcao("bsnes_mode7_scale", v[n] + "x");
         Log.i("Forja", "snes automático: cenário 3D " + v[i] + "x para " + v[n] + "x (" + ms + " ms)");
     }
+
+    private static final int[][] CELULAR = {{Recado.A, Toque.A}, {Recado.B, Toque.B}, {Recado.UM, Toque.X}, {Recado.DOIS, Toque.Y}, {Recado.C, Toque.L}, {Recado.Z, Toque.R}, {Recado.MENOS, Toque.SELECT}, {Recado.MAIS, Toque.START},
+            {Recado.CIMA, Toque.CIMA}, {Recado.BAIXO, Toque.BAIXO}, {Recado.ESQUERDA, Toque.ESQ}, {Recado.DIREITA, Toque.DIR}};
+    @Override int[][] botoesDoCelular() { return CELULAR; }
+    @Override int desenhoDoCelular() { return Recado.SNES; }
 
     @Override int botao(int tecla) {
         boolean letra = valor(Snes.TROCA).equals("letra");

@@ -61,6 +61,26 @@ public class CelularTest {
         assertEquals(Controle.Estado.RECUSADO, x.estado());
     }
 
+    @Test public void oDeitadoTemDoisDirecionaisESemMovimento() {
+        Casa casa = new Casa();
+        Celulares c = new Celulares(1, "Tab", "Jogo", Recado.PS2, casa);
+        Controle x = novo(1, "um"); Controle.Achado a = acha(c);
+        assertTrue("a lista já sabe que não há posição a registrar", a.deitado);
+        x.pede(a, null); entrega(c, x, x.pedido(), "a", 0); c.responde(casa.quem, true); entrega(c, x, x.pedido(), "a", MS);
+        for (int i = 0; i < 10; i++) x.mede(i * 5 * MS, new float[] {0, 9.8f, 0}, new float[] {1, 2, 3});
+        byte[] p = x.mexe(Recado.A | Recado.CLIQUE2 | Recado.ZR, 0.5f, -0.25f, -1, 0.75f);
+        assertTrue("sem medidas, o pacote é pequeno: " + p.length, p.length < 50);
+        entrega(c, x, p, "a", 2 * MS);
+        assertEquals(Recado.A | Recado.CLIQUE2 | Recado.ZR, c.botoes(0));
+        assertEquals(0.5, c.x(0), 0.01); assertEquals(-0.25, c.y(0), 0.01); assertEquals(-1, c.x2(0), 0.01); assertEquals(0.75, c.y2(0), 0.01);
+        // o jogo passou a ser um de movimento: as medidas voltam, e o segundo direcional some
+        List<byte[]> l = new ArrayList<>();
+        c.desenho(Recado.SWITCH); c.cuida(3 * MS, (q, r) -> l.add(r)); x.chegou(l.get(0), l.get(0).length, "tablet", 3 * MS);
+        assertEquals(Recado.SWITCH, x.desenho());
+        entrega(c, x, x.mexe(0, 0, 0, 1, 1), "a", 4 * MS); assertEquals(0, c.x2(0), 0); assertEquals(0, c.y2(0), 0);
+        assertFalse(acha(c).deitado);
+    }
+
     @Test public void quemSomeSoltaOsBotoesEVoltaSozinho() {
         Casa casa = new Casa();
         Celulares c = new Celulares(2, "Tab", "Jogo", Recado.WII_NUNCHUK, casa);

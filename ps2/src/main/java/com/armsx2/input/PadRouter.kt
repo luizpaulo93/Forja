@@ -51,6 +51,13 @@ object PadRouter {
         if (adaptador && port == 2) kr.co.iefriends.pcsx2.NativeApp.setPadButtonForPort(1, code, range, pressed)
     }
 
+    /** Forja: os celulares que jogam tomam os primeiros lugares, e os controles são os jogadores seguintes, quando a pessoa quer assim */
+    @Volatile private var frente = 0
+    /** Forja: há um celular ligado agora, que esconde os botões da tela como um controle esconde */
+    @Volatile var comCelular = false
+    fun celulares(naFrente: Int) { if (frente != naFrente) { frente = naFrente; for (i in slots.indices) slots[i] = -1 } }
+    fun tomadaDoCelular(j: Int) = tomada(j)
+
     /** A tomada do PS2 para o jogador v, a mesma ordem de jogadores de todos os consoles do app */
     private fun tomada(v: Int): Int = when {
         v < 0 -> 0
@@ -225,7 +232,7 @@ object PadRouter {
      *  takeover drives has no Android input device at all, so it is counted separately. Asks the OS
      *  every time, so the answer is right straight after a hot-plug. */
     fun hasPhysicalGamepad(): Boolean {
-        if (syntheticPads.isNotEmpty() || directUsbSlots != 0) return true
+        if (comCelular || syntheticPads.isNotEmpty() || directUsbSlots != 0) return true
         for (id in runCatching { InputDevice.getDeviceIds() }.getOrDefault(IntArray(0))) {
             val dev = InputDevice.getDevice(id) ?: continue
             if (dev.isVirtual) continue
@@ -463,7 +470,7 @@ object PadRouter {
         }
         // Forja: o lugar é o do jogador, na ordem de todos os consoles (core.controle.Controles), e não de quem apertou primeiro. O par de Joy-Con é um jogador só, e o
         // controle que cai volta para o seu. Um lugar que a pessoa prendeu a outro controle fica com ele.
-        val t = tomada(app.forja.core.controle.Controles.vaga(deviceId))
+        val t = app.forja.core.controle.Controles.vaga(deviceId).let { tomada(if (it < 0) it else it + frente) }
         if (!pinned.containsValue(t) && !hasDirectUsbPad(t)) {
             if (slots[t] != deviceId) android.util.Log.i("Forja", "ps2: controle ${dev?.name} na tomada $t")
             slots[t] = deviceId

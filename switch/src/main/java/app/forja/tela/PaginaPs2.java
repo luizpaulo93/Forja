@@ -92,6 +92,7 @@ public final class PaginaPs2 extends Activity {
         if (j.serial != null) {
             int q = QualidadePs2.nivel(this, j);
             Tela.linha(Tela.cartao(c, null), "gauge", "Qualidade", dev.peanuts.app.Qualidade.NOMES[q] + ". " + QualidadePs2.NOTAS[q], x -> QualidadePs2.menu(this, j, this::monta));
+            ComCelular.cartao(this, c, app.forja.core.Pastas.Console.PS2, j.serial, j.nome, this::monta);
         }
 
         if (pasta != null) {

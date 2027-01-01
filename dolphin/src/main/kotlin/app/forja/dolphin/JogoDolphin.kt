@@ -23,6 +23,7 @@ import app.forja.core.movimento.JogosDeMovimento
 import app.forja.tela.AbertoMais
 import app.forja.tela.Abertura
 import app.forja.tela.AjustesMais
+import app.forja.tela.ComCelular
 import app.forja.tela.Dolphin
 import dev.peanuts.app.Qualidade
 import org.dolphinemu.dolphinemu.NativeLibrary
@@ -254,6 +255,12 @@ class JogoDolphin : EmulationActivity() {
         val outro = intent.getStringExtra(Contrato.SERIAL) != chave || intent.getBooleanExtra(Contrato.RECOMECA, false)
         super.onNewIntent(intent)
         if (outro) sai()      // este processo é de um jogo só: fecha com tudo guardado, e a biblioteca abre o novo
+    }
+
+    override val textoDoCelular get() = if (Movimento.escolha == null) "Ligar o celular como controle" else "Celular como controle: ligado"
+    override fun trocaCelular() {
+        closeMenu()
+        ComCelular.noMenu(this, SoDoJogo.console, chave, nome) { Movimento.muda(naFrente, menuAberto); mostraNunchuk() }
     }
 
     override fun ajustesDoJogo() {

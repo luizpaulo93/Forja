@@ -12,8 +12,10 @@ public final class Controle {
     /** Um aparelho que respondeu */
     public static final class Achado {
         public final String endereco, aparelho, jogo;
+        /** O controle deste jogo se segura deitado: sem movimento, não há posição a registrar */
+        public final boolean deitado;
         final byte[] sorteado;
-        Achado(String e, String a, String j, byte[] s) { endereco = e; aparelho = a; jogo = j; sorteado = s; }
+        Achado(String e, String a, String j, byte[] s, boolean d) { endereco = e; aparelho = a; jogo = j; sorteado = s; deitado = d; }
     }
     public enum Estado { PROCURANDO, PEDINDO, LIGADO, RECUSADO, CHEIO, OUTRA_VERSAO, ACABOU }
 
@@ -46,7 +48,7 @@ public final class Controle {
             ((java.nio.Buffer) b).position(5);   // no Android 13, o do ByteBuffer não existe
             byte[] s = bytes(b, 8);
             String a = texto(b), j = texto(b);
-            return new Achado(de, a.isEmpty() ? "Forja" : a, j, s);
+            return new Achado(de, a.isEmpty() ? "Forja" : a, j, s, b.hasRemaining() && Recado.deitado(b.get()));
         } catch (BufferUnderflowException | IllegalArgumentException e) { return null; }
     }
 
@@ -165,13 +167,17 @@ public final class Controle {
     synchronized float[] ultima() { return m[tem - 1].clone(); }
 
     /** O pacote com as últimas medidas e os botões de agora. null se não está ligado */
-    public synchronized byte[] mexe(int botoes, float x, float y) {
+    public byte[] mexe(int botoes, float x, float y) { return mexe(botoes, x, y, 0, 0); }
+    public synchronized byte[] mexe(int botoes, float x, float y, float x2, float y2) {
         if (estado != Estado.LIGADO) return null;
+        boolean deitado = deitado(desenho);
+        int tem = deitado ? 0 : this.tem;
         ByteBuffer b = novo(MEXE).putInt(++numero).putInt(botoes & DOS_BOTOES | (posicao == null ? 0 : posicao.qual << POSICAO | registro << REGISTRO)).put((byte) Math.round(limita(x) * 127)).put((byte) Math.round(limita(y) * 127)).put((byte) tem).putLong(tem == 0 ? 0 : t[0]);
         for (int i = 0; i < tem; i++) {
             b.putInt((int) ((t[i] - t[0]) / 1000));
             for (int e = 0; e < 6; e++) b.putShort((short) Math.max(-32767, Math.min(32767, Math.round(m[i][e] * (e < 3 ? POR_FORCA : POR_GIRO)))));
         }
+        if (deitado) b.put((byte) Math.round(limita(x2) * 127)).put((byte) Math.round(limita(y2) * 127));
         return selado(b, daVez);
     }
     /** A pergunta que mede o caminho, com o que já se mediu; null se não está ligado */

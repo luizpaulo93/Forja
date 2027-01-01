@@ -80,6 +80,10 @@ class MenuFragment : Fragment(), View.OnClickListener {
         binding.menuNunchuk.text = nunchuk
         binding.menuNunchuk.visibility = if (nunchuk == null) View.GONE else View.VISIBLE
 
+        val celular = (requireActivity() as EmulationActivity).textoDoCelular
+        binding.menuCelular.text = celular
+        binding.menuCelular.visibility = if (celular == null) View.GONE else View.VISIBLE
+
         binding.menuReset.setOnClickListener(this)
         binding.menuExit.setOnClickListener(this)
 
@@ -145,6 +149,10 @@ class MenuFragment : Fragment(), View.OnClickListener {
     }
 
     override fun onClick(button: View) {
+        if (button.id == R.id.menu_celular) {
+            (requireActivity() as EmulationActivity).trocaCelular()
+            return
+        }
         if (button.id == R.id.menu_nunchuk) {
             (requireActivity() as EmulationActivity).trocaNunchuk()
             return

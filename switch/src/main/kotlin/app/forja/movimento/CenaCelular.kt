@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.LockSupport
 
 /**
- * Celulares como controles num jogo aberto, igual nos três consoles: a rede, a pergunta sobre um celular novo, uma linha por cima do jogo que diz quem falta, e a linha que
+ * Celulares como controles num jogo aberto, igual em todos os consoles: a rede, a pergunta sobre um celular novo, uma linha por cima do jogo que diz quem falta, e a linha que
  * entrega o movimento ao motor. O que muda de um console para outro fica em [Console]. Só recebe da rede da casa, e um celular só vale depois do sim da pessoa.
  */
 class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, private val jogo: String, private val console: Console) : Celulares.Dono {
@@ -86,6 +86,9 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         console.ligados(BooleanArray(e.pessoas))
     }
 
+    /** A pessoa desligou o celular no menu, ou mudou como ele joga: outra cena toma o lugar desta */
+    fun fecha() { para(); a.runOnUiThread { pilula.removeCallbacks(some); (pilula.parent as? ViewGroup)?.removeView(pilula) } }
+
     /** O Nunchuk entrou ou saiu: os botões do celular mudam junto */
     fun refaz() { celulares.desenho(desenho) }
 
@@ -128,7 +131,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
                 if (!descansa) console.manda(celulares, t)
                 for (j in antes.indices) {
                     val agora = if (descansa) 0 else celulares.botoes(j)
-                    console.celular(j, antes[j], agora, if (descansa) 0f else celulares.x(j), if (descansa) 0f else celulares.y(j))
+                    if (descansa) console.celular(j, antes[j], 0, 0f, 0f, 0f, 0f) else console.celular(j, antes[j], agora, celulares.x(j), celulares.y(j), celulares.x2(j), celulares.y2(j))
                     antes[j] = agora
                 }
                 if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, folga do Wi-Fi %.0f ms, atraso medido ${celulares.atraso(j)} ms, pior ${celulares.pior(j)} ms, $vezes entregas".format(java.util.Locale.ROOT, celulares.folgaMs(j))); vezes = 0 }
@@ -137,7 +140,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
                 if (console.naHora) { Thread.sleep(MENOS); LockSupport.parkNanos((PASSO - MENOS) * 1_000_000) } else Thread.sleep(PASSO)
             }
         } catch (_: InterruptedException) {}
-        for (j in antes.indices) console.celular(j, antes[j], 0, 0f, 0f)
+        for (j in antes.indices) console.celular(j, antes[j], 0, 0f, 0f, 0f, 0f)
     }
 
     // ---- Quem é quem ----
@@ -167,7 +170,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         pilula.removeCallbacks(some)
         pilula.visibility = if (descansa) View.GONE else View.VISIBLE
         if (falta.isEmpty()) {
-            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle. A posição de agora é o meio da tela" else quem()
+            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle" + if (Recado.deitado(desenho)) "" else ". A posição de agora é o meio da tela" else quem()
             pilula.postDelayed(some, 5000)
         } else {
             val ip = numero()

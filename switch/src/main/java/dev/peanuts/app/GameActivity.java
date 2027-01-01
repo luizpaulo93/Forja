@@ -735,7 +735,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         dev.peanuts.amiibo.AmiiboSwitch.env(this, id, env);   // amiibo (PN_AMIIBO=1) only for a game the player turned it on for (#582); any other keeps hle_sdk16.c's nfc and nfp
         dev.peanuts.shaders.HostWatch.env(this, id, env);   // Smoother next start: the Peanuts tab's backend (ShaderWatch) in the game's process
         if (prof != null) env.addAll(prof.resolutionEnv(Prefs.startWindow(this, id)));   // a Resolution preset's window, else Game resolution's (Prefs.startWindow, ResPresets)
-        if (MovimentoSwitch.ativo()) {   // Forja: com o celular na mão, longe do aparelho, o jogo está na TV; no modo portátil o Joy-Con fica preso nele, e o giro não chega (ScreenMode.muda)
+        if (MovimentoSwitch.mexe()) {   // Forja: com o celular na mão, longe do aparelho, o jogo está na TV; no modo portátil o Joy-Con fica preso nele, e o giro não chega (ScreenMode.muda)
             env.removeIf(l -> l.startsWith("DM_OPMODE=")); env.add("DM_OPMODE=1");
             // o nível que pediria o modo portátil pede uma imagem mais leve: aqui ela vem da escala
             if (ScreenMode.fixed(id) == null && ScreenMode.mode(this, id) == 1 && ResScale.quarters(this, id) == ResScale.ONE) env.add("DM_RES_SCALE=0.75");
@@ -1934,6 +1934,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         gameKeys.clear();
         for (Map.Entry<Integer, int[]> d : deviceAxes.entrySet())
             if (order != null && order.plays(d.getKey()) && d.getValue().length > 0) Native.axes(MovimentoSwitch.de(d.getKey()), d.getValue(), new float[d.getValue().length]);
+    }
+
+    /** Forja: o celular foi ligado, desligado ou mudado no menu, com o jogo aberto. Cada controle larga o lugar, os celulares entram na frente, e eles voltam na ordem de sempre */
+    void celularMudou() {
+        if (!started || order == null) return;
+        releaseGameInput();
+        java.util.List<PadOrder.Pad> l = order.known();
+        for (PadOrder.Pad p : l) { Native.deviceRemoved(p.id); order.removed(p.id); }
+        MovimentoSwitch.muda(this, titleId(), getIntent().getStringExtra("name"), resumedNow, paused);
+        l.sort(java.util.Comparator.comparingInt(p -> { int v = Controles.vaga(p.id); return v < 0 ? Integer.MAX_VALUE : v; }));
+        order.start(l);
+        fitOrientation();
     }
 
     /** The in-game panel's Pause */

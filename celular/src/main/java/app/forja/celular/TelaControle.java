@@ -70,7 +70,7 @@ public final class TelaControle extends Activity {
         fila.addView(pequeno("Original", false, v -> original()), divide()); fila.addView(pequeno("Pronto", true, v -> ajusta(false)), divide());
         ajuste.addView(fila, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         f.addView(ajuste, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
-        botoes = new Botoes(this, (q, x, y) -> ligacao.botoes(q, x, y));
+        botoes = new Botoes(this, (q, x, y, x2, y2) -> ligacao.botoes(q, x, y, x2, y2));
         jogo.addView(botoes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         f.addView(jogo, tudo()); ajuste.bringToFront();
         setContentView(f);
@@ -88,6 +88,17 @@ public final class TelaControle extends Activity {
         if (sim) ajuste.post(() -> { float h = botoes.getHeight(), falta = ajuste.getHeight() - alto.getHeight(); if (h > 0 && falta > 0) { botoes.setPivotX(botoes.getWidth() / 2f); botoes.setPivotY(h); botoes.setScaleX(1 - falta / h); botoes.setScaleY(1 - falta / h); } });
         else { botoes.setScaleX(1); botoes.setScaleY(1); }
     }
+    /** Os controles de duas mãos ficam deitados e usam a tela toda; os de movimento, em pé */
+    @SuppressWarnings("deprecation") private void vira(boolean deitado) {
+        int o = deitado ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if (getRequestedOrientation() == o) return;
+        if (botoes.ajustando()) ajusta(false);
+        setRequestedOrientation(o);
+        quem.setLines(deitado ? 1 : 3);
+        int v = dp(deitado ? 0 : 6);
+        alto.setPadding(dp(16), v, dp(10), v);
+        getWindow().getDecorView().setSystemUiVisibility(deitado ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
+    }
     private void cresce(float v) { if (!botoes.cresce(v)) Toast.makeText(this, "Toque antes no botão que quer mudar", Toast.LENGTH_SHORT).show(); }
     private void original() {
         new AlertDialog.Builder(this).setTitle("Voltar ao original?").setMessage("Os botões deste controle voltam para o lugar e o tamanho de antes.").setPositiveButton("Voltar", (d, w) -> botoes.original()).setNegativeButton("Cancelar", null).show();
@@ -101,6 +112,8 @@ public final class TelaControle extends Activity {
         boolean ligado = e == Controle.Estado.LIGADO;
         if (!ligado) entrou = 0; else if (entrou == 0) entrou = SystemClock.elapsedRealtime();
         jogo.setVisibility(ligado ? View.VISIBLE : View.GONE); espera.setVisibility(ligado ? View.GONE : View.VISIBLE);
+        boolean deitado = ligado && Recado.deitado(k.desenho());
+        vira(deitado);
         if (ligado) {
             diz();
             botoes.desenho(k.desenho());
@@ -113,8 +126,10 @@ public final class TelaControle extends Activity {
         outroNumero.setVisibility(e == Controle.Estado.PROCURANDO ? View.VISIBLE : View.GONE);
         if (e == Controle.Estado.PROCURANDO) {
             List<Controle.Achado> l = ligacao.achados();
-            titulo.setText(l.isEmpty() ? "Procurando o jogo" : "Fique na posição de jogar");
-            conta.setText(l.isEmpty() ? "No tablet, abra a página do jogo no Forja, ligue Jogar com o celular e abra o jogo. Os dois precisam estar no mesmo Wi-Fi.\n\nSe não aparecer nada aqui, toque em Digitar o endereço: ele fica no alto da tela do jogo." : "Segure o celular como vai usar no jogo e toque no aparelho. Essa posição vale como o meio da tela até você sair.\n\nPing-pong: topo para a tela. Golfe: topo para baixo.");
+            boolean mexe = false;
+            for (Controle.Achado x : l) mexe |= !x.deitado;
+            titulo.setText(l.isEmpty() ? "Procurando o jogo" : mexe ? "Fique na posição de jogar" : "Toque no aparelho");
+            conta.setText(l.isEmpty() ? "No tablet, com o jogo aberto, ligue Celular como controle no menu do jogo. Os dois precisam estar no mesmo Wi-Fi.\n\nSe não aparecer nada aqui, toque em Digitar o endereço: ele fica no alto da tela do jogo." : !mexe ? "Ele abre com os botões do console deste jogo. Segure o celular deitado, com as duas mãos." : "Segure o celular como vai usar no jogo e toque no aparelho. Essa posição vale como o meio da tela até você sair.\n\nPing-pong: topo para a tela. Golfe: topo para baixo.");
             for (Controle.Achado x : l) {
                 TextView b = botao(x.aparelho + (x.jogo.isEmpty() ? "" : "\n" + x.jogo), true, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); ligacao.escolhe(x); });
                 b.setMinHeight(dp(84)); b.setMinWidth(dp(260));
@@ -132,9 +147,9 @@ public final class TelaControle extends Activity {
                 conta.setText("Ele aparece também em " + onde + ", por cima do jogo. Se for igual, toque em Usar lá. Você não precisa digitar o código, e é só na primeira vez.");
                 break;
             case RECUSADO: titulo.setText("Não foi aceito"); conta.setText("Em " + onde + ", alguém tocou em Não. Para tentar de novo, feche e abra o jogo."); break;
-            case CHEIO: titulo.setText("Sem lugar livre"); conta.setText("Os lugares deste jogo já estão ocupados. Para mais pessoas, feche o jogo e, na página dele, escolha até quatro em Celulares."); break;
+            case CHEIO: titulo.setText("Sem lugar livre"); conta.setText("Os lugares deste jogo já estão ocupados. Para mais pessoas, abra o menu do jogo, toque em Celular como controle e escolha até quatro."); break;
             case OUTRA_VERSAO: titulo.setText("Versões diferentes"); conta.setText("Atualize o Forja nos dois aparelhos para a mesma versão."); break;
-            default: titulo.setText("O jogo fechou"); conta.setText("Abra outro jogo com Jogar com o celular ligado e toque em Procurar.");
+            default: titulo.setText("O jogo fechou"); conta.setText("Abra outro jogo, ligue Celular como controle no menu dele e toque em Procurar.");
         }
         lista.addView(botao(e == Controle.Estado.PEDINDO ? "Cancelar" : "Procurar", e != Controle.Estado.PEDINDO, v -> { ligacao.larga(); if (e != Controle.Estado.PEDINDO) ligacao.digita(ligacao.digitado()); mostra(); }), cabe(10));
     }
@@ -145,6 +160,7 @@ public final class TelaControle extends Activity {
         int ms = k.atraso(), pior = k.pior();
         boolean lento = ms > 30 || pior > 80;
         String onde = a == null ? "" : " em " + (a.aparelho.length() > 18 ? a.aparelho.substring(0, 17).trim() + "…" : a.aparelho);
+        if (Recado.deitado(k.desenho())) { quem.setText("Jogador " + k.jogador() + onde + (ms < 0 ? "" : " · " + ms + " ms") + (lento ? " · Wi-Fi lento" : "")); return; }
         // sempre três linhas curtas: se a altura mudasse, os botões sairiam do lugar debaixo do dedo
         quem.setText("Jogador " + k.jogador() + onde + "\n" + (ms < 0 ? "Medindo o atraso" : "Atraso: " + ms + " ms" + (pior > ms + 10 ? ", às vezes " + pior + " ms" : "")) + "\n"
                 + (!ligacao.temGiro ? "Este celular não tem giroscópio" : SystemClock.elapsedRealtime() - entrou < 8000 && k.posicao() != 0 ? "Posição: topo para " + (k.posicao() == Posicao.BAIXO ? "baixo" : k.posicao() == Posicao.CIMA ? "cima" : "a frente") : lento ? "Wi-Fi lento. Use a rede de 5 GHz" : k.desenho() == Recado.SWITCH ? "Nos menus, use o direcional" : "Topo para a tela. O volume é o B"));
@@ -166,7 +182,7 @@ public final class TelaControle extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         boolean ligado = ligacao.controle.estado() == Controle.Estado.LIGADO;
-        if (ligado && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN)) { botoes.tecla(Recado.B, e.getAction() == KeyEvent.ACTION_DOWN); return true; }
+        if (ligado && !Recado.deitado(ligacao.controle.desenho()) && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN)) { botoes.tecla(Recado.B, e.getAction() == KeyEvent.ACTION_DOWN); return true; }
         return super.dispatchKeyEvent(e);
     }
     /** Com a mão firme na borda, o gesto de voltar escapa: no jogo, só vale duas vezes seguidas */

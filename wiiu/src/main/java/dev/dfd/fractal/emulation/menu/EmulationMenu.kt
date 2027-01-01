@@ -131,6 +131,7 @@ interface EmulationMenuActions {
     fun overlayProfiles()
     fun overlayStyle()
     fun resetOverlay()
+    fun celular()
     fun controllerSettings()
     fun hotkeys()
     fun emulatedUsbDevices()
@@ -231,6 +232,12 @@ fun EmulationMenuContent(
             title = tr("Save states"),
             description = tr("Save or load instant snapshots (5 slots with thumbnail and Undo Load)"),
             onClick = actions::openSaveStates,
+        )
+        MenuActionRow(   // Forja
+            icon = FractalIcons.Gamepad,
+            title = app.forja.tela.ComCelular.TITULO,
+            description = remember(isOpen) { app.forja.wiiu.Movimento.resumo() },
+            onClick = actions::celular,
         )
         MenuActionRow(
             icon = FractalIcons.Tune,

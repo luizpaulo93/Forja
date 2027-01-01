@@ -1328,10 +1328,15 @@ quando: Para jogar com o aparelho na mão, escolha Mexer o aparelho. Nem todo co
 melhor: Automático. Usa o controle, quando ele tem giroscópio, e senão os gestos do aparelho, sem a inclinação dele. Para os jogos de inclinar, escolha Mexer o aparelho.
 conferir: Sem movimento nenhum, os gestos mais comuns também saem pelos botões do controle.
 
-# Mais: Jogar com o celular
-faz: O celular vira o controle do jogo: a força, o giro e os botões dele vão pelo Wi-Fi da casa. Use o Forja Controle, ou o Forja em Ajustes, Controles.
-quando: Para dançar, jogar boliche ou sacar no tênis sem um controle de movimento, e para apontar nos menus.
-melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador. Fique na posição de jogar quando tocar no nome do tablet, no celular: ela é o meio da tela até você sair. Para mudar, saia e entre de novo.
+# Mais: Celular como controle
+faz: O celular vira o controle do jogo, pelo Wi-Fi da casa. Nos jogos de movimento ele leva a força, o giro e os botões. Nos outros fica deitado, com os botões do console deste jogo. Use o Forja Controle, ou o Forja em Ajustes, Controles.
+quando: Para jogar sem um controle à mão, e para dançar, jogar boliche ou sacar no tênis. Dá para ligar aqui ou no menu do jogo aberto, sem fechar o jogo.
+melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador. Num jogo de movimento, fique na posição de jogar quando tocar no nome do tablet, no celular: ela é o meio da tela até você sair. Para mudar, saia e entre de novo.
+
+# Mais: Jeito de jogar
+faz: Com movimento, o celular vai na mão e o jogo sente o gesto. Com todos os botões, ele fica deitado, com os dois direcionais, e não manda movimento.
+quando: Com movimento, para esporte e dança. Com todos os botões, para o resto.
+melhor: Deixe como vem. O app já escolhe o movimento nos jogos que ele conhece.
 
 # Mais: Celulares
 faz: Quantos celulares entram no jogo, cada um como um jogador.
@@ -1351,10 +1356,15 @@ faz: Diz o que um controle comum, por Bluetooth ou cabo, faz enquanto você joga
 quando: Ajuda quem está com o celular: o controle aperta os mesmos botões que ele. É outro jogador: um joga com o celular e o outro no controle.
 melhor: Ajuda. Com vários celulares, o primeiro controle é da primeira pessoa e o segundo da segunda. Os que sobrarem são os jogadores seguintes.
 
-# Jogar com o celular
-faz: O celular vira o controle do jogo: a força, o giro e os botões dele vão pelo Wi-Fi da casa. Use o Forja Controle, ou o Forja em Ajustes, Controles.
-quando: Para dançar, jogar boliche ou sacar no tênis sem um controle de movimento.
-melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador.
+# Celular como controle
+faz: O celular vira o controle do jogo, pelo Wi-Fi da casa. Nos jogos de movimento ele leva a força, o giro e os botões. Nos outros fica deitado, com os botões do console deste jogo. Use o Forja Controle, ou o Forja em Ajustes, Controles.
+quando: Para jogar sem um controle à mão, e para dançar, jogar boliche ou sacar no tênis. Dá para ligar aqui ou no menu do jogo aberto, sem fechar o jogo.
+melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador. Num jogo de movimento, fique na posição de jogar quando tocar no nome do tablet, no celular: ela é o meio da tela até você sair. Para mudar, saia e entre de novo.
+
+# Jeito de jogar
+faz: Com movimento, o celular vai na mão e o jogo sente o gesto. Com todos os botões, ele fica deitado, com os dois direcionais, e não manda movimento.
+quando: Com movimento, para esporte e dança. Com todos os botões, para o resto.
+melhor: Deixe como vem. O app já escolhe o movimento nos jogos que ele conhece.
 
 # Celulares
 faz: Quantos celulares entram no jogo, cada um como um jogador.

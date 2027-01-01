@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""O celular como controle em cada console, ligado no menu do jogo já aberto: um celular de mentira entra, aperta, e o programa de teste mostra; depois sai pelo mesmo menu, e o jogo
+segue. No fim, o Forja Controle de verdade com os desenhos deitados. Uso: teste_celular_todos.py forja.apk saida/"""
+import os
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_controles.py"), encoding="utf8").read().split("\ntry:\n")[0])
+import celular_de_mentira as C
+LINHA = "Celular como controle|Ligar o celular como controle|Celular como controle: ligado"
+K = {}   # o celular conhecido de cada lugar, para só perguntar na primeira vez
+
+def entra(i, nome):
+    c = C.Celular(f"Celular {i}")
+    if i in K: c.id, c.k = K[i]
+    feito = []
+    def olha():
+        if not feito and any("como controle?" in x for x in textos()): feito.append(1); toca("Usar|USAR", False, 1)
+    if not certo(f"{nome}: o celular {i} entrou", c.acha(25) and c.pede(40, olha)): return None
+    K[i] = (c.id, c.k); time.sleep(3); return c
+def aperta(c, nome, ve, **q):
+    """Segura botões ou direcionais, olha a tela e solta"""
+    b = q.pop("b", ""); c.botoes = sum(C.BITS[x] for x in b.split())
+    for k, v in q.items(): setattr(c, k, v)
+    time.sleep(3); r = ve(nome); c.botoes = 0; c.x = c.y = c.x2 = c.y2 = 0; time.sleep(2); return r
+def no_menu(nome):
+    volta(); time.sleep(1); foto(nome + "-menu"); return toca(LINHA, espera=3)
+def liga(nome, desenho):
+    if not certo(f"{nome}: a linha está no menu do jogo", no_menu(nome)): return None
+    foto(nome + "-espera"); certo(f"{nome}: o jogo diz que espera o celular", any("Esperando o celular" in x for x in textos()))
+    c = entra(1, nome)
+    if c: certo(f"{nome}: o celular mostra o desenho {desenho}: {c.desenho}", c.desenho == desenho); foto(nome + "-ligado")
+    return c
+def desliga(nome, proc, c):
+    """A linha de novo abre as escolhas; desligado, o celular é avisado e o jogo continua"""
+    no_menu(nome + "-sai"); foto(nome + "-escolhas"); certo(f"{nome}: as escolhas abrem", any("Celulares" == x for x in textos()))
+    toca("Celular como controle", False, 2); toca("Pronto|PRONTO", False, 4); foto(nome + "-desligado")
+    c.fim = True; time.sleep(.5); d = C.Celular("outro"); certo(f"{nome}: desligado, o jogo não responde mais", not d.acha(4)); jogo_na_tela(proc)
+def sai_do_jogo(proc): sh("input keyevent 3"); time.sleep(6); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:{proc})", ok=False); time.sleep(2)
+
+def snes():
+    if not abre_jogo("SNES", "(?i).*quatro.*jogadores.*, Super Nintendo", "snes", 14): return
+    c = liga("snes", 4)
+    if c:
+        v = aperta(c, "snes-b", cor, b="B"); certo(f"snes: o B do celular é do jogador 1: {v}", v[0] == 1)
+        # mais um celular, pelo menu
+        no_menu("snes-dois"); toca("Celulares", False, 2); toca("Dois, um por jogador", False, 2); toca("Pronto|PRONTO", False, 3); c.fim = True
+        c = entra(1, "snes com dois"); d = entra(2, "snes com dois")
+        if c and d:
+            certo(f"snes: lugares {c.jogador} e {d.jogador}", (c.jogador, d.jogador) == (1, 2)); v = aperta(d, "snes-b-2", cor, b="B"); certo(f"snes: o segundo celular é o jogador 2: {v}", v[0] in (2, 4)); d.fim = True
+        if c: desliga("snes", "snes", c)
+    sai_do_jogo("snes")
+def n64():
+    if not abre_jogo("N64", "[Cc]ontrole, Nintendo 64", "n64", 20): return
+    c = liga("n64", 5)
+    if c:
+        antes = tira("n64-parado"); parado = igual(antes, tira("n64-parado-2"), (0, .06, 1, .4))
+        aperta(c, "n64-direita", tira, b="direita"); depois = tira("n64-depois"); m = igual(antes, depois, (0, .06, 1, .4)); certo(f"n64: a seta do celular mexe no jogo: {parado:.2f} parado, {m:.2f} depois", m > parado * 2 + .02)
+        desliga("n64", "n64", c)
+    sai_do_jogo("n64")
+def gc_e_wii():
+    for nome, aba, jogo, des in (("gc", "GameCube", "Quatro jogadores de GameCube, GameCube", (6,)), ("wii", "Wii", "Quatro jogadores so com botoes, Wii", (0, 1))):
+        if not abre_jogo(aba, jogo, "dolphin", 35): continue
+        time.sleep(10); c = liga(nome, des[0] if nome == "gc" else des[-1])
+        if c:
+            for k in range(4):   # no Wii, o primeiro botão liga o controle
+                v = aperta(c, f"{nome}-a-{k}", lambda n: acesos(tira(n)), b="A")
+                if v == "1": break
+            certo(f"{nome}: o A do celular é do jogador 1: {v!r}", v == "1"); desliga(nome, "dolphin", c)
+        sai_do_jogo("dolphin")
+def wiiu():
+    if not os.path.isdir(AQUI + "/prova-wiiu/saida/Quatro jogadores"): falhas.append("wiiu: a prova não compilou"); return
+    if not abre_jogo("Wii U", "Quatro jogadores, Wii U", "wiiu", 45): return
+    c = liga("wiiu", 8)
+    if c:
+        v = aperta(c, "wiiu-a", cor, b="A"); certo(f"wiiu: o A do celular é o do GamePad: {v}", min(v[1]) > 180)
+        v = aperta(c, "wiiu-direcional", cor, y2=1); certo(f"wiiu: o direcional da direita chega: {v}", min(v[1][:2]) > 180 and v[1][2] < 90)
+        desliga("wiiu", "wiiu", c)
+    sai_do_jogo("wiiu")
+def ps2():
+    """Sem BIOS de verdade nenhum jogo de PS2 anda aqui: vê só o menu, a conversa com o celular e se o núcleo aguenta os botões"""
+    recomeca(); toca("PS2", False, 5)
+    if not toca("God of War.*, PlayStation 2", espera=4): return
+    toca("Jogar", False, 25); c = liga("ps2", 7)
+    if c:
+        aperta(c, "ps2-botoes", tira, b="A ZR clique2 cima", x=1, x2=-1); jogo_na_tela("ps2"); desliga("ps2", "ps2", c)
+    sai_do_jogo("ps2")
+def controle():
+    """O Forja Controle com cada desenho deitado: cabe na tela, e os dedos chegam ao jogo"""
+    from PIL import Image
+    diz("instala: " + adb("install", "-r", "controle-teste.apk", t=300).decode()[-60:].strip()); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0", ok=False)
+    j = C.Jogo(7); j.aceita = True; sh("am start -W -n app.forja.controle/app.forja.celular.TelaControle", ok=False); time.sleep(6)
+    toca("Digitar o endereço do tablet", False, 2); sh("input text 10.0.2.2"); time.sleep(1); toca("Usar|USAR", False, 5); foto("controle-lista"); certo("controle: a lista não pede posição num jogo sem movimento", any("Toque no aparelho" == x for x in textos()))
+    toca("Tablet de teste.*", False, 6); im = Image.open(tira("controle-7")); w, h = im.size
+    if not certo(f"controle: a tela deitou: {im.size}", w > h): return
+    topo = round(48 * 420 / 160); H = h - topo; r = min(.095 * H, .05 * w); k = 1.75 * r
+    def dedo(x, y): j.vistos = 0; sh(f"input swipe {int(x)} {int(y)} {int(x)} {int(y)} 700"); time.sleep(1); return j.vistos
+    certo(f"controle: sem movimento, não vão medidas: {j.medidas}", j.medidas == 0)
+    for nome, x, y in (("A", .87 * w, topo + .44 * H + k), ("B", .87 * w + k, topo + .44 * H), ("clique2", .88 * w, topo + .87 * H)): v = dedo(x, y); certo(f"controle: o {nome} do PS2 chega: {v}", v == C.BITS[nome])
+    for lado, x in (("eixo", .31 * w), ("eixo2", .69 * w)):
+        p = subprocess.Popen(["adb", "shell", f"input swipe {int(x)} {int(topo + .73 * H)} {int(x)} {int(topo + .55 * H)} 4000"]); time.sleep(3.3); v, o = getattr(j, lado), getattr(j, "eixo" if lado == "eixo2" else "eixo2"); p.wait(); time.sleep(1)
+        certo(f"controle: o {lado} anda para cima sozinho: {v}, o outro {o}", v and v[1] > .5 and abs(o[1]) < .05)
+    for d in (4, 5, 6, 8): j.desenho = d; time.sleep(3); foto(f"controle-{d}")
+    toca("Mudar o lugar e o tamanho dos botões", False, 2); foto("controle-ajuste"); toca("Pronto", False, 2)
+    j.desenho = 0; time.sleep(4); im = Image.open(tira("controle-em-pe")); certo(f"controle: no Wii a tela volta a ficar em pé: {im.size}", im.height > im.width); j.fim = True
+
+registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
+try:
+    diz(adb("install", "-r", APK, t=600).decode()); sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed; settings put system accelerometer_rotation 0", ok=False)
+    sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
+    J = RAIZ + "/Jogos"; sh(f"mkdir -p {J} {RAIZ}/Sistema '{D}/GameCube/Jogos' '{D}/Wii/Jogos' '{D}/Wii U/Jogos' '{D}/Nintendo 64/Jogos'"); recomeca()
+    poe(J + "/Quatro jogadores.sfc", rom()); poe(J + "/God of War.iso", iso("SCUS_973.99")); poe(RAIZ + "/Sistema/scph.bin", bios()); poe(D + "/Nintendo 64/Jogos/controle.z64", baixa("n64", "Input/CPU/InputCPU.N64"))
+    for a, b in (("GameCube", "Quatro jogadores de GameCube"), ("Wii", "Quatro jogadores so com botoes")): adb("push", f"{PROVAS}/{b}.dol", f"{D}/{a}/Jogos/")
+    adb("push", AQUI + "/prova-wiiu/saida/Quatro jogadores", D + "/Wii U/Jogos/", t=300)
+    adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); ponte.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")
+    for f in (snes, n64, gc_e_wii, wiiu, ps2, controle):
+        try: f()
+        except Exception as e: import traceback; diz(traceback.format_exc()); falhas.append(f"{f.__name__} parou: {e!r}"); foto("parou")
+    ponte.kill()
+except Exception as e:
+    import traceback; diz(traceback.format_exc()); falhas.append(f"parou: {e!r}")
+registro.kill(); t = open(f"{SAIDA}/logcat.txt", errors="replace").read()
+quedas = [l for l in t.splitlines() if re.search(r"FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError|Process: app\.forja|ANR in app\.forja", l)]
+open(f"{SAIDA}/quedas.txt", "w").write("\n".join(l for l in t.splitlines() if re.search(r" [EF] (AndroidRuntime|libc|DEBUG)\b|Forja", l))[-300000:])
+diz("\n".join([l for l in t.splitlines() if re.search(r"Forja *: (celular|movimento|controle)", l)][-60:])); diz(f"\n{len(falhas)} falha(s): {falhas}\nquedas: {quedas[:20]}"); open(f"{SAIDA}/resultado.txt", "w").write("\n".join(linhas))

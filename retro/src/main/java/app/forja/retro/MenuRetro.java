@@ -24,6 +24,7 @@ import java.util.Date;
 import java.util.List;
 
 import app.forja.tela.AjustesMais;
+import app.forja.tela.ComCelular;
 import app.forja.tela.ListaOpcoes;
 import app.forja.tela.Mais;
 import app.forja.tela.Opcoes;
@@ -118,6 +119,7 @@ final class MenuRetro {
         Tela.linha(c, "save_up", "Carregar um ponto", "Volta a um momento guardado", v -> vai("Carregar um ponto"));
         Tela.linha(c, "gauge", Velocidade.TITULO, Velocidade.nome(a.rapidez()), v -> Velocidade.abre(a, a.rapidez(), a::rapidez, this::monta));
         Tela.linha(c, "fast_forward", "Avanço rápido", nome("velocidade"), null).toggle(a, a.estaAcelerando(), (x, on) -> a.acelera(on));
+        Tela.linha(c, "controller", ComCelular.TITULO, ComCelular.resumo(a, a.qual(), a.chave, a.nome), v -> ComCelular.noMenu(a, a.qual(), a.chave, a.nome, () -> { a.celularMudou(); fecha(); }));
         int n = m.nivel(a, a.chave);
         c = Tela.cartao(corpo, "Ajustes deste jogo");
         Tela.linha(c, "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], v -> qualidade());
