@@ -80,7 +80,7 @@ final class Botoes extends View {
     /** O controle inteiro, deitado, nas duas mãos */
     private void deitado(float w, float h) {
         final int zz = app.forja.core.celular.Recado.Z;
-        float g = d(10), t = h * .14f, b = Math.min(w * .17f, d(150)), r = Math.min(h * .095f, w * .05f), k = r * 1.75f, m = w / 2, p = d(22);
+        float g = d(10), t = h * .14f, b = Math.min(w * .17f, d(150)), r = Math.min(h * .095f, w * (desenho == GAMECUBE ? .043f : .048f)), k = r * 1.75f, m = w / 2, p = d(22);
         boolean ps2 = desenho == PS2;
         switch (desenho) {
             case SNES:
