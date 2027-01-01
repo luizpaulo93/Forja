@@ -29,12 +29,14 @@ import app.forja.core.movimento.JogosDeMovimento
 import app.forja.tela.AbertoMais
 import app.forja.tela.Abertura
 import app.forja.tela.AjustesMais
+import app.forja.tela.ComCelular
 import app.forja.tela.Dolphin
 import dev.peanuts.app.Qualidade
 import dev.peanuts.ui.Sheet
 import org.dolphinemu.dolphinemu.NativeLibrary
 import org.dolphinemu.dolphinemu.activities.EmulationActivity
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
+import org.dolphinemu.dolphinemu.features.input.model.InputOverrider
 import org.dolphinemu.dolphinemu.features.riivolution.model.RiivolutionPatches
 import java.io.File
 
@@ -82,6 +84,7 @@ class JogoDolphin : EmulationActivity() {
         if (c == Console.GAMECUBE) Preparo.saves(pasta) else MenuDoWii.poe(File(Dolphin.dados(), "Wii"))
         Movimento.prepara(this, nome)
         Controles.nome = nome
+        InputOverrider.ligaTodos()
         Controles.aplica()
         Motor.pastas(File(pasta, Pastas.TEXTURAS).path + "/", mods?.let { "$it/" })
         AbertoMais.abriu(this, "dolphin", chave)
@@ -337,6 +340,12 @@ class JogoDolphin : EmulationActivity() {
         val outro = intent.getStringExtra(Contrato.SERIAL) != chave || intent.getBooleanExtra(Contrato.RECOMECA, false)
         super.onNewIntent(intent)
         if (outro) sai()      // este processo é de um jogo só: fecha com tudo guardado, e a biblioteca abre o novo
+    }
+
+    override val textoDoCelular get() = if (Movimento.escolha == null) "Ligar o celular como controle" else "Celular como controle: ligado"
+    override fun trocaCelular() {
+        closeMenu()
+        ComCelular.noMenu(this, SoDoJogo.console, chave, nome) { Movimento.muda(naFrente, menuAberto); mostraNunchuk() }
     }
 
     override fun ajustesDoJogo() {

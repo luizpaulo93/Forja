@@ -3,13 +3,25 @@
 package org.dolphinemu.dolphinemu.features.input.model
 
 object InputOverrider {
-    external fun registerGameCube(controllerIndex: Int)
+    private external fun registerGameCube(controllerIndex: Int)
 
-    external fun registerWii(controllerIndex: Int)
+    private external fun registerWii(controllerIndex: Int)
 
-    external fun unregisterGameCube(controllerIndex: Int)
+    /**
+     * Forja: o motor lê a função de cada controle sem trava, enquanto o jogo roda. Trocá-la no meio fechava o jogo às vezes, quando um celular entrava ou os
+     * botões da tela mudavam. Por isso os oito controles são ligados uma vez, antes de o jogo abrir, e ficam: sem nenhum botão posto, vale o controle de verdade.
+     */
+    fun ligaTodos() {
+        for (i in 0..3) { registerGameCube(i); registerWii(i) }
+    }
 
-    external fun unregisterWii(controllerIndex: Int)
+    fun soltaGameCube(controllerIndex: Int) {
+        for (c in ControlId.GCPAD_A_BUTTON..ControlId.GCPAD_C_STICK_Y) clearControlState(controllerIndex, c)
+    }
+
+    fun soltaWii(controllerIndex: Int) {
+        for (c in ControlId.WIIMOTE_A_BUTTON..ControlId.CLASSIC_RIGHT_STICK_Y) clearControlState(controllerIndex, c)
+    }
 
     external fun setControlState(controllerIndex: Int, control: Int, state: Double)
 

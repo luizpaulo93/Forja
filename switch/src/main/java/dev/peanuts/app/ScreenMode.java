@@ -77,10 +77,10 @@ final class ScreenMode {
     }
 
     /**
-     * Forja: o modo do console com o jogo aberto. Com o celular como controle o jogo fica na base: no modo portátil ele lê o movimento do controle preso ao console, que aqui
+     * Forja: o modo do console com o jogo aberto. Com o celular como Joy-Con o jogo fica na base: no modo portátil ele lê o movimento do controle preso ao console, que aqui
      * não tem quem o mexa, e o giro do celular some
      */
-    static boolean muda(int escala, int opmode) { return Native.graphicsModeSet(escala, MovimentoSwitch.ativo() ? 1 : opmode); }
+    static boolean muda(int escala, int opmode) { return Native.graphicsModeSet(escala, MovimentoSwitch.mexe() ? 1 : opmode); }
 
     /** The host's line (DM_OPMODE: 1 console, 0 handheld): none for a fixed game, nor when the choice is the profile's own mode */
     static void env(Context c, String id, List<String> env) {

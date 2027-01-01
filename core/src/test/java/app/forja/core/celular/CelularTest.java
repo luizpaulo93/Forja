@@ -61,6 +61,26 @@ public class CelularTest {
         assertEquals(Controle.Estado.RECUSADO, x.estado());
     }
 
+    @Test public void oDeitadoTemDoisDirecionaisESemMovimento() {
+        Casa casa = new Casa();
+        Celulares c = new Celulares(1, "Tab", "Jogo", Recado.PS2, casa);
+        Controle x = novo(1, "um"); Controle.Achado a = acha(c);
+        assertTrue("a lista já sabe que não há posição a registrar", a.deitado);
+        x.pede(a, null); entrega(c, x, x.pedido(), "a", 0); c.responde(casa.quem, true); entrega(c, x, x.pedido(), "a", MS);
+        for (int i = 0; i < 10; i++) x.mede(i * 5 * MS, new float[] {0, 9.8f, 0}, new float[] {1, 2, 3});
+        byte[] p = x.mexe(Recado.A | Recado.CLIQUE2 | Recado.ZR, 0.5f, -0.25f, -1, 0.75f);
+        assertTrue("sem medidas, o pacote é pequeno: " + p.length, p.length < 50);
+        entrega(c, x, p, "a", 2 * MS);
+        assertEquals(Recado.A | Recado.CLIQUE2 | Recado.ZR, c.botoes(0));
+        assertEquals(0.5, c.x(0), 0.01); assertEquals(-0.25, c.y(0), 0.01); assertEquals(-1, c.x2(0), 0.01); assertEquals(0.75, c.y2(0), 0.01);
+        // o jogo passou a ser um de movimento: as medidas voltam, e o segundo direcional some
+        List<byte[]> l = new ArrayList<>();
+        c.desenho(Recado.SWITCH); c.cuida(3 * MS, (q, r) -> l.add(r)); x.chegou(l.get(0), l.get(0).length, "tablet", 3 * MS);
+        assertEquals(Recado.SWITCH, x.desenho());
+        entrega(c, x, x.mexe(0, 0, 0, 1, 1), "a", 4 * MS); assertEquals(0, c.x2(0), 0); assertEquals(0, c.y2(0), 0);
+        assertFalse(acha(c).deitado);
+    }
+
     @Test public void quemSomeSoltaOsBotoesEVoltaSozinho() {
         Casa casa = new Casa();
         Celulares c = new Celulares(2, "Tab", "Jogo", Recado.WII_NUNCHUK, casa);
@@ -229,5 +249,114 @@ public class CelularTest {
         for (int k = 1; k <= 30; k++) { byte[] p = x.eco(k * 250 * MS), r = c.chegou(p, p.length, "a", k * 250 * MS + 5 * MS); x.chegou(r, r.length, "tablet", k * 250 * MS + (k % 10 == 0 ? 100 : 10) * MS); }
         assertEquals(5, x.atraso()); assertEquals(50, x.pior()); assertEquals(5, c.atraso(0));
         byte[] p = x.eco(0); assertNull("de outro endereço, nada", c.chegou(p, p.length, "b", 0));
+    }
+
+    // ---- A posição registrada ao entrar ----
+
+    /** Um celular de mentira: a orientação dele no mundo (colunas: os eixos do celular vistos do mundo), e o que os sensores medem */
+    private static final class Corpo {
+        double[][] r = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        static double[][] vezes(double[][] a, double[][] b) { double[][] o = new double[3][3]; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) o[i][j] += a[i][k] * b[k][j]; return o; }
+        static double[][] em(int eixo, double graus) { double c = Math.cos(Math.toRadians(graus)), s = Math.sin(Math.toRadians(graus)); int a = (eixo + 1) % 3, b = (eixo + 2) % 3; double[][] o = new double[3][3]; o[eixo][eixo] = 1; o[a][a] = c; o[b][b] = c; o[a][b] = -s; o[b][a] = s; return o; }
+        /** Gira em torno de um eixo do próprio celular */
+        Corpo gira(int eixo, double graus) { r = vezes(r, em(eixo, graus)); return this; }
+        /** E em torno do alto do mundo: a pessoa se vira */
+        Corpo rumo(double graus) { r = vezes(em(2, graus), r); return this; }
+        float[] forca() { return new float[] {(float) r[2][0] * G, (float) r[2][1] * G, (float) r[2][2] * G}; }
+    }
+    /** Um celular ligado por um caminho perfeito, com o jogo lendo a cada 5 ms */
+    private static final class Mesa {
+        final Casa casa = new Casa(); final Celulares c = new Celulares(1, "Tab", "Golfe", Recado.WII, casa); final Controle x = novo(1, "um"); final Corpo q = new Corpo();
+        final float[] m = new float[6], p = new float[6]; long t = 1_000_000_000L;
+        void passa(int ms, int eixo, double graus, boolean mundo) {
+            int n = ms / 5; float w = (float) Math.toRadians(graus / (ms / 1000.0));
+            for (int i = 0; i < n; i++) {
+                float[] g = {0, 0, 0};
+                if (mundo) { for (int e = 0; e < 3; e++) g[e] = (float) q.r[2][e] * w; q.rumo(graus / n); } else { g[eixo] = w; q.gira(eixo, graus / n); }
+                for (int e = 0; e < 3; e++) g[e] += (i % 2 == 0 ? 0.05f : -0.05f);   // a mão treme
+                t += 5 * MS; x.mede(t, q.forca(), g); byte[] b = x.mexe(0, 0, 0);
+                if (b != null) { c.chegou(b, b.length, "a", t + MS); c.sensores(0, t + MS, m); c.barra(0, t + MS, p); }
+            }
+        }
+        void para(int ms) { passa(ms, 0, 0, false); }
+        void entra() {
+            para(600); x.tocou(); x.registra(); x.pede(acha(c), casa.quem == null ? null : casa.chaves.get(casa.quem));
+            entrega(c, x, x.pedido(), "a", t); if (!c.ligado(0)) { c.responde(casa.quem, true); entrega(c, x, x.pedido(), "a", t); }
+            para(600);
+        }
+        /** O meio dos dois pontos: 0,5 e perto de 0,41 é o meio da tela, com a barra embaixo dela */
+        void noMeio(String s) { assertTrue(s + ": sem ponteiro", p[2] > 0 && p[5] > 0); assertEquals(s, 0.5, (p[0] + p[3]) / 2, 0.03); assertEquals(s, 0.41, (p[1] + p[4]) / 2, 0.03); }
+        void forca(String s, double a, double b, double d) { assertEquals(s, a, m[0] / G, 0.03); assertEquals(s, b, m[1] / G, 0.03); assertEquals(s, d, m[2] / G, 0.03); }
+    }
+
+    @Test public void aPosicaoRegistradaEAQueOJogoEspera() {
+        // ping-pong: o celular um pouco inclinado e de lado na mão chega como um Wii Remote reto, com os botões para cima
+        Mesa a = new Mesa(); a.q.rumo(40).gira(0, 18).gira(1, 80); a.entra();
+        assertEquals(Posicao.FRENTE, a.x.posicao()); a.forca("ping-pong", 0, 0, 1); a.noMeio("ping-pong");
+        // golfe: para baixo, a uns 25 graus do prumo, chega a prumo; e o ponteiro está no meio assim mesmo
+        Mesa b = new Mesa(); b.q.gira(0, -65); b.entra();
+        assertEquals(Posicao.BAIXO, b.x.posicao()); b.forca("golfe", 0, -1, 0); b.noMeio("golfe");
+        // boliche: para cima
+        Mesa d = new Mesa(); d.q.gira(0, 75).gira(1, 10); d.entra();
+        assertEquals(Posicao.CIMA, d.x.posicao()); d.forca("boliche", 0, 1, 0); d.noMeio("boliche");
+    }
+
+    @Test public void oMovimentoSaiDaPosicaoRegistrada() {
+        for (int caso = 0; caso < 2; caso++) {
+            Mesa a = new Mesa(); if (caso == 0) a.q.gira(0, 15); else a.q.gira(0, -70); a.entra();
+            // noventa graus para cima em torno do lado do celular: o controle sobe o mesmo tanto, e a força e o giro contam a mesma história
+            a.passa(450, 0, 90, false); double w = a.m[3]; a.para(20);
+            assertEquals("o giro", Math.toRadians(200), w, 0.15);
+            if (caso == 0) a.forca("da frente para cima", 0, 1, 0); else a.forca("de baixo para a frente", 0, 0, 1);
+            assertEquals("longe da posição, sem ponteiro", 0, a.p[2], 0);
+            a.passa(450, 0, -90, false); a.para(700); a.noMeio("de volta");
+        }
+    }
+
+    @Test public void oPonteiroSegueAPartirDaPosicao() {
+        for (int caso = 0; caso < 2; caso++) {
+            Mesa a = new Mesa(); if (caso == 1) a.q.gira(0, -90); a.entra();
+            float x = a.p[0], y = a.p[1];
+            a.passa(300, 2, -6, false); a.para(300); assertTrue("para a direita, a barra vai para o outro lado", Math.abs(a.p[0] - x) > 0.08 && Math.abs(a.p[1] - y) < 0.04);
+            a.passa(300, 2, 6, false); a.para(200); a.passa(300, 0, 6, false); a.para(300); assertTrue("para cima", Math.abs(a.p[1] - y) > 0.1 && Math.abs(a.p[0] - x) < 0.04);
+        }
+    }
+
+    @Test public void aPosicaoFicaAteSair() {
+        Mesa a = new Mesa(); a.q.gira(0, -75); a.entra();
+        // dois minutos de tacadas, com a pessoa se virando: nada muda sozinho
+        Random s = new Random(4);
+        for (int i = 0; i < 40; i++) { double g = 60 + s.nextInt(80); a.passa(300, 0, g, false); a.para(200); a.passa(200, 0, -g, false); a.passa(300, 0, s.nextInt(20) - 10, true); a.para(500); a.forca("tacada " + i, 0, -1, 0); }
+        a.para(3000); a.noMeio("de volta à posição, o ponteiro também voltou");
+        // a rede caiu e voltou: a mesma posição, mesmo que o celular esteja noutro lugar
+        a.passa(300, 0, 75, false); a.x.pede(acha(a.c), a.casa.chaves.get(a.casa.quem)); entrega(a.c, a.x, a.x.pedido(), "a", a.t); a.para(300);
+        assertEquals(Posicao.BAIXO, a.x.posicao()); assertEquals("quinze graus do prumo, mais setenta e cinco", 0.966, a.m[2] / G * 1.0 / 1.0, 0.1);
+        // saiu e entrou noutra posição
+        a.x.esquecePosicao(); a.x.larga(); a.entra(); assertEquals(Posicao.FRENTE, a.x.posicao()); a.forca("ping-pong agora", 0, 0, 1); a.noMeio("posição nova");
+    }
+
+    /** Dois na mesma partida, um no golfe do jeito dele e outro no ping-pong, cada um com o seu registro */
+    @Test public void cadaCelularTemASuaPosicao() {
+        Casa casa = new Casa(); Celulares c = new Celulares(2, "Tab", "Jogo", Recado.WII, casa); Controle[] x = {novo(1, "um"), novo(2, "dois")}; Corpo[] q = {new Corpo().gira(0, -70), new Corpo().gira(1, -85)}; float[] m = new float[6];
+        for (int k = 0; k < 2; k++) {
+            long t = 0; for (int i = 0; i < 100; i++) x[k].mede(t += 5 * MS, q[k].forca(), new float[] {0.05f, 0, 0});
+            x[k].tocou(); x[k].registra(); x[k].pede(acha(c), null); String de = "ab".substring(k, k + 1); entrega(c, x[k], x[k].pedido(), de, t); c.responde(casa.quem, true); entrega(c, x[k], x[k].pedido(), de, t);
+            for (int i = 0; i < 100; i++) { x[k].mede(t += 5 * MS, q[k].forca(), new float[] {0.05f, 0, 0}); byte[] b = x[k].mexe(Recado.A, 0, 0); c.chegou(b, b.length, de, t); }
+            c.sensores(k, t, m); assertArrayEquals(k == 0 ? new float[] {0, -G, 0} : new float[] {0, 0, G}, new float[] {m[0], m[1], m[2]}, 0.2f); assertEquals(Recado.A, c.botoes(k));
+            c.direto(k, t, m); assertArrayEquals("no Switch", k == 0 ? new float[] {0, -G, 0} : new float[] {0, 0, G}, new float[] {m[0], m[1], m[2]}, 0.2f);
+        }
+    }
+
+    /** O Wii Sports Resort pede o controle na mesa, com os botões para baixo: ali ele chega como está */
+    @Test public void naMesaOJogoVeOCelularComoEleEsta() {
+        Controle x = novo(1, "um"); long t = 0; float[] g = {0.05f, 0, 0}, calmo = {0.004f, 0, 0};
+        Corpo mao = new Corpo().gira(0, -65), mesa = new Corpo().gira(1, 180);
+        for (int i = 0; i < 100; i++) x.mede(t += 5 * MS, mao.forca(), g);
+        x.tocou(); x.registra();
+        for (int i = 0; i < 400; i++) x.mede(t += 5 * MS, mesa.forca(), calmo);
+        assertEquals(Posicao.BAIXO, x.posicao());
+        float[] f = x.ultima(); assertEquals("botões para baixo", -G, f[2], 0.05f);
+        for (int i = 0; i < 5; i++) x.mede(t += 5 * MS, mao.forca(), g);
+        f = x.ultima(); assertEquals("de volta à mão", -G, f[1], 0.05f);
     }
 }

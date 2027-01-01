@@ -91,6 +91,8 @@ open class EmulationActivity : AppCompatActivity(), ThemeProvider {
     /** Forja: ligar ou tirar o Nunchuk com o jogo aberto. null: este jogo não tem isso */
     open val textoDoNunchuk: String? get() = null
     open fun trocaNunchuk() = Unit
+    open val textoDoCelular: String? get() = null
+    open fun trocaCelular() = Unit
 
     protected fun fragmento() = emulationFragment
     protected val menuAberto get() = menuVisible

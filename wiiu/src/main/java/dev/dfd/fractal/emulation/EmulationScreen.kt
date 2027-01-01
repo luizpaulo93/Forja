@@ -599,6 +599,10 @@ fun EmulationScreen(
                 closeDrawer()
             }
 
+            override fun celular() {   // Forja
+                resume()
+                app.forja.wiiu.Movimento.noMenu()
+            }
             override fun controllerSettings() {
                 panel = EmulationPanel.ControllerPicker
             }

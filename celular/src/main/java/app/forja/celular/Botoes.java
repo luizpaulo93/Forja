@@ -18,12 +18,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Os botões na tela do celular, grandes e no lugar em que ficam no Wii Remote, para o polegar os achar sem olhar. Aceita vários dedos. Cada pessoa arruma os seus: no ajuste,
+ * Os botões na tela do celular, grandes e no lugar em que ficam no controle de verdade, para o polegar os achar sem olhar. Aceita vários dedos. Cada pessoa arruma os seus: no ajuste,
  * um dedo leva um botão para outro lugar e dois mudam o tamanho, e o que ela escolheu fica guardado neste celular, à parte para cada desenho.
  */
 final class Botoes extends View {
-    interface Aperta { void aperta(int botoes, float x, float y); }
-    private static final int ALAVANCA = 1 << 30, CRUZ = CIMA | BAIXO | ESQUERDA | DIREITA;
+    interface Aperta { void aperta(int botoes, float x, float y, float x2, float y2); }
+    private static final int ALAVANCA = 1 << 30, ALAVANCA2 = 1 << 29, CRUZ = CIMA | BAIXO | ESQUERDA | DIREITA;
     private static final float MENOR = .6f, MAIOR = 1.8f;
 
     /** Um botão, com o lugar dele dentro da peça */
@@ -42,10 +42,12 @@ final class Botoes extends View {
     private final SharedPreferences guardado;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final List<Peca> l = new ArrayList<>();
-    private Peca alavanca, escolhida;
+    private Peca escolhida;
+    /** Um direcional de toque, com o dedo que o segura: o da esquerda e, nos desenhos deitados, o da direita */
+    private static final class Alavanca { Peca q; int dedo = -1; float x, y; void solta() { dedo = -1; x = y = 0; } }
+    private final Alavanca[] alavancas = {new Alavanca(), new Alavanca()};
     private int desenho = -1, apertados, teclas;
-    private float x, y;
-    private int dedo = -1;
+    private int dedo = -1;   // no ajuste
     private boolean ajusta;
     private float antesX, antesY, abertura, tamanhoAntes;
 
@@ -55,7 +57,7 @@ final class Botoes extends View {
     void desenho(int d) { if (d == desenho) return; if (ajusta) guarda(); desenho = d; arruma(); }
     /** As teclas de volume: o B, que fica atrás do Wii Remote */
     void tecla(int bit, boolean baixo) { int t = baixo && !ajusta ? teclas | bit : teclas & ~bit; if (t == teclas) return; teclas = t; diz(); }
-    void solta() { teclas = 0; apertados = 0; dedo = -1; x = y = 0; diz(); }
+    void solta() { teclas = 0; apertados = 0; dedo = -1; for (Alavanca v : alavancas) v.solta(); diz(); }
 
     // ---- Os desenhos de fábrica ----
 
@@ -69,14 +71,57 @@ final class Botoes extends View {
         poe(q, new Um("▲", CIMA, new RectF(-k, -3 * k, k, -k), false)); poe(q, new Um("▼", BAIXO, new RectF(-k, k, k, 3 * k), false));
         poe(q, new Um("◀", ESQUERDA, new RectF(-3 * k, -k, -k, k), false)); poe(q, new Um("▶", DIREITA, new RectF(k, -k, 3 * k, k), false));
     }
-    private void alavanca(float cx, float cy, float r) { alavanca = peca(ALAVANCA, cx, cy); alavanca.base.set(-r, -r, r, r); }
+    private void alavanca(float cx, float cy, float r) { alavanca(0, cx, cy, r); }
+    private void alavanca(int qual, float cx, float cy, float r) { Peca q = alavancas[qual].q = peca(qual == 0 ? ALAVANCA : ALAVANCA2, cx, cy); q.base.set(-r, -r, r, r); }
+    /** As quatro letras, como num controle: a de cima, a de baixo, a da esquerda e a da direita */
+    private void letras(float cx, float cy, float r, float k, String cima, String baixo, String esquerda, String direita, int bCima, int bBaixo, int bEsquerda, int bDireita) {
+        bola(cima, bCima, cx, cy - k, r); bola(baixo, bBaixo, cx, cy + k, r); bola(esquerda, bEsquerda, cx - k, cy, r); bola(direita, bDireita, cx + k, cy, r);
+    }
+    /** O controle inteiro, deitado, nas duas mãos */
+    private void deitado(float w, float h) {
+        final int zz = app.forja.core.celular.Recado.Z;
+        float g = d(10), t = h * .14f, b = Math.min(w * .17f, d(150)), r = Math.min(h * .095f, w * .05f), k = r * 1.75f, m = w / 2, p = d(22);
+        boolean ps2 = desenho == PS2;
+        switch (desenho) {
+            case SNES:
+                barra("L", C, g, g, g + 1.4f * b, g + t); barra("R", zz, w - g - 1.4f * b, g, w - g, g + t);
+                cruz(w * .17f, h * .58f, Math.min(h * .11f, w * .05f)); letras(w * .83f, h * .58f, r * 1.15f, k * 1.15f, "X", "B", "Y", "A", UM, B, DOIS, A);
+                barra("Select", MENOS, m - d(84), h * .82f, m - d(8), h * .82f + d(40)); barra("Start", MAIS, m + d(8), h * .82f, m + d(84), h * .82f + d(40));
+                break;
+            case N64:
+                barra("Z", ZL, g, g, g + b, g + t); barra("L", C, 2 * g + b, g, 2 * g + 1.7f * b, g + t); barra("R", zz, w - g - b, g, w - g, g + t);
+                cruz(w * .12f, h * .42f, Math.min(h * .07f, w * .032f)); alavanca(w * .31f, h * .7f, Math.min(h * .25f, w * .12f));
+                letras(w * .87f, h * .42f, r * .85f, k * .85f, "C▲", "C▼", "C◀", "C▶", UM, DOIS, CLIQUE, CLIQUE2);
+                bola("A", A, w * .74f, h * .82f, r * 1.2f); bola("B", B, w * .65f, h * .62f, r * 1.2f);
+                barra("Start", MAIS, m - d(40), h * .3f, m + d(40), h * .3f + d(40));
+                break;
+            case GAMECUBE:
+                barra("L", ZL, g, g, g + b, g + t); barra("R", ZR, w - g - b, g, w - g, g + t); barra("Z", zz, w - 2 * g - 1.7f * b, g, w - 2 * g - b, g + t);
+                alavanca(w * .14f, h * .45f, Math.min(h * .23f, w * .11f)); cruz(w * .32f, h * .77f, Math.min(h * .068f, w * .032f));
+                bola("A", A, w * .85f, h * .5f, r * 1.35f); bola("B", B, w * .76f, h * .64f, r * .9f); bola("X", UM, w * .945f, h * .44f, r * .9f); bola("Y", DOIS, w * .83f, h * .26f, r * .9f);
+                alavanca(1, w * .64f, h * .78f, Math.min(h * .19f, w * .09f));
+                barra("Start", MAIS, m - d(40), h * .3f, m + d(40), h * .3f + d(40));
+                break;
+            default:
+                barra(ps2 ? "L2" : "ZL", ZL, g, g, g + b, g + t); barra(ps2 ? "L1" : "L", C, 2 * g + b, g, 2 * g + 2 * b, g + t);
+                barra(ps2 ? "R1" : "R", zz, w - 2 * g - 2 * b, g, w - 2 * g - b, g + t); barra(ps2 ? "R2" : "ZR", ZR, w - g - b, g, w - g, g + t);
+                cruz(w * .12f, h * .44f, Math.min(h * .07f, w * .032f));
+                if (ps2) letras(w * .87f, h * .44f, r, k, "△", "✕", "□", "○", UM, A, DOIS, B); else letras(w * .87f, h * .44f, r, k, "X", "B", "Y", "A", UM, B, DOIS, A);
+                alavanca(w * .31f, h * .73f, Math.min(h * .22f, w * .1f)); alavanca(1, w * .69f, h * .73f, Math.min(h * .22f, w * .1f));
+                if (ps2) { barra("Select", MENOS, m - d(84), h * .28f, m - d(8), h * .28f + d(40)); barra("Start", MAIS, m + d(8), h * .28f, m + d(84), h * .28f + d(40)); }
+                else { bola("−", MENOS, m - d(40), h * .34f, p); bola("+", MAIS, m + d(40), h * .34f, p); }
+                if (desenho == GAMEPAD) bola("Centro", CENTRALIZA, m, h * .34f + d(62), d(30));
+                bola(ps2 ? "L3" : "LS", CLIQUE, w * .12f, h * .87f, p); bola(ps2 ? "R3" : "RS", CLIQUE2, w * .88f, h * .87f, p);
+        }
+    }
     @Override protected void onSizeChanged(int w, int h, int a, int b) { arruma(); }
 
     private void arruma() {
-        l.clear(); alavanca = escolhida = null;
+        l.clear(); escolhida = null; for (Alavanca v : alavancas) { v.q = null; v.solta(); }
         float w = getWidth(), h = getHeight(), m = w / 2, g = d(14);
         if (w == 0 || h == 0 || desenho < 0) return;
-        if (desenho == SWITCH) {
+        if (app.forja.core.celular.Recado.deitado(desenho)) deitado(w, h);
+        else if (desenho == SWITCH) {
             // de cima para baixo, como num Joy-Con destacado: os ombros, o + , as quatro letras e o direcional, que fica no polegar e anda nos menus
             float t = (w - 5 * g) / 4;
             barra("ZL", ZL, g, h * .01f, g + t, h * .085f); barra("L", C, 2 * g + t, h * .01f, 2 * g + 2 * t, h * .085f);
@@ -183,21 +228,26 @@ final class Botoes extends View {
         int q = e.getActionMasked(), antes = apertados, b = 0;
         boolean fim = q == MotionEvent.ACTION_UP || q == MotionEvent.ACTION_CANCEL;
         int sai = q == MotionEvent.ACTION_POINTER_UP ? e.getActionIndex() : -1;
-        if (alavanca != null && (q == MotionEvent.ACTION_DOWN || q == MotionEvent.ACTION_POINTER_DOWN) && dedo < 0) {
-            float tx = e.getX(e.getActionIndex()), ty = e.getY(e.getActionIndex()), f = fora(alavanca.r, tx, ty, true);
-            // encostado noutro botão, o dedo é do que estiver mais perto
-            boolean dela = f < alavanca.r.width() * .2f;
-            if (dela && f > 0) for (Peca o : l) for (Um u : o.um) dela &= fora(u.r, tx, ty, u.redondo) > 0;
-            if (dela) dedo = e.getPointerId(e.getActionIndex());
+        if (q == MotionEvent.ACTION_DOWN || q == MotionEvent.ACTION_POINTER_DOWN) {
+            float tx = e.getX(e.getActionIndex()), ty = e.getY(e.getActionIndex());
+            for (Alavanca v : alavancas) {
+                if (v.q == null || v.dedo >= 0) continue;
+                float f = fora(v.q.r, tx, ty, true);
+                // encostado noutro botão, o dedo é do que estiver mais perto
+                boolean dela = f < v.q.r.width() * .2f;
+                if (dela && f > 0) for (Peca o : l) for (Um u : o.um) dela &= fora(u.r, tx, ty, u.redondo) > 0;
+                if (dela) { v.dedo = e.getPointerId(e.getActionIndex()); break; }
+            }
         }
-        if (fim || sai >= 0 && e.getPointerId(sai) == dedo) { dedo = -1; x = y = 0; }
+        for (Alavanca v : alavancas) if (fim || sai >= 0 && e.getPointerId(sai) == v.dedo) v.solta();
+        dedos:
         for (int i = 0; i < e.getPointerCount() && !fim; i++) {
             if (i == sai) continue;
             float tx = e.getX(i), ty = e.getY(i);
-            if (e.getPointerId(i) == dedo && alavanca != null) {
-                float raio = alavanca.r.width() / 2, vx = (tx - alavanca.x) / raio, vy = (alavanca.y - ty) / raio, n = (float) Math.hypot(vx, vy);
-                x = n > 1 ? vx / n : vx; y = n > 1 ? vy / n : vy;
-                continue;
+            for (Alavanca v : alavancas) if (v.q != null && e.getPointerId(i) == v.dedo) {
+                float raio = v.q.r.width() / 2, vx = (tx - v.q.x) / raio, vy = (v.q.y - ty) / raio, n = (float) Math.hypot(vx, vy);
+                v.x = n > 1 ? vx / n : vx; v.y = n > 1 ? vy / n : vy;
+                continue dedos;
             }
             // o polegar não acerta o meio: vale também um pouco em volta
             Um perto = null; float falta = d(14);
@@ -209,7 +259,7 @@ final class Botoes extends View {
         diz();
         return true;
     }
-    private void diz() { aperta.aperta(apertados | teclas, x, y); invalidate(); }
+    private void diz() { aperta.aperta(apertados | teclas, alavancas[0].x, alavancas[0].y, alavancas[1].x, alavancas[1].y); invalidate(); }
 
     @Override protected void onDraw(Canvas c) {
         p.setTextAlign(Paint.Align.CENTER);
@@ -226,11 +276,11 @@ final class Botoes extends View {
                 p.setTextSize(u.nome.length() > 2 ? d(13) * q.tamanho : Math.min(d(30) * q.tamanho, u.r.height() * .42f));
                 c.drawText(u.nome, u.r.centerX(), u.r.centerY() - (p.ascent() + p.descent()) / 2, p);
             }
-            if (q == alavanca) {
+            for (Alavanca v : alavancas) if (q == v.q) {
                 float raio = q.r.width() / 2;
                 p.setStyle(Paint.Style.FILL); p.setColor(0xFF101E30); c.drawCircle(q.x, q.y, raio, p);
                 p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(d(1.5f)); p.setColor(0xFF2C4D70); c.drawCircle(q.x, q.y, raio, p);
-                p.setStyle(Paint.Style.FILL); p.setColor(dedo >= 0 && !ajusta ? 0xFF2E9BFF : 0xFF2C4D70); c.drawCircle(q.x + x * raio * .6f, q.y - y * raio * .6f, raio * .45f, p);
+                p.setStyle(Paint.Style.FILL); p.setColor(v.dedo >= 0 ? 0xFF2E9BFF : 0xFF2C4D70); c.drawCircle(q.x + v.x * raio * .6f, q.y - v.y * raio * .6f, raio * .45f, p);
             }
             if (ajusta) {
                 float f = d(4);

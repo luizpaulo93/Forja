@@ -17,4 +17,5 @@ android {
 dependencies {
     api(project(":core"))
     implementation(project(":celular"))   // este aparelho como controle de outro
+    implementation("com.google.zxing:core:3.5.3")   // só o desenho do código QR do controle por IP. Apache 2.0
 }

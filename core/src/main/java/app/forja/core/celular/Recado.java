@@ -14,12 +14,12 @@ import javax.crypto.spec.SecretKeySpec;
  * O que passa entre o celular que é controle e o aparelho onde o jogo roda, em pacotes UDP pequenos na rede da casa. Todo pacote começa com FJC, a versão e o tipo.
  *
  *   PROCURA  celular para todos: quem está com um jogo esperando um celular?
- *   ACHEI    resposta: o nome do aparelho, o do jogo e um número sorteado
+ *   ACHEI    resposta: o nome do aparelho, o do jogo, um número sorteado e, no fim, o desenho dos botões
  *   PEDE     celular para um: quem é, o nome, um número sorteado, e a prova de que já foi aceito antes, se foi
  *   ESPERA   a pessoa ainda não respondeu na tela do jogo
  *   ACEITO   qual jogador ele é e, só na primeira vez, a chave que vale daí em diante
  *   NAO      recusado, ou os lugares já têm dono
- *   MEXE     200 medidas por segundo e os botões, com a assinatura da chave
+ *   MEXE     200 medidas por segundo e os botões, com a assinatura da chave. Num desenho deitado não vão medidas, e no fim vai o segundo direcional
  *   VIVO     do jogo para o celular, duas vezes por segundo, com a assinatura
  *   TCHAU    um dos dois saiu
  *   ECO      o celular pergunta quatro vezes por segundo, e o jogo devolve na hora: é a medida do atraso que aparece na tela do celular. Quem é de antes dele não responde
@@ -35,10 +35,24 @@ public final class Recado {
     static final float POR_FORCA = 400, POR_GIRO = 900;   // 81 m/s² e 36 rad/s cabem em 16 bits
 
     /** Os botões, um bit cada. Cada console dá a eles o nome dele */
-    public static final int A = 1, B = 2, UM = 4, DOIS = 8, MENOS = 16, MAIS = 32, CASA = 64, CIMA = 128, BAIXO = 256, ESQUERDA = 512, DIREITA = 1024, C = 2048, Z = 4096, CENTRALIZA = 8192, ZL = 16384, ZR = 32768, CLIQUE = 65536;
+    public static final int A = 1, B = 2, UM = 4, DOIS = 8, MENOS = 16, MAIS = 32, CASA = 64, CIMA = 128, BAIXO = 256, ESQUERDA = 512, DIREITA = 1024, C = 2048, Z = 4096, CENTRALIZA = 8192, ZL = 16384, ZR = 32768, CLIQUE = 65536, CLIQUE2 = 1 << 21;
+
+    /**
+     * Junto dos botões, em todo pacote: a posição que a pessoa registrou ao entrar (Posicao, 0 sem ela), e qual registro é, de 0 a 3, para o jogo ver um novo. As medidas já vêm
+     * giradas por ela. Um Forja de antes disso não olha estes bits
+     */
+    static final int POSICAO = 17, REGISTRO = 19, DOS_BOTOES = (1 << POSICAO) - 1 | CLIQUE2;
 
     /** Os desenhos de botões que o jogo pede ao celular */
-    public static final int WII = 0, WII_NUNCHUK = 1, WIIU = 2, SWITCH = 3;
+    public static final int WII = 0, WII_NUNCHUK = 1, WIIU = 2, SWITCH = 3, SNES = 4, N64 = 5, GAMECUBE = 6, PS2 = 7, COMPLETO = 8, GAMEPAD = 9;
+    /**
+     * Os que se seguram deitados, com as duas mãos: só botões e direcionais, sem movimento. Os nomes dos botões de cada um:
+     * SNES e COMPLETO (GamePad do Wii U, Pro Controller): X é UM, Y é DOIS, L e R são C e Z. N64: os C são UM (cima), DOIS (baixo), CLIQUE (esquerda) e CLIQUE2 (direita), L e R são C e Z, e o Z é ZL.
+     * GAMECUBE: X é UM, Y é DOIS, L e R são ZL e ZR, e o Z é Z. PS2: ✕ A, ○ B, △ UM, □ DOIS, L1 C, R1 Z, L2 ZL, R2 ZR, L3 CLIQUE, R3 CLIQUE2
+     */
+    public static boolean deitado(int desenho) { return desenho >= SNES && desenho <= GAMEPAD; }
+    /** O celular manda as medidas dos sensores. O GAMEPAD é o único deitado que se mexe: os botões são os do COMPLETO, e as medidas vão nos eixos dele, x para a direita e y para o alto da tela */
+    public static boolean mexe(int desenho) { return !deitado(desenho) || desenho == GAMEPAD; }
 
     static ByteBuffer novo(int tipo) { return ByteBuffer.allocate(MAXIMO).put((byte) 'F').put((byte) 'J').put((byte) 'C').put((byte) VERSAO).put((byte) tipo); }
     static void poe(ByteBuffer b, String s) {

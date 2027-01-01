@@ -65,6 +65,33 @@ object Ponte {
     private var serial: String? = null
     private var dados: File? = null
 
+    /** O celular como controle. A parte que fala com ele mora no app (CelularPs2), que enxerga este módulo e o das telas */
+    interface Celular {
+        /** Quantos celulares este jogo espera, e se um controle ligado é outro jogador */
+        fun quantos(c: Context, serial: String, nome: String): Int
+        fun outroJogador(c: Context, serial: String, nome: String): Boolean
+        fun resumo(c: Context, serial: String, nome: String): String
+        fun titulo(): String
+        fun noMenu(a: Activity, serial: String, nome: String)
+        fun comecou(a: Activity, serial: String, nome: String)
+        fun menu(aberto: Boolean)
+        fun volta()
+        fun para()
+    }
+    private val celular: Celular? by lazy { runCatching { Class.forName("app.forja.ps2.CelularPs2").getField("INSTANCE").get(null) as Celular }.onFailure { Log.w(TAG, "celular: $it") }.getOrNull() }
+    /** Os jogadores que o jogo terá ao ligar, com os controles que já estão ligados */
+    @JvmStatic
+    fun jogadores(controles: Int): Int {
+        val a = MainActivityRuntime.instance; val s = serial
+        val n = if (a == null || s == null) 0 else celular?.quantos(a, s, nome) ?: 0
+        return if (n > 0 && controles > 0 && celular!!.outroJogador(a!!, s!!, nome)) controles + n else maxOf(controles, n)
+    }
+    val tituloDoCelular get() = serial?.let { celular?.titulo() }
+    fun resumoDoCelular(c: Context) = serial?.let { celular?.resumo(c, it, nome) }.orEmpty()
+    fun celularNoMenu() { val a = MainActivityRuntime.instance ?: return; serial?.let { celular?.noMenu(a, it, nome) } }
+    fun celularVolta() { if (ativa && !pagina) celular?.volta() }
+    fun celularPara() { celular?.para() }
+
     /** Antes do onCreate do ARMSX2, que lê as preferências dele: o núcleo já nasce apontado para as pastas do Forja */
     @JvmStatic
     fun antes(a: Activity, i: Intent?) {
@@ -135,6 +162,7 @@ object Ponte {
     /** Outro app na frente, ou a tela apagada: o Android pode encerrar o jogo sem avisar */
     @JvmStatic
     fun saiuDaFrente() {
+        celularPara()
         if (!ativa || pagina || !sujo || !podeGuardar() || !MainActivityRuntime.prefs.getBoolean("autoSaveOnExit", false)) return
         sujo = false
         MainActivityRuntime.guardaPonto { ok -> if (!ok) sujo = true; Log.i(TAG, "ponto exato: " + if (ok) "guardado" else "não foi guardado agora") }
@@ -268,6 +296,8 @@ object Ponte {
             }
         }
         LaunchedEffect(estado, falha) {
+            serial?.let { s -> if (estado == EmuState.RUNNING) celular?.comecou(a, s, nome) else if (estado == EmuState.STOPPED) celular?.para() }
+            celular?.menu(estado != EmuState.RUNNING)
             if (estado == EmuState.RUNNING || estado == EmuState.PAUSED) rodou = true
             else if (estado == EmuState.STOPPED && rodou && falha == null) {
                 delay(1500)   // um reinício passa por parado

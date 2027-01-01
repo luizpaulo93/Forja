@@ -1,0 +1,23 @@
+# A página do controle por IP, no motor do iPhone (WebKit) e no do Android (Chromium)
+name: Página
+on: { push: { branches-ignore: [main], paths: ["core/src/main/resources/app/forja/core/celular/**", "core/src/main/java/app/forja/core/celular/**", "scripts/pagina/**", ".github/workflows/pagina.yml"] }, workflow_dispatch: {} }
+permissions: { contents: write }
+concurrency: { group: "pagina-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  pagina:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          mkdir -p saida/classes /tmp/pw && javac -encoding UTF-8 -d saida/classes core/src/main/java/app/forja/core/celular/*.java core/src/test/java/app/forja/core/celular/Bancada.java && cp -r core/src/main/resources/. saida/classes/
+          cp scripts/pagina/teste.mjs /tmp/pw/ && cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright@1.66.1 && npx playwright install --with-deps webkit chromium >/dev/null
+      - run: cd /tmp/pw && timeout 600 node teste.mjs $GITHUB_WORKSPACE/saida/classes $GITHUB_WORKSPACE/saida/fotos | tee $GITHUB_WORKSPACE/saida/fotos.txt; cp $GITHUB_WORKSPACE/saida/fotos.txt $GITHUB_WORKSPACE/saida/fotos/resultado.txt
+      - name: Guarda as fotos no rascunho
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          tar czf telas-pagina.tgz -C saida --transform s,^fotos,telas, fotos
+          T=compilacao-${GITHUB_REF_NAME//\//-}; gh release view $T >/dev/null 2>&1 || gh release create $T --draft --title $T --notes "Arquivos da compilação"; gh release upload $T telas-pagina.tgz --clobber

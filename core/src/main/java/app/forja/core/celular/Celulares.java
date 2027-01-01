@@ -25,8 +25,8 @@ public final class Celulares {
         final NaMao mao = new NaMao();
         String quem, nome = "", de;
         byte[] pediu, chave, daVez, respostaNova;
-        int ultimo, botoes;
-        float x, y;
+        int ultimo, botoes, registro;
+        float x, y, x2, y2;
         boolean ligado;
         long visto;
         volatile boolean semFila;
@@ -58,6 +58,9 @@ public final class Celulares {
     /** O direcional de toque, de -1 a 1, para a direita e para cima */
     public synchronized float x(int j) { return um[j].ligado ? um[j].x : 0; }
     public synchronized float y(int j) { return um[j].ligado ? um[j].y : 0; }
+    /** O segundo direcional, só nos desenhos deitados */
+    public synchronized float x2(int j) { return um[j].ligado ? um[j].x2 : 0; }
+    public synchronized float y2(int j) { return um[j].ligado ? um[j].y2 : 0; }
     public float folgaMs(int j) { return um[j].mao.folgaMs(); }
 
     /** Como os sensores do celular medem: aceleração em m/s², com a gravidade junto, e giro em rad/s; x para a direita, y para o topo, z para fora da tela */
@@ -88,7 +91,7 @@ public final class Celulares {
             ByteBuffer b = ByteBuffer.wrap(p, 0, n);
             ((java.nio.Buffer) b).position(5);   // no Android 13, o do ByteBuffer não existe
             switch (t) {
-                case PROCURA: { ByteBuffer r = novo(ACHEI).put(sorteado); poe(r, aparelho); poe(r, jogo); return pronto(r); }
+                case PROCURA: { ByteBuffer r = novo(ACHEI).put(sorteado); poe(r, aparelho); poe(r, jogo); return pronto(r.put((byte) desenho)); }
                 case PEDE: return pede(p, n, b, de, nanos);
                 case MEXE: return mexe(p, n, b, de, nanos);
                 case ECO: {
@@ -128,7 +131,7 @@ public final class Celulares {
                 if (u == null) return pronto(novo(NAO).put((byte) CHEIO));
                 byte[] chave = guardada;
                 if (!provou) { chave = new byte[16]; sorte.nextBytes(chave); perguntado = null; }
-                u.quem = quem; u.nome = nome; u.de = de; u.pediu = vez; u.chave = chave; u.daVez = daVez(chave, sorteado, vez); u.ultimo = 0; u.botoes = 0; u.x = u.y = 0; u.ligado = true; u.visto = nanos;
+                u.quem = quem; u.nome = nome; u.de = de; u.pediu = vez; u.chave = chave; u.daVez = daVez(chave, sorteado, vez); u.ultimo = 0; u.botoes = 0; u.registro = 0; u.x = u.y = u.x2 = u.y2 = 0; u.ligado = true; u.visto = nanos;
                 u.mao.recomeca();
                 ByteBuffer x = novo(ACEITO).put((byte) numero(u)).put((byte) desenho).put((byte) (provou ? 0 : 1));
                 if (!provou) x.put(chave);
@@ -166,7 +169,8 @@ public final class Celulares {
     private byte[] mexe(byte[] p, int n, ByteBuffer b, String de, long nanos) {
         Um u = de(p, n, de);
         if (u == null) return null;
-        int numero = b.getInt(), bot = b.getInt();
+        int numero = b.getInt(), bot = b.getInt(), registro = bot >>> POSICAO & 15;
+        bot &= DOS_BOTOES;
         float x = b.get() / 127f, y = b.get() / 127f;
         int k = b.get();
         if (k < 0 || k > MEDIDAS) return null;
@@ -177,12 +181,15 @@ public final class Celulares {
             t[i] = base + (b.getInt() & 0xffffffffL) * 1000;
             for (int e = 0; e < 6; e++) m[i][e] = b.getShort() / (e < 3 ? POR_FORCA : POR_GIRO);
         }
+        float x2 = 0, y2 = 0;
+        if (b.remaining() == SELO + 2) { x2 = b.get() / 127f; y2 = b.get() / 127f; }
         synchronized (this) {
             if (!u.ligado) return null;
             u.visto = nanos;
+            if (numero > u.ultimo && registro != u.registro) { u.registro = registro; u.mao.registra(registro & 3); }
             if (numero > u.ultimo) {   // os botões, só do pacote mais novo; as medidas se arrumam pela hora
                 if ((bot & CENTRALIZA) != 0 && (u.botoes & CENTRALIZA) == 0) u.mao.centraliza();
-                u.ultimo = numero; u.botoes = bot; u.x = Math.max(-1, x); u.y = Math.max(-1, y);
+                u.ultimo = numero; u.botoes = bot; u.x = Math.max(-1, x); u.y = Math.max(-1, y); u.x2 = Math.max(-1, x2); u.y2 = Math.max(-1, y2);
             }
         }
         u.mao.chega(t, m, k, nanos);
@@ -196,7 +203,7 @@ public final class Celulares {
             for (Um u : um) {
                 if (!u.ligado) continue;
                 if (nanos - u.visto > 3_000_000_000L) { u.ligado = false; mudou = true; continue; }
-                if (nanos - u.visto > 400_000_000L) { u.botoes = 0; u.x = u.y = 0; }
+                if (nanos - u.visto > 400_000_000L) { u.botoes = 0; u.x = u.y = u.x2 = u.y2 = 0; }
                 manda.accept(u.de, selado(novo(VIVO).put((byte) numero(u)).put((byte) desenho).putLong(nanos), u.daVez));
             }
         }

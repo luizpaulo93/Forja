@@ -71,8 +71,13 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     boolean mouse() { return false; }
     /** Quantos controles este console aceita ao mesmo tempo */
     int jogadores() { return 4; }
-    /** Um controle ligou ou desligou */
+    /** Um controle ou um celular ligou ou desligou */
     void controles() { }
+    /** Os botões do celular (app.forja.core.celular.Recado) e os do núcleo, e o desenho que aparece nele */
+    abstract int[][] botoesDoCelular();
+    abstract int desenhoDoCelular();
+    /** O direcional de toque do celular, na linha da tela; x para a direita, y para cima */
+    void alavancaDoCelular(int j, float x, float y) { }
 
     final Handler mao = new Handler(Looper.getMainLooper());
     private final ExecutorService disco = Executors.newSingleThreadExecutor();
@@ -170,6 +175,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         aplica();
         trapacas();
         estados.gira();
+        celularMudou();
         if (retoma && v("retoma", "1").equals("1")) retoma(jogo);
         desde = System.currentTimeMillis();
         mao.postDelayed(relogio, 1000);
@@ -241,6 +247,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
 
     private boolean temControle() {
         for (int id : InputDevice.getDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (Controles.ehControle(d) && d.isExternal()) return true; }
+        for (boolean b : comFone) if (b) return true;
         return Controles.quantos() > 0;
     }
     private void mostraToque() { String v = v("toque", "auto"); toque.setVisibility(v.equals("nao") || v.equals("auto") && temControle() ? View.INVISIBLE : View.VISIBLE); }
@@ -248,6 +255,52 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     // ---- De segundo em segundo: o tempo jogado, o ponto de volta e a medida do Automático ----
 
     int segundos;
+    // ---- O celular como controle: o jogador de cada um é o do lugar dele, e a pessoa liga e desliga no menu ----
+
+    private app.forja.movimento.CenaCelular cena;
+    private app.forja.tela.ComCelular.Escolha celular;
+    private final int[] fones = new int[5];
+    private final boolean[] comFone = new boolean[5];
+    final app.forja.core.Pastas.Console qual() { return processo().equals("n64") ? app.forja.core.Pastas.Console.N64 : app.forja.core.Pastas.Console.SNES; }
+
+    private final app.forja.movimento.Console fone = new app.forja.movimento.Console() {
+        private final float[][] antes2 = new float[4][2];
+        @Override public void manda(app.forja.core.celular.Celulares j, long nanos) { }
+        @Override public boolean getNaHora() { return true; }   // um botão que chega vai já ao jogo
+        @Override public int desenho() { return desenhoDoCelular(); }
+        @Override public void ligados(boolean[] l) { mao.post(() -> { java.util.Arrays.fill(comFone, false); System.arraycopy(l, 0, comFone, 0, l.length); controles(); mostraToque(); }); }
+        @Override public void celular(int j, int antes, int agora, float x, float y, float x2, float y2) {
+            if (antes != agora) {
+                int b = 0;
+                for (int[] q : botoesDoCelular()) if ((agora & q[0]) != 0) b |= 1 << q[1];
+                int v = b;
+                mao.post(() -> { fones[j] = v; junta(); });
+            }
+            if (x != antes2[j][0] || y != antes2[j][1]) { antes2[j][0] = x; antes2[j][1] = y; mao.post(() -> { if (aberto) alavancaDoCelular(j, x, y); }); }
+        }
+    };
+
+    /** O jogo abriu, ou a escolha mudou no menu: a cena de antes sai, e a de agora entra */
+    void celularMudou() {
+        if (cena != null) { cena.fecha(); cena = null; }
+        celular = app.forja.tela.ComCelular.escolha(this, qual(), chave, nome);
+        java.util.Arrays.fill(comFone, false);
+        larga();
+        if (celular != null) {
+            Log.i(TAG, "celular: " + processo() + ", " + celular.pessoas + " com celular, controle " + (celular.ajuda ? "ajuda" : "outro jogador"));
+            cena = new app.forja.movimento.CenaCelular(this, celular, nome == null ? "" : nome, fone);
+            cena.menu(menuAberto);
+            if (naFrente) cena.volta();
+        }
+        controles(); mostraToque();
+    }
+    /** Quantos jogadores há agora, com controle ou com celular */
+    int quantosJogam() {
+        int n = Controles.quantos(), f = 0;
+        for (boolean b : comFone) if (b) f++;
+        return celular == null ? n : celular.ajuda ? Math.max(n, f) : n == 0 ? f : n + celular.pessoas;
+    }
+
     private final Runnable relogio = new Runnable() {
         @Override public void run() {
             if (fim) return;
@@ -304,10 +357,11 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     @Override public void onDisplayRemoved(int i) { }
     @Override public void onDisplayChanged(int i) { if (aberto) Motor.taxaDaTela(taxa()); }
 
-    @Override protected void onResume() { super.onResume(); naFrente = true; some(); mostraToque(); if (aberto && meu && !menuAberto) Motor.pausa(false); }
+    @Override protected void onResume() { super.onResume(); naFrente = true; some(); mostraToque(); if (cena != null) cena.volta(); if (aberto && meu && !menuAberto) Motor.pausa(false); }
     @Override protected void onPause() {
         super.onPause();
         naFrente = false;
+        if (cena != null) cena.para();
         if (aberto && !fim) { larga(); Motor.pausa(true); ponto(true); }   // o Android pode encerrar o app daqui em diante
     }
     @Override protected void onNewIntent(Intent i) {
@@ -330,6 +384,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     void sai() {
         if (fim) return;
         fim = true;
+        if (cena != null) { cena.fecha(); cena = null; }
         app.forja.tela.AbertoMais.fechou(this, processo());
         if (aberto) { Motor.pausa(true); ponto(true); aberto = false; Motor.fecha(); }
         finish();
@@ -349,6 +404,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     void abreMenu() {
         if (!aberto || menuAberto) { if (menuAberto) menu.volta(); return; }
         menuAberto = true;
+        if (cena != null) cena.menu(true);
         larga();
         Motor.pausa(true);
         menu = new MenuRetro(this);
@@ -356,6 +412,7 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     }
     void fechouMenu() {
         menuAberto = false;
+        if (cena != null) cena.menu(false);
         aplica();
         some();
         if (naFrente && meu && !fim) Motor.pausa(false);
@@ -391,7 +448,11 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     // ---- Controles ----
 
     /** Um jogador por controle, na mesma ordem em todos os consoles; a tela e o teclado são sempre do jogador 1 */
-    private int jogador(InputDevice d) { return d == null ? 0 : Math.max(0, Controles.vaga(d.getId())); }
+    private int jogador(InputDevice d) {
+        int v = d == null ? -1 : Controles.vaga(d.getId());
+        if (v >= 0 && celular != null && !celular.ajuda) v += celular.pessoas;   // os lugares da frente são dos celulares
+        return Math.max(0, Math.min(4, v));
+    }
     private final android.hardware.input.InputManager.InputDeviceListener aparelhos = new android.hardware.input.InputManager.InputDeviceListener() {
         @Override public void onInputDeviceAdded(int id) {
             boolean tinha = Controles.quantos() > 0;
@@ -403,7 +464,8 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
         }
         @Override public void onInputDeviceRemoved(int id) {
             Controles.saiu(id);
-            for (int j = 0; j < jogadores(); j++) if (Controles.em(j) == null) {   // nenhum botão fica preso no controle que caiu
+            int frente = celular != null && !celular.ajuda ? celular.pessoas : 0;
+            for (int j = 0; j < jogadores(); j++) if (j < frente || Controles.em(j - frente) == null) {   // nenhum botão fica preso no controle que caiu
                 teclas.delete(j); eixos.delete(j); if (aberto) Motor.eixos(j, 0, 0, 0, 0); }
             junta(); controles(); mostraToque();
         }
@@ -442,9 +504,9 @@ abstract class JogoRetro extends Activity implements app.forja.tela.Ajuda.DeCons
     static int hat(float x, float y) { return (x < -.5f ? 1 << Toque.ESQ : x > .5f ? 1 << Toque.DIR : 0) | (y < -.5f ? 1 << Toque.CIMA : y > .5f ? 1 << Toque.BAIXO : 0); }
 
     /** Nenhum botão fica preso ao sair da frente */
-    void larga() { toque.solta(); teclas.clear(); eixos.clear(); junta(); for (int j = 0; j < 5; j++) Motor.eixos(j, 0, 0, 0, 0); }
+    void larga() { toque.solta(); teclas.clear(); eixos.clear(); java.util.Arrays.fill(fones, 0); junta(); for (int j = 0; j < 5; j++) Motor.eixos(j, 0, 0, 0, 0); }
 
-    private void junta() { if (aberto) for (int j = 0; j < 5; j++) Motor.botoes(j, teclas.get(j) | eixos.get(j) | (j == 0 ? toques : 0)); }
+    private void junta() { if (aberto) for (int j = 0; j < 5; j++) Motor.botoes(j, teclas.get(j) | eixos.get(j) | fones[j] | (j == 0 ? toques : 0)); }
 
     // O mouse do Super Nintendo: o dedo que arrasta fora dos botões move, um toque curto clica, dois dedos fazem o botão direito
     private float ux, uy; private long quandoTocou; private boolean arrastou;

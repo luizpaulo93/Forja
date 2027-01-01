@@ -208,7 +208,7 @@ public final class GamePage {
             if (!wide) phoneTop(a, p, f);
             ForjaMontado.naPagina(a, p, f, falta);
             hub(a, p, got, f, wide);
-            app.forja.tela.ComCelular.cartao(a, p, app.forja.core.Pastas.Console.SWITCH, f.titleId, f.name, f.again);   // Forja: só nos jogos de movimento
+            app.forja.tela.ComCelular.cartao(a, p, app.forja.core.Pastas.Console.SWITCH, f.titleId, f.name, f.again);   // Forja
         } else areaPage(a, p, got, f, area, wide);
         watchFocus(a);
         boolean enter = entering;

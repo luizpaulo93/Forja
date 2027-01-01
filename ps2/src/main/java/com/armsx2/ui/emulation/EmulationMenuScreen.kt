@@ -923,6 +923,10 @@ private fun SessionPane(state: EmulationMenuUiState, viewModel: EmulationMenuVie
             if (MainActivityRuntime.fastForwardToggleActive) Success else null,
             key = "fastForward",
         ) { MainActivityRuntime.instance?.toggleFastForward(); viewModel.resume() },
+        MenuAction(app.forja.ps2.Ponte.tituloDoCelular ?: "Celular como controle", app.forja.ps2.Ponte.resumoDoCelular(context), "✆", null, key = "celular") {   // Forja
+            app.forja.ps2.Ponte.celularNoMenu()
+            viewModel.resume()
+        },
         MenuAction(str("memcard.restart"), str("action.reset"), "↻", null, key = "restart", action = MainActivityRuntime::restart),
         MenuAction(str("action.swapDisc"), str("action.swapDisc.detail"), "⏏", null, key = "swapDisc", action = DiscSwap::open),
         // Here and not only in Settings > Renderer, where it sat at the bottom of a long page:
