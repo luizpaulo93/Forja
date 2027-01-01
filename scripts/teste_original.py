@@ -43,13 +43,14 @@ def saves_no_cartao():
     P = f"/data/data/{PAC}/shared_prefs/peanuts.xml"; X = a.sh(f"find /storage/emulated/0/Android/data/{PAC}/files /data/data/{PAC}/files -type d -path '*saves/{W}' 2>/dev/null | head -1", ok=False).strip()
     pref = lambda n: (re.findall(rf'name="{n}">([^<]*)', a.sh(f"cat {P}", ok=False)) or [""])[0]
     def poe(n, v): a.sh(f"am force-stop {PAC}"); a.sh(f"sed -i '/name=\"{n}\"/d; s#</map>#<string name=\"{n}\">{v}</string></map>#' {P}")
+    a.sh(f"am force-stop {PAC}"); a.sh(f"sed -i '/name=\"save_{W}\"/d' /data/data/{PAC}/shared_prefs/launcher.xml", ok=False)   # sem pasta própria de saves, como um jogo que já usava a do cartão
     poe("save_dir", "/storage/26E2-CC6D/Forja/Saves"); switch(); pagina_do_jogo(); a.toca("Jogar|Corrigir a pasta dos saves", False, 5)
     a.confere("saves-sem-cartao", "O cartão com os saves não está no aparelho", "Jogar com os do aparelho", "Tentar de novo"); a.toca("Jogar com os do aparelho", False, 8); a.foto("saves-do-aparelho")
     certo("saves: valem os do aparelho", pref("save_dir") == ""); certo("saves: a pasta do cartão fica lembrada", pref("save_dir_cartao").endswith("26E2-CC6D/Forja/Saves")); certo("saves: o aviso não volta", not any("não está no aparelho" in x and "saves" in x for x in a.textos()))
     V = "/storage/emulated/0/CartaoQueVoltou"; a.sh(f"mkdir -p {V}/{W}; echo do-cartao > {V}/{W}/save.bin"); h = a.sha(f"{V}/{W}/save.bin"); poe("save_dir_cartao", V); a.abre(20)
     a.confere("saves-cartao-voltou", "O cartão com os saves voltou", "Usar os do cartão", "Ficar com os do aparelho"); a.toca("Usar os do cartão", False, 8); a.foto("saves-juntou"); a.toca("OK", False, 5)
     if any("Dois saves diferentes" in x for x in a.textos()): a.foto("saves-dois"); a.toca("Manter o mais novo", False, 6); a.toca("OK", False, 4)
-    certo("saves: voltam os do cartão", pref("save_dir") == V and pref("save_dir_cartao") == ""); certo("saves: o do cartão ficou inteiro", a.sha(f"{V}/{W}/save.bin") == h)
+    certo("saves: o jogo não ganhou pasta própria no meio", f'save_{W}' not in a.sh(f"cat /data/data/{PAC}/shared_prefs/launcher.xml", ok=False)); certo("saves: voltam os do cartão", pref("save_dir") == V and pref("save_dir_cartao") == ""); certo("saves: o do cartão ficou inteiro", a.sha(f"{V}/{W}/save.bin") == h)
     a.sh(f"am force-stop {PAC}"); a.sh(f"sed -i '/name=\"save_dir\"/d' {P}; rm -r {V}"); diz(f"      no aparelho: {X or 'sem save ainda'}")
 def solta(d): a.sh(f"mkdir -p '{d}'"); [a.adb("push", "mentira/jogo/" + f, d + "/") for f in sorted(os.listdir("mentira/jogo"))]
 

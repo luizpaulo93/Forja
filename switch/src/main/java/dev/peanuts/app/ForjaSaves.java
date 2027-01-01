@@ -18,6 +18,7 @@ public final class ForjaSaves {
             if (!a.isDirectory() && !antes.equals(saves.getPath()) && antes.contains("[" + titleId.toUpperCase(java.util.Locale.ROOT) + "]")) Prefs.folder(c, "save_" + titleId, saves.getPath());
             return;
         }
+        if (dev.peanuts.PeanutsPrefs.savesNoCartao(c) != null) return;   // jogando com os do aparelho até o cartão voltar: uma pasta própria agora deixaria de fora o save do cartão
         if (dev.peanuts.PeanutsPrefs.saveDir(c) != null || SavesFolder.holds(AppStorage.appSave(c, titleId))) return;
         Prefs.folder(c, "save_" + titleId, saves.getPath());
     }
