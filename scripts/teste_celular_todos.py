@@ -152,6 +152,7 @@ def muitas_entradas(nome, proc, ve, bom, vezes=12):
         t = __import__("threading").Thread(target=lambda: saiu.extend(p.stdout), daemon=True); t.start(); fim = time.time() + 70; v = None
         while time.time() < fim and p.poll() is None and not any("apertado" in x for x in saiu): time.sleep(.3)
         if any("apertado" in x for x in saiu):
+            time.sleep(13)   # o aviso com o código QR sai da frente do jogo
             for k in range(3):
                 v = ve(f"{nome}-{motor}-{k}")
                 if bom(v): break
