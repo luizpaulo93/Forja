@@ -415,8 +415,11 @@ def camera_wii(parte):
         # aqui a câmera lê uma imagem a cada 3 segundos, e o giro é um pulso curto entre duas: basta ver o de um dos dois
         if gira and max(gira) < 8: falhas.append("camera-wii: o giro não chegou")
     if "uma" not in parte and not any(acha("Vejo vocês dois", False) or time.sleep(4) for _ in range(5)): falhas.append("camera-wii: não viu as duas pessoas")
+    # a mão não leva o ponteiro: sem dedo nem direcional, ele fica no meio
+    o = [(time.sleep(4), azul(tira(f"camera-wii-sem-mira-{k}")))[1] for k in range(4)]; diz(f"ponteiro sem ninguém apontar: {o}")
+    if any(p and max(abs(p[0] - .5), abs(p[1] - .5)) > .12 for p in o): falhas.append(f"camera-wii: a câmera ainda leva o ponteiro: {o}")
     # a mão da foto está torta: a mira tem de contar o mesmo giro que a gravidade, senão o jogo a larga
-    f = tira("camera-wii-mira"); diz(f"mira da mão: {azul(f)}"); H = quadro(f)[0].height; e, _, d, _ = quadro(f)[1]; v = []
+    f = tira("camera-wii-mira"); H = quadro(f)[0].height; e, _, d, _ = quadro(f)[1]; v = []
     for x in (.30, .65):
         # o dedo fica parado, e a mira tem de chegar: neste Android sem folga o jogo anda poucas imagens por segundo, então ela é olhada até parar de andar
         X = int(e + x * (d - e)); q = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 28000"]); o = []
@@ -562,6 +565,48 @@ def celular():
     j.fim = True
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: controle", l) or "FATAL EXCEPTION" in l][-20:]))
 
+def celular_camera():
+    """A câmera e um celular no mesmo Wii Remote: a força vem do corpo, com o celular largado, e o ponteiro e os botões, do celular"""
+    import celular_de_mentira as C, math, statistics
+    J = "Prova Wii Sports"
+    if not os.path.isfile(f"{PROVAS}/{J}.dol"): falhas.append("juntos: a prova não compilou"); return
+    sh(f"mkdir -p '{D}/Wii/Jogos'"); adb("push", f"{PROVAS}/{J}.dol", D + "/Wii/Jogos/", t=300); sh(f"pm grant {PAC} android.permission.CAMERA", ok=False)
+    recomeca(); toca("Wii", False, 3); procura(12); toca(J + ", Wii", espera=4); toca("Jogar com o celular", espera=3); toca("Jogar com a câmera", espera=3)
+    confere("juntos-pagina", "Celulares", "Pessoas na frente da câmera", "Resposta da câmera", "Controle ligado")
+    recomeca(); toca("Wii", False, 3); toca(J + ", Wii", espera=4); toca("Jogar", False, 45)
+    if not jogo_na_tela("dolphin"): return
+    adb("emu", "sensor", "set", "acceleration", "9.81:0:0"); time.sleep(20); foto("juntos-espera")
+    if not any("Esperando o celular" in t for t in textos()): falhas.append("juntos: o jogo não espera o celular")
+    if PAC not in cameras(): falhas.append("juntos: a câmera não está em uso")
+    adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); ponte.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")
+    c = C.Celular(); feito = []
+    def olha():
+        if not feito and any("como controle?" in x for x in textos()): feito.append(1); toca("Usar|USAR", False, 1)
+    if not (c.acha(30) and c.pede(90, olha)): falhas.append("juntos: o celular não entrou"); return
+    time.sleep(5); foto("juntos-ligado")
+    for k in range(20):
+        im = quadro(tira(f"juntos-liga-{k:02d}"))
+        if cor(im, 60, 455)[0] > 128: break
+        c.botoes = C.BITS["A"]; time.sleep(8); c.botoes = 0; time.sleep(4)
+    # largado, ele não marca mudança nenhuma: a que aparece é a do corpo
+    v = []
+    for k in range(18): im = quadro(tira(f"juntos-corpo-{k:02d}")); v.append([cor(im, x, 350)[0] for x in (60, 120, 180)])
+    s = [statistics.pstdev(q[i] for q in v) for i in range(3)]; diz(f"força com o celular largado: {v}, muda {s}")
+    if max(s) < .5: falhas.append("juntos: a força do corpo não chegou com o celular ligado")
+    im = quadro(tira("juntos-a-solto")); solto = min(cor(im, 460, 350)[:2]); c.botoes = C.BITS["A"]; time.sleep(9); im = quadro(tira("juntos-a")); aperta = min(cor(im, 460, 350)[:2]); c.botoes = C.BITS["centro"]; time.sleep(1); c.botoes = 0
+    diz(f"A: {solto}, {aperta}")
+    if solto >= 180 or aperta < 180: falhas.append("juntos: o A do celular não chegou")
+    # na mão ele nunca para de todo
+    treme = lambda t: .2 * math.cos(10 * t); r = []
+    for nome, g in (("meio", 0), ("direita", -6), ("esquerda", 12)):
+        t0 = time.monotonic(); c.mexe = lambda t: (0, 0, 9.81, 0, 0, treme(t) + (math.radians(g) if time.monotonic() - t0 < 1 else 0)); time.sleep(10); o = []
+        for k in range(5): o.append(azul(tira(f"juntos-mira-{nome}-{k}"))); time.sleep(3)
+        r.append([p[0] for p in o if p]); diz(f"      mira {nome}: {o}")
+    if not all(r) or not statistics.median(r[2]) + .05 < statistics.median(r[0]) < statistics.median(r[1]) - .05: falhas.append(f"juntos: o ponteiro não seguiu o celular: {r}")
+    c.sai(); time.sleep(6); foto("juntos-saiu"); volta(); time.sleep(3); sh("input keyevent 3"); time.sleep(5); ponte.kill()
+    if PAC in cameras(): falhas.append("juntos: a câmera continuou ligada fora do jogo")
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (celular|movimento)", l) or "FATAL EXCEPTION" in l][-40:]))
+
 def quatro_celulares():
     """Quatro celulares de uma vez, cada um um jogador: no Wii e no Wii U com um programa de teste, e no Switch só o motor, porque nenhum jogo roda aqui"""
     import celular_de_mentira as C
@@ -673,6 +718,7 @@ try:
     if P == "camera": camera(); motor_da_switch()
     if P.startswith("camera-wii"): camera_wii(P)
     if P == "celular": celular()
+    if P == "celular-camera": celular_camera()
     if P == "celular-quatro": quatro_celulares()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = D + "/Super Nintendo/Jogos", D + "/Nintendo 64/Jogos"

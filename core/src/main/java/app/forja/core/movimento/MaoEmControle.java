@@ -15,15 +15,29 @@ public final class MaoEmControle {
     static final float G = 9.80665f, MAXIMO = 3.6f, GIRO_MAXIMO = 34;   // os sensores de verdade também param por aí: o acelerômetro do Wii Remote, em g, e o giroscópio, em rad/s
 
     private final int lado;   // 0, mão esquerda da pessoa; 1, direita
-    static Previsor.Jeito FORCA = new Previsor.Jeito(11, 1.33, 9.6e5, 0.0062), FUNDO = new Previsor.Jeito(11, 1.33, 9.6e5, 0.0186);
+    /**
+     * Entre demorar menos e tremer menos não há como ter tudo: a força é a segunda derivada de pontos que tremem. Numa dança simulada, com 1,2 pixel de tremor e a câmera a 30 leituras por segundo
+     * e 100 ms, a força chega 178 ms depois do braço na FIRME, 164 na EQUILIBRADA e 139 na RAPIDA; a 45 por segundo e 60 ms, em 131, 119 e 101. Parada, ela treme 0,011, 0,017 e 0,049 g
+     */
+    public enum Resposta {
+        FIRME(11, 1.33, 9.6e5, 0.6, 0.5, 0.6), EQUILIBRADA(8, 0.9, 3.7e5, 1, 1, 0.8), RAPIDA(8, 0.5, 3.7e5, 1, 1, 0.8);
+        final Previsor.Jeito forca, fundo;
+        /** Quanto do atraso da câmera a conta adianta, na força e na direção; e, em m/s, o tamanho de um gesto que passa inteiro */
+        final double adiantaForca, adianta, rapidez;
+        Resposta(double ritmo, double perda, double tranco, double adiantaForca, double adianta, double rapidez) {
+            forca = new Previsor.Jeito(ritmo, perda, tranco, 0.0062); fundo = new Previsor.Jeito(ritmo, perda, tranco, 0.0186);
+            this.adiantaForca = adiantaForca; this.adianta = adianta; this.rapidez = rapidez;
+        }
+    }
+    private final Resposta resposta;
     static Previsor.Jeito ANTEBRACO = new Previsor.Jeito(17, 0.5, 2e6, 0.06), POLEGAR = new Previsor.Jeito(17, 0.5, 2e6, 0.4);
-    /** Quanto do atraso da câmera a conta adianta: a direção se prevê bem; a força, que muda depressa, só em parte. Mais do que LONGE segundos, ninguém adivinha */
-    static double ADIANTA = 0.5, ADIANTA_FORCA = 0.6, LONGE = 0.16, CALMA = 2, VOLTA = 0.1;
+    /** Mais do que LONGE segundos, ninguém adivinha */
+    static double LONGE = 0.16, CALMA = 2, VOLTA = 0.1;
     /** Parada ou devagar, o que sobra na conta é o tremor dos pontos: a direção anda com calma, em VOLTA_PARADA segundos, e a força fica na gravidade. Um gesto acima destes tamanhos passa inteiro */
-    static double VOLTA_PARADA = 0.4, ANGULO = 0.35, RAPIDEZ = 0.6, ROLA = 2;
-    private final Previsor[] lugar = {new Previsor(FORCA), new Previsor(FORCA), new Previsor(FUNDO)};
+    static double VOLTA_PARADA = 0.4, ANGULO = 0.35, ROLA = 2;
+    private final Previsor[] lugar;
     private final Previsor[] ponta = {new Previsor(ANTEBRACO), new Previsor(ANTEBRACO), new Previsor(ANTEBRACO)}, dedos = {new Previsor(POLEGAR), new Previsor(POLEGAR), new Previsor(POLEGAR)};
-    private final Previsor[][] todos = {lugar, ponta, dedos};
+    private final Previsor[][] todos;
     private float escala;   // metros por pixel, na distância em que a pessoa está
     private final float[] frente = {0, 0, 1}, cima = {0, 1, 0};
     private long antes = Long.MIN_VALUE;
@@ -50,7 +64,12 @@ public final class MaoEmControle {
         void zera() { tem = 0; }
     }
 
-    public MaoEmControle(boolean direita) { lado = direita ? 1 : 0; }
+    public MaoEmControle(boolean direita) { this(direita, Resposta.FIRME); }
+    public MaoEmControle(boolean direita, Resposta r) {
+        lado = direita ? 1 : 0; resposta = r;
+        lugar = new Previsor[] {new Previsor(r.forca), new Previsor(r.forca), new Previsor(r.fundo)};
+        todos = new Previsor[][] {lugar, ponta, dedos};
+    }
 
     /** A mão está na imagem e dá para confiar nela */
     public static boolean ve(AchaCorpo.Corpo c, boolean direita) {
@@ -118,14 +137,14 @@ public final class MaoEmControle {
         double dt = ultimaSaida == Long.MIN_VALUE ? 1 : Math.max(0, (nanos - ultimaSaida) / 1e9), idade = antes == Long.MIN_VALUE ? 0 : Math.max(0, Math.min(LONGE, (nanos - antes) / 1e9));
         ultimaSaida = nanos;
         if (dt == 0) return;
-        float[] w = comDirecao ? aponta(idade * ADIANTA, dt) : new float[3];
+        float[] w = comDirecao ? aponta(idade * resposta.adianta, dt) : new float[3];
 
-        double[][] passo = FORCA.passo(idade * ADIANTA_FORCA), fundo = FUNDO.passo(idade * ADIANTA_FORCA);
+        double[][] passo = resposta.forca.passo(idade * resposta.adiantaForca), fundo = resposta.fundo.passo(idade * resposta.adiantaForca);
         float[] forca = {(float) lugar[0].depois(passo, 2), (float) lugar[1].depois(passo, 2), (float) lugar[2].depois(fundo, 2)}, esquerda = vetorial(cima, frente);
         double mexe = 0;
         for (int a = 0; a < 3; a++) { double peso = a < 2 ? 1 : 0.1; mexe += peso * (Math.pow(lugar[a].depois(a < 2 ? passo : fundo, 1), 2) + Math.pow(forca[a] / 11, 2)); }   // a profundidade treme três vezes mais
         gesto = Math.max(mexe, gesto * Math.exp(-dt / 0.06));
-        double limiar = Math.pow(RAPIDEZ * tremeLugar.vezes, 4), vale = gesto * gesto / (gesto * gesto + limiar);
+        double limiar = Math.pow(resposta.rapidez * tremeLugar.vezes, 4), vale = gesto * gesto / (gesto * gesto + limiar);
         for (int a = 0; a < 3; a++) forca[a] *= (float) vale;
         forca[1] += G;
         float[][] eixo = {esquerda, cima, frente};

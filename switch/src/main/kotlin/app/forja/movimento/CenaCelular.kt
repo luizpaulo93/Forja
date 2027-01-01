@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap
 class CenaCelular(private val a: Activity, private val e: Camera.Escolha, private val jogo: String, private val console: Cena.Console) : Cena, Celulares.Dono {
     private val guardados = File(a.filesDir, "celulares.properties")
     private val desenho get() = console.desenho()
-    val celulares = Celulares(e.pessoas, Settings.Global.getString(a.contentResolver, Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL, jogo, desenho, this)
+    val celulares = Celulares(e.celulares, Settings.Global.getString(a.contentResolver, Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL, jogo, desenho, this)
     private val pilula = TextView(a).apply {
         setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); gravity = Gravity.CENTER; maxWidth = dp(460)
         setPadding(dp(16), dp(8), dp(16), dp(8)); isFocusable = false
@@ -51,7 +51,8 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
     @Volatile private var descansa = false
     private val enderecos = ConcurrentHashMap<String, InetSocketAddress>()
 
-    init { a.addContentView(pilula, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) }) }
+    init { a.addContentView(pilula, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, (if (e.juntos()) Gravity.BOTTOM else Gravity.TOP) or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10); bottomMargin = dp(10) }   // com a câmera, o alto é do cartão dela
+       ) }
     private fun dp(v: Int) = Math.round(v * a.resources.displayMetrics.density)
 
     override fun menu(aberto: Boolean) { descansa = aberto; a.runOnUiThread { mostra() } }
@@ -78,7 +79,7 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
         Thread { celulares.tchau { q, p -> manda(s, q, p) }; s.close() }.start()
         runCatching { wifi?.release() }; runCatching { todos?.release() }; wifi = null; todos = null
         a.runOnUiThread { runCatching { pergunta?.dismiss() }; pergunta = null }
-        console.ligados(BooleanArray(e.pessoas))
+        console.ligados(BooleanArray(e.celulares))
     }
 
     /** O Nunchuk entrou ou saiu: os botões do celular mudam junto */
@@ -111,7 +112,7 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
 
     private fun entrega() {
         runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY) }
-        val antes = IntArray(e.pessoas)
+        val antes = IntArray(e.celulares)
         var anotei = System.nanoTime()
         try {
             while (!Thread.interrupted()) {
@@ -146,27 +147,28 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
             .setPositiveButton("Usar") { _, _ -> celulares.responde(quem, true) }.setNegativeButton("Não") { _, _ -> celulares.responde(quem, false) }.setCancelable(false).show()
     }
     override fun mudou() {
-        val l = BooleanArray(e.pessoas) { celulares.ligado(it) }
+        val l = BooleanArray(e.celulares) { celulares.ligado(it) }
         Log.i("Forja", "celular: ligados ${l.toList()}")
         a.runOnUiThread { console.ligados(l); mostra() }
     }
 
     private fun mostra() {
-        val falta = (0 until e.pessoas).filter { !celulares.ligado(it) }
+        val falta = (0 until e.celulares).filter { !celulares.ligado(it) }
         pilula.removeCallbacks(some)
         pilula.visibility = if (descansa) View.GONE else View.VISIBLE
         if (falta.isEmpty()) {
-            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle. Aponte o topo dele para a tela" else quem()
+            pilula.text = if (e.celulares == 1) "${celulares.nome(0)} é o controle. Aponte o topo dele para a tela" + if (e.juntos()) ". O movimento vem da câmera" else "" else quem()
             pilula.postDelayed(some, 5000)
         } else {
             val ip = numero()
-            val ligados = e.pessoas - falta.size
-            pilula.text = (if (e.pessoas == 1) "Esperando o celular. Abra nele o Forja Controle, no mesmo Wi-Fi" else if (ligados == 0) "Esperando os celulares, até ${e.pessoas}. Abra em cada um o Forja Controle, no mesmo Wi-Fi" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular. Abra nele" else "m mais ${falta.size} celulares. Abra neles"} o Forja Controle") +
+            val ligados = e.celulares - falta.size
+            pilula.text = (if (e.celulares == 1) "Esperando o celular. Abra nele o Forja Controle, no mesmo Wi-Fi" else if (ligados == 0) "Esperando os celulares, até ${e.celulares}. Abra em cada um o Forja Controle, no mesmo Wi-Fi" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular. Abra nele" else "m mais ${falta.size} celulares. Abra neles"} o Forja Controle") +
                 if (ip == null) "" else "\nSe o celular não achar este aparelho, digite nele o endereço $ip"
-            if (ligados > 0) pilula.postDelayed(some, 10_000)   // quem já ligou pode jogar, com o aviso fora da frente
+            if (e.juntos()) pilula.postDelayed(some, 30_000)   // dá para dançar sem o celular
+            else if (ligados > 0) pilula.postDelayed(some, 10_000)   // quem já ligou pode jogar, com o aviso fora da frente
         }
     }
-    private fun quem() = (0 until e.pessoas).filter { celulares.ligado(it) }.joinToString { "Jogador ${it + 1}: ${celulares.nome(it)}" }
+    private fun quem() = (0 until e.celulares).filter { celulares.ligado(it) }.joinToString { "Jogador ${it + 1}: ${celulares.nome(it)}" }
     private fun diz(s: String) = a.runOnUiThread { pilula.removeCallbacks(some); pilula.visibility = View.VISIBLE; pilula.text = s }
     private fun numero(): String? = runCatching {
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress

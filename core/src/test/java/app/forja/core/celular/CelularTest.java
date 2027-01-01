@@ -161,4 +161,58 @@ public class CelularTest {
         for (int i = 0; i < 60; i++) n.sensores(t[0] + i * 8 * MS, m);
         assertArrayEquals(new float[] {0, 0, G, 0, 0, 0}, m, 0.1f);
     }
+
+    /** O lado para onde a barra pende na vista, e o que a gravidade pede: o jogo só aceita a mira quando os dois batem */
+    private static double diferenca(float[] m, float[] p) {
+        double barra = Math.atan2((p[1] - p[4]) / NaMao.ALTO, (p[3] - p[0]) / NaMao.LARGO), d = barra - Math.atan2(m[0], m[2]);
+        return Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+    }
+
+    @Test public void aBarraGiradaFicaComoADeUmControleReto() {
+        float[] torto = new float[6], reto = new float[6];
+        for (double r : new double[] {-0.6, 0.3, 1.2}) {
+            NaMao a = new NaMao(), b = new NaMao();
+            long[] t = {0}, u = {0};
+            alto = new double[] {Math.sin(r), 0, Math.cos(r)}; vira(a, t, new double[3], 0.5);
+            alto = new double[] {0, 0, 1}; vira(b, u, new double[3], 0.5);
+            a.barra(t[0], torto); b.barra(u[0], reto);
+            Juntos.gira(torto, 0);
+            assertArrayEquals("rolado " + r, reto, torto, 0.01f);
+        }
+    }
+
+    /** O corpo na câmera e o celular no mesmo controle, 6 segundos de cada situação */
+    @Test public void oCorpoDancaEOCelularAponta() {
+        Casa casa = new Casa();
+        Celulares c = new Celulares(1, "Tab S9", "Just Dance", Recado.WII, casa);
+        app.forja.core.movimento.Jogadores corpo = new app.forja.core.movimento.Jogadores(new boolean[] {true}, false);
+        Juntos j = new Juntos(corpo, c);
+        Controle x = novo(1, "S26 FE"); x.pede(acha(c), null);
+        entrega(c, x, x.pedido(), "a", 0); c.responde(casa.quem, true); entrega(c, x, x.pedido(), "a", MS);
+        float[] m = new float[6], p = new float[6], so = new float[6], cel = new float[6], barra = new float[6];
+        boolean[] v = {true};
+        // 0: dançando, com o celular parado na mesa; 1: dançando, com ele mexendo devagar na outra mão; 2: o braço caído e parado, apontando com o celular; 3: fora da câmera
+        for (int fase = 0; fase < 4; fase++) {
+            double longe = 0, torto = 0, doCelular = 0; int k = 0, comMira = 0;
+            for (int i = 0; i < 1500; i++) {
+                double s = fase * 6 + i * 0.004; long t = (long) (s * 1e9) + 2 * MS;
+                // de 30 graus torto na mão; na mesa, reto
+                double giro = fase == 0 ? 0 : 0.35 * Math.sin(5 * s), r = fase == 0 ? 0 : 0.5;
+                x.mede(t, new float[] {(float) (G * Math.sin(r)), 0, (float) (G * Math.cos(r))}, new float[] {(float) (giro * Math.sin(r)), 0, (float) (giro * Math.cos(r))});   // de um lado para o outro
+                if (i % 2 == 0) entrega(c, x, x.mexe(0, 0, 0), "a", t);
+                if (i % 8 == 0) {
+                    double w = 2 * Math.PI * 1.2 * s; v[0] = fase != 3;
+                    corpo.leitura(new app.forja.core.movimento.AchaCorpo.Corpo[] {fase < 2 ? app.forja.core.movimento.MovimentoTest.pessoa(-0.4 + 0.3 * Math.sin(w), -0.5 + 0.3 * Math.cos(w), -0.6 * Math.sin(w), -0.6, -0.5) : app.forja.core.movimento.MovimentoTest.pessoa(-0.3, 0.1, 0, 1, 0)}, v, t);
+                }
+                j.mede(0, t, m, p); corpo.sensores(0, t, so); c.sensores(0, t, cel); c.barra(0, t, barra);
+                if (i < 750) continue;
+                k++;
+                double a = 0, b = 0; for (int q = 0; q < 6; q++) { a = Math.max(a, Math.abs(m[q] - so[q])); b = Math.max(b, Math.abs(m[q] - cel[q])); }
+                longe = Math.max(longe, a); doCelular = Math.max(doCelular, b);
+                if (p[2] > 0 && p[5] > 0) { comMira++; if (fase != 1) torto = Math.max(torto, diferenca(m, p)); }
+            }
+            if (fase < 2) assertTrue(fase + ": o movimento é todo do corpo, " + longe, longe < 0.01); else assertTrue(fase + ": o controle é o celular, " + doCelular, doCelular < 0.01);
+            if (fase >= 2) { assertTrue(fase + ": a mira aparece, " + comMira + " de " + k, comMira > k * 0.95); assertTrue(fase + ": torto " + torto, torto < 0.15); }
+        }
+    }
 }

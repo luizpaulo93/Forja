@@ -16,12 +16,12 @@ import app.forja.tela.Camera
  * segundo. O que muda de um console para outro fica em [Cena.Console].
  */
 class CenaMovimento(private val a: Activity, private val e: Camera.Escolha, botoes: List<CartaoMovimento.Botao>, private val console: Cena.Console) : Cena {
-    val jogadores = Jogadores(e.direita, e.gestos)
+    val jogadores = Jogadores(e.direita.copyOf(e.naCamera), e.gestos, e.resposta)
     private var olho: Olho? = null
     private var envia: Thread? = null
     @Volatile private var descansa = false
-    /** A outra mão segura o Nunchuk, posto com o jogo aberto: ela não aperta botões */
-    @Volatile var outraMao = false
+    /** O braço livre não aperta botões: a mão dele segura o Nunchuk, posto com o jogo aberto, ou os botões estão no celular */
+    @Volatile var semBraco = false
         set(v) { field = v; cartao.gestos = e.gestos && !v }
     private val cartao = CartaoMovimento(a, jogadores, e.gestos, botoes, console::botao, { olho?.troca(); jogadores.troca() }, ::volta)
 
@@ -42,18 +42,18 @@ class CenaMovimento(private val a: Activity, private val e: Camera.Escolha, boto
         a.runOnUiThread { a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE }
         jogadores.recomeca()
         cartao.diz(CartaoMovimento.ABRINDO)
-        olho = Olho(a, e.pessoas, { a.display?.rotation ?: 0 }, { c, achou, t, im ->
+        olho = Olho(a, e.naCamera, { a.display?.rotation ?: 0 }, { c, achou, t, im ->
             if (!descansa) jogadores.leitura(c, achou, t)
             cartao.le(c, achou, im, olho)
         }, { s -> jogadores.sumiu(); cartao.falhou(s) }).also { it.descansa = descansa; it.abre() }
         envia = Thread({
             runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY) }   // o movimento chega ao jogo em passos iguais
-            val antes = BooleanArray(e.pessoas * 2)
+            val antes = BooleanArray(e.naCamera * 2)
             try {
                 while (!Thread.interrupted()) {
                     console.manda(jogadores, System.nanoTime())
                     if (e.gestos) for (i in antes.indices) {
-                        val agora = !outraMao && if (i % 2 == 0) jogadores.a(i / 2) else jogadores.b(i / 2)
+                        val agora = !semBraco && if (i % 2 == 0) jogadores.a(i / 2) else jogadores.b(i / 2)
                         if (agora != antes[i]) { antes[i] = agora; console.gesto(i / 2, i % 2 == 1, agora); cartao.aceso(i / 2, antes[i / 2 * 2], antes[i / 2 * 2 + 1]) }
                     }
                     Thread.sleep(PASSO)

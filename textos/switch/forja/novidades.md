@@ -1,3 +1,9 @@
+## Forja 0.1.25
+
+- Wii: a câmera e o celular funcionam juntos. O corpo faz o movimento, e o celular cuida do ponteiro e dos botões. No Just Dance, você dança para a câmera e escolhe a música com o celular. Ligue os dois na página do jogo.
+- Wii: a câmera não leva mais o ponteiro. Sem celular, ele é do toque na tela ou do direcional direito do controle.
+- Wii: Resposta da câmera, na página do jogo, escolhe entre tremer menos e demorar menos. A de fábrica ficou um pouco mais rápida.
+
 ## Forja 0.1.24
 
 - Jogar com o celular: agora com até quatro ao mesmo tempo, um por jogador, no Wii e nos jogos de movimento de Wii U e de Switch que aceitam quatro. Escolha quantos na página do jogo, em Celulares.

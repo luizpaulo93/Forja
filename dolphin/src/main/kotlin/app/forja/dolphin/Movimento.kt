@@ -8,11 +8,13 @@ import android.view.MotionEvent
 import app.forja.core.Pastas.Console
 import app.forja.core.controle.Controles as Ordem
 import app.forja.core.celular.Celulares
+import app.forja.core.celular.Juntos
 import app.forja.core.celular.Recado
 import app.forja.core.movimento.Fonte
 import app.forja.core.movimento.Jogadores
 import app.forja.movimento.CartaoMovimento.Botao
 import app.forja.movimento.Cena
+import app.forja.movimento.CenaDupla
 import app.forja.movimento.CenaMovimento
 import app.forja.tela.Camera
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
@@ -21,8 +23,9 @@ import org.dolphinemu.dolphinemu.features.input.model.InputOverrider.ControlId
 import kotlin.math.abs
 
 /**
- * Jogar com o corpo nos jogos de Wii: cada pessoa na frente da câmera segura um Wii Remote com o MotionPlus, ou um com o Nunchuk na outra mão; ou segura um celular. O movimento entra por
- * eixos a mais no aparelho "Device Sensors" do motor ([EIXOS]), que [Controles] liga ao acelerômetro e ao giroscópio de cada Wii Remote; a mira e os botões, pelo
+ * Jogar com o corpo nos jogos de Wii: cada pessoa na frente da câmera segura um Wii Remote com o MotionPlus, ou um com o Nunchuk na outra mão; ou segura um celular; ou
+ * as duas coisas: o corpo faz o movimento, e o celular, o ponteiro e os botões. A câmera nunca leva o ponteiro. O movimento entra por
+ * eixos a mais no aparelho "Device Sensors" do motor ([EIXOS]), que [Controles] liga ao acelerômetro e ao giroscópio de cada Wii Remote; os botões, pelo
  * mesmo caminho dos botões da tela.
  */
 object Movimento : Cena.Console {
@@ -48,9 +51,7 @@ object Movimento : Cena.Console {
     private var nome = ""
     private var tela: JogoDolphin? = null
     private val m = FloatArray(7)
-    private val p = FloatArray(2)
-    private val mirando = BooleanArray(4)
-    /** O dedo na tela aponta no lugar da mão, até um pouco depois de sair dela */
+    /** O dedo na tela aponta: até um pouco depois de sair dela, a mão não inclina o controle */
     @Volatile private var dedo = 0L
     /** O direcional direito do controle de cada um também, para escolher nos menus */
     private val alavanca = LongArray(4)
@@ -58,8 +59,9 @@ object Movimento : Cena.Console {
     /** Antes de o motor ligar, para os controles já nascerem certos */
     fun prepara(a: JogoDolphin, nome: String) {
         val x = if (SoDoJogo.console == Console.WII) Camera.escolha(a, Console.WII, a.chave, nome) else null
-        if (x != null && !x.celular && !Camera.pode(a)) { a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo"); return }
-        escolha = x
+        val semCamera = x != null && !x.celular && !Camera.pode(a)
+        if (semCamera) a.avisa("O Forja está sem a permissão da câmera. Ligue de novo Jogar com a câmera, na página do jogo")
+        escolha = if (!semCamera) x else if (x!!.celulares > 0) x.semCamera() else null
         tela = a; this.nome = nome
     }
 
@@ -69,11 +71,12 @@ object Movimento : Cena.Console {
         val x = escolha ?: return
         if (cena != null) return
         registra()
-        Log.i("Forja", "movimento: Wii, ${x.pessoas} ${if (x.celular) "com celular" else "na câmera"}, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, ${if (x.nunchuk) "com Nunchuk" else "sem Nunchuk"}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
-        cena = Cena.nova(a, x, nome, BOTOES, this).also { it.menu(menu); if (naFrente) it.volta() }
+        Log.i("Forja", "movimento: Wii, ${x.naCamera} na câmera, ${x.celulares} com celular, mãos ${x.direita.map { if (it) "direita" else "esquerda" }}, resposta ${x.resposta}, ${if (x.nunchuk) "com Nunchuk" else "sem Nunchuk"}, controle ${if (x.ajuda) "ajuda" else "outro jogador"}")
+        cena = Cena.nova(a, x, nome, BOTOES, this).also { corpo = (it as? CenaDupla)?.camera?.jogadores; braco(it); it.menu(menu); if (naFrente) it.volta() }
     }
     /** Os botões da tela, ao sumirem ou voltarem, levam junto a mira e os botões do primeiro jogador da câmera */
-    fun registra() { (cena as? CenaMovimento)?.outraMao = Controles.nunchuk() == true; cena?.refaz(); alavanca.fill(0); for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
+    fun registra() { braco(cena); cena?.refaz(); alavanca.fill(0); for (j in 0 until (escolha?.pessoas ?: 0)) InputOverrider.registerWii(j) }
+    private fun braco(c: Cena?) { (c as? CenaMovimento ?: (c as? CenaDupla)?.camera)?.semBraco = Controles.nunchuk() == true || (0 until (escolha?.naCamera ?: 0)).all { comCelular[it] } }
     fun menu(aberto: Boolean) { cena?.menu(aberto) }
     fun volta() { cena?.volta() }
     fun para() { dedo = 0; cena?.para() }
@@ -89,9 +92,9 @@ object Movimento : Cena.Console {
         if (j !in 0 until x.pessoas) return
         // seguro parado num canto, ele não manda nada: vale até voltar ao meio, e mais um pouco
         if (eixos.any { abs(e.getAxisValue(it)) > .15f }) { if (alavanca[j] != Long.MAX_VALUE) Log.i("Forja", "movimento: a mira do jogador ${j + 1} é do direcional"); alavanca[j] = Long.MAX_VALUE }
-        else if (alavanca[j] == Long.MAX_VALUE) { alavanca[j] = SystemClock.elapsedRealtime(); Log.i("Forja", "movimento: a mira do jogador ${j + 1} volta para a mão") }
+        else if (alavanca[j] == Long.MAX_VALUE) { alavanca[j] = SystemClock.elapsedRealtime(); Log.i("Forja", "movimento: a mira do jogador ${j + 1} volta ao meio") }
     }
-    /** O motor refez os controles, e o direcional vale zero até mexer de novo: a mira volta para a mão em vez de ficar presa no meio */
+    /** O motor refez os controles, e o direcional vale zero até mexer de novo: a mão volta a inclinar o controle */
     fun refeitos() { alavanca.fill(0) }
 
     /** Uma vez, no registro: o que saiu daqui e o que o motor lê nos mesmos eixos */
@@ -116,59 +119,63 @@ object Movimento : Cena.Console {
     private var tudoDeNovo = 0L
 
     override fun celular(jogador: Int, antes: Int, agora: Int, x: Float, y: Float) {
-        for ((bit, c) in DO_CELULAR) if ((antes xor agora) and bit != 0) botao(jogador, c, agora and bit != 0)
+        for ((bit, c) in DO_CELULAR) if ((antes xor agora) and bit != 0) aperta(4, jogador, c, agora and bit != 0)
         val mexe = x != 0f || y != 0f
         if (mexe) { InputOverrider.setControlState(jogador, ControlId.NUNCHUK_STICK_X, x.toDouble()); InputOverrider.setControlState(jogador, ControlId.NUNCHUK_STICK_Y, y.toDouble()) }
         else if (alavancaDoToque[jogador]) { InputOverrider.clearControlState(jogador, ControlId.NUNCHUK_STICK_X); InputOverrider.clearControlState(jogador, ControlId.NUNCHUK_STICK_Y) }
         alavancaDoToque[jogador] = mexe
     }
+    /** Com a câmera e os celulares juntos: quem está nela. Aí só a linha do celular fala com o motor */
+    @Volatile private var corpo: Jogadores? = null
+    private var juntos: Juntos? = null
+    private var e = 0
+    private fun par(v: Float) { repeat(2) { if (noEixo[e] != v) { noEixo[e] = v; ControllerInterface.poeEixo(APARELHO, EIXOS[e], v) }; e++ } }
+
     /** O celular na mão: os sensores dele como são, e os pontos da barra. Sem ele, o Wii Remote fica deitado e parado */
-    private fun mandaCelular(j: Celulares, nanos: Long) {
-        if (nanos - tudoDeNovo > 500_000_000L) { tudoDeNovo = nanos; noEixo.fill(Float.NaN) }
-        for (i in 0 until j.quantos()) {
-            var e = i * POR_JOGADOR
-            fun par(v: Float) { repeat(2) { if (noEixo[e] != v) { noEixo[e] = v; ControllerInterface.poeEixo(APARELHO, EIXOS[e], v) }; e++ } }
-            val tem = j.ligado(i)
-            if (tem) { j.sensores(i, nanos, m); j.barra(i, nanos, pontos) } else { parado.copyInto(m); pontos.fill(0f) }
-            for (k in 0..5) par(m[k])
-            j.outraMao(i, nanos, m)
-            for (k in 0..2) par(m[k])
-            par(0f)
-            for (v in pontos) par(v)
-        }
+    private fun mandaCelular(j: Celulares, i: Int, nanos: Long) {
+        val tem = i < j.quantos() && j.ligado(i); val c = corpo?.takeIf { i < it.quantos() }
+        if (!tem && c != null) { mandaCorpo(c, i, nanos); return }
+        if (!tem) { parado.copyInto(m); pontos.fill(0f) }
+        else if (c == null) { j.sensores(i, nanos, m); j.barra(i, nanos, pontos) }
+        else (juntos ?: Juntos(c, j).also { juntos = it }).mede(i, nanos, m, pontos)
+        for (k in 0..5) par(m[k])
+        (c ?: j).outraMao(i, nanos, m)
+        for (k in 0..2) par(m[k])
+        par(0f)
+        for (v in pontos) par(v)
+    }
+    /** Só o corpo: a mão faz o movimento, e o ponteiro é do dedo ou do direcional direito */
+    private fun mandaCorpo(j: Jogadores, i: Int, nanos: Long) {
+        j.sensoresSemRolar(i, nanos, m)
+        for (k in 0..5) par(m[k])
+        // com a mira no dedo ou no direcional, a mão pode estar de qualquer jeito: o jogo recebe o controle com os botões para cima, e não perde a mira
+        val agora = SystemClock.elapsedRealtime(); val rola = m[6]
+        val dela = !(i == 0 && agora - dedo < DEDO_MS) && agora - alavanca[i] >= 1500
+        if (Controles.nunchuk() == true) { j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) } else e += 6
+        par(if (dela) (rola / Math.PI).toFloat() else 0f)
     }
 
     override fun manda(j: Fonte, nanos: Long) {
-        if (j !is Jogadores) { mandaCelular(j as Celulares, nanos); return }
+        if (j is Jogadores && corpo != null) return
+        if (nanos - tudoDeNovo > 500_000_000L) { tudoDeNovo = nanos; noEixo.fill(Float.NaN) }
         if (primeira == 0L) primeira = nanos else if (primeira > 0 && nanos - primeira > 20_000_000_000L) { primeira = -1; confere() }
-        for (i in 0 until j.quantos()) {
-            var e = i * POR_JOGADOR
-            fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
-            j.sensoresSemRolar(i, nanos, m)
-            for (k in 0..5) par(m[k])
-            // com a mira no dedo ou no direcional, a mão pode estar de qualquer jeito: o jogo recebe o controle com os botões para cima, e não perde a mira
-            val agora = SystemClock.elapsedRealtime()
-            val dela = !(i == 0 && agora - dedo < DEDO_MS) && agora - alavanca[i] >= 1500
-            e = i * POR_JOGADOR + 18; par(if (dela) (m[6] / Math.PI).toFloat() else 0f)
-            if (Controles.nunchuk() == true) { e = i * POR_JOGADOR + 12; j.outraMao(i, nanos, m); for (k in 0..2) par(m[k]) }
-            if (i == 0 && agora - dedo < DEDO_MS) continue
-            val mira = dela && j.aponta(i, nanos, p)
-            if (mira) {
-                InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_X, p[0].toDouble())
-                InputOverrider.setControlState(i, ControlId.WIIMOTE_IR_Y, p[1].toDouble())
-            } else if (mirando[i]) {
-                InputOverrider.clearControlState(i, ControlId.WIIMOTE_IR_X)
-                InputOverrider.clearControlState(i, ControlId.WIIMOTE_IR_Y)
-            }
-            mirando[i] = mira
+        for (i in 0 until if (j is Celulares) escolha?.pessoas ?: 0 else j.quantos()) {
+            e = i * POR_JOGADOR
+            if (j is Jogadores) mandaCorpo(j, i, nanos) else mandaCelular(j as Celulares, i, nanos)
         }
     }
 
-    override fun botao(jogador: Int, codigo: Int, aperta: Boolean) {
+    /** O cartão, o braço livre e o celular apertam os mesmos botões: um só é solto quando ninguém mais o segura. Chamado de várias linhas */
+    private val segura = HashMap<Int, Int>()
+    private fun aperta(quem: Int, jogador: Int, codigo: Int, sim: Boolean) = synchronized(segura) {
+        val k = jogador shl 16 or codigo; val a = segura[k] ?: 0; val n = if (sim) a or quem else a and quem.inv()
+        segura[k] = n
         // solto, o botão volta a ser do controle de verdade, se houver um
-        if (aperta) InputOverrider.setControlState(jogador, codigo, 1.0) else InputOverrider.clearControlState(jogador, codigo)
+        if (n != 0) InputOverrider.setControlState(jogador, codigo, 1.0) else InputOverrider.clearControlState(jogador, codigo)
     }
-    override fun gesto(jogador: Int, b: Boolean, aperta: Boolean) = botao(jogador, if (b) ControlId.WIIMOTE_B_BUTTON else ControlId.WIIMOTE_A_BUTTON, aperta)
+    override fun botao(jogador: Int, codigo: Int, aperta: Boolean) = aperta(1, jogador, codigo, aperta)
+    /** Quem tem um celular aperta nele: o braço, que pode estar apontando, não */
+    override fun gesto(jogador: Int, b: Boolean, aperta: Boolean) = aperta(2, jogador, if (b) ControlId.WIIMOTE_B_BUTTON else ControlId.WIIMOTE_A_BUTTON, aperta && !comCelular[jogador])
 
     /** Enquanto os botões da tela estão à vista, a mira é do dedo */
     private const val DEDO_MS = org.dolphinemu.dolphinemu.overlay.InputOverlay.TOQUE_MS

@@ -6,7 +6,7 @@ import app.forja.core.celular.Celulares
 import app.forja.core.movimento.Fonte
 import app.forja.tela.Camera
 
-/** De onde vem o movimento num jogo aberto: da câmera ([CenaMovimento]) ou de um celular na mão ([CenaCelular]). O console não precisa saber qual */
+/** De onde vem o movimento num jogo aberto: da câmera ([CenaMovimento]), de um celular na mão ([CenaCelular]) ou dos dois ([CenaDupla]). O console não precisa saber qual */
 interface Cena {
     /** O menu do jogo abriu ou fechou, ou o jogo foi pausado */
     fun menu(aberto: Boolean)
@@ -34,6 +34,18 @@ interface Cena {
     }
 
     companion object {
-        @JvmStatic fun nova(a: Activity, e: Camera.Escolha, jogo: String, botoes: List<CartaoMovimento.Botao>, c: Console): Cena = if (e.celular) CenaCelular(a, e, jogo, c) else CenaMovimento(a, e, botoes, c)
+        @JvmStatic fun nova(a: Activity, e: Camera.Escolha, jogo: String, botoes: List<CartaoMovimento.Botao>, c: Console): Cena = when {
+            e.juntos() -> CenaDupla(CenaMovimento(a, e, botoes, c), CenaCelular(a, e, jogo, c))
+            e.celular -> CenaCelular(a, e, jogo, c)
+            else -> CenaMovimento(a, e, botoes, c)
+        }
     }
+}
+
+/** A câmera e os celulares no mesmo jogo: o corpo faz o movimento, e o celular, o ponteiro e os botões. Quem junta os dois é o console, na linha do celular */
+class CenaDupla(val camera: CenaMovimento, private val celular: CenaCelular) : Cena {
+    override fun menu(aberto: Boolean) { camera.menu(aberto); celular.menu(aberto) }
+    override fun volta() { camera.volta(); celular.volta() }
+    override fun para() { camera.para(); celular.para() }
+    override fun refaz() { celular.refaz() }
 }

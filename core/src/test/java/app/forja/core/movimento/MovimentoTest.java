@@ -12,7 +12,7 @@ public class MovimentoTest {
     private static final int QUADRO = 33_333_333;
 
     /** Uma pessoa em pé de frente para a câmera, com o braço direito esticado para ela e o polegar para cima; mx, my é onde a mão está, em metros */
-    private static AchaCorpo.Corpo pessoa(double mx, double my, double dirX, double dirY, double dirZ) {
+    public static AchaCorpo.Corpo pessoa(double mx, double my, double dirX, double dirY, double dirZ) {
         AchaCorpo.Corpo c = new AchaCorpo.Corpo();
         c.largura = 640; c.altura = 480;
         Arrays.fill(c.certeza, 1);

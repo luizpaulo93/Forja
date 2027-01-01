@@ -66,7 +66,7 @@ final class MovimentoSwitch implements Cena.Console {
     }
     /** Só para o teste em Android virtual, sem jogo nenhum: o motor com Joy-Con abre, conhece os dois jogadores e aceita o movimento e os botões (scripts/teste_consoles.py) */
     static void prova(GameActivity a) {
-        este = new MovimentoSwitch(new Camera.Escolha(2, new boolean[] {true, false}, false, true, false, false));
+        este = new MovimentoSwitch(new Camera.Escolha(new boolean[] {true, false}, 0, false, true, false, app.forja.core.movimento.MaoEmControle.Resposta.FIRME));
         Native.motor();
         comecou(a, true, false);
         // mais dois, como com quatro celulares: o motor precisa dar um lugar a cada um

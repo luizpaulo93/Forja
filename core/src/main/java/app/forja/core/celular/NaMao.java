@@ -8,6 +8,8 @@ package app.forja.core.celular;
  */
 public final class NaMao {
     static final float G = 9.80665f;
+    /** O quanto a câmera do Wii Remote abre: de uma inclinação para um lugar na vista, na largura e na altura */
+    static final double LARGO = 1.33, ALTO = 1.773;
     /** Medidas guardadas: mais de um segundo, a 200 por segundo */
     private static final int FILA = 256;
     /** O menor e o maior atraso que a fila põe, em ns, e até quando a última medida vale se a rede parar */
@@ -166,7 +168,7 @@ public final class NaMao {
             double x = mundo[0][0] * wx + mundo[1][0] * wy + mundo[2][0] * alto;
             double y = mundo[0][1] * wx + mundo[1][1] * wy + mundo[2][1] * alto;
             double z = mundo[0][2] * wx + mundo[1][2] * wy + mundo[2][2] * alto;
-            float h = (float) (0.5 + 1.33 * x / y), v = (float) (0.5 + 1.773 * z / y);
+            float h = (float) (0.5 + LARGO * x / y), v = (float) (0.5 + ALTO * z / y);
             boolean vista = comPosicao && y > 0.1 && h >= 0 && h < 1 && v >= 0 && v < 1;
             p[k * 3] = vista ? h : 0; p[k * 3 + 1] = vista ? v : 0; p[k * 3 + 2] = vista ? 0.14f : 0;
         }

@@ -24,12 +24,13 @@ public final class Jogadores implements Fonte {
     private final boolean gestos;
 
     /** direita[i]: a mão que segura o controle do jogador i. gestos: o braço livre faz o A e o B */
-    public Jogadores(boolean[] direita, boolean gestos) {
+    public Jogadores(boolean[] direita, boolean gestos) { this(direita, gestos, MaoEmControle.Resposta.FIRME); }
+    public Jogadores(boolean[] direita, boolean gestos, MaoEmControle.Resposta r) {
         this.gestos = gestos;
         um = new Um[direita.length];
         for (int i = 0; i < um.length; i++) {
             Um u = um[i] = new Um();
-            u.direita = direita[i]; u.segura = new MaoEmControle(direita[i]); u.livre = new MaoEmControle(!direita[i]);
+            u.direita = direita[i]; u.segura = new MaoEmControle(direita[i], r); u.livre = new MaoEmControle(!direita[i], r);
         }
     }
 
