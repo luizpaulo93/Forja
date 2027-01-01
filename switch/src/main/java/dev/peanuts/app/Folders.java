@@ -100,12 +100,13 @@ final class Folders {
     static void savesFolderDialog(MainActivity a, Game g, String why) {
         String root = dev.peanuts.PeanutsPrefs.saveDir(a);
         if (DefaultSaves.unreachable(a, root) != null && android.os.Environment.isExternalStorageManager()) {   // Forja: joga já, com o que está no aparelho
+            if (dev.peanuts.PeanutsPrefs.noCartaoAusente(root)) { app.forja.tela.Interna.agora(a, () -> { a.refresh(); a.launch(g); }); return; }
             File aqui = AppStorage.appSave(a, saveId(g));
-            boolean tem = SavesFolder.holds(aqui), cartao = dev.peanuts.PeanutsPrefs.noCartaoAusente(root);
-            Ui.explain(a, cartao ? "O cartão com os saves não está no aparelho" : "A pasta de saves não foi encontrada", "Você pode jogar agora com os saves do aparelho. "
-                            + (tem ? "O de " + g.name + " foi salvo em " + DefaultSaves.when(SaveCompare.newest(aqui)) + " e pode ser mais antigo do que o do cartão." : g.name + " ainda não tem save no aparelho, e começa um novo.")
-                            + "\n\nNada é apagado. Quando " + (cartao ? "o cartão" : "a pasta") + " voltar, o app pergunta qual save vale.", root)
-                    .setPositiveButton("Jogar com os do aparelho", (x, w) -> { DefaultSaves.comOsDoAparelho(a, root); a.refresh(); a.launch(g); })
+            boolean tem = SavesFolder.holds(aqui);
+            Ui.explain(a, "A pasta de saves não foi encontrada", "Você pode jogar agora com os saves do aparelho. "
+                            + (tem ? "O de " + g.name + " foi salvo em " + DefaultSaves.when(SaveCompare.newest(aqui)) + " e pode ser mais antigo do que o da pasta." : g.name + " ainda não tem save no aparelho, e começa um novo.")
+                            + "\n\nNada é apagado. Quando a pasta voltar, o save mais recente vale, e os dois ficam guardados.", root)
+                    .setPositiveButton("Jogar com os do aparelho", (x, w) -> app.forja.tela.Interna.agora(a, () -> { a.refresh(); a.launch(g); }))
                     .setNeutralButton("Tentar de novo", (x, w) -> a.refresh()).setNegativeButton("Cancelar", null).show();
             return;
         }

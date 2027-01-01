@@ -69,7 +69,7 @@ final class Upstream {
             Object o = m.invoke(null, titleId, name);
             return o == null ? null : o.toString();
         } catch (Throwable t) {
-            return hasProfile(titleId) ? null : "Esta versão do app não tem " + name + ". Instale uma versão do app que tenha.";
+            return hasProfile(titleId) ? null : "O Forja ainda não tem a receita para montar " + name + ".";
         }
     }
 

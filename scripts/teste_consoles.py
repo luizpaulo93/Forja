@@ -561,6 +561,73 @@ def nunchuk():
         if any("Nunchuk" in t for t in textos()): falhas.append("nunchuk: o botão apareceu num jogo que não é de esporte")
         volta(); time.sleep(2); confere("nunchuk-outro-menu", "Tirar o Nunchuk")
     diz("\n".join(log()[-30:]))
+def saida_wii():
+    """Sair pelo menu do próprio jogo volta à biblioteca; um jogo que para de vez não troca o ponto bom, e um ponto que não anda abre o save logo. Nenhum ponto é apagado"""
+    W = D + "/Wii/Jogos"; sh(f"mkdir -p '{W}'")
+    for n in ("Prova de saida", "Prova sem titulo"):
+        if not os.path.isfile(f"{PROVAS}/{n}.dol"): falhas.append("saida: a prova não compilou"); diz(open(PROVAS + "/erro.txt", errors="replace").read()[-3000:] if os.path.isfile(PROVAS + "/erro.txt") else "sem registro"); return
+        adb("push", f"{PROVAS}/{n}.dol", W + "/", t=300)
+    from PIL import Image
+    def registro_(r): return [l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r, l)]
+    def vivo(): return bool(sh(f"pidof {PAC}:dolphin", ok=False).strip())
+    def pagina(jogo): recomeca(); toca("Wii", False, 3); return toca(jogo + ", Wii", espera=4)
+    def joga(botao, f):
+        toca(botao, False, 8)
+        for _ in range(14):
+            time.sleep(5); c = conta(tira(f))
+            if c >= 0: return c
+        return -1
+    def aperta(letra, depois=""):
+        L, H = Image.open(tira("saida-antes-" + letra)).size; x, y = {"A": (.914, .79), "B": (.90, .52), "a": (.89, .70)}[letra]
+        sh(f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 6} {int(H * y)} 1200{depois}", ok=False)
+    def ponto_(): return sh(f"cd '{D}/Wii/Por jogo'; find . -name auto.dolphin | while read x; do md5sum \"$x\"; done", ok=False).strip()
+    def sai(n): volta(); toca("Sair do jogo", False, 14); foto(n)
+    def espera_fechar(s):
+        t = time.time()
+        while vivo() and time.time() - t < s: time.sleep(1)
+        return round(time.time() - t)
+    if not pagina("Prova de saida"): return
+    a = joga("Jogar", "saida-1"); time.sleep(8); sai("saida-1-fora"); p1 = ponto_(); diz(f"saida: conta {a}; ponto {p1}")
+    if a < 0 or not p1: falhas.append("saida: a prova não abriu, ou o ponto não foi guardado"); diz("\n".join(registro_(r"Forja *:")[-40:])); return
+    # o botão Início do menu do jogo: "Voltar ao menu do Wii"
+    pagina("Prova de saida"); b = joga("Continuar de onde parou", "saida-2"); aperta("A"); s = espera_fechar(40); time.sleep(3); foto("saida-menu"); l = textos()
+    diz(f"saida: voltou ao ponto em {b}; o motor fechou {s} s depois de pedir o menu; na tela {l[:12]}; ponto igual {ponto_() == p1}")
+    if vivo() or not registro_("de volta à biblioteca a pedido do jogo"): falhas.append("saida: pedir o menu do Wii não voltou à biblioteca")
+    if b < a: falhas.append("saida: não continuou do ponto")
+    if ponto_() != p1: falhas.append("saida: o ponto de antes mudou ao sair pelo menu do jogo")
+    if any("O jogo parou" in t for t in l): falhas.append("saida: a saída pelo menu virou um aviso de jogo parado")
+    pagina("Prova de saida"); confere("saida-pagina-depois", "Jogar")
+    if any("Continuar de onde parou" in t for t in textos()): falhas.append("saida: a página ainda oferece o ponto de antes da saída")
+    # o jogo que trava: a pergunta vem, e o ponto de antes fica
+    c = joga("Jogar", "saida-3"); aperta("B"); time.sleep(14); foto("saida-parou"); l = textos(); diz(f"saida: travado, na tela {l[:12]}")
+    if not any("O jogo parou" in t for t in l): falhas.append("saida: o jogo travou e nada avisou")
+    sh("input keyevent 3"); time.sleep(12)
+    if ponto_() != p1: falhas.append("saida: o jogo travado trocou o ponto bom")
+    sh(f"am start -n {PAC}/app.forja.dolphin.JogoDolphin", ok=False); time.sleep(3); recomeca()
+    # um ponto ruim, como os que a 0.1.24 guardava: o jogo trava no mesmo instante em que a pessoa sai dele
+    f = [l for l in sh(f"find '{D}/Wii/Por jogo' -type d -name Estados", ok=False).split("\n") if "saida" in l]
+    sh(f"rm -f '{f[0]}/deixado'") if f else None
+    pagina("Prova de saida"); joga("Continuar de onde parou", "saida-4"); aperta("B", "; sleep 1.2; input keyevent 3"); time.sleep(12); p2 = ponto_(); diz(f"saida: o ponto do jogo já travado foi guardado: {p2 != p1}")
+    sh(f"kill -9 $(pidof {PAC}:dolphin)", ok=False); pagina("Prova de saida"); antes = len(registro_("o jogo parou depois do ponto")); t = time.time(); toca("Continuar de onde parou", False, 2)
+    while len(registro_("o jogo parou depois do ponto")) == antes and time.time() - t < 90: time.sleep(1)
+    s = round(time.time() - t); time.sleep(20); c = -1
+    for k in range(8):
+        c = conta(tira("saida-5"))
+        if c >= 0: break
+        time.sleep(5)
+    diz(f"saida: o ponto que não anda foi deixado em {s} s, e o jogo abriu de novo, conta {c}; o ponto continua no disco {ponto_() == p2}")
+    if p2 == p1: falhas.append("saida: o teste não conseguiu fazer um ponto ruim")
+    elif len(registro_("o jogo parou depois do ponto")) == antes or c < 0: falhas.append("saida: o ponto que não anda deixou a tela parada")
+    if ponto_() != p2: falhas.append("saida: o ponto ruim foi apagado")
+    sai("saida-5-fora")
+    # o jogo que pede outro título que não está instalado
+    pagina("Prova sem titulo"); joga("Jogar", "saida-6"); aperta("a"); time.sleep(6); foto("saida-sem-titulo"); l = textos(); diz(f"saida: sem título, na tela {l[:12]}")
+    if not any("O jogo parou" in t for t in l): falhas.append("saida: o título que falta não avisou")
+    toca("Voltar à biblioteca", False, 10); foto("saida-sem-titulo-fora")
+    if vivo(): falhas.append("saida: Voltar à biblioteca não fechou o jogo")
+    diz("\n".join(registro_(r"Forja *: dolphin|NAND|AndroidRuntime")[-60:]))
+
+
 def motor_da_switch():
     """O motor de Switch com Joy-Con abre no lugar do oficial, conhece dois jogadores com celular e aceita o movimento deles. Sem jogo: nenhum roda aqui"""
     recomeca(); diz(sh(f"su 0 am start -W -n {PAC}/dev.peanuts.app.GameActivity --es forja.ver movimento --es title_id 0100000000010000", ok=False)); time.sleep(25); foto("celular-switch")
@@ -578,6 +645,7 @@ try:
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
     if P == "dolphin-nunchuk": nunchuk()
+    elif P == "dolphin-saida": saida_wii()
     elif P.startswith("dolphin"): dolphin(P)
     if P == "wiiu": wiiu(); efeitos_wiiu(); queda_wiiu(); leva_wiiu()
     if P == "celular": celular()

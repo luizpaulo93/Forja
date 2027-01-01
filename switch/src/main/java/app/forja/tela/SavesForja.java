@@ -40,6 +40,7 @@ import app.forja.core.Historico;
 import app.forja.core.Historico.Registro;
 import app.forja.core.Pastas;
 import app.forja.core.SyncPs2;
+import dev.peanuts.app.DefaultSaves;
 import dev.peanuts.app.SavesSwitch;
 import dev.peanuts.ui.ForjaSwitch;
 import dev.peanuts.ui.Toasts;
@@ -244,6 +245,7 @@ final class SavesForja {
             Set<Registro> novos = new LinkedHashSet<>();
             diz("Procurando arquivos de saves…");
             novos.addAll(procura(c));
+            doOutroLugar();
             novos.addAll(remoto(c));
             conta(c);
             List<String> jogos = recebe(c);
@@ -376,6 +378,145 @@ final class SavesForja {
         recebe(c);
         if (erro == null) Partida.voltouA(c, r.item);
         return erro;
+    }
+
+    // ---- Os saves de Switch de um cartão para a memória interna (Interna) ----
+
+    /** O que aconteceu: por que não deu, os jogos cujo save só está no cartão ausente, e os que têm no cartão um save separado do que vale */
+    static final class Volta { String erro; final List<String> faltam = new ArrayList<>(), separados = new ArrayList<>(); int vieram; }
+
+    /** Os saves que uma pasta guarda de um jogo entram no histórico. A pasta é só lida */
+    private static List<Registro> daPasta(Context c, String titulo, File base) throws IOException {
+        List<Registro> out = new ArrayList<>();
+        File marca = new File(c.getFilesDir(), "pasta-vazia");
+        if (!marca.isFile()) Files.write(marca.toPath(), new byte[0]);
+        for (SavesSwitch.Save s : SavesSwitch.daPasta(c, titulo, base)) {
+            DeSwitch l = new DeSwitch(c, s, marca);
+            Map<String, File> m = l.arquivos();
+            if (m.isEmpty()) continue;
+            Registro r = historico().guarda(l.item, l.jogo, l.quem, m, null, aparelho(c), l.jogado(), l.versao(), "jogo", System.currentTimeMillis());
+            if (r != null) out.add(r);
+        }
+        return out;
+    }
+    /** Um jogo que não está na lista agora, ou cujo save a passada não pôs: o mais recente do histórico, num lugar que está vazio */
+    private static void doHistorico(Context c, String titulo) throws IOException {
+        Historico h = historico();
+        File base = DefaultSaves.deAgora(c, titulo), marca = new File(c.getFilesDir(), "pasta-vazia"), trabalho = new File(c.getExternalFilesDir(null), "forja-save");
+        if (DefaultSaves.tem(base)) return;
+        List<SavesSwitch.Save> l = SavesSwitch.daPasta(c, titulo, base);
+        for (String i : h.itens()) if (i.startsWith("switch/" + titulo + "/") && h.duvida(i, System.currentTimeMillis()).isEmpty()) {
+            Registro r = h.vale(i);
+            String parte = i.substring(i.lastIndexOf('/') + 1);
+            if (r == null) continue;
+            DeSwitch d = new DeSwitch(c, parte.equals("principal") ? l.get(0) : SavesSwitch.outro(l.get(0), parte, r.quem), marca);
+            try {
+                SavesSwitch.apaga(trabalho);
+                File de = new File(trabalho, "de");
+                if (!de.mkdirs()) throw new IOException("não consegui criar " + de);
+                h.extrai(r, de);
+                d.entra(de, trabalho);
+                p(c).edit().putString("base " + i, r.chave).putString("marca " + i, marca(d.arquivos())).commit();
+            } finally { SavesSwitch.apaga(trabalho); }
+        }
+    }
+
+    /**
+     * Os saves de Switch passam a ficar na memória interna: em cada jogo entra o mais recente entre os que há lá, os que o app já tinha guardado e, com o cartão no lugar,
+     * os do cartão. O cartão é só lido, e nenhum save sai do histórico. Roda na FILA, com nenhum jogo aberto
+     */
+    static Volta paraInterna(Context c, String root, Map<String, String> proprios) {
+        Volta v = new Volta();
+        boolean la = root != null && new File(root).isDirectory();
+        Map<String, File> eram = new TreeMap<>();   // de cada jogo, onde o save estava
+        try {
+            for (int i = 0; i < 100 && !(JogosPs2.varreu && JogosMais.varreu); i++) Thread.sleep(100);
+            ForjaSwitch.leSemTela(c);
+            erro = null;
+            if (root != null) for (String id : DefaultSaves.moram(c, root)) eram.put(id, new File(root, id));
+            for (Map.Entry<String, String> e : proprios.entrySet()) eram.put(e.getKey(), new File(e.getValue()));
+            for (Map.Entry<String, File> e : eram.entrySet()) if (DefaultSaves.emUso(e.getValue())) { v.erro = DefaultSaves.nome(c, e.getKey()) + " está aberto. Feche o jogo e tente de novo"; return v; }
+            guarda(c);
+            erro = null;
+            for (Map.Entry<String, File> e : eram.entrySet()) if (DefaultSaves.tem(e.getValue())) daPasta(c, e.getKey(), e.getValue());   // um que não dá para guardar para tudo, antes de mudar qualquer coisa
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); v.erro = "parei no meio"; return v; }
+        catch (IOException | RuntimeException e) { Log.w(Forja.TAG, "para a interna: ", e); v.erro = "um save do cartão não pôde ser lido: " + e.getMessage(); return v; }
+        if (root != null) DefaultSaves.comOsDoAparelho(c, root, !la);
+        for (Map.Entry<String, String> e : proprios.entrySet()) DefaultSaves.tiraProprio(c, e.getKey(), e.getValue(), !new File(e.getValue()).isDirectory());
+        // o save de cada jogo agora é outro: sem isto, o que estava parado na memória interna entraria como se fosse o mais novo
+        SharedPreferences.Editor x = p(c).edit();
+        for (String k : p(c).getAll().keySet()) if (k.startsWith("base switch/") || k.startsWith("marca switch/")) x.remove(k);
+        x.commit();
+        try {
+            guarda(c);
+            recebe(c);
+            for (Map.Entry<String, File> e : eram.entrySet()) {
+                File agora = DefaultSaves.deAgora(c, e.getKey());
+                if (!DefaultSaves.tem(agora)) doHistorico(c, e.getKey());
+                if (!DefaultSaves.tem(agora) && DefaultSaves.tem(e.getValue())) DefaultSaves.copia(e.getValue(), agora);
+                if (DefaultSaves.tem(agora)) v.vieram++; else if (!e.getValue().isDirectory()) v.faltam.add(DefaultSaves.nome(c, e.getKey()));
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.w(Forja.TAG, "para a interna: ", e);
+            v.erro = String.valueOf(e.getMessage());
+            if (la) DefaultSaves.comOsDaPasta(c, root, eram.keySet());   // com o cartão no lugar, tudo volta a ser como estava
+            for (Map.Entry<String, String> y : proprios.entrySet()) if (new File(y.getValue()).isDirectory()) DefaultSaves.voltaProprio(c, y.getKey(), y.getValue());
+        }
+        p(c).edit().putBoolean("mudou", true).commit();
+        Log.i(Forja.TAG, "saves de Switch na memória interna: " + v.vieram + " jogo(s), faltam " + v.faltam + ", erro " + v.erro);
+        return v;
+    }
+
+    /** O cartão que tinha saves voltou: o que houver nele entra no histórico, e o mais recente de cada jogo vale, na memória interna */
+    static Volta doCartaoQueVoltou(Context c, String root, Map<String, String> proprios) {
+        Volta v = new Volta();
+        Map<String, File> la = new TreeMap<>();
+        if (root != null) for (String id : DefaultSaves.moram(c, root)) la.put(id, new File(root, id));
+        for (Map.Entry<String, String> e : proprios.entrySet()) la.put(e.getKey(), new File(e.getValue()));
+        try {
+            ForjaSwitch.leSemTela(c);
+            erro = null;
+            guarda(c);
+            Map<Registro, String> eram = new java.util.LinkedHashMap<>();
+            for (Map.Entry<String, File> e : la.entrySet()) if (DefaultSaves.tem(e.getValue())) for (Registro r : daPasta(c, e.getKey(), e.getValue())) eram.put(r, DefaultSaves.nome(c, e.getKey()));
+            v.vieram = recebe(c).size();
+            for (String id : la.keySet()) doHistorico(c, id);
+            for (Map.Entry<Registro, String> e : eram.entrySet()) {
+                String aqui = noJogo(c, e.getKey().item);
+                if (aqui != null && !historico().continua(e.getKey().item, aqui, e.getKey().chave) && !v.separados.contains(e.getValue())) v.separados.add(e.getValue());
+            }
+            p(c).edit().putBoolean("mudou", true).commit();
+        } catch (IOException | RuntimeException e) { Log.w(Forja.TAG, "o cartão voltou: ", e); v.erro = String.valueOf(e.getMessage()); }
+        Log.i(Forja.TAG, "saves do cartão que voltou: " + la.keySet() + ", vieram " + v.vieram + ", separados " + v.separados + ", erro " + v.erro);
+        return v;
+    }
+
+    /** Quem trocou no 0.1.24 com o cartão fora pode ter ficado com um save velho na frente: o mais novo volta (Historico.cobriu) */
+    static List<String> conserta(Context c) {
+        List<String> out = new ArrayList<>();
+        try {
+            ForjaSwitch.leSemTela(c);
+            guarda(c);
+            Historico h = historico();
+            for (String i : h.itens()) if (i.startsWith("switch/")) {
+                String aqui = noJogo(c, i);
+                Registro r = h.cobriu(i, aqui);
+                if (r != null) { h.volta(r, aqui, aparelho(c), System.currentTimeMillis()); Log.i(Forja.TAG, i + ": volta o save mais novo, " + r.chave); out.add(r.nome); }
+            }
+            if (!out.isEmpty()) { recebe(c); p(c).edit().putBoolean("mudou", true).commit(); }
+        } catch (IOException | RuntimeException e) { falhou("Saves: " + e.getMessage(), e); }
+        return out;
+    }
+
+    private static File lida;
+    /** A pasta Saves do outro lugar (o cartão que voltou, com o Forja na memória interna): o que só ela tem entra no histórico daqui. Uma vez, até ela mudar de lugar */
+    private static void doOutroLugar() {
+        File o = app.forja.core.Lugar.outra();
+        if (o == null) { lida = null; return; }
+        if (o.equals(lida)) return;
+        int n = historico().somaDe(new File(o, Pastas.SAVES));
+        lida = o;
+        if (n > 0) Log.i(Forja.TAG, n + " save(s) vieram de " + o);
     }
 
     // ---- Os arquivos savesforja-*.zip deste aparelho ----

@@ -55,7 +55,7 @@ final class Arruma {
         andando = true;
         Forja.FUNDO.execute(() -> {
             try { faz(c, raiz, l, antes); } catch (IOException | RuntimeException e) { Log.w(Forja.TAG, "arrumação: ", e); }
-            Forja.TELA.post(() -> { andando = false; feita = true; Runnable r = depois; depois = null; if (r != null) r.run(); });
+            Forja.TELA.post(() -> { andando = false; feita = true; Runnable r = depois; depois = null; if (r != null) r.run(); android.app.Activity t = Vigia.tela(); if (t != null && Cartao.naTela(t)) Inicio.voltou(t); });   // o que a volta para o app olha esperava as pastas ficarem prontas
         });
         return false;
     }

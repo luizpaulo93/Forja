@@ -120,6 +120,11 @@ final class AbreMais {
         File[] l = d == null ? null : new File(d, Pastas.SAVES + "/Estados").listFiles((x, n) -> n.startsWith("auto."));
         long t = 0;
         if (l != null) for (File f : l) t = Math.max(t, f.lastModified());
+        if (Dolphin.meu(j.console) && t > 0) {   // a pessoa saiu pelo menu do próprio jogo, ou o ponto não andou: o arquivo fica, e o jogo abre pelo save
+            File e = new File(d, Pastas.SAVES + "/Estados");
+            try { if (new String(java.nio.file.Files.readAllBytes(new File(e, "deixado").toPath())).trim().equals(String.valueOf(new File(e, "auto.dolphin").lastModified()))) return 0; }
+            catch (IOException x) { /* o ponto vale */ }
+        }
         return t;
     }
 

@@ -159,6 +159,7 @@ final class LibraryScanner {
         }
         Map<String, String> profiles = Upstream.profiles();
         Map<String, String> catalogNames = CompanionPort.names(ctx);
+        semJogo(sources, titles.keySet(), catalogNames, profiles);
         for (Title t : titles.values()) {
             // the home folder and what to launch
             if (t.base != null && t.base.isDirect()) { t.home = t.base.file.getParentFile(); t.launch = t.base.file; }
@@ -175,6 +176,7 @@ final class LibraryScanner {
             if (t.name == null) t.name = catalogNames.get(t.titleId);
             if (t.name == null) t.name = profiles.get(t.titleId);
             if (t.name == null) for (Upstream.Entry e : list) if (e.titleId.equals(t.titleId) && !e.name.isEmpty()) { t.name = e.name; break; }
+            if ((t.name == null || t.name.isEmpty()) && t.base != null) t.name = doArquivo(t.base.file);   // Forja: a file the importer cannot read keeps the name the player sees
             if (t.name == null || t.name.isEmpty()) t.name = t.titleId;
             // the status
             if (!profiles.containsKey(t.titleId)) t.status = Status.NO_PROFILE;
@@ -195,6 +197,38 @@ final class LibraryScanner {
         List<Title> out = new ArrayList<>(titles.values());
         Collections.sort(out, (a, b) -> a.name.compareToIgnoreCase(b.name));
         return out;
+    }
+
+    /** Forja: a game of which the folders hold an update or DLC and not the game itself. It used to be left out in silence */
+    static final class SemJogo {
+        final String titleId, nome; final boolean receita; final List<Source> partes = new ArrayList<>();
+        SemJogo(String titleId, String nome, boolean receita) { this.titleId = titleId; this.nome = nome; this.receita = receita; }
+        boolean atualizacao() { for (Source s : partes) if (s.kind == UPDATE) return true; return false; }
+        int dlcs() { int n = 0; for (Source s : partes) if (s.kind == DLC) n++; return n; }
+    }
+    /** Those of this scan, by name */
+    final List<SemJogo> semJogo = new ArrayList<>();
+
+    private void semJogo(List<Source> sources, Set<String> comJogo, Map<String, String> catalogo, Map<String, String> profiles) {
+        Map<String, SemJogo> m = new LinkedHashMap<>();
+        for (Source s : sources) {
+            if (s.kind == BASE || comJogo.contains(s.appId) || s.isNup() || s.isDump()) continue;
+            SemJogo x = m.get(s.appId);
+            if (x == null) {
+                String n = s.kind == UPDATE && !s.name.isEmpty() ? s.name : catalogo.get(s.appId);
+                if (n == null) n = profiles.get(s.appId);
+                if (n == null || n.isEmpty()) n = doArquivo(s.file);
+                m.put(s.appId, x = new SemJogo(s.appId, n == null ? s.appId : n, profiles.containsKey(s.appId)));
+            }
+            x.partes.add(s);
+        }
+        semJogo.clear(); semJogo.addAll(m.values());
+        Collections.sort(semJogo, (a, b) -> a.nome.compareToIgnoreCase(b.nome));
+    }
+    /** "Nome do Jogo [0100…800][v1].nsp" → "Nome do Jogo"; null: the name says nothing */
+    static String doArquivo(File f) {
+        String n = f.getName().replaceAll("(?i)\\.(nsp|nsz|xci|xcz|nup)$", "").replaceAll("\\[[^\\]]*\\]|\\([^)]*\\)", " ").replace('_', ' ').replaceAll("\\s+", " ").trim();
+        return n.length() < 2 || n.matches("[0-9A-Fa-f]{16}.*") ? null : n;
     }
 
     /** Only the base titles, before the user's picks are added (to know which titles have picks) */

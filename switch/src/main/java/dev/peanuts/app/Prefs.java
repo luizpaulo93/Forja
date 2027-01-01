@@ -684,6 +684,13 @@ public final class Prefs {
     /** Where a game's save backups go (SaveStore): <Switch2 root>/save-backups/<id>, the root being the game folder's parent, for the play and the test app alike
      *  (each backup's manifest says which save folder it came from) */
     static java.io.File backupsDir(java.io.File game, String id) {
+        // Forja: a game that plays from an SD card keeps its backups in internal storage, unless the whole Forja folder is on the card
+        if (app.forja.core.Lugar.cartao(game.getAbsoluteFile()) != null && app.forja.core.Lugar.cartao(app.forja.core.Lugar.raiz()) == null)
+            return new java.io.File(app.forja.core.Pastas.daqui().jogos(app.forja.core.Pastas.Console.SWITCH), "save-backups/" + id);
+        return backupsBeside(game, id);
+    }
+    /** Where they went up to 0.1.24, still listed by Restore saves */
+    static java.io.File backupsBeside(java.io.File game, String id) {
         return new java.io.File(game.getAbsoluteFile().getParentFile(), "save-backups/" + id);
     }
 

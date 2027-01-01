@@ -492,6 +492,7 @@ object NativeLibrary {
     ): Boolean {
         val emulationActivity = emulationActivityRef.get()
         var result = false
+        if ("missing from the NAND" in text && emulationActivity?.faltouTitulo() == true) return true   // Forja
 
         // We can't use AlertMessages unless we have a non-null activity reference
         // and are allowed to block. As a fallback, we can use toasts.

@@ -82,6 +82,9 @@ open class EmulationActivity : AppCompatActivity(), ThemeProvider {
     /** Forja: os ajustes deste jogo, na tela do Forja */
     open fun ajustesDoJogo() = Unit
 
+    /** Forja: o jogo pediu um título que não está na memória do console, e vai ficar parado. true se a tela já cuida disso */
+    open fun faltouTitulo(): Boolean = false
+
     /** Forja: o que mais uma tela pode fazer com um item do menu. true se já fez */
     open fun menu(acao: Int): Boolean = false
 

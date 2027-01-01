@@ -97,29 +97,57 @@ public final class DefaultSaves {
         for (String id : living(c, root)) lives(c, id, root, false);
     }
 
-    // ---- Forja: o cartão dos saves não está no aparelho ----
+    // ---- Forja: tudo na memória interna (app.forja.tela.Interna, SavesForja.paraInterna) ----
 
-    /** Jogar com os saves do aparelho até o cartão voltar. Nada é copiado nem apagado, e a pasta do cartão fica lembrada */
-    static void comOsDoAparelho(Context c, String root) {
+    /** Os saves de Switch voltam para o armazenamento do app. Nada é copiado nem apagado aqui. pendente: o cartão está fora, e o que houver nele entra quando ele voltar */
+    public static void comOsDoAparelho(Context c, String root, boolean pendente) {
         forget(c, root);
-        dev.peanuts.PeanutsPrefs.savesNoCartao(c, root);
+        if (pendente) dev.peanuts.PeanutsPrefs.savesNoCartao(c, root);
         dev.peanuts.PeanutsPrefs.saveDir(c, null);
-        android.util.Log.i("nxnative", "saves: " + root + " fora de alcance, valem os do aparelho");
+        android.util.Log.i("nxnative", "saves: de " + root + " para a memória interna" + (pendente ? ", com o cartão fora" : ""));
     }
-
-    private static boolean perguntando;
-    /** A pasta de saves do cartão voltou: usar os de lá de novo? Cada jogo com um save diferente em cada lugar pergunta qual vale (changed) */
-    public static void voltou(Activity a) {
-        String root = dev.peanuts.PeanutsPrefs.savesNoCartao(a);
-        if (root == null || perguntando || gone(a)) return;
-        if (dev.peanuts.PeanutsPrefs.saveDir(a) != null) { dev.peanuts.PeanutsPrefs.savesNoCartao(a, null); return; }   // a pessoa já escolheu outra
-        if (unreachable(a, root) != null) return;
-        perguntando = true;
-        new dev.peanuts.ui.Sheet(a).setTitle("O cartão com os saves voltou").setMessage("Usar de novo os saves de Switch que estão no cartão? Se um jogo tiver um save diferente em cada lugar, o app mostra as datas e você escolhe qual vale. Nada é apagado.")
-                .setPositiveButton("Usar os do cartão", (d, w) -> changed(a, null, root, ok -> { if (ok) { dev.peanuts.PeanutsPrefs.saveDir(a, root); dev.peanuts.PeanutsPrefs.savesNoCartao(a, null); } }))
-                .setNeutralButton("Ficar com os do aparelho", (d, w) -> dev.peanuts.PeanutsPrefs.savesNoCartao(a, null))
-                .setNegativeButton("Agora não", null)
-                .setOnDismissListener(d -> perguntando = false).show();
+    /** Não deu para trazer: tudo como estava */
+    public static void comOsDaPasta(Context c, String root, java.util.Collection<String> ids) {
+        dev.peanuts.PeanutsPrefs.saveDir(c, root);
+        for (String id : ids) if (new File(root, id).isDirectory()) lives(c, id, root, true);
+    }
+    /** Os jogos com save nesta pasta: os que jogaram de lá e os que têm uma pasta nela */
+    public static List<String> moram(Context c, String root) {
+        java.util.Set<String> ids = new java.util.TreeSet<>();
+        for (String id : living(c, root)) ids.add(id.toUpperCase(Locale.ROOT));
+        String[] l = new File(root).list();
+        if (l != null) for (String n : l) { String id = SavesFolder.idOf(n); if (id != null && SavesFolder.holds(new File(root, n))) ids.add(id); }
+        return new ArrayList<>(ids);
+    }
+    /** Os jogos com pasta de save própria num cartão, sem contar o cartão em que a própria pasta Forja está: título e pasta */
+    public static Map<String, String> propriosNoCartao(Context c) { return proprios(c, "folder_save_"); }
+    /** Os que tinham, de quando o cartão saiu */
+    public static Map<String, String> propriosPendentes(Context c) { return proprios(c, "folder_cartao_save_"); }
+    private static Map<String, String> proprios(Context c, String antes) {
+        Map<String, String> m = new java.util.TreeMap<>();
+        File aqui = app.forja.core.Lugar.cartao(app.forja.core.Lugar.raiz());
+        for (Map.Entry<String, ?> e : Prefs.of(c).getAll().entrySet()) {
+            String id = e.getKey().startsWith(antes) ? SavesFolder.idOf(e.getKey().substring(antes.length())) : null;
+            File k = id == null || !(e.getValue() instanceof String) ? null : app.forja.core.Lugar.cartao(new File((String) e.getValue()));
+            if (k != null && !k.equals(aqui)) m.put(id, (String) e.getValue());
+        }
+        return m;
+    }
+    public static void tiraProprio(Context c, String id, String era, boolean pendente) { Prefs.folder(c, "save_" + id, null); Prefs.folder(c, "cartao_save_" + id, pendente ? era : null); }
+    public static void esquecePendente(Context c, String id) { Prefs.folder(c, "cartao_save_" + id, null); }
+    public static void voltaProprio(Context c, String id, String pasta) { Prefs.folder(c, "save_" + id, pasta); Prefs.folder(c, "cartao_save_" + id, null); }
+    /** O save com que o jogo abre agora */
+    public static File deAgora(Context c, String id) { String p = Prefs.folder(c, "save_" + id); return p != null ? new File(p) : AppStorage.save(c, id); }
+    public static boolean tem(File save) { return SavesFolder.holds(save); }
+    public static boolean emUso(File save) { return SaveStore.inUse(save); }
+    public static String nome(Context c, String id) { return nameOf(c, id); }
+    /** Um save inteiro, com o do aparelho e os dos outros usuários, para onde ainda não há nenhum; conferido arquivo por arquivo */
+    public static void copia(File de, File para) throws IOException {
+        try (SaveStore.Lock ls = dev.peanuts.PeanutsPrefs.soLeitura(de.getAbsoluteFile().getParentFile()) ? null : SaveStore.lock(de); SaveStore.Lock ld = SaveStore.lock(para)) {
+            for (Map.Entry<String, File> u : UserSaveDirs.others(de).entrySet()) SavesFolder.copyPart(u.getValue(), new File(para.getPath() + SaveStore.USER_SUFFIX + u.getKey()));
+            SavesFolder.copyPart(SaveStore.device(de), SaveStore.device(para));
+            SavesFolder.copyPart(de, para);
+        }
     }
 
     // ---- out of reach ----

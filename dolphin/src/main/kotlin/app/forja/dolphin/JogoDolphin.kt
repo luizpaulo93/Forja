@@ -2,12 +2,17 @@
 package app.forja.dolphin
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.PixelCopy
+import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -26,6 +31,7 @@ import app.forja.tela.AjustesMais
 import app.forja.tela.ComCelular
 import app.forja.tela.Dolphin
 import dev.peanuts.app.Qualidade
+import dev.peanuts.ui.Sheet
 import org.dolphinemu.dolphinemu.NativeLibrary
 import org.dolphinemu.dolphinemu.activities.EmulationActivity
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
@@ -73,7 +79,7 @@ class JogoDolphin : EmulationActivity() {
         SoDoJogo.escolhe(c, chave)
         Preparo.pasta = pasta
         Preparo.leva()
-        if (c == Console.GAMECUBE) Preparo.saves(pasta)
+        if (c == Console.GAMECUBE) Preparo.saves(pasta) else MenuDoWii.poe(File(Dolphin.dados(), "Wii"))
         Movimento.prepara(this, nome)
         Controles.nome = nome
         Controles.aplica()
@@ -128,6 +134,7 @@ class JogoDolphin : EmulationActivity() {
     override fun antesDeAbrir(): String? {
         if (mods != null) runCatching { ligaMods() }.onFailure { Log.w("Forja", "dolphin: mods", it) }
         val p = Ponto.abre(this)
+        peloPonto = p != null
         Log.i("Forja", "dolphin: abrindo $chave, resolução ${Preparo.valor(Dolphin.RESOLUCAO)}, ponto ${p != null}, mods $mods")
         return p
     }
@@ -159,12 +166,84 @@ class JogoDolphin : EmulationActivity() {
             if (v[1] > 0.5 && ++vivo == 5) Ponto.entrou()
             if (vivo == 2) { Movimento.comecou(naFrente, menuAberto); mostraNunchuk() }
             val s = ++Ponto.segundos
-            if (Ponto.retomou && vivo < 5 && s == 25) { reabrePeloSave(); return }
+            olhaSeParou(v[0], v[1])
+            if (peloPonto && !mexeu && s >= 10) { reabrePeloSave(); return }
             if (s % 30 == 0) Thread { anotaTempo(30_000) }.start()
             val t = Preparo.valor(Dolphin.TEMPO).toIntOrNull() ?: 0
             if (t > 0 && s % (t * 60) == 0) Thread { Ponto.guarda() }.start()
             regula(v[2])
         }
+    }
+
+    // ---- O jogo que para de vez: o motor continua ligado, mas nenhuma imagem nova chega ----
+
+    /** As duas medidas só mudam quando o jogo manda uma imagem */
+    private var fps = 0.0
+    private var vps = 0.0
+    private var semImagem = 0
+    /** O jogo já mandou uma imagem nesta abertura */
+    private var mexeu = false
+    @Volatile private var peloPonto = false
+    private var perguntou = false
+
+    private fun olhaSeParou(f: Double, v: Double) {
+        if (f != fps || v != vps) {
+            fps = f; vps = v; semImagem = 0; Ponto.parado = false
+            if (!mexeu) { mexeu = true; Log.i("Forja", "dolphin: a primeira imagem veio em ${Ponto.segundos} s") }
+            return
+        }
+        if (++semImagem < 3 || !mexeu) return
+        escura { preta ->
+            if (semImagem < 3 || isDestroyed || saindo) return@escura
+            Ponto.parado = preta
+            if (preta && semImagem >= 8) parou()
+        }
+    }
+
+    /** A imagem do jogo está toda preta? Os botões da tela não contam, porque estão por cima, em outra camada */
+    private fun escura(diz: (Boolean) -> Unit) {
+        val sv = findViewById<SurfaceView>(org.dolphinemu.dolphinemu.R.id.surface_emulation)
+        if (sv == null || !sv.holder.surface.isValid) return
+        val b = Bitmap.createBitmap(48, 27, Bitmap.Config.ARGB_8888)
+        runCatching {
+            PixelCopy.request(sv, b, { r ->
+                if (r != PixelCopy.SUCCESS) return@request
+                val p = IntArray(48 * 27); b.getPixels(p, 0, 48, 0, 0, 48, 27)
+                diz(p.all { Color.red(it) < 14 && Color.green(it) < 14 && Color.blue(it) < 14 })
+            }, Handler(Looper.getMainLooper()))
+        }
+    }
+
+    /** Uma pergunta por abertura: pode ser só uma espera muito longa do jogo */
+    private fun parou() {
+        if (perguntou || saindo || isFinishing || isDestroyed) return
+        perguntou = true
+        Log.w("Forja", "dolphin: o jogo está parado, com a tela preta, ${Ponto.segundos} s depois de abrir")
+        if (peloPonto && Ponto.segundos < 20) { reabrePeloSave(); return }   // parou logo depois de voltar: o ponto já foi guardado assim
+        Sheet(Abertura.escuro(this)).setTitle("O jogo parou").setMessage("Ele ficou com a tela preta e não continua. O save do jogo está guardado.")
+            .setPositiveButton("Voltar à biblioteca") { _, _ -> voltaABiblioteca(null) }
+            .setNegativeButton("Abrir de novo") { _, _ -> reabrePeloSave(null) }
+            .setNeutralButton("Esperar", null).show()
+    }
+
+    /** O jogo pediu outro título da memória do console, que não existe: dali ele não sai mais */
+    override fun faltouTitulo(): Boolean { Ponto.parado = true; runOnUiThread { parou() }; return true }
+
+    /** "Voltar ao menu do Wii", no menu do próprio jogo: aqui, o menu é a biblioteca */
+    override fun onTitleChanged() {
+        if (runCatching { NativeLibrary.GetCurrentGameID() }.getOrNull() == MenuDoWii.TITULO) voltaABiblioteca("Você saiu pelo menu do jogo. O save dele está guardado") else super.onTitleChanged()
+    }
+
+    private fun voltaABiblioteca(aviso: String?) {
+        if (saindo) return
+        saindo = true
+        Log.i("Forja", "dolphin: de volta à biblioteca a pedido do jogo")
+        Ponto.deixa()
+        Fim.noMaximo(12_000, "dolphin")
+        runCatching { Movimento.para() }
+        cortina("Voltando à biblioteca…")
+        aviso?.let(::avisa)
+        Thread { fecha() }.start()
     }
 
     /** No Automático, a imagem baixa um degrau quando o jogo fica lento por muitos segundos. Se baixar não ajudar, o peso é do processador, e ela volta */
@@ -302,15 +381,15 @@ class JogoDolphin : EmulationActivity() {
     }
 
     /** O ponto não deu certo: o mesmo jogo, num processo limpo, pelo save dele */
-    private fun reabrePeloSave() {
+    private fun reabrePeloSave(aviso: String? = "O jogo não continuou do ponto exato, então abriu pelo save dele. Me avise em qual jogo foi") {
         if (saindo) return
         saindo = true
-        Ponto.entrou()
-        Log.w("Forja", "dolphin: o jogo parou depois do ponto")
+        Ponto.deixa()
+        Log.w("Forja", if (aviso == null) "dolphin: a pessoa pediu para abrir de novo" else "dolphin: o jogo parou depois do ponto")
         Fim.noMaximo(12_000, "dolphin")
         startActivity(Intent(intent).setClassName(packageName, Contrato.REABRE).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(Contrato.RECOMECA, true).putExtra(Contrato.ATIVIDADE, javaClass.name).putExtra(Contrato.PROCESSO, ":dolphin")
-            .putExtra(AVISO, "O jogo não continuou do ponto exato, então abriu pelo save dele. Me avise em qual jogo foi"))
+            .putExtra(AVISO, aviso))
         Thread { fecha() }.start()
     }
 

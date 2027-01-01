@@ -86,9 +86,15 @@ public final class AppStorage {
         if (!new File(p, "pack.tsv").isFile()) {   // no pack in app storage yet; a build folder, if set, is where a NEW one goes (PeanutsPrefs.buildPackDir)
             File build = dev.peanuts.PeanutsPrefs.buildPackDir(c, titleId);
             if (build != null) p = build;
+            else if (montado(c, titleId) != null) p = montado(c, titleId);   // Forja: built on the card before new builds went to internal storage
             else if (!root(c).equals(inDevice(c)) && new File(inDevice(c), "packs/" + titleId + "/pack.tsv").isFile()) p = new File(inDevice(c), "packs/" + titleId);   // not on the card yet: it plays from the phone
         }
         PackZip.recover(p);
         return p;
+    }
+    private static File montado(Context c, String id) {
+        if (id == null || id.length() != 16) return null;
+        for (File d : dev.peanuts.PeanutsPrefs.buildGameDirs(c, id)) { File p = new File(d, "pack"); if (new File(p, "pack.tsv").isFile()) return p; }
+        return null;
     }
 }

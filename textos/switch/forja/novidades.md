@@ -1,3 +1,14 @@
+## Forja 0.1.25
+
+- Tudo o que o app salva fica na memória interna, e só muda se você escolher: saves, pontos de retorno, jogos de Switch montados, BIOS, chaves e downloads. Em Ajustes, Aparelho ou cartão SD mostra onde está cada coisa e traz tudo de volta num toque.
+- Se o cartão SD sai ou dá defeito, os jogos de Switch não ficam mais parados: os saves voltam sozinhos para a memória interna, com o mais recente de cada jogo. Quando o cartão volta, o que houver de mais novo nele entra sozinho.
+- Quem usa a pasta Forja inteira no cartão tem agora o botão Usar a memória interna quando ele não está no aparelho.
+- Quem já salvava no cartão é perguntado uma vez se quer trazer tudo para a memória interna. Nada do cartão é apagado, e todos os saves ficam guardados.
+- Switch: quando a pasta só tem a atualização ou DLC de um jogo, ele aparece na tela inicial com o que falta. Um jogo que ainda não tem receita também diz isso, em vez de sumir.
+- Switch com o celular: o giroscópio responde na hora e não some mais no meio do jogo, também com a qualidade no automático. O Forja Controle mostra o atraso do movimento no alto da tela. Instale os dois apps desta versão.
+- Wii: escolher voltar ao menu do Wii, no menu do próprio jogo, agora volta à biblioteca com o save guardado, em vez de travar na tela preta. Um jogo que trava avisa e deixa voltar ou abrir de novo, e o ponto bom de antes não é trocado pelo do jogo travado.
+- Corrigido: trocar os saves do cartão pelos do aparelho, no 0.1.24, podia deixar um save antigo na frente do mais novo. O app encontra esse caso e põe o mais novo de volta.
+
 ## Forja 0.1.24
 
 - Trocar de jogo: sair de um jogo de Wii e abrir outro não prende mais o app. Se o jogo de antes não fechar sozinho, o Forja fecha e abre o que você pediu. Vale para todos os consoles.

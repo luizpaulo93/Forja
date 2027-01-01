@@ -85,6 +85,42 @@ public class HistoricoTest {
         assertEquals(4, tab.h.lista(GOW).size());
     }
 
+    /** No 0.1.24, trocar a pasta de saves do cartão pela do aparelho punha um save velho na frente do mais novo */
+    @Test public void oVelhoQuePassouNaFrenteDaLugarAoMaisNovo() throws IOException {
+        Celular c = new Celular("Tab", "bbbb2222");
+        c.joga(ZELDA, "do cartão", T0 + 100 * MIN); c.guarda(ZELDA, T0 + 101 * MIN); String novo = c.base.get(ZELDA);
+        assertNull(c.h.cobriu(ZELDA, novo));
+        c.joga(ZELDA, "velho", T0); c.guarda(ZELDA, T0 + 200 * MIN);   // o cartão saiu, e o jogo passou a ser o de antes
+        assertEquals("velho", texto(c, c.h.vale(ZELDA)));
+        Historico.Registro r = c.h.cobriu(ZELDA, c.base.get(ZELDA));
+        assertEquals(novo, r.chave);
+        c.h.volta(r, c.base.get(ZELDA), c.a, T0 + 201 * MIN); c.entra(ZELDA, T0 + 202 * MIN);
+        assertEquals("do cartão", c.le(ZELDA)); assertNull("uma vez só", c.h.cobriu(ZELDA, c.base.get(ZELDA)));
+        // jogar de verdade depois disso não é passar na frente
+        c.joga(ZELDA, "adiante", T0 + 300 * MIN); c.guarda(ZELDA, T0 + 301 * MIN); assertNull(c.h.cobriu(ZELDA, c.base.get(ZELDA)));
+    }
+
+    /** Sem a marca de com que save o jogo estava, o mais novo do histórico vale, e o que estava parado fica guardado */
+    @Test public void trocarDeLugarPoeOMaisNovo() throws IOException {
+        Celular c = new Celular("Tab", "bbbb2222");
+        c.joga(ZELDA, "do cartão", T0 + 100 * MIN); c.guarda(ZELDA, T0 + 101 * MIN); String la = c.base.get(ZELDA);
+        c.base.clear(); c.joga(ZELDA, "velho", T0); c.entra(ZELDA, T0 + 200 * MIN);
+        assertEquals("do cartão", c.le(ZELDA)); assertEquals(2, c.h.lista(ZELDA).size());
+        assertTrue(c.h.continua(ZELDA, c.base.get(ZELDA), la));
+    }
+
+    /** A pasta Saves do cartão que voltou: só o que falta entra, o que a pessoa apagou aqui não volta, e a pasta fica como estava */
+    @Test public void somaAPastaDoOutroLugar() throws IOException {
+        Celular c = new Celular("Tab", "bbbb2222"), k = new Celular("Cartão", "cccc3333");
+        c.joga(GOW, "fase 1", T0); c.guarda(GOW, T0); k.h.somaDe(c.h.raiz());
+        k.joga(GOW, "fase 2", T0 + 50 * MIN); k.base.putAll(c.base); k.guarda(GOW, T0 + 51 * MIN); k.joga(ZELDA, "torre", T0); k.guarda(ZELDA, T0);
+        int antes = saves(k);
+        assertEquals(2, c.h.somaDe(k.h.raiz())); assertEquals(0, c.h.somaDe(k.h.raiz())); assertEquals(antes, saves(k));
+        c.entra(GOW, T0 + 60 * MIN); assertEquals("fase 2", c.le(GOW));
+        c.h.apaga(c.h.lista(ZELDA).get(0)); assertEquals(0, c.h.somaDe(k.h.raiz()));
+        assertEquals(0, c.h.somaDe(new File(k.h.raiz(), "nada")));
+    }
+
     @Test public void semMudancaNaoCresceEConteudoIgualNaoRepete() throws IOException {
         Celular c = new Celular("S26", "aaaa1111");
         c.joga(GOW, "x".repeat(5000), T0);
