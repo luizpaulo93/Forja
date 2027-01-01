@@ -212,7 +212,9 @@ final class Partida {
         volatile boolean parou;
         private final TextView texto; private final ProgressBar barra; private final AlertDialog d; private boolean fechada;
         private long ultima;
-        Espera(Activity a, String titulo) {
+        Espera(Activity a, String titulo) { this(a, titulo, true); }
+        /** cancela: false para o que é rápido e não deve parar no meio */
+        Espera(Activity a, String titulo, boolean cancela) {
             LinearLayout l = new LinearLayout(a);
             l.setOrientation(LinearLayout.VERTICAL);
             l.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -221,7 +223,8 @@ final class Partida {
             barra = PUi.progress(a);
             barra.setIndeterminate(true);
             PUi.add(l, barra, 12);
-            d = new Sheet(a).setTitle(titulo).setView(l).setCancelable(false).setNegativeButton("Cancelar", (x, w) -> parou = true).create();
+            Sheet s = new Sheet(a).setTitle(titulo).setView(l).setCancelable(false);
+            d = (cancela ? s.setNegativeButton("Cancelar", (x, w) -> parou = true) : s).create();
             Forja.TELA.postDelayed(() -> { if (!fechada && !a.isFinishing() && !a.isDestroyed()) d.show(); }, 350);
         }
         void diz(String s) { Forja.TELA.post(() -> texto.setText(s)); }

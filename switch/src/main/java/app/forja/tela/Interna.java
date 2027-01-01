@@ -121,8 +121,8 @@ public final class Interna {
             if (depois != null) depois.run();
             return;
         }
-        Partida.Espera e = new Partida.Espera(a, "Passando os saves para a memória interna");
-        boolean semCartao = fora;
+        Partida.Espera e = new Partida.Espera(a, "Passando os saves para a memória interna", false);
+        boolean semCartao = fora, sumiu = fora && s != null && noCartao(s) && Lugar.cartao(new File(s)).isDirectory();   // o cartão está no lugar, e a pasta dele não
         SavesForja.depois(() -> {
             e.diz("Pegando o save mais recente de cada jogo…");
             SavesForja.Volta v;
@@ -135,7 +135,7 @@ public final class Interna {
                 if (a.isFinishing() || a.isDestroyed()) return;
                 if (r.erro != null) { avisa(a, "Não deu para passar os saves", RecebeSaves.primeira(r.erro) + ". Nada foi apagado."); return; }
                 Forja.releJogos(a);
-                String m = semCartao ? "O cartão SD não está no aparelho, então os saves de Switch voltaram para a memória interna, com o mais recente que o app tinha de cada jogo.\n\nQuando o cartão voltar, o que houver de mais novo nele entra sozinho."
+                String m = semCartao ? (sumiu ? "A pasta de saves do cartão SD não foi encontrada" : "O cartão SD não está no aparelho") + ", então os saves de Switch voltaram para a memória interna, com o mais recente que o app tinha de cada jogo.\n\nQuando " + (sumiu ? "ela" : "o cartão") + " voltar, o que houver de mais novo nele entra sozinho."
                         : "Os saves de Switch ficam agora na memória interna, com o mais recente de cada jogo. Os do cartão continuam lá.";
                 if (!r.faltam.isEmpty()) m += "\n\nSó no cartão: " + String.join(", ", r.faltam) + ". Sem ele, " + (r.faltam.size() == 1 ? "esse jogo começa" : "esses jogos começam") + " do zero. Para não perder a vez, coloque o cartão antes de jogar.";
                 if (depois != null && r.faltam.isEmpty()) { depois.run(); return; }
