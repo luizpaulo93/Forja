@@ -1893,7 +1893,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
 
-    private String titleId() { return String.valueOf(getIntent().getStringExtra("title_id")); }
+    String titleId() { return String.valueOf(getIntent().getStringExtra("title_id")); }
 
     /**
      * Once per install: how the in-game panel opens, now that it has no visible button (a pill at the right edge for 8 s, touches pass through it). Settings ›
