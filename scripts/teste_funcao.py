@@ -51,6 +51,9 @@ try:
         sai(); certo("o processo acabou com o jogo", not vivo()); certo("voltou à biblioteca", any("Jogo de Prova" in t for t in a.textos())); certo("saída por bem: sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
     certo("o save ficou", a.sh(f"cat {X}/funcoes-dados/saves/0100ABCDABC00000/user/vezes.txt", ok=False).strip() == "2"); a.abre(25); s = a.sh(f"find {RAIZ}/Saves | grep 'Jogo de Prova'", ok=False); certo("e entrou no histórico de saves", bool(s.strip())); diz("      " + s.replace("\n", " "))
 
+    # um jogo que tem receita também abre sem montar, e Montar continua sendo o botão principal
+    a.poe(f"{RAIZ}/Jogos/Jogo com Receita [0100F2C0115B6000][v0].nsp", os.urandom(90100)); jogo("Jogo com Receita"); a.foto("com-receita"); certo("com receita, o botão principal não é Jogar", "Jogar" not in a.textos()); a.toca("Jogar no emulador de reserva", True, 10); a.foto("com-receita-aberto")
+    certo("e abre no emulador de reserva", any("0100F2C0115B6000" in x for x in prova())); sai()
     jogo("Jogo que Trava"); a.toca("Jogar", False, 14); certo("a função caiu, e o app não", not vivo()); a.abre(14) if not any("fechou sozinho" in t for t in a.textos()) else None; a.confere("caiu", "O jogo fechou sozinho", "Nem todo jogo abre nele", "registro.txt"); certo("o registro está na pasta", "prova de Jogo que Trava" in a.sh(f"cat '{PASTA}/registro.txt'", ok=False)); a.toca("OK", False, 3)
     jogo("Jogo com Erro"); a.toca("Jogar", False, 10); a.confere("erro", "Este jogo não abriu", "pede uma atualização"); a.toca("Voltar", False, 6); certo("depois do erro, sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
 

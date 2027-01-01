@@ -169,6 +169,7 @@ public final class Funcoes {
     public static void joga(Activity a, String titulo, String nome, File base, List<File> atualizacoes, List<File> dlcs) {
         Funcao f = pronta;
         if (f == null || base == null) return;
+        atualizacoes = dele(atualizacoes); dlcs = dele(dlcs);
         List<File> l = new ArrayList<>(dlcs); l.add(0, base); if (!atualizacoes.isEmpty()) l.add(1, atualizacoes.get(0));
         for (File x : l) if (dev.peanuts.build.Compressed.is(x)) {
             new Sheet(a).setTitle("Este arquivo está compactado").setMessage("O emulador de reserva abre .nsp e .xci. " + x.getName() + " é .nsz ou .xcz: passe para .nsp ou .xci e ponha na pasta Jogos.").setPositiveButton("OK", null).show();
@@ -181,6 +182,8 @@ public final class Funcoes {
                 .putStringArrayListExtra("dlcs", nomes(dlcs))
                 .putExtra("chaves", s == null || s.chaves == null ? null : s.chaves.getPath()).putExtra("firmware", s == null || s.firmware == null ? null : s.firmware.getPath()));
     }
+    /** Só os arquivos do próprio console: o que o Forja já transformou fica de fora */
+    private static List<File> dele(List<File> l) { List<File> r = new ArrayList<>(); for (File f : l) if (f.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(nsp|xci|nsz|xcz)")) r.add(f); return r; }
     private static ArrayList<String> nomes(List<File> l) { ArrayList<String> r = new ArrayList<>(); for (File f : l) r.add(f.getPath()); return r; }
 
     /** Os saves que a função faz, uma pasta por jogo. Entram no histórico como os outros (SavesMais) */

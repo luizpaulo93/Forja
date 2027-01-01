@@ -140,7 +140,7 @@ public final class GameSheet {
     boolean unknown() { return title != null && title.status == LibraryScanner.Status.NO_PROFILE; }
 
     /** Um jogo sem receita que a função adicionada pela pessoa abre: só os arquivos de jogo, como vieram do console */
-    private boolean reserva() { return app.forja.tela.Funcoes.ligada() != null && title.base != null && !title.base.isDump() && !title.base.isNup(); }
+    private boolean reserva() { return app.forja.tela.Funcoes.ligada() != null && title.base != null && !title.base.isDump() && !title.base.isNup() && !title.base.isDirect(); }
     private static List<File> arquivos(List<LibraryScanner.Source> l) { List<File> r = new ArrayList<>(); for (LibraryScanner.Source s : l) r.add(s.file); return r; }
 
     // ---- The tile and the page's one button ----
@@ -213,7 +213,7 @@ public final class GameSheet {
                 p.label = "Jogar";
                 p.line = "No emulador de reserva, que você adicionou. Ainda não há receita para montar";
                 p.icon = R.drawable.ic_play;
-                p.run = () -> app.forja.tela.Funcoes.joga(a, titleId, title.name, title.base.file, arquivos(title.updates), arquivos(title.dlcs));
+                p.run = this::jogaReserva;
                 return p;
             }
             if (KitsUi.pnkCanDownload(fe)) {
@@ -506,6 +506,7 @@ public final class GameSheet {
         // the game files
         long[] without = nupBase ? PackNote.without(title.packDir) : null;
         files(without, building);
+        if (!building) semMontar();
         // what builds the game and what shows beside it
         kitAndCompanion(building);
         // where and how
@@ -1119,6 +1120,17 @@ public final class GameSheet {
     }
 
     // ---- Where and how ----
+
+    /** Com o emulador de reserva ligado, também o jogo que tem receita pode abrir sem montar: a montagem pode não dar certo, ou a versão não ser a da receita */
+    private void semMontar() {
+        if (!reserva() || title.status == LibraryScanner.Status.READY) return;
+        section("Sem montar");
+        LinearLayout list = PUi.add(box, PUi.listCard(a), 6);
+        PUi.Setting s = new PUi.Setting(a, "", "Jogar no emulador de reserva", Haptics.on(Haptics.Word.CLICK, v -> jogaReserva())).value("Se a montagem não der certo. Montado, o jogo roda mais rápido. Cada um tem o seu save").chevron(a);
+        tile(s, "controller");
+        list.addView(s.view);
+    }
+    private void jogaReserva() { app.forja.tela.Funcoes.joga(a, titleId, title.name, title.base.file, arquivos(title.updates), arquivos(title.dlcs)); }
 
     private void whereAndHow(boolean building) {
         section("Onde e como");
