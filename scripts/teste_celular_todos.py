@@ -200,7 +200,7 @@ try:
     J = RAIZ + "/Jogos"; sh(f"mkdir -p {J} {RAIZ}/Sistema '{D}/GameCube/Jogos' '{D}/Wii/Jogos' '{D}/Wii U/Jogos' '{D}/Nintendo 64/Jogos'"); recomeca()
     poe(J + "/Quatro jogadores.sfc", rom()); poe(J + "/God of War.iso", iso("SCUS_973.99")); poe(RAIZ + "/Sistema/scph.bin", bios()); poe(D + "/Nintendo 64/Jogos/controle.z64", baixa("n64", "Input/CPU/InputCPU.N64"))
     for a, b in (("GameCube", "Quatro jogadores de GameCube"), ("Wii", "Quatro jogadores so com botoes")): adb("push", f"{PROVAS}/{b}.dol", f"{D}/{a}/Jogos/")
-    for n in ("Quatro jogadores", "Giro do GamePad"): adb("push", AQUI + "/prova-wiiu/saida/" + n, D + "/Wii U/Jogos/", t=300)
+    for pasta in ("Quatro jogadores", "Giro do GamePad"): adb("push", AQUI + "/prova-wiiu/saida/" + pasta, D + "/Wii U/Jogos/", t=300)
     adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); ponte.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")
     for f in (gc_e_wii, wiiu, chaves, ps2, snes, n64, controle):
         try: f()
