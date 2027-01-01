@@ -160,7 +160,7 @@ def visual():
         sh(f"wm user-rotation lock {giro}", ok=False); time.sleep(3)   # de novo: o tamanho novo às vezes desfaz o giro
         for x in ("Todos", "PS2", "Wii", "SNES", "Switch"): toca(x, False, 3); foto(f"v-{nome}-aba-{x}")
         if nome.startswith("celular"):   # a barra de baixo fica acima da linha de gestos, na primeira tela também
-            recomeca(); q = acha("Montar todos", False); certo(f"{nome}: a barra de baixo não cobre a linha de gestos", bool(q) and q[1] < 2240, q)
+            recomeca(); q = acha("Montar todos", False); certo(f"{nome}: a barra de baixo não cobre a linha de gestos {q}", bool(q) and q[1] < 2240)
         toca("Wii", False, 3); toca("Wii Sports, Wii", False, 4); foto(f"v-{nome}-jogo-wii"); volta()
         toca("PS2", False, 3); toca("God of War II, PlayStation 2", False, 4); foto(f"v-{nome}-jogo-ps2"); toca("Qualidade", False, 3); foto(f"v-{nome}-qualidade"); volta(); volta()
         toca(r"Ajustes \(X\)", False, 4); foto(f"v-{nome}-ajustes"); volta()
