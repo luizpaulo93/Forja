@@ -45,7 +45,7 @@ public final class PastasDeJogos {
     /** Este arquivo está também no lugar que a pessoa escolheu para o console: só o de lá aparece */
     public static boolean repetido(Context c, Console k, File f) { File o = Lugar.outra(); return o != null && Reparte.copia(f, Forja.PASTAS.raiz, o, Onde.de(c, k)); }
     /** Onde os jogos de Switch montados ficam. Nunca é a pasta em que a pessoa põe os originais, porque ela pode apagá-los */
-    public static File montados(Context c) { File d = Pastas.em(Onde.de(c, Console.SWITCH)).jogos(Console.SWITCH); return d.isDirectory() || d.mkdirs() ? d : Forja.PASTAS.jogos(Console.SWITCH); }
+    public static File montados(Context c) { File d = Pastas.em(Onde.de(c, Console.SWITCH)).jogos(Console.SWITCH); return (d.isDirectory() || d.mkdirs()) && !PeanutsPrefs.soLeitura(d) ? d : Forja.PASTAS.jogos(Console.SWITCH); }
 
     private static void extras(Context c, Console k, List<File> l) {
         if (k == Console.SWITCH) { List<String> s = new ArrayList<>(); s.add(Forja.PASTAS.jogos(k).getPath()); for (File f : l) s.add(f.getPath()); PeanutsPrefs.gameDirs(c, s); return; }

@@ -55,6 +55,9 @@ public final class SavesSwitch {
         for (Map.Entry<String, String> u : nomes.entrySet()) out.add(new Save(t, nome, u.getKey(), u.getValue(), Users.saveDir(base, u.getKey()), aqui));
     }
 
+    /** Os saves que uma pasta guarda de um jogo, de todos os usuários */
+    public static List<Save> daPasta(Context c, String titulo, File base) { List<Save> l = new ArrayList<>(); jogo(c, l, titulo.toUpperCase(Locale.ROOT), DefaultSaves.nome(c, titulo), base, true); return l; }
+
     /** O jogo está aberto, ou uma cópia ou restauração dele está em andamento */
     public static boolean emUso(Save s) { return SaveStore.inUse(s.pasta); }
 

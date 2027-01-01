@@ -99,7 +99,7 @@ public final class Inicio {
     }
 
     /** MainActivity.onResume */
-    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso()) dev.peanuts.app.DefaultSaves.voltou(a); if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { Passagem.retoma(a); AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
+    public static void voltou(Activity a) { if (Cartao.mudou(a)) return; if (Forja.acesso()) Interna.olha(a); if (Forja.acesso() && Cartao.olhaOutra(a)) Forja.releJogos(a); if (Forja.permissao()) Vigia.comeca(a); if (Forja.acesso()) { Passagem.retoma(a); AbreMais.voltou(a); Partida.voltou(a); SavesForja.passa(a, false); } }
 
     /** O alto de Ajustes: o que se usa no dia a dia, em poucas linhas. O resto fica em Avançado (SettingsPage) */
     public static void linhaSistema(Activity a, LinearLayout content) {

@@ -111,7 +111,18 @@ public final class PeanutsPrefs {
     public static String buildDir(Context c) { String d = of(c).getString("build_dir", null); return serve(d) ? d : null; }
     /** Forja: a pasta de montagem guardada fica num cartão que o Android não mostra agora; null: não é isso. A montagem nova vai então para o lugar do Switch, e a tela diz */
     public static String semCartao(Context c) { String d = of(c).getString("build_dir", null); return d != null && !d.isEmpty() && foraDoLugar(d) ? d : null; }
-    private static boolean foraDoLugar(String d) { File k = app.forja.core.Lugar.cartao(new File(d)); return k != null && !k.isDirectory(); }
+    private static boolean foraDoLugar(String d) { File f = new File(d), k = app.forja.core.Lugar.cartao(f); return k != null && (!k.isDirectory() || soLeitura(f)); }
+    /** Forja: um cartão com defeito, que o Android deixou só para leitura: serve para ler, e nada novo pode ir para ele */
+    public static boolean soLeitura(File f) { return app.forja.core.Lugar.cartao(f) != null && f.isDirectory() && !f.canWrite() && android.os.Environment.isExternalStorageManager(); }
+    /** Forja: as montagens novas passam a ir para a memória interna. As que já estão no cartão continuam valendo de lá */
+    public static void montaNaInterna(Context c) {
+        List<String> ficam = new ArrayList<>(), antigas = montagensAntigas(c);
+        for (String d : buildDirs(c)) if (app.forja.core.Lugar.cartao(new File(d)) == null) ficam.add(d); else if (!antigas.contains(d)) antigas.add(d);
+        buildDirs(c, ficam);
+        of(c).edit().putString("build_dirs_cartao", android.text.TextUtils.join("\n", antigas)).commit();
+    }
+    private static List<String> montagensAntigas(Context c) { List<String> l = new ArrayList<>(); for (String d : of(c).getString("build_dirs_cartao", "").split("\n")) if (!d.isEmpty()) l.add(d); return l; }
+    public static boolean montaNoCartao(Context c) { for (String d : buildDirs(c)) if (app.forja.core.Lugar.cartao(new File(d)) != null) return true; return false; }
     /**
      * Forja: uma montagem nova pode ir para esta pasta? Não, com o cartão fora do lugar. E a própria pasta Forja, de quem a apontou aqui antes de o app ter a escolha entre
      * aparelho e cartão, só vale se já houver montagens nela: quem decide agora é essa escolha
@@ -124,7 +135,7 @@ public final class PeanutsPrefs {
         if (l != null) for (String n : l) if (validTitleId(n)) return true;
         return false;
     }
-    /** Forja: a pasta de saves que ficou num cartão ausente, deixada de lado para jogar com os saves do aparelho. Quando ela volta, o app pergunta (DefaultSaves.voltou) */
+    /** Forja: a pasta de saves que ficou num cartão ausente, deixada de lado para jogar com os da memória interna. Quando ela volta, o que houver de mais novo nela entra (Interna) */
     public static String savesNoCartao(Context c) { return of(c).getString("save_dir_cartao", null); }
     public static void savesNoCartao(Context c, String dir) { of(c).edit().putString("save_dir_cartao", dir).commit(); }
     /** Forja: o caminho é de um cartão que o Android não mostra agora */
@@ -190,7 +201,7 @@ public final class PeanutsPrefs {
 
     public static List<File> buildGameDirs(Context c, String titleId) {
         List<File> out = new ArrayList<>();
-        if (validTitleId(titleId)) for (String root : buildDirs(c)) out.add(buildGameDir(root, titleId));
+        if (validTitleId(titleId)) { for (String root : buildDirs(c)) out.add(buildGameDir(root, titleId)); for (String root : montagensAntigas(c)) out.add(buildGameDir(root, titleId)); }
         return out;
     }
 

@@ -448,6 +448,28 @@ public final class Historico {
         return !vazio && a != null && a.conteudo.equals(v.conteudo) ? null : v;
     }
 
+    /** O save com que o jogo está (aqui) veio depois deste, na mesma linha */
+    public synchronized boolean continua(String item, String aqui, String chave) { return aqui != null && historia(pais(item, lista(item)), aqui).contains(chave); }
+
+    /**
+     * Até o 0.1.24, trocar a pasta de saves de um cartão ausente pelo que havia no aparelho punha um save velho na frente do mais novo, como se o jogo tivesse gravado. O
+     * sinal: o save de agora continua outro deste mesmo aparelho, mas os arquivos dele são mais velhos do que os dele. Devolve o que ficou para trás, ou null
+     */
+    public synchronized Registro cobriu(String item, String aqui) {
+        Registro a = acha(item, aqui), p = a == null ? null : acha(item, a.pai);
+        return p != null && "jogo".equals(a.origem) && a.aparelhoId.equals(p.aparelhoId) && hora(a) > 0 && hora(a) + PERTO < hora(p) && inteiro(p) ? p : null;
+    }
+    private static long hora(Registro r) { long h = 0; for (Arquivo f : r.arquivos) h = Math.max(h, f.hora); return h; }
+
+    /** Soma os saves de outra pasta Saves aos daqui, sem mexer nela. Um arquivo que não abre fica de fora e não para os outros. Devolve quantos vieram */
+    public synchronized int somaDe(File outra) {
+        List<File> l = new ArrayList<>();
+        int n = 0;
+        anda(outra, 4, l);
+        for (File f : l) { Registro r = um(f); if (r != null && acha(r.item, r.chave) == null) try { n += junta(f).size(); } catch (IOException e) { /* estragado, ou o cartão saiu no meio */ } }
+        return n;
+    }
+
     // ---- Guardar ----
 
     /**

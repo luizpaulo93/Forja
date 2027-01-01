@@ -145,11 +145,12 @@ public final class Cartao {
         TextView t = PUi.heading(a, cartao ? "O cartão SD não está no aparelho" : "Não achei a pasta do Forja");
         t.setGravity(Gravity.CENTER);
         PUi.add(c, t, 12);
-        TextView s = PUi.body(a, cartao ? "Os seus jogos e saves estão nele. Coloque o cartão, e o Forja continua de onde estava. Enquanto isso, nada é criado nem mudado."
+        TextView s = PUi.body(a, cartao ? "O Forja estava nele. Para jogar sem o cartão, use a memória interna: o app volta para a pasta Forja do aparelho, e o que está no cartão fica como está. Quando ele voltar, os jogos e os saves mais novos dele aparecem sozinhos."
                 : "Ela estava em: " + caminho(r) + ". Se você mudou o nome dela ou o lugar, mostre onde está agora. Nada foi criado nem apagado.");
         s.setGravity(Gravity.CENTER);
         PUi.add(c, s, 8);
-        PUi.add(c, PUi.button(a, "Procurar de novo", PUi.Kind.PRIMARY, v -> { if (!mudou(a)) dev.peanuts.ui.Toasts.makeText(a, cartao ? "O cartão ainda não apareceu" : "A pasta ainda não está lá", android.widget.Toast.LENGTH_SHORT).show(); }), 18);
+        if (cartao) PUi.add(c, PUi.button(a, "Usar a memória interna", PUi.Kind.PRIMARY, v -> usa(a, Lugar.doAparelho())), 18);
+        PUi.add(c, PUi.button(a, "Procurar de novo", cartao ? PUi.Kind.TONAL : PUi.Kind.PRIMARY, v -> { if (!mudou(a)) dev.peanuts.ui.Toasts.makeText(a, cartao ? "O cartão ainda não apareceu" : "A pasta ainda não está lá", android.widget.Toast.LENGTH_SHORT).show(); }), cartao ? 8 : 18);
         PUi.add(c, PUi.button(a, "Escolher outro lugar", PUi.Kind.QUIET, v -> a.startActivity(new Intent(a, PaginaLugar.class))), 6);
         PUi.add(content, c, 16);
     }
@@ -177,7 +178,7 @@ public final class Cartao {
             boolean nova = !para.isDirectory();
             try {
                 e.diz("Guardando os saves de agora…");
-                SavesForja.guardaTudo(c);
+                if (!dev.peanuts.PeanutsPrefs.soLeitura(de)) SavesForja.guardaTudo(c);   // de um cartão que não aceita gravações, os saves dos jogos vão do jeito que estão
                 e.diz("Comparando as duas pastas…");
                 List<Collection<File>> saves = new ArrayList<>();
                 for (SavesForja.Local l : SavesForja.locais(c)) saves.add(new ArrayList<>(l.arquivos().values()));
@@ -268,21 +269,22 @@ public final class Cartao {
     /** O cartão não está aqui e a pessoa quer usar outra pasta: não há o que juntar */
     private static void semOutro(Activity a, File para) {
         new Sheet(a).setTitle("Usar esta pasta?").setMessage(caminho(para) + (Lugar.cartao(para) != null && Lugar.cartao(para).equals(Lugar.cartao(Lugar.raiz())) ? "." : ".\n\nOs jogos e os saves que só estão no cartão SD não aparecem até você voltar para ele. Nada é apagado. Quando o cartão voltar, troque de novo aqui, e o app junta os saves dos dois lugares."))
-                .setPositiveButton("Usar", (d, w) -> {
-                    Context c = a.getApplicationContext();
-                    try {
-                        if (!para.isDirectory() && !para.mkdirs()) throw new IOException("não consegui criar a pasta");
-                        Juncao.prova(para);
-                        File x = AppStorage.root(c, Lugar.raiz()), y = AppStorage.root(c, para);
-                        List<Mudanca.Passo> l = new ArrayList<>();
-                        l.add(new Mudanca.Passo(Lugar.raiz(), para));
-                        if (!x.equals(y)) for (String n : AppStorage.MOVES) l.add(new Mudanca.Passo(new File(x, n), new File(y, n)));
-                        fechaOutros(c);
-                        Mudanca.anota(diario(c), l);
-                        termina(c);
-                        recomeca(a);
-                    } catch (IOException x) { new Sheet(a).setTitle("Não deu para trocar").setMessage(RecebeSaves.primeira(x.getMessage()) + ".").setPositiveButton("OK", null).show(); }
-                }).setNegativeButton("Agora não", null).show();
+                .setPositiveButton("Usar", (d, w) -> usa(a, para)).setNegativeButton("Agora não", null).show();
+    }
+    private static void usa(Activity a, File para) {
+        Context c = a.getApplicationContext();
+        try {
+            if (!para.isDirectory() && !para.mkdirs()) throw new IOException("não consegui criar a pasta");
+            Juncao.prova(para);
+            File x = AppStorage.root(c, Lugar.raiz()), y = AppStorage.root(c, para);
+            List<Mudanca.Passo> l = new ArrayList<>();
+            l.add(new Mudanca.Passo(Lugar.raiz(), para));
+            if (!x.equals(y)) for (String n : AppStorage.MOVES) l.add(new Mudanca.Passo(new File(x, n), new File(y, n)));
+            fechaOutros(c);
+            Mudanca.anota(diario(c), l);
+            termina(c);
+            recomeca(a);
+        } catch (IOException x) { new Sheet(a).setTitle("Não deu para trocar").setMessage(RecebeSaves.primeira(x.getMessage()) + ".").setPositiveButton("OK", null).show(); }
     }
 
     /** Os caminhos guardados no app passam a falar do lugar novo. Pode ser repetido do começo */

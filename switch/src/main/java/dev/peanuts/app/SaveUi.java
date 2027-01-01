@@ -217,6 +217,8 @@ final class SaveUi {
         List<SaveStore.Backup> l = new ArrayList<>();
         if (Environment.isExternalStorageManager()) l.addAll(SaveStore.list(backups(g)));
         if (!SaveStore.same(appBackups(a, g), backups(g))) l.addAll(SaveStore.list(appBackups(a, g)));
+        File ao = Prefs.backupsBeside(new File(g.gameDir), g.titleId);
+        if (!ao.equals(backups(g)) && Environment.isExternalStorageManager()) l.addAll(SaveStore.list(ao));
         String id = Folders.saveId(g);
         if (!id.equals(g.titleId)) {   // a game of a collection: the backups made before the first start of a new build are under the collection's ID (GameActivity.beforeNewBuild)
             File shared = Prefs.backupsDir(new File(g.gameDir), id), own = SaveZip.appBackups(AppStorage.root(a), id);
