@@ -31,7 +31,6 @@ public final class Celulares {
         float x, y, x2, y2;
         boolean ligado;
         long visto;
-        volatile boolean semFila;
         volatile int atraso = -1, pior = -1;
     }
     private final Um[] um;
@@ -63,12 +62,13 @@ public final class Celulares {
     /** O segundo direcional, só nos desenhos deitados */
     public synchronized float x2(int j) { return um[j].ligado ? um[j].x2 : 0; }
     public synchronized float y2(int j) { return um[j].ligado ? um[j].y2 : 0; }
+    /** Quanto a rede varia, em ms. O jogo não espera por isso: vale sempre a última medida */
     public float folgaMs(int j) { return um[j].mao.folgaMs(); }
 
     /** Como os sensores do celular medem: aceleração em m/s², com a gravidade junto, e giro em rad/s; x para a direita, y para o topo, z para fora da tela */
     public void sensores(int j, long nanos, float[] m) { um[j].mao.sensores(nanos, m); }
-    /** O mesmo, com a última medida que chegou e sem a fila que alisa os trancos do Wi-Fi (NaMao.direto). Para cada celular, um ou o outro */
-    public void direto(int j, long nanos, float[] m) { um[j].semFila = true; um[j].mao.direto(nanos, m); }
+    /** O mesmo, sem a mira (NaMao.direto). Para cada celular, um ou o outro */
+    public void direto(int j, long nanos, float[] m) { um[j].mao.direto(nanos, m); }
     /** O atraso que o celular mediu, em ms: o de costume e o pior dos últimos segundos; -1 enquanto não mediu */
     public int atraso(int j) { return um[j].atraso; }
     public int pior(int j) { return um[j].pior; }
@@ -100,7 +100,7 @@ public final class Celulares {
                     Um u = de(p, n, de);
                     if (u == null) return null;
                     long hora = b.getLong(); u.atraso = b.getShort(); u.pior = b.getShort();
-                    return selado(novo(ECO).putLong(hora).putShort((short) (u.semFila ? 0 : Math.round(u.mao.folgaMs() * 10))), u.daVez);
+                    return selado(novo(ECO).putLong(hora).putShort((short) 0), u.daVez);
                 }
                 case TCHAU: { Um u = de(p, n, de); if (u != null) solta(u); return null; }
                 default: return null;

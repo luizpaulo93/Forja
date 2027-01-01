@@ -134,7 +134,7 @@ function chegou(m){
   if(m.t==="jogo"){
     const mudou=!jogo||jogo.d!==m.d||jogo.jogo!==m.jogo;jogo=m;
     if(quero&&!dentro)pede();else if(!quero&&mudou)espera();return}
-  if(m.t==="eco"){const v=performance.now()-m.h;if(v>=0&&v<2000){volta.push(v/2+m.fila);if(volta.length>20)volta.shift();atraso=Math.round([...volta].sort((a,b)=>a-b)[volta.length>>1]);cabeca()}return}
+  if(m.t==="eco"){const v=performance.now()-m.h;if(v>=0&&v<2000){volta.push(v/2);if(volta.length>20)volta.shift();atraso=Math.round([...volta].sort((a,b)=>a-b)[volta.length>>1]);cabeca()}return}
   if(m.t==="fim"){dentro=false;return}
   if(m.t!=="estado"||!quero)return;
   if(m.e==="CHEIO"&&++cheio<5){mostra("Abrindo um lugar…","O jogo está abrindo espaço para mais um jogador.",null,["Cancelar",sai]);setTimeout(()=>{if(quero&&!dentro)pede()},2500);return}
@@ -212,7 +212,10 @@ function assenta(q){
 function guardaDesenho(){guarda.poe("desenho "+desenho,JSON.stringify(pecas.filter(q=>Math.abs(q.x-q.x0)>.5||Math.abs(q.y-q.y0)>.5||q.tam!==1).map(q=>[q.chave,q.x/L.w,q.y/L.h,q.tam])))}
 /** Quanto falta para o dedo chegar ao botão; dentro dele, menos do que zero */
 function fora(r,x,y,red){const X=(r[0]+r[2])/2,Y=(r[1]+r[3])/2;if(red)return Math.hypot(x-X,y-Y)-(r[2]-r[0])/2;const a=Math.abs(x-X)-(r[2]-r[0])/2,b=Math.abs(y-Y)-(r[3]-r[1])/2;return a<=0&&b<=0?max(a,b):Math.hypot(max(0,a),max(0,b))}
-function pinta(){
+let pintar=false;
+/** Uma vez por quadro, e depois de o botão já ter saído para o jogo */
+function pinta(){if(!pintar){pintar=true;requestAnimationFrame(()=>{pintar=false;desenhaTudo()})}}
+function desenhaTudo(){
   cx.clearRect(0,0,L.w,L.h);cx.textAlign="center";cx.textBaseline="middle";
   const forma=(r,red,k)=>{cx.beginPath();if(red)cx.arc((r[0]+r[2])/2,(r[1]+r[3])/2,(r[2]-r[0])/2,0,7);else{const a=min(k,(r[3]-r[1])/3);cx.moveTo(r[0]+a,r[1]);cx.arcTo(r[2],r[1],r[2],r[3],a);cx.arcTo(r[2],r[3],r[0],r[3],a);cx.arcTo(r[0],r[3],r[0],r[1],a);cx.arcTo(r[0],r[1],r[2],r[1],a);cx.closePath()}};
   for(const q of pecas){
@@ -231,9 +234,8 @@ function dedosNaMesa(e){
   for(const[i,[x,y]]of dedos){const a=al.find(a=>a.id===i);
     if(a&&a.q){const R=(a.q.r[2]-a.q.r[0])/2;let u=(x-a.q.x)/R,v=(a.q.y-y)/R;const n=Math.hypot(u,v);if(n>1){u/=n;v/=n}a.x=u;a.y=v;continue}
     let perto=null,falta=14;for(const o of pecas)for(const u of o.um){const f=fora(u.r,x,y,u.red);if(f<falta){falta=f;perto=u}}if(perto)b|=perto.bit}
-  if(b&~botoes&&navigator.vibrate)navigator.vibrate(8);
-  botoes=b;pinta();manda()}
-function solta(){dedos.clear();for(const a of al){a.id=null;a.x=a.y=0}botoes=0;if(dentro){pinta();manda()}}
+  const novo=b&~botoes;botoes=b;manda();pinta();if(novo&&navigator.vibrate)navigator.vibrate(8)}
+function solta(){dedos.clear();for(const a of al){a.id=null;a.x=a.y=0}botoes=0;if(dentro){manda();pinta()}}
 for(const q of["touchstart","touchmove","touchend","touchcancel"])cv.addEventListener(q,dedosNaMesa,{passive:false});
 for(const q of["gesturestart","contextmenu","dblclick"])document.addEventListener(q,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(dentro)e.preventDefault()},{passive:false});

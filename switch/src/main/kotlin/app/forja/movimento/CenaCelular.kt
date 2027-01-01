@@ -155,6 +155,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         val p = Navegador::class.java.getResourceAsStream("pagina.html")!!.use { it.readBytes() }
         val tls = runCatching { Certificado.contexto(File(a.filesDir, "controle-ip.p12")) }.onFailure { Log.w("Forja", "celular: página segura", it) }.getOrNull()
         val n = Navegador(celulares, this, aparelho, jogo, desenho, senha(), p, tls) { if (console.naHora) entregador?.let(LockSupport::unpark) }
+        n.pressa { runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY) } }
         // o jogo de antes pode estar fechando a porta neste instante. Se ninguém a larga, serve outra: o endereço da tela é sempre o que vale
         for (i in 0..10) try { if (i < 10) n.liga() else { Log.w("Forja", "celular: a porta de sempre está ocupada"); n.ligaEmOutra() }; break } catch (x: java.net.BindException) { if (i == 10) throw x; Thread.sleep(300) }
         if (!synchronized(this) { vale().also { if (it) paginas = n } }) { n.close(); return }
@@ -222,7 +223,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
                     if (descansa) console.celular(j, antes[j], 0, 0f, 0f, 0f, 0f) else console.celular(j, antes[j], agora, celulares.x(j), celulares.y(j), celulares.x2(j), celulares.y2(j))
                     antes[j] = agora
                 }
-                if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, folga do Wi-Fi %.0f ms, atraso medido ${celulares.atraso(j)} ms, pior ${celulares.pior(j)} ms, $vezes entregas".format(java.util.Locale.ROOT, celulares.folgaMs(j))); vezes = 0 }
+                if (t - anotei > 10_000_000_000L) { anotei = t; for (j in antes.indices) if (celulares.ligado(j)) Log.i("Forja", "celular: jogador ${j + 1}, o Wi-Fi varia %.0f ms, atraso medido ${celulares.atraso(j)} ms, pior ${celulares.pior(j)} ms, $vezes entregas".format(java.util.Locale.ROOT, celulares.folgaMs(j))); vezes = 0 }
                 vezes++
                 // na hora: dorme o passo inteiro, mas uma medida que chega acorda a linha; nunca mais do que uma vez a cada 2 ms, com quatro celulares mandando
                 if (console.naHora) { Thread.sleep(MENOS); LockSupport.parkNanos((PASSO - MENOS) * 1_000_000) } else Thread.sleep(PASSO)

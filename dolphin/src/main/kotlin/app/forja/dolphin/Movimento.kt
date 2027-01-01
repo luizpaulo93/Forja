@@ -90,8 +90,8 @@ object Movimento : app.forja.movimento.Console {
     private val noEixo = FloatArray(EIXOS.size) { Float.NaN }
     private var tudoDeNovo = 0L
 
-    /** No GameCube não há medida a esperar: o botão vai ao jogo assim que chega */
-    override val naHora get() = !noWii
+    /** O botão e a medida vão ao jogo assim que chegam, e não no passo seguinte */
+    override val naHora get() = true
 
     private fun poe(j: Int, c: Int, v: Float) { if (v != 0f) InputOverrider.setControlState(j, c, v.toDouble()) else InputOverrider.clearControlState(j, c) }
     private val alavancas = Array(4) { FloatArray(4) }

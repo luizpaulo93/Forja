@@ -49,6 +49,7 @@ public final class Navegador implements Closeable {
     private final Set<Socket> abertos = ConcurrentHashMap.newKeySet();
     private ServerSocket comum, segura;
     private volatile boolean fechado;
+    private Runnable pressa = () -> {};
     private volatile int desenho;
 
     /** senha: vai no código QR, e quem a traz entra sem perguntar. acorda: chegou alguma coisa para o jogo */
@@ -56,6 +57,8 @@ public final class Navegador implements Closeable {
         this.jogo = jogo; this.dono = dono; this.aparelho = aparelho; this.nome = nome; this.desenho = desenho; this.senha = senha; this.pagina = pagina; this.tls = tls; this.acorda = acorda;
     }
 
+    /** O que cada linha que ouve um celular faz primeiro: no Android, pedir passagem na frente, porque o motor do jogo ocupa todos os núcleos */
+    public void pressa(Runnable r) { pressa = r; }
     public void liga() throws IOException { liga(PORTA, SEGURA); }
     /** Quando alguém não larga a porta de sempre: o endereço e o código QR da tela levam a que estiver valendo */
     public void ligaEmOutra() throws IOException { try { liga(PORTA + 10, SEGURA + 10); } catch (IOException e) { liga(0, 0); } }
@@ -149,7 +152,7 @@ public final class Navegador implements Closeable {
                     return;
                 }
                 case "sai": sai(); return;
-                case "eco": if (f.length > 1 && f[1].matches("[0-9.]{1,20}")) { int j = c == null ? 0 : c.jogador(); diz("{\"t\":\"eco\",\"h\":" + f[1] + ",\"fila\":" + (j > 0 && c.estado() == Controle.Estado.LIGADO && j <= jogo.quantos() ? Math.round(jogo.folgaMs(j - 1)) : 0) + "}"); } return;
+                case "eco": if (f.length > 1 && f[1].matches("[0-9.]{1,20}")) { diz("{\"t\":\"eco\",\"h\":" + f[1] + "}"); } return;
                 default:
             }
         }
@@ -234,6 +237,7 @@ public final class Navegador implements Closeable {
     private void atende(Socket cru, boolean comTls) {
         Socket s = cru;
         try {
+            pressa.run();
             s.setTcpNoDelay(true); s.setSoTimeout(15_000);
             try { s.setTrafficClass(0xB8); } catch (IOException e) { /* só pede passagem na frente do resto do Wi-Fi */ }
             if (comTls) s = tls.getSocketFactory().createSocket(cru, cru.getInetAddress().getHostAddress(), cru.getPort(), true);

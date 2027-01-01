@@ -242,6 +242,19 @@ public class CelularTest {
         assertArrayEquals(new float[] {0, 0, G, 0, 0, 0}, m, 0.01f);
     }
 
+    /** O caminho do Wii e do Wii U, com um navegador: 60 medidas por segundo e um Wi-Fi que para de vez em quando. O jogo não espera pelas paradas que já passaram */
+    @Test public void oWiiNaoEsperaPelosTrancos() {
+        Random sorte = new Random(7); NaMao n = new NaMao(); float[] m = new float[6], p = new float[6]; double soma = 0, erro = 0; int i = 0, vezes = 0; long antes = 0, presa = 0; double passo = 1000 / 60.0;
+        double[] hora = new double[1800]; for (int k = 0; k < hora.length; k++) { double t = k * passo; if (t >= presa && sorte.nextInt(50) == 0) presa = (long) t + 15 + sorte.nextInt(35); hora[k] = Math.max(t < presa ? presa : t + 2, k == 0 ? 0 : hora[k - 1]); }
+        for (long t = 0; t < 29_000; t += 4) {
+            for (; i < hora.length && hora[i] <= t; i++) n.chega(new long[] {(long) (i * passo * MS)}, new float[][] {{0, 0, G, 0, 0, (float) (2 * Math.cos(i * passo * 0.004))}}, 1, (long) (hora[i] * MS));
+            n.sensores(t * MS, m); n.barra(t * MS, p); soma += m[5] * (t - antes) / 1000.0; antes = t;
+            if (t > 1000) { double e = soma - 0.5 * Math.sin(t * 0.004); erro += e * e; vezes++; }
+        }
+        // a 2 rad/s no meio do gesto, 25 ms de espera dariam 0,035 de erro médio
+        erro = Math.sqrt(erro / vezes); assertTrue("erro " + erro, erro < 0.015);
+    }
+
     @Test public void oCelularMedeOAtraso() {
         Casa casa = new Casa(); Celulares c = new Celulares(1, "Tab", "Jogo", Recado.SWITCH, casa); Controle x = novo(1, "um");
         assertNull(x.eco(0)); x.pede(acha(c), null); entrega(c, x, x.pedido(), "a", 0); c.responde(casa.quem, true); entrega(c, x, x.pedido(), "a", MS);
