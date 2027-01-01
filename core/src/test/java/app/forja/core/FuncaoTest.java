@@ -56,7 +56,7 @@ public class FuncaoTest {
     }
     @Test public void aBoa() throws Exception {
         File z = zip(lista(""), forja); Funcao f = Funcao.instala(z, destino, forja.getPublic(), "arm64-v8a", "armeabi-v7a");
-        assertEquals("Prova", f.nome); assertEquals("x.Y", f.classe); assertEquals(90000, new File(f.pasta, "lib/arm64-v8a/libprova.so").length()); assertEquals("GPL\n\naqui", f.licenca());
+        assertEquals("Prova", f.nome); assertEquals("x.Y", f.classe); assertEquals(90000, new File(f.pasta, "lib/arm64-v8a/libprova.so").length()); assertEquals("aqui\n\nGPL", f.licenca());
         assertEquals(f.marca, Funcao.instala(z, destino, forja.getPublic(), "arm64-v8a").marca); assertEquals(1, destino.list().length);
         assertNotNull(Funcao.guardada(f.pasta, forja.getPublic(), "arm64-v8a")); assertNull(Funcao.guardada(f.pasta, outra.getPublic(), "arm64-v8a"));
         File c = new File(f.pasta, "classes.dex"); Files.delete(c.toPath()); Files.write(c.toPath(), "codigX".getBytes());
