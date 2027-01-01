@@ -23,7 +23,7 @@ def paradas(): return a.sh(f"grep -c stopped {X}/build-history.tsv", ok=False).s
 def monta():
     e = [e for e in a.telas().iter("node") if e.get("class") == "android.widget.Button" and e.get("text") == "Montar"]
     if certo("o botão Montar está na tela", bool(e)):
-        a.toque(e[0]); t0 = time.time(); n = paradas()
+        n = paradas(); a.toque(e[0]); t0 = time.time()
         while time.time() - t0 < 150 and paradas() == n: time.sleep(4)   # o arquivo é de mentira: a montagem para sozinha
         diz(f"      parou em {time.time() - t0:.0f} s"); time.sleep(3)
 def cor():
