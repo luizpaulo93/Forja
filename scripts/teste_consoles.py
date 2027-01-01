@@ -545,7 +545,7 @@ def saida_wii():
     """Sair pelo menu do próprio jogo volta à biblioteca; um jogo que para de vez não troca o ponto bom, e um ponto que não anda abre o save logo. Nenhum ponto é apagado"""
     W = D + "/Wii/Jogos"; sh(f"mkdir -p '{W}'")
     for n in ("Prova de saida", "Prova sem titulo"):
-        if not os.path.isfile(f"{PROVAS}/{n}.dol"): falhas.append("saida: a prova não compilou"); return
+        if not os.path.isfile(f"{PROVAS}/{n}.dol"): falhas.append("saida: a prova não compilou"); diz(open(PROVAS + "/erro.txt", errors="replace").read()[-3000:] if os.path.isfile(PROVAS + "/erro.txt") else "sem registro"); return
         adb("push", f"{PROVAS}/{n}.dol", W + "/", t=300)
     from PIL import Image
     def registro_(r): return [l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r, l)]

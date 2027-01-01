@@ -65,7 +65,7 @@ void *__wrap___lwp_heap_allocate(void *h, u32 n) {
 /* Como os jogos saem pelo menu deles. 1: "Voltar ao menu do Wii", que pergunta antes se o menu está instalado e, sem ele, fica parado para sempre. 2: abre direto um título que
  * não existe. 3: só para, como um jogo que travou. Antes, a tela escurece */
 static void sai(int como) {
-    static tikview v[4] ATTRIBUTE_ALIGN(32); u32 n = 0, l; static int qual; GXColor preto = {0, 0, 0, 255};
+    static tikview v[4] ATTRIBUTE_ALIGN(32); u32 n = 0; static int qual; GXColor preto = {0, 0, 0, 255};
     for (int i = 0; i < 10; i++) {
         GX_SetCopyClear(preto, GX_MAX_Z24); GX_CopyDisp(tela[qual], GX_TRUE); GX_DrawDone(); GX_CopyDisp(tela[qual], GX_TRUE); GX_DrawDone();
         VIDEO_SetNextFramebuffer(tela[qual]); VIDEO_Flush(); VIDEO_WaitVSync(); qual ^= 1;
@@ -74,7 +74,7 @@ static void sai(int como) {
     WPAD_Shutdown();
     if (como == 2) ES_LaunchTitle(t, v);
     if (como == 1 && ES_GetNumTicketViews(t, &n) >= 0 && n > 0 && n <= 4 && ES_GetTicketViews(t, v, n) >= 0) ES_LaunchTitle(t, v);
-    _CPU_ISR_Disable(l); (void)l; while (1);
+    IRQ_Disable(); while (1);
 }
 #endif
 
