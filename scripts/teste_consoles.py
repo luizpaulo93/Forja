@@ -174,7 +174,8 @@ def wiiu():
     sh(f"mkdir -p '{D}/Wii U/Jogos'"); adb("push", PROVA, D + "/Wii U/Jogos/", t=300)
     recomeca(); toca("Wii U", False, 3); procura(12); confere("wiiu-lista", "Prova do Forja")
     if not toca("Prova do Forja, Wii U", espera=4): return
-    confere("wiiu-pagina", "Jogar", "Qualidade", "Updates")
+    confere("wiiu-pagina", "Jogar", "Qualidade", "Celular como controle")
+    sh("input swipe 540 1700 540 700 400"); time.sleep(2); confere("wiiu-pagina-embaixo", "Updates", "DLC"); sh("input swipe 540 700 540 2000 400"); time.sleep(2)
     toca("Jogar", False, 40)
     if not jogo_na_tela("wiiu"): return
     a = conta(tira("wiiu-comeco")); time.sleep(15); b = conta(tira("wiiu-depois"))
