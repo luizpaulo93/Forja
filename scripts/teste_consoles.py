@@ -410,11 +410,11 @@ def celular():
     if velho != C.BITS["A"]: falhas.append("controle: o Original não voltou")
     # o jogo de Wii fecha e abre um de Switch: o celular entra sozinho e mostra o outro controle, com o direcional
     j.outro(3); time.sleep(8); foto("controle-switch"); t = textos()
-    if not any("Controle do Switch" in x for x in t): falhas.append(f"controle: não trocou sozinho para o do Switch: {t}")
+    if not any("Nos menus, use o direcional" in x for x in t): falhas.append(f"controle: não trocou sozinho para o do Switch: {t}")
     seg = subprocess.Popen(["adb", "shell", f"input swipe {w // 2} {int(h * .80)} {w - 20} {int(h * .80)} 4000"]); time.sleep(3.3); e1 = j.eixo; seg.wait(); time.sleep(1); diz(f"direcional para a direita: {e1}, solto {j.eixo}")
     if e1[0] < .5 or any(abs(x) > .05 for x in j.eixo): falhas.append("controle: o direcional do Switch não andou")
     j.outro(0); time.sleep(8); foto("controle-wii-de-novo")
-    if not any("Topo do celular" in x for x in textos()): falhas.append("controle: não voltou sozinho para o do Wii")
+    if not any("Topo para a tela" in x for x in textos()): falhas.append("controle: não voltou sozinho para o do Wii")
     j.tchau = False; toca("Sair", False, 3); foto("controle-saiu")
     if not j.tchau: falhas.append("controle: saiu sem avisar")
     j.fim = True
