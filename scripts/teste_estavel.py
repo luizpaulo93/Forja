@@ -10,7 +10,12 @@ exec(_e[_e.index("def le(b, o, v)"):_e.index("def poe(caminho")])
 P = os.environ.get("PARTE", "trocas")
 PROVAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-dolphin", "saida")
 
-registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
+def escuta(modo="ab", *desde): return subprocess.Popen(["adb", "logcat", *desde], stdout=open(f"{SAIDA}/logcat.txt", modo), stderr=subprocess.DEVNULL)
+registro = escuta("wb")
+def vira_root():
+    """O adb recomeça, e o registro que estava aberto para de ouvir"""
+    global registro
+    adb("root", ok=False); time.sleep(6); adb("wait-for-device"); registro.kill(); registro = escuta("ab", "-T", "1"); time.sleep(1)
 def registro_todo(): return open(f"{SAIDA}/logcat.txt", errors="replace").read()
 def certo(o, bom):
     diz(("ok    " if bom else "FALHA ") + o)
@@ -72,7 +77,7 @@ def trocas():
         sh(f"mkdir -p '{D}/{a}/Jogos'"); adb("push", f"{PROVAS}/{n}.dol", f"{D}/{a}/Jogos/", t=300)
     poe(f"{D}/Super Nintendo/Jogos/perspectiva.sfc", baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"))
     recomeca(); toca("Wii", False, 3); procura(12)
-    adb("root", ok=False); time.sleep(6); adb("wait-for-device")
+    vira_root()
     # o caminho comum, várias vezes seguidas
     for i, x in enumerate((A, B, A, G, B, A)): joga(f"seguida-{i + 1}", *x); sai(f"seguida-{i + 1}")
     # de um console para outro
@@ -153,7 +158,7 @@ def visual():
     poe(f"{RAIZ}/Sistema/scph-teste.bin", bios()); recomeca(); time.sleep(40); textos()
     toca("PS2", False, 3); p = acha("God of War II, PlayStation 2")
     if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(3); toca("Jogar", False, 8)   # para haver o cartão Continuar
-    adb("root", ok=False); time.sleep(6); adb("wait-for-device")
+    vira_root()
     def tela(a): sh(f"am start -W -n {PAC}/app.forja.tela.{a}", ok=False); time.sleep(3)
     for nome, tam, dens, giro, noite in (("tablet", "1600x2560", 340, 1, "yes"), ("celular", "1080x2340", 450, 0, "yes"), ("celular-dia", "1080x2340", 450, 0, "no"), ("tablet-dia", "1600x2560", 340, 1, "no")):
         sh(f"cmd uimode night {noite}; wm size {tam}; wm density {dens}; wm user-rotation lock {giro}; wm set-fix-to-user-rotation enabled", ok=False); time.sleep(4); recomeca()
