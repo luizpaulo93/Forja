@@ -51,7 +51,7 @@ object Movimento : app.forja.movimento.Console {
     fun muda(naFrente: Boolean, menu: Boolean) {
         val a = tela ?: return
         cena?.fecha(); cena = null
-        for (j in 0 until (escolha?.pessoas ?: 0)) if (noWii) InputOverrider.unregisterWii(j) else InputOverrider.unregisterGameCube(j)
+        for (j in 0 until (escolha?.pessoas ?: 0)) if (noWii) InputOverrider.soltaWii(j) else InputOverrider.soltaGameCube(j)
         ligado = BooleanArray(4)
         prepara(a, nome)
         Controles.esqueceTroca()
@@ -70,7 +70,7 @@ object Movimento : app.forja.movimento.Console {
         cena = CenaCelular(a, x, nome, this).also { it.menu(menu); if (naFrente) it.volta() }
     }
     /** Os botões da tela, ao sumirem ou voltarem, levam junto os botões de quem está com o celular */
-    fun registra() { cena?.refaz(); for (j in 0 until (escolha?.pessoas ?: 0)) if (noWii) InputOverrider.registerWii(j) else InputOverrider.registerGameCube(j) }
+    fun registra() { cena?.refaz() }
     fun menu(aberto: Boolean) { cena?.menu(aberto) }
     fun volta() { cena?.volta() }
     fun para() { cena?.para() }

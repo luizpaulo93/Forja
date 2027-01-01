@@ -448,12 +448,12 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
     private fun unregisterControllers() {
         for (i in gcPadRegistered.indices) {
             if (gcPadRegistered[i])
-                InputOverrider.unregisterGameCube(i)
+                InputOverrider.soltaGameCube(i)
         }
 
         for (i in wiimoteRegistered.indices) {
             if (wiimoteRegistered[i])
-                InputOverrider.unregisterWii(i)
+                InputOverrider.soltaWii(i)
         }
 
         Arrays.fill(gcPadRegistered, false)
@@ -1026,7 +1026,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
                     }
 
                     this.controllerIndex = controllerIndex
-                    InputOverrider.registerGameCube(this.controllerIndex)
                     gcPadRegistered[this.controllerIndex] = true
 
                     addGameCubeOverlayControls(orientation)
@@ -1035,7 +1034,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
                 OVERLAY_WIIMOTE,
                 OVERLAY_WIIMOTE_SIDEWAYS -> {
                     this.controllerIndex = controllerIndex - 4
-                    InputOverrider.registerWii(this.controllerIndex)
                     wiimoteRegistered[this.controllerIndex] = true
 
                     addWiimoteOverlayControls(orientation)
@@ -1043,7 +1041,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
 
                 OVERLAY_WIIMOTE_NUNCHUK -> {
                     this.controllerIndex = controllerIndex - 4
-                    InputOverrider.registerWii(this.controllerIndex)
                     wiimoteRegistered[this.controllerIndex] = true
 
                     addWiimoteOverlayControls(orientation)
@@ -1052,7 +1049,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
 
                 OVERLAY_WIIMOTE_CLASSIC -> {
                     this.controllerIndex = controllerIndex - 4
-                    InputOverrider.registerWii(this.controllerIndex)
                     wiimoteRegistered[this.controllerIndex] = true
 
                     addClassicOverlayControls(orientation)

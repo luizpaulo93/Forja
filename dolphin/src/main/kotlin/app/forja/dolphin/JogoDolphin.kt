@@ -35,6 +35,7 @@ import dev.peanuts.ui.Sheet
 import org.dolphinemu.dolphinemu.NativeLibrary
 import org.dolphinemu.dolphinemu.activities.EmulationActivity
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
+import org.dolphinemu.dolphinemu.features.input.model.InputOverrider
 import org.dolphinemu.dolphinemu.features.riivolution.model.RiivolutionPatches
 import java.io.File
 
@@ -82,6 +83,7 @@ class JogoDolphin : EmulationActivity() {
         if (c == Console.GAMECUBE) Preparo.saves(pasta) else MenuDoWii.poe(File(Dolphin.dados(), "Wii"))
         Movimento.prepara(this, nome)
         Controles.nome = nome
+        InputOverrider.ligaTodos()
         Controles.aplica()
         Motor.pastas(File(pasta, Pastas.TEXTURAS).path + "/", mods?.let { "$it/" })
         AbertoMais.abriu(this, "dolphin", chave)
