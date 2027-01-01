@@ -1468,16 +1468,16 @@ public final class PackService extends Service {
         // parar no meio, a separação roda de novo com o do jogo
         final boolean outra = outraVersao(j);
         final File soOoz = new File(od, "so-ooz");
-        final boolean livre = outra && !checking && pyLib != null && s.equals("split") && !soOoz.exists() && new File(PackNative.repo(), "games/" + j.titleId() + "/shader_map.tsv").isFile();
+        boolean daqui = new File(split, "shader_map.tsv").isFile();
+        final app.forja.core.OutraVersao.Passo passo = app.forja.core.OutraVersao.passo(outra, s, !checking && pyLib != null && !soOoz.exists(), new File(PackNative.repo(), "games/" + j.titleId() + "/shader_map.tsv").isFile(),
+                daqui, new File(od, "jogo/" + j.titleId() + "/game.tsv").isFile(), new File(od, "jogo"));
+        final boolean livre = passo.livre;
         if (livre) {
             Files.deleteIfExists(new File(getNoBackupFilesDir(), "reuse/" + j.titleId() + "/ooz.refused").toPath());
-            PackEngine.setenv("DM_UE_HOST_LIB", "");
             stepLog(j, "split: versão " + j.version() + " fora do kit, com o decodificador livre e sem comparar com as tabelas do kit");
         }
-        boolean daqui = new File(split, "shader_map.tsv").isFile(), tabelas = outra && (s.equals("shaders") || s.equals("pack")) && (daqui || new File(od, "jogo/" + j.titleId() + "/game.tsv").isFile());
-        if (tabelas && daqui) OutraVersao.tabelas(new File(PackNative.repo(), "games/" + j.titleId()), split, new File(od, "jogo/" + j.titleId()));
-        PackEngine.setenv("DM_GAMES_DIR", tabelas ? new File(od, "jogo").getPath() : "");
-        PackEngine.setenv("DM_GAMES_FIRST", tabelas ? "1" : "");
+        if (passo.tabelas && daqui) app.forja.core.OutraVersao.tabelas(new File(PackNative.repo(), "games/" + j.titleId()), split, new File(od, "jogo/" + j.titleId()));
+        for (Map.Entry<String, String> x : passo.ambiente.entrySet()) PackEngine.setenv(x.getKey(), x.getValue());
         PackEngine.setenv("PN_REWRITE_BESIDE_DONE", beside != null ? RewriteBeside.doneFile(besidePid(j)).getPath() : "");   // the split waits on it before the game's own decoder needs the rewritten modules (rewrite_wait.py, #120)
         // the split decodes Oodle streams with the open-source ooz decoder (libunoodle.so from third_party/ooz, GPL-3.0-or-later, in a worker process of
         // DM_UE_HOST's command, as the game's decoder is), which needs no rewritten modules, so it does not wait for the rewrite beside it. Its output counts only when the

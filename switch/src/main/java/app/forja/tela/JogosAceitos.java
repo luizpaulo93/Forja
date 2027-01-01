@@ -154,7 +154,7 @@ public final class JogosAceitos extends Activity {
         a.setText(j ? ((Aceitos.Jogo) o).nome : (String) o);
         a.setTextColor(PUi.col(this, j ? R.color.pn_text : R.color.pn_text_2));
         b.setVisibility(j ? View.VISIBLE : View.GONE);
-        if (j) b.setText(((Aceitos.Jogo) o).versoes);
+        if (j) b.setText(((Aceitos.Jogo) o).versoes + (app.forja.core.OutraVersao.emTeste(((Aceitos.Jogo) o).id) ? ". Outra versão: em teste, na página do jogo" : ""));
         return l;
     }
 }

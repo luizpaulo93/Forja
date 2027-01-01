@@ -1231,7 +1231,7 @@ public final class GameSheet {
         boolean any = unsupported && !building && probing == null && probingDlc == 0 || nupBase || PackImportUi.offered(title);
         if (!any) return;
         section("Mais opções");
-        if (unsupported && !building && probing == null && probingDlc == 0 && title.status != LibraryScanner.Status.READY) quietWay("Montar assim mesmo", "O jogo pode não abrir, pode fechar sozinho ou pode desenhar partes erradas. Pergunta "
+        if (unsupported && !building && probing == null && probingDlc == 0 && title.status != LibraryScanner.Status.READY) quietWay(app.forja.core.OutraVersao.emTeste(titleId) ? "Montar esta versão, em teste" : "Montar assim mesmo", "O jogo pode não abrir, pode fechar sozinho ou pode desenhar partes erradas. Pergunta "
                 + "antes. Os arquivos do jogo e os saves ficam como estão.", v -> startBuild(), "build");
         if (nupBase) {
             View again = quietWay("Importar de novo…", "Refaz o .nup com os seus arquivos do jogo, com a atualização e a DLC escolhidas acima. Pergunta antes e diz o que apaga e o que mantém.",
@@ -1547,7 +1547,12 @@ public final class GameSheet {
 
     private void startBuildNow() {
         if (title == null || probing != null || probingDlc > 0) return;   // probing: the picked update or DLC is still being read
-        if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
+        if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED && app.forja.core.OutraVersao.emTeste(titleId)) {
+            String v = versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title));
+            new Sheet(a).setTitle("Montar a versão " + v + "?").setMessage("Ela está em teste. O app monta esta versão por um caminho próprio, com os shaders dela, e o jogo roda a 30 quadros, como no console. A versão " + supportedShortText()
+                    + " continua como sempre foi.\n\nA primeira montagem é mais lenta. O jogo ainda pode não abrir. Os arquivos do jogo e os saves não mudam. Se a montagem parar, toque em Compartilhar relatório da montagem.")
+                    .setPositiveButton("Montar", (d, w) -> doStartBuild(true)).setNegativeButton("Agora não", null).show();
+        } else if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
             PUi.confirmDanger(a, "Montar assim mesmo?", "Versão " + versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title))
                             + " não foi testada. Esta versão do app aceita " + supportedShortText() + ". A montagem segue sem essa conferência, então o jogo pode não abrir, "
                             + "pode fechar sozinho ou desenhar partes erradas, e a primeira montagem é mais lenta porque olha todos os shaders. Os arquivos do jogo e os saves não mudam.",
