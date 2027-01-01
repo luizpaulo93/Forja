@@ -65,6 +65,107 @@ class Pagina:
         while t.is_alive(): s.manda((2, struct.pack(">Ibbbbb", bits, 0, 0, 0, 0, 0))); time.sleep(.05)
         s.manda((2, struct.pack(">Ibbbbb", 0, 0, 0, 0, 0, 0))); return v[0]
 
+class PaginaWs:
+    """A mesma página pelo WebSocket, que é como um navegador de verdade fala com o jogo: as mensagens dele chegam a qualquer hora, e as medidas vão sessenta vezes por segundo"""
+    def __init__(s, segura, eu, senha):
+        import socket, ssl, threading, base64
+        q = socket.create_connection(("127.0.0.1", 47914 if segura else 47913), 10)
+        if segura: c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE; q = c.wrap_socket(q, server_hostname="127.0.0.1")
+        s.q = q; s.l = []; s.fim = False; s.bits = 0; s.t = threading.Lock(); s.b = b""
+        q.sendall(f"GET /ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\n\r\n".encode())
+        while b"\r\n\r\n" not in s.b: s.b += s.le()
+        if b" 101 " not in s.b[:20]: raise OSError(s.b[:80])
+        s.b = s.b.split(b"\r\n\r\n", 1)[1]; threading.Thread(target=s.ouve, daemon=True).start(); s.diz("ola\t" + eu + "\t" + senha + "\tiPhone"); threading.Thread(target=s.anda, daemon=True).start()
+    def le(s):
+        d = s.q.recv(4096)
+        if not d: raise OSError("fechou")
+        return d
+    def manda(s, tipo, p):
+        m = os.urandom(4); c = bytes([0x80 | tipo, 0x80 | len(p)] if len(p) < 126 else [0x80 | tipo, 0x80 | 126, len(p) >> 8, len(p) & 255])
+        with s.t: s.q.sendall(c + m + bytes(x ^ m[i & 3] for i, x in enumerate(p)))
+    def diz(s, x): s.manda(1, x.encode())
+    def ouve(s):
+        try:
+            while True:
+                while len(s.b) < 2: s.b += s.le()
+                n = s.b[1] & 127; k = 2
+                if n == 126:
+                    while len(s.b) < 4: s.b += s.le()
+                    n = s.b[2] << 8 | s.b[3]; k = 4
+                while len(s.b) < k + n: s.b += s.le()
+                if s.b[0] & 15 == 1: s.l.append(json.loads(s.b[k:k + n]))
+                s.b = s.b[k + n:]
+        except Exception: s.fim = True
+    def anda(s):
+        try:
+            while not s.fim: t = time.time(); s.manda(2, struct.pack(">Ibbbbbd6f", s.bits, 0, 0, 0, 0, 1, (t % 1e6) * 1e3, .3, .2, 9.8, .1, .2, .1)); time.sleep(.016)
+        except Exception: s.fim = True
+    def entrou(s, espera=8):
+        fim = time.time() + espera
+        while time.time() < fim and not s.fim:
+            if any(m.get("e") == "LIGADO" for m in s.l): return [m["j"] for m in s.l if m.get("e") == "LIGADO"][-1]
+            if any(m.get("e") == "CHEIO" for m in s.l): s.l.clear(); time.sleep(2.5); s.fim or s.diz("entra\t0,0,9.8")
+            time.sleep(.05)
+        return 0
+    def fecha(s):
+        s.fim = True
+        try: s.q.close()
+        except OSError: pass
+
+def muitas_entradas(nome, proc, ve, bom, vezes=12):
+    """Os navegadores entram e saem muitas vezes com o jogo aberto, um e depois quatro ao mesmo tempo. O processo do jogo tem de ser o mesmo do começo ao fim. Por último, a página de verdade num navegador de verdade"""
+    no_menu(nome + "-ws"); time.sleep(3); no_menu(nome + "-ws-2"); toca("Controle por IP", False, 2); toca("Pronto|PRONTO", False, 8)
+    for a, b in ((47913, 47813), (47914, 47814), (47813, 47813), (47814, 47814)): adb("forward", f"tcp:{a}", f"tcp:{b}")
+    pid = lambda: sh(f"pidof {PAC}:{proc}", ok=False).strip()
+    inicio = pid(); senha = re.search(r"senha-ip=(\w+)", sh(f"su 0 cat /data/data/{PAC}/files/celulares.properties"))[1]; vivo = lambda o: pid() == inicio or certo(f"{nome}: {o}: o jogo fechou", False)
+    def abre(segura, i):
+        for _ in range(12):   # a porta fecha por um instante quando o jogo abre outro lugar
+            try: return PaginaWs(segura, f"{i:032x}", senha)
+            except OSError: time.sleep(1)
+            if pid() != inicio: return None
+    for segura in (False, True):
+        ok = 0
+        for k in range(vezes):
+            p = abre(segura, 1)
+            if not p: break
+            time.sleep(.3); p.diz("entra\t0,0,9.8"); ok += bool(p.entrou()); time.sleep(.3 if k % 3 else 1.5)
+            if k % 2: p.diz("sai"); time.sleep(.3)
+            p.fecha(); time.sleep(.2 if k % 3 else 1)
+            if pid() != inicio: break
+        certo(f"{nome}: {'segura' if segura else 'comum'}, entrou {ok} de {vezes} vezes", ok == vezes)
+        if not vivo(f"na entrada {k + 1}, página {'segura' if segura else 'comum'}"): return
+    # quatro de uma vez: cada um abre o lugar do próximo, e quem caiu volta sozinho
+    l = {i: None for i in range(1, 5)}; fim = time.time() + 75; j = {}
+    while time.time() < fim and pid() == inicio:
+        for i in l:
+            if not l[i] or l[i].fim: l[i] = abre(i % 2 == 0, i); l[i] and l[i].diz("entra\t0,0,9.8"); j.pop(i, 0)
+            elif (q := [m for m in l[i].l if "e" in m]) and q[-1]["e"] == "LIGADO": j[i] = q[-1]["j"]
+            elif q and q[-1]["e"] == "CHEIO": l[i].l.clear(); time.sleep(1); l[i].fim or l[i].diz("entra\t0,0,9.8")
+        if len(j) == 4 and time.time() > fim - 55: break
+        time.sleep(.3)
+    certo(f"{nome}: quatro navegadores, quatro lugares: {j}", sorted(j.values()) == [1, 2, 3, 4]); foto(nome + "-ws-quatro")
+    if not vivo("com quatro"): return
+    for p in l.values(): p and p.fecha()
+    time.sleep(5)
+    for motor in ("chromium", "webkit"):
+        p = subprocess.Popen(["node", "/tmp/pw/no-app.mjs", motor, senha, f"{SAIDA}/{nome}-{motor}"], stdout=subprocess.PIPE, text=True, cwd="/tmp/pw"); saiu = []
+        t = __import__("threading").Thread(target=lambda: saiu.extend(p.stdout), daemon=True); t.start(); fim = time.time() + 70; v = None
+        while time.time() < fim and p.poll() is None and not any("apertado" in x for x in saiu): time.sleep(.3)
+        if any("apertado" in x for x in saiu):
+            time.sleep(13)   # o aviso com o código QR sai da frente do jogo
+            for k in range(3):
+                v = ve(f"{nome}-{motor}-{k}")
+                if bom(v): break
+        certo(f"{nome}: o A da página de verdade, no {motor}, chega ao jogo: {v!r}", v is not None and bom(v))
+        try: p.wait(40)
+        except subprocess.TimeoutExpired: p.kill()
+        diz("".join(saiu)); vivo(f"com a página de verdade no {motor}"); time.sleep(3)
+    certo(f"{nome}: no fim o processo é o mesmo", pid() == inicio); jogo_na_tela(proc)
+def ws():
+    if abre_jogo("Wii", "Quatro jogadores so com botoes, Wii", "dolphin", 35):
+        time.sleep(10); muitas_entradas("wii", "dolphin", lambda n: acesos(tira(n)), lambda v: "1" in str(v)); sai_do_jogo("dolphin")
+    if abre_jogo("Wii U", "Quatro jogadores, Wii U", "wiiu", 45): muitas_entradas("wiiu", "wiiu", cor, lambda v: min(v[1]) > 180, 6); sai_do_jogo("wiiu")
+
 def por_ip(nome, proc, ve, bom):
     """A chave do console, no menu do jogo: o endereço e o código QR aparecem, a página vem do aparelho, e quem não leu o código passa pela pergunta"""
     no_menu(nome + "-ip"); time.sleep(3); no_menu(nome + "-ip-2"); toca("Controle por IP", False, 2); foto(nome + "-ip-chave"); toca("Pronto|PRONTO", False, 8); foto(nome + "-ip")
@@ -202,7 +303,7 @@ try:
     for a, b in (("GameCube", "Quatro jogadores de GameCube"), ("Wii", "Quatro jogadores so com botoes")): adb("push", f"{PROVAS}/{b}.dol", f"{D}/{a}/Jogos/")
     for pasta in ("Quatro jogadores", "Giro do GamePad"): adb("push", AQUI + "/prova-wiiu/saida/" + pasta, D + "/Wii U/Jogos/", t=300)
     adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); ponte.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")
-    for f in (gc_e_wii, wiiu, chaves, ps2, snes, n64, controle):
+    for f in (ws,) if os.environ.get("PARTE") == "celular-ws" else (gc_e_wii, wiiu, chaves, ps2, snes, n64, controle):
         try: f()
         except Exception as e: import traceback; diz(traceback.format_exc()); falhas.append(f"{f.__name__} parou: {e!r}"); foto("parou")
     ponte.kill()

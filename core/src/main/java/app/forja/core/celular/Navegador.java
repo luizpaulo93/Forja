@@ -70,7 +70,12 @@ public final class Navegador implements Closeable {
     private static void linha(Runnable r, String nome) { Thread t = new Thread(r, nome); t.setDaemon(true); t.start(); }
 
     /** Os botões do jogo mudaram */
-    public void desenho(int d) { desenho = d; for (Um u : todos.values()) u.conta(); }
+    public void desenho(int d) {
+        if (desenho == d) return;
+        desenho = d;
+        // quem chama é a linha da tela, e o Android fecha o app quando ela fala com a rede
+        linha(() -> { for (Um u : todos.values()) u.conta(); }, "forja-pagina-desenho");
+    }
     public static boolean meu(String quem) { return quem.startsWith("web:"); }
     /** Um pacote do jogo para uma das páginas */
     public void entrega(String quem, byte[] p) { Um u = todos.get(quem); if (u != null) u.veio(p); }
@@ -187,7 +192,7 @@ public final class Navegador implements Closeable {
         void diz(String s) {
             OutputStream o = ws;
             if (o == null) { synchronized (fila) { if (fila.size() < 50) fila.add(s); } return; }
-            try { manda(o, 1, s.getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { /* a leitura vê que caiu */ }
+            try { manda(o, 1, s.getBytes(StandardCharsets.UTF_8)); } catch (IOException | RuntimeException e) { /* a leitura vê que caiu */ }
         }
     }
     private static boolean finitos(float[] v) { for (float x : v) if (Float.isNaN(x) || Math.abs(x) > 1000) return false; return true; }
