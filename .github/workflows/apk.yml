@@ -157,7 +157,7 @@ jobs:
         run: |
           grep -v 'WARNING: UNSUPPORTED' emulador.log > telas/emulador.log || true
           tar czf telas-${{ matrix.parte }}.tgz telas
-          gh release upload $RASCUNHO telas-${{ matrix.parte }}.tgz --clobber
+          for i in 1 2 3; do gh release upload $RASCUNHO telas-${{ matrix.parte }}.tgz --clobber && exit 0; sleep 15; done; exit 1   # o GitHub às vezes recusa um envio
 
   saves:
     needs: apk
