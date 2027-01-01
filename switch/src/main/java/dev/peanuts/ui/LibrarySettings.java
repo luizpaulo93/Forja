@@ -55,7 +55,9 @@ public final class LibrarySettings {
         card.addView(keysRow.view);
         fontsRow = new PUi.Setting(a, "🔤", "Firmware", Haptics.on(Haptics.Word.TICK, v -> pickFirmwareSource(a))).chevron(a);
         card.addView(fontsRow.view);
-        PUi.add(card, PUi.body(a, KEYS_FIRMWARE_GUIDANCE), 12);
+        android.widget.TextView guia = PUi.small(a, KEYS_FIRMWARE_GUIDANCE);   // Forja: na linha dos textos do cartão
+        guia.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 12), PUi.dp(a, 10));
+        PUi.add(card, guia, 6);
         rescanRow = new PUi.Setting(a, "🔄", "Procurar de novo", Haptics.on(Haptics.Word.CLICK, v -> { rescanAsked = true; Library.rescan(a); scanned(); })).value(rescanValue(a)).chevron(a);
         card.addView(rescanRow.view);
         // Builds (SettingsSections): when a new build of the queue may start (BuildService.waitFor); the game that builds goes on either way
