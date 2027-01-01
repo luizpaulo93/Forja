@@ -603,6 +603,7 @@ def quatro_celulares():
     if not os.path.isdir(DANCA): falhas.append("quatro: a prova de Wii U não compilou")
     else:
         sh(f"mkdir -p '{D}/Wii U/Jogos'"); adb("push", DANCA, D + "/Wii U/Jogos/", t=300)
+        adb("emu", "sensor", "set", "acceleration", "0:9.81:0"); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0", ok=False); time.sleep(3)   # o jogo de antes deixou o aparelho deitado
         if abre("Wii U", "Prova Just Dance, Wii U", "wiiu", 45):
             p, l = liga(); time.sleep(5)
             if l:
