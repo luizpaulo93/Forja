@@ -67,7 +67,7 @@ public final class NaMao {
     /** Uma posição nova: as medidas dela já chegam giradas, e as de antes não servem */
     synchronized void registra(int qual) {
         registrada = qual; comMeio = false; pedeMeio = qual != 0;
-        tem = 0; comPosicao = comDireto = false;
+        tem = 0; comPosicao = comDireto = novas = false;
     }
     /** O rumo de agora, com a inclinação da posição registrada: o que a mão tremeu no toque não entra */
     private void poeMeio() {

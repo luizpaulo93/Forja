@@ -258,8 +258,8 @@ public final class GameSheet {
             dev.peanuts.build.PnkFeedClient.FeedEntry fe = KitsUi.cachedEntry(titleId);
             Primary p = new Primary();
             if (KitsUi.pnkCanDownload(fe)) {
-                p.label = "Pegar kit";
-                p.line = KitsUi.pnkImpactDetail(fe);
+                p.label = "Montar";   // Forja: a receita deste jogo não vem no app, e o primeiro toque a baixa
+                p.line = "Primeiro baixa a receita deste jogo. " + KitsUi.pnkImpactDetail(fe);
                 p.icon = R.drawable.ic_build;
                 p.run = () -> KitsUi.downloadPnkUpdate(a, fe, this::afterPnkImported);
                 return comEmular(p);

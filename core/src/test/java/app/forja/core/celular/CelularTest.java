@@ -255,6 +255,14 @@ public class CelularTest {
         erro = Math.sqrt(erro / vezes); assertTrue("erro " + erro, erro < 0.015);
     }
 
+    /** Uma posição nova com o jogo sem ler: a medida de antes, mesmo mais forte, não entra na conta de depois */
+    @Test public void aPosicaoNovaEsqueceAMedidaDeAntes() {
+        NaMao n = new NaMao(); float[] m = new float[6];
+        n.chega(new long[] {MS}, new float[][] {{8, 0, 5.75f, 0, 0, 0}}, 1, 2 * MS); n.registra(1);
+        n.chega(new long[] {9 * MS}, new float[][] {{0, 8.493f, -4.903f, 0, 0, 0}}, 1, 10 * MS); n.sensores(11 * MS, m);
+        assertArrayEquals(new float[] {0, 8.493f, -4.903f, 0, 0, 0}, m, 0.01f);
+    }
+
     @Test public void oCelularMedeOAtraso() {
         Casa casa = new Casa(); Celulares c = new Celulares(1, "Tab", "Jogo", Recado.SWITCH, casa); Controle x = novo(1, "um");
         assertNull(x.eco(0)); x.pede(acha(c), null); entrega(c, x, x.pedido(), "a", 0); c.responde(casa.quem, true); entrega(c, x, x.pedido(), "a", MS);

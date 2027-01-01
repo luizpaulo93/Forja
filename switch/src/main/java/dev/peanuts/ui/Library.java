@@ -2412,7 +2412,7 @@ public final class Library {
             k.hold = manageOrSheet;
         }
         else if (st == BUILD) { k.tap = r.title != null ? () -> sheet(r.title) : () -> toPage(r, null); k.hold = k.tap; }
-        else if (feedFresh) { k.tap = () -> askPnkInstall(r, pnkUpdate); k.hold = manageOrSheet; }
+        else if (feedFresh) { k.tap = () -> askPnkInstall(r); k.hold = manageOrSheet; }
         else { k.tap = manageOrSheet; k.hold = manageOrSheet; }   // listed: Banana's Manage (the sentence, Remove from list); scanned: the sheet (Profile.missing's sentence)
         k.frame = cover;
         return k;
@@ -3409,15 +3409,8 @@ public final class Library {
                         "Jogar agora", () -> { if (r.game != null) play(r); else render(); });
     }
 
-    /** Sheet for a compatible .pnk kit available in the feed for a game without a local profile yet. */
-    private void askPnkInstall(Row r, dev.peanuts.build.PnkFeedClient.FeedEntry fe) {
-        new Sheet(a)
-                .setTitle("Kit disponível para " + r.name())
-                .setMessage(KitsUi.pnkImpactDetail(fe))
-                .setPositiveButton("Pegar kit", (x, w) -> KitsUi.downloadPnkUpdate(a, fe, this::kits))
-                .setNegativeButton("Detalhes", (x, w) -> { if (r.game != null) toPage(r, null); else sheet(r.title); })
-                .show();
-    }
+    /** Forja: um jogo cuja receita está na internet abre a página dele, com Montar (que a baixa) e Emular */
+    private void askPnkInstall(Row r) { if (r.game != null) toPage(r, null); else sheet(r.title); }
 
     private Sheet.Body wrapText(String text) { Sheet.Body b = new Sheet.Body(a); b.text(text); return b; }
 
