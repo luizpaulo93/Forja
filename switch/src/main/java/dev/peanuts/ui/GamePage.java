@@ -277,9 +277,7 @@ public final class GamePage {
         if (whatsNew != null) PUi.add(p, whatsNew, 12);
         View pb = f.play == null ? primaryButton(a, f) : null;
         if (f.play != null) {
-            Button b = playButton(a, f);
-            PUi.add(p, b, 14, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(a, 48)));
-            play = b;
+            PUi.add(p, jogar(a, f), 14);
         } else if (pb != null) {
             PUi.add(p, pb, 14);
         } else if (f.missing != null) {
@@ -306,15 +304,55 @@ public final class GamePage {
         b.setGravity(Gravity.CENTER);
         app.forja.tela.Visual.noMeio(b);
         b.setEnabled(pr.enabled);
-        box.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(a, 48)));
+        dois(a, box, b, pr.outra);
         if (pr.line != null && !pr.line.isEmpty()) {
             TextView l = PUi.small(a, pr.line);
             l.setGravity(Gravity.CENTER);
-            l.setMaxLines(3);
+            l.setMaxLines(5);
             PUi.add(box, l, 6);
         }
         play = b;
         playLabel = pr.label;
+        return box;
+    }
+
+    /** Forja: o botão amarelo e, quando há, o segundo. No painel estreito das telas largas um fica embaixo do outro; no celular, e numa tela baixa, lado a lado */
+    private static void dois(Activity a, LinearLayout box, Button b, GameSheet.Primary outra) {
+        int alto = PUi.dp(a, 48);
+        if (outra == null) { box.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto)); return; }
+        Button o = PUi.button(a, outra.label, PUi.Kind.TONAL, Feel.heavy(v -> outra.run.run()));
+        boolean baixa = a.getResources().getConfiguration().screenHeightDp < 480, lado = !wide(a) || baixa;
+        o.setGravity(Gravity.CENTER);
+        if (wide(a) && lado) b.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null);
+        else {
+            o.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, outra.icon, R.color.pn_accent), null, null, null);
+            o.setCompoundDrawablePadding(PUi.dp(a, 8));
+            app.forja.tela.Visual.noMeio(o);
+        }
+        if (!lado) {
+            box.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto);
+            lp.topMargin = PUi.dp(a, 8);
+            box.addView(o, lp);
+            return;
+        }
+        for (Button x : new Button[] {b, o}) { x.setSingleLine(true); x.setPadding(PUi.dp(a, 6), x.getPaddingTop(), PUi.dp(a, 6), x.getPaddingBottom()); }
+        LinearLayout row = PUi.row(a);
+        row.addView(b, new LinearLayout.LayoutParams(0, alto, 1));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, alto, 1);
+        lp.setMarginStart(PUi.dp(a, 8));
+        row.addView(o, lp);
+        box.addView(row, PUi.fill());
+    }
+    /** Jogar e, num jogo montado que ganhou arquivos depois, Montar ao lado, com o porquê embaixo */
+    private static View jogar(Activity a, Facts f) {
+        Button b = playButton(a, f);
+        play = b;
+        GameSheet.Primary novo = f.sheet == null ? null : f.sheet.novaMontagem();
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        dois(a, box, b, novo);
+        if (novo != null) { TextView l = PUi.small(a, novo.line); l.setGravity(Gravity.CENTER); l.setMaxLines(4); PUi.add(box, l, 6); }
         return box;
     }
 
@@ -401,11 +439,9 @@ public final class GamePage {
         side.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1));
         View pb = f.play == null ? primaryButton(a, f) : null;
         if (f.play != null) {
-            Button b = playButton(a, f);
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(a, 48));
+            LinearLayout.LayoutParams bp = PUi.fill();
             bp.topMargin = PUi.dp(a, 12);
-            side.addView(b, bp);
-            play = b;
+            side.addView(jogar(a, f), bp);
         } else if (pb != null) {
             LinearLayout.LayoutParams bp = PUi.fill();
             bp.topMargin = PUi.dp(a, 12);

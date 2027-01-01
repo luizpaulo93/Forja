@@ -2,5 +2,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <!-- A página de onde a pessoa baixa o ZIP da função. O app só a abre no navegador -->
-    <string name="forja_pagina_do_emulador" translatable="false">https://drive.google.com/</string>
+    <string name="forja_pagina_do_emulador" translatable="false">https://drive.google.com/drive/folders/1M9cZNtxcbrvNhDZ26EW0XVW5zL1TZLtJ</string>
 </resources>

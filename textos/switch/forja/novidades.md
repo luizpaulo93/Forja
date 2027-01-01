@@ -2,7 +2,9 @@
 
 - Adicionar funções: uma pasta nova em Forja. O que você puser nela liga uma função a mais no app, sem reinstalar. A primeira é o emulador de reserva do Switch, para os jogos que ainda não têm receita de montagem.
 - Baixe o ZIP do emulador neste aparelho, com qualquer nome, e volte ao Forja: ele acha o arquivo em Downloads, confere e põe na pasta certa sozinho. Tudo fica em Ajustes, Adicionar funções.
-- Com o emulador ligado, a página de um jogo de Switch sem receita ganha o botão Jogar. Os jogos que têm receita continuam sendo montados, que é o jeito mais rápido.
+- A página de um jogo de Switch tem Montar e Emular. Depois de montado, o jogo abre montado. Se não há receita para a versão, ou se a montagem não aceita os arquivos, fica só Emular, com o motivo.
+- Troque a versão ou ponha mais arquivos do jogo (atualização, DLC, mod ou tradução), e o Montar volta. Um jogo que já está montado continua abrindo até a montagem nova ficar pronta.
+- O jogo montado e o jogo emulado têm cada um o seu save: o progresso de um não aparece no outro.
 - É uma prova: nem todo jogo abre, e ele foi pensado para aparelhos com placa Adreno. As chaves e o firmware são os do seu console, da pasta Sistema.
 - Os saves feitos no emulador de reserva entram no histórico e na sincronização, como os outros.
 

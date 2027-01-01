@@ -132,6 +132,10 @@ try:
         switch(); pagina_do_jogo(); a.confere(nome + "-pronto", "Já pode tirar o original", "Abrir a pasta", "Apagar")
         if vez == 0: a.toca("Apagar", False, 3); a.confere("confirma", "Apagar o original", "guarde uma antes"); a.toca("Apagar", False, 8); certo("solto: o original saiu pelo app", not any(n in a.sh(f"ls {J}") for n in nomes if n.endswith(".xci") or "base" in n.lower() or len(nomes) == 1)); a.sh(f"cd {J}; rm -f " + " ".join(f"'{n}'" for n in nomes))
         else: a.sh(f"rm -r '{pasta}'")   # a pessoa apaga a pasta inteira
+        if vez == 0:   # montado: abre montado, sem Montar nem Emular nos botões; uma DLC nova traz o Montar para o lado do Jogar, e tirar a DLC o leva
+            def botoes(): t = {e.get("text") for e in a.telas().iter("node") if e.get("class") == "android.widget.Button"}; return [x for x in ("Jogar", "Montar", "Emular") if x in t]
+            switch(); pagina_do_jogo(); a.foto("montado-botoes"); certo(f"montado: só Jogar {botoes()}", botoes() == ["Jogar"])
+            L = f"{J}/Super Mario Bros. Wonder DLC [010015100B515001][v0].nsp"; a.poe(L, os.urandom(70000)); switch(40); pagina_do_jogo(); a.confere("montado-mais-arquivos", "Jogar abre a montagem atual"); certo(f"montado, com mais arquivos: Jogar e Montar {botoes()}", botoes() == ["Jogar", "Montar"]); a.sh(f"rm '{L}'"); a.abre(20)
         switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); pagina_do_jogo(); a.confere(nome + "-sozinho", "Jogar"); certo(f"{nome}: a página não sente falta de nada", not any("Falta um arquivo" in x or "original" in x for x in a.textos()))
         if vez == 1: sem_o_jogo(); saves_no_cartao()
         if SO_SAVES: raise SystemExit

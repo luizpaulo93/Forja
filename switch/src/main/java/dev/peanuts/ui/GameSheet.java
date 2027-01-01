@@ -140,7 +140,53 @@ public final class GameSheet {
     boolean unknown() { return title != null && title.status == LibraryScanner.Status.NO_PROFILE; }
 
     /** Um jogo sem receita que a função adicionada pela pessoa abre: só os arquivos de jogo, como vieram do console */
-    private boolean reserva() { return app.forja.tela.Funcoes.ligada() != null && title.base != null && !title.base.isDump() && !title.base.isNup() && !title.base.isDirect(); }
+    private boolean reserva() { return app.forja.tela.Funcoes.ligada() != null && ForjaMontar.original(title) != null; }
+    /** Montar, Emular ou os dois, para um jogo que ainda não está montado (app.forja.core.MontarOuEmular) */
+    private app.forja.core.MontarOuEmular escolha() {
+        return app.forja.core.MontarOuEmular.de(!unknown(), chosenVersionState() != LibraryScanner.VersionState.UNSUPPORTED, ForjaMontar.original(title) != null,
+                title.status == LibraryScanner.Status.READY, ForjaMontar.recusou(a, title, lastStop(), chosenUpdate), false);
+    }
+    /** Por que a página só oferece Emular */
+    private String soEmular(app.forja.core.MontarOuEmular.Porque p) {
+        boolean tem = app.forja.tela.Funcoes.ligada() != null;
+        String s = p == app.forja.core.MontarOuEmular.Porque.SEM_RECEITA ? "Ainda não há receita para montar este jogo"
+                : p == app.forja.core.MontarOuEmular.Porque.VERSAO ? "Sem receita para a versão " + versionWords(ForjaMontar.versao(title, chosenUpdate)) + "." + (title.recommendedVersion >= 0 && title.supportedBuilds.containsKey(title.recommendedVersion) ? " O app monta a " + versionWords(title.recommendedVersion) : "")
+                : "A montagem não aceitou estes arquivos. Com outra versão ou mais arquivos, o Montar volta";
+        return tem ? s : s + (s.endsWith(".") ? "" : ".") + " Falta o emulador: Emular mostra como adicionar";
+    }
+    private void emula() {
+        if (app.forja.tela.Funcoes.ligada() == null) { a.startActivity(new android.content.Intent(a, app.forja.tela.PaginaFuncoes.class)); return; }
+        app.forja.tela.Funcoes.joga(a, titleId, title.name, ForjaMontar.original(title), arquivos(title.updates), arquivos(title.dlcs));
+    }
+    private Primary soEmular(app.forja.core.MontarOuEmular e) {
+        Primary p = new Primary();
+        p.label = "Emular"; p.line = soEmular(e.porque); p.icon = R.drawable.ic_play; p.run = this::emula;
+        return p;
+    }
+    /** O segundo botão, ao lado do amarelo */
+    private Primary comEmular(Primary p) {
+        if (ForjaMontar.original(title) == null) return p;
+        p.outra = new Primary(); p.outra.label = "Emular"; p.outra.icon = R.drawable.ic_play; p.outra.run = this::emula;
+        return p;
+    }
+
+    /** O Montar ao lado do Jogar de um jogo montado que ganhou arquivos depois (null: não ganhou). O que está montado abre até a montagem nova ficar pronta */
+    Primary novaMontagem() {
+        if (title == null || title.status != LibraryScanner.Status.READY || title.base == null) return null;
+        Library lib = Library.now();
+        if (lib == null || lib.building(titleId) || Library.queued(titleId) != null || blocked() != null || !PeanutsPrefs.hasKeys(a) || !PeanutsPrefs.hasFonts(a)) return null;
+        UpdateFound.Found f = found();
+        java.util.Set<String> novos = ForjaMontar.novos(a, title);
+        if (f == null && novos.isEmpty()) return null;
+        boolean soMods = f == null;
+        for (String x : novos) if (!x.contains("/")) soMods = false;
+        Primary p = new Primary();
+        p.label = BuildPipeline.queueing() ? "Pôr na fila" : "Montar";
+        p.line = f != null ? UpdateFound.what(f, updateName(f)) + ". Jogar abre a montagem atual"
+                : soMods ? "Há mod ou tradução nova. Ela já entra ao abrir; monte de novo se não aparecer" : "Há arquivos novos deste jogo. Jogar abre a montagem atual";
+        p.run = f != null ? () -> importAgain(a, Library.now(), title, companion, this::refresh, f, false) : this::startBuild;
+        return p;
+    }
     private static List<File> arquivos(List<LibraryScanner.Source> l) { List<File> r = new ArrayList<>(); for (LibraryScanner.Source s : l) r.add(s.file); return r; }
 
     // ---- The tile and the page's one button ----
@@ -152,7 +198,7 @@ public final class GameSheet {
             dev.peanuts.build.PnkFeedClient.FeedEntry fe = KitsUi.cachedEntry(titleId);
             if (KitsUi.pnkCanDownload(fe)) return "Kit disponível";
             if (fe != null && !fe.compatible) return KitsUi.pnkImpactBadge(fe);
-            return reserva() ? "Abre no emulador de reserva" : a.getString(R.string.not_supported_yet);
+            return reserva() ? "Só Emular: ainda não há receita" : a.getString(R.string.not_supported_yet);
         }
         Library lib = Library.now();
         if (lib != null && lib.building(titleId)) {
@@ -201,6 +247,8 @@ public final class GameSheet {
         int icon = R.drawable.ic_build;
         boolean enabled = true;
         Runnable run;
+        /** Forja: o segundo botão, ao lado deste (null: nenhum) */
+        Primary outra;
     }
 
     /** The yellow button of a game without a build (null: the page has none, as for a built game, whose button is Play, or one that builds now) */
@@ -209,20 +257,14 @@ public final class GameSheet {
         if (unknown()) {
             dev.peanuts.build.PnkFeedClient.FeedEntry fe = KitsUi.cachedEntry(titleId);
             Primary p = new Primary();
-            if (reserva()) {
-                p.label = "Jogar";
-                p.line = "No emulador de reserva, que você adicionou. Ainda não há receita para montar";
-                p.icon = R.drawable.ic_play;
-                p.run = this::jogaReserva;
-                return p;
-            }
             if (KitsUi.pnkCanDownload(fe)) {
                 p.label = "Pegar kit";
                 p.line = KitsUi.pnkImpactDetail(fe);
                 p.icon = R.drawable.ic_build;
                 p.run = () -> KitsUi.downloadPnkUpdate(a, fe, this::afterPnkImported);
-                return p;
+                return comEmular(p);
             }
+            if (escolha().emular) return soEmular(escolha());
             p.label = "Importar kit .pnk";
             p.line = "Adicione suporte a este jogo com um arquivo de kit .pnk";
             p.icon = R.drawable.ic_build;
@@ -237,6 +279,9 @@ public final class GameSheet {
         if (needKeys) { p.label = "Adicionar chaves"; p.line = needFonts ? "Depois o firmware, depois Montar" : "Só é preciso uma vez, antes da primeira montagem"; p.run = () -> LibrarySettings.pickKeys(a); return p; }
         if (needFonts) { p.label = "Escolher firmware"; p.line = "Só é preciso uma vez, antes da primeira montagem"; p.run = () -> LibrarySettings.pickFirmwareSource(a); return p; }
         BuildQueue.Item q = Library.queued(titleId);
+        boolean lendo = probing != null || probingDlc > 0 || fileGone() || title.home == null;
+        app.forja.core.MontarOuEmular e = lendo || q != null ? null : escolha();
+        if (e != null && !e.montar) return soEmular(e);
         boolean toQueue = q != null || BuildPipeline.queueing();
         p.label = toQueue ? "Pôr na fila" : "Montar";
         p.run = this::startBuild;
@@ -250,6 +295,7 @@ public final class GameSheet {
             p.line = toQueue ? queueLine() : differs(a, title) ? "Importa os arquivos do jogo de novo antes" : isDirectBuild() ? "Lê os seus arquivos NSP/XCI direto, sem fazer cópia .nup"
                     : forAll != null ? "Um .nup para todos os jogos dele antes, " + forAll : estimate().words();
         }
+        if (e != null && e.emular) { comEmular(p); p.line += (p.line.endsWith(".") ? "" : ".") + " Montar e Emular têm cada um o seu save"; }
         return p;
     }
 
@@ -506,7 +552,6 @@ public final class GameSheet {
         // the game files
         long[] without = nupBase ? PackNote.without(title.packDir) : null;
         files(without, building);
-        if (!building) semMontar();
         // what builds the game and what shows beside it
         kitAndCompanion(building);
         // where and how
@@ -877,7 +922,7 @@ public final class GameSheet {
 
     /** The player's own choice: the version picked on the Update card (FileChoice.ANY: none, or one that is not found any more: the newest found goes in) and
      *  the DLC left out */
-    static FileChoice choice(Activity a, LibraryScanner.Title t) {
+    static FileChoice choice(android.content.Context a, LibraryScanner.Title t) {
         return t.base != null && t.base.plainNsp ? FileChoice.ALL
                 : new FileChoice(LibraryScanner.takeUpdate(a, t), PeanutsPrefs.skipDlc(a, t.titleId));
     }
@@ -1121,17 +1166,6 @@ public final class GameSheet {
 
     // ---- Where and how ----
 
-    /** Com o emulador de reserva ligado, também o jogo que tem receita pode abrir sem montar: a montagem pode não dar certo, ou a versão não ser a da receita */
-    private void semMontar() {
-        if (!reserva() || title.status == LibraryScanner.Status.READY) return;
-        section("Sem montar");
-        LinearLayout list = PUi.add(box, PUi.listCard(a), 6);
-        PUi.Setting s = new PUi.Setting(a, "", "Jogar no emulador de reserva", Haptics.on(Haptics.Word.CLICK, v -> jogaReserva())).value("Se a montagem não der certo. Montado, o jogo roda mais rápido. Cada um tem o seu save").chevron(a);
-        tile(s, "controller");
-        list.addView(s.view);
-    }
-    private void jogaReserva() { app.forja.tela.Funcoes.joga(a, titleId, title.name, title.base.file, arquivos(title.updates), arquivos(title.dlcs)); }
-
     private void whereAndHow(boolean building) {
         section("Onde e como");
         LinearLayout list = PUi.add(box, PUi.listCard(a), 6);
@@ -1250,7 +1284,8 @@ public final class GameSheet {
     // ---- The quiet ways, each with its reason ----
 
     private void quiet(boolean building, boolean nupBase) {
-        boolean unsupported = chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED && !fileGone();
+        boolean unsupported = chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED && !fileGone()
+                && (app.forja.core.OutraVersao.emTeste(titleId) || !reserva());   // com o emulador, a versão sem receita abre por ele
         boolean any = unsupported && !building && probing == null && probingDlc == 0 || nupBase || PackImportUi.offered(title);
         if (!any) return;
         section("Mais opções");

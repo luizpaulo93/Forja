@@ -3995,6 +3995,7 @@ public final class Library {
 
     /** The pipeline took the game (id): the build card when it starts now, else its place in the queue (a toast when say) */
     private void took(GameSheet.State s, int id, boolean say) {
+        ForjaMontar.comecou(a, s.titleId);
         if (BuildPipeline.running() == id) {
             build = new Build(id, s.titleId, s.name);
             build.reimport = s.replaceNup != null;
