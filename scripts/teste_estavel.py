@@ -10,6 +10,7 @@ exec(_e[_e.index("def le(b, o, v)"):_e.index("def poe(caminho")])
 P = os.environ.get("PARTE", "trocas")
 PROVAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prova-dolphin", "saida")
 
+registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
 def registro_todo(): return open(f"{SAIDA}/logcat.txt", errors="replace").read()
 def certo(o, bom):
     diz(("ok    " if bom else "FALHA ") + o)
