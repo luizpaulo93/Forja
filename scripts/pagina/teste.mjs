@@ -41,7 +41,7 @@ for (const [nome, motor, aparelho] of [["iphone", webkit, devices["iPhone 14"]],
   const foto = (p, f) => p.screenshot({ path: `${fotos}/${nome}-${f}.png` });
   try {
     // ---- só botões, sem aviso nenhum ----
-    await ordem("desenho 8"); let p = await novo(); await p.goto("http://127.0.0.1:47813/#k=abc123");
+    await ordem("reinicia 8"); let p = await novo(); await p.goto("http://127.0.0.1:47813/#k=abc123");
     await botao(p, "Entrar").waitFor({ timeout: 8000 }); await foto(p, "1-entrar"); await botao(p, "Entrar").tap(); await p.locator("#mesa").waitFor({ timeout: 8000 }); await espera(600); await foto(p, "2-completo");
     let e = await estado(); certo(`${nome}: quem leu o código entra sem pergunta: ${e.nome}`, e.ligado && e.nome === (apple ? "iPhone" : "Pixel 7"));
     e = await segura(p, [await onde(p, "A")]); certo(`${nome}: o A chega: ${e.b}`, e.b === A); e = await estado(); certo(`${nome}: e solta: ${e.b}`, e.b === 0);
@@ -56,7 +56,7 @@ for (const [nome, motor, aparelho] of [["iphone", webkit, devices["iPhone 14"]],
     await p.close(); await espera(700); e = await estado(); certo(`${nome}: fechou a página, o jogo soltou o controle`, !e.ligado);
 
     // ---- com movimento: a página segura, a licença e a posição de entrada ----
-    await ordem("desenho 0"); p = await novo(); await p.goto("http://127.0.0.1:47813/#k=abc123"); await botao(p, "Continuar").waitFor(); await foto(p, "4-aviso"); await botao(p, "Continuar").tap(); await p.waitForURL("https://**");
+    await ordem("desenho 0"); p = await novo(); p.on("requestfailed", r => console.log("      não carregou: " + r.url().split("#")[0] + " " + r.failure()?.errorText)); await p.goto("http://127.0.0.1:47813/#k=abc123"); await botao(p, "Continuar").waitFor(); await foto(p, "4-aviso"); await botao(p, "Continuar").tap(); await p.waitForURL(/^https:/);
     if (apple) { await botao(p, "Liberar o movimento").waitFor(); await foto(p, "5-liberar"); await botao(p, "Liberar o movimento").tap(); }
     await botao(p, "Entrar").waitFor(); await p.evaluate(() => { window.__m = [1.5, -8.9, 3.84, 0, 0, .5]; }); await espera(600); await foto(p, "6-posicao"); await botao(p, "Entrar").tap(); await p.locator("#mesa").waitFor(); await espera(900); await foto(p, "7-wii");
     e = await estado(); certo(`${nome}: no golfe, o jogo recebe o controle para baixo: ${e.m}`, e.ligado && perto(e.m.slice(0, 3), [0, -9.8, 0], .35)); certo(`${nome}: e o giro vem junto: ${e.m.slice(3)}`, Math.abs(Math.hypot(...e.m.slice(3)) - .5) < .08);

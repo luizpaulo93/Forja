@@ -13,8 +13,6 @@ import org.junit.Test;
 import java.io.File;
 import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -109,21 +107,25 @@ public class NavegadorTest {
         for (int i = 1; i <= 3; i++) { Pagina p = new Pagina(); p.diz("ola\t" + EU.replace('0', (char) ('0' + i)) + "\tabc123\tC" + i); p.diz("entra\t"); p.espera(i < 3 ? "LIGADO" : "CHEIO"); }
     }
     @Test public void pelaPortaSeguraEComPedidosCurtos() throws Exception {
-        HttpClient c = cliente(); URI u = URI.create("https://127.0.0.1:" + n.portaSegura() + "/x?" + OUTRO);
-        System.setProperty("jdk.internal.httpclient.disableHostnameVerification", "true");
-        HttpClient d = cliente();
-        assertEquals("<html>oi", d.send(HttpRequest.newBuilder(URI.create("https://127.0.0.1:" + n.portaSegura() + "/")).build(), HttpResponse.BodyHandlers.ofString()).body());
+        String u = "https://127.0.0.1:" + n.portaSegura() + "/x?" + OUTRO;
+        assertEquals("<html>oi", pega("https://127.0.0.1:" + n.portaSegura() + "/", null));
         StringBuilder tudo = new StringBuilder();
         byte[][] l = {("ola\t" + EU + "\tabc123\tiPhone").getBytes(StandardCharsets.UTF_8), "entra\t0,0,9.8".getBytes(StandardCharsets.UTF_8)};
-        for (byte[] t : l) tudo.append(curto(d, u, 1, t));
-        tudo.append(curto(d, u, 2, pacote(Recado.B, 1, 0).array()));
+        for (byte[] t : l) tudo.append(curto(u, 1, t));
+        tudo.append(curto(u, 2, pacote(Recado.B, 1, 0).array()));
         assertTrue(tudo.toString(), tudo.toString().contains("LIGADO")); assertEquals(Recado.B, jogo.botoes(0));
         for (int i = 0; i < 300 && jogo.ligado(0); i++) Thread.sleep(20);
         assertFalse("a página parou de perguntar", jogo.ligado(0));
     }
-    private static String curto(HttpClient c, URI u, int tipo, byte[] t) throws Exception {
+    private static String curto(String u, int tipo, byte[] t) throws Exception {
         byte[] b = new byte[3 + t.length]; b[0] = (byte) tipo; b[1] = (byte) (t.length >> 8); b[2] = (byte) t.length; System.arraycopy(t, 0, b, 3, t.length);
-        return c.send(HttpRequest.newBuilder(u).POST(HttpRequest.BodyPublishers.ofByteArray(b)).build(), HttpResponse.BodyHandlers.ofString()).body();
+        return pega(u, b);
+    }
+    private static String pega(String u, byte[] b) throws Exception {
+        javax.net.ssl.HttpsURLConnection c = (javax.net.ssl.HttpsURLConnection) URI.create(u).toURL().openConnection();
+        c.setSSLSocketFactory(cliente().sslContext().getSocketFactory()); c.setHostnameVerifier((h, s) -> true);
+        if (b != null) { c.setDoOutput(true); c.getOutputStream().write(b); }
+        return new String(c.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     }
     @Test public void umSiteDeForaNaoEntra() throws Exception {
         try (java.net.Socket s = new java.net.Socket("127.0.0.1", n.porta())) {

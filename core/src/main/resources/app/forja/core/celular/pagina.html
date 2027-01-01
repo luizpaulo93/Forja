@@ -37,7 +37,7 @@ const guarda={le:k=>{try{return localStorage.getItem(k)}catch(e){return null}},p
 const daqui=new URLSearchParams(location.hash.slice(1)), hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
 let eu=daqui.get("e")||guarda.le("eu"); if(!/^[0-9a-f]{32}$/.test(eu||"")) eu=hex(); guarda.poe("eu",eu);
 const senha=(daqui.get("k")||guarda.le("senha")||"").replace(/[^a-z0-9]/g,""); guarda.poe("senha",senha);
-const nome=apple?(/iPad|Mac/.test(navigator.userAgent)?"iPad":"iPhone"):((/Android[^;]*; ([^;)]+?)( Build|[;)])/.exec(navigator.userAgent)||[])[1]||"Celular").replace(/^K$/,"Android");
+const nome=apple?(/iPhone|iPod/.test(navigator.userAgent)?"iPhone":"iPad"):((/Android[^;]*; ([^;)]+?)( Build|[;)])/.exec(navigator.userAgent)||[])[1]||"Celular").replace(/^K$/,"Android");
 
 // ---- A conversa: WebSocket, ou pedidos curtos onde ele não abre ----
 let ws=null,curto=false,sessao=hex(),noAr=false,fila=[],falhas=0,ultimoEstado=null,vivo=0;
