@@ -556,13 +556,14 @@ def saida_wii():
     def pagina(jogo): recomeca(); toca("Wii", False, 3); return toca(jogo + ", Wii", espera=4)
     def joga(botao, f):
         toca(botao, False, 8)
-        for _ in range(14):
+        c = -1
+        for _ in range(20):   # a prova só ouve os botões depois de 60 quadros, e o Android virtual desenha poucos por segundo
             time.sleep(5); c = conta(tira(f))
-            if c >= 0: return c
-        return -1
+            if c >= 18: break
+        return c
     def aperta(letra, depois=""):
         L, H = Image.open(tira("saida-antes-" + letra)).size; x, y = {"A": (.914, .79), "B": (.90, .52), "a": (.89, .70)}[letra]
-        sh(f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 6} {int(H * y)} 1200{depois}", ok=False)
+        sh(f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 6} {int(H * y)} 2500{depois}", ok=False)
     def ponto_(): return sh(f"cd '{D}/Wii/Por jogo'; find . -name auto.dolphin | while read x; do md5sum \"$x\"; done", ok=False).strip()
     def sai(n): volta(); toca("Sair do jogo", False, 14); foto(n)
     def espera_fechar(s):
