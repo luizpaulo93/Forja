@@ -29,6 +29,7 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 | `assets/forja/jogos-*.tsv`: os nomes dos jogos | [No-Intro](https://no-intro.org), pela [libretro-database](https://github.com/libretro/libretro-database) | CC BY-SA 4.0 |
 | As capas, baixadas pelo app no aparelho | [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) | Cada capa é de quem fez o jogo |
 | Leitura de jogos em 7z | [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/) 1.28.0 | Apache-2.0 |
+| O desenho do código QR do controle por IP | [ZXing](https://github.com/zxing/zxing) 3.5.3 | Apache-2.0 |
 | Leitura de patches xdelta com LZMA | [XZ for Java](https://tukaani.org/xz/java.html) 1.10 | 0BSD |
 
 O código C e C++ das bibliotecas nativas é o das duas etiquetas acima, sem mudanças. A única diferença nos arquivos é o nome de duas bibliotecas do Peanuts (`libhook_impl.so` e `libmain_hook.so` viram `libnxhk_impl.so` e `libnxmn_hook.so`), feita por `scripts/baixar_nucleos.py`, para não se chocarem com as do ARMSX2. As do Super Nintendo e do Wii U são compiladas com os patches da pasta `nativo`, e no Wii U quatro bibliotecas também mudam de nome pelo mesmo motivo.

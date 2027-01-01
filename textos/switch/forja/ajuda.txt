@@ -1338,6 +1338,11 @@ faz: Com movimento, o celular vai na mão e o jogo sente o gesto. Com todos os b
 quando: Com movimento, para esporte e dança. Com todos os botões, para o resto.
 melhor: Deixe como vem. O app já escolhe o movimento nos jogos que ele conhece.
 
+# Mais: Controle por IP
+faz: O jogo mostra um endereço e um código QR. Qualquer celular no mesmo Wi-Fi, iPhone ou Android, abre o endereço no navegador e vira controle, sem instalar nada e sem internet.
+quando: Para quem tem iPhone, ou não quer instalar o Forja Controle. A chave vale para todos os jogos do console, e existe só no Switch, no Wii e no Wii U, que usam movimento.
+melhor: Ler o código QR com a câmera. Para jogar com movimento, o navegador avisa que a conexão não é particular: o endereço é o do seu próprio tablet. Aceite uma vez. Sem roteador por perto, ligue o roteador Wi-Fi do tablet e conecte os celulares nele.
+
 # Mais: Celulares
 faz: Quantos celulares entram no jogo, cada um como um jogador.
 quando: Para jogar em grupo. O próprio jogo decide quantos aceita, e cada celular precisa do Forja Controle.
@@ -1365,6 +1370,11 @@ melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador. Num jogo de movimen
 faz: Com movimento, o celular vai na mão e o jogo sente o gesto. Com todos os botões, ele fica deitado, com os dois direcionais, e não manda movimento.
 quando: Com movimento, para esporte e dança. Com todos os botões, para o resto.
 melhor: Deixe como vem. O app já escolhe o movimento nos jogos que ele conhece.
+
+# Controle por IP
+faz: O jogo mostra um endereço e um código QR. Qualquer celular no mesmo Wi-Fi, iPhone ou Android, abre o endereço no navegador e vira controle, sem instalar nada e sem internet.
+quando: Para quem tem iPhone, ou não quer instalar o Forja Controle. A chave vale para todos os jogos do console, e existe só no Switch, no Wii e no Wii U, que usam movimento.
+melhor: Ler o código QR com a câmera. Para jogar com movimento, o navegador avisa que a conexão não é particular: o endereço é o do seu próprio tablet. Aceite uma vez. Sem roteador por perto, ligue o roteador Wi-Fi do tablet e conecte os celulares nele.
 
 # Celulares
 faz: Quantos celulares entram no jogo, cada um como um jogador.
