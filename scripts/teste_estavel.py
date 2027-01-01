@@ -24,7 +24,7 @@ def biblioteca(): sh(f"am start -W -n {PAC}/dev.peanuts.app.MainActivity -a andr
 def pagina(aba, jogo):
     """Da biblioteca, sem reiniciar o app"""
     for _ in range(4):
-        if acha(aba, False): break
+        if acha(r"Ajustes \(X\)", False): break   # a página do jogo também tem o nome do console, no alto
         volta()
     toca(aba, False, 3); return toca(jogo, espera=3)
 
@@ -71,13 +71,14 @@ def com_celular(A, B):
     for i, x in enumerate((A, B, A)):
         joga(f"celular-{i + 2}", *x); foto(f"celular-{i + 2}-jogo"); sai(f"celular-{i + 2}")
 
-def trocas():
+def trocas(so_celular=False):
     A, B, G = ("Wii", "Prova de Wii, Wii"), ("Wii", "Prova Wii Sports, Wii"), ("GameCube", "Prova de GameCube, GameCube")
     for a, n in (("Wii", "Prova de Wii"), ("Wii", "Prova Wii Sports"), ("GameCube", "Prova de GameCube")):
         sh(f"mkdir -p '{D}/{a}/Jogos'"); adb("push", f"{PROVAS}/{n}.dol", f"{D}/{a}/Jogos/", t=300)
     poe(f"{D}/Super Nintendo/Jogos/perspectiva.sfc", baixa("snes", "PPU/Mode7/Perspective/Perspective.sfc"))
     recomeca(); toca("Wii", False, 3); procura(12)
     vira_root()
+    if so_celular: return com_celular(A, B)
     # o caminho comum, várias vezes seguidas
     for i, x in enumerate((A, B, A, G, B, A)): joga(f"seguida-{i + 1}", *x); sai(f"seguida-{i + 1}")
     # de um console para outro
@@ -89,7 +90,6 @@ def trocas():
     # o motor preso com o jogo no fundo, e preso bem na hora de sair
     sh("input keyevent 3"); time.sleep(6); sh(f"kill -STOP $(pidof {PAC}:dolphin)", ok=False); biblioteca(); joga("preso-no-fundo", *A, prazo=60)
     sai("preso-saindo", preso=True); time.sleep(3); biblioteca(); joga("preso-saindo", *B, prazo=60); sai("fim")
-    com_celular(A, B)
     diz("\n".join(l for l in registro_todo().splitlines() if re.search(r"Forja *: dolphin: (motor|ponto)|não acabou sozinho|foi cortado", l))[-6000:])
 
 def grava(nome, *passos):
@@ -176,7 +176,7 @@ try:
     sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 1; settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
-    {"trocas": trocas, "pisca": pisca, "visual": visual}[P]()
+    {"trocas": trocas, "trocas-celular": lambda: trocas(True), "pisca": pisca, "visual": visual}[P]()
 except Exception as e:
     import traceback
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}\n{traceback.format_exc()[-900:]}")
