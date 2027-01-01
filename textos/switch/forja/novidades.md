@@ -1,6 +1,6 @@
 ## Forja 0.1.26
 
-- Controle por IP: o iPhone e o Android viram controle pelo navegador, sem instalar nada e sem internet. Em Ajustes, Controles, ligue a chave do Switch, do Wii ou do Wii U. Cada jogo desse console abre com um endereço e um código QR: aponte a câmera do celular para o código, ou escreva o endereço no navegador. Até quatro celulares, um por jogador.
+- Controle por IP: o iPhone e o Android viram controle pelo navegador, sem instalar nada e sem internet. Em Ajustes, Controles, ligue a chave do Switch, do Wii ou do Wii U. Cada jogo desse console abre com um endereço e um código QR: aponte a câmera do celular para o código, ou escreva o endereço no navegador. Até quatro celulares: cada um que entra abre o lugar do próximo jogador, e ninguém troca de número.
 - Nos jogos de movimento, o navegador avisa que a conexão não é particular. O endereço é o do seu próprio tablet, e o aviso só pede para aceitar na primeira vez. Sem aceitar, dá para jogar só com os botões.
 - A posição em que você segura o celular ao entrar vale para as jogadas e vira o meio da tela, até você sair. Para outra posição, saia e entre de novo.
 - Celular como controle em todos os consoles, com os botões de cada um: PS2, Super Nintendo, Nintendo 64, GameCube, Wii, Wii U e Switch. Dá para ligar no menu do jogo aberto, sem fechar o jogo.
