@@ -10,7 +10,7 @@ import java.util.Arrays;
 
 import app.forja.core.movimento.Fonte;
 
-/** O lado do jogo: um ou dois celulares, cada um o controle de um jogador. Aqui não há rede: quem tem o soquete entrega os pacotes que chegam e manda as respostas */
+/** O lado do jogo: de um a quatro celulares, cada um o controle de um jogador. Aqui não há rede: quem tem o soquete entrega os pacotes que chegam e manda as respostas */
 public final class Celulares implements Fonte {
     /** O que fica guardado de um celular aceito, e quem pergunta à pessoa */
     public interface Dono {

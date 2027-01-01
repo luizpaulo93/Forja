@@ -20,8 +20,8 @@ import dev.dfd.fractal.settings.input.controller.AutoControllerMapping
 import dev.dfd.fractal.settings.input.controller.InputMapper
 
 /**
- * Jogar com o corpo: enquanto o jogo está aberto, o segundo controle do console, e o terceiro se forem duas pessoas, vira um Wii Remote na mão de quem está na
- * frente da câmera. O primeiro continua sendo o GamePad, com a tela de toque. Um controle de verdade aperta os botões de quem está na câmera, ou é o jogador
+ * Jogar com o corpo: enquanto o jogo está aberto, o segundo controle do console, e os seguintes se forem mais pessoas, vira um Wii Remote na mão de quem está na
+ * frente da câmera ou com um celular. O primeiro continua sendo o GamePad, com a tela de toque. Um controle de verdade aperta os botões de quem está na câmera, ou é o jogador
  * seguinte, como a pessoa escolheu. Vale só para esta abertura: os controles da pessoa não mudam.
  */
 object Movimento : Cena.Console {

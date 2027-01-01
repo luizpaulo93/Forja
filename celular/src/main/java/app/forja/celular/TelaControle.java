@@ -15,6 +15,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,7 +29,7 @@ import app.forja.core.celular.Recado;
 public final class TelaControle extends Activity {
     private static final int FUNDO = 0xFF0A1220, TEXTO = 0xFFEAF4FF, FRACO = 0xFFA9C4DE, AZUL = 0xFF2E9BFF;
     private Ligacao ligacao;
-    private LinearLayout espera, jogo, lista;
+    private LinearLayout espera, jogo, lista, alto, ajuste;
     private TextView titulo, conta, codigo, quem;
     private View outroNumero;
     private Botoes botoes;
@@ -47,23 +48,49 @@ public final class TelaControle extends Activity {
         titulo = texto(24, TEXTO); codigo = texto(56, TEXTO); conta = texto(16, FRACO);
         espera.addView(titulo, cabe(0)); espera.addView(codigo, cabe(14)); espera.addView(conta, cabe(12));
         lista = coluna(); espera.addView(lista, cabe(20));
-        espera.addView(outroNumero = botao("Digitar o número do tablet", false, v -> digita()), cabe(20));
+        espera.addView(outroNumero = botao("Digitar o endereço do tablet", false, v -> digita()), cabe(20));
         f.addView(espera, tudo());
 
         jogo = coluna();
-        LinearLayout alto = new LinearLayout(this); alto.setGravity(Gravity.CENTER_VERTICAL); alto.setPadding(dp(16), dp(6), dp(10), dp(6));
+        alto = new LinearLayout(this); alto.setGravity(Gravity.CENTER_VERTICAL); alto.setPadding(dp(16), dp(6), dp(10), dp(6));
         quem = texto(15, FRACO); quem.setGravity(Gravity.START); alto.addView(quem, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        ImageView lapis = new ImageView(this);
+        lapis.setImageResource(R.drawable.ic_lapis); lapis.setScaleType(ImageView.ScaleType.CENTER); lapis.setContentDescription("Mudar o lugar e o tamanho dos botões");
+        lapis.setOnClickListener(v -> ajusta(true));
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(dp(48), dp(48)); pl.setMarginEnd(dp(6));
+        alto.addView(lapis, pl);
         alto.addView(botao("Sair", false, v -> ligacao.larga()));
         jogo.addView(alto, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ajuste = coluna(); ajuste.setPadding(dp(10), dp(8), dp(10), dp(6)); ajuste.setVisibility(View.GONE);
+        TextView dica = texto(15, FRACO); dica.setText("Arraste um botão para mudar o lugar. Use dois dedos para o tamanho."); ajuste.addView(dica, cabe(0));
+        LinearLayout fila = new LinearLayout(this);
+        // o botão escolhido muda um pouco a cada toque; sem nenhum escolhido, diz o que falta
+        fila.addView(pequeno("Menor", false, v -> cresce(1 / 1.1f)), divide()); fila.addView(pequeno("Maior", false, v -> cresce(1.1f)), divide());
+        fila.addView(pequeno("Original", false, v -> original()), divide()); fila.addView(pequeno("Pronto", true, v -> ajusta(false)), divide());
+        ajuste.addView(fila, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        f.addView(ajuste, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         botoes = new Botoes(this, (q, x, y) -> ligacao.botoes(q, x, y));
         jogo.addView(botoes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        f.addView(jogo, tudo());
+        f.addView(jogo, tudo()); ajuste.bringToFront();
         setContentView(f);
         mostra();
     }
     @Override protected void onStart() { super.onStart(); ligacao.liga(); mostra(); }
     /** Fora da tela, o celular não é mais controle: nada de sensores nem de rede */
-    @Override protected void onStop() { super.onStop(); botoes.solta(); ligacao.desliga(); }
+    @Override protected void onStop() { super.onStop(); ajusta(false); botoes.solta(); ligacao.desliga(); }
+
+    /** A barra do ajuste cobre a linha do alto, que some mas guarda o lugar */
+    private void ajusta(boolean sim) {
+        botoes.ajusta(sim);
+        alto.setVisibility(sim ? View.INVISIBLE : View.VISIBLE); ajuste.setVisibility(sim ? View.VISIBLE : View.GONE);
+        // a barra é mais alta do que a linha: a tela dos botões encolhe o que falta, inteira, e volta ao tamanho dela no fim
+        if (sim) ajuste.post(() -> { float h = botoes.getHeight(), falta = ajuste.getHeight() - alto.getHeight(); if (h > 0 && falta > 0) { botoes.setPivotX(botoes.getWidth() / 2f); botoes.setPivotY(h); botoes.setScaleX(1 - falta / h); botoes.setScaleY(1 - falta / h); } });
+        else { botoes.setScaleX(1); botoes.setScaleY(1); }
+    }
+    private void cresce(float v) { if (!botoes.cresce(v)) Toast.makeText(this, "Toque antes no botão que quer mudar", Toast.LENGTH_SHORT).show(); }
+    private void original() {
+        new AlertDialog.Builder(this).setTitle("Voltar ao original?").setMessage("Os botões deste controle voltam para o lugar e o tamanho de antes.").setPositiveButton("Voltar", (d, w) -> botoes.original()).setNegativeButton("Cancelar", null).show();
+    }
 
     private void mostra() {
         if (isDestroyed()) return;
@@ -77,6 +104,7 @@ public final class TelaControle extends Activity {
             botoes.desenho(k.desenho());
             return;
         }
+        if (botoes.ajustando()) ajusta(false);
         botoes.solta();
         lista.removeAllViews();
         codigo.setVisibility(View.GONE);
@@ -84,19 +112,19 @@ public final class TelaControle extends Activity {
         if (e == Controle.Estado.PROCURANDO) {
             List<Controle.Achado> l = ligacao.achados();
             titulo.setText(l.isEmpty() ? "Procurando o jogo" : "Em qual aparelho?");
-            conta.setText(l.isEmpty() ? "No tablet, abra a página do jogo no Forja, ligue Jogar com o celular e abra o jogo. Os dois precisam estar no mesmo Wi-Fi." : "Toque no aparelho onde o jogo está aberto.");
+            conta.setText(l.isEmpty() ? "No tablet, abra a página do jogo no Forja, ligue Jogar com o celular e abra o jogo. Os dois precisam estar no mesmo Wi-Fi.\n\nSe não aparecer nada aqui, toque em Digitar o endereço: ele fica no alto da tela do jogo." : "Toque no aparelho onde o jogo está aberto.");
             for (Controle.Achado x : l) lista.addView(botao(x.aparelho + (x.jogo.isEmpty() ? "" : "\n" + x.jogo), true, v -> ligacao.entra(x)), cabe(10));
             return;
         }
         String onde = a == null ? "o tablet" : a.aparelho;
         switch (e) {
             case PEDINDO:
-                titulo.setText("Confirme em " + onde);
+                titulo.setText("Seu código");
                 codigo.setVisibility(View.VISIBLE); codigo.setText(k.codigo());
-                conta.setText("Se os números na tela do jogo forem estes, toque em Usar. É só na primeira vez.");
+                conta.setText("Ele aparece também em " + onde + ", por cima do jogo. Se for igual, toque em Usar lá. Você não precisa digitar o código, e é só na primeira vez.");
                 break;
             case RECUSADO: titulo.setText("Não foi aceito"); conta.setText("Em " + onde + ", alguém tocou em Não. Para tentar de novo, feche e abra o jogo."); break;
-            case CHEIO: titulo.setText("Já tem controle"); conta.setText("Outro celular está ligado neste jogo. Para dois, escolha Dois celulares na página do jogo."); break;
+            case CHEIO: titulo.setText("Sem lugar livre"); conta.setText("Os lugares deste jogo já estão ocupados. Para mais pessoas, feche o jogo e, na página dele, escolha até quatro em Celulares."); break;
             case OUTRA_VERSAO: titulo.setText("Versões diferentes"); conta.setText("Atualize o Forja nos dois aparelhos para a mesma versão."); break;
             default: titulo.setText("O jogo fechou"); conta.setText("Abra outro jogo com Jogar com o celular ligado e toque em Procurar.");
         }
@@ -106,10 +134,10 @@ public final class TelaControle extends Activity {
     private void digita() {
         EditText t = new EditText(this);
         t.setInputType(InputType.TYPE_CLASS_PHONE); t.setText(ligacao.digitado()); t.setHint("192.168.0.10");
-        new AlertDialog.Builder(this).setTitle("Número do tablet").setMessage("Ele aparece na tela do jogo, enquanto espera o celular.").setView(t)
+        new AlertDialog.Builder(this).setTitle("Endereço do tablet").setMessage("São quatro números com pontos. Eles aparecem no alto da tela do jogo, enquanto ele espera o celular. Não é o código de quatro números.").setView(t)
                 .setPositiveButton("Usar", (d, w) -> {
                     String s = t.getText().toString().trim().replace(',', '.');
-                    if (s.isEmpty() || s.matches("\\d{1,3}(\\.\\d{1,3}){3}")) { ligacao.digita(s); mostra(); } else Toast.makeText(this, "O número tem quatro partes, como 192.168.0.10", Toast.LENGTH_LONG).show();
+                    if (s.isEmpty() || s.matches("\\d{1,3}(\\.\\d{1,3}){3}")) { ligacao.digita(s); mostra(); } else Toast.makeText(this, "O endereço tem quatro partes, como 192.168.0.10", Toast.LENGTH_LONG).show();
                 }).setNegativeButton("Cancelar", null).show();
     }
 
@@ -121,6 +149,7 @@ public final class TelaControle extends Activity {
     }
     /** Com a mão firme na borda, o gesto de voltar escapa: no jogo, só vale duas vezes seguidas */
     @SuppressWarnings("deprecation") @Override public void onBackPressed() {
+        if (botoes.ajustando()) { ajusta(false); return; }
         long t = SystemClock.elapsedRealtime();
         if (ligacao.controle.estado() != Controle.Estado.LIGADO || t - voltou < 2000) { super.onBackPressed(); return; }
         voltou = t;
@@ -132,6 +161,8 @@ public final class TelaControle extends Activity {
     private static FrameLayout.LayoutParams tudo() { return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); }
     private LinearLayout.LayoutParams cabe(int alto) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.topMargin = dp(alto); return p; }
     private TextView texto(int t, int cor) { TextView v = new TextView(this); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, t); v.setTextColor(cor); v.setGravity(Gravity.CENTER); return v; }
+    private LinearLayout.LayoutParams divide() { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1); p.setMargins(dp(3), dp(8), dp(3), 0); return p; }
+    private TextView pequeno(String s, boolean forte, View.OnClickListener l) { TextView v = botao(s, forte, l); v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15); v.setPadding(dp(4), dp(8), dp(4), dp(8)); v.setSingleLine(); return v; }
     private TextView botao(String s, boolean forte, View.OnClickListener l) {
         TextView v = texto(16, forte ? 0xFF07121F : TEXTO);
         v.setText(s); v.setMinHeight(dp(48)); v.setPadding(dp(20), dp(10), dp(20), dp(10));

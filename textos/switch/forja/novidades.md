@@ -1,3 +1,9 @@
+## Forja 0.1.24
+
+- Jogar com o celular: agora com até quatro ao mesmo tempo, um por jogador, no Wii e nos jogos de movimento de Wii U e de Switch que aceitam quatro. Escolha quantos na página do jogo, em Celulares.
+- Forja Controle: o lápis, ao lado de Sair, muda o lugar e o tamanho de cada botão. Cada celular guarda a sua arrumação, uma para cada tipo de controle. Atualize também o Forja Controle em cada celular.
+- As telas de ligar o celular explicam melhor o código de quatro números, que ninguém precisa digitar, e o endereço do tablet.
+
 ## Forja 0.1.23
 
 - Jogar com o celular: ele vira o controle dos jogos de Wii e dos jogos de movimento de Wii U e de Switch, com giroscópio e botões na tela. Fica na página do jogo. No celular, use o Forja Controle, um app pequeno só para isso, ou o próprio Forja, em Ajustes, Controles.

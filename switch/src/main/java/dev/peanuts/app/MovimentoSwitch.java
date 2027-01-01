@@ -46,7 +46,7 @@ final class MovimentoSwitch implements Cena.Console {
     private final float[] m = new float[6];
     private Cena cena;
     private String nome = "";
-    private final boolean[] toque = new boolean[2];
+    private final boolean[] toque = new boolean[4];
     private long olhei;
 
     private MovimentoSwitch(Camera.Escolha e) { this.e = e; }
@@ -69,6 +69,10 @@ final class MovimentoSwitch implements Cena.Console {
         este = new MovimentoSwitch(new Camera.Escolha(2, new boolean[] {true, false}, false, true, false, false));
         Native.motor();
         comecou(a, true, false);
+        // mais dois, como com quatro celulares: o motor precisa dar um lugar a cada um
+        int tres = CAMERA | 2 << 2 | 2, quatro = CAMERA | 3 << 2 | 2;
+        a.getWindow().getDecorView().postDelayed(() -> Log.i("Forja", "movimento: prova de quatro, vagas " + Native.deviceAdded(tres, "Celular 3", true) + " e " + Native.deviceAdded(quatro, "Celular 4", true)
+                + ", movimento " + Native.padMotion(tres, 0, 0, 9.8f, 0, 0, 0) + " " + Native.padMotion(quatro, 0, 0, 9.8f, 0, 0, 0) + ", botão " + Native.key(quatro, KeyEvent.KEYCODE_BUTTON_A, true)), 10500);
         a.getWindow().getDecorView().postDelayed(() -> Log.i("Forja", "movimento: prova do motor, vagas " + Native.devicePlayer(este.aparelho(0)) + " e " + Native.devicePlayer(este.aparelho(1))
                 + ", movimento " + Native.padMotion(este.aparelho(0), 0, 0, 9.8f, 0, 0, 0) + " " + Native.padMotion(este.aparelho(1) | 1, 0, 0, 9.8f, 0, 0, 0) + ", botão " + Native.key(este.aparelho(1), KeyEvent.KEYCODE_BUTTON_A, true)
                 + ", vê " + ((CenaMovimento) este.cena).getJogadores().gente(0) + " " + ((CenaMovimento) este.cena).getJogadores().gente(1)), 9000);

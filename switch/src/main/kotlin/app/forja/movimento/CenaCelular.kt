@@ -142,7 +142,7 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
         if (porta == null || a.isFinishing) return@runOnUiThread
         Log.i("Forja", "celular: um novo pede para entrar")
         runCatching { pergunta?.dismiss() }
-        pergunta = AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Usar \"$nome\" como controle?").setMessage("Os números na tela do celular precisam ser estes:\n\n$codigo\n\nSó pergunto na primeira vez.")
+        pergunta = AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Usar \"$nome\" como controle?").setMessage("O celular mostra este código?\n\n$codigo\n\nSe for igual, toque em Usar. Não precisa digitar nada, e só pergunto na primeira vez.")
             .setPositiveButton("Usar") { _, _ -> celulares.responde(quem, true) }.setNegativeButton("Não") { _, _ -> celulares.responde(quem, false) }.setCancelable(false).show()
     }
     override fun mudou() {
@@ -156,13 +156,17 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
         pilula.removeCallbacks(some)
         pilula.visibility = if (descansa) View.GONE else View.VISIBLE
         if (falta.isEmpty()) {
-            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle. Aponte o topo dele para a tela" else (0 until e.pessoas).joinToString { "Jogador ${it + 1}: ${celulares.nome(it)}" }
+            pilula.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle. Aponte o topo dele para a tela" else quem()
             pilula.postDelayed(some, 5000)
         } else {
             val ip = numero()
-            pilula.text = (if (e.pessoas == 1) "Esperando o celular" else "Esperando o celular do jogador ${falta.joinToString(" e ") { "${it + 1}" }}") + ". Abra nele o Forja Controle, no mesmo Wi-Fi" + if (ip == null) "" else "\nSe ele não achar este aparelho, digite nele $ip"
+            val ligados = e.pessoas - falta.size
+            pilula.text = (if (e.pessoas == 1) "Esperando o celular. Abra nele o Forja Controle, no mesmo Wi-Fi" else if (ligados == 0) "Esperando os celulares, até ${e.pessoas}. Abra em cada um o Forja Controle, no mesmo Wi-Fi" else "${quem()}\nAinda cabe${if (falta.size == 1) " mais um celular" else "m mais ${falta.size} celulares"}. Abra nele o Forja Controle") +
+                if (ip == null) "" else "\nSe o celular não achar este aparelho, digite nele o endereço $ip"
+            if (ligados > 0) pilula.postDelayed(some, 10_000)   // quem já ligou pode jogar, com o aviso fora da frente
         }
     }
+    private fun quem() = (0 until e.pessoas).filter { celulares.ligado(it) }.joinToString { "Jogador ${it + 1}: ${celulares.nome(it)}" }
     private fun diz(s: String) = a.runOnUiThread { pilula.removeCallbacks(some); pilula.visibility = View.VISIBLE; pilula.text = s }
     private fun numero(): String? = runCatching {
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress

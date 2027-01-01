@@ -24,7 +24,7 @@ public final class Camera {
 
     /** O que vale num jogo aberto com a câmera */
     public static final class Escolha {
-        /** Um ou dois jogadores na frente da câmera */
+        /** Um ou dois jogadores na frente da câmera, ou de um a quatro com celular */
         public final int pessoas;
         public final boolean[] direita;
         /** O controle ligado aperta os botões do jogador da câmera, em vez de ser outro jogador. Com duas pessoas, cada uma tem o seu, e quem sobra é outro jogador */
@@ -52,7 +52,7 @@ public final class Camera {
         if (chave == null || p == null && k != Console.WII) return null;
         Opcoes o = opcoes(c, k);
         if ("1".equals(o.proprio(chave, CELULAR))) {
-            int n = "2".equals(o.proprio(chave, QUANTOS)) ? 2 : 1;
+            int n = "234".indexOf(String.valueOf(o.proprio(chave, QUANTOS))) + 2;   // sem escolha, um
             boolean[] d = new boolean[n];
             java.util.Arrays.fill(d, true);
             return new Escolha(n, d, !"outro".equals(o.proprio(chave, CONTROLE)), false, k == Console.WII && celularComNunchuk(o, chave, nome, p), true);
@@ -85,7 +85,7 @@ public final class Camera {
             refaz.run();
         });
         if (celular) {
-            escolhe(a, c, "users", "Celulares", new String[] {"Um", "Dois, um por jogador"}, q0.pessoas - 1, w -> opcoes(a, k).escreve(chave, QUANTOS, w == 1 ? "2" : null), refaz);
+            escolhe(a, c, "users", "Celulares", new String[] {"Um", "Dois, um por jogador", "Três, um por jogador", "Quatro, um por jogador"}, q0.pessoas - 1, w -> opcoes(a, k).escreve(chave, QUANTOS, w == 0 ? null : String.valueOf(w + 1)), refaz);
             if (k == Console.WII) escolhe(a, c, "controller", "Nunchuk", new String[] {"Sem ele", "Com ele, na tela do celular"}, q0.nunchuk ? 1 : 0, w -> opcoes(a, k).escreve(chave, NUNCHUK, w == 1 ? "1" : "0"), refaz);
             escolhe(a, c, "buttons", "Controle ligado", new String[] {"Ajuda quem está com o celular", "É outro jogador"}, q0.ajuda ? 0 : 1, w -> opcoes(a, k).escreve(chave, CONTROLE, w == 0 ? null : "outro"), refaz);
         }

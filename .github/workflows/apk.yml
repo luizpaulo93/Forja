@@ -87,7 +87,7 @@ jobs:
     if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_de) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"camera-wii-nunchuk\",\"camera-wii-giro\",\"celular\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"dolphin-nunchuk\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"original\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"base\",\"telas\",\"snes\",\"n64\",\"wiiu\",\"camera\",\"camera-wii\",\"camera-wii-nunchuk\",\"camera-wii-giro\",\"celular\",\"celular-quatro\",\"dolphin\",\"dolphin-gc\",\"dolphin-wii\",\"dolphin-nunchuk\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"original\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -124,10 +124,10 @@ jobs:
           done
           adb devices; tail -60 emulador.log; exit 1
       - name: O programa de teste do Wii U
-        if: matrix.parte == 'wiiu' || matrix.parte == 'camera' || matrix.parte == 'controles'
+        if: matrix.parte == 'wiiu' || matrix.parte == 'camera' || matrix.parte == 'celular-quatro' || matrix.parte == 'controles'
         run: docker run --rm -v $PWD/scripts/prova-wiiu:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Os programas de teste do GameCube e do Wii
-        if: startsWith(matrix.parte, 'dolphin') || matrix.parte == 'celular' || matrix.parte == 'controles' || startsWith(matrix.parte, 'camera-wii')
+        if: startsWith(matrix.parte, 'dolphin') || startsWith(matrix.parte, 'celular') || matrix.parte == 'controles' || startsWith(matrix.parte, 'camera-wii')
         run: docker run --rm -v $PWD/scripts/prova-dolphin:/p devkitpro/devkitppc bash /p/monta.sh || true
       - name: Anda pelas telas
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
@@ -154,7 +154,7 @@ jobs:
           if [ ${{ matrix.parte }} = pastas ]; then rm -f anterior.apk; gh release download v0.1.9 -p Forja-0.1.9.apk -D anterior && prepara anterior/Forja-0.1.9.apk anterior.apk; fi   # quem acabou de instalar o 0.1.9
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [ ${{ matrix.parte }} != abertura ] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera*|celular|dolphin*) echo consoles;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in snes|n64|wiiu|camera*|celular*|dolphin*) echo consoles;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()

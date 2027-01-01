@@ -531,7 +531,7 @@ def celular():
     diz("instala: " + adb("install", "-r", "controle-teste.apk", t=300).decode()[-60:].strip())
     adb("emu", "sensor", "set", "acceleration", "0:0:9.81"); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0", ok=False)
     j = C.Jogo(1); sh("am start -W -n app.forja.controle/app.forja.celular.TelaControle", ok=False); time.sleep(6); foto("controle-procura")
-    toca("Digitar o número do tablet", False, 2); sh("input text 10.0.2.2"); time.sleep(1); foto("controle-numero"); toca("Usar|USAR", False, 5); t = textos(); foto("controle-codigo")
+    toca("Digitar o endereço do tablet", False, 2); sh("input text 10.0.2.2"); time.sleep(1); foto("controle-numero"); toca("Usar|USAR", False, 5); t = textos(); foto("controle-codigo")
     diz(f"      na tela: {t}; código {j.codigo}, {j.nome}")
     if not j.codigo or not any(j.codigo in x for x in t): falhas.append("controle: o código não bate com o do jogo")
     j.aceita = True; time.sleep(5); foto("controle-nunchuk"); n = j.pacotes; time.sleep(5); diz(f"pacotes por segundo: {(j.pacotes - n) / 5}, estragados {j.maus}, medida {j.medida}")
@@ -543,10 +543,78 @@ def celular():
     j.vistos = 0; sh(f"input swipe {w // 2} {int(h * .45)} {w // 2} {int(h * .45)} 800"); time.sleep(1); a = j.vistos; j.vistos = 0; sh("input keyevent 25"); time.sleep(1); b = j.vistos
     diz(f"botões: toque no meio {a}, volume {b}")
     if a != C.BITS["A"] or b != C.BITS["B"]: falhas.append("controle: o A ou o volume não chegaram")
-    j.desenho = 3; time.sleep(3); foto("controle-switch"); toca("Sair", False, 3); foto("controle-saiu")
+    # a arrumação: o A sai do meio para a esquerda, embaixo das setas, e cresce. O lugar novo aperta, o velho não, e o de outro desenho continua como era
+    def aperta(x, y): j.vistos = 0; sh(f"input swipe {int(x)} {int(y)} {int(x)} {int(y)} 700"); time.sleep(1); return j.vistos
+    toca("Mudar o lugar e o tamanho dos botões", False, 2); foto("controle-ajuste"); j.vistos = 0
+    X, Y = w // 2, int(h * .5); toca("Maior", False, 1); sh(f"input swipe {X} {Y} {int(w * .22)} {Y} 900"); time.sleep(1); foto("controle-arrastado")
+    for _ in range(3): toca("Menor", False, 1)
+    if j.vistos: falhas.append(f"controle: o jogo recebeu botões no ajuste: {j.vistos}")
+    toca("Pronto", False, 2); f = tira("controle-arrumado"); novo = aperta(w * .2, h * .46); velho = aperta(w * .5, h * .46); diz(f"arrumado: lugar novo {novo}, velho {velho}")
+    if novo != C.BITS["A"] or velho: falhas.append("controle: o A não ficou no lugar escolhido")
+    sh("am force-stop app.forja.controle"); time.sleep(4); sh("am start -W -n app.forja.controle/app.forja.celular.TelaControle", ok=False); time.sleep(9); foto("controle-de-novo")
+    novo = aperta(w * .2, h * .46); diz(f"depois de fechar e abrir: {novo}")
+    if novo != C.BITS["A"]: falhas.append("controle: a arrumação não ficou guardada")
+    j.desenho = 1; time.sleep(3); foto("controle-nunchuk-intacto"); j.desenho = 0; time.sleep(2)
+    toca("Mudar o lugar e o tamanho dos botões", False, 2); toca("Original", False, 2); toca("Voltar|VOLTAR", False, 2); toca("Pronto", False, 2); foto("controle-original"); velho = aperta(w * .5, h * .46); diz(f"no original: {velho}")
+    if velho != C.BITS["A"]: falhas.append("controle: o Original não voltou")
+    j.tchau = False; j.desenho = 3; time.sleep(3); foto("controle-switch"); toca("Sair", False, 3); foto("controle-saiu")
     if not j.tchau: falhas.append("controle: saiu sem avisar")
     j.fim = True
     diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: controle", l) or "FATAL EXCEPTION" in l][-20:]))
+
+def quatro_celulares():
+    """Quatro celulares de uma vez, cada um um jogador: no Wii e no Wii U com um programa de teste, e no Switch só o motor, porque nenhum jogo roda aqui"""
+    import celular_de_mentira as C
+    def abre(aba, jogo, proc, espera):
+        recomeca(); toca(aba, False, 3); procura(12); toca(jogo, espera=4); toca("Jogar com o celular", espera=3); toca("Celulares", espera=2); foto(f"quatro-{proc}-escolha"); toca("Quatro, um por jogador", False, 3)
+        recomeca(); toca(aba, False, 3); toca(jogo, espera=4); toca("Jogar", False, espera); return jogo_na_tela(proc)
+    def liga():
+        adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); p = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); p.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")
+        l = []
+        for i in range(4):
+            c = C.Celular(f"Celular {i + 1}"); feito = []
+            def olha():
+                if not feito and any("como controle?" in x for x in textos()): feito.append(1); toca("Usar|USAR", False, 1)
+            if not c.acha(30) or not c.pede(60, olha): falhas.append(f"quatro: o celular {i + 1} não entrou"); break
+            l.append(c); diz(f"celular {i + 1}: jogador {c.jogador}, desenho {c.desenho}")
+            if i == 1: time.sleep(2); foto("quatro-dois-de-quatro")
+        if [c.jogador for c in l] != [1, 2, 3, 4]: falhas.append(f"quatro: jogadores {[c.jogador for c in l]}")
+        else:
+            quinto = C.Celular("Celular 5")
+            if quinto.acha(10) and quinto.pede(4): falhas.append("quatro: entrou um quinto")
+        return p, l
+    def fim(p, l):
+        for c in l: c.sai()
+        time.sleep(1); p.kill(); volta(); time.sleep(2); sh("input keyevent 3"); time.sleep(5)
+    J = "Quatro jogadores so com botoes"
+    if not os.path.isfile(f"{PROVAS}/{J}.dol"): falhas.append("quatro: a prova de Wii não compilou")
+    else:
+        sh(f"mkdir -p '{D}/Wii/Jogos'"); adb("push", f"{PROVAS}/{J}.dol", D + "/Wii/Jogos/", t=300)
+        if abre("Wii", J + ", Wii", "dolphin", 45):
+            adb("emu", "sensor", "set", "acceleration", "9.81:0:0"); time.sleep(15); p, l = liga(); time.sleep(12); foto("quatro-wii")
+            aceso = lambda f: [min(ponto(f, 200 + i * 80, 200)) > 180 for i in range(4)]
+            for i, c in enumerate(l):
+                for _ in range(3):   # o primeiro botão liga o Wii Remote, como no console
+                    c.botoes = C.BITS["A"]; time.sleep(6); v = aceso(tira(f"quatro-wii-{i + 1}")); c.botoes = 0; time.sleep(3)
+                    if v[i]: break
+                diz(f"Wii, A do celular {i + 1}: {v}")
+                if v != [k == i for k in range(4)]: falhas.append(f"quatro: no Wii, o A do celular {i + 1} acendeu {v}")
+            fim(p, l)
+    if not os.path.isdir(DANCA): falhas.append("quatro: a prova de Wii U não compilou")
+    else:
+        sh(f"mkdir -p '{D}/Wii U/Jogos'"); adb("push", DANCA, D + "/Wii U/Jogos/", t=300)
+        if abre("Wii U", "Prova Just Dance, Wii U", "wiiu", 45):
+            p, l = liga(); time.sleep(5)
+            if l:
+                v = []
+                for nome, m in (("deitado", (0, 0, 9.81, 0, 0, 0)), ("de-lado", (9.81, 0, 0, 0, 0, 0))): l[0].mexe = lambda t, m=m: m; time.sleep(5); v.append(g_da_tela(f"quatro-wiiu-{nome}"))
+                diz(f"Wii U, força do celular 1: {v}")
+                if max(abs(a - b) for a, b in zip(*v)) < .5: falhas.append("quatro: no Wii U, a força não chegou")
+            t = [x for x in open(f"{SAIDA}/logcat.txt", errors="replace") if "movimento: Wii U" in x]; diz("".join(t[-1:]))
+            fim(p, l)
+    motor_da_switch(); t = [x for x in open(f"{SAIDA}/logcat.txt", errors="replace") if "prova de quatro" in x]; diz("".join(t[-1:]))
+    if not any("vagas 2 e 3, movimento true true, botão true" in x for x in t): falhas.append("quatro: o motor de Switch não deu lugar aos quatro")
+    diz("\n".join([l for l in open(f"{SAIDA}/logcat.txt", errors="replace") if re.search(r"Forja *: (celular|movimento)", l) or "FATAL EXCEPTION" in l][-50:]))
 
 def nunchuk():
     """O jogo que pede para tirar o Nunchuk já abre sem ele, e o botão da tela e o do menu o põem e tiram com o jogo aberto"""
@@ -604,6 +672,7 @@ try:
     if P == "camera": camera(); motor_da_switch()
     if P.startswith("camera-wii"): camera_wii(P)
     if P == "celular": celular()
+    if P == "celular-quatro": quatro_celulares()
     if P == "snes": toca("SNES", False, 3); confere("snes-vazio", "Coloque seus jogos de Super Nintendo", "Vale qualquer formato")
     S, N = D + "/Super Nintendo/Jogos", D + "/Nintendo 64/Jogos"
     if P in ("snes", "n64"):

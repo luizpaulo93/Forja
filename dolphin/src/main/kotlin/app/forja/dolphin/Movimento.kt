@@ -35,10 +35,10 @@ object Movimento : Cena.Console {
      * linha para onde aponta. Esse giro vai pela inclinação do motor, que o põe na gravidade e nos pontos da mira: o jogo larga a mira quando os dois não batem. O segundo de cada par é o
      * lado negativo do mesmo valor. Os seis últimos pares são os dois pontos da barra de sensores, como a câmera de um Wii Remote os vê: só o celular os dá
      */
-    @JvmField val EIXOS: List<String> = (1..2).flatMap { j -> ACELERA.map { "Cam$j Accel $it" } + GIRA.map { "Cam$j Gyro $it" } + ACELERA.map { "Cam$j Nunchuk $it" } + listOf("Cam$j Tilt Right", "Cam$j Tilt Left") + PONTOS.flatMap { listOf("Cam$j $it", "Cam$j $it Menos") } }
+    @JvmField val EIXOS: List<String> = (1..4).flatMap { j -> ACELERA.map { "Cam$j Accel $it" } + GIRA.map { "Cam$j Gyro $it" } + ACELERA.map { "Cam$j Nunchuk $it" } + listOf("Cam$j Tilt Right", "Cam$j Tilt Left") + PONTOS.flatMap { listOf("Cam$j $it", "Cam$j $it Menos") } }
     private const val POR_JOGADOR = 32
     /** O celular de cada jogador está ligado: o Wii Remote dele aponta pelos pontos, e não pelo dedo */
-    @Volatile private var comCelular = BooleanArray(2)
+    @Volatile private var comCelular = BooleanArray(4)
     fun celular(j: Int) = comCelular[j]
 
     /** O que vale nesta abertura. null: sem câmera */
@@ -49,11 +49,11 @@ object Movimento : Cena.Console {
     private var tela: JogoDolphin? = null
     private val m = FloatArray(7)
     private val p = FloatArray(2)
-    private val mirando = BooleanArray(2)
+    private val mirando = BooleanArray(4)
     /** O dedo na tela aponta no lugar da mão, até um pouco depois de sair dela */
     @Volatile private var dedo = 0L
     /** O direcional direito do controle de cada um também, para escolher nos menus */
-    private val alavanca = LongArray(2)
+    private val alavanca = LongArray(4)
 
     /** Antes de o motor ligar, para os controles já nascerem certos */
     fun prepara(a: JogoDolphin, nome: String) {
@@ -103,14 +103,17 @@ object Movimento : Cena.Console {
 
     override fun desenho() = if (Controles.nunchuk() == true) Recado.WII_NUNCHUK else Recado.WII
     override fun ligados(l: BooleanArray) {
-        val novo = BooleanArray(2) { it < l.size && l[it] }
+        val novo = BooleanArray(4) { it < l.size && l[it] }
         if (novo.contentEquals(comCelular)) return
         comCelular = novo
         tela?.celularMudou()
     }
     private val pontos = FloatArray(6)
     private val parado = FloatArray(6).also { it[2] = 9.80665f }
-    private val alavancaDoToque = BooleanArray(2)
+    private val alavancaDoToque = BooleanArray(4)
+    /** O que já está em cada eixo: com quatro celulares, mandar só o que mudou poupa dezenas de milhares de chamadas por segundo. De meio em meio segundo vai tudo de novo */
+    private val noEixo = FloatArray(EIXOS.size) { Float.NaN }
+    private var tudoDeNovo = 0L
 
     override fun celular(jogador: Int, antes: Int, agora: Int, x: Float, y: Float) {
         for ((bit, c) in DO_CELULAR) if ((antes xor agora) and bit != 0) botao(jogador, c, agora and bit != 0)
@@ -121,9 +124,10 @@ object Movimento : Cena.Console {
     }
     /** O celular na mão: os sensores dele como são, e os pontos da barra. Sem ele, o Wii Remote fica deitado e parado */
     private fun mandaCelular(j: Celulares, nanos: Long) {
+        if (nanos - tudoDeNovo > 500_000_000L) { tudoDeNovo = nanos; noEixo.fill(Float.NaN) }
         for (i in 0 until j.quantos()) {
             var e = i * POR_JOGADOR
-            fun par(v: Float) { repeat(2) { ControllerInterface.poeEixo(APARELHO, EIXOS[e++], v) } }
+            fun par(v: Float) { repeat(2) { if (noEixo[e] != v) { noEixo[e] = v; ControllerInterface.poeEixo(APARELHO, EIXOS[e], v) }; e++ } }
             val tem = j.ligado(i)
             if (tem) { j.sensores(i, nanos, m); j.barra(i, nanos, pontos) } else { parado.copyInto(m); pontos.fill(0f) }
             for (k in 0..5) par(m[k])
