@@ -8,10 +8,8 @@ import java.nio.ByteBuffer;
 import java.security.SecureRandom;
 import java.util.Arrays;
 
-import app.forja.core.movimento.Fonte;
-
 /** O lado do jogo: de um a quatro celulares, cada um o controle de um jogador. Aqui não há rede: quem tem o soquete entrega os pacotes que chegam e manda as respostas */
-public final class Celulares implements Fonte {
+public final class Celulares {
     /** O que fica guardado de um celular aceito, e quem pergunta à pessoa */
     public interface Dono {
         /** A chave combinada com este celular, ou null se ele nunca foi aceito */
@@ -51,7 +49,7 @@ public final class Celulares implements Fonte {
     }
 
     public void desenho(int d) { desenho = d; }
-    @Override public int quantos() { return um.length; }
+    public int quantos() { return um.length; }
     public synchronized boolean ligado(int j) { return um[j].ligado; }
     public synchronized String nome(int j) { return um[j].nome; }
     public synchronized int botoes(int j) { return um[j].ligado ? um[j].botoes : 0; }
@@ -60,14 +58,16 @@ public final class Celulares implements Fonte {
     public synchronized float y(int j) { return um[j].ligado ? um[j].y : 0; }
     public float folgaMs(int j) { return um[j].mao.folgaMs(); }
 
-    @Override public void sensores(int j, long nanos, float[] m) { um[j].mao.sensores(nanos, m); }
-    @Override public void le(int j, long nanos, float[] g) {
+    /** Como os sensores do celular medem: aceleração em m/s², com a gravidade junto, e giro em rad/s; x para a direita, y para o topo, z para fora da tela */
+    public void sensores(int j, long nanos, float[] m) { um[j].mao.sensores(nanos, m); }
+    /** O acelerômetro em g, nos eixos do KPAD do Wii U: parado e deitado na mesa, 0, -1, 0 */
+    public void le(int j, long nanos, float[] g) {
         float[] m = new float[6];
         um[j].mao.sensores(nanos, m);
         g[0] = m[0] / NaMao.G; g[1] = -m[2] / NaMao.G; g[2] = -m[1] / NaMao.G;
     }
     /** O celular é um só: a outra mão fica parada */
-    @Override public void outraMao(int j, long nanos, float[] m) { m[0] = m[1] = 0; m[2] = NaMao.G; m[3] = m[4] = m[5] = 0; }
+    public void outraMao(int j, long nanos, float[] m) { m[0] = m[1] = 0; m[2] = NaMao.G; m[3] = m[4] = m[5] = 0; }
     public void barra(int j, long nanos, float[] p) { um[j].mao.barra(nanos, p); }
 
     /** Um pacote que chegou de um endereço. Devolve a resposta para ele, ou null */

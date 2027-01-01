@@ -48,7 +48,7 @@ final class Ligacao implements SensorEventListener {
     private final Map<String, Controle.Achado> achados = new LinkedHashMap<>();
     private final Map<String, Long> vistos = new LinkedHashMap<>();
     private volatile DatagramSocket porta;
-    private volatile InetSocketAddress alvo;
+    private volatile InetSocketAddress alvo, ultimo;
     private volatile int botoes;
     private volatile float x, y;
     private volatile String digitado;
@@ -175,7 +175,7 @@ final class Ligacao implements SensorEventListener {
                 Controle.Estado e = controle.estado();
                 if (e == Controle.Estado.PROCURANDO && agora - procurei > 1_000_000_000L) { procurei = agora; procura(); esquece(agora); }
                 if (e == Controle.Estado.PEDINDO && agora - pedi > 500_000_000L) { pedi = agora; InetSocketAddress a = alvo; if (a != null) manda(controle.pedido(), a); }
-                if (controle.perdido(agora)) ouve.mudou();
+                if (controle.perdido(agora)) denovo();
                 DatagramPacket p = new DatagramPacket(b, b.length);
                 try { s.receive(p); } catch (SocketTimeoutException t) { continue; }
                 String de = p.getAddress().getHostAddress() + ":" + p.getPort();
@@ -185,10 +185,20 @@ final class Ligacao implements SensorEventListener {
                 byte[] nova = controle.chaveNova();
                 Controle.Achado q = controle.alvo();
                 if (nova != null && q != null) guardado.edit().putString("chave " + q.aparelho, Base64.encodeToString(nova, Base64.NO_WRAP)).apply();
+                if (controle.estado() == Controle.Estado.ACABOU) { denovo(); continue; }
                 if (controle.estado() == Controle.Estado.LIGADO) Log.i("Forja", "controle: ligado, jogador " + controle.jogador());
                 ouve.mudou();
             }
         } catch (IOException e) { if (rede == Thread.currentThread()) Log.w("Forja", "controle: rede", e); }
+    }
+
+    /** O jogo fechou ou sumiu: procura o próximo sem a pessoa tocar em nada. O conhecido entra sozinho, e diz se o controle agora é o do Wii ou o do Switch */
+    private void denovo() {
+        Controle.Achado a = controle.alvo();
+        if (a != null) ultimo = endereco(a.endereco);
+        synchronized (achados) { achados.clear(); vistos.clear(); }
+        controle.larga(); alvo = null;
+        ouve.mudou();
     }
 
     private void achou(Controle.Achado a) {
@@ -213,6 +223,8 @@ final class Ligacao implements SensorEventListener {
                 for (InterfaceAddress i : n.getInterfaceAddresses()) if (i.getBroadcast() != null) manda(p, new InetSocketAddress(i.getBroadcast(), Recado.PORTA));
             }
         } catch (IOException | RuntimeException e) { /* sem rede agora */ }
+        InetSocketAddress u = ultimo;
+        if (u != null) manda(p, u);   // onde a rede não leva a pergunta a todos
         String d = digitado;
         // só números: um nome sairia da casa para ser achado
         if (d != null && d.matches("\\d{1,3}(\\.\\d{1,3}){3}")) manda(p, new InetSocketAddress(d, Recado.PORTA));

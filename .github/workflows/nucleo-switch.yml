@@ -1,5 +1,5 @@
 # O motor de Switch com Joy-Con: o Peanuts Native da mesma versão do APK oficial (v0.2.3-1), com o nativo/switch do Forja a mais. Só entra em uso quando a pessoa
-# joga com a câmera; nos outros casos o app usa a biblioteca oficial. Fica num rascunho de lançamento (scripts/baixar_nucleos.py confere o SHA-256).
+# joga com o celular; nos outros casos o app usa a biblioteca oficial. Fica num rascunho de lançamento (scripts/baixar_nucleos.py confere o SHA-256).
 name: Núcleo Switch
 on:
   push:

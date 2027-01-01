@@ -1,6 +1,9 @@
 ## Forja 0.1.24
 
+- A câmera saiu do app. O movimento, o ponteiro e os menus agora são do celular.
+- Just Dance e outros jogos de dança, no Wii e no Switch: segure o celular de um jeito natural, de lado na mão, como um Joy-Con. O Forja percebe a posição e a mão, e o jogo recebe o movimento como se fosse o controle dele. No Wii, aponte para a tela só para escolher nos menus.
 - Jogar com o celular: agora com até quatro ao mesmo tempo, um por jogador, no Wii e nos jogos de movimento de Wii U e de Switch que aceitam quatro. Escolha quantos na página do jogo, em Celulares.
+- Forja Controle: ele mostra sozinho o controle do Wii ou o do Switch, e entra no próximo jogo sem você tocar em nada. O do Switch ficou como um Joy-Con destacado, com o direcional no polegar, ZL, ZR e o clique.
 - Forja Controle: o lápis, ao lado de Sair, muda o lugar e o tamanho de cada botão. Cada celular guarda a sua arrumação, uma para cada tipo de controle. Atualize também o Forja Controle em cada celular.
 - As telas de ligar o celular explicam melhor o código de quatro números, que ninguém precisa digitar, e o endereço do tablet.
 

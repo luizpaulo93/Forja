@@ -125,12 +125,12 @@ object Controles {
     /** O aparelho separa os gestos da gravidade */
     private fun temGestos() = runCatching { ControllerInterface.getDevice(APARELHO)?.getInputs()?.any { it.getName() == "Linear Acceleration Up" } }.getOrNull() == true
 
-    /** camera: 1 ou 2, o jogador da câmera que segura este Wii Remote; 0, nenhum */
-    private fun wii(p: Pad?, tipo: String, primeiro: Boolean, camera: Int = 0): String = buildList {
+    /** celular: de 1 a 4, o jogador cujo celular é este Wii Remote; 0, nenhum */
+    private fun wii(p: Pad?, tipo: String, primeiro: Boolean, celular: Int = 0): String = buildList {
         add("[Profile]")
         add("Device = ${p?.nome ?: APARELHO}")
         // o movimento: do controle quando ele tem giroscópio, senão do aparelho, que só pode ser de um jogador
-        val onde = if (camera > 0) null else when (Preparo.valor(Dolphin.MOVIMENTO)) {
+        val onde = if (celular > 0) null else when (Preparo.valor(Dolphin.MOVIMENTO)) {
             "nao" -> null
             "aparelho" -> if (primeiro) APARELHO else null
             "controle" -> p?.nome
@@ -144,19 +144,17 @@ object Controles {
                 poe("IMUAccelerometer/$d", if (!nivelado) "`$onde:Accel $d`" else "`$onde:Linear Acceleration $d`" + if (d == "Up") " + 9.81" else "")
             for (d in listOf("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")) poe("IMUGyroscope/$d", "`$onde:Gyro $d`")
         }
-        if (camera > 0) {
+        if (celular > 0) {
             for (d in listOf("Up", "Down", "Left", "Right", "Forward", "Backward")) {
-                poe("IMUAccelerometer/$d", "`$APARELHO:Cam$camera Accel $d`")
-                if (tipo == "nunchuk") poe("Nunchuk/IMUAccelerometer/$d", "`$APARELHO:Cam$camera Nunchuk $d`")
+                poe("IMUAccelerometer/$d", "`$APARELHO:Cam$celular Accel $d`")
+                if (tipo == "nunchuk") poe("Nunchuk/IMUAccelerometer/$d", "`$APARELHO:Cam$celular Nunchuk $d`")
             }
-            for (d in listOf("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")) poe("IMUGyroscope/$d", "`$APARELHO:Cam$camera Gyro $d`")
-            for (d in listOf("Left", "Right")) poe("Tilt/$d", "`$APARELHO:Cam$camera Tilt $d`")
-            add("Tilt/Angle = 180")
-            if (Movimento.celular(camera - 1)) {
+            for (d in listOf("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")) poe("IMUGyroscope/$d", "`$APARELHO:Cam$celular Gyro $d`")
+            if (Movimento.celular(celular - 1)) {
                 add("IRPassthrough/Enabled = True")
-                for ((d, q) in listOf("Object 1 X", "Object 1 Y", "Object 1 Size", "Object 2 X", "Object 2 Y", "Object 2 Size") zip Movimento.PONTOS) poe("IRPassthrough/$d", "`$APARELHO:Cam$camera $q`")
+                for ((d, q) in listOf("Object 1 X", "Object 1 Y", "Object 1 Size", "Object 2 X", "Object 2 Y", "Object 2 Size") zip Movimento.PONTOS) poe("IRPassthrough/$d", "`$APARELHO:Cam$celular $q`")
             }
-            add("IMUGyroscope/Calibration Period = 0")   // o giro da câmera já é zero com a mão parada
+            add("IMUGyroscope/Calibration Period = 0")   // o Android já acerta o giro do celular
         }
         val giro = Preparo.valor(Dolphin.PONTEIRO) == "giro" && onde != null
         add("IMUIR/Enabled = " + if (giro) "True" else "False")
@@ -187,8 +185,8 @@ object Controles {
             for (i in 0..3) poe("Nunchuk/Stick/${DIRECOES[i]}", p.esquerdo(i))
             for (e in listOf("X", "Y", "Z")) poe("Nunchuk/Shake/$e", p.usa("Button R3"))
         } else for (i in 0..3) {
-            // na câmera, com o Wii Remote sozinho, o direcional esquerdo também anda nos menus
-            if (camera > 0) { removeAll { it.startsWith("D-Pad/${DIRECOES[i]} ") }; poe("D-Pad/${DIRECOES[i]}", listOf(p.cruz(i), "(" + p.esquerdo(i) + " > 0.5)").filter { it.isNotEmpty() }.joinToString(" | ")) }
+            // no celular, com o Wii Remote sozinho, o direcional esquerdo também anda nos menus
+            if (celular > 0) { removeAll { it.startsWith("D-Pad/${DIRECOES[i]} ") }; poe("D-Pad/${DIRECOES[i]}", listOf(p.cruz(i), "(" + p.esquerdo(i) + " > 0.5)").filter { it.isNotEmpty() }.joinToString(" | ")) }
             else if (p.cruz(i).isEmpty()) poe("D-Pad/${DIRECOES[i]}", p.esquerdo(i))
         }
     }.joinToString("\n", postfix = "\n")
@@ -226,14 +224,15 @@ object Controles {
         val tipo = if (noWii) tipo() else "gc"
         val l = ArrayList<Um>()
         for (i in 0..3) l += Um("gc$i", EmulatedController.getGcPad(i), gc(ps.getOrNull(i)))
-        // quem joga pela câmera vem primeiro, e cada controle de verdade é o jogador seguinte, ou empresta os botões ao da câmera
-        val cam = Movimento.escolha
-        val naCamera = cam?.pessoas ?: 0
-        fun pad(i: Int) = ps.getOrNull(if (naCamera > 0 && !cam!!.ajuda) i - naCamera else i)
-        if (noWii) for (i in 0..3) l += if (i < naCamera) {
-            val t = if (trocado ?: cam!!.nunchuk) "nunchuk" else "camera"
+        // quem joga com o celular vem primeiro, e cada controle de verdade é o jogador seguinte, ou empresta os botões a ele
+        val cel = Movimento.escolha
+        val comCelular = cel?.pessoas ?: 0
+        fun pad(i: Int) = ps.getOrNull(if (comCelular > 0 && !cel!!.ajuda) i - comCelular else i)
+        if (noWii) for (i in 0..3) l += if (i < comCelular) {
+            // "camera" fica nos nomes: são os dos ajustes que a pessoa já guardou
+            val t = if (trocado ?: cel!!.nunchuk) "nunchuk" else "camera"
             Um("wii$i-$t-camera", EmulatedController.getWiimote(i), wii(pad(i), t, false, i + 1))
-        } else if (naCamera > 0) Um("wii$i-$tipo", EmulatedController.getWiimote(i), wii(pad(i), tipo, false)) else Um("wii$i-$tipo", EmulatedController.getWiimote(i), wii(ps.getOrNull(i), tipo, i == 0))
+        } else if (comCelular > 0) Um("wii$i-$tipo", EmulatedController.getWiimote(i), wii(pad(i), tipo, false)) else Um("wii$i-$tipo", EmulatedController.getWiimote(i), wii(ps.getOrNull(i), tipo, i == 0))
         val f = File(base, "auto.ini")
         base.mkdirs()
         postos = l.map { u ->
@@ -248,14 +247,14 @@ object Controles {
         MappingCommon.save()      // o motor lê estes arquivos de novo quando o jogo liga
         val agora = NativeConfig.LAYER_CURRENT
         for (i in 1..3) {
-            if ((!noWii || tipo == "gc" || i >= naCamera) && pad(i) == null) continue
+            if ((!noWii || tipo == "gc" || i >= comCelular) && pad(i) == null) continue
             if (!noWii || tipo == "gc") { if (NativeConfig.getInt(NativeConfig.LAYER_ACTIVE, "Dolphin", "Core", "SIDevice$i", 0) == 0) NativeConfig.setInt(agora, "Dolphin", "Core", "SIDevice$i", 6) }
             else if (NativeConfig.getInt(NativeConfig.LAYER_ACTIVE, "WiimoteNew", "Wiimote${i + 1}", "Source", 0) == 0) NativeConfig.setInt(agora, "WiimoteNew", "Wiimote${i + 1}", "Source", 1)
         }
         NativeConfig.setInt(agora, "Dolphin", "Android", "OverlayGCController", 0)
         NativeConfig.setInt(agora, "Dolphin", "Android", "OverlayWiiController", if (tipo == "gc") 0 else 4)
-        val toque = when (Preparo.valor(Dolphin.TOQUE)) { "sim" -> true; "nao" -> false; else -> quantos == 0 || cam != null }
-        InputOverlay.aoToque = cam != null && Preparo.valor(Dolphin.TOQUE) == "auto"
+        val toque = when (Preparo.valor(Dolphin.TOQUE)) { "sim" -> true; "nao" -> false; else -> quantos == 0 || cel != null }
+        InputOverlay.aoToque = cel != null && Preparo.valor(Dolphin.TOQUE) == "auto"
         NativeConfig.setBoolean(agora, "Dolphin", "Android", "ShowInputOverlay", toque)
         Log.i("Forja", "dolphin: controles ${ps.map { it?.nome }}, $tipo, botões na tela $toque")
     }

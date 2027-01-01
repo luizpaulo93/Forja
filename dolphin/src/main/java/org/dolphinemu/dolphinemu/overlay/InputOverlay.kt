@@ -115,7 +115,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
         )
     }
 
-    // ---- Forja: jogando pela câmera, os botões só aparecem com um toque na tela, e somem um tempo depois do último ----
+    // ---- Forja: jogando com o celular, os botões só aparecem com um toque na tela, e somem um tempo depois do último ----
     private var aVista = false
     private var soPonteiro = false   // o toque que os fez aparecer move o ponteiro e não aperta nada
     private val some = Runnable { aVista = false; invalidate() }

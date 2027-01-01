@@ -50,6 +50,21 @@ def sai(nome, proc="dolphin", preso=False):
     while time.time() - t0 < 40 and p and p in sh(f"pidof {PAC}:{proc}", ok=False).split(): time.sleep(.3)
     s = round(time.time() - t0, 1); certo(f"{nome}: saiu em {s} s", s < 25); time.sleep(2); foto(f"{nome}-saiu")
 
+def com_celular(A, B):
+    """Um celular ligado, mandando movimento sem parar, enquanto a pessoa sai de um jogo e abre o outro"""
+    import celular_de_mentira as C
+    for x in (A, B):
+        if not (pagina(*x) and toca("Jogar com o celular", espera=3) and acha("Celulares")): falhas.append(f"celular: não deu para ligar em {x[1]}"); return
+    joga("celular-1", *B); adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE)
+    diz("ponte: " + ponte.stdout.readline().decode().strip()); adb("forward", "tcp:47900", "tcp:47900"); c = C.Celular(); achou = c.acha(); certo("celular: o jogo respondeu", achou)
+    if not achou: return
+    n = []
+    def olha():
+        if not n and any("como controle?" in x for x in textos()): n.append(1); toca("Usar|USAR", False, 1)
+    certo("celular: aceito", c.pede(90, olha)); time.sleep(5); sai("celular-1")
+    for i, x in enumerate((A, B, A)):
+        joga(f"celular-{i + 2}", *x); foto(f"celular-{i + 2}-jogo"); sai(f"celular-{i + 2}")
+
 def trocas():
     A, B, G = ("Wii", "Prova de Wii, Wii"), ("Wii", "Prova Wii Sports, Wii"), ("GameCube", "Prova de GameCube, GameCube")
     for a, n in (("Wii", "Prova de Wii"), ("Wii", "Prova Wii Sports"), ("GameCube", "Prova de GameCube")):
@@ -68,6 +83,7 @@ def trocas():
     # o motor preso com o jogo no fundo, e preso bem na hora de sair
     sh("input keyevent 3"); time.sleep(6); sh(f"kill -STOP $(pidof {PAC}:dolphin)", ok=False); biblioteca(); joga("preso-no-fundo", *A, prazo=60)
     sai("preso-saindo", preso=True); time.sleep(3); biblioteca(); joga("preso-saindo", *B, prazo=60); sai("fim")
+    com_celular(A, B)
     diz("\n".join(l for l in registro_todo().splitlines() if re.search(r"Forja *: dolphin: (motor|ponto)|não acabou sozinho|foi cortado", l))[-6000:])
 
 def grava(nome, *passos):

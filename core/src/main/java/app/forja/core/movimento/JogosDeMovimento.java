@@ -7,19 +7,19 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Os jogos em que a câmera pode fazer o papel do controle. A opção só aparece neles */
+/** Os jogos que se jogam com o movimento do controle. Fora do Wii, a opção do celular só aparece neles */
 public final class JogosDeMovimento {
     private JogosDeMovimento() {}
 
-    /** Como a câmera age num jogo */
+    /** O que cada jogo pede do controle */
     public static final class Perfil {
-        /** O braço livre faz o A e o B. Nos de dança, não: os dois braços dançam */
-        public final boolean gestos;
+        /** De dança: o controle vai solto na mão, e quase nunca aponta */
+        public final boolean danca;
         /** O jogo só anda com o Nunchuk ligado */
         public final boolean nunchuk;
-        Perfil(boolean gestos, boolean nunchuk) { this.gestos = gestos; this.nunchuk = nunchuk; }
+        Perfil(boolean danca, boolean nunchuk) { this.danca = danca; this.nunchuk = nunchuk; }
     }
-    private static final Perfil DANCA = new Perfil(false, false), ESPORTE = new Perfil(true, false), COM_NUNCHUK = new Perfil(true, true);
+    private static final Perfil DANCA = new Perfil(true, false), ESPORTE = new Perfil(false, false), COM_NUNCHUK = new Perfil(false, true);
 
     private static Pattern p(String s) { return Pattern.compile(s, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE); }
     private static boolean tem(Pattern p, String s) { return s != null && p.matcher(s).find(); }
