@@ -154,6 +154,20 @@ public final class ForjaSwitch {
     public static volatile java.util.Set<File> arquivos = java.util.Collections.emptySet();
     public static volatile java.util.Map<String, File> abre = java.util.Collections.emptyMap();
 
+    /** Um jogo de que só há a atualização ou DLC nas pastas: o nome, o que há, em que arquivos, e se o app já tem a receita dele */
+    public static final class SemJogo {
+        public final String nome, temos; public final List<String> arquivos = new ArrayList<>(); public final boolean receita;
+        SemJogo(LibraryScanner.SemJogo x) {
+            nome = x.nome; receita = x.receita;
+            for (LibraryScanner.Source s : x.partes) if (!arquivos.contains(s.file.getName())) arquivos.add(s.file.getName());
+            int n = x.dlcs(); String d = n == 0 ? null : n == 1 ? "1 DLC" : n + " DLC";
+            temos = x.atualizacao() ? "a atualização" + (d == null ? "" : " e " + d) : d;
+        }
+    }
+    public static volatile List<SemJogo> semJogo = java.util.Collections.emptyList();
+    private static List<LibraryScanner.Title> guarda(LibraryScanner s, List<LibraryScanner.Title> t) { List<SemJogo> l = new ArrayList<>(); for (LibraryScanner.SemJogo x : s.semJogo) l.add(new SemJogo(x)); semJogo = l; return t; }
+    static List<LibraryScanner.Title> varre(LibraryScanner s) { return guarda(s, s.scan()); }
+
     private static void anota(Context c, List<LibraryScanner.Title> lista) {
         java.util.Set<File> tudo = new java.util.HashSet<>(); java.util.Map<String, File> ab = new java.util.HashMap<>();
         for (LibraryScanner.Title t : lista) {
@@ -277,7 +291,7 @@ public final class ForjaSwitch {
         for (java.util.Map.Entry<String, ?> x : feitos.getAll().entrySet()) if (!"".equals(x.getValue())) e.remove(x.getKey());
         e.commit();
         LibraryScanner s = new LibraryScanner(a);
-        List<LibraryScanner.Title> l = s.scan();
+        List<LibraryScanner.Title> l = varre(s);
         diz.accept("Instalando mods, traduções e dublagens…");
         List<Object[]> soltos = new ArrayList<>();
         titulos(a, l, soltos);
@@ -289,7 +303,7 @@ public final class ForjaSwitch {
             ditos.add(i.arquivo);
             out.add(new Atualizar.Linha(Atualizar.MOD, Atualizar.marca(i.arquivo), i.arquivo.getName(), nome(t) + " · Switch").erro(i.erro));
         }
-        if (mais) { s = new LibraryScanner(a); l = s.scan(); }   // um ZIP trouxe uma atualização ou DLC
+        if (mais) { s = new LibraryScanner(a); l = varre(s); }   // um ZIP trouxe uma atualização ou DLC
         Pastas p = app.forja.tela.Forja.PASTAS;
         java.util.Set<File> lidos = new java.util.HashSet<>();
         for (LibraryScanner.Title t : l) {
@@ -298,7 +312,7 @@ public final class ForjaSwitch {
                 Atualizar.Linha x = new Atualizar.Linha(Atualizar.JOGO, "jogo|switch|" + t.titleId, nome, "Jogo de Switch");
                 lidos.add(t.base.file);
                 if (!s.lido(t.base.file) && !t.base.isNup() && !t.base.isDump() && !t.base.isDirect()) x.erro(naoLeu(a));
-                else if (t.status == LibraryScanner.Status.NO_PROFILE) x.erro("o app ainda não tem o kit de montagem deste jogo");
+                else if (t.status == LibraryScanner.Status.NO_PROFILE) x.erro("o app ainda não tem a receita para montar este jogo");
                 else if (t.status == LibraryScanner.Status.BUILD) x.dica(t.versionState == LibraryScanner.VersionState.UNSUPPORTED ? "O app não monta a versão que está na pasta. " + monta(t) : "Falta montar: toque no jogo, na lista");
                 out.add(x);
             }
@@ -339,6 +353,7 @@ public final class ForjaSwitch {
             }
             for (LibraryScanner.Source o : t.originals) lidos.add(o.file);
         }
+        for (SemJogo x : semJogo) out.add(new Atualizar.Linha(Atualizar.JOGO, "semjogo|" + x.nome, x.nome, "Jogo de Switch").erro("falta o jogo. Na pasta só há " + x.temos + (x.receita ? "" : ", e o app ainda não tem a receita para montar este jogo")));
         // os arquivos de jogo de que não saiu título nenhum
         LibraryScanner lente = s;
         for (File r : raizes(a)) LibraryWalk.walk(r, 0, new LibraryWalk.Sink() {
@@ -384,7 +399,7 @@ public final class ForjaSwitch {
     private static synchronized void le(Context c) {
         try {
             String pastas = app.forja.tela.Vigia.marca(c, app.forja.tela.Vigia.SWITCH);
-            List<LibraryScanner.Title> t = new LibraryScanner(c).scan();
+            List<LibraryScanner.Title> t = varre(new LibraryScanner(c));
             app.forja.tela.Vigia.leu(app.forja.tela.Vigia.SWITCH, pastas);
             titulos(c, t);
         } catch (RuntimeException e) { android.util.Log.w("Forja", "biblioteca do Switch: " + e); }

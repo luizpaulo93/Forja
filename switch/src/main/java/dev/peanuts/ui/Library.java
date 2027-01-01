@@ -629,7 +629,7 @@ public final class Library {
         render();
         new Thread(() -> { try {
             String pastas = app.forja.tela.Vigia.marca(a, app.forja.tela.Vigia.SWITCH);
-            List<LibraryScanner.Title> t = new LibraryScanner(a).scan();
+            List<LibraryScanner.Title> t = ForjaSwitch.varre(new LibraryScanner(a));
             app.forja.tela.Vigia.leu(app.forja.tela.Vigia.SWITCH, pastas);
             // a scanned game that is ready and not in upstream's list goes into it: its card is then Banana's own
             List<Upstream.Entry> list = Upstream.games(a);

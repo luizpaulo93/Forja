@@ -648,7 +648,7 @@ public final class Profile {
 
     /** missing's sentence for a title this APK has no profile of, whatever else it has (a dump that holds the other program says only this: DumpLayout.find) */
     static String notIncluded(String titleId, String name) {
-        return "Esta versão do app não tem " + (name == null || name.isEmpty() || name.equals(titleId) ? "este jogo, " + titleId : name) + ". Instale uma versão do app que tenha.";   // build text in the player's words (0.1.8)
+        return "O Forja ainda não tem a receita para montar " + (name == null || name.isEmpty() || name.equals(titleId) ? "este jogo, " + titleId : name) + ". O arquivo está certo na pasta: quando a receita sair, o botão Montar aparece aqui.";   // build text in the player's words (0.1.8)
     }
 
     /** A title ID without its platform byte (01 Switch, 04 Switch 2): scripts/pack_dump.py TITLE_NUMBER */

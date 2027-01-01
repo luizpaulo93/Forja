@@ -180,7 +180,7 @@ public final class Inicio {
         boolean lendo = k == PS2 ? JogosPs2.varrendo : k >= SNES ? JogosMais.varrendo : sw == null || k == TODOS && (JogosPs2.varrendo || JogosMais.varrendo);
         conta.setText(lendo ? "Lendo a pasta de jogos…" : n == 0 ? "Nenhum jogo ainda" : n == 1 ? "1 jogo" : n + " jogos");
         String agora = k + "|" + Passagem.marca(a) + "|" + Onde.foraDoAlcance(a) + "|" + (Forja.sistema == null) + "|" + (Forja.bios(a) == null) + "|" + ForjaSwitch.temChaves(a) + "|" + ForjaSwitch.temFirmware(a) + "|" + Forja.erroFirmware + "|"
-                + (n == 0 && lendo) + "|" + assina() + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + a.getResources().getConfiguration().screenWidthDp;
+                + (n == 0 && lendo) + "|" + assina() + "|" + System.identityHashCode(SavesForja.duvidas) + "|" + System.identityHashCode(Separa.pendentes) + "|" + (k <= SWITCH ? faltaOJogo() : "") + "|" + a.getResources().getConfiguration().screenWidthDp;
         if (agora.equals(desenhado)) return;
         desenhado = agora;
         avisos.removeAllViews();
@@ -212,6 +212,7 @@ public final class Inicio {
             PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8);
         }
         if (!Separa.pendentes.isEmpty()) { LinearLayout c = PUi.listCard(a); Separa.linhas(a, c, 3, null); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
+        if (k <= SWITCH && !ForjaSwitch.semJogo.isEmpty()) { LinearLayout c = PUi.listCard(a); semJogo(a, c); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
         for (SavesForja.Duvida x : SavesForja.duvidas.values()) { LinearLayout c = PUi.listCard(a); PaginaSaves.linha(a, c, x, () -> { }); PUi.add(avisos, c, avisos.getChildCount() == 0 ? 0 : 8); }
         avisos.setVisibility(avisos.getChildCount() == 0 ? View.GONE : View.VISIBLE);
         List<Integer> onde = new ArrayList<>();
@@ -221,6 +222,20 @@ public final class Inicio {
         List<HorizontalScrollView> hs = new ArrayList<>();
         fileiras(ps2, hs::add); fileiras(mais, hs::add);
         if (hs.size() == onde.size()) for (int i = 0; i < hs.size(); i++) { int x = onde.get(i); HorizontalScrollView h = hs.get(i); if (x > 0) Tela.antesDoQuadro(h, () -> h.scrollTo(x, 0)); }
+    }
+
+    private static String faltaOJogo() { StringBuilder s = new StringBuilder(); for (ForjaSwitch.SemJogo x : ForjaSwitch.semJogo) s.append(x.nome).append(x.temos).append(x.receita).append(';'); return s.toString(); }
+    /** Jogos de Switch de que só há a atualização ou DLC na pasta: o nome, o que falta e, se for o caso, que ainda não há receita */
+    private static void semJogo(Activity a, LinearLayout c) {
+        List<ForjaSwitch.SemJogo> l = ForjaSwitch.semJogo;
+        for (int i = 0; i < Math.min(3, l.size()); i++) { ForjaSwitch.SemJogo x = l.get(i); Tela.linha(c, "warning", x.nome + ": falta o jogo", "Na pasta só há " + x.temos + "." + (x.receita ? " Ponha também o arquivo do jogo." : " E o Forja ainda não tem a receita dele."), v -> explica(a, x)); }
+        if (l.size() > 3) Tela.linha(c, "list", "Mais " + (l.size() - 3) + " sem o jogo", "Toque para ver todos", v -> Atualizar.toca(a));
+    }
+    private static void explica(Activity a, ForjaSwitch.SemJogo x) {
+        new dev.peanuts.ui.Sheet(a).setTitle(x.nome).setMessage("Na pasta só há " + x.temos + " deste jogo:\n" + String.join("\n", x.arquivos.subList(0, Math.min(4, x.arquivos.size()))) + (x.arquivos.size() > 4 ? "\ne mais " + (x.arquivos.size() - 4) : "")
+                + "\n\nFalta o jogo em si. No nome do arquivo, o número do jogo termina em 000, o da atualização em 800, e o de um DLC em outro número. Copie o jogo do seu console e ponha em Forja/Jogos: os dois se juntam sozinhos."
+                + (x.receita ? "" : "\n\nO Forja ainda não tem a receita para montar este jogo. Mesmo com o arquivo certo, ele aparece na lista mas não abre até ela sair."))
+                .setPositiveButton("OK", null).setNeutralButton("Jogos aceitos", (d, w) -> JogosAceitos.abre(a, null)).show();
     }
 
     private static void fileiras(LinearLayout l, java.util.function.Consumer<HorizontalScrollView> faz) { if (l != null) for (int i = 0; i < l.getChildCount(); i++) if (l.getChildAt(i) instanceof HorizontalScrollView) faz.accept((HorizontalScrollView) l.getChildAt(i)); }

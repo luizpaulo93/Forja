@@ -98,6 +98,16 @@ def saves_no_cartao():
     a.confere("forja-so-leitura", "O cartão SD não aceita gravações", "sinal de defeito", "Usar a memória interna"); a.toca("Usar a memória interna", False, 20); a.confere("trazer-sistema", "Trazer Sistema e Saves para o aparelho|Trazer Sistema"); a.toca("Passar", False, 45); a.foto("trouxe-sistema")
     certo("do cartão que estragou, o Forja veio para a memória interna", "lugar.txt" not in a.sh(f"ls /data/data/{PAC}/files", ok=False)); certo("com o que só estava no cartão", "nota" in a.sh(f"cat {RAIZ}/Saves/so-no-cartao.txt 2>&1", ok=False)); certo("e nenhum save saiu da lista", guardados() >= so_la)
     a.sh(f"mount -o remount,rw /mnt/pass_through/0/{N}; mount -o remount,rw /mnt/media_rw/{N}; rm -f {so} {RAIZ}/Saves/so-no-cartao.txt", ok=False); a.sh(f"am force-stop {PAC}"); limpo()
+def sem_o_jogo():
+    """Só a atualização de um jogo na pasta, e um jogo que ainda não tem receita: os dois aparecem, com o motivo"""
+    J = RAIZ + "/Jogos"; l = ("Nintendo Switch Sports [0100D2F00D5C0800][v589824].nsp", "Jogo de Prova [0100ABCDABCD0000][v0].nsp")
+    for x in l: a.poe(f"{J}/{x}", os.urandom(90000))
+    switch(30); a.confere("falta-o-jogo", "Nintendo Switch Sports: falta o jogo", "Na pasta só há a atualização", "ainda não tem a receita", "Jogo de Prova")
+    if a.toca("Nintendo Switch Sports: falta o jogo.*", False, 4): a.confere("falta-explica", "termina em 000", r"\\[0100D2F00D5C0800\\]", "Jogos aceitos"); a.toca("OK", False, 3)
+    a.toca("Jogo de Prova.*", True, 6); a.confere("sem-receita", "ainda não tem a receita"); a.abre(16)
+    if a.toca("Atualizar", False, 14): a.confere("falta-no-atualizar", "falta o jogo")
+    for x in l: a.sh(f"rm '{J}/{x}'")
+    a.abre(20); certo("sem os arquivos, o aviso sai", not any("falta o jogo" in t for t in a.textos()))
 def solta(d): a.sh(f"mkdir -p '{d}'"); [a.adb("push", "mentira/jogo/" + f, d + "/") for f in sorted(os.listdir("mentira/jogo"))]
 
 
@@ -123,7 +133,7 @@ try:
         if vez == 0: a.toca("Apagar", False, 3); a.confere("confirma", "Apagar o original", "guarde uma antes"); a.toca("Apagar", False, 8); certo("solto: o original saiu pelo app", not any(n in a.sh(f"ls {J}") for n in nomes if n.endswith(".xci") or "base" in n.lower() or len(nomes) == 1)); a.sh(f"cd {J}; rm -f " + " ".join(f"'{n}'" for n in nomes))
         else: a.sh(f"rm -r '{pasta}'")   # a pessoa apaga a pasta inteira
         switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); pagina_do_jogo(); a.confere(nome + "-sozinho", "Jogar"); certo(f"{nome}: a página não sente falta de nada", not any("Falta um arquivo" in x or "original" in x for x in a.textos()))
-        if vez == 1: saves_no_cartao()
+        if vez == 1: sem_o_jogo(); saves_no_cartao()
         if SO_SAVES: raise SystemExit
         if vez < 2: a.sh(f"rm -r '{os.path.dirname(nup)}'"); a.abre(20); a.adb("shell", f"am force-stop {PAC}"); a.sh(f"pm clear {PAC}"); time.sleep(4); a.instala()
     # some também a cópia: o jogo continua na lista e diz o que falta
