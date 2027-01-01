@@ -364,7 +364,8 @@ def celular():
     if not meio[-1][2] or not direita[-1][2]: falhas.append("celular: a mira não apareceu")
     elif not (.4 < meio[-1][2][0] < .6 and direita[-1][2][0] > meio[-1][2][0] + .05): falhas.append(f"celular: a mira não seguiu o giro: {meio[-1][2]}, {direita[-1][2]}")
     im = quadro(tira("celular-a-solto")); solto = min(cor(im, 460, 350)[:2]); c.botoes = C.BITS["A"]; time.sleep(9); im = quadro(tira("celular-a")); aperta = min(cor(im, 460, 350)[:2]); c.botoes = 0
-    diz(f"A: {solto}, {aperta}; VIVO {c.vivos}")
+    diz(f"A: {solto}, {aperta}; VIVO {c.vivos}; eco, ida e volta e fila em ms: {c.ecos[-5:]}")
+    if not c.ecos: falhas.append("celular: o jogo não respondeu ao eco")
     if solto >= 180 or aperta < 180: falhas.append("celular: o A não chegou")
     k = c.k; c.sai(); time.sleep(5); foto("celular-saiu")
     d = C.Celular(); d.id, d.k = c.id, k
@@ -384,6 +385,8 @@ def celular():
     if not j.codigo or not any(j.codigo in x for x in t): falhas.append("controle: o código não bate com o do jogo")
     j.aceita = True; time.sleep(5); foto("controle-nunchuk"); n = j.pacotes; time.sleep(5); diz(f"pacotes por segundo: {(j.pacotes - n) / 5}, estragados {j.maus}, medida {j.medida}")
     if j.pacotes - n < 200: falhas.append("controle: poucos pacotes")
+    t = [x for x in textos() if "Jogador 1" in x]; diz(f"      linha do controle: {t}")
+    if not any(re.search(r"Atraso: \d+ ms", x) for x in t): falhas.append("controle: o atraso não aparece na tela")
     if not j.medida or abs(j.medida[2] - 9.81) > 1: falhas.append("controle: a força não chegou")
     j.desenho = 0; time.sleep(3); f = tira("controle-wii"); from PIL import Image; w, h = Image.open(f).size
     adb("emu", "sensor", "set", "gyroscope", "1:2:3"); time.sleep(2); diz(f"medida com giro: {j.medida}")
@@ -407,11 +410,11 @@ def celular():
     if velho != C.BITS["A"]: falhas.append("controle: o Original não voltou")
     # o jogo de Wii fecha e abre um de Switch: o celular entra sozinho e mostra o outro controle, com o direcional
     j.outro(3); time.sleep(8); foto("controle-switch"); t = textos()
-    if not any("Controle do Switch" in x for x in t): falhas.append(f"controle: não trocou sozinho para o do Switch: {t}")
+    if not any("Nos menus, use o direcional" in x for x in t): falhas.append(f"controle: não trocou sozinho para o do Switch: {t}")
     seg = subprocess.Popen(["adb", "shell", f"input swipe {w // 2} {int(h * .80)} {w - 20} {int(h * .80)} 4000"]); time.sleep(3.3); e1 = j.eixo; seg.wait(); time.sleep(1); diz(f"direcional para a direita: {e1}, solto {j.eixo}")
     if e1[0] < .5 or any(abs(x) > .05 for x in j.eixo): falhas.append("controle: o direcional do Switch não andou")
     j.outro(0); time.sleep(8); foto("controle-wii-de-novo")
-    if not any("Topo do celular" in x for x in textos()): falhas.append("controle: não voltou sozinho para o do Wii")
+    if not any("Topo para a tela" in x for x in textos()): falhas.append("controle: não voltou sozinho para o do Wii")
     j.tchau = False; toca("Sair", False, 3); foto("controle-saiu")
     if not j.tchau: falhas.append("controle: saiu sem avisar")
     j.fim = True

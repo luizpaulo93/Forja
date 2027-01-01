@@ -82,7 +82,7 @@ final class MovimentoSwitch implements app.forja.movimento.Console {
     @Override public void manda(Celulares j, long nanos) {
         for (int i = 0; i < j.quantos(); i++) {
             int d = aparelho(i);
-            j.sensores(i, nanos, m);
+            j.direto(i, nanos, m);
             if (e.danca && j.ligado(i)) pegadas[i].arruma(nanos, m, null);
             Native.padMotion(d, m[0], m[1], m[2], m[3], m[4], m[5]);
             j.outraMao(i, nanos, m); Native.padMotion(d | 1, m[0], m[1], m[2], m[3], m[4], m[5]);
@@ -106,6 +106,8 @@ final class MovimentoSwitch implements app.forja.movimento.Console {
     }
 
     @Override public int desenho() { return Recado.SWITCH; }
+    /** Aqui o jogo soma o giro e a câmera dele segue a mão: cada medida vai ao motor assim que chega */
+    @Override public boolean getNaHora() { return true; }
     @Override public void ligados(boolean[] l) { }
     private static final int[][] DO_CELULAR = {{Recado.A, KeyEvent.KEYCODE_BUTTON_A}, {Recado.B, KeyEvent.KEYCODE_BUTTON_B}, {Recado.UM, KeyEvent.KEYCODE_BUTTON_X}, {Recado.DOIS, KeyEvent.KEYCODE_BUTTON_Y}, {Recado.C, KeyEvent.KEYCODE_BUTTON_L1},
             {Recado.Z, KeyEvent.KEYCODE_BUTTON_R1}, {Recado.MENOS, KeyEvent.KEYCODE_BUTTON_SELECT}, {Recado.MAIS, KeyEvent.KEYCODE_BUTTON_START},

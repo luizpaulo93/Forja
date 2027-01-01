@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Process;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
@@ -91,9 +92,19 @@ final class Ligacao implements SensorEventListener {
         Sensor a = s.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), g = s.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
         if (a != null) s.registerListener(this, a, 5000, 0, h);
         if (g != null) s.registerListener(this, g, 5000, 0, h);
+        h.postDelayed(eco, 250);
         rede = new Thread(this::escuta, "forja-controle");
         rede.start();
     }
+
+    /** Mede o caminho até o jogo, quatro vezes por segundo */
+    private final Runnable eco = new Runnable() {
+        @Override public void run() {
+            byte[] p = controle.eco(System.nanoTime()); InetSocketAddress a = alvo; Handler q = h;
+            if (p != null && a != null) manda(p, a);
+            if (q != null) q.postDelayed(this, 250);
+        }
+    };
 
     void desliga() {
         if (rede == null) return;
@@ -146,6 +157,7 @@ final class Ligacao implements SensorEventListener {
             if (temGiro) return;
             controle.mede(e.timestamp, forca, new float[3]);
         } else controle.mede(e.timestamp, forca, e.values);
+        controle.esperou(SystemClock.elapsedRealtimeNanos() - e.timestamp);
         // alguns aparelhos medem mais vezes do que se pede: as medidas vão todas, em no máximo 250 pacotes por segundo
         if (e.timestamp - mandei < 3_500_000L && e.timestamp >= mandei) return;
         mandei = e.timestamp;

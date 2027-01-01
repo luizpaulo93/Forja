@@ -22,11 +22,12 @@ import javax.crypto.spec.SecretKeySpec;
  *   MEXE     200 medidas por segundo e os botões, com a assinatura da chave
  *   VIVO     do jogo para o celular, duas vezes por segundo, com a assinatura
  *   TCHAU    um dos dois saiu
+ *   ECO      o celular pergunta quatro vezes por segundo, e o jogo devolve na hora: é a medida do atraso que aparece na tela do celular. Quem é de antes dele não responde
  */
 public final class Recado {
     private Recado() {}
     public static final int PORTA = 47813, MAXIMO = 512, VERSAO = 1;
-    public static final int PROCURA = 1, ACHEI = 2, PEDE = 3, ESPERA = 4, ACEITO = 5, NAO = 6, MEXE = 7, VIVO = 8, TCHAU = 9;
+    public static final int PROCURA = 1, ACHEI = 2, PEDE = 3, ESPERA = 4, ACEITO = 5, NAO = 6, MEXE = 7, VIVO = 8, TCHAU = 9, ECO = 10;
     public static final int RECUSADO = 1, CHEIO = 2, OUTRA_VERSAO = 3;
     /** Quantas medidas vão em cada pacote: as novas e as anteriores de novo, para um pacote perdido não fazer falta */
     public static final int MEDIDAS = 6;

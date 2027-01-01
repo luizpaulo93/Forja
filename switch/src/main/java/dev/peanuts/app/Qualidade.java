@@ -285,7 +285,7 @@ public final class Qualidade {
 
     /** O que muda sem reabrir: o modo do console e o limite de quadros. A escala da resolução espera a próxima abertura */
     static void naHora(GameActivity a, String id) {
-        if (ScreenMode.fixed(id) == null) Native.graphicsModeSet(-1, 1 - ScreenMode.mode(a, id));
+        if (ScreenMode.fixed(id) == null) ScreenMode.muda(-1, 1 - ScreenMode.mode(a, id));
         limita(a, id, Prefs.limited(id) ? Prefs.paceCap(a, id) : Prefs.fpsCap(a, id));
     }
     private static void limita(GameActivity a, String id, int v) {

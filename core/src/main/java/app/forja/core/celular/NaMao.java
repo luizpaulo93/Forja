@@ -36,6 +36,7 @@ public final class NaMao {
                 if (t[i] <= antes) continue;
                 if (t[i] - antes > 3_000_000_000L) comRelogio = false;   // parou e voltou
             }
+            soma(t[i], m[i]);
             int k = (int) (tem % FILA);
             quando[k] = t[i]; System.arraycopy(m[i], 0, medida[k], 0, 6); tem++;
         }
@@ -54,7 +55,7 @@ public final class NaMao {
     public synchronized boolean vivo(long nanos) { return chegou != Long.MIN_VALUE && nanos - chegou < 1_000_000_000L; }
     /** Quanto a fila atrasa agora, em ms, sem contar a rede */
     public synchronized float folgaMs() { return (float) (folga / 1e6); }
-    public synchronized void recomeca() { tem = 0; comRelogio = false; comPosicao = false; chegou = saiu = Long.MIN_VALUE; folga = 12_000_000; para(); }
+    public synchronized void recomeca() { tem = 0; comRelogio = false; comPosicao = false; chegou = saiu = Long.MIN_VALUE; folga = 12_000_000; comDireto = false; para(); }
     private void para() { agora[0] = agora[1] = 0; agora[2] = G; agora[3] = agora[4] = agora[5] = 0; }
 
     /** O ponto da frente passa a ser o meio da tela */
@@ -153,6 +154,54 @@ public final class NaMao {
     private double subida() { return Math.asin(Math.max(-1, Math.min(1, mundo[2][1]))); }
     private static double[] cruz(double[] a, double[] b) { return new double[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
     private static double volta(double a) { return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; }
+
+    // ---- Sem fila, para o Switch: lá o jogo soma o giro, e a mão vê qualquer espera ----
+
+    /** Quanto a última medida vale sozinha quando a rede falha: inteira até aqui, e cada vez menos até o fim */
+    private static final double SEGUE = 0.035, LARGA = 0.100;
+    /** Em quanto tempo o que faltou, ou sobrou, entra no giro */
+    private static final double ACERTA = 0.012;
+    /** Quanto o celular já girou e quanto disso o jogo já recebeu, em rad, por eixo */
+    private final double[] girou = new double[3], entregue = new double[3];
+    private final float[] forte = {0, 0, G}, chao = {0, 0, G};
+    private boolean novas, comDireto;
+    private long direto;
+
+    private void soma(long t, float[] m) {
+        if (tem > 0) {
+            int a = (int) ((tem - 1) % FILA);
+            double dt = Math.min(0.25, (t - quando[a]) / 1e9), k = 1 - Math.exp(-dt / 0.2);
+            for (int i = 0; i < 3; i++) { girou[i] += (medida[a][3 + i] + m[3 + i]) / 2 * dt; chao[i] += (float) ((m[i] - chao[i]) * k); }
+        } else System.arraycopy(m, 0, chao, 0, 3);
+        // várias medidas de uma vez: vale a mais forte, para um golpe não sumir no meio delas
+        if (!novas || tranco(m) >= tranco(forte)) System.arraycopy(m, 0, forte, 0, 3);
+        novas = true;
+    }
+    private static double tranco(float[] m) { return Math.abs(Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]) - G); }
+
+    /**
+     * A força e o giro de agora, com a última medida que chegou, sem esperar por outra. Enquanto a rede falha o giro segue como estava, e quando as medidas chegam a diferença
+     * entra aos poucos: o jogo recebe o giro inteiro, sem perder nem repetir
+     */
+    public synchronized void direto(long nanos, float[] m) {
+        if (tem == 0 || !comRelogio) { m[0] = m[1] = 0; m[2] = G; m[3] = m[4] = m[5] = 0; comDireto = false; return; }
+        int u = (int) ((tem - 1) % FILA);
+        double velha = Math.max(0, (nanos - relogio - quando[u]) / 1e9), dt = comDireto ? (nanos - direto) / 1e9 : 0;
+        double fica = velha <= SEGUE ? 1 : velha >= LARGA ? 0 : (LARGA - velha) / (LARGA - SEGUE);
+        double adiante = velha <= SEGUE ? velha : SEGUE + (Math.min(velha, LARGA) - SEGUE) * (1 + fica) / 2;
+        boolean pula = !comDireto || dt > 0.25;
+        for (int i = 0; i < 3; i++) {
+            double alvo = girou[i] + medida[u][3 + i] * adiante, falta = alvo - entregue[i];
+            // depois de uma pausa longa, a mão já está noutro lugar: começa dali
+            if (pula || Math.abs(falta) > 2) { entregue[i] = alvo; m[3 + i] = (float) (medida[u][3 + i] * fica); continue; }
+            double w = medida[u][3 + i] * fica;
+            if (dt > 0) { w += (falta - w * dt) / Math.max(dt, ACERTA); entregue[i] += w * dt; }
+            m[3 + i] = (float) w;
+        }
+        if (velha >= LARGA) { double n = Math.sqrt(chao[0] * chao[0] + chao[1] * chao[1] + chao[2] * chao[2]); for (int i = 0; i < 3; i++) m[i] = n < 1 ? i == 2 ? G : 0 : (float) (chao[i] / n * G); }
+        else System.arraycopy(forte, 0, m, 0, 3);
+        novas = false; direto = nanos; comDireto = true;
+    }
 
     public synchronized void sensores(long nanos, float[] m) { anda(nanos); System.arraycopy(agora, 0, m, 0, 6); }
 
