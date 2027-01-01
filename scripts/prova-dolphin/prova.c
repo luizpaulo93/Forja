@@ -184,7 +184,7 @@ int main(void) {
         a = APERTA(0); bb = APERTA(1); dir = APERTA(2); cima = APERTA(3);
 #endif
 #ifdef SAIDA
-        if (quadro > 60 && a) sai(SAIDA);
+        if (quadro > 60 && (a || (SAIDA == 2 && quadro > 140))) sai(SAIDA);   /* a segunda sai sozinha: o controle que ela recebe não tem o mesmo A */
         if (quadro > 60 && bb) sai(3);
 #endif
         liga(0, a); liga(1, bb); liga(2, dir); liga(3, cima);

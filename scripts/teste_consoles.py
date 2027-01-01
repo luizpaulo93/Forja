@@ -573,13 +573,14 @@ def saida_wii():
     def pagina(jogo): recomeca(); toca("Wii", False, 3); return toca(jogo + ", Wii", espera=4)
     def joga(botao, f):
         toca(botao, False, 8)
-        for _ in range(14):
+        c = -1
+        for _ in range(20):   # a prova só ouve os botões depois de 60 quadros, e o Android virtual desenha poucos por segundo
             time.sleep(5); c = conta(tira(f))
-            if c >= 0: return c
-        return -1
+            if c >= 18: break
+        return c
     def aperta(letra, depois=""):
-        L, H = Image.open(tira("saida-antes-" + letra)).size; x, y = {"A": (.914, .79), "B": (.90, .52), "a": (.89, .70)}[letra]
-        sh(f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 6} {int(H * y)} 1200{depois}", ok=False)
+        L, H = Image.open(tira("saida-antes-" + letra)).size; x, y = {"A": (.914, .79), "B": (.90, .52)}[letra]
+        sh(f"input swipe {int(L * x)} {int(H * y)} {int(L * x) + 6} {int(H * y)} 2500{depois}", ok=False)
     def ponto_(): return sh(f"cd '{D}/Wii/Por jogo'; find . -name auto.dolphin | while read x; do md5sum \"$x\"; done", ok=False).strip()
     def sai(n): volta(); toca("Sair do jogo", False, 14); foto(n)
     def espera_fechar(s):
@@ -621,7 +622,7 @@ def saida_wii():
     if ponto_() != p2: falhas.append("saida: o ponto ruim foi apagado")
     sai("saida-5-fora")
     # o jogo que pede outro título que não está instalado
-    pagina("Prova sem titulo"); joga("Jogar", "saida-6"); aperta("a"); time.sleep(6); foto("saida-sem-titulo"); l = textos(); diz(f"saida: sem título, na tela {l[:12]}")
+    pagina("Prova sem titulo"); joga("Jogar", "saida-6"); time.sleep(25); foto("saida-sem-titulo"); l = textos(); diz(f"saida: sem título, na tela {l[:12]}")
     if not any("O jogo parou" in t for t in l): falhas.append("saida: o título que falta não avisou")
     toca("Voltar à biblioteca", False, 10); foto("saida-sem-titulo-fora")
     if vivo(): falhas.append("saida: Voltar à biblioteca não fechou o jogo")

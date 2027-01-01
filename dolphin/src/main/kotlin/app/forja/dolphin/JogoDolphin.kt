@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.forja.dolphin
 
+import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -225,7 +226,10 @@ class JogoDolphin : EmulationActivity() {
         Sheet(Abertura.escuro(this)).setTitle("O jogo parou").setMessage("Ele ficou com a tela preta e não continua. O save do jogo está guardado.")
             .setPositiveButton("Voltar à biblioteca") { _, _ -> voltaABiblioteca(null) }
             .setNegativeButton("Abrir de novo") { _, _ -> reabrePeloSave(null) }
-            .setNeutralButton("Esperar", null).show()
+            .setNeutralButton("Esperar", null).show().also { d ->
+                // o motor troca os botões das janelas pelos do tema dele, que são escuros
+                for (b in intArrayOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL)) d.getButton(b)?.setTextColor(0xFF6DB3FF.toInt())
+            }
     }
 
     /** O jogo pediu outro título da memória do console, que não existe: dali ele não sai mais */
