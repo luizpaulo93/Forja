@@ -57,6 +57,8 @@ public final class Navegador implements Closeable {
     }
 
     public void liga() throws IOException { liga(PORTA, SEGURA); }
+    /** Quando alguém não larga a porta de sempre: o endereço e o código QR da tela levam a que estiver valendo */
+    public void ligaEmOutra() throws IOException { try { liga(PORTA + 10, SEGURA + 10); } catch (IOException e) { liga(0, 0); } }
     void liga(int a, int b) throws IOException {
         comum = abre(a);
         try { if (tls != null) segura = abre(b); } catch (IOException e) { comum.close(); throw e; }
@@ -64,9 +66,9 @@ public final class Navegador implements Closeable {
         if (segura != null) linha(() -> recebe(segura, true), "forja-pagina-segura");
         linha(this::cuida, "forja-paginas");
     }
-    int porta() { return comum.getLocalPort(); }
+    public int porta() { return comum.getLocalPort(); }
     int portaSegura() { return segura == null ? 0 : segura.getLocalPort(); }
-    private static ServerSocket abre(int porta) throws IOException { ServerSocket s = new ServerSocket(); s.setReuseAddress(true); s.bind(new InetSocketAddress(porta)); return s; }
+    private static ServerSocket abre(int porta) throws IOException { ServerSocket s = new ServerSocket(); try { s.setReuseAddress(true); s.bind(new InetSocketAddress(porta)); return s; } catch (IOException e) { s.close(); throw e; } }
     private static void linha(Runnable r, String nome) { Thread t = new Thread(r, nome); t.setDaemon(true); t.start(); }
 
     /** Os botões do jogo mudaram */
@@ -80,10 +82,15 @@ public final class Navegador implements Closeable {
     /** Um pacote do jogo para uma das páginas */
     public void entrega(String quem, byte[] p) { Um u = todos.get(quem); if (u != null) u.veio(p); }
 
+    /** Larga as portas já, antes de qualquer despedida: a próxima cena, ou o próximo jogo, precisa delas */
+    public void largaPortas() { for (ServerSocket s : new ServerSocket[] {comum, segura}) if (s != null) try { s.close(); } catch (IOException e) { /* já fechada */ } }
+
     @Override public void close() {
         fechado = true;
-        for (ServerSocket s : new ServerSocket[] {comum, segura}) if (s != null) try { s.close(); } catch (IOException e) { /* já fechada */ }
-        for (Um u : todos.values()) u.diz("{\"t\":\"fim\"}");
+        largaPortas();
+        // a despedida não espera por um celular que parou de ouvir
+        Thread t = new Thread(() -> { for (Um u : todos.values()) u.diz("{\"t\":\"fim\"}"); }, "forja-pagina-fim"); t.setDaemon(true); t.start();
+        try { t.join(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         for (Socket s : abertos) try { s.close(); } catch (IOException e) { /* já fechado */ }
         todos.clear();
     }
@@ -214,7 +221,7 @@ public final class Navegador implements Closeable {
     // ---- A rede ----
 
     private void recebe(ServerSocket s, boolean comTls) {
-        while (!fechado) try {
+        while (!fechado && !s.isClosed()) try {
             Socket q = s.accept();
             InetAddress de = q.getInetAddress();
             // quem está fora da rede da casa não é controle

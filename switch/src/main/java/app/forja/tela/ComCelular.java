@@ -33,8 +33,9 @@ public final class ComCelular {
         public final boolean completo;
         /** O controle por IP está ligado neste console: o jogo mostra o endereço, e qualquer navegador entra (app.forja.core.celular.Navegador) */
         public final boolean ip;
-        public Escolha(int pessoas, boolean ajuda, boolean nunchuk, boolean danca, boolean completo, boolean ip) { this.pessoas = pessoas; this.ajuda = ajuda; this.nunchuk = nunchuk; this.danca = danca; this.completo = completo; this.ip = ip; }
-        public Escolha semMovimento() { return new Escolha(pessoas, ajuda, false, false, true, ip); }
+        public final Console console;
+        public Escolha(Console console, int pessoas, boolean ajuda, boolean nunchuk, boolean danca, boolean completo, boolean ip) { this.console = console; this.pessoas = pessoas; this.ajuda = ajuda; this.nunchuk = nunchuk; this.danca = danca; this.completo = completo; this.ip = ip; }
+        public Escolha semMovimento() { return new Escolha(console, pessoas, ajuda, false, false, true, ip); }
     }
 
     private static Opcoes daSwitch, doPs2;
@@ -80,7 +81,7 @@ public final class ComCelular {
         JogosDeMovimento.Perfil p = perfil(k, chave, nome);
         boolean completo = completo(c, k, chave, p);
         int n = "234".indexOf(String.valueOf(o.proprio(chave, QUANTOS))) + 2;   // sem escolha, um
-        return new Escolha(n, !"outro".equals(o.proprio(chave, CONTROLE)), k == Console.WII && comNunchuk(o, chave, nome, p), !completo && p != null && p.danca, completo, ip);
+        return new Escolha(k, n, !"outro".equals(o.proprio(chave, CONTROLE)), k == Console.WII && comNunchuk(o, chave, nome, p), !completo && p != null && p.danca, completo, ip);
     }
 
     /** Quase todo jogo de Wii vinha com o Nunchuk; os de festa e de dança, sem ele */
