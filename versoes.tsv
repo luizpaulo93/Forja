@@ -1,4 +1,4 @@
-# versão	commit	de onde vem o APK sem assinatura (execução do Actions ou arquivo do rascunho)	SHA-256 do APK sem assinatura	SHA-256 do APK assinado
+# versão	commit	de onde vem o APK sem assinatura (execução do Actions ou arquivo do rascunho)	SHA-256 do APK sem assinatura	SHA-256 do APK assinado	SHA-256 do Forja Controle sem assinatura	SHA-256 do Forja Controle assinado
 0.1.0	ad60255	rascunho:forja-0.1.1-sem-assinatura.apk	b0d05e1cf44bde4a263ea8aa83df13b1d7ff6cf901e6aaa18336cdf921246e34	474919de4fb5be19828bcfde549289bda6f36b5dc43dfbce332b54f4bbf10d68
 0.1.1	cc1a7d9	rascunho:forja-0.1.1-sem-assinatura.apk	b0d05e1cf44bde4a263ea8aa83df13b1d7ff6cf901e6aaa18336cdf921246e34	9435477010dc7abb34c0e54fcbac447c7b95051e1606f8041cd5b2dd8ad3592f
 0.1.2	9e0a957	execucao:52334758080	e6489a42dc1b8f9ae634f357136b14e2171872b9132d2019e084719daeb60065	7d41e33ff23a949d530d10a8d930d60841aa50732dd078eaec98adc1eea5dfed
@@ -13,3 +13,4 @@
 0.1.20	f0177c7	execucao:52995225374	0da555a39228aabd4d8d46f0229eb9592cd79fc76fb3939f42875eda728691e0	688c6f056a5bb418ce2844bb82f9868d4d179d8ae926051e3b0a252dd0e80809
 0.1.21	90fd06e	execucao:53016746920	cc2217e9b83a7d9caac5f83952f4728e37309ca9e9d290e5234b590b9e11296b	53d6bb7f473b8d5e75af985b5766fead5b875d006d692abc0bd00c9bec9a756a
 0.1.22	74f9c3a	execucao:53040334259	45601a1679997b4d003b4ea798e6ce4bcf6479ac3a1d0e6cfb97fd2e4cc9212c	d57d6553e654b246a748c4348503ef3d5d3e9c8e5b617b4f8b58e555c7854e3d
+0.1.23	cfc341d	execucao:53073878989	3503ffad21ec72e19342d0aaa63df93b8373ad5bc946697da128b72d81392585	bb2d197385c3c420a306f08c1483cb0a0bfdfa89116734eb1d921fb1a1eca1cd	33584b0b41f6ca272597b3211c3b56decff22cca1e0b5e4292a60972093610bd	55ac0852243ee8cf0e45d71b4ae0a2447641a42f96e6912c28d7fb59c71f6719

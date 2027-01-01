@@ -1,7 +1,7 @@
 
 ---
 
-**Como instalar:** baixe o arquivo `.apk` no aparelho e abra. Quem já tem o Forja instala por cima, sem desinstalar. Precisa de Android 13 ou mais novo e processador ARM de 64 bits.
+**Como instalar:** baixe o `Forja-@V@.apk` no aparelho e abra. Quem já tem o Forja instala por cima, sem desinstalar. Precisa de Android 13 ou mais novo e processador ARM de 64 bits.
 
 O Forja não traz jogos, BIOS, chaves nem firmware. Use só os que você tirou dos seus próprios aparelhos.
 
