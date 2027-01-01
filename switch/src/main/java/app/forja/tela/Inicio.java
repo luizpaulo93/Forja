@@ -46,7 +46,6 @@ public final class Inicio {
         Tutorial.naPrimeiraVez(a);
         if (!Forja.inicio(a)) { if (Arruma.andando) Arruma.mostra(a, content, denovo); else if (Forja.permissao()) Cartao.fora(a, content); else acesso(a, content); return false; }
         int k = console(a);
-        PUi.add(content, tutorial(a), 12);
         PUi.add(content, abas(a, k, denovo), 12);
         if (k == SWITCH) PUi.add(content, aceitos(a), 12);
         Inicio x = new Inicio(a, content, k);
@@ -60,13 +59,6 @@ public final class Inicio {
         Passagem.retoma(a);
         if (k == TODOS) PUi.add(content, PUi.section(a, "Nintendo Switch"), 20);
         return k == TODOS || k == SWITCH;
-    }
-
-    /** O botão do tutorial, no alto da tela: o que o app precisa e onde pôr os jogos, a um toque */
-    private static View tutorial(Activity a) {
-        LinearLayout c = PUi.listCard(a);
-        Tela.linha(c, "question", "Tutorial", "O que cada console precisa, onde pôr os jogos e como fazer cada coisa", v -> Tutorial.abre(a, null));
-        return c;
     }
 
     /** Na aba do Switch, uma linha só: ao tocar, a lista dos jogos que o app monta, com a versão de cada um e a busca */
@@ -89,7 +81,7 @@ public final class Inicio {
         List<Integer> l = new ArrayList<>(); List<String> n = new ArrayList<>();
         for (int i = 0; i < ABAS.length; i++) if (tem(ABAS[i])) { l.add(ABAS[i]); n.add(NOMES[i]); }
         PUi.Segmented s = new PUi.Segmented(a, n.toArray(new String[0]), Math.max(0, l.indexOf(k)), i -> { Forja.prefs(a).edit().putInt("console", l.get(i)).apply(); denovo.run(); });
-        int cabe = Math.min(900, a.getResources().getConfiguration().screenWidthDp) - 40, precisa = n.size() * 80;
+        int cabe = Visual.conteudo(a), precisa = n.size() * 80;
         if (cabe >= precisa) return s;
         s.aperta();
         if (cabe >= n.size() * 56 * a.getResources().getConfiguration().fontScale) return s;
@@ -151,8 +143,9 @@ public final class Inicio {
         PUi.add(content, avisos, 12);
         LinearLayout t = PUi.row(a);
         conta = PUi.small(a, "");
+        conta.setPadding(PUi.dp(a, 4), 0, 0, 0);   // na linha das capas e dos títulos
         t.addView(conta, PUi.weight());
-        View b = PUi.action(a, R.drawable.ic_refresh, "Atualizar", PUi.Kind.TONAL, v -> Atualizar.toca(a));
+        View b = PUi.action(a, R.drawable.ic_refresh, "Atualizar", PUi.Kind.TONAL, v -> Atualizar.toca(a)).pequena();
         t.addView(b, PUi.wrap());
         PUi.add(content, t, 14);
         ps2 = k != TODOS && k != PS2 ? null : new LinearLayout(a);
@@ -289,7 +282,8 @@ public final class Inicio {
         h.setOverScrollMode(View.OVER_SCROLL_NEVER);
         LinearLayout r = PUi.row(a);
         r.setGravity(Gravity.TOP);
-        int cel = PUi.dp(a, ForjaSwitch.capaDp(a)), w = cel - PUi.dp(a, 8);
+        float alta = Visual.alta(JogosMais.nome(k));
+        int cel = PUi.dp(a, Visual.capa(a, alta)), w = cel - PUi.dp(a, 8);
         for (JogosMais.Jogo j : l) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(cel, LinearLayout.LayoutParams.WRAP_CONTENT);
             p.rightMargin = PUi.dp(a, PUi.GAP);
@@ -313,7 +307,8 @@ public final class Inicio {
             PUi.add(mais, c, 10);
             return;
         }
-        int cel = ForjaSwitch.capaDp(a), cols = Math.max(1, (Math.min(a.getResources().getConfiguration().screenWidthDp, 900) - 40 + PUi.GAP) / (cel + PUi.GAP)), w = PUi.dp(a, cel - 8);
+        float alta = Visual.alta(JogosMais.nome(k));
+        int cel = Visual.capa(a, alta), cols = Visual.colunas(a, alta), w = PUi.dp(a, cel - 8);
         LinearLayout r = null;
         for (int i = 0; i < l.size(); i++) {
             if (i % cols == 0) { r = PUi.row(a); r.setGravity(Gravity.TOP); PUi.add(mais, r, i == 0 ? 8 : 12); }
@@ -337,7 +332,7 @@ public final class Inicio {
         h.setClipToPadding(false);
         LinearLayout r = PUi.row(a);
         r.setGravity(Gravity.TOP);
-        int cel = PUi.dp(a, ForjaSwitch.capaDp(a)), w = cel - PUi.dp(a, 8);   // o tamanho das capas de Switch logo abaixo
+        int cel = PUi.dp(a, Visual.capa(a, 1.4f)), w = cel - PUi.dp(a, 8);
         for (JogosPs2.Jogo j : l) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(cel, LinearLayout.LayoutParams.WRAP_CONTENT);
             p.rightMargin = PUi.dp(a, PUi.GAP);
@@ -368,7 +363,7 @@ public final class Inicio {
             PUi.add(ps2, c, 10);
             return;
         }
-        int cel = ForjaSwitch.capaDp(a), cols = Math.max(1, (Math.min(a.getResources().getConfiguration().screenWidthDp, 900) - 40 + PUi.GAP) / (cel + PUi.GAP)), w = PUi.dp(a, cel - 8);
+        int cel = Visual.capa(a, 1.4f), cols = Visual.colunas(a, 1.4f), w = PUi.dp(a, cel - 8);
         LinearLayout r = null;
         for (int i = 0; i < l.size(); i++) {
             if (i % cols == 0) { r = PUi.row(a); r.setGravity(Gravity.TOP); PUi.add(ps2, r, i == 0 ? 0 : 12); }

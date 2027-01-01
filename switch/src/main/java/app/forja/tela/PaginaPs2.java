@@ -55,7 +55,9 @@ public final class PaginaPs2 extends Activity {
     @Override protected void onResume() { super.onResume(); if (j != null) { Partida.voltou(this); monta(); Atualizar.arruma(Pastas.Console.PS2, j.pasta(), () -> { if (!isDestroyed()) monta(); }); } }
 
     private void monta() {
-        LinearLayout c = Tela.paginaQuieta(this, j.nome, null);
+        LinearLayout[] cs = Visual.colunas(Tela.paginaDoJogo(this, j.ps1 ? "PlayStation 1" : "PlayStation 2"));
+        LinearLayout c = cs[0], d = cs[1];
+        boolean larga = c != d;
         File pasta = j.pasta();
 
         LinearLayout topo = PUi.card(this), r = PUi.row(this);
@@ -64,14 +66,13 @@ public final class PaginaPs2 extends Activity {
         capa.setContentDescription("Capa de " + j.nome);
         if (j.serial != null) capa.setOnClickListener(v -> escolheCapa());
         JogosPs2.capa(this, j, capa::setImageBitmap);
-        r.addView(capa, new LinearLayout.LayoutParams(PUi.dp(this, 112), PUi.dp(this, 160)));
+        r.addView(capa, new LinearLayout.LayoutParams(PUi.dp(this, larga ? 140 : 112), PUi.dp(this, larga ? 200 : 160)));
         LinearLayout f = new LinearLayout(this);
         f.setOrientation(LinearLayout.VERTICAL);
         f.setPadding(PUi.dp(this, 16), 0, 0, 0);
         TextView n = PUi.heading(this, j.nome);
         PUi.add(f, n, 0);
         List<String> fatos = new ArrayList<>();
-        fatos.add(j.ps1 ? "PlayStation 1" : "PlayStation 2");
         if (!j.regiao().isEmpty()) fatos.add(j.regiao());
         fatos.add(j.formato());
         fatos.add(Forja.tamanho(j.tamanho));
@@ -100,7 +101,7 @@ public final class PaginaPs2 extends Activity {
                 SyncPs2.Versao e = Partida.escolhida(this, j);
                 Tela.linha(v, "language", "O que abre no Jogar", e == null ? "Original" : e.nome + (e.patch ? ". O patch é aplicado na primeira vez" : ""), x -> versoes(vs, e));
             }
-            LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
+            LinearLayout p = Tela.cartao(d, "Pastas deste jogo");
             Tela.linha(p, "folder", "Tudo numa pasta só", "Solte aqui tradução, dublagem, mod, patch ou textura, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));
             Tela.linha(p, "history", "Saves guardados", "Todos os saves deste jogo. Dá para voltar a qualquer um", x -> startActivity(new Intent(this, PaginaSaves.class).putExtra("jogo", "ps2/" + j.serial.toUpperCase(Locale.ROOT) + "/").putExtra("nome", j.nome)));
             parte(p, pasta, "saves", Pastas.SAVES, "Saves", "O cartão de memória deste jogo e os estados salvos. O app leva para o jogo antes de abrir e traz de volta depois.");
@@ -111,11 +112,11 @@ public final class PaginaPs2 extends Activity {
             PUi.Setting u = Tela.linha(p, "dlc", "Updates e DLC", "O PS2 não tem. Correções e extras dele vêm como patch, textura ou disco alterado.", null);
             u.view.setAlpha(0.6f);
         } else {
-            LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
+            LinearLayout p = Tela.cartao(d, "Pastas deste jogo");
             Tela.linha(p, "info", "Sem pasta própria", "Este arquivo não tem o código de um disco de PS2, então o app não consegue ligar uma pasta a ele.", null);
         }
 
-        LinearLayout s = Tela.cartao(c, "Ajustes só deste jogo");
+        LinearLayout s = Tela.cartao(d, "Ajustes só deste jogo");
         rota(s, "gpu", "Imagem", "Resolução, renderizador, proporção, filtros e correções", "Graphics");
         rota(s, "gauge", "Desempenho", "Velocidade, limite de quadros e geração de quadros", "Performance");
         rota(s, "audio", "Som", "Volume, sincronia e atraso", "Audio");

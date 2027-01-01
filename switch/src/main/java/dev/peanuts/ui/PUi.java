@@ -386,8 +386,8 @@ public final class PUi {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(pad, 0, dp(c, 8), 0);
             col.addView(t);
-            TextView s = text(c, subtitle, 11, R.color.pn_accent, 600);
-            s.setSingleLine(true);
+            TextView s = text(c, subtitle, 13, R.color.pn_text_2, 400);
+            s.setMaxLines(2);
             s.setEllipsize(TextUtils.TruncateAt.END);
             s.setTextIsSelectable(true);
             col.addView(s);
@@ -485,6 +485,17 @@ public final class PUi {
 
         public void setText(CharSequence s) { label.setText(s); setContentDescription(s); }
 
+        /** Forja: a mesma ação do tamanho de uma linha de texto, para o que não é o principal da tela */
+        public Action pequena() {
+            Context c = getContext();
+            setMinimumHeight(dp(c, 40));
+            setPadding(dp(c, 14), 0, dp(c, 16), 0);
+            label.setTextSize(14);
+            icon.getLayoutParams().width = icon.getLayoutParams().height = dp(c, 18);
+            ((LinearLayout.LayoutParams) label.getLayoutParams()).leftMargin = dp(c, 8);
+            return this;
+        }
+
         public void setIcon(int drawable) {
             icon.setImageDrawable(drawable == 0 ? null : PUi.icon(getContext(), drawable, textColor(kind)));
             icon.setVisibility(drawable == 0 ? GONE : VISIBLE);
@@ -575,7 +586,7 @@ public final class PUi {
             t.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(t);
             value = small(c, "");
-            value.setMaxLines(2);
+            value.setMaxLines(3);
             value.setEllipsize(TextUtils.TruncateAt.END);
             value.setVisibility(View.GONE);   // shown by value(…) when there is one
             col.addView(value);

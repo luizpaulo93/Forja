@@ -140,12 +140,33 @@ def pisca():
     bate(r"Ajustes \(X\)", 3)(); foto("tablet-ajustes"); sh("wm size reset; wm density reset; wm user-rotation lock 0", ok=False)
     diz("\n".join(l[l.index("página:"):][:220] for l in registro_todo().splitlines() if "página: mudou" in l)[-5000:])
 
+def visual():
+    """As telas principais no tablet deitado e no celular, com uma biblioteca de mentira: só o nome e o código são de jogo, para provar as capas"""
+    c = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_consoles.py"), encoding="utf8").read(); i = c.index("def cabeca("); exec(c[i:c.index("\n\n", i)], globals())
+    for n, x in (("God of War II", "SCUS_974.81"), ("Shadow of the Colossus", "SCUS_974.72"), ("Okami", "SLUS_211.15"), ("Aeon Flux", "SLUS_212.04"), ("Jak 3", "SCUS_973.30"), ("Ico", "SCUS_971.13"), ("Ratchet", "SCUS_971.99")): poe(f"{D}/PS2/Jogos/{n}.iso", iso(x))
+    for p, n, x, w in (("Wii", "Wii Sports", "RSPE01", 1), ("Wii", "Mario Kart Wii", "RMCE01", 1), ("Wii", "Just Dance 2020", "S3BEP1", 1), ("GameCube", "Metroid Prime", "GM8E01", 0), ("GameCube", "Mario Kart Double Dash", "GM4E01", 0)): sh(f"mkdir -p '{D}/{p}/Jogos'"); poe(f"{D}/{p}/Jogos/{n}.iso", cabeca(x, n, w))
+    sh(f"mkdir -p '{D}/Nintendo 64/Jogos'")
+    for n in ("Super Mario World (USA)", "Chrono Trigger (USA)", "Super Metroid (Japan, USA) (En,Ja)"): poe(f"{D}/Super Nintendo/Jogos/{n}.sfc", baixa("snes", "PPU/Rings/Rings.sfc") + n.encode())
+    for n in ("Super Mario 64 (USA)", "Mario Kart 64 (USA)"): poe(f"{D}/Nintendo 64/Jogos/{n}.z64", baixa("n64", "RDP/AlphaCompare/AlphaCompare.N64") + n.encode().ljust(64))
+    poe(f"{RAIZ}/Sistema/scph-teste.bin", bios()); recomeca(); time.sleep(25); textos()
+    toca("PS2", False, 3); p = acha("God of War II, PlayStation 2")
+    if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(3); toca("Jogar", False, 8)   # para haver o cartão Continuar
+    adb("root", ok=False); time.sleep(6); adb("wait-for-device")
+    def tela(a): sh(f"am start -W -n {PAC}/app.forja.tela.{a}", ok=False); time.sleep(3)
+    for nome, tam, dens, giro, noite in (("tablet", "1600x2560", 340, 1, "yes"), ("celular", "1080x2340", 450, 0, "yes"), ("celular-dia", "1080x2340", 450, 0, "no"), ("tablet-dia", "1600x2560", 340, 1, "no")):
+        sh(f"cmd uimode night {noite}; wm size {tam}; wm density {dens}; settings put system accelerometer_rotation 0; settings put system user_rotation {giro}", ok=False); time.sleep(4); recomeca()
+        for x in ("Todos", "PS2", "Wii", "SNES", "Switch"): toca(x, False, 3); foto(f"v-{nome}-aba-{x}")
+        toca("Wii", False, 3); toca("Wii Sports, Wii", False, 4); foto(f"v-{nome}-jogo-wii"); volta()
+        toca("PS2", False, 3); toca("God of War II, PlayStation 2", False, 4); foto(f"v-{nome}-jogo-ps2"); toca("Qualidade", False, 3); foto(f"v-{nome}-qualidade"); volta(); volta()
+        toca(r"Ajustes \(X\)", False, 4); foto(f"v-{nome}-ajustes"); volta()
+        for t in ("Tutorial", "PaginaSistema", "PaginaSaves", "PaginaControles", "PaginaLugar", "AjustesPs2", "JogosAceitos"): tela(t); foto(f"v-{nome}-{t}"); volta()
+
 try:
     diz("instalar: " + adb("install", "-r", APK, t=600).decode().strip()[-200:])
     sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 1; settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1", ok=False)
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
-    (trocas if P == "trocas" else pisca)()
+    {"trocas": trocas, "pisca": pisca, "visual": visual}[P]()
 except Exception as e:
     import traceback
     falhas.append(f"parou: {e!r}"); diz(f"FALHA parou: {e!r}\n{traceback.format_exc()[-900:]}")

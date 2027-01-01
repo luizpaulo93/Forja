@@ -50,10 +50,10 @@ final class HomeViews {
     /** Covers a row: Grid four on a handheld or a tablet, three on a phone on its side, two upright; Covers six, five, four; Compact two, or one upright */
     static int columns(int view, int widthDp) {
         switch (clamp(view)) {
-            case COVERS: return widthDp >= 700 ? 6 : widthDp >= 540 ? 5 : 4;
+            case COVERS: return widthDp >= 1000 ? 8 : widthDp >= 700 ? 6 : widthDp >= 540 ? 5 : 4;
             case COMPACT: return widthDp >= 540 ? 2 : 1;
             case ROW: case CAROUSEL: return 1;
-            default: return widthDp >= 700 ? 4 : widthDp >= 540 ? 3 : 2;
+            default: return widthDp >= 1000 ? 6 : widthDp >= 700 ? 4 : widthDp >= 540 ? 3 : 2;
         }
     }
 
@@ -77,8 +77,14 @@ final class HomeViews {
         int base = columns(view, widthDp);
         if (!zooms(view)) return base;
         boolean covers = clamp(view) == COVERS;
-        int min = covers ? 3 : 2, max = covers ? (widthDp >= 700 ? 10 : widthDp >= 540 ? 7 : 6) : (widthDp >= 700 ? 7 : widthDp >= 540 ? 5 : 4);
+        int min = covers ? 3 : 2, max = covers ? (widthDp >= 700 ? 10 : widthDp >= 540 ? 7 : 6) : (widthDp >= 1000 ? 9 : widthDp >= 700 ? 7 : widthDp >= 540 ? 5 : 4);
         return Math.max(min, Math.min(max, base + zoom));
+    }
+
+    /** Forja: as colunas da grade das capas quadradas, com o que a pessoa mudou com dois dedos */
+    public static int colunas(android.content.Context c) {
+        int v = "covers".equals(dev.peanuts.PeanutsPrefs.homeView(c)) ? COVERS : GRID;
+        return columns(v, c.getResources().getConfiguration().screenWidthDp, dev.peanuts.PeanutsPrefs.homeZoom(c, KEYS[v]));
     }
 
     /** What a wide screen keeps above the strip, in dp (Configuration.screenHeightDp has no status bar): the header with its buttons' words, the tabs.

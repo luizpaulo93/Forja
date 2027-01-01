@@ -46,10 +46,22 @@ public final class Continuar {
     /** As cores não seguem o tema: o cartão é sempre escuro, por cima de qualquer arte, e o texto se lê igual de dia e de noite */
     private static final int FUNDO = 0xFF0A1224, TEXTO = 0xFFF3F8FF, TEXTO2 = 0xFFC3D3EE, CHAMA = 0xFF7CC4FF;
 
+    /** A altura é a do texto, que é o último filho; a arte e o véu atrás dele a seguem já na primeira medida, e nunca aparecem depois */
+    private static final class Moldura extends FrameLayout {
+        Moldura(Context c) { super(c); }
+        @Override protected void onMeasure(int w, int h) {
+            View l = getChildAt(getChildCount() - 1);
+            int larg = MeasureSpec.getSize(w);
+            l.measure(MeasureSpec.makeMeasureSpec(larg, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            for (int i = 0; i < getChildCount() - 1; i++) getChildAt(i).measure(MeasureSpec.makeMeasureSpec(larg, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(l.getMeasuredHeight(), MeasureSpec.EXACTLY));
+            setMeasuredDimension(larg, l.getMeasuredHeight());
+        }
+    }
+
     static View cartao(Context c, Jogo j, java.util.function.Consumer<JogosPs2.Capa> busca) {
         int larg = c.getResources().getConfiguration().screenWidthDp;
         boolean largo = larg >= 600;
-        FrameLayout f = new FrameLayout(c);
+        FrameLayout f = new Moldura(c);
         GradientDrawable chao = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF123072, FUNDO});
         f.setBackground(chao);
         float raio = PUi.dp(c, 24);
@@ -60,7 +72,7 @@ public final class Continuar {
         arte.setScaleType(ImageView.ScaleType.CENTER_CROP);
         arte.setRenderEffect(RenderEffect.createBlurEffect(PUi.dp(c, 14), PUi.dp(c, 14), Shader.TileMode.CLAMP));
         arte.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        f.addView(arte, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));   // a altura vem do que está por cima (o ouvinte abaixo)
+        f.addView(arte, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));   // a altura vem do que está por cima (Moldura)
         View veu = new View(c);
         veu.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] {0xF20A1224, 0xD90A1224, 0x8C0A1838}));
         f.addView(veu, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
@@ -110,11 +122,6 @@ public final class Continuar {
             l.addView(t, tp);
         }
         f.addView(l, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        l.addOnLayoutChangeListener((v, a, b, e, g, oa, ob, oe, og) -> {
-            int h = g - b;
-            if (arte.getLayoutParams().height == h) return;
-            arte.post(() -> { arte.getLayoutParams().height = h; veu.getLayoutParams().height = h; f.requestLayout(); });
-        });
         JogosPs2.Capa poe = b -> { capa.setImageBitmap(b); arte.setImageBitmap(b); };
         if (j.capa != null) poe.veio(j.capa);
         else if (busca != null) busca.accept(poe);

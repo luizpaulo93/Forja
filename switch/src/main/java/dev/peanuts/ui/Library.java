@@ -2113,7 +2113,7 @@ public final class Library {
     private int paneWidthDp() { return Math.max(240, paneDp()); }
 
     /** The width the grid has, in dp: Home's column, less the pane when Home is split */
-    private int gridDp() { return Math.min(widthDp(), 900) - (split ? paneWidthDp() + 16 : 0); }
+    private int gridDp() { return Math.min(widthDp(), app.forja.tela.Visual.limite(a)) - (split ? paneWidthDp() + 16 : 0); }
 
     /** Split: a row in the box with the grid's column at the left and the pane at the right; grid() fills the column */
     private void splitStart() {
@@ -2732,7 +2732,7 @@ public final class Library {
     private void shelf(List<Row> show) {
         if (show.isEmpty()) return;
         boolean carousel = view == HomeViews.CAROUSEL, upright = heightDp() > widthDp(), beside = !upright && !carousel;   // Row on a wide screen: the name over the small covers
-        int content = Math.min(widthDp(), 900) - 40;
+        int content = app.forja.tela.Visual.conteudo(a);
         int big = HomeViews.bigCover(view, content, heightDp(), upright, HomeViews.below(view, dual)), small = Math.round(smallFor(PUi.dp(a, big), beside) / a.getResources().getDisplayMetrics().density);
         List<Cover> ks = new ArrayList<>();
         List<View> views = new ArrayList<>();

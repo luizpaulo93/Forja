@@ -50,11 +50,13 @@ public final class Tela {
      * A page of its own: the background, a scrolling column and the header with Back. Feita de novo na mesma tela, a folha nova só entra inteira, no lugar e na altura da
      * velha, entre um quadro e outro: nada pisca
      */
-    public static LinearLayout pagina(Activity a, String titulo, String linha) { return pagina(a, titulo, linha, false); }
+    public static LinearLayout pagina(Activity a, String titulo, String linha) { return pagina(a, titulo, linha, false, 900); }
     /** O mesmo, para uma página que se refaz a cada aviso do app: se nada do que se vê mudou, a folha de antes continua. Só para quem não guarda nenhuma vista dela */
-    static LinearLayout paginaQuieta(Activity a, String titulo, String linha) { return pagina(a, titulo, linha, true); }
+    static LinearLayout paginaQuieta(Activity a, String titulo, String linha) { return pagina(a, titulo, linha, true, 900); }
+    /** A de um jogo, que usa a largura toda do tablet deitado (Visual.colunas) */
+    static LinearLayout paginaDoJogo(Activity a, String titulo) { return pagina(a, titulo, null, true, Visual.limite(a)); }
 
-    private static LinearLayout pagina(Activity a, String titulo, String linha, boolean quieta) {
+    private static LinearLayout pagina(Activity a, String titulo, String linha, boolean quieta, int largura) {
         ViewGroup raiz = a.findViewById(android.R.id.content);
         Moldura m = raiz != null && raiz.getChildCount() > 0 && raiz.getChildAt(0) instanceof Moldura ? (Moldura) raiz.getChildAt(0) : null;
         FrameLayout frame = m == null ? new Moldura(a) : new FrameLayout(a);
@@ -64,7 +66,7 @@ public final class Tela {
             frame.addView(new PeanutBackgroundView(a), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         int em = frame.getChildCount();
-        LinearLayout c = PUi.page(a, frame, 900);
+        LinearLayout c = PUi.page(a, frame, largura);
         c.addView(PUi.header(a, PUi.back(a, v -> a.finish()), titulo, linha, null));
         if (m == null) {
             ((Moldura) frame).folha = (ScrollView) frame.getChildAt(em); ((Moldura) frame).faixa = frame.getChildAt(em + 1);
@@ -175,30 +177,31 @@ public final class Tela {
     static View jogo(Context c, JogosMais.Jogo j, int larguraPx, View.OnClickListener l) { return jogo(c, j.nome, "", JogosMais.nome(j.console), quando -> JogosMais.capa(c, j, quando), larguraPx, l); }
 
     private static View jogo(Context c, String nome, String depois, String console, java.util.function.Consumer<JogosPs2.Capa> busca, int larguraPx, View.OnClickListener l) {
+        int alturaPx = Math.round(larguraPx * Visual.alta(console));
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        FrameLayout f = new FrameLayout(c);   // quadrada, como as de Switch: a capa inteira sobre ela mesma desfocada
-        ImageView fundo = capaVazia(c, 16);
+        FrameLayout f = new FrameLayout(c);   // a capa inteira; onde ela não enche a moldura, ela mesma desfocada atrás
+        ImageView fundo = capaVazia(c, 14);
         fundo.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(PUi.dp(c, 12), PUi.dp(c, 12), android.graphics.Shader.TileMode.CLAMP));
         FrameLayout moldura = new FrameLayout(c);
         moldura.setClipToOutline(true);
         moldura.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View x, Outline o) { o.setRoundRect(0, 0, x.getWidth(), x.getHeight(), PUi.dp(c, 16)); }
+            @Override public void getOutline(View x, Outline o) { o.setRoundRect(0, 0, x.getWidth(), x.getHeight(), PUi.dp(c, 14)); }
         });
-        moldura.addView(fundo, new FrameLayout.LayoutParams(larguraPx, larguraPx));
+        moldura.addView(fundo, new FrameLayout.LayoutParams(larguraPx, alturaPx));
         View sombra = new View(c);
         sombra.setBackgroundColor(0x40050A18);
-        moldura.addView(sombra, new FrameLayout.LayoutParams(larguraPx, larguraPx));
+        moldura.addView(sombra, new FrameLayout.LayoutParams(larguraPx, alturaPx));
         ImageView capa = new ImageView(c);
         capa.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        moldura.addView(capa, new FrameLayout.LayoutParams(larguraPx, larguraPx));
-        f.addView(moldura, new FrameLayout.LayoutParams(larguraPx, larguraPx));
+        moldura.addView(capa, new FrameLayout.LayoutParams(larguraPx, alturaPx));
+        f.addView(moldura, new FrameLayout.LayoutParams(larguraPx, alturaPx));
         TextView semCapa = PUi.text(c, nome, 14, R.color.pn_text, 700);
         semCapa.setGravity(Gravity.CENTER);
         semCapa.setPadding(PUi.dp(c, 8), 0, PUi.dp(c, 8), 0);
         f.addView(semCapa, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         busca.accept(b -> { capa.setImageBitmap(b); fundo.setImageBitmap(b); semCapa.setVisibility(View.GONE); });
-        col.addView(f, new LinearLayout.LayoutParams(larguraPx, larguraPx));
+        col.addView(f, new LinearLayout.LayoutParams(larguraPx, alturaPx));
         TextView n = PUi.text(c, nome + depois, 14, R.color.pn_text, 600);
         n.setMaxLines(2);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);

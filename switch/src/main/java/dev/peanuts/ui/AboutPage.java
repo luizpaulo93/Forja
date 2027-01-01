@@ -112,8 +112,8 @@ final class AboutPage {
         buttons.addView(PUi.button(a, "Procurar atualizações", PUi.Kind.PRIMARY, v -> update.run()));
         buttons.addView(PUi.button(a, "Tutorial", PUi.Kind.TONAL, v -> faq.run()));
         PUi.add(info, buttons, 14);
-        View cracked = crackedCard(a, wide);
-        if (wide) {
+        View cracked = null;   // Forja: sem o contador de toques no fundo
+        if (cracked != null && wide) {
             LinearLayout row = PUi.row(a);
             row.setGravity(Gravity.TOP);
             row.addView(info, PUi.weight());
@@ -123,7 +123,7 @@ final class AboutPage {
             body.addView(row, PUi.fill());
         } else {
             body.addView(info, PUi.fill());
-            PUi.add(body, cracked, 16);
+            if (cracked != null) PUi.add(body, cracked, 16);
         }
     }
 

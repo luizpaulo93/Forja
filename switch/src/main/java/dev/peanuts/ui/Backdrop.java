@@ -36,6 +36,9 @@ public final class Backdrop {
     /** The views that drew a theme's background, drawn again when Game art's or Custom's picture changes ({@link #redraw}) */
     private static final java.util.Set<View> SHOWN = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
+    /** Forja: o fundo do próprio app (Classic) não se mexe */
+    public static boolean parado(View v) { return Themes.CLASSIC.equals(Themes.current(v.getContext())); }
+
     /** PeanutBackgroundView.onDraw's first line: true when the theme drew the background (then the peanuts are not drawn) */
     public static boolean draw(View v, Canvas c) {
         String k = Themes.current(v.getContext());

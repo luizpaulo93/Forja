@@ -350,8 +350,7 @@ public final class SettingsPage {
         c.addView(t, PUi.weight());
         c.addView(chevron(a));
         Runnable g = () -> {
-            long n = Cracked.total(a);
-            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " vez a forja acendeu" : " vezes a forja acendeu") : SettingsSections.brief(s));
+            line.setText(SettingsSections.brief(s));
             c.setContentDescription(s.label + ", Forja. " + line.getText());
         };
         g.run();

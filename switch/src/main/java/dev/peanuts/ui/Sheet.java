@@ -98,11 +98,11 @@ public class Sheet extends AlertDialog.Builder {
     @Override public Sheet setNeutralButton(CharSequence s, DialogInterface.OnClickListener l) { buttons = true; super.setNeutralButton(s, l); return this; }
     @Override public Sheet setNeutralButton(int res, DialogInterface.OnClickListener l) { return setNeutralButton(getContext().getText(res), l); }
 
-    @Override public Sheet setItems(CharSequence[] items, DialogInterface.OnClickListener l) { list = true; super.setItems(items, l); return this; }
+    @Override public Sheet setItems(CharSequence[] items, DialogInterface.OnClickListener l) { list = true; super.setItems(app.forja.tela.Visual.duasLinhas(getContext(), items), l); return this; }
     @Override public Sheet setItems(int res, DialogInterface.OnClickListener l) { list = true; super.setItems(res, l); return this; }
     @Override public Sheet setAdapter(ListAdapter a, DialogInterface.OnClickListener l) { list = true; super.setAdapter(a, l); return this; }
     @Override public Sheet setCursor(Cursor c, DialogInterface.OnClickListener l, String label) { list = true; super.setCursor(c, l, label); return this; }
-    @Override public Sheet setSingleChoiceItems(CharSequence[] items, int checked, DialogInterface.OnClickListener l) { list = true; super.setSingleChoiceItems(items, checked, l); return this; }
+    @Override public Sheet setSingleChoiceItems(CharSequence[] items, int checked, DialogInterface.OnClickListener l) { list = true; super.setSingleChoiceItems(app.forja.tela.Visual.duasLinhas(getContext(), items), checked, l); return this; }
     @Override public Sheet setSingleChoiceItems(int res, int checked, DialogInterface.OnClickListener l) { list = true; super.setSingleChoiceItems(res, checked, l); return this; }
     @Override public Sheet setSingleChoiceItems(ListAdapter a, int checked, DialogInterface.OnClickListener l) { list = true; super.setSingleChoiceItems(a, checked, l); return this; }
     @Override public Sheet setSingleChoiceItems(Cursor c, int checked, String label, DialogInterface.OnClickListener l) { list = true; super.setSingleChoiceItems(c, checked, label, l); return this; }

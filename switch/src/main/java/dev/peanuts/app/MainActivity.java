@@ -238,7 +238,7 @@ public final class MainActivity extends Activity {
         FrameLayout frame = (FrameLayout) bananas.getParent();
         while (frame.getChildCount() > 1) frame.removeViewAt(1);
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
-        LinearLayout content = Ui.page(this, frame, settingsGame != null && !advancedOpen && wide ? 1040 : 900);   // four covers per row on a handheld (upstream: 640)
+        LinearLayout content = Ui.page(this, frame, settingsGame != null && !advancedOpen && wide ? 1040 : settingsPage || advancedOpen || settingsGame != null ? 900 : app.forja.tela.Visual.limite(this));   // four covers per row on a handheld (upstream: 640)
         poppedText = null;
         if (settingsGame != null) for (Game x : Game.load(this)) if (x.gameDir.equals(settingsGame.gameDir) && !GameList.otherProgram(x.titleId, settingsGame.titleId, x.gameDir)) { settingsGame = x; break; }   // its folders as they are now (Folders, Import pack)
         if (advancedOpen) { gameBox = null; overlayRow = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, this::closeAdvanced); }
@@ -301,10 +301,14 @@ public final class MainActivity extends Activity {
 
     // FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
-        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "Tutorial",
-                "Tutorial: como usar o Forja", null, v -> app.forja.tela.Tutorial.abre(this, null)));
+        dev.peanuts.ui.HomeBar.Item tutorial = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "Tutorial", "Tutorial", null, v -> app.forja.tela.Tutorial.abre(this, null));
+        tutorial.word.setText("Tutorial");   // Forja: com o nome à vista, no alto da tela
+        tutorial.word.setTextSize(14);
+        tutorial.word.setTextColor(getColor(R.color.pn_text));
+        tutorial.word.setVisibility(View.VISIBLE);
+        bar.addView(tutorial);
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Ajustes",
-                "Ajustes (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> page(true)));   // Forja: sempre o mesmo lugar, em qualquer aba
+                "Ajustes (X)", app.forja.core.controle.Controles.ligados(this).isEmpty() ? null : dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> page(true)));   // Forja: sempre o mesmo lugar, em qualquer aba
         bar.addView(dev.peanuts.users.ProfileButton.make(this, () -> page(true)));   // the user playing now, with two users or more: Profile and switching (dev.peanuts.users)
     }
 

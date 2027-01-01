@@ -57,7 +57,9 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
 
     private void monta() {
         if (j == null) return;
-        LinearLayout c = Tela.paginaQuieta(this, j.nome, null);
+        LinearLayout[] cs = Visual.colunas(Tela.paginaDoJogo(this, JogosMais.nome(j.console)));
+        LinearLayout c = cs[0], dir = cs[1];
+        boolean larga = c != dir;
         File pasta = j.pasta();
         boolean dolphin = Dolphin.meu(j.console), deitada = j.console != Console.WIIU && !dolphin;   // as caixas do SNES e do N64 são deitadas
 
@@ -67,13 +69,12 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         capa.setContentDescription("Capa de " + j.nome);
         capa.setOnClickListener(v -> escolheCapa());
         JogosMais.capa(this, j, capa::setImageBitmap);
-        r.addView(capa, new LinearLayout.LayoutParams(PUi.dp(this, deitada ? 152 : 112), PUi.dp(this, deitada ? 110 : 158)));
+        r.addView(capa, new LinearLayout.LayoutParams(PUi.dp(this, deitada ? 152 : larga ? 140 : 112), PUi.dp(this, deitada ? 110 : larga ? 196 : 158)));
         LinearLayout f = new LinearLayout(this);
         f.setOrientation(LinearLayout.VERTICAL);
         f.setPadding(PUi.dp(this, 16), 0, 0, 0);
         PUi.add(f, PUi.heading(this, j.nome), 0);
         List<String> fatos = new ArrayList<>();
-        fatos.add(JogosMais.nome(j.console));
         if (!j.regiao.isEmpty()) fatos.add(j.regiao);
         fatos.add(j.formato());
         if (j.tamanho > 0) fatos.add(Forja.tamanho(j.tamanho));
@@ -108,7 +109,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         }
 
         if (pasta != null) {
-            LinearLayout p = Tela.cartao(c, "Pastas deste jogo");
+            LinearLayout p = Tela.cartao(dir, "Pastas deste jogo");
             boolean wiiu = j.console == Console.WIIU;
             Tela.linha(p, "folder", "Tudo numa pasta só", wiiu ? "Solte aqui atualização, DLC, tradução, dublagem ou mod. O app separa sozinho" : dolphin ? "Solte aqui tradução, dublagem, mod ou texturas, até em ZIP. O app separa sozinho" : "Solte aqui tradução, dublagem, mod ou patch, até em ZIP. O app separa sozinho", x -> Forja.abrePasta(this, pasta));
             if (wiiu) {
@@ -122,11 +123,11 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
             parte(p, pasta, "language", Pastas.TRADUCOES, "Traduções", dolphin ? "A tradução em pasta com riivolution, um patch em IPS, BPS ou xdelta para o jogo em ISO, ou o jogo já traduzido." : wiiu ? "Tradução do jogo, em pacote com rules.txt." : "O jogo já traduzido, ou o patch da tradução em IPS, BPS ou xdelta.");
             parte(p, pasta, "sound", Pastas.DUBLAGEM, "Dublagem", dolphin ? "A dublagem em pasta com riivolution, ou o jogo já dublado." : wiiu ? "Dublagem do jogo, em pacote com rules.txt." : "O jogo já dublado, ou o patch dele.");
         }
-        LinearLayout s = Tela.cartao(c, "Ajustes só deste jogo");
+        LinearLayout s = Tela.cartao(dir, "Ajustes só deste jogo");
         for (String g : Opcoes.grupos(m.lista())) if (!g.equals("Qualidade")) Tela.linha(s, AjustesMais.icone(g), g, AjustesMais.resumo(m, g), x -> startActivity(AjustesMais.intencao(this, j, g)));
-        if (j.console == Console.WIIU) AjustesMais.tudo(this, Tela.cartao(c, null));
+        if (j.console == Console.WIIU) AjustesMais.tudo(this, Tela.cartao(dir, null));
         if (dolphin) {
-            LinearLayout t = Tela.cartao(c, null);
+            LinearLayout t = Tela.cartao(dir, null);
             Tela.linha(t, "settings", "Trapaças e correções", "Os códigos deste jogo, e os que o app já traz para consertar defeitos dele", x -> AjustesMais.motor(this, j, Dolphin.CODIGOS, null));
             Tela.linha(t, "controller", "Todos os ajustes deste jogo", "Cada botão do controle, o vídeo, o som e o resto. O que você mudar vale só para este jogo", x -> AjustesMais.motor(this, j, Dolphin.TUDO, null));
         }
