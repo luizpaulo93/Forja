@@ -58,9 +58,9 @@ class Celular:
     def anda(self):
         n = 0; l = []; t0 = time.monotonic()
         while not self.fim:
-            t = time.monotonic(); l = (l + [(t, self.mexe(t - t0))])[-6:]; n += 1; deitado = self.desenho >= 4
-            m = pac(MEXE, struct.pack(">iibbbq", n, self.botoes | self.posicao << 17 | self.registro << 19, round(self.x * 127), round(self.y * 127), 0 if deitado else len(l), 0 if deitado else int(l[0][0] * 1e9)))
-            for q, v in [] if deitado else l: m += struct.pack(">i6h", int((q - l[0][0]) * 1e6), *[max(-32767, min(32767, round(a * (400 if i < 3 else 900)))) for i, a in enumerate(v)])
+            t = time.monotonic(); l = (l + [(t, self.mexe(t - t0))])[-6:]; n += 1; deitado = self.desenho >= 4; mudo = deitado and self.desenho != 9   # o GamePad do Wii U é deitado e tem movimento
+            m = pac(MEXE, struct.pack(">iibbbq", n, self.botoes | self.posicao << 17 | self.registro << 19, round(self.x * 127), round(self.y * 127), 0 if mudo else len(l), 0 if mudo else int(l[0][0] * 1e9)))
+            for q, v in [] if mudo else l: m += struct.pack(">i6h", int((q - l[0][0]) * 1e6), *[max(-32767, min(32767, round(a * (400 if i < 3 else 900)))) for i, a in enumerate(v)])
             if deitado: m += struct.pack(">bb", round(self.x2 * 127), round(self.y2 * 127))
             try:
                 self.s.send(m + selo(self.v, m)); self.s.settimeout(.0005)

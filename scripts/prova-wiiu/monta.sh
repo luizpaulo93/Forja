@@ -25,4 +25,5 @@ X
 monta prova "Prova do Forja" A001 FRJA
 monta movimento "Prova Just Dance" A002 FRJB
 monta jogadores "Quatro jogadores" A003 FRJC
+monta giro "Giro do GamePad" A004 FRJD
 chmod -R a+rX saida; find saida -type f | xargs -d '\n' ls -l

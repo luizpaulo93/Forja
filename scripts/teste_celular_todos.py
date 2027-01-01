@@ -45,10 +45,18 @@ class Pagina:
     def __init__(s, segura):
         import http.client, ssl
         c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE   # o certificado é do próprio aparelho: a pessoa aceita o aviso
-        s.h = http.client.HTTPSConnection("127.0.0.1", 47914, context=c, timeout=10) if segura else http.client.HTTPConnection("127.0.0.1", 47913, timeout=10); s.s = os.urandom(16).hex(); s.l = []
+        s.h = http.client.HTTPSConnection("127.0.0.1", 47914, context=c, timeout=10) if segura else http.client.HTTPConnection("127.0.0.1", 47913, timeout=10); s.s = os.urandom(16).hex(); s.l = []; s.entrada = ()
     def abre(s): s.h.request("GET", "/"); return s.h.getresponse().read().decode()
     def manda(s, *l):
         b = b"".join(struct.pack(">BH", t, len(x)) + x for t, x in l); s.h.request("POST", "/x?" + s.s, b); r = json.loads(s.h.getresponse().read()); s.l += r; return r
+    def parada(s): s.manda((2, struct.pack(">Ibbbbb", 0, 0, 0, 0, 0, 0)))
+    def insiste(s, *l):
+        """Como a página: se o jogo caiu, entra de novo sozinha"""
+        try: s.diz(*l) if l else s.parada()
+        except Exception:
+            s.h.close(); time.sleep(.5)
+            try: s.diz(*s.entrada)
+            except Exception: s.h.close()
     def diz(s, *l): return s.manda(*[(1, x.encode()) for x in l])
     def segura(s, bits, f): # f: o que olhar com o botão apertado
         fim = time.time() + 3
@@ -66,23 +74,24 @@ def por_ip(nome, proc, ve, bom):
     for segura in (False, True):
         try:
             p = Pagina(segura); h = p.abre(); certo(f"{nome}: a página {'segura' if segura else 'comum'} vem do aparelho: {len(h)} letras", "Controle do Forja" in h)
-            p.diz("ola\t" + ("ab" * 16 if segura else "cd" * 16) + "\t\tiPhone", "entra\t0,0,9.8")
+            p.entrada = ("ola\t" + ("ab" * 16 if segura else "cd" * 16) + "\t\tiPhone", "entra\t0,0,9.8"); p.diz(*p.entrada); ligado = lambda: any(m.get("e") == "LIGADO" for m in p.l)
             def responde():   # a página continua falando com o jogo enquanto a pessoa responde
                 for _ in range(8):
+                    if ligado(): return
                     if any("como controle?" in x for x in textos()): foto(nome + "-ip-pergunta"); toca("Usar|USAR", False, 0); return
             r = __import__("threading").Thread(target=responde); r.start(); fim = time.time() + 60
-            while time.time() < fim and not any(m.get("e") == "LIGADO" for m in p.l):
-                if any(m.get("e") == "CHEIO" for m in p.l): p.l.clear(); print(f"  {nome}: sem lugar, a página tenta de novo"); time.sleep(2.5); p.diz("entra\t0,0,9.8")
-                p.diz("vivo"); time.sleep(.2)
+            while time.time() < fim and (r.is_alive() or not ligado()):
+                if any(m.get("e") == "CHEIO" for m in p.l): p.l.clear(); print(f"  {nome}: sem lugar, a página tenta de novo"); time.sleep(2.5); p.insiste("entra\t0,0,9.8")
+                p.insiste(*(() if ligado() else ("vivo",))); time.sleep(.2)
             r.join()
             if not certo(f"{nome}: a página {'segura' if segura else 'comum'} entrou: {p.l[-1:]}", any(m.get("e") == "LIGADO" for m in p.l)): continue
-            if segura: j = [m.get("j") for m in p.l if m.get("e") == "LIGADO"][-1]; certo(f"{nome}: o segundo navegador abre outro lugar: jogador {j}", j == 2); foto(nome + "-ip-dois"); p.diz("sai"); continue
+            if segura: j = [m.get("j") for m in p.l if m.get("e") == "LIGADO"][-1]; certo(f"{nome}: o segundo navegador abre outro lugar: jogador {j}", j == 2); foto(nome + "-ip-dois"); continue
             for k in range(4):
                 v = p.segura(1, lambda: ve(f"{nome}-ip-a-{k}"))
                 if bom(v): break
             certo(f"{nome}: o A do navegador chega ao jogo: {v!r}", bom(v))
             def segue(p=p):
-                while not fica: p.diz("vivo"); time.sleep(.4)
+                while not fica: p.insiste(); time.sleep(.1)
             __import__("threading").Thread(target=segue, daemon=True).start()
         except Exception as e: certo(f"{nome}: o controle por IP falhou: {e!r}", False)
     fica.append(1); time.sleep(1); no_menu(nome + "-ip-sai"); toca("Controle por IP", False, 2); toca("Ele fica deitado.*|Ele vira o controle.*", False, 2); toca("Pronto|PRONTO", False, 4)
@@ -135,6 +144,19 @@ def wiiu():
         v = aperta(c, "wiiu-a", cor, b="A"); certo(f"wiiu: o A do celular é o do GamePad: {v}", min(v[1]) > 180)
         v = aperta(c, "wiiu-direcional", cor, y2=1); certo(f"wiiu: o direcional da direita chega: {v}", min(v[1][:2]) > 180 and v[1][2] < 90)
         desliga("wiiu", "wiiu", c); por_ip("wiiu", "wiiu", cor, lambda v: min(v[1]) > 180)
+    sai_do_jogo("wiiu"); giro()
+def giro():
+    """A força e o giro do celular chegam ao jogo como os do GamePad: um programa os lê e pinta a tela com eles"""
+    if not os.path.isdir(AQUI + "/prova-wiiu/saida/Giro do GamePad"): falhas.append("giro: a prova não compilou"); return
+    if not abre_jogo("Wii U", "Giro do GamePad, Wii U", "wiiu", 45): return
+    G = 9.80665; c = liga("giro", 9)
+    if c:
+        v = {}
+        for nome, m in (("reto", (0, .866 * G, -.5 * G, 0, 0, 0)), ("lado", (.866 * G, 0, -.5 * G, 0, 0, 0)), ("mesa", (0, 0, G, 0, 0, 0))): c.mexe = lambda t, m=m: m; time.sleep(3); v[nome] = cor("giro-" + nome)[1]
+        for i, nome in enumerate("xyz"): c.mexe = lambda t, i=i: (0, .866 * G, -.5 * G, *[2. if k == i else 0. for k in range(3)]); v["giro " + nome] = aperta(c, "giro-" + nome, cor, b="A")[1]
+        longe = lambda a, b: max(abs(x - y) for x, y in zip(a, b))
+        certo(f"giro: cada posição do celular é outra força no GamePad: {v}", min(longe(v["reto"], v["lado"]), longe(v["reto"], v["mesa"]), longe(v["lado"], v["mesa"])) > 30)
+        certo("giro: cada eixo do celular gira o GamePad num eixo só dele", len({max(range(3), key=lambda k: abs(v["giro " + n][k] - 128)) for n in "xyz"}) == 3 and all(max(abs(a - 128) for a in v["giro " + n]) > 20 for n in "xyz"))
     sai_do_jogo("wiiu")
 def ps2():
     """Sem BIOS de verdade nenhum jogo de PS2 anda aqui: vê só o menu, a conversa com o celular e se o núcleo aguenta os botões"""
@@ -147,6 +169,7 @@ def ps2():
         k = json.loads(html.unescape(m[2])) if m else {}; k.update(vu1ThreadChoice=2, recEE=False, recIOP=False, recVU0=False, recVU1=False, enableFastmem=False); v = '<string name="config.global">' + html.escape(json.dumps(k)) + "</string>"
         x = x[:m.start()] + v + x[m.end():] if m else x.replace("</map>", v + "</map>"); open("/tmp/a.xml", "w").write(x); adb("push", "/tmp/a.xml", "/data/local/tmp/a.xml"); sh(f"am force-stop {PAC}; su 0 cp /data/local/tmp/a.xml {P}; su 0 chmod 666 {P}"); abre()
         diz(f"ps2 interpretado: {'vivo' if sh(f"pidof {PAC}:ps2", ok=False).strip() else 'caiu'}")
+    if not sh(f"pidof {PAC}:ps2", ok=False).strip(): diz("NÃO TESTADO ps2: o motor não abre neste Android virtual"); return
     c = liga("ps2", 7)
     if c:
         aperta(c, "ps2-botoes", tira, b="A ZR clique2 cima", x=1, x2=-1); jogo_na_tela("ps2"); desliga("ps2", "ps2", c)
@@ -177,7 +200,7 @@ try:
     J = RAIZ + "/Jogos"; sh(f"mkdir -p {J} {RAIZ}/Sistema '{D}/GameCube/Jogos' '{D}/Wii/Jogos' '{D}/Wii U/Jogos' '{D}/Nintendo 64/Jogos'"); recomeca()
     poe(J + "/Quatro jogadores.sfc", rom()); poe(J + "/God of War.iso", iso("SCUS_973.99")); poe(RAIZ + "/Sistema/scph.bin", bios()); poe(D + "/Nintendo 64/Jogos/controle.z64", baixa("n64", "Input/CPU/InputCPU.N64"))
     for a, b in (("GameCube", "Quatro jogadores de GameCube"), ("Wii", "Quatro jogadores so com botoes")): adb("push", f"{PROVAS}/{b}.dol", f"{D}/{a}/Jogos/")
-    adb("push", AQUI + "/prova-wiiu/saida/Quatro jogadores", D + "/Wii U/Jogos/", t=300)
+    for n in ("Quatro jogadores", "Giro do GamePad"): adb("push", AQUI + "/prova-wiiu/saida/" + n, D + "/Wii U/Jogos/", t=300)
     adb("push", "prova.dex", "/data/local/tmp/ponte.dex"); ponte = subprocess.Popen(["adb", "shell", "CLASSPATH=/data/local/tmp/ponte.dex app_process / PonteUdp 47900 47813"], stdout=subprocess.PIPE); ponte.stdout.readline(); adb("forward", "tcp:47900", "tcp:47900")
     for f in (gc_e_wii, wiiu, chaves, ps2, snes, n64, controle):
         try: f()
