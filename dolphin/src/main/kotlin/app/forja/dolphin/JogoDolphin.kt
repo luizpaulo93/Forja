@@ -29,8 +29,8 @@ import app.forja.tela.AbertoMais
 import app.forja.tela.Abertura
 import app.forja.tela.AjustesMais
 import app.forja.tela.Dolphin
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.peanuts.app.Qualidade
+import dev.peanuts.ui.Sheet
 import org.dolphinemu.dolphinemu.NativeLibrary
 import org.dolphinemu.dolphinemu.activities.EmulationActivity
 import org.dolphinemu.dolphinemu.features.input.model.ControllerInterface
@@ -217,11 +217,12 @@ class JogoDolphin : EmulationActivity() {
     private fun parou() {
         if (perguntou || saindo || isFinishing || isDestroyed) return
         perguntou = true
-        Log.w("Forja", "dolphin: o jogo está parado, com a tela preta")
-        MaterialAlertDialogBuilder(this).setTitle("O jogo parou").setMessage("Ele ficou com a tela preta e não continua. O save do jogo está guardado.")
+        Log.w("Forja", "dolphin: o jogo está parado, com a tela preta, ${Ponto.segundos} s depois de abrir")
+        if (peloPonto && Ponto.segundos < 20) { reabrePeloSave(); return }   // parou logo depois de voltar: o ponto já foi guardado assim
+        Sheet(Abertura.escuro(this)).setTitle("O jogo parou").setMessage("Ele ficou com a tela preta e não continua. O save do jogo está guardado.")
             .setPositiveButton("Voltar à biblioteca") { _, _ -> voltaABiblioteca(null) }
             .setNegativeButton("Abrir de novo") { _, _ -> reabrePeloSave(null) }
-            .setNeutralButton("Esperar", null).setCancelable(false).show()
+            .setNeutralButton("Esperar", null).show()
     }
 
     /** O jogo pediu outro título da memória do console, que não existe: dali ele não sai mais */
