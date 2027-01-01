@@ -28,7 +28,7 @@ import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 
 /**
- * Forja/Adicionar funções: um ZIP "emulador" posto lá liga o emulador de reserva do Switch, para os jogos que ainda não têm receita. Montar continua o caminho de sempre. O ZIP só
+ * Forja/Adicionar funções: o ZIP do emulador posto lá, com qualquer nome, liga o emulador de reserva do Switch, para os jogos que ainda não têm receita. Montar continua o caminho de sempre. O ZIP só
  * vale com a assinatura do próprio Forja, conferida antes de abrir qualquer coisa dele (Funcao); o app não baixa nem oferece nenhum.
  */
 public final class Funcoes {
@@ -70,11 +70,8 @@ public final class Funcoes {
 
     /** O ZIP que a pessoa acabou de baixar vai sozinho para Adicionar funções. Só o que tem a assinatura do Forja sai do lugar. Devolve o que um download recente tem de errado */
     private static Aviso dosBaixados(Context c) {
-        File[] l = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).listFiles(f -> f.isFile() && Funcao.meuNome(f.getName()));
-        if (l == null || l.length == 0) return null;
-        java.util.Arrays.sort(l, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
-        PublicKey k = chave(c);
-        File z = l[0];
+        File z = Funcao.escolhe(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).listFiles());
+        PublicKey k = z == null ? null : chave(c);
         if (k == null) return null;
         if (System.currentTimeMillis() - z.lastModified() < 3000 || !parado(z)) return ESPERA;   // ainda está chegando
         String m = marca(z);
@@ -126,10 +123,9 @@ public final class Funcoes {
     private static final class Aviso { final String titulo, texto; Aviso(String t, String x) { titulo = t; texto = x; } }
 
     private static File zip() {
-        File[] l = pasta().listFiles(f -> f.isFile() && Funcao.meuNome(f.getName()));
-        File z = null;
-        if (l != null) for (File f : l) if (z == null || f.lastModified() > z.lastModified()) z = f;
-        return z;
+        File[] l = pasta().listFiles(f -> f.isFile() && f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".zip"));
+        File z = Funcao.escolhe(l);
+        return z != null || l == null || l.length == 0 ? z : l[0];   // aqui a pessoa pôs de propósito: um ZIP que não serve ganha o motivo
     }
     private static String marca(File z) { return z.getName() + "|" + z.length() + "|" + z.lastModified(); }
     private static boolean parado(File z) { String m = marca(z); try { Thread.sleep(700); } catch (InterruptedException e) { return false; } return m.equals(marca(z)); }

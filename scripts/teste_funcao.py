@@ -39,11 +39,14 @@ try:
     a.sh(f"rm -f '{PASTA}'/*.zip", ok=False); B = "/storage/emulated/0/Download/emulador.zip"; a.adb("push", "funcoes/outra-chave.zip", B); a.sh(f"touch {B}"); h = a.sha(B); a.abre(18); a.foto("alheio"); certo("ZIP alheio em Downloads: nem tocado, nem avisado", a.sha(B) == h and not any("Não usei" in t for t in a.textos()))
     a.toca(r"Ajustes \(X\)", False, 4); a.toca("Adicionar funções", True, 5); a.confere("pagina-baixar", "Baixar o emulador", "ele acha o arquivo em Downloads"); a.toca("Baixar o emulador", False, 8); a.foto("foi-a-pagina"); diz("      na frente: " + a.sh("dumpsys activity activities | grep -m1 ResumedActivity", ok=False).strip())
     a.sh(f"touch {B}"); a.abre(18); certo("veio da página com um ZIP ruim: diz por quê", ate("não tem a assinatura do Forja")); a.foto("baixou-ruim"); certo("e ele continua em Downloads", a.sha(B) == h); a.toca("OK", False, 3)
-    a.adb("push", "funcoes/boa.zip", B); a.sh(f"touch {B}"); a.abre(18); certo("o que baixou foi aceito, sem nenhum toque", ate("Emulador de prova ligado")); a.foto("baixou-bom"); certo("e saiu de Downloads para a pasta certa", "No such" in a.sh(f"ls {B} 2>&1", ok=False) and "emulador.zip" in a.sh(f"ls '{PASTA}'")); a.toca("OK", False, 3)
+    # outros ZIPs de Downloads não são tocados, e o do emulador é reconhecido por dentro, com o nome que a pessoa quiser
+    a.sh(f"rm -f {B}"); O = "/storage/emulated/0/Download/fotos.zip"; a.adb("push", "funcoes/outro.zip", O); B = "/storage/emulated/0/Download/meu-switch.zip"
+    a.adb("push", "funcoes/boa.zip", B); a.sh(f"touch {B}; sleep 1; touch {O}"); a.abre(18); certo("o que baixou foi aceito, sem nenhum toque", ate("Emulador de prova ligado")); a.foto("baixou-bom"); certo("e saiu de Downloads para a pasta certa", "No such" in a.sh(f"ls {B} 2>&1", ok=False) and "emulador.zip" in a.sh(f"ls '{PASTA}'")); certo("o ZIP de outra coisa continua lá", "No such" not in a.sh(f"ls {O} 2>&1", ok=False)); a.toca("OK", False, 3)
     a.toca(r"Ajustes \(X\)", False, 4); a.toca("Adicionar funções", True, 5); a.toca("Desligar e tirar do app", True, 4); a.toca("Tirar", False, 6)
 
-    poe("boa.zip", "emulador (1).zip"); a.abre(16); certo("o bom foi aceito", ate("Emulador de prova ligado")); a.foto("aceito"); a.toca("OK", False, 3); certo("uma função guardada", len(guardadas()) == 1)
-    a.sh(f"rm '{PASTA}/emulador (1).zip'")   # a pessoa pode apagar o ZIP
+    poe("outro.zip", "qualquer.zip"); a.abre(16); certo("um ZIP que não é função, na pasta: diz por quê", ate("Não usei o qualquer.zip")); a.foto("qualquer"); a.toca("OK", False, 3)
+    poe("boa.zip", "Meu Switch.zip"); a.adb("push", "funcoes/outro.zip", f"{PASTA}/emulador-codigo.zip"); a.abre(16); certo("o bom foi aceito", ate("Emulador de prova ligado")); a.foto("aceito"); a.toca("OK", False, 3); certo("uma função guardada", len(guardadas()) == 1)
+    a.sh(f"rm '{PASTA}'/*.zip")   # a pessoa pode apagar o ZIP
     for vez in (1, 2):
         jogo("Jogo de Prova"); a.confere(f"com-funcao-{vez}", "Jogar", "emulador de reserva"); a.toca("Jogar", False, 10)
         a.foto(f"aberto-{vez}"); l = prova(); [certo(f"aberto {vez}: {x}", any(x in y for y in l)) for x in ("Prova de Jogo de Prova", "0100ABCDABC00000", "87 KB", "chaves: sim", f"vez {vez}")]; certo("num processo só dela", vivo()); c = cor(); certo(f"a tela vem do código nativo {c}", c[0] < 200 and abs(c[0] - 0x80) < 12 and c[1] < 60 and abs(c[2] - 0xA0) < 12)

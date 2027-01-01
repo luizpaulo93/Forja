@@ -23,4 +23,5 @@ s = sys.argv[1]; a = zipfile.ZipFile(s + "/boa.zip")
 with zipfile.ZipFile(s + "/mexido.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for i in a.infolist(): d = a.read(i); z.writestr(i.filename, d[:-1] + bytes([d[-1] ^ 1]) if i.filename.endswith(".so") else d)
 P
+python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1] + "/outro.zip", "w").writestr("leia.txt", "fotos")' $S
 rm -r $S/t; ls -l $S

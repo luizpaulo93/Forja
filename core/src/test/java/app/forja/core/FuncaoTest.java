@@ -86,6 +86,15 @@ public class FuncaoTest {
         assertTrue(Funcao.nossa(zip(lista(""), forja), forja.getPublic())); assertFalse(Funcao.nossa(zip(lista(""), outra), forja.getPublic())); assertFalse(Funcao.nossa(zip(lista(""), null), forja.getPublic()));
         File f = tmp.newFile(); Files.write(f.toPath(), "outra coisa".getBytes()); assertFalse(Funcao.nossa(f, forja.getPublic()));
     }
+    @Test public void qualquerNome() throws Exception {
+        File d = tmp.newFolder(), boa = new File(d, "Meu Switch.zip"), outroZip = new File(d, "fotos.zip"), codigo = new File(d, "emulador-codigo.zip"), ruim = new File(d, "emulador.zip"), texto = new File(d, "a.txt");
+        assertNull(Funcao.escolhe(null)); assertNull(Funcao.escolhe(d.listFiles()));
+        for (File f : new File[] {outroZip, codigo}) try (ZipOutputStream z = new ZipOutputStream(Files.newOutputStream(f.toPath()))) { z.putNextEntry(new ZipEntry("x.txt")); z.closeEntry(); }
+        Files.write(texto.toPath(), "oi".getBytes()); assertNull("nenhum é a função", Funcao.escolhe(d.listFiles()));
+        Files.write(ruim.toPath(), "cortado".getBytes()); ruim.setLastModified(5_000_000); assertEquals("o nome de costume, para dizer o motivo", ruim, Funcao.escolhe(d.listFiles()));
+        Files.copy(zip(lista(""), forja).toPath(), boa.toPath()); boa.setLastModified(1_000_000); assertEquals("vale o que traz a lista, e não o nome nem a data", boa, Funcao.escolhe(d.listFiles()));
+        File nova = new File(d, "emulador-2.ZIP"); Files.copy(boa.toPath(), nova.toPath()); nova.setLastModified(2_000_000); assertEquals("de duas, a mais nova", nova, Funcao.escolhe(d.listFiles()));
+    }
     @Test public void nomes() {
         for (String n : new String[] {"emulador.zip", "Emulador.ZIP", "emulador (1).zip", "emulador-2.zip"}) assertTrue(n, Funcao.meuNome(n));
         for (String n : new String[] {"emulador.zip.part", "meu emulador.zip", "emulador.rar", "emulador-codigo.zip"}) assertFalse(n, Funcao.meuNome(n));

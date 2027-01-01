@@ -22,8 +22,8 @@ public final class PaginaFuncoes extends Activity {
         if (isFinishing() || isDestroyed()) return;
         LinearLayout c = Tela.paginaQuieta(this, "Adicionar funções", null), t = PUi.card(this);
         Funcao f = Funcoes.ligada();
-        PUi.add(t, PUi.body(this, "Um ZIP chamado emulador, posto em Forja/Adicionar funções, liga o emulador de reserva do Switch. Ele abre os jogos que ainda não têm receita para montar."), 0);
-        if (f == null) PUi.add(t, PUi.small(this, "1. Toque em Baixar o emulador. 2. Na página, toque em emulador.zip e em Baixar. 3. Volte ao Forja: ele acha o arquivo em Downloads, confere e põe na pasta certa."), 10);
+        PUi.add(t, PUi.body(this, "O ZIP do emulador, posto em Forja/Adicionar funções com qualquer nome, liga o emulador de reserva do Switch. Ele abre os jogos que ainda não têm receita para montar."), 0);
+        if (f == null) PUi.add(t, PUi.small(this, "1. Toque em Baixar o emulador. 2. Na página, toque no ZIP do emulador e em Baixar. 3. Volte ao Forja: ele acha o arquivo em Downloads, confere e põe na pasta certa."), 10);
         PUi.add(t, PUi.button(this, f == null ? "Baixar o emulador" : "Ver se há um mais novo", f == null ? PUi.Kind.PRIMARY : PUi.Kind.TONAL, v -> Funcoes.pagina(this)), 14);
         PUi.add(t, PUi.button(this, "Abrir a pasta", PUi.Kind.QUIET, v -> Forja.abrePasta(this, Funcoes.pasta())), 8);
         PUi.add(c, t, 12);

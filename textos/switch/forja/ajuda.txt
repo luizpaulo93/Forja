@@ -108,7 +108,7 @@ capitulo: cartao
 # Adicionar funções
 faz: Uma pasta onde você põe um arquivo ZIP e o app ganha uma função a mais, sem reinstalar. Hoje a função é o emulador de reserva do Switch, para os jogos que ainda não têm receita de montagem.
 quando: Um jogo de Switch aparece como sem receita e você quer tentar jogar assim mesmo.
-arquivos: O emulador.zip da página que o botão Baixar o emulador abre. E o que o Switch já pede: o prod.keys e o firmware do seu console.
+arquivos: O ZIP do emulador, da página que o botão Baixar o emulador abre. O nome do arquivo não importa. E o que o Switch já pede: o prod.keys e o firmware do seu console.
 melhor: Montar o jogo, quando há receita. É mais rápido e gasta menos bateria. O emulador de reserva é para o resto, e nem todo jogo abre nele.
 conferir: A página de um jogo sem receita mostra o botão Jogar.
 

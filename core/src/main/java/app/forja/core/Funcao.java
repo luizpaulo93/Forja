@@ -70,6 +70,20 @@ public final class Funcao {
     /** "emulador.zip", também com o "(1)" que o navegador põe quando baixa de novo */
     public static boolean meuNome(String n) { return n.toLowerCase(Locale.ROOT).matches("emulador[ _-]*(\\(\\d{1,2}\\)|\\d{1,2})?\\.zip"); }
 
+    /** Traz a lista e a assinatura de uma função, seja qual for o nome do arquivo. Se a assinatura vale, quem diz é {@link #nossa} */
+    public static boolean parece(File zip) {
+        try (ZipFile z = abre(zip)) { return z.getEntry(LISTA) != null && z.getEntry(ASSINATURA) != null; } catch (IOException | RuntimeException e) { return false; }
+    }
+    /** De vários arquivos, o ZIP que é a função: o mais novo dos que trazem a lista, e sem nenhum, o mais novo com o nome de costume, para dizer o que ele tem de errado. null: nenhum */
+    public static File escolhe(File[] l) {
+        if (l == null) return null;
+        File[] z = java.util.Arrays.stream(l).filter(f -> f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".zip")).toArray(File[]::new);
+        java.util.Arrays.sort(z, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
+        for (int i = 0; i < Math.min(z.length, 40); i++) if (parece(z[i])) return z[i];
+        for (File f : z) if (meuNome(f.getName())) return f;
+        return null;
+    }
+
     /** Confere o ZIP inteiro e o abre em destino/marca. O que já estava aberto e confere é usado como está */
     public static Funcao instala(File zip, File destino, PublicKey chave, String... abis) throws IOException {
         try (ZipFile z = abre(zip)) {
