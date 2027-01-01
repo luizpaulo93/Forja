@@ -80,6 +80,7 @@ public final class Tutorial extends Activity {
         c.p("Copiar do computador", "Ligue o aparelho pelo cabo USB, toque na notificação de USB do Android e escolha Transferir arquivos. No computador, abra a memória interna e a pasta Forja.");
 
         c = novo("cartao", COMECAR, "storage", "Aparelho ou cartão SD", "Tudo no cartão, ou cada console num lugar", false);
+        c.p("Onde o app salva", "Tudo fica na memória interna: saves, pontos de retorno, jogos de Switch montados, BIOS, chaves e downloads. Nada vai para o cartão SD sem você escolher, e em Ajustes, Aparelho ou cartão SD, o botão Salvar tudo na memória interna traz de volta o que estiver nele.");
         c.p("Os dois ao mesmo tempo", "O app abre os jogos da pasta Forja do aparelho e da pasta Forja do cartão SD, juntos na mesma lista. Um jogo que está nos dois lugares aparece uma vez só.");
         c.p("Tudo para o cartão, com um toque", "Em Ajustes, Aparelho ou cartão SD, toque em Passar tudo para o cartão SD. O app cria as pastas no cartão, mostra antes o que vai, copia e confere. Vão os jogos, os saves, a BIOS, as chaves e os jogos de Switch montados.", "Abrir agora", (t, v) -> t.startActivity(new Intent(t, PaginaLugar.class)));
         c.p("Se parar no meio", "Pode ser o app fechado, a bateria que acabou ou o cartão que saiu: ao abrir o Forja, a passagem continua de onde parou, também no meio de um arquivo grande. Um jogo só ganha o lugar novo depois de inteiro e conferido, e o de antes continua funcionando. Com a tela apagada ela segue. Se foi você que cancelou, toque em Continuar, na tela inicial.");
@@ -88,7 +89,7 @@ public final class Tutorial extends Activity {
         c.p("Ter o espaço de volta", "Depois de passar, o app pergunta se você quer apagar as cópias que ficaram. Ele só apaga o que está igual no outro lugar. Para decidir depois, toque em Avançado e em Liberar espaço.");
         c.p("Saves diferentes nos dois lugares", "Vale o mais recente, e os dois ficam guardados.");
         c.p("O que fica no aparelho", "Só o app, os ajustes, as capas e os sombreadores prontos do Wii e do GameCube, que ele lê o tempo todo.");
-        c.p("Se o cartão sair ou falhar", "Os jogos dele somem da lista e voltam com ele. Se Sistema também está no cartão, o app avisa e espera. Um cartão com defeito, ou que não aceita gravar, para a cópia: o app diz o motivo e nada muda. Não tire o cartão com um jogo aberto.");
+        c.p("Se o cartão sair ou falhar", "Os jogos dele somem da lista e voltam com ele. Os saves de Switch que estavam nele voltam sozinhos para a memória interna, com o mais recente de cada jogo. Se a pasta Forja inteira está no cartão, toque em Usar a memória interna, na tela inicial. Quando o cartão volta, os saves mais novos dele entram sozinhos. Um cartão com defeito, ou que não aceita gravar, para a cópia: o app diz o motivo e nada muda. Não tire o cartão com um jogo aberto.");
         c.p("Voltar para o aparelho", "Na mesma página, toque em Trazer tudo para o aparelho.");
 
         c = novo("bios", PRECISA, "memory", "A BIOS do PS2", "Tirada do seu console, uma vez só", true);
