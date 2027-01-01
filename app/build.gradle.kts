@@ -3,7 +3,7 @@ plugins {
 }
 
 // Versão do Forja: gradle -Pversao=0.1.0 -Pcodigo=1
-val versao = providers.gradleProperty("versao").orElse("0.1.26")
+val versao = providers.gradleProperty("versao").orElse("0.1.26.1")
 val codigo = providers.gradleProperty("codigo").orElse("1")
 
 android {
