@@ -209,6 +209,13 @@ def azul(f):
     """O meio do quadrado que a prova de Wii põe onde o ponteiro está, de 0 a 1 na imagem"""
     im, (a, b, c, d) = quadro(f); p = [(x, y) for x in range(a, c, 6) for y in range(b, d, 6) if (lambda q: q[0] < 40 and q[1] > 170 and q[2] > 225)(im.getpixel((x, y)))]
     return p and (round((sum(x for x, _ in p) / len(p) - a) / (c - a), 2), round(sum(y for _, y in p) / len(p) / d, 2))
+def aponta(x, y, nome):
+    """O dedo fica na tela até o jogo andar 64 quadros: a mão do Wii Remote leva um tempo do jogo para chegar lá, e o Android virtual às vezes desenha um quadro por segundo"""
+    a = conta(tira(nome + "-antes")); t = time.time(); sh(f"input motionevent DOWN {x} {y}"); sh(f"input motionevent MOVE {x + 4} {y}")
+    while True:
+        time.sleep(4); f = tira(nome)
+        if conta(f) >= a + 16 or time.time() - t > 110: break
+    sh(f"input motionevent UP {x + 4} {y}"); diz(f"      {nome}: {(conta(f) - a) * 4} quadros em {time.time() - t:.0f} s"); return f
 def acesos(f): return "".join(l for i, l in enumerate("ABDC") if min(ponto(f, 200 + i * 80, 200)) > 180)
 def meta(p): return f"/data/data/{PAC}/files/{p}"
 def do_app(c): return sh(f"su 0 sh -c '{c}'", ok=False) or sh(f"run-as {PAC} sh -c '{c}'", ok=False)
@@ -253,10 +260,10 @@ def dolphin(parte):
         if nome == "wii":
             adb("emu", "sensor", "set", "acceleration", "0:0:9.81"); time.sleep(4); im, (e, _, d, _) = quadro(fb); v = []   # o aparelho deitado, como um Wii Remote parado
             for x in (.30, .65):
-                X = int(e + x * (d - e)); p = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 15000"]); time.sleep(13); f = tira(f"wii-ponteiro-{int(x * 100)}"); p.wait(); v.append(azul(f)); diz(f"      ponteiro em {x} 0.5: a prova o vê em {v[-1]}")
+                X = int(e + x * (d - e)); f = aponta(X, H // 2, f"wii-ponteiro-{int(x * 100)}"); v.append(azul(f)); diz(f"      ponteiro em {x} 0.5: a prova o vê em {v[-1]}")
             if not all(v) or not .2 < v[1][0] - v[0][0] < .5: falhas.append("wii: o ponteiro não segue o dedo")
             # em pé, um pouco torto, como no colo: o ponteiro tem de ficar no mesmo lugar
-            adb("emu", "sensor", "set", "acceleration", "3:9:2"); time.sleep(6); X = int(e + .65 * (d - e)); p = subprocess.Popen(["adb", "shell", f"input swipe {X} {H // 2} {X + 4} {H // 2} 15000"]); time.sleep(13); f = tira("wii-ponteiro-em-pe"); p.wait(); w = azul(f)
+            adb("emu", "sensor", "set", "acceleration", "3:9:2"); time.sleep(6); X = int(e + .65 * (d - e)); f = aponta(X, H // 2, "wii-ponteiro-em-pe"); w = azul(f)
             diz(f"      com o aparelho em pé: a prova o vê em {w}")
             if not w or not v[1] or max(abs(w[i] - v[1][i]) for i in (0, 1)) > .05: falhas.append("wii: o ponteiro foge com o aparelho em pé")
             adb("emu", "sensor", "set", "acceleration", "0:9.81:0")   # em pé de novo
