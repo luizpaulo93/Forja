@@ -76,7 +76,7 @@ public final class ComCelular {
     private static void linhas(Activity a, LinearLayout c, Console k, String chave, String nome, Runnable refaz) {
         Escolha e = escolha(a, k, chave, nome);
         boolean completo = completo(a, k, chave, perfil(k, chave, nome));
-        Tela.linha(c, "motion", TITULO, completo ? "Ele fica deitado, com os botões deste console. Use o Forja Controle, no mesmo Wi-Fi" : "Ele vira o controle, com giroscópio e botões. Use o Forja Controle, no mesmo Wi-Fi", null).toggle(a, e != null, (x, liga) -> {
+        Tela.linha(c, "motion", TITULO, completo ? "Ele fica deitado, com os botões deste console. Use o Forja Controle, no mesmo Wi-Fi" : "Ele vira o controle, com giroscópio e botões. Use o Forja Controle, no mesmo Wi-Fi", null).toggle(c.getContext(), e != null, (x, liga) -> {
             opcoes(a, k).escreve(chave, CELULAR, liga ? "1" : null);
             refaz.run();
         });
@@ -99,17 +99,19 @@ public final class ComCelular {
     public static void noMenu(Activity a, Console k, String chave, String nome, Runnable mudou) {
         if (chave == null || chave.isEmpty()) return;
         if (escolha(a, k, chave, nome) == null) { opcoes(a, k).escreve(chave, CELULAR, "1"); mudou.run(); return; }
-        LinearLayout c = new LinearLayout(a);
+        // os jogos destes consoles usam o tema do motor deles, sem as cores do Forja
+        Context tema = k == Console.SNES || k == Console.N64 || k == Console.SWITCH ? a : Abertura.escuro(a);
+        LinearLayout c = new LinearLayout(tema);
         c.setOrientation(LinearLayout.VERTICAL);
         boolean[] mexeu = {false};
         Runnable[] monta = {null};
         monta[0] = () -> { c.removeAllViews(); linhas(a, c, k, chave, nome, () -> { mexeu[0] = true; monta[0].run(); }); };
         monta[0].run();
-        new Sheet(a).setTitle(TITULO).setView(c).setPositiveButton("Pronto", null).setOnDismissListener(d -> { if (mexeu[0]) mudou.run(); }).show();
+        new Sheet(tema).setTitle(TITULO).setView(c).setPositiveButton("Pronto", null).setOnDismissListener(d -> { if (mexeu[0]) mudou.run(); }).show();
     }
 
     private interface Poe { void poe(int qual); }
     private static void escolhe(Activity a, LinearLayout c, String icone, String titulo, String[] nomes, int agora, Poe p, Runnable refaz) {
-        Tela.linha(c, icone, titulo, nomes[agora], x -> new Sheet(a).setTitle(titulo).setSingleChoiceItems(nomes, agora, (q, w) -> { p.poe(w); q.dismiss(); refaz.run(); }).setNegativeButton("Cancelar", null).show());
+        Tela.linha(c, icone, titulo, nomes[agora], x -> new Sheet(c.getContext()).setTitle(titulo).setSingleChoiceItems(nomes, agora, (q, w) -> { p.poe(w); q.dismiss(); refaz.run(); }).setNegativeButton("Cancelar", null).show());
     }
 }

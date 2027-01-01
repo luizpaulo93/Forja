@@ -25,14 +25,18 @@ def no_menu(nome):
     volta(); time.sleep(1); foto(nome + "-menu"); return toca(LINHA, espera=3)
 def liga(nome, desenho):
     if not certo(f"{nome}: a linha está no menu do jogo", no_menu(nome)): return None
-    foto(nome + "-espera"); certo(f"{nome}: o jogo diz que espera o celular", any("Esperando o celular" in x for x in textos()))
+    foto(nome + "-espera"); viu = False
+    for _ in range(8):   # no Android virtual o N64 é lento, baixa a qualidade sozinho e reabre o jogo no mesmo ponto
+        if any("Esperando o celular" in x for x in textos()): viu = True; break
+        time.sleep(1)
+    certo(f"{nome}: o jogo diz que espera o celular", viu)
     c = entra(1, nome)
     if c: certo(f"{nome}: o celular mostra o desenho {desenho}: {c.desenho}", c.desenho == desenho); foto(nome + "-ligado")
     return c
 def desliga(nome, proc, c):
     """A linha de novo abre as escolhas; desligado, o celular é avisado e o jogo continua"""
     no_menu(nome + "-sai"); foto(nome + "-escolhas"); certo(f"{nome}: as escolhas abrem", any("Celulares" == x for x in textos()))
-    toca("Celular como controle", False, 2); toca("Pronto|PRONTO", False, 4); foto(nome + "-desligado")
+    toca("Ele fica deitado.*|Ele vira o controle.*", False, 2); toca("Pronto|PRONTO", False, 4); foto(nome + "-desligado")
     c.fim = True; time.sleep(.5); d = C.Celular("outro"); certo(f"{nome}: desligado, o jogo não responde mais", not d.acha(4)); jogo_na_tela(proc)
 def sai_do_jogo(proc): sh("input keyevent 3"); time.sleep(6); sh(f"am kill {PAC}; kill -9 $(pidof {PAC}:{proc})", ok=False); time.sleep(2)
 
@@ -77,9 +81,16 @@ def wiiu():
     sai_do_jogo("wiiu")
 def ps2():
     """Sem BIOS de verdade nenhum jogo de PS2 anda aqui: vê só o menu, a conversa com o celular e se o núcleo aguenta os botões"""
-    recomeca(); toca("PS2", False, 5)
-    if not toca("God of War.*, PlayStation 2", espera=4): return
-    toca("Jogar", False, 25); c = liga("ps2", 7)
+    def abre():
+        recomeca(); toca("PS2", False, 5); return toca("God of War.*, PlayStation 2", espera=4) and toca("Jogar", False, 25)
+    if not abre(): return
+    # os recompiladores do motor usam instruções que o tradutor do Android virtual não tem, e o processo cai: aqui ele interpreta, e fica vivo para o menu
+    if not vivo(PAC + ":ps2"):
+        import html, shlex; P = f"/data/data/{PAC}/shared_prefs/ARMSX2.xml"; x = sh(f"cat {P}"); m = re.search(r'(<string name="config.global">)(.*?)(</string>)', x, re.S)
+        k = json.loads(html.unescape(m[2])) if m else {}; k.update(vu1ThreadChoice=2, recEE=False, recIOP=False, recVU0=False, recVU1=False, enableFastmem=False); v = '<string name="config.global">' + html.escape(json.dumps(k)) + "</string>"
+        x = x[:m.start()] + v + x[m.end():] if m else x.replace("</map>", v + "</map>"); open("/tmp/a.xml", "w").write(x); adb("push", "/tmp/a.xml", "/data/local/tmp/a.xml"); sh(f"am force-stop {PAC}; cat /data/local/tmp/a.xml > {P}"); abre()
+        diz(f"ps2 interpretado: {'vivo' if vivo(PAC + ':ps2') else 'caiu'}")
+    c = liga("ps2", 7)
     if c:
         aperta(c, "ps2-botoes", tira, b="A ZR clique2 cima", x=1, x2=-1); jogo_na_tela("ps2"); desliga("ps2", "ps2", c)
     sai_do_jogo("ps2")
