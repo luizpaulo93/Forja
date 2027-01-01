@@ -58,7 +58,7 @@ try:
     a.sh(f"rm '{PASTA}'/*.zip")   # a pessoa pode apagar o ZIP
     for vez in (1, 2):
         jogo("Jogo de Prova"); a.confere(f"com-funcao-{vez}", "Emular", "Ainda não há receita"); a.toca("Emular", False, 10)
-        a.foto(f"aberto-{vez}"); l = prova(); [certo(f"aberto {vez}: {x}", any(x in y for y in l)) for x in ("Prova de Jogo de Prova", "0100ABCDABC00000", "87 KB", "chaves: sim", f"vez {vez}")]; certo("num processo só dela", vivo()); c = cor(); certo(f"a tela vem do código nativo {c}", c[0] < 200 and abs(c[0] - 0x80) < 12 and c[1] < 60 and abs(c[2] - 0xA0) < 12)
+        a.foto(f"aberto-{vez}"); l = prova(); [certo(f"aberto {vez}: {x}", any(x in y for y in l)) for x in ("Prova de Jogo de Prova", "0100ABCDABC00000", "87 KB", "chaves: sim", "prioridade -8 em ForjaProvaLinha", f"vez {vez}")]; certo("num processo só dela", vivo()); c = cor(); certo(f"a tela vem do código nativo {c}", c[0] < 200 and abs(c[0] - 0x80) < 12 and c[1] < 60 and abs(c[2] - 0xA0) < 12)
         q = quadro(); time.sleep(4); r = quadro(); certo(f"o jogo anda: {q} e depois {r}", r > q > 0)
         sai(); certo("o processo acabou com o jogo", not vivo()); certo("voltou à biblioteca", any("Jogo de Prova" in t for t in a.textos())); certo("saída por bem: sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
     certo("o save ficou", a.sh(f"cat {X}/funcoes-dados/saves/0100ABCDABC00000/user/vezes.txt", ok=False).strip() == "2"); a.abre(25); s = a.sh(f"find {RAIZ}/Saves | grep 'Jogo de Prova'", ok=False); certo("e entrou no histórico de saves", bool(s.strip())); diz("      " + s.replace("\n", " "))

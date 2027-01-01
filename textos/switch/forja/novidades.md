@@ -6,6 +6,7 @@
 - Troque a versão ou ponha mais arquivos do jogo (atualização, DLC, mod ou tradução), e o Montar volta. Um jogo que já está montado continua abrindo até a montagem nova ficar pronta.
 - O jogo montado e o jogo emulado têm cada um o seu save: o progresso de um não aparece no outro.
 - É uma prova: nem todo jogo abre, e ele foi pensado para aparelhos com placa Adreno. As chaves e o firmware são os do seu console, da pasta Sistema.
+- No menu do emulador, o ≡ no alto da tela, dá para escolher o jeito de rodar (como o Eden vem, do Forja ou rápido, em teste) e medir o desempenho por 1 minuto: média, 1% pior e o quadro mais demorado.
 - Os saves feitos no emulador de reserva entram no histórico e na sincronização, como os outros.
 
 ## Forja 0.1.26.1

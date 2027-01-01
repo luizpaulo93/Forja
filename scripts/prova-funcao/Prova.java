@@ -42,6 +42,19 @@ public final class Prova implements Emulador, SurfaceHolder.Callback {
         tela.addView(diz);
         if (j.nome.contains("Trava")) relogio.postDelayed(Prova::trava, 2500);
         passo.run();
+        prioridade();
+    }
+    /** O Android deixa um processo de app dar a uma linha sua a prioridade do que desenha a tela, e ler o nome das linhas: é disso que uma função de verdade precisa */
+    private static void prioridade() {
+        int[] qual = {0};
+        Thread t = new Thread(() -> { synchronized (qual) { qual[0] = android.os.Process.myTid(); qual.notifyAll(); } try { Thread.sleep(1500); } catch (InterruptedException e) { } }, "ForjaProvaLinha");
+        t.start();
+        try {
+            synchronized (qual) { while (qual[0] == 0) qual.wait(); }
+            android.os.Process.setThreadPriority(qual[0], android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY);
+            String nome = new String(Files.readAllBytes(new File("/proc/self/task/" + qual[0] + "/comm").toPath())).trim();
+            android.util.Log.i("ForjaProva", "prioridade " + android.os.Process.getThreadPriority(qual[0]) + " em " + nome);
+        } catch (Exception e) { android.util.Log.i("ForjaProva", "prioridade: " + e); }
     }
     private final Runnable passo = new Runnable() {
         @Override public void run() {
