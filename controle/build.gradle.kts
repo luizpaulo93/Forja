@@ -1,7 +1,7 @@
 // Forja Controle: só a tela que faz do celular um controle, num APK pequeno para quem não quer o Forja inteiro no celular
 plugins { alias(libs.plugins.android.application) }
 
-val versao = providers.gradleProperty("versao").orElse("0.1.25")
+val versao = providers.gradleProperty("versao").orElse("0.1.26")
 val codigo = providers.gradleProperty("codigo").orElse("1")
 
 android {
