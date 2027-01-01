@@ -1,3 +1,7 @@
+## Forja 0.1.26.1
+
+- Corrigido: o jogo de Wii fechava sozinho quando um celular entrava pelo navegador, no controle por IP. Só isso mudou.
+
 ## Forja 0.1.26
 
 - Controle por IP: o iPhone e o Android viram controle pelo navegador, sem instalar nada e sem internet. Em Ajustes, Controles, ligue a chave do Switch, do Wii ou do Wii U. Cada jogo desse console abre com um endereço e um código QR: aponte a câmera do celular para o código, ou escreva o endereço no navegador. Até quatro celulares: cada um que entra abre o lugar do próximo jogador, e ninguém troca de número.
