@@ -99,7 +99,6 @@ class JogoDolphin : EmulationActivity() {
         if (isDestroyed || saindo) return@Runnable
         val antes = Controles.quantos; val quem = Controles.quem
         Controles.aplica()
-        Movimento.refeitos()
         // o Android avisa também quando a tela gira ou uma caneta chega perto. Os botões da tela, feitos de novo, soltariam o que está apertado e a mira
         if (Controles.quem != quem) { fragmento()?.refreshInputOverlay(); Movimento.registra() }
         if (Controles.quantos > antes) avisa(if (Controles.quantos == 1) "Controle ligado" else "Controle ligado. Agora são ${Controles.quantos} jogadores")
@@ -235,11 +234,6 @@ class JogoDolphin : EmulationActivity() {
         }.also { addContentView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(10) }) }
         botaoNunchuk?.text = t
         botaoNunchuk?.visibility = if (t == null || menuAberto) View.GONE else View.VISIBLE
-    }
-    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { Movimento.mexeu(event); return super.dispatchGenericMotionEvent(event) }
-    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
-        if (event.getToolType(0) != android.view.MotionEvent.TOOL_TYPE_MOUSE) Movimento.tocou(event)
-        return super.dispatchTouchEvent(event)
     }
 
     /** O Android pode encerrar o app daqui em diante, então o ponto é guardado já */

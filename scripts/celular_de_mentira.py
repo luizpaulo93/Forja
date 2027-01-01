@@ -73,7 +73,7 @@ class Jogo:
     """O outro lado: espera um celular, aceita e conta o que ele manda"""
     def __init__(self, desenho=0, porta=47813):
         self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); self.s.bind(("0.0.0.0", porta)); self.s.settimeout(.2)
-        self.sorteado = os.urandom(8); self.desenho = desenho; self.v = None; self.aceita = False; self.codigo = ""; self.nome = ""; self.pacotes = 0; self.maus = 0; self.botoes = 0; self.vistos = 0; self.medida = None; self.eixo = (0, 0); self.fim = False; self.tchau = False
+        self.sorteado = os.urandom(8); self.desenho = desenho; self.v = None; self.de = None; self.fechado = 0; self.aceita = False; self.codigo = ""; self.nome = ""; self.pacotes = 0; self.maus = 0; self.botoes = 0; self.vistos = 0; self.medida = None; self.eixo = (0, 0); self.fim = False; self.tchau = False
         threading.Thread(target=self.anda, daemon=True).start()
     def anda(self):
         vivo = 0; de = None
@@ -81,14 +81,19 @@ class Jogo:
             if self.v and de and time.time() - vivo > .5: vivo = time.time(); m = pac(VIVO, bytes([1, self.desenho]) + bytes(8)); self.s.sendto(m + selo(self.v, m), de)
             try: p, q = self.s.recvfrom(600)
             except socket.timeout: continue
-            t = p[4]
+            t = p[4]; self.de = q
+            if time.time() < self.fechado: continue   # entre um jogo e outro, ninguém responde
             if t == PROCURA: self.s.sendto(pac(ACHEI, self.sorteado + txt("Tablet de teste") + txt("Jogo de teste")), q)
             elif t == PEDE:
                 quem, vez = p[5:13], p[13:21]; self.nome = p[22:22 + p[21]].decode(); self.codigo = codigo(quem, self.sorteado, vez)
                 if not self.aceita: self.s.sendto(pac(ESPERA), q); continue
-                k = b"0123456789abcdef"; self.v = da_vez(k, self.sorteado, vez); de = q; m = pac(ACEITO, bytes([1, self.desenho, 1]) + k); self.s.sendto(m + selo(self.v, m), q)
+                k = b"0123456789abcdef"; self.v = da_vez(k, self.sorteado, vez); de = q; conhecido = selo(self.v, p[:-8]) == p[-8:]; m = pac(ACEITO, bytes([1, self.desenho, 0]) if conhecido else bytes([1, self.desenho, 1]) + k); self.s.sendto(m + selo(self.v, m), q)
             elif t == MEXE and self.v:
                 if selo(self.v, p[:-8]) != p[-8:]: self.maus += 1; continue
                 self.pacotes += 1; n, b, x, y, c, t0 = struct.unpack(">iibbbq", p[5:24]); self.botoes = b; self.vistos |= b; self.eixo = (x / 127, y / 127)
                 if c: v = struct.unpack(">i6h", p[24 + 16 * (c - 1):24 + 16 * c]); self.medida = [a / (400 if i < 3 else 900) for i, a in enumerate(v[1:])]
             elif t == TCHAU: self.tchau = True
+    def outro(self, desenho):
+        """Este jogo fecha, e três segundos depois abre outro, com um número sorteado novo. Daí só entra quem já era conhecido"""
+        m = pac(TCHAU, bytes(8)); v = self.v; self.v = None; self.s.sendto(m + selo(v, m), self.de); self.fechado = time.time() + 3
+        self.sorteado = os.urandom(8); self.desenho = desenho

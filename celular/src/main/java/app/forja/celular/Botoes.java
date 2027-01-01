@@ -77,10 +77,13 @@ final class Botoes extends View {
         float w = getWidth(), h = getHeight(), m = w / 2, g = d(14);
         if (w == 0 || h == 0 || desenho < 0) return;
         if (desenho == SWITCH) {
-            barra("L", C, g, h * .02f, m - g / 2, h * .11f); barra("R", app.forja.core.celular.Recado.Z, m + g / 2, h * .02f, w - g, h * .11f);
-            alavanca(m, h * .27f, Math.min(w * .22f, h * .12f));
-            bola("−", MENOS, w * .14f, h * .45f, d(26)); bola("Centro", CENTRALIZA, m, h * .45f, d(30)); bola("+", MAIS, w * .86f, h * .45f, d(26));
-            float r = Math.min(w * .14f, h * .075f), cy = h * .7f, k = r * 1.75f;
+            // de cima para baixo, como num Joy-Con destacado: os ombros, o + , as quatro letras e o direcional, que fica no polegar e anda nos menus
+            float t = (w - 5 * g) / 4;
+            barra("ZL", ZL, g, h * .01f, g + t, h * .085f); barra("L", C, 2 * g + t, h * .01f, 2 * g + 2 * t, h * .085f);
+            barra("R", app.forja.core.celular.Recado.Z, 3 * g + 2 * t, h * .01f, 3 * g + 3 * t, h * .085f); barra("ZR", ZR, 4 * g + 3 * t, h * .01f, w - g, h * .085f);
+            bola("−", MENOS, w * .13f, h * .16f, d(25)); bola("+", MAIS, w * .87f, h * .16f, d(25));
+            alavanca(m, h * .78f, Math.min(w * .32f, h * .17f)); bola("Clique", CLIQUE, w * .89f, h * .95f, d(25));
+            float r = Math.min(w * .13f, h * .07f), cy = h * .36f, k = r * 1.75f;
             bola("X", UM, m, cy - k, r); bola("Y", DOIS, m - k, cy, r); bola("A", A, m + k, cy, r); bola("B", B, m, cy + k, r);
         } else if (desenho == WII_NUNCHUK) {
             alavanca(w * .3f, h * .14f, Math.min(w * .22f, h * .11f));

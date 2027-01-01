@@ -100,7 +100,7 @@ public final class TelaControle extends Activity {
         boolean ligado = e == Controle.Estado.LIGADO;
         jogo.setVisibility(ligado ? View.VISIBLE : View.GONE); espera.setVisibility(ligado ? View.GONE : View.VISIBLE);
         if (ligado) {
-            quem.setText("Jogador " + k.jogador() + (a == null ? "" : " em " + a.aparelho) + "\nTopo do celular para a tela. O volume também é o B" + (ligacao.temGiro ? "" : ". Este celular não tem giroscópio, então a mira não anda"));
+            quem.setText("Jogador " + k.jogador() + (a == null ? "" : " em " + a.aparelho) + (k.desenho() == Recado.SWITCH ? "\nControle do Switch. Nos menus, use o direcional" : "\nTopo do celular para a tela. O volume também é o B") + (ligacao.temGiro ? "" : ". Este celular não tem giroscópio, e o jogo só recebe a força"));
             botoes.desenho(k.desenho());
             return;
         }

@@ -161,4 +161,40 @@ public class CelularTest {
         for (int i = 0; i < 60; i++) n.sensores(t[0] + i * 8 * MS, m);
         assertArrayEquals(new float[] {0, 0, G, 0, 0, 0}, m, 0.1f);
     }
+
+    /** A mesma mão, com um Wii Remote e com um celular: o que o controle marcaria, nos eixos dele, e o mesmo visto do celular de lado (1, na mão direita; -1, na esquerda) */
+    private static float[] controle(double t) {   // dança: o braço gira e acelera em todos os eixos
+        double a = 1.1 * Math.sin(5 * t) + 0.6 * Math.sin(8.3 * t), b = 0.9 * Math.sin(6.1 * t + 1);
+        return new float[] {(float) (G * Math.sin(b) + 9 * Math.sin(9 * t)), (float) (G * Math.cos(b) * Math.sin(a) + 11 * Math.cos(7 * t)), (float) (G * Math.cos(b) * Math.cos(a) + 8 * Math.sin(11 * t)), (float) (5 * Math.cos(5 * t)), (float) (4 * Math.sin(6 * t)), (float) (3 * Math.cos(4 * t))};
+    }
+    private static float[] noCelular(float[] w, int lado) { return new float[] {lado * w[2], w[1], -lado * w[0], lado * w[5], w[4], -lado * w[3]}; }
+    private static float[] anda(Pegada p, double[] t, double segundos, java.util.function.DoubleFunction<float[]> f, boolean vista, float[] pontos) {
+        float[] m = null;
+        for (int i = 0; i < segundos * 250; i++) { m = f.apply(t[0]); if (pontos != null) Arrays.fill(pontos, 0.5f); p.arruma((long) ((t[0] += 0.004) * 1e9), m, pontos, vista); }
+        return m;
+    }
+
+    @Test public void naDancaOCelularDeLadoEUmWiiRemote() {
+        float[] solto = {0, 0, G, 0, 0, 0};
+        for (int lado : new int[] {1, -1}) {
+            Pegada p = new Pegada(); double[] t = {0}; float[] pontos = new float[6];
+            // o menu: apontando, tudo passa como é
+            assertArrayEquals(solto, anda(p, t, 2, x -> solto.clone(), true, pontos), 0); assertEquals(0.5f, pontos[0], 0);
+            // o braço solto, esperando a música
+            assertArrayEquals(solto, anda(p, t, 2, x -> noCelular(solto, lado), false, pontos), 0.01f); assertEquals(lado, p.lado()); assertEquals("sem ponteiro", 0, pontos[2], 0);
+            double pior = 0;
+            for (int i = 0; i < 60 * 250; i++) {
+                float[] w = controle(t[0]), m = noCelular(w, lado); p.arruma((long) ((t[0] += 0.004) * 1e9), m, pontos, i % 500 < 250);
+                for (int k = 0; k < 6; k++) pior = Math.max(pior, Math.abs(w[k] - m[k]));
+            }
+            assertTrue("um minuto de dança, longe " + pior, pior < 0.01);
+            // uma pose de dois segundos com a palma para fora, e a dança continua igual
+            anda(p, t, 2, x -> noCelular(new float[] {0, 0, -G, 0, 0, 0}, lado), false, pontos); assertEquals(lado, p.lado());
+            // acabou a música: apontar traz o ponteiro de volta
+            assertArrayEquals(solto, anda(p, t, 2.5, x -> solto.clone(), true, pontos), 0); assertEquals(0, p.lado()); assertEquals(0.5f, pontos[0], 0);
+        }
+        // quem dança segurando com a tela para cima, como um Wii Remote, já está certo
+        Pegada p = new Pegada(); double[] t = {0}; anda(p, t, 2, x -> solto.clone(), true, null);
+        for (int i = 0; i < 2500; i++) { float[] w = controle(t[0]), m = w.clone(); p.arruma((long) ((t[0] += 0.004) * 1e9), m, null, false); assertArrayEquals(w, m, 0.01f); }
+    }
 }

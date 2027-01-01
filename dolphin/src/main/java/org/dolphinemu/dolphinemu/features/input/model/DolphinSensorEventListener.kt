@@ -477,7 +477,7 @@ class DolphinSensorEventListener : SensorEventListener {
         for (sensorDetails in sensorDetails) {
             sensorDetails.axisNames.forEach { axisNames.add(it) }
         }
-        if (rotateCoordinatesForScreenOrientation) axisNames.addAll(app.forja.dolphin.Movimento.EIXOS)   // Forja: os jogadores da câmera
+        if (rotateCoordinatesForScreenOrientation) axisNames.addAll(app.forja.dolphin.Movimento.EIXOS)   // Forja: quem joga com o celular
         return axisNames.toArray(arrayOf())
     }
 

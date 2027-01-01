@@ -730,7 +730,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Qualidade.abre(this, id);   // o nível de Qualidade do jogo, nos ajustes que as linhas abaixo leem
         Qualidade.env(this, id, env);
         ScreenMode.env(this, id, env);   // Console mode (DM_OPMODE) for a game whose Resolution does not set it
-        if (MovimentoSwitch.ativo()) { env.removeIf(l -> l.startsWith("DM_OPMODE=")); env.add("DM_OPMODE=1"); }   // Forja: longe do aparelho, na frente da câmera, o jogo está na TV; no modo portátil o Joy-Con fica preso nele
+        if (MovimentoSwitch.ativo()) { env.removeIf(l -> l.startsWith("DM_OPMODE=")); env.add("DM_OPMODE=1"); }   // Forja: com o celular na mão, longe do aparelho, o jogo está na TV; no modo portátil o Joy-Con fica preso nele
         ResScale.env(this, id, env);   // Resolution scale (DM_RES_SCALE) when it is not 1x
         dev.peanuts.companion.Companion.env(this, id, env);   // companions off (PN_COMPANION=off) when the title's Second screen is Off
         dev.peanuts.amiibo.AmiiboSwitch.env(this, id, env);   // amiibo (PN_AMIIBO=1) only for a game the player turned it on for (#582); any other keeps hle_sdk16.c's nfc and nfp
@@ -1706,7 +1706,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         order = new PadOrder(new PadOrder.Host() {
             @Override public int add(PadOrder.Pad p) { if (MovimentoSwitch.ajuda(p.id)) return Math.max(0, Native.devicePlayer(MovimentoSwitch.de(p.id))); padSetup(p.id); int pl = Native.deviceAdded(p.id, p.name, false); if (pl >= 0) padConnected(p.id); return pl; }
             @Override public int first(PadOrder.Pad p) {
-                if (MovimentoSwitch.ativo()) return Native.devicePlayer(MovimentoSwitch.de(p.id));   // Forja: quem está na câmera continua o primeiro
+                if (MovimentoSwitch.ativo()) return Native.devicePlayer(MovimentoSwitch.de(p.id));   // Forja: quem está com o celular continua o primeiro
                 int pl = Native.deviceFirst(p.id, p.name);
                 if (pl == 0 && rumble != null) rumble.reroute(pads);   // two players traded devices: each gets its device's vibrator
                 return pl;
@@ -1962,7 +1962,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void fitOrientation() {
         int side = Prefs.rotation(this);
-        int want = MovimentoSwitch.ativo() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE   // a pessoa na câmera joga de longe: a tela não vira para a vertical
+        int want = MovimentoSwitch.ativo() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE   // quem usa o celular joga de longe: a tela não vira para a vertical
                 : !orientationFixed() ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                 : side == Prefs.ROTATION_FIXED ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE   // #899: one side, the sensor never flips it
                 : side == Prefs.ROTATION_REVERSE ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE

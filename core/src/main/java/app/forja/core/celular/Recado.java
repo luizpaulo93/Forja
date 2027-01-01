@@ -34,7 +34,7 @@ public final class Recado {
     static final float POR_FORCA = 400, POR_GIRO = 900;   // 81 m/s² e 36 rad/s cabem em 16 bits
 
     /** Os botões, um bit cada. Cada console dá a eles o nome dele */
-    public static final int A = 1, B = 2, UM = 4, DOIS = 8, MENOS = 16, MAIS = 32, CASA = 64, CIMA = 128, BAIXO = 256, ESQUERDA = 512, DIREITA = 1024, C = 2048, Z = 4096, CENTRALIZA = 8192;
+    public static final int A = 1, B = 2, UM = 4, DOIS = 8, MENOS = 16, MAIS = 32, CASA = 64, CIMA = 128, BAIXO = 256, ESQUERDA = 512, DIREITA = 1024, C = 2048, Z = 4096, CENTRALIZA = 8192, ZL = 16384, ZR = 32768, CLIQUE = 65536;
 
     /** Os desenhos de botões que o jogo pede ao celular */
     public static final int WII = 0, WII_NUNCHUK = 1, WIIU = 2, SWITCH = 3;

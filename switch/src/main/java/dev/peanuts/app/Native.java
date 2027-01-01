@@ -30,7 +30,7 @@ final class Native {
         loaded = titleId;
     }
 
-    /** Forja: com a câmera, o mesmo motor com Joy-Con (nativo/switch). O nome de dentro dele é o do oficial, então a nxlaunch e o jogo se ligam a ele */
+    /** Forja: com o celular, o mesmo motor com Joy-Con (nativo/switch). O nome de dentro dele é o do oficial, então a nxlaunch e o jogo se ligam a ele */
     static void motor() { System.loadLibrary(MovimentoSwitch.ativo() ? "nxhost_movimento" : "nxhost"); System.loadLibrary("nxlaunch"); }
 
     /** Starts nxhost_main(args) on a thread with an 8 MB stack after setting env (KEY=VALUE) and sending stdout / stderr to logPath. 0 = started. */

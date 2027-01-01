@@ -85,7 +85,7 @@ def acha(alvo, rola=True):
 ABAS = ("Todos", "Switch", "Wii U", "PS2", "Wii", "GameCube", "N64", "SNES")
 
 
-SETORES = ("Começar", "O que cada console precisa", "Pôr jogos", "Atualizações, DLC, traduções e mods", "Saves e jogar em dois aparelhos", "Qualidade e desempenho", "Controles e câmera", "Resolver problemas")
+SETORES = ("Começar", "O que cada console precisa", "Pôr jogos", "Atualizações, DLC, traduções e mods", "Saves e jogar em dois aparelhos", "Qualidade e desempenho", "Controles e celular", "Resolver problemas")
 
 
 def toca(alvo, rola=True, espera=3):

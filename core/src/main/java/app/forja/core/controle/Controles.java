@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  *
  * Como um jogador é dado: Vagas guarda uma lista de lugares, do 0 (jogador 1) em diante. Ao abrir, os controles entram na ordem de Vagas.emOrdem: a que a pessoa escolheu, a da
  * última partida se foi há menos de três horas, e a de ligar. Depois, quem volta fica com o lugar que era seu, e quem é novo com o primeiro vazio. Um lugar só tem dono enquanto
- * houver nele um Vagas.Pad. Quem não é um InputDevice, como uma pessoa vista pela câmera, pode ocupar um lugar do mesmo jeito, com um Vagas.Pad de número e chave próprios.
+ * houver nele um Vagas.Pad. Quem não é um InputDevice, como um celular, pode ocupar um lugar do mesmo jeito, com um Vagas.Pad de número e chave próprios.
  */
 public final class Controles {
     private Controles() {}

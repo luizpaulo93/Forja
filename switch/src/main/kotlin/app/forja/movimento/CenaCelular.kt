@@ -18,7 +18,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import app.forja.core.celular.Celulares
 import app.forja.core.celular.Recado
-import app.forja.tela.Camera
+import app.forja.tela.ComCelular
 import java.io.File
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -31,9 +31,9 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Celulares como controles num jogo aberto, igual nos três consoles: a rede, a pergunta sobre um celular novo, uma linha por cima do jogo que diz quem falta, e a linha que
- * entrega o movimento ao motor. Só recebe da rede da casa, e um celular só vale depois do sim da pessoa.
+ * entrega o movimento ao motor. O que muda de um console para outro fica em [Console]. Só recebe da rede da casa, e um celular só vale depois do sim da pessoa.
  */
-class CenaCelular(private val a: Activity, private val e: Camera.Escolha, private val jogo: String, private val console: Cena.Console) : Cena, Celulares.Dono {
+class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, private val jogo: String, private val console: Console) : Celulares.Dono {
     private val guardados = File(a.filesDir, "celulares.properties")
     private val desenho get() = console.desenho()
     val celulares = Celulares(e.pessoas, Settings.Global.getString(a.contentResolver, Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL, jogo, desenho, this)
@@ -54,9 +54,11 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
     init { a.addContentView(pilula, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) }) }
     private fun dp(v: Int) = Math.round(v * a.resources.displayMetrics.density)
 
-    override fun menu(aberto: Boolean) { descansa = aberto; a.runOnUiThread { mostra() } }
+    /** O menu do jogo abriu ou fechou, ou o jogo foi pausado */
+    fun menu(aberto: Boolean) { descansa = aberto; a.runOnUiThread { mostra() } }
 
-    override fun volta() {
+    /** O jogo voltou para a frente */
+    fun volta() {
         para()
         val w = a.applicationContext.getSystemService(WifiManager::class.java)
         runCatching {
@@ -71,7 +73,8 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
         mostra()
     }
 
-    override fun para() {
+    /** Fora do jogo nada fica ligado */
+    fun para() {
         val s = porta ?: return
         porta = null
         linhas.forEach { it.interrupt() }; linhas = emptyList()
@@ -82,7 +85,7 @@ class CenaCelular(private val a: Activity, private val e: Camera.Escolha, privat
     }
 
     /** O Nunchuk entrou ou saiu: os botões do celular mudam junto */
-    override fun refaz() { celulares.desenho(desenho) }
+    fun refaz() { celulares.desenho(desenho) }
 
     // ---- A rede ----
 

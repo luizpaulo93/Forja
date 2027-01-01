@@ -105,7 +105,7 @@ public final class PaginaMais extends Activity implements Ajuda.DeConsole {
         Tela.linha(q1, "gauge", "Qualidade", Qualidade.NOMES[n] + ". " + m.notas()[n], x -> AjustesMais.qualidade(this, m, j.chave, j.nome, this::monta));
         if (Velocidade.tem(j.console)) Tela.linha(q1, "fast_forward", Velocidade.TITULO, Velocidade.nome(Velocidade.de(this, m, j.chave)), x -> Velocidade.abre(this, Velocidade.de(this, m, j.chave), v -> Velocidade.poe(this, m, j.chave, v), this::monta));
 
-        Camera.cartao(this, c, j.console, j.chave, j.nome, this::monta);
+        ComCelular.cartao(this, c, j.console, j.chave, j.nome, this::monta);
 
         List<File> vs = AbreMais.versoes(j);
         if (!vs.isEmpty()) {

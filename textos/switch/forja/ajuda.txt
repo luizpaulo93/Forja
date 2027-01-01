@@ -1328,56 +1328,44 @@ quando: Para jogar com o aparelho na mão, escolha Mexer o aparelho. Nem todo co
 melhor: Automático. Usa o controle, quando ele tem giroscópio, e senão os gestos do aparelho, sem a inclinação dele. Para os jogos de inclinar, escolha Mexer o aparelho.
 conferir: Sem movimento nenhum, os gestos mais comuns também saem pelos botões do controle.
 
-# Mais: Jogar com a câmera
-faz: A câmera da frente acompanha a sua mão, e o jogo sente a força e o giro como se você segurasse o Wii Remote. A imagem fica só na memória do aparelho enquanto é lida: não é gravada nem enviada. Fora do jogo, a câmera fica desligada.
-quando: Para dançar, jogar boliche ou sacar no tênis sem um controle de movimento. Só aparece nos jogos que usam movimento.
-melhor: Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros, com o corpo todo na imagem. Nos jogos de esporte, o braço livre erguido acima da cabeça é o A, e aberto para o lado é o B. O cartão da câmera, no alto da tela, também tem os botões. O jogo recebe um pequeno atraso, e girar só o pulso quase não conta.
+# Mais: Jogar com o celular
+faz: O celular vira o controle do jogo: a força, o giro e os botões dele vão pelo Wi-Fi da casa. Use o Forja Controle, ou o Forja em Ajustes, Controles.
+quando: Para dançar, jogar boliche ou sacar no tênis sem um controle de movimento, e para apontar nos menus.
+melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador. Se a mira sair do lugar, aponte para o meio da tela e toque em Centro.
 
-# Mais: Pessoas na frente da câmera
-faz: Com duas, cada pessoa é um jogador com o seu controle. A câmera guarda quem é quem: quem sai da imagem e volta continua com o mesmo número.
-quando: Para jogar em dupla no mesmo aparelho. Pesa um pouco mais do que com uma pessoa.
-melhor: Fiquem lado a lado, sem um passar na frente do outro. O jogador 1 é o da esquerda na imagem do cartão, e o cartão tem um botão que troca os dois.
+# Mais: Celulares
+faz: Quantos celulares entram no jogo, cada um como um jogador.
+quando: Para jogar em grupo. O próprio jogo decide quantos aceita, e cada celular precisa do Forja Controle.
 
-# Mais: Mão que segura o controle
-faz: Diz qual das suas mãos a câmera acompanha.
-melhor: Direita, que é a mão que quase todos os jogos pedem.
+# Mais: Como segurar para dançar
+faz: Num jogo de dança, o celular vai na mão como um Joy-Con, e o app percebe sozinho quando ele está de lado e em que mão.
+quando: Braço solto, celular deitado de lado, com o topo para a frente. Não precisa apontar para dançar.
+melhor: Nos menus, pare o braço e aponte o topo do celular para a tela do jogo, com a tela dele para cima: o ponteiro volta sozinho. Segure firme: o celular não tem a correia do controle.
 
-# Mais: Mão do jogador 1
-faz: Diz com qual mão o jogador 1, à esquerda na imagem do cartão, segura o controle.
-
-# Mais: Mão do jogador 2
-faz: Diz com qual mão o jogador 2, à direita na imagem do cartão, segura o controle.
+# Mais: Nunchuk
+faz: Põe o Nunchuk na tela do celular, com a alavanca, o C e o Z.
+quando: Se o jogo pedir o Nunchuk, ou pedir para tirá-lo. Dá para trocar com o jogo aberto.
 
 # Mais: Controle ligado
-faz: Diz o que um controle comum, por Bluetooth ou cabo, faz enquanto você joga pela câmera.
-quando: Ajuda quem está na câmera: o controle segue nos menus, nas escolhas e nos botões, e a câmera dá só o movimento. É outro jogador: um joga pela câmera e o outro no controle.
-melhor: Ajuda. Com duas pessoas na câmera, o primeiro controle é da primeira e o segundo da segunda. Os que sobrarem são os jogadores seguintes.
+faz: Diz o que um controle comum, por Bluetooth ou cabo, faz enquanto você joga com o celular.
+quando: Ajuda quem está com o celular: o controle aperta os mesmos botões que ele. É outro jogador: um joga com o celular e o outro no controle.
+melhor: Ajuda. Com vários celulares, o primeiro controle é da primeira pessoa e o segundo da segunda. Os que sobrarem são os jogadores seguintes.
 
-# Mais: Outra mão
-faz: Diz o que a mão livre faz. Com o Nunchuk, ela também manda força para o jogo, como no boxe do Wii Sports.
-melhor: Faz o A e o B, a não ser que o jogo peça o Nunchuk. A alavanca do Nunchuk fica no controle ou nos botões da tela.
+# Jogar com o celular
+faz: O celular vira o controle do jogo: a força, o giro e os botões dele vão pelo Wi-Fi da casa. Use o Forja Controle, ou o Forja em Ajustes, Controles.
+quando: Para dançar, jogar boliche ou sacar no tênis sem um controle de movimento.
+melhor: Os dois aparelhos no mesmo Wi-Fi, perto do roteador.
 
-# Jogar com a câmera
-faz: A câmera da frente acompanha a sua mão, e o jogo sente a força e o giro como se você segurasse um Joy-Con em cada mão. A imagem fica só na memória do aparelho enquanto é lida: não é gravada nem enviada. Fora do jogo, a câmera fica desligada.
-quando: Para dançar, jogar boliche ou sacar no tênis sem um controle de movimento. Só aparece nos jogos que usam movimento.
-melhor: Apoie o aparelho em pé, num lugar claro, e fique a uns 2 metros, com o corpo todo na imagem. Nos jogos de esporte, o braço livre erguido acima da cabeça é o A, e aberto para o lado é o B. O cartão da câmera, no alto da tela, também tem os botões. O jogo recebe um pequeno atraso, e girar só o pulso quase não conta.
+# Celulares
+faz: Quantos celulares entram no jogo, cada um como um jogador.
+quando: Para jogar em grupo. O próprio jogo decide quantos aceita, e cada celular precisa do Forja Controle.
 
-# Pessoas na frente da câmera
-faz: Com duas, cada pessoa é um jogador com o seu controle. A câmera guarda quem é quem: quem sai da imagem e volta continua com o mesmo número.
-quando: Para jogar em dupla no mesmo aparelho. Pesa um pouco mais do que com uma pessoa.
-melhor: Fiquem lado a lado, sem um passar na frente do outro. O jogador 1 é o da esquerda na imagem do cartão, e o cartão tem um botão que troca os dois.
-
-# Mão que segura o controle
-faz: Diz qual das suas mãos a câmera acompanha.
-melhor: Direita, que é a mão que quase todos os jogos pedem.
-
-# Mão do jogador 1
-faz: Diz com qual mão o jogador 1, à esquerda na imagem do cartão, segura o controle.
-
-# Mão do jogador 2
-faz: Diz com qual mão o jogador 2, à direita na imagem do cartão, segura o controle.
+# Como segurar para dançar
+faz: Num jogo de dança, o celular vai na mão como um Joy-Con, e o app percebe sozinho quando ele está de lado e em que mão.
+quando: Braço solto, celular deitado de lado, com o topo para a frente. Não precisa apontar para dançar.
+melhor: Os menus são pelo direcional e pelos botões na tela do celular. Segure firme: o celular não tem a correia do controle.
 
 # Controle ligado
-faz: Diz o que um controle comum, por Bluetooth ou cabo, faz enquanto você joga pela câmera.
-quando: Ajuda quem está na câmera: o controle segue nos menus, nas escolhas e nos botões, e a câmera dá só o movimento. É outro jogador: um joga pela câmera e o outro no controle.
-melhor: Ajuda. Com duas pessoas na câmera, o primeiro controle é da primeira e o segundo da segunda. Os que sobrarem são os jogadores seguintes.
+faz: Diz o que um controle comum, por Bluetooth ou cabo, faz enquanto você joga com o celular.
+quando: Ajuda quem está com o celular: o controle aperta os mesmos botões que ele. É outro jogador: um joga com o celular e o outro no controle.
+melhor: Ajuda. Com vários celulares, o primeiro controle é da primeira pessoa e o segundo da segunda. Os que sobrarem são os jogadores seguintes.
