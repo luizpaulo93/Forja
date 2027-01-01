@@ -50,6 +50,12 @@ public final class ComCelular {
     private static boolean doisJeitos(Console k) { return k == Console.WIIU || k == Console.SWITCH; }
     // ---- O controle por IP, uma chave para cada console ----
 
+    /** Mais um celular leu o código: o jogo ganha outro lugar, até quatro */
+    public static void maisUm(Context c, Console k, String chave, String nome) {
+        Escolha e = escolha(c, k, chave, nome);
+        if (e != null && e.ip && e.pessoas < 4) opcoes(c, k).escreve(chave, QUANTOS, String.valueOf(e.pessoas + 1));
+    }
+
     /** Só os consoles com jogos que usam o movimento do controle */
     public static final Console[] COM_IP = {Console.SWITCH, Console.WII, Console.WIIU};
     public static boolean temIp(Console k) { return java.util.Arrays.asList(COM_IP).contains(k); }

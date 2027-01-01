@@ -62,6 +62,7 @@ def por_ip(nome, proc, ve, bom):
     no_menu(nome + "-ip"); time.sleep(3); no_menu(nome + "-ip-2"); toca("Controle por IP", False, 2); foto(nome + "-ip-chave"); toca("Pronto|PRONTO", False, 8); foto(nome + "-ip")
     t = " ".join(textos()); certo(f"{nome}: o endereço aparece na tela do jogo", "abra no navegador http://10.0.2.1" in t and ":47813" in t)
     adb("forward", "tcp:47913", "tcp:47813"); adb("forward", "tcp:47914", "tcp:47814")
+    fica = []   # a primeira página continua no jogo quando a segunda entra
     for segura in (False, True):
         try:
             p = Pagina(segura); h = p.abre(); certo(f"{nome}: a página {'segura' if segura else 'comum'} vem do aparelho: {len(h)} letras", "Controle do Forja" in h)
@@ -70,15 +71,21 @@ def por_ip(nome, proc, ve, bom):
                 for _ in range(8):
                     if any("como controle?" in x for x in textos()): foto(nome + "-ip-pergunta"); toca("Usar|USAR", False, 0); return
             r = __import__("threading").Thread(target=responde); r.start(); fim = time.time() + 60
-            while time.time() < fim and not any(m.get("e") == "LIGADO" for m in p.l): p.diz("vivo"); time.sleep(.2)
+            while time.time() < fim and not any(m.get("e") == "LIGADO" for m in p.l):
+                if any(m.get("e") == "CHEIO" for m in p.l): p.l.clear(); print(f"  {nome}: sem lugar, a página tenta de novo"); time.sleep(2.5); p.diz("entra\t0,0,9.8")
+                p.diz("vivo"); time.sleep(.2)
             r.join()
             if not certo(f"{nome}: a página {'segura' if segura else 'comum'} entrou: {p.l[-1:]}", any(m.get("e") == "LIGADO" for m in p.l)): continue
+            if segura: j = [m.get("j") for m in p.l if m.get("e") == "LIGADO"][-1]; certo(f"{nome}: o segundo navegador abre outro lugar: jogador {j}", j == 2); foto(nome + "-ip-dois"); p.diz("sai"); continue
             for k in range(4):
                 v = p.segura(1, lambda: ve(f"{nome}-ip-a-{k}"))
                 if bom(v): break
-            certo(f"{nome}: o A do navegador chega ao jogo: {v!r}", bom(v)); p.diz("sai"); time.sleep(2)
+            certo(f"{nome}: o A do navegador chega ao jogo: {v!r}", bom(v))
+            def segue(p=p):
+                while not fica: p.diz("vivo"); time.sleep(.4)
+            __import__("threading").Thread(target=segue, daemon=True).start()
         except Exception as e: certo(f"{nome}: o controle por IP falhou: {e!r}", False)
-    no_menu(nome + "-ip-sai"); toca("Controle por IP", False, 2); toca("Ele fica deitado.*|Ele vira o controle.*", False, 2); toca("Pronto|PRONTO", False, 4)
+    fica.append(1); time.sleep(1); no_menu(nome + "-ip-sai"); toca("Controle por IP", False, 2); toca("Ele fica deitado.*|Ele vira o controle.*", False, 2); toca("Pronto|PRONTO", False, 4)
     try: Pagina(False).abre(); certo(f"{nome}: com a chave desligada, a página some", False)
     except Exception: certo(f"{nome}: com a chave desligada, a página some", True)
     jogo_na_tela(proc)

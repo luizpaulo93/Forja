@@ -121,7 +121,9 @@ function espera(){
       if(await licenca())espera();else mostra(t,apple?"O iPhone não liberou o movimento. Feche esta aba, abra o endereço de novo e toque em Permitir.":"Este celular não entregou o movimento ao navegador. Use o Forja Controle, ou jogue só com os botões.",["Tentar de novo",espera],["Jogar só com os botões",()=>{soBotoes=true;espera()}])}],
       ["Jogar só com os botões",()=>{soBotoes=true;espera()}]);return}
   mostra(t,jogo.d===GAMEPAD?"Toque em Entrar e segure o celular deitado, como vai jogar. A posição em que ele ficar é o centro, e o botão Centro acerta de novo.":"Fique na posição de jogar e toque em Entrar. Ela vira o meio da tela até você sair.",["Entrar",entra])}
+let cheio=0;
 function entra(){
+  cheio=0;
   minha=mexe(jogo.d)&&!soBotoes?posicao():null;quero=true;dentro=false;volta=[];atraso=-1;medidas=[];
   if(!apple&&E.requestFullscreen)E.requestFullscreen({navigationUI:"hide"}).catch(()=>{});
   acordado();pede();mostra("Entrando…","",null,["Voltar",sai])}
@@ -135,7 +137,8 @@ function chegou(m){
   if(m.t==="eco"){const v=performance.now()-m.h;if(v>=0&&v<2000){volta.push(v/2+m.fila);if(volta.length>20)volta.shift();atraso=Math.round([...volta].sort((a,b)=>a-b)[volta.length>>1]);cabeca()}return}
   if(m.t==="fim"){dentro=false;return}
   if(m.t!=="estado"||!quero)return;
-  if(m.e==="LIGADO"){const novo=!dentro;dentro=true;jogador=m.j;entrou=novo?performance.now():entrou;if(novo||desenho!==m.d){desenho=m.d;$("inicio").hidden=true;$("mesa").style.display="block";vira()}cabeca();manda()}
+  if(m.e==="CHEIO"&&++cheio<5){mostra("Abrindo um lugar…","O jogo está abrindo espaço para mais um jogador.",null,["Cancelar",sai]);setTimeout(()=>{if(quero&&!dentro)pede()},2500);return}
+  if(m.e==="LIGADO"){cheio=0;const novo=!dentro;dentro=true;jogador=m.j;entrou=novo?performance.now():entrou;if(novo||desenho!==m.d){desenho=m.d;$("inicio").hidden=true;$("mesa").style.display="block";vira()}cabeca();manda()}
   else if(m.e==="PEDINDO"){if(m.codigo)mostra("Confira o código","Ele também aparece na tela do jogo. Se for igual, toque em Usar lá. É só na primeira vez.",null,["Cancelar",sai],null,m.codigo)}
   else if(m.e==="ACABOU"||m.e==="PROCURANDO"){dentro=false;caiu();setTimeout(()=>{if(quero&&!dentro)pede()},1500)}
   else{quero=dentro=false;mostra(m.e==="CHEIO"?"Os lugares já têm dono":m.e==="RECUSADO"?"O jogo recusou este celular":"Versão diferente",m.e==="CHEIO"?"Aumente o número de celulares no menu do jogo, em Celular como controle.":m.e==="RECUSADO"?"Abra o endereço de novo, pelo código QR que aparece na tela do jogo.":"Atualize o Forja no tablet.",["Voltar",espera])}}

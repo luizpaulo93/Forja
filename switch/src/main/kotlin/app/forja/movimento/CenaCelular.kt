@@ -46,7 +46,8 @@ import java.util.concurrent.locks.LockSupport
 class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, private val jogo: String, private val console: Console) : Celulares.Dono {
     private val guardados = File(a.filesDir, "celulares.properties")
     private val desenho get() = console.desenho()
-    val celulares by lazy { Celulares(e.pessoas, aparelho, jogo, desenho, this) }
+    val celulares by lazy { Celulares(e.pessoas, aparelho, jogo, desenho, this).also { c -> if (donos.first == jogo) c.guardados(donos.second) } }
+    private var crescendo = false
     private var paginas: Navegador? = null
     private val aparelho = Settings.Global.getString(a.contentResolver, Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL
     private val frase = TextView(a).apply { setTextColor(0xFFEAF4FF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); gravity = Gravity.CENTER; maxWidth = dp(460) }
@@ -105,7 +106,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
     }
 
     /** A pessoa desligou o celular no menu, ou mudou como ele joga: outra cena toma o lugar desta */
-    fun fecha() { para(); a.runOnUiThread { pilula.removeCallbacks(some); (pilula.parent as? ViewGroup)?.removeView(pilula) } }
+    fun fecha() { donos = jogo to celulares.lugares(); para(); a.runOnUiThread { pilula.removeCallbacks(some); (pilula.parent as? ViewGroup)?.removeView(pilula) } }
 
     /** O Nunchuk entrou ou saiu: os botões do celular mudam junto */
     fun refaz() { celulares.desenho(desenho); paginas?.desenho(desenho) }
@@ -212,6 +213,12 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
             .setPositiveButton("Usar") { _, _ -> celulares.responde(quem, true) }.setNegativeButton("Não") { _, _ -> celulares.responde(quem, false) }.setCancelable(false).show()
             .also { d -> for (b in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) d.getButton(b)?.setTextColor(0xFF6DB3FF.toInt()) }   // alguns motores os deixam escuros como o fundo
     }
+    /** No controle por IP ninguém escolhe quantos jogam: cada celular que entra abre o lugar do próximo */
+    override fun maisUm(agora: Boolean): Boolean {
+        if (!e.ip || e.pessoas >= 4) return false
+        if (agora) a.runOnUiThread { if (!crescendo && porta != null) { crescendo = true; Log.i("Forja", "celular: mais um lugar, ${e.pessoas + 1}"); console.maisUm() } }
+        return true
+    }
     override fun mudou() {
         val l = BooleanArray(e.pessoas) { celulares.ligado(it) }
         Log.i("Forja", "celular: ligados ${l.toList()}")
@@ -227,6 +234,7 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         if (site != null) desenha(site + "/#k=" + senha())
         if (falta.isEmpty()) {
             frase.text = if (e.pessoas == 1) "${celulares.nome(0)} é o controle" + if (Recado.deitado(desenho)) "" else ". A posição de agora é o meio da tela" else quem()
+            if (e.ip && e.pessoas < 4 && paginas != null) endereco()?.let { frase.text = "${frase.text}\nPara mais um jogador, abra $it" }
             pilula.postDelayed(some, 5000)
         } else {
             val ip = numero()
@@ -245,5 +253,9 @@ class CenaCelular(private val a: Activity, private val e: ComCelular.Escolha, pr
         NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
     }.getOrNull()
 
-    private companion object { const val PASSO = 4L; const val MENOS = 2L }
+    private companion object {
+        const val PASSO = 4L; const val MENOS = 2L
+        /** Os lugares da cena de antes, neste mesmo jogo aberto */
+        var donos: Pair<String, Array<String?>> = "" to arrayOf()
+    }
 }

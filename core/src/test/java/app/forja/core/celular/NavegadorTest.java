@@ -31,6 +31,7 @@ import javax.net.ssl.X509TrustManager;
 public class NavegadorTest {
     private final Map<String, byte[]> chaves = new HashMap<>();
     private final List<String> perguntas = new CopyOnWriteArrayList<>();
+    private boolean abreMais; private volatile boolean pediuLugar;
     private Celulares jogo; private Navegador n; private File arquivo;
     private static final String EU = "00112233445566778899aabbccddeeff", OUTRO = "ffeeddccbbaa99887766554433221100";
 
@@ -39,6 +40,7 @@ public class NavegadorTest {
         @Override public void guarda(String q, String nome, byte[] c) { chaves.put(q, c); }
         @Override public void pergunta(String q, String nome, String codigo) { perguntas.add(q + " " + nome + " " + codigo); }
         @Override public void mudou() {}
+        @Override public boolean maisUm(boolean agora) { if (agora) pediuLugar = true; return abreMais; }
     };
     @Before public void liga() throws Exception {
         arquivo = File.createTempFile("forja", ".p12"); arquivo.delete();
@@ -105,6 +107,16 @@ public class NavegadorTest {
     }
     @Test public void osLugaresAcabam() throws Exception {
         for (int i = 1; i <= 3; i++) { Pagina p = new Pagina(); p.diz("ola\t" + EU.replace('0', (char) ('0' + i)) + "\tabc123\tC" + i); p.diz("entra\t"); p.espera(i < 3 ? "LIGADO" : "CHEIO"); }
+    }
+    @Test public void oTerceiroAbreOutroLugarENinguemTrocaDeNumero() throws Exception {
+        abreMais = true;
+        for (int i = 1; i <= 2; i++) { Pagina p = new Pagina(); p.diz("ola\t" + EU.replace('0', (char) ('0' + i)) + "\tabc123\tC" + i); p.diz("entra\t"); p.espera("LIGADO"); }
+        // o terceiro escreveu o endereço: confere uma vez, e fica conhecido para quando o lugar abrir
+        Pagina p = new Pagina(); p.diz("ola\t" + OUTRO + "\t\tC3"); p.diz("entra\t"); p.espera("PEDINDO"); assertFalse(pediuLugar);
+        jogo.responde(perguntas.get(0).split(" ")[0], true); p.espera("CHEIO"); assertTrue(pediuLugar); assertEquals(3, chaves.size());
+        Celulares maior = new Celulares(3, "T", "J", Recado.WII, dono); maior.guardados(jogo.lugares()); jogo = maior;
+        Navegador velho = n; velho.close(); n = new Navegador(jogo, dono, "T", "J", Recado.WII, "abc123", new byte[0], Certificado.contexto(arquivo), () -> {}); n.liga(0, 0);
+        for (int i = 3; i >= 1; i--) { Pagina q = new Pagina(); q.diz("ola\t" + (i == 3 ? OUTRO : EU.replace('0', (char) ('0' + i))) + "\t\tC" + i); q.diz("entra\t"); String s = q.espera("LIGADO"); assertTrue(s, s.contains("\"j\":" + i)); }
     }
     @Test public void pelaPortaSeguraEComPedidosCurtos() throws Exception {
         String u = "https://127.0.0.1:" + n.portaSegura() + "/x?" + OUTRO;

@@ -15,4 +15,6 @@ interface Console {
     fun desenho(): Int
     /** O movimento vai ao motor assim que chega da rede, e não só no passo certo de cada vez */
     val naHora: Boolean get() = false
+    /** Mais um celular leu o código do controle por IP: guarda a conta nova e monta os controles de novo. Na linha da tela */
+    fun maisUm() {}
 }
