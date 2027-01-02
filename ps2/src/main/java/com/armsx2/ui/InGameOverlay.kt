@@ -74,10 +74,10 @@ object InGameOverlay {
 
     /** Short label for [mode], shown by the hotkey toast and the menu selector. */
     fun osdModeLabel(mode: OsdMode): String = when (mode) {
-        OsdMode.Full -> "Full"
-        OsdMode.Min -> "Minimal"
-        OsdMode.Custom -> "Custom"
-        OsdMode.Off -> "Off"
+        OsdMode.Full -> "Completo"
+        OsdMode.Min -> "Mínimo"
+        OsdMode.Custom -> "Personalizado"
+        OsdMode.Off -> "Desligado"
     }
 
     /** Per-tab scroll offset (px) of the in-game pause menu, retained across menu open/close so
