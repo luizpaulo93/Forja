@@ -6,7 +6,7 @@
 - Ritmo igual: o jogo fica firme em 60, 40 ou 30, o que ele aguentar, em vez de variar o tempo todo.
 - Tela em 720p: o jogo sai em 720 linhas e a tela amplia. Esquenta menos. Fica em Ajustes, Avançado, Desempenho.
 - Modo leve: tira as sombras do jogo para ganhar quadros. Só liga se você pedir, em cada jogo.
-- PS2: núcleo novo (ARMSX2 3.1, antes 3.0.3), com mais correções de jogos e ritmo de quadros melhor. Os seus saves e pontos salvos continuam os mesmos.
+- PS2: núcleo novo (ARMSX2 3.1, antes 3.0.3), com mais correções de jogos. Os seus saves continuam os mesmos.
 - 30 reais, 60 na tela: o jogo roda em 30 e o app cria um quadro entre dois. Só liga se você pedir, e para sozinho quando o aparelho esquenta ou o jogo não segura os 30.
 
 ## Forja 0.1.27.1
