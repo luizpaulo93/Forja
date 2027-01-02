@@ -1,0 +1,144 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 01:49:52 +0000
+Subject: [PATCH 1/8] =?UTF-8?q?Zelda:=20chuva,=20fuma=C3=A7a,=20fogo?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ engine/gfx/vk_android/vka_tex.c          | 10 ++++++++--
+ engine/gfx/vk_android/vka_texcontent.h   | 13 +++++++------
+ engine/gfx/vk_android/vka_texfollow.h    |  6 ++++++
+ engine/host/tests/t_android_texcontent.c |  6 +++++-
+ engine/host/tests/t_android_texfollow.c  |  8 ++++++++
+ 5 files changed, 34 insertions(+), 9 deletions(-)
+
+diff --git a/engine/gfx/vk_android/vka_tex.c b/engine/gfx/vk_android/vka_tex.c
+index fead04b74..32c0332a4 100644
+--- a/engine/gfx/vk_android/vka_tex.c
++++ b/engine/gfx/vk_android/vka_tex.c
+@@ -617,6 +617,7 @@ static int storage_sampled_content(const tex_t *t, const vka_fmt *f, unsigned pf
+     int n2 = vka_nvn2();   // (vka_nvn2: captures too)
+     // has_data 1: the header's NVN2 arm ignores it (coherent memory is tracked from zeros too, and reading the storage here would cost every texture made);
+     // the NVN1 arm's data check is the mem_any below, at the first use only (vka_texcontent.h)
++    if (!n2 && (t->d.flags & NVN_TEXTURE_FLAGS_IMAGE) && !(vka_tf_key(nvn_tex_follow(), DM_GAME_TEX_DIRTY_UPLOAD) && VKA_ENV("DM_VK_DIRTY_IMAGE", 1))) return 0;   // Forja: PR 2111 only where the profile has tex_dirty_upload
+     if (!t->pool || !vka_tc_sampled_content(n2, t->d.flags, pf, t->has_layout, compressed(f), f->kind, sampled, 1)) return 0;
+     if (!n2 && !mem_any_mapped(c, t)) return 0;
+     return !gpu_image_over(t->mem);
+@@ -644,6 +645,9 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int
+     // image of a live pool lies anywhere over the storage (not only at its start, as gpu_image_over asks)
+     int tfm = nvn_tex_follow(), shape = vka_tf_first_shape(d->flags, pf, t->pool != NULL, t->has_layout, sampled, copy_src);
+     int dirty_first = vka_tf_key(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && shape && !gpu_image_over(t->mem);
++    // PR 3230: a texture with the IMAGE flag first used as a sample (Tears of the Kingdom's rain, smoke). DM_VK_DIRTY_IMAGE=0 turns it off
++    int dirty_image = vka_tf_key(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && vka_tf_first_image(d->flags, pf, t->pool != NULL, t->has_layout, sampled)
++                      && VKA_ENV("DM_VK_DIRTY_IMAGE", 1) && !gpu_image_over(t->mem);
+     int follow_first = 0;
+     if (vka_tf_follow(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && shape) {
+         if (gpu_image_over(t->mem) || tf_gpu_over(t->mem, t->L.size, NULL)) g_tf_n[VKA_TF_FIRST_GPU]++;
+@@ -657,7 +661,9 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int
+     else if (d->target == NVN_TEXTURE_TARGET_BUFFER && t->pool) want = ST_TRACK;   // a buffer texture's rows (img_create_): its elements as the CPU writes them, like a linear texture's rows
+     else if (is_vid) want = ST_TRACK;
+     else if (comp && !(d->flags & (NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_SPARSE))
+-             && (mem_any_mapped(c, t) || ((dirty_first || follow_first) && (by_df = 1)))) want = ST_TRACK;   // dirty_first, a block-compressed texture still empty at its first use (follow_first: the follow rule's)
++             && (mem_any_mapped(c, t) || ((dirty_first || follow_first) && (by_df = 1)))) want = ST_TRACK;   // (unchanged)
++    else if (comp && (d->flags & NVN_TEXTURE_FLAGS_IMAGE) && !(d->flags & (NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_SPARSE)) && !vka_nvn2() && sampled
++             && vka_tf_key(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && VKA_ENV("DM_VK_DIRTY_IMAGE", 1) && !gpu_image_over(t->mem) && mem_any_mapped(c, t)) want = ST_TRACK;   // PR 2111, only with tex_dirty_upload   // dirty_first, a block-compressed texture still empty at its first use (follow_first: the follow rule's)
+     // a SPARSE texture outside a sparse pool (those returned above) is plain storage that the CPU fills: Unreal Engine 4 streams its levels into
+     // CPU_UNCACHED pools (flags 0xe2) and samples the texture before they arrive, in storage that held another object's bytes or zeros. Taken once (ST_FILL, or ST_ZERO when empty),
+     // the image kept those bytes: DRAGON BALL Z: KAKAROT's 256x256 BC1 inputs read back as float data while their storage held the right blocks, and Raditz, Gohan and the foliage
+@@ -681,7 +687,7 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int
+     }
+     else if (!(d->flags & NVN_TEXTURE_FLAGS_COMPRESSIBLE) && t->pool && ((pf & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_CPU_UNCACHED)) || nvn_flushed(t->mem, t->L.size))
+              && mem_any_mapped(c, t)) want = ST_FILL;
+-    else if (dirty_first || follow_first) { want = ST_TRACK; by_df = 1; }   // tex_dirty_upload, tracked from its first use (above)
++    else if (dirty_first || dirty_image || follow_first) { want = ST_TRACK; by_df = 1; }   // tex_dirty_upload, tracked from its first use (above)
+     if (by_df && want == ST_TRACK) {   // which path took it, for the counters and vka_img.tf (vka_tex_get); a following refused below (no tracked range) stays a fill
+         if (follow_first) { g_tf_first = 1; g_tf_empty = !mem_any_mapped(c, t); } else g_tf_n[VKA_TF_FIRST_KEY]++;
+     }
+diff --git a/engine/gfx/vk_android/vka_texcontent.h b/engine/gfx/vk_android/vka_texcontent.h
+index 8421c1375..2383842d8 100644
+--- a/engine/gfx/vk_android/vka_texcontent.h
++++ b/engine/gfx/vk_android/vka_texcontent.h
+@@ -9,10 +9,11 @@
+ //   content): Switch 1 games ran with cleared images, and a reused pool slot's leftover bytes are not the new texture's content. Measured on FINAL FANTASY XII THE
+ //   ZODIAC AGE's target rings (2026-11-20): a 128x128 RGBA8 texture in a CPU_CACHED | GPU_CACHED | COMPRESSIBLE pool, stored by the CPU before its first use,
+ //   never flushed: the host made a zero image and every target circle and line drew transparent.
+-// The exclusions: IMAGE, the two LINEAR flags and SPARSE have content rules of their own (their formats and uses: storage_mode and the entries above). COMPRESSIBLE
+-// (UBWC: the GPU may store the texture compressed) keeps out on NVN2, as kartnative's rule has it; on NVN1 the data check is the evidence, so the flag stays out
+-// only of NVN2: a texture the CPU fills holds plain texels, and one the GPU wrote is GPU content (gpu_image_over, and gpu_owned ends the tracking). FINAL FANTASY
+-// XII flags its whole UI pool and these textures COMPRESSIBLE (pool flags 0xa4, texture flags 0x8).
++// The exclusions: the two LINEAR flags and SPARSE have content rules of their own (their formats and uses: storage_mode and the entries above). COMPRESSIBLE
++// (UBWC: the GPU may store the texture compressed) and IMAGE (shader storage image intent) stay out on NVN2, as kartnative's rule has it; on NVN1 the data check
++// is the evidence, so both flags stay out only of NVN2: a texture the CPU fills holds plain texels, and one the GPU wrote is GPU content (gpu_image_over, and
++// gpu_owned ends the tracking). FINAL FANTASY XII flags its whole UI pool and these textures COMPRESSIBLE (pool flags 0xa4, texture flags 0x8); Tears of the
++// Kingdom flags its sampled VFX and asset textures IMAGE (pool flags 0x24, texture flags 0x4) in CPU_CACHED pools without flushing before the first sample.
+ #ifndef VKA_TEXCONTENT_H
+ #define VKA_TEXCONTENT_H
+ #include "../nvn/include/nvn.h"
+@@ -23,8 +24,8 @@
+ static inline int vka_tc_sampled_content(int nvn2, unsigned texflags, unsigned poolflags, int has_layout, int compressed_fmt, int fmt_kind, int sampled, int has_data) {
+     if (!sampled || has_layout || compressed_fmt || fmt_kind >= 3) return 0;
+     if (poolflags & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL)) return 0;
+-    if (texflags & (NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_SPARSE)) return 0;
+-    if (nvn2) return !(texflags & NVN_TEXTURE_FLAGS_COMPRESSIBLE);
++    if (texflags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_SPARSE)) return 0;
++    if (nvn2) return !(texflags & (NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_IMAGE));
+     return has_data;
+ }
+ #endif
+diff --git a/engine/gfx/vk_android/vka_texfollow.h b/engine/gfx/vk_android/vka_texfollow.h
+index d84ead2a4..32d886597 100644
+--- a/engine/gfx/vk_android/vka_texfollow.h
++++ b/engine/gfx/vk_android/vka_texfollow.h
+@@ -33,6 +33,12 @@ static inline int vka_tf_first_shape(unsigned texflags, unsigned poolflags, int
+     if (texflags & (NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_SPARSE)) return 0;
+     return !(poolflags & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL));
+ }
++// The same for a texture with the IMAGE flag, which vka_tf_first_shape leaves out because a shader may write it. One whose first use is a sample is the CPU's until a GPU write
++// takes it (gpu_owned ends the tracking). Asked only where the profile's tex_dirty_upload is in force. A linear texture is tracked on a path of its own
++static inline int vka_tf_first_image(unsigned texflags, unsigned poolflags, int has_pool, int has_layout, int sampled) {
++    const unsigned linear = NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET;
++    return (texflags & NVN_TEXTURE_FLAGS_IMAGE) && !(texflags & linear) && vka_tf_first_shape(texflags & ~(unsigned)NVN_TEXTURE_FLAGS_IMAGE, poolflags, has_pool, has_layout, sampled, 0);
++}
+ 
+ // A followed image is uploaded again after a CPU write: no GPU write over its storage came after its last upload (gpu_over: the newest GPU-write epoch of the images over
+ // its storage, 0 none; up: the epoch counter at its last upload)
+diff --git a/engine/host/tests/t_android_texcontent.c b/engine/host/tests/t_android_texcontent.c
+index 83635f548..022615fba 100644
+--- a/engine/host/tests/t_android_texcontent.c
++++ b/engine/host/tests/t_android_texcontent.c
+@@ -35,9 +35,13 @@ int main(void) {
+     CHECK(vka_tc_sampled_content(1, NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET, OK_P, 0, 0, 1, 1, 1) == 0, "a LINEAR_RENDER_TARGET texture took its storage");
+     CHECK(vka_tc_sampled_content(1, NVN_TEXTURE_FLAGS_SPARSE, OK_P, 0, 0, 1, 1, 1) == 0, "a SPARSE texture took its storage through this rule (it has its own)");
+ 
+-    // COMPRESSIBLE: out on NVN2 (kartnative's rule), in on NVN1 (FFXII flags its whole UI pool: a CPU-filled texture holds plain texels)
++    // COMPRESSIBLE and IMAGE: out on NVN2 (kartnative's rule), in on NVN1 when data is present at first sample
++    // (FFXII flags its UI pool COMPRESSIBLE; Tears of the Kingdom flags sampled VFX/asset textures IMAGE)
+     CHECK(vka_tc_sampled_content(1, NVN_TEXTURE_FLAGS_COMPRESSIBLE, OK_P, 0, 0, 1, 1, 1) == 0, "a COMPRESSIBLE texture took its storage on NVN2");
+     CHECK(vka_tc_sampled_content(0, NVN_TEXTURE_FLAGS_COMPRESSIBLE, OK_P, 0, 0, 1, 1, 1) == 1, "a COMPRESSIBLE texture with data was kept out on NVN1");
++    CHECK(vka_tc_sampled_content(0, NVN_TEXTURE_FLAGS_IMAGE, OK_P, 0, 0, 1, 1, 1) == 1, "an IMAGE texture with data was kept out on NVN1");
++    CHECK(vka_tc_sampled_content(0, NVN_TEXTURE_FLAGS_IMAGE, OK_P, 0, 0, 1, 1, 0) == 0, "a zeroed IMAGE texture took its storage on NVN1");
++    CHECK(vka_tc_sampled_content(0, NVN_TEXTURE_FLAGS_IMAGE, OK_P, 0, 0, 1, 0, 1) == 0, "an IMAGE texture not first used as a sample took its storage on NVN1");
+ 
+     // a CPU_UNCACHED pool is CPU-writable: the fill's conditions (a flush, data) stay in storage_mode, not here
+     CHECK(vka_tc_sampled_content(0, OK_T, NVN_MEMORY_POOL_FLAGS_CPU_UNCACHED, 0, 0, 1, 1, 1) == 1, "a CPU_UNCACHED pool's texture with data was kept out");
+diff --git a/engine/host/tests/t_android_texfollow.c b/engine/host/tests/t_android_texfollow.c
+index 2876a9059..e72e9d8b2 100644
+--- a/engine/host/tests/t_android_texfollow.c
++++ b/engine/host/tests/t_android_texfollow.c
+@@ -55,6 +55,14 @@ int main(void) {
+     CHECK(!vka_tf_first_shape(NVN_TEXTURE_FLAGS_SPARSE, CP, 1, 0, 1, 0), "SPARSE");
+     CHECK(!vka_tf_first_shape(0, NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS, 1, 0, 1, 0), "CPU_NO_ACCESS pool");
+     CHECK(!vka_tf_first_shape(0, CP | NVN_MEMORY_POOL_FLAGS_VIRTUAL, 1, 0, 1, 0), "virtual pool");
++    // the IMAGE flag, for a game whose tex_dirty_upload is in force (Tears of the Kingdom's effect textures)
++    CHECK(vka_tf_first_image(NVN_TEXTURE_FLAGS_IMAGE, CP, 1, 0, 1), "a sampled IMAGE texture in a cached pool");
++    CHECK(!vka_tf_first_image(0, CP, 1, 0, 1), "no IMAGE flag: vka_tf_first_shape's");
++    CHECK(!vka_tf_first_image(NVN_TEXTURE_FLAGS_IMAGE, CP, 1, 0, 0), "a first use as a shader image");
++    CHECK(!vka_tf_first_image(NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_LINEAR, CP, 1, 0, 1), "a linear IMAGE texture");
++    CHECK(!vka_tf_first_image(NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE, CP, 1, 0, 1), "COMPRESSIBLE as well");
++    CHECK(!vka_tf_first_image(NVN_TEXTURE_FLAGS_IMAGE, NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS, 1, 0, 1), "IMAGE in a CPU_NO_ACCESS pool");
++    CHECK(!vka_tf_first_image(NVN_TEXTURE_FLAGS_IMAGE, CP, 1, 1, 1), "IMAGE with a packaged layout");
+ 
+     // the range set
+     vka_gwr s = {0};

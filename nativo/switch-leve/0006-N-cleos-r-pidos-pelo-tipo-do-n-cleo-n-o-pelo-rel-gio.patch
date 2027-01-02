@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 01:51:13 +0000
+Subject: [PATCH 6/8] =?UTF-8?q?N=C3=BAcleos=20r=C3=A1pidos=20pelo=20tipo?=
+ =?UTF-8?q?=20do=20n=C3=BAcleo,=20n=C3=A3o=20pelo=20rel=C3=B3gio?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ app/src/main/cpp/nxlaunch.c | 20 +++++++++++++++++---
+ 1 file changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/app/src/main/cpp/nxlaunch.c b/app/src/main/cpp/nxlaunch.c
+index b668965d1..b5a16a840 100644
+--- a/app/src/main/cpp/nxlaunch.c
++++ b/app/src/main/cpp/nxlaunch.c
+@@ -692,9 +692,20 @@ static long cpu_max_khz(int c) {
+     FILE *f = fopen(path, "r"); long v = 0; if (f) { if (fscanf(f, "%ld", &v) != 1) v = 0; fclose(f); }
+     return v;
+ }
++// Forja: whether a core is one of Arm's small in-order cores, by its type: 1 yes, 0 no, -1 not known. The clock alone does not tell: the Cortex-A55 cores of a Snapdragon
++// 7s Gen 2 run at 1.95 of 2.4 GHz (81 %) and those of a 778G at 1.8 (75 %), and counted as middle cores they got the game's threads
++static int cpu_small(int c) {
++    char path[96]; snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/regs/identification/midr_el1", c);
++    FILE *f = fopen(path, "r"); unsigned long long v = 0; if (f) { if (fscanf(f, "%llx", &v) != 1) v = 0; fclose(f); }
++    if (!v) return -1;
++    unsigned impl = v >> 24 & 0xff, part = v >> 4 & 0xfff;
++    if (impl == 0x41) return part == 0xd03 || part == 0xd04 || part == 0xd05 || part == 0xd46 || part == 0xd80;   // A53, A35, A55, A510, A520
++    if (impl == 0x51) return part == 0x801 || part == 0x803 || part == 0x805;   // Kryo silver cores
++    return 0;
++}
+ JNIEXPORT jint JNICALL Java_dev_peanuts_app_Native_pinThreads(JNIEnv *env, jclass cls, jboolean separateMain) {
+     (void)env; (void)cls;
+-    static cpu_set_t fast, mid; static int ready;
++    static cpu_set_t fast, mid, everyone; static int ready;
+     if (!ready) {
+         int n = (int)sysconf(_SC_NPROCESSORS_CONF); if (n > CPU_SETSIZE) n = CPU_SETSIZE;
+         long top = 0;
+@@ -702,8 +713,8 @@ JNIEXPORT jint JNICALL Java_dev_peanuts_app_Native_pinThreads(JNIEnv *env, jclas
+         if (!top) return -1;   // no cpufreq: leave the scheduler alone
+         // Fast: the cores at the top clock. Middle: the others at 75 % of it or more (a mid cluster: 2.8 of 3.19 GHz on a Snapdragon 8 Gen 2, 3.53 of 4.32 on an
+         // 8 Elite), never the small cores (1.8 of 2.8 on an older big.LITTLE). Without a middle group the encoder and the game share the fast cores
+-        CPU_ZERO(&fast); CPU_ZERO(&mid);
+-        for (int c = 0; c < n; c++) { long k = cpu_max_khz(c); if (k == top) CPU_SET(c, &fast); else if (k * 4 >= top * 3) CPU_SET(c, &mid); }
++        CPU_ZERO(&fast); CPU_ZERO(&mid); CPU_ZERO(&everyone); for (int c = 0; c < n; c++) CPU_SET(c, &everyone);
++        for (int c = 0; c < n; c++) { long k = cpu_max_khz(c); if (k == top) CPU_SET(c, &fast); else if (k * 4 >= top * 3 && cpu_small(c) != 1) CPU_SET(c, &mid); }   // Forja: never a small core, by its type
+         if (!CPU_COUNT(&mid)) mid = fast;
+         ready = 1;
+         fprintf(stderr, "[nxlaunch] thread placement: the replay thread on %d core(s) at %ld MHz, the encoder and the game on %d%s\n",
+@@ -740,6 +751,9 @@ JNIEXPORT jint JNICALL Java_dev_peanuts_app_Native_pinThreads(JNIEnv *env, jclas
+         // when it moves the app between foreground and background
+         const cpu_set_t *to = g == 1 ? &replay : &mid;
+         if (isolate && !strncmp(name, "0x1001 ", sizeof("0x1001 ") - 1)) to = &main_core;
++        // Without a middle cluster only the game's main thread joins the replay and the encoder on the fast cores; the game's other threads get every core, so they use the
++        // small cores instead of crowding the ones that set the frame (peanuts-optimized fdb0e067: Breath of the Wild 19.6 -> 22.3 fps on an Adreno 642L)
++        if (g == 2 && CPU_EQUAL(&mid, &fast) && !strncmp(name, "0x", 2) && strncmp(name, "0x1001 ", sizeof("0x1001 ") - 1)) to = &everyone;
+         cpu_set_t cur;
+         if (!sched_getaffinity(tid, sizeof cur, &cur) && CPU_EQUAL(&cur, to)) continue;
+         if (!sched_setaffinity(tid, sizeof *to, to)) placed++;   // fails while a core is parked (core control at low load): the next call places it

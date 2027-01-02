@@ -1,0 +1,143 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 01:51:13 +0000
+Subject: [PATCH 5/8] =?UTF-8?q?Zelda:=20ch=C3=A3o=20dos=20santu=C3=A1rios?=
+ =?UTF-8?q?=20lido=20de=20uma=20c=C3=B3pia=20(DM=5FVK=5FFB=5FSNAP)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ engine/gfx/vk_android/vka.h          |  3 ++
+ engine/gfx/vk_android/vka_draw.c     | 23 +++++++++++++
+ engine/gfx/vk_android/vka_tex_desc.c | 48 ++++++++++++++++++++++++++++
+ 3 files changed, 74 insertions(+)
+
+diff --git a/engine/gfx/vk_android/vka.h b/engine/gfx/vk_android/vka.h
+index 28b190a6d..32a3b11e6 100644
+--- a/engine/gfx/vk_android/vka.h
++++ b/engine/gfx/vk_android/vka.h
+@@ -548,6 +548,9 @@ uint32_t vka_tex_fb_loop_take(void);   // the attachment aspects (VkImageAspectF
+ void vka_tex_feedback(vka_img *const *ims, const uint32_t *levels, int n);   // the open pass's attachments and their levels (n 0: none), for vka_tex_id_view
+ int vka_tex_id_in_pass(int id);   // texture ID id's image is an attachment of the open pass (1 = colour, 2 = depth / stencil, 0 = neither)
+ int vka_tex_id_in_pass_rec(int id, uint8_t dim);
++int vka_tex_feedback_get(vka_img **ims, uint32_t *levels);   // the open pass's attachments (vka_tex_feedback), at most 9
++int vka_tex_fb_snap(VkCommandBuffer cb, vka_img *const *ims, const uint32_t *lv, int n, const int *ids, int nid);   // DM_VK_FB_SNAP: copies the pass's colour targets the IDs name; their views read the copies until vka_tex_fb_snap_done
++void vka_tex_fb_snap_done(void);
+ int vka_tex_id_target(int id);                      // the NVN target texture ID id stands for (its view's), -1 = not registered
+ int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format);   // a buffer texture: its storage's guest address, elements and NVN format; 0 = not one
+ int vka_tex_id_is_buffer(int id);                   // texture ID id was registered as a buffer texture (no lock)
+diff --git a/engine/gfx/vk_android/vka_draw.c b/engine/gfx/vk_android/vka_draw.c
+index 32a5368bd..def4d4975 100644
+--- a/engine/gfx/vk_android/vka_draw.c
++++ b/engine/gfx/vk_android/vka_draw.c
+@@ -2268,6 +2268,14 @@ static int depth_writes(const vka_dstate *d) {
+     int hs = R.sf != VK_FORMAT_UNDEFINED;
+     return depth_writes_d(d) || (!d->rast_discard && hs && d->ds.st && (d->st_wmask[0] || d->st_wmask[1]));
+ }
++// DM_VK_FB_SNAP: each such draw copies whole targets (three of 1600x896 in Tears of the Kingdom), so only large meshes take it, at most FSN_MAX a frame: a shrine's
++// entrance blends 157 carvings of 12 indices the same way, and copying for each took its GPU time from 10 to 63 ms. ask: is there room; else one is taken
++enum { FSN_MAX = 8 };
++static int fsn_room(int ask) {
++    static uint64_t fr; static int n; uint64_t f = vka_frame(); if (f != fr) { fr = f; n = 0; }
++    if (ask) { if (n >= FSN_MAX) VRED_ONCE("feedback copy: more than %d large meshes of one frame sample their own targets: the rest read the targets themselves", (int)FSN_MAX); return n < FSN_MAX; }
++    n++; return 1;
++}
+ // Log once per fragment shader when a simultaneous depth read+write draw keeps the pass open instead of setting R.dread.
+ static void dloop_keep_note(const vka_shader *fs) {
+     static uint64_t seen[16]; static int ns; uint64_t key = fs ? fs->key : 0; int k = 0;
+@@ -3200,6 +3208,21 @@ DRAW_STEP int draw_pass_prepare(draw_st *c) {
+         vka_nan_inputs(g_cb, ims, bs, ts, m, tstats);
+     }
+     if (!rp_begin(rt, has_rt, sc, has_sc, d, sh, same_targets)) { g_skipped++; return 0; }   // reuse the target comparison & colour store-op check
++    // DM_VK_FB_SNAP: a mesh that samples the colour targets it writes reads them from a copy made before it (vka_tex.c vka_tex_fb_snap)
++    vka_tex_fb_snap_done();
++    { int fsn = VKA_ENV("DM_VK_FB_SNAP", 0);
++      if (fsn && sh[1] && !d->rast_discard && g_wk.n[1] > 0 && (fsn >= 2 || (depth_writes_d(d) && !c->ind && (di ? di->count : dw ? dw->count : 0) >= 256 && fsn_room(1)))) {
++          const vka_res *r = g_wk.r[1]; int ids[16], nid = 0;
++          for (int i = 0; i < g_wk.n[1] && nid < 16; i++) if (r[i].what == VKA_R_TEX && r[i].tid && vka_tex_id_in_pass_rec(r[i].tid, r[i].dim) == 1) ids[nid++] = r[i].tid;
++          if (nid) {
++              vka_img *fi[9]; uint32_t fl[9]; int fn = vka_tex_feedback_get(fi, fl); fsn_room(0);
++              vka_rp_end();
++              int made = vka_tex_fb_snap(g_cb, fi, fl, fn, ids, nid);
++              if (!rp_begin(rt, has_rt, sc, has_sc, d, sh, 0)) { vka_tex_fb_snap_done(); g_skipped++; return 0; }
++              static uint64_t seen[16]; static int ns; int q = 0; while (q < ns && seen[q] != sh[1]->key) q++;
++              if (q == ns && ns < 16) { seen[ns++] = sh[1]->key; VLOG("feedback copy: fragment %016llx samples %d of its pass's colour attachments (%u x %u): read from %d copies made before the draw (%d shaders so far)", (unsigned long long)sh[1]->key, nid, R.area.extent.width, R.area.extent.height, made, ns); }
++          }
++      } }
+     if ((R.df || R.sf) && !R.dread && depth_checked_pass != vka_n_rp && depth_sampled(sh, d)) {   // a new pass needs its own scan
+         vka_dread_act act = vka_dloop_action(1, depth_writes_d(d), V.fb_loop, VKA_ENV("DM_VK_DLOOP_KEEP", 0));   // R.dloop / DM_VK_DLOOP_KEEP
+         // a pass just begun with a depth / stencil clear (its load op or a late clear) whose first draw samples that depth: the clear is ended first (vka_dfeed_split)
+diff --git a/engine/gfx/vk_android/vka_tex_desc.c b/engine/gfx/vk_android/vka_tex_desc.c
+index a9106b9a9..d0a1b4a52 100644
+--- a/engine/gfx/vk_android/vka_tex_desc.c
++++ b/engine/gfx/vk_android/vka_tex_desc.c
+@@ -358,6 +358,7 @@ static VkComponentSwizzle swz1(int n) { return n >= 0 && n <= 5 ? (VkComponentSw
+ // spread into white blotches and black speckles over the whole level)
+ static vka_img *g_fb_im[9]; static uint32_t g_fb_lv[9]; static int g_nfb;
+ void vka_tex_feedback(vka_img *const *ims, const uint32_t *levels, int n) { g_nfb = n > 9 ? 9 : n; for (int i = 0; i < g_nfb; i++) { g_fb_im[i] = ims[i]; g_fb_lv[i] = levels[i]; } }
++int vka_tex_feedback_get(vka_img **ims, uint32_t *levels) { for (int i = 0; i < g_nfb; i++) { ims[i] = g_fb_im[i]; levels[i] = g_fb_lv[i]; } return g_nfb; }
+ // a mip-chain pass whose sampler pins one level samples that level alone (nxnative's fb_pinned_level, nvn_mtl.m; "Upsample pass reading
+ // the level above the one it renders" in peanuts-docs/reference/rendering.md). The cut above assumes the pass downsamples. An upsample pass renders level n and reads level n + 1,
+ // chosen by its sampler's LOD clamp (n + 1..n + 1); in the view of the levels below n Vulkan clamps that read to level n - 1, a sharper level, and the chain adds it back up:
+@@ -407,6 +408,51 @@ static int cube_view_layers(const view_t *v, const vka_img *im, int tgt, int sha
+     return how;
+ }
+ 
++// Colour targets copied before a draw that samples them (DM_VK_FB_SNAP, vka_draw.c). A mesh that blends itself into what the pass already drew
++// (Tears of the Kingdom's shrine floors read the linear depth, normal and material targets they write, at their own pixel) reads a tile of the targets while the
++// triangle beside it is written into the same tile: flickering 16-pixel blocks along the mesh's triangle edges (TU_DEBUG=flushall and noubwc change nothing, the draw is one).
++// Read from a copy made before the draw, every triangle sees the same, whole, earlier picture. The copy is an image like the target, kept for the next draw of its size
++typedef struct { vka_img *of; uint32_t lv; vka_img *im; } fb_snap_t;
++static fb_snap_t g_fsn[9]; static int g_nfsn;                        // the open draw's copies (recording thread)
++static struct { vka_img *im; uint64_t use; VkImageUsageFlags us; VkImageCreateFlags cf; VkFormat vf[sizeof ((vka_img *)0)->vf / sizeof *((vka_img *)0)->vf]; } g_fsp[12]; static uint64_t g_fsp_use;   // the copies kept
++static vka_img *fb_snap_of(const vka_img *im, uint32_t lv) { for (int i = 0; i < g_nfsn; i++) if (g_fsn[i].of == im && g_fsn[i].lv == lv) return g_fsn[i].im; return NULL; }
++void vka_tex_fb_snap_done(void) { g_nfsn = 0; }
++// Copies the targets ims[n] (attached level lv[n]) that texture IDs ids[nid] name. Outside a render pass. Returns the copies made
++int vka_tex_fb_snap(VkCommandBuffer cb, vka_img *const *ims, const uint32_t *lv, int n, const int *ids, int nid) {
++    g_nfsn = 0; uint32_t taken = 0;
++    pthread_mutex_lock(&g_tmu);
++    for (int q = 0; q < n && q < 9; q++) {
++        vka_img *im = ims[q]; int named = 0;
++        if (!im || im->f.kind >= 3 || im->par || im->rsc || im->samples > 1 || im->layers != 1 || im->depth != 1 || im->levels != 1 || fb_snap_of(im, lv[q])) continue;
++        for (int i = 0; i < nid && !named; i++) { const treg_ent *te = treg_lookup(ids[i]); smap_ent *e = te->t.serial ? map_get(te->t.serial) : NULL; named = e && e->im == im; }
++        if (!named) continue;
++        int k = -1, old = 0;
++        for (int i = 0; i < (int)(sizeof g_fsp / sizeof *g_fsp); i++) {
++            vka_img *o = g_fsp[i].im;
++            if (o && !(taken >> i & 1) && o->w == im->w && o->h == im->h && o->f.vk == im->f.vk && g_fsp[i].cf == im->cflags && g_fsp[i].us == im->usage && !memcmp(g_fsp[i].vf, im->vf, sizeof im->vf)) { k = i; break; }
++            if (!(taken >> i & 1) && (taken >> old & 1 || g_fsp[i].use < g_fsp[old].use)) old = i;
++        }
++        if (k < 0) {
++            tex_t t = {0}; t.serial = im->serial; t.mem = im->mem; t.d = im->d; t.L = im->L;
++            vka_img *nw = img_create(&t, &im->f, im->base);
++            if (!nw || nw->w != im->w || nw->h != im->h) { if (nw) { g_img_bytes -= nw->bytes; img_destroy(nw); } continue; }
++            k = old; vka_img *o = g_fsp[k].im;
++            if (o) { g_img_bytes -= o->bytes; vka_after(vka_fence_last() + 1, img_destroy, o); }
++            g_fsp[k].im = nw; g_fsp[k].us = im->usage; g_fsp[k].cf = im->cflags; memcpy(g_fsp[k].vf, im->vf, sizeof im->vf);   // (of the target they stand for: img_create may choose others)
++            static _Atomic int nm; if (atomic_fetch_add(&nm, 1) < 24) VLOG("feedback copy: image %d for %ux%u VkFormat %d usage %#x flags %#x (made %#x %#x)", k, im->w, im->h, im->f.vk, im->usage, im->cflags, nw->usage, nw->cflags);
++            vka_img_barrier(cb, nw->img, nw->aspect, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
++        }
++        taken |= 1u << k; g_fsp[k].use = ++g_fsp_use; g_fsp[k].im->last_frame = vka_frame();
++        VkImageSubresourceLayers sr = {im->aspect, lv[q], 0, 1};
++        VkImageCopy c = {sr, {0, 0, 0}, sr, {0, 0, 0}, {im->w, im->h, 1}};
++        if (!g_nfsn) vka_barrier(cb);
++        vk.vkCmdCopyImage(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, g_fsp[k].im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
++        g_fsn[g_nfsn++] = (fb_snap_t){im, lv[q], g_fsp[k].im};
++    }
++    pthread_mutex_unlock(&g_tmu);
++    if (g_nfsn) vka_barrier(cb);
++    return g_nfsn;
++}
+ static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int storage, VkFormat ovr, int strict, VkFormat *actual) {
+     vka_fmt f; const view_t *v = e->has_v ? &e->v : NULL;
+     if (!vka_fmt_of(v && v->set_format ? v->format : e->t.d.format, &f)) f = im->f;
+@@ -431,6 +477,8 @@ static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int stor
+         int how = fb_view_levels(&l0, &nl, g_fb_lv[i], pin);
+         if (how == 1) { static _Atomic int n; if (!atomic_exchange(&n, 1)) VLOG("a pass samples the texture it renders (serial %llu level %u) through levels %u+%u, its sampler pinned to level %u: sampled through that level alone", (unsigned long long)im->serial, g_fb_lv[i], ol0, onl, l0); }
+         if (how == 2) { static _Atomic int n; if (!atomic_exchange(&n, 1)) VLOG("a pass samples the texture it renders (serial %llu level %u) through levels %u+%u: sampled through the levels below it", (unsigned long long)im->serial, g_fb_lv[i], ol0, onl); }
++        vka_img *sn = g_nfsn ? fb_snap_of(im, g_fb_lv[i]) : NULL;
++        if (sn) { im = sn; break; }   // DM_VK_FB_SNAP: read from the copy made before this draw
+         if (g_fb_lv[i] >= l0 && g_fb_lv[i] - l0 < nl) t_fb_loop |= im->f.kind >= 3 ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;   // a feedback loop (above)
+     }
+ 

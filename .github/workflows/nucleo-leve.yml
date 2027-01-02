@@ -1,0 +1,57 @@
+# 0.1.28: o motor de Switch do Forja, compilado do código oficial com nativo/switch/joycon.patch e os patches de nativo/switch-leve, e a ponte libnxlaunch com ele.
+# Sai como motor-forja.zip no rascunho nucleos-leve; o apk.yml o põe no app, conferido pelo SHA-256 de scripts/baixar_nucleos.py. O oficial continua no app, de reserva.
+name: Núcleo leve
+on:
+  push:
+    branches: [v0128]
+    paths: ['nativo/switch/**', 'nativo/switch-leve/**', '.github/workflows/nucleo-leve.yml']
+  workflow_dispatch:
+concurrency: { group: nucleo-leve, cancel-in-progress: true }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RASCUNHO: nucleos-leve
+  PEANUTS: cd676cc6d68df43675f784ad2942ad8f6ce42a57
+  OFICIAL: c4155d4eff2910bfb1953eab5c0eb49ae7a78eca31fba0151b5e867199eb64bd
+jobs:
+  motor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - name: Compila
+        run: |
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null || true
+          sudo apt-get install -y -qq ninja-build clang > /dev/null
+          git clone -q --filter=blob:none https://github.com/igawa6/peanuts-native pn && cd pn && git checkout -q $PEANUTS && git submodule update -q --init --recursive
+          N=$ANDROID_HOME/ndk/28.2.13676358; set -o pipefail
+          git apply -v ../forja/nativo/switch/joycon.patch && git apply -v ../forja/nativo/switch-leve/*.patch
+          { cmake -S app/src/main/cpp -B leve -G Ninja -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=33 \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DNX_GENERIC_HOST=ON -DNX_LSFG=ON -DNX_ZEROFG=ON && cmake --build leve --target nxhost nxlaunch -- -k 0; } 2>&1 | tee ../leve.log | tail -60
+      - name: Compara com o oficial
+        run: |
+          B=$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin; mkdir -p s
+          curl -sSfL -o of.apk https://github.com/igawa6/peanuts-native/releases/download/v0.2.3-1/PeanutsNative-0.2.3.apk && echo "$OFICIAL  of.apk" | sha256sum -c
+          unzip -q -p of.apk lib/arm64-v8a/libnxhost.so > s/oficial.so; unzip -q -p of.apk lib/arm64-v8a/libnxlaunch.so > s/oficial-ponte.so
+          for v in host launch; do $B/llvm-strip --strip-unneeded -o s/$v.so $(find pn/leve -name libnx$v.so | head -1); $B/llvm-readelf -d s/$v.so | grep -E "NEEDED|SONAME"; done
+          {
+            for f in s/*.so; do echo "== $f $(stat -c %s $f)"; $B/llvm-readelf -SW $f | awk '{for(i=1;i<=NF;i++) if($i ~ /^\.(text|rodata|data|bss|data\.rel\.ro|plt|init_array)$/) print "  "$i,$(i+4)}'; done
+            for f in s/*.so; do $B/llvm-nm -D $f | awk '{print $(NF-1),$NF}' | sort > $f.sim; strings -n 6 $f | sort -u > $f.txt; $B/llvm-objdump -d --no-show-raw-insn --no-leading-addr $f | sed -E 's/0x[0-9a-f]+|<[^>]*>|#-?[0-9]+//g' | sort | uniq -c > $f.ins; done
+            for p in oficial:host oficial-ponte:launch; do o=${p%:*} v=${p#*:}; echo "== $o x $v"; echo "símbolos:"; diff s/$o.so.sim s/$v.so.sim | grep '^[<>]' | head -40; echo "textos:"; diff s/$o.so.txt s/$v.so.txt | grep '^[<>]' | grep -v "^..[^ ]*$" | head -80; done
+          } | tee compara.txt
+      - name: Testes do motor no computador
+        continue-on-error: true
+        run: |
+          cd pn/engine/host/tests && set +e; timeout 2400 make -k -j4 GAME=0100000000010000 run > $GITHUB_WORKSPACE/testes.txt 2>&1; echo "saiu com $?" >> $GITHUB_WORKSPACE/testes.txt; tail -40 $GITHUB_WORKSPACE/testes.txt
+      - name: Guarda no rascunho
+        if: always()
+        run: |
+          gh release view $RASCUNHO > /dev/null 2>&1 || gh release create $RASCUNHO --draft --title "Motor de Switch do 0.1.28 (rascunho)" --notes "Não é um lançamento."
+          touch compara.txt testes.txt; gzip -kf *.log testes.txt || true
+          if [ -s s/host.so ] && [ -s s/launch.so ]; then
+            (cd s && touch -d 2026-01-01T00:00:00Z host.so launch.so && zip -X -9 -q ../motor-forja.zip host.so launch.so); sha256sum motor-forja.zip | tee motor-forja.sha256
+            gh release upload $RASCUNHO motor-forja.zip motor-forja.sha256 --clobber
+          fi
+          gh release upload $RASCUNHO compara.txt *.gz --clobber

@@ -1,0 +1,268 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 01:55:03 +0000
+Subject: [PATCH 8/8] =?UTF-8?q?Ritmo=20est=C3=A1vel:=20segura=20a=20taxa?=
+ =?UTF-8?q?=20que=20o=20jogo=20aguenta=20(DM=5FFPS=5FSMOOTH)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ engine/host/fps_smooth.h         | 57 ++++++++++++++++++++++++++
+ engine/host/hle_fpslock.c        | 43 +++++++++++++++++++-
+ engine/host/tests/Makefile       |  4 ++
+ engine/host/tests/t_fps_smooth.c | 69 ++++++++++++++++++++++++++++++++
+ 4 files changed, 172 insertions(+), 1 deletion(-)
+ create mode 100644 engine/host/fps_smooth.h
+ create mode 100644 engine/host/tests/t_fps_smooth.c
+
+diff --git a/engine/host/fps_smooth.h b/engine/host/fps_smooth.h
+new file mode 100644
+index 000000000..11e2bea4b
+--- /dev/null
++++ b/engine/host/fps_smooth.h
+@@ -0,0 +1,57 @@
++// Smooth frame pacing (hle_fpslock.c, DM_FPS_SMOOTH): the frame limit held at the highest rate the game keeps up with that the panel shows evenly, so frames do not
++// alternate between one and two refreshes. On a 120 Hz panel a game at 86 fps showed 180 frames for one refresh and 118 for two in 300 (Sifu, an Odin 3, 2026-12-10): it
++// looks rougher than a steady 60. The rates are the player's limit, then the panel's highest rate divided by 2, 3, 4... down to 30 (120 Hz: 60, 40, 30). Each second of
++// frames is a window: 8 % of its frames late for their deadline steps one rate down. A rate above is tried again after 5 s, then after twice the last wait each time the
++// try fails (at most 120 s): a game that waits for its own vsync has frames as long as the rate it is held to, so its frame time cannot tell whether it would keep up.
++// A failed try costs one window at the higher rate. A window whose frames nearly all (95 %) took less than 90 % of the rate above's period (the game waited in the limiter)
++// tries it at once, whatever the wait: after a loading screen held it at 30, a game that can run 60 again goes back within seconds. Such a try that fails is not made again
++// until a try holds or the rate goes down on its own: an Unreal game's thread can leave the limiter's period with room while the frames behind it cannot keep the rate above
++// (Sifu at 60: a try of 120 every two seconds, each a second of uneven frames). Kept apart so a test can drive it with its own clock
++#ifndef DM_FPS_SMOOTH_H
++#define DM_FPS_SMOOTH_H
++#include <stdint.h>
++enum { FPS_SMOOTH_NR = 8 };
++typedef struct {
++    int top, hz;                       // the player's limit and the panel's highest rate the rates were made for (0: not made yet)
++    int rate[FPS_SMOOTH_NR], n, at;    // the rates, highest first (rate[0] = top); at: the one held
++    uint64_t win_t0; uint32_t frames, late, fast;   // the window: when it started, its frames, those late for their deadline, those that would fit the rate above
++    uint64_t try_at; uint32_t wait_s;  // when to try the rate above; the wait before the next try after a failed one
++    int trying, room_try, room_failed; // the window is a try of rate[at]; that try was made for room; such a try failed (no more of them until one holds or the rate drops)
++    int changed;                       // the last frame changed the rate (for the log): 1 down, 2 a try up, 3 a try kept
++} fps_smooth;
++
++static inline void fps_smooth_setup(fps_smooth *s, int top, int hz, uint64_t now) {
++    s->top = top; s->hz = hz; s->n = 0; s->at = 0; s->win_t0 = now; s->frames = s->late = s->fast = 0; s->try_at = 0; s->wait_s = 5; s->trying = s->room_try = s->room_failed = 0; s->changed = 0;
++    if (top <= 0) return;
++    s->rate[s->n++] = top;
++    for (int k = 1; hz > 0 && s->n < FPS_SMOOTH_NR; k++) {
++        int r = hz / k;
++        if (r < 30) break;
++        if (r * k == hz && r < top) s->rate[s->n++] = r;
++    }
++}
++
++// The period of the rate above the one held (0: at the top)
++static inline uint64_t fps_smooth_up_period(const fps_smooth *s) { return s->n > 0 && s->at > 0 ? 1000000000ull / (uint64_t)s->rate[s->at - 1] : 0; }
++// One frame of the held rate: late or not, and the game's own time for it (ns from the limiter's last release; 0: not known); returns the rate to hold from now on
++static inline int fps_smooth_frame(fps_smooth *s, uint64_t now, int late, uint64_t work) {
++    s->changed = 0;
++    if (s->n <= 0) return 0;
++    uint64_t up = fps_smooth_up_period(s);
++    s->frames++; s->late += late != 0; s->fast += up && work && work * 10 < up * 9;
++    if (now - s->win_t0 < 1000000000ull) return s->rate[s->at];
++    int bad = s->frames >= 10 && s->late * 100 >= s->frames * 8;
++    if (bad && s->at + 1 < s->n) {
++        if (s->trying) { s->wait_s = s->wait_s * 2 > 120 ? 120 : s->wait_s * 2; s->room_failed |= s->room_try; } else { s->wait_s = 5; s->room_failed = 0; }
++        s->at++; s->trying = 0; s->try_at = now + (uint64_t)s->wait_s * 1000000000ull; s->changed = 1;
++    } else if (!bad) {
++        if (s->trying) { s->trying = 0; s->wait_s = 5; s->room_failed = 0; s->try_at = now + 5000000000ull; s->changed = 3; }
++        else if (s->at > 0) {
++            int room = !s->room_failed && s->fast * 100 >= s->frames * 95;
++            if (now >= s->try_at || room) { s->at--; s->trying = 1; s->room_try = now < s->try_at; s->changed = 2; }
++        }
++    }
++    s->win_t0 = now; s->frames = s->late = s->fast = 0;
++    return s->rate[s->at];
++}
++#endif
+diff --git a/engine/host/hle_fpslock.c b/engine/host/hle_fpslock.c
+index 98298dbf1..ad0e3cb6a 100644
+--- a/engine/host/hle_fpslock.c
++++ b/engine/host/hle_fpslock.c
+@@ -82,6 +82,7 @@ static int rd(uint64_t a, void *out, size_t n) { return a >= 0x1000 && !plat_mem
+ // preferred, reviewed Warehouse rows are build-gated and use the host presentation limiter's live target.
+ #include "fpslocker_rows.h"
+ #include "fps_pace.h"   // fps_pace_next, a deadline held within one period (GitHub issue #887)
++#include "fps_smooth.h"   // smooth frame pacing (DM_FPS_SMOOTH)
+ static void fpslocker_store(uint64_t a, uint32_t value) {
+     uint32_t *p = (uint32_t *)(uintptr_t)a;
+     dm_guest_write_prepare(p, sizeof *p); __atomic_store_n(p, value, __ATOMIC_RELAXED);
+@@ -587,7 +588,27 @@ int dm_thermal_capped(void);
+ #ifndef DM_TEST_THERMAL
+ __attribute__((weak)) int dm_thermal_capped(void) { return 0; }   // nvn_present.c; host unit tests have no graphics layer (t_fpslock has its own)
+ #endif
++// Smooth frame pacing (fps_smooth.h, from SwitchUNative 0d5df49, GPL-3.0): DM_FPS_SMOOTH=1 at start, nxhost_fps_smooth_set while the game runs. The limit below is held to
++// g_smooth_rate (fps_limit_wait's smooth_tick) when that is lower; limit_player is the limit without it, the controller's top rate
++static _Atomic int g_smooth_on = -1, g_smooth_rate;
++static int smooth_on(void) {
++    int v = atomic_load(&g_smooth_on);
++    if (v >= 0) return v;
++    const char *e = getenv("DM_FPS_SMOOTH"); int was = -1; v = PLAT_ANDROID && e && atoi(e) > 0;
++    if (atomic_compare_exchange_strong(&g_smooth_on, &was, v) && v) LOG("main: smooth frame pacing on (DM_FPS_SMOOTH=1): the frame limit held at the highest rate the game keeps up with that the panel shows evenly");
++    return atomic_load(&g_smooth_on);
++}
++__attribute__((visibility("default"))) void nxhost_fps_smooth_set(int on) {
++    atomic_store(&g_smooth_on, on != 0); if (!on) atomic_store(&g_smooth_rate, 0);
++    atomic_fetch_add(&g_fps_limit_gen, 1); LOG("main: smooth frame pacing %s (the launcher's in-game panel)", on ? "on" : "off");
++}
++static int limit_player(void);
+ static int limit_raw(void) {
++    int l = limit_player(), r = atomic_load(&g_smooth_rate);
++    if (r > 0 && l > 0 && r < l && smooth_on()) l = r;
++    return fpslocker_effective(l);
++}
++static int limit_player(void) {
+     int l = atomic_load(&g_fps_limit); if (l < 0) l = fps_limit_start();
+     static _Atomic int held; int hot = dm_thermal_capped(), h = hot && l > 30;
+     if (atomic_exchange(&held, h) != h) {
+@@ -595,7 +616,7 @@ static int limit_raw(void) {
+         else if (!hot) LOG("main: frame limit %d fps again (thermal cap over)", l);
+     }
+     if (h) l = 30;
+-    return fpslocker_effective(l > 0 ? l : 0);
++    return l > 0 ? l : 0;
+ }
+ // A game with a frame step (the rewriter's stubs, a state page: loader.c) steps its game time by the vsyncs the host hands it each frame (nvn_present.c fstep_tick). The limiter
+ // alone held such a game's frames to the limit while the game went on stepping by its own interval: Ocarina of Time (0400486024DEC000) kept interval 1 (1/60 s a frame) at
+@@ -655,6 +676,22 @@ int nxhost_fps_decoupled(void) {
+     lock_found();
+     return PLAT_ANDROID && gate_obs_present(OBS_SEAD_RATE) && sead_rate_on();   // live: the in-game panel may turn it off
+ }
++// One frame of smooth frame pacing, before the limiter's wait: whether it came after its deadline (by more than 1 ms), and the rate to hold from now on. Off during a fixed-rate
++// cinematic. The panel's highest rate: DM_DISPLAY_HZ (the launcher), else DM_PRESENT_HZ, else 60
++static void smooth_tick(uint64_t now, uint64_t deadline, uint64_t work, int fixed) {
++    static fps_smooth s = {.top = -1}; static int hz, nlog;
++    if (!smooth_on() || fixed) { atomic_store(&g_smooth_rate, 0); s.top = -1; return; }
++    if (!hz) { const char *e = getenv("DM_DISPLAY_HZ"); if (!e) e = getenv("DM_PRESENT_HZ"); hz = e ? atoi(e) : 0; if (hz < 30 || hz > 240) hz = 60; }
++    int top = limit_player();
++    if (top != s.top || hz != s.hz) fps_smooth_setup(&s, top, hz, now);
++    int r = fps_smooth_frame(&s, now, deadline && now > deadline + 1000000ull, work), held = r > 0 && r < top ? r : 0;
++    if (atomic_exchange(&g_smooth_rate, held) != held && nlog < 40) {
++        nlog++;
++        LOG("main: smooth frame pacing: %d fps%s (limit %d, panel %d Hz)", held ? held : top,
++            s.changed == 1 ? ": frames late, one rate down" : s.changed == 2 ? ": trying the rate above" : "", top, hz);
++    } else if (s.changed == 3 && nlog < 40) { nlog++; LOG("main: smooth frame pacing: %d fps kept (the try held)", held ? held : top); }
++    else if (s.changed == 1 && nlog < 40) { nlog++; LOG("main: smooth frame pacing: back to %d fps (the try failed; next in %u s)", held ? held : top, s.wait_s); }
++}
+ static void fps_limit_wait(void) {
+     if (!PLAT_ANDROID) return;   // only the Android launcher sets a frame limit
+     int lim = limit_raw();
+@@ -664,12 +701,16 @@ static void fps_limit_wait(void) {
+     static uint64_t next; static uint32_t last_gen;   // reset pacer phase immediately on live panel cap changes
+     uint32_t gen = atomic_load(&g_fps_limit_gen);
+     if (gen != last_gen) { last_gen = gen; next = 0; }
++    if (lim && dm_fps_limit_step() && atomic_load(&g_smooth_rate)) { atomic_store(&g_smooth_on, 0); atomic_store(&g_smooth_rate, 0); return; }   // Forja: a game whose frame step holds the limit never gets here again to climb back up: no smooth pacing for it
+     if (!lim || dm_fps_limit_step()) { next = 0; return; }   // none, or the frame step holds it (dm_fps_limit_step)
+     uint64_t now = plat_abs_time(), period = 1000000000ull / (uint64_t)lim;   // the platform's monotonic clock and sleep (plat.h): clock_nanosleep is Linux only
+     // DM_VK_PACE_PANEL: a limit that is the panel's rate or a whole division of it ticks in the panel's measured refreshes (60 on a 59.83 Hz panel: 16.71 ms)
+     { uint64_t vka_panel_tick(uint64_t) __attribute__((weak)); if (!fixed && &vka_panel_tick) period = vka_panel_tick(period); }
++    static uint64_t released;   // when the limiter last let the game go on (the game's own time for a frame: from there to the next call)
++    smooth_tick(now, next, released && now > released ? now - released : 0, fixed);   // smooth frame pacing (the limit it holds applies from the next frame)
+     uint64_t wake = fps_pace_next(&next, now, period);   // fps_pace.h
+     if (wake) plat_wait_until(wake);   // fps_pace.h (#887)
++    released = wake ? wake : now;
+ }
+ 
+ // A step count row (STEPS_I32, a profile's fps_steps): the cap, and the frame limit's whole-vsync rate if lower (dm_fps_limit_step), as the framework's steps a frame. n steps of
+diff --git a/engine/host/tests/Makefile b/engine/host/tests/Makefile
+index bc055e0bc..51aac892d 100644
+--- a/engine/host/tests/Makefile
++++ b/engine/host/tests/Makefile
+@@ -25,6 +25,7 @@ run: $(B)/t_motion $(B)/t_hid $(B)/t_touch $(B)/t_gesture $(B)/t_sf $(B)/t_vorbi
+ 	$(B)/t_touch
+ 	$(B)/t_touch_hist
+ 	$(B)/t_gesture
++	$(B)/t_fps_smooth
+ 	$(B)/t_fps_pace   # t_fps_pace (#887)
+ 	DM_MOD_LIBS="$(abspath $(B))/libpn_mod_ctgp.so:$(abspath $(B))/libpn_mod_dbfz.so" TMPDIR="$(abspath $(B))" $(B)/t_mod $(QUIET)   # mod libraries (hle_mod.c)
+ 	$(MAKE) -C ../../mods/ctgp/tests B="$(abspath $(B))/mod_ctgp" SAN="$(SAN)" run   # the CTGP mod library's own tests (they moved with it)
+@@ -338,6 +339,9 @@ $(B)/t_audio_spsc_tsan: t_audio_spsc.c t_audio_linux.h ../hle_audio.c ../hle.h .
+ run: $(B)/t_fps_pace   # t_fps_pace (#887)
+ $(B)/t_fpslock: t_fpslock.c ../hle_fpslock.c ../hle.h ../dm.h $(GAME_H) | $(B)
+ 	$(CLANG) -O1 -g -Wno-unused-function $(GINC) -o $@ t_fpslock.c
++run: $(B)/t_fps_smooth
++$(B)/t_fps_smooth: t_fps_smooth.c ../fps_smooth.h | $(B)
++	$(CLANG) -O1 -Wall -o $@ t_fps_smooth.c
+ $(B)/t_fps_pace: t_fps_pace.c ../fps_pace.h | $(B)   # t_fps_pace (#887)
+ 	$(CLANG) -O1 -Wall -o $@ t_fps_pace.c
+ $(B)/t_uecvar: t_uecvar.c ../hle_uecvar.c ../hle.h ../dm.h $(GAME_H) | $(B)
+diff --git a/engine/host/tests/t_fps_smooth.c b/engine/host/tests/t_fps_smooth.c
+new file mode 100644
+index 000000000..a8385b77b
+--- /dev/null
++++ b/engine/host/tests/t_fps_smooth.c
+@@ -0,0 +1,69 @@
++// smooth frame pacing (fps_smooth.h): the rates a limit and a panel give, a slow game held one rate down, a try of the rate above that fails and waits twice as
++// long, one that holds, and a single long frame left alone
++#include "../fps_smooth.h"
++#include <assert.h>
++#include <stdio.h>
++
++static const uint64_t S = 1000000000ull;
++// frames at `rate` fps for `secs` seconds from *t; a frame is late when the game needs longer than the held rate's period (work ns a frame)
++static int vsync;   // the game waits for its own vsync: its frame time is the period it is held to, whatever its work
++static int run(fps_smooth *s, uint64_t *t, double secs, uint64_t work) {
++    int r = s->rate[s->at];
++    for (uint64_t end = *t + (uint64_t)(secs * S); *t < end;) {
++        uint64_t period = S / (uint64_t)r, step = work > period ? work : period;
++        *t += step; r = fps_smooth_frame(s, *t, work > period + 1000000ull, vsync ? step : work);
++    }
++    return r;
++}
++
++int main(void) {
++    fps_smooth s; uint64_t t = 1;
++    fps_smooth_setup(&s, 120, 120, t);
++    assert(s.n == 4 && s.rate[0] == 120 && s.rate[1] == 60 && s.rate[2] == 40 && s.rate[3] == 30);
++    fps_smooth_setup(&s, 90, 120, t); assert(s.n == 4 && s.rate[0] == 90 && s.rate[1] == 60);   // a limit the panel does not divide stays the top
++    fps_smooth_setup(&s, 60, 60, t); assert(s.n == 2 && s.rate[0] == 60 && s.rate[1] == 30);
++    fps_smooth_setup(&s, 0, 120, t); assert(s.n == 0 && fps_smooth_frame(&s, t, 1, 0) == 0);      // no limit: nothing held
++
++    // a game that needs 11.6 ms a frame (86 fps) at a limit of 120 on a 120 Hz panel: 60 after the first second
++    fps_smooth_setup(&s, 120, 120, t = 1);
++    assert(run(&s, &t, 1.2, 11600000) == 60);
++    // it stays 60 while 120 fails: tries after 5, 10, 20 s, each one window long
++    int tries = 0; uint64_t until = t + 40 * S;
++    while (t < until) { int was = s.at; run(&s, &t, 0.05, 11600000); if (s.at < was) tries++; }
++    assert(tries == 3 && s.rate[s.at] == 60 && s.wait_s == 40);
++
++    // the scene gets lighter (6 ms a frame): the next try holds and 120 stays
++    t = s.try_at; assert(run(&s, &t, 3.5, 6000000) == 120);
++    assert(!s.trying && s.wait_s == 5);
++
++    // one 300 ms stall at 120 (a load): not 8 % of a window's frames, the rate stays
++    fps_smooth_setup(&s, 120, 120, t);
++    run(&s, &t, 0.5, 6000000); t += 300000000ull; fps_smooth_frame(&s, t, 1, 300000000ull); assert(run(&s, &t, 1.5, 6000000) == 120);
++
++    // a heavy stretch (30 ms a frame): 60, then 40, then 30, a rate a second
++    fps_smooth_setup(&s, 120, 120, t);
++    assert(run(&s, &t, 1.1, 30000000) == 60 && run(&s, &t, 1.1, 30000000) == 40 && run(&s, &t, 1.1, 30000000) == 30);
++    // a loading screen (30 ms a frame) for 60 s holds 30 and backs the tries off; after it the game needs 9 ms: it fits 40 and 60 with room, so they are tried at once;
++    // 120 (9 ms does not fit 8.3) only on the timer
++    fps_smooth_setup(&s, 120, 120, t);
++    assert(run(&s, &t, 60, 30000000) == 30 && s.wait_s >= 40);
++    assert(run(&s, &t, 2.2, 9000000) == 40 && run(&s, &t, 2.2, 9000000) == 60);
++    // a game that waits for its own vsync shows no room: back up on the timer only
++    vsync = 1; fps_smooth_setup(&s, 120, 120, t);
++    assert(run(&s, &t, 3.3, 30000000) == 30);
++    uint64_t t0 = t; while (s.rate[s.at] == 30) run(&s, &t, 0.1, 9000000);
++    assert(t - t0 >= 4 * S);
++    vsync = 0;
++    // room the rate above does not keep (the frame time fits 120, the frames do not): one try for the room, then only the timer's
++    fps_smooth_setup(&s, 120, 120, t);
++    assert(run(&s, &t, 1.1, 11600000) == 60);
++    int n120 = 0; until = t + 30 * S;
++    while (t < until) {   // at 60 the game reports 6 ms frames; at 120 its frames are late
++        int was = s.at; uint64_t per = S / (uint64_t)s.rate[s.at];
++        t += per; fps_smooth_frame(&s, t, s.rate[s.at] == 120, 6000000);
++        if (s.at < was) n120++;
++    }
++    assert(n120 <= 3);   // the room's try, then the timer's at 5 and 10 s (and 20 s past the 30)
++    puts("smooth frame pacing: even rates, held one down when late, tries that fail back off, a try that holds, a single stall left alone, room for the rate above tried at once, a vsync-bound game on the timer");
++    return 0;
++}
