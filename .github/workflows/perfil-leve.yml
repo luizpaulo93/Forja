@@ -3,7 +3,7 @@
 name: Motor de gravação
 on:
   push:
-    branches: [v0128]
+    branches: [v0128, v0128-perfil]
     paths: ['nativo/perfil/**', '.github/workflows/perfil-leve.yml']
 concurrency: { group: perfil-leve, cancel-in-progress: true }
 permissions: { contents: write }
