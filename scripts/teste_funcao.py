@@ -41,7 +41,7 @@ def escolhas():
     a.sh(f"cp {U} '{V}'; rm {U}"); jogo(r"Super Mario Bros\. Wonder"); certo("trocou a versão: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("versao-de-volta")
     # a montagem recusa o arquivo, que é de mentira: só Emular, com o motivo; mais um arquivo do jogo, e Montar volta
     monta(); a.foto("recusada"); diz("      " + a.sh(f"cut -f5,6,7 {X}/build-history.tsv", ok=False).strip().replace("\n", " / "))
-    jogo(r"Super Mario Bros\. Wonder"); a.confere("recusada-so-emular", "Emular", "A montagem não aceitou estes arquivos"); certo("recusada: só Emular", botoes() == ["Emular"])
+    jogo(r"Super Mario Bros\. Wonder"); a.confere("recusada-so-emular", "Emular", "A montagem não aceitou estes arquivos"); certo("recusada: só Emular, sem falar de um botão que não está na página", botoes() == ["Emular"] and not any("Montar assim mesmo" in t for t in a.textos()))
     M = a.sh(f"ls -d {RAIZ}/*/*/*{R}* {RAIZ}/*/*/*/*{R}* {RAIZ}/*/*/*/*/*{R}* 2>/dev/null | grep -v nsp | head -1", ok=False).strip(); diz("      a pasta do jogo: " + M); a.sh(f"mkdir -p '{M}/Mods/Um mod/romfs'; echo x > '{M}/Mods/Um mod/romfs/a.txt'"); jogo(r"Super Mario Bros\. Wonder"); certo("mais um arquivo do jogo: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("montar-voltou")
     monta(); jogo(r"Super Mario Bros\. Wonder"); certo("recusada com o mod também: só Emular", botoes() == ["Emular"]); a.sh(f"rm '{C}' '{V}'; rm -r '{M}/Mods/Um mod'")
     # a receita que não vem no app, mas está na internet: os dois botões também, e Montar a baixa primeiro

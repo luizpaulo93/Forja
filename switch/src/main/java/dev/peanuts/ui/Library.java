@@ -2401,7 +2401,9 @@ public final class Library {
 
         Runnable manageOrSheet = r.game != null ? () -> toPage(r, null) : () -> sheet(r.title);
         k.plays = !k.building && st == READY && r.game != null;
-        if (k.building) { k.tap = () -> BuildsPage.open(a, r.id()); k.hold = manageOrSheet; }   // Builds shows it (its steps, its place, why it stopped); hold: its page's Build area says it too
+        String parou = k.stopped ? b.code : k.queueStopped ? k.qi.code : null;
+        if (app.forja.core.MontarOuEmular.recusa(parou)) { k.tap = manageOrSheet; k.hold = manageOrSheet; }   // Forja: a montagem não aceitou os arquivos: a página do jogo diz por quê, e tem Emular
+        else if (k.building) { k.tap = () -> BuildsPage.open(a, r.id()); k.hold = manageOrSheet; }   // Builds shows it (its steps, its place, why it stopped); hold: its page's Build area says it too
         else if (st == READY) {
             UpdateFound.Found f = k.found;
             if (k.askFound) k.tap = () -> askFound(r, f);

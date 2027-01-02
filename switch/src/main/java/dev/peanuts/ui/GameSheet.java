@@ -687,13 +687,16 @@ public final class GameSheet {
     private void stopCard(BuildHistory.Record r) {
         LinearLayout c = card();
         c.addView(PUi.text(a, r.companionOnly() ? "O app da segunda tela não foi instalado" : r.cancelled() ? "A última montagem foi parada" : "A última montagem parou", 16, R.color.pn_text, 700));
-        PUi.add(c, PUi.body(a, BuildSteps.cause(r.code, r.message)), 6);
+        String causa = BuildSteps.cause(r.code, r.message);
+        if (!assimMesmo()) causa = causa.replace(" Para tentar mesmo assim, abra a página do jogo e toque em Montar assim mesmo.", "");   // só quando o botão está na página
+        final String porque = causa;
+        PUi.add(c, PUi.body(a, porque), 6);
         LinearLayout acts = new LinearLayout(a);
         acts.setOrientation(LinearLayout.VERTICAL);
         BuildsPage.stopActions(a, acts, r, title, true);
         PUi.add(c, acts, 10);
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("stop", "warning", BuildSteps.shortCause(r.code), BuildSteps.cause(r.code, r.message), null), keys(new String[] {"A", "Escolher"}, new String[] {"B", "Voltar"})));
+        explain(c, () -> show(start("stop", "warning", BuildSteps.shortCause(r.code), porque, null), keys(new String[] {"A", "Escolher"}, new String[] {"B", "Voltar"})));
     }
 
     // ---- What is needed first ----
@@ -1283,9 +1286,13 @@ public final class GameSheet {
 
     // ---- The quiet ways, each with its reason ----
 
-    private void quiet(boolean building, boolean nupBase) {
-        boolean unsupported = chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED && !fileGone()
+    /** A página tem o Montar assim mesmo: a versão não tem receita, e nenhum emulador a abre */
+    private boolean assimMesmo() {
+        return chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED && !fileGone()
                 && (app.forja.core.OutraVersao.emTeste(titleId) || !reserva());   // com o emulador, a versão sem receita abre por ele
+    }
+    private void quiet(boolean building, boolean nupBase) {
+        boolean unsupported = assimMesmo();
         boolean any = unsupported && !building && probing == null && probingDlc == 0 || nupBase || PackImportUi.offered(title);
         if (!any) return;
         section("Mais opções");
