@@ -33,11 +33,25 @@ def prova(): return [x for x in a.adb("logcat", "-d", "-s", "ForjaProva", ok=Fal
 def quadro(): q = re.findall(r"quadro (\d+)", "\n".join(prova())); return int(q[-1]) if q else 0
 def vivo(): return bool(a.sh(f"pidof {PAC}:funcao", ok=False).strip())
 def sai(): a.sh("input keyevent 4"); time.sleep(3); a.confere("sair", r"Sair do jogo\?"); a.toca("Sair", False, 8)
+def escolhas():
+    # Montar ou Emular. Com receita, os dois (a deste jogo vem no app, e é para a atualização 1.2.1); outra versão sem receita, só Emular; a versão de volta, os dois
+    R, JG = "010015100B514000", RAIZ + "/Jogos"; C = f"{JG}/Super Mario Bros. Wonder [{R}][v0].nsp"; a.poe(C, os.urandom(90100)); V = f"{JG}/Super Mario Bros. Wonder [010015100B514800][v327680].nsp"; a.poe(V, os.urandom(90150)); jogo(r"Super Mario Bros\. Wonder")
+    certo("com receita: Montar e Emular", botoes() == ["Montar", "Emular"]); a.confere("com-receita", "cada um o seu save"); a.sh("wm size 1600x2560; wm density 340; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); jogo(r"Super Mario Bros\. Wonder"); a.confere("deitado", "cada um o seu save"); certo(f"na tela larga, os dois {botoes()}", botoes() == ["Montar", "Emular"]); a.sh("wm size reset; wm density reset; settings put system user_rotation 0"); jogo(r"Super Mario Bros\. Wonder"); a.toca("Emular", False, 10); a.foto("com-receita-aberto"); certo("Emular abre sem montar", any(R in x for x in prova())); sai()
+    U = f"{JG}/Super Mario Bros. Wonder [010015100B514800][v99942400].nsp"; a.sh(f"mv '{V}' '{U}'"); jogo(r"Super Mario Bros\. Wonder"); a.confere("outra-versao", "Emular", "Sem receita para a versão", "O app monta a"); certo("versão sem receita: só Emular", botoes() == ["Emular"] and "Montar assim mesmo" not in a.textos())
+    a.sh(f"mv '{U}' '{V}'"); jogo(r"Super Mario Bros\. Wonder"); certo("trocou a versão: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("versao-de-volta")
+    # a montagem recusa o arquivo, que é de mentira: só Emular, com o motivo; mais um arquivo do jogo, e Montar volta
+    monta(); a.foto("recusada"); diz("      " + a.sh(f"cut -f5,6,7 {X}/build-history.tsv", ok=False).strip().replace("\n", " / "))
+    jogo(r"Super Mario Bros\. Wonder"); a.confere("recusada-so-emular", "Emular", "A montagem não aceitou estes arquivos"); certo("recusada: só Emular", botoes() == ["Emular"])
+    M = a.sh(f"ls -d {RAIZ}/*/*/*{R}* {RAIZ}/*/*/*/*{R}* {RAIZ}/*/*/*/*/*{R}* 2>/dev/null | grep -v nsp | head -1", ok=False).strip(); diz("      a pasta do jogo: " + M); a.sh(f"mkdir -p '{M}/Mods/Um mod/romfs'; echo x > '{M}/Mods/Um mod/romfs/a.txt'"); jogo(r"Super Mario Bros\. Wonder"); certo("mais um arquivo do jogo: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("montar-voltou")
+    monta(); jogo(r"Super Mario Bros\. Wonder"); certo("recusada com o mod também: só Emular", botoes() == ["Emular"]); a.sh(f"rm '{C}' '{V}'; rm -r '{M}/Mods/Um mod'")
+    # a receita que não vem no app, mas está na internet: os dois botões também, e Montar a baixa primeiro
+    K = f"{JG}/Bastion [010038600B27E000][v0].nsp"; a.poe(K, os.urandom(90300)); jogo("Bastion"); a.confere("receita-na-internet", "Primeiro baixa a receita"); certo(f"receita na internet: Montar e Emular {botoes()}", botoes() == ["Montar", "Emular"]); a.sh(f"rm '{K}'")
 
 try:
     a = Celular("emulator-5554", "tablet"); a.adb("root", ok=False); time.sleep(5); a.adb("wait-for-device"); a.instala(); a.abre(16)
     a.adb("push", "mentira/novas.keys", RAIZ + "/Sistema/prod.keys"); a.adb("push", "mentira/fw", RAIZ + "/Sistema/Firmware.23.6.0")
     for i, n in enumerate(("Jogo de Prova", "Jogo que Trava", "Jogo com Erro")): a.poe(f"{RAIZ}/Jogos/{n} [0100ABCDABC{i}0000][v0].nsp", os.urandom(90000 + i))
+    if os.environ.get("PARTE") == "funcao-montar": poe("boa.zip"); a.abre(18); certo("o emulador de prova ligou", ate("Emulador de prova ligado")); a.toca("OK", False, 3); escolhas(); raise SystemExit   # a página do jogo, numa parte só dela
     certo("o app criou a pasta Adicionar funções", "funções" in a.sh(f"ls {RAIZ}"))
     jogo("Jogo de Prova"); a.confere("sem-funcao", "ainda não tem a receita"); certo("sem receita: só Emular", botoes() == ["Emular"])
     a.confere("sem-receita-motivo", "Ainda não há receita", "como adicionar"); a.toca("Emular", False, 5); a.confere("emular-sem-o-emulador", "Adicionar funções", "Abrir a pasta")   # sem o emulador, o botão leva a quem o põe
@@ -67,18 +81,6 @@ try:
         sai(); certo("o processo acabou com o jogo", not vivo()); certo("voltou à biblioteca", any("Jogo de Prova" in t for t in a.textos())); certo("saída por bem: sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
     certo("o save ficou", a.sh(f"cat {X}/funcoes-dados/saves/0100ABCDABC00000/user/vezes.txt", ok=False).strip() == "2"); a.abre(25); s = a.sh(f"find {RAIZ}/Saves | grep 'Jogo de Prova'", ok=False); certo("e entrou no histórico de saves", bool(s.strip())); diz("      " + s.replace("\n", " "))
 
-    # Montar ou Emular. Com receita, os dois (a deste jogo vem no app); outra versão sem receita, só Emular; a versão de volta, os dois
-    R, JG = "010015100B514000", RAIZ + "/Jogos"; C = f"{JG}/Super Mario Bros. Wonder [{R}][v0].nsp"; a.poe(C, os.urandom(90100)); jogo(r"Super Mario Bros\. Wonder")
-    certo("com receita: Montar e Emular", botoes() == ["Montar", "Emular"]); a.confere("com-receita", "cada um o seu save"); a.sh("wm size 1600x2560; wm density 340; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); jogo(r"Super Mario Bros\. Wonder"); a.confere("deitado", "cada um o seu save"); certo(f"na tela larga, os dois {botoes()}", botoes() == ["Montar", "Emular"]); a.sh("wm size reset; wm density reset; settings put system user_rotation 0"); jogo(r"Super Mario Bros\. Wonder"); a.toca("Emular", False, 10); a.foto("com-receita-aberto"); certo("Emular abre sem montar", any(R in x for x in prova())); sai()
-    U = f"{JG}/Super Mario Bros. Wonder [010015100B514800][v99942400].nsp"; a.poe(U, os.urandom(90200)); jogo(r"Super Mario Bros\. Wonder"); a.confere("outra-versao", "Emular", "Sem receita para a versão", "O app monta a"); certo("versão sem receita: só Emular", botoes() == ["Emular"] and "Montar assim mesmo" not in a.textos())
-    a.sh(f"rm '{U}'"); jogo(r"Super Mario Bros\. Wonder"); certo("trocou a versão: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("versao-de-volta")
-    # a montagem recusa o arquivo, que é de mentira: só Emular, com o motivo; mais um arquivo do jogo, e Montar volta
-    monta(); a.foto("recusada"); diz("      " + a.sh(f"cut -f5,6,7 {X}/build-history.tsv", ok=False).strip().replace("\n", " / "))
-    jogo(r"Super Mario Bros\. Wonder"); a.confere("recusada-so-emular", "Emular", "A montagem não aceitou estes arquivos"); certo("recusada: só Emular", botoes() == ["Emular"])
-    M = a.sh(f"ls -d {RAIZ}/*/*/*{R}* {RAIZ}/*/*/*/*{R}* {RAIZ}/*/*/*/*/*{R}* 2>/dev/null | grep -v nsp | head -1", ok=False).strip(); diz("      a pasta do jogo: " + M); a.sh(f"mkdir -p '{M}/Mods/Um mod/romfs'; echo x > '{M}/Mods/Um mod/romfs/a.txt'"); jogo(r"Super Mario Bros\. Wonder"); certo("mais um arquivo do jogo: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("montar-voltou")
-    monta(); jogo(r"Super Mario Bros\. Wonder"); certo("recusada com o mod também: só Emular", botoes() == ["Emular"]); a.sh(f"rm '{C}'; rm -r '{M}/Mods/Um mod'")
-    # a receita que não vem no app, mas está na internet: os dois botões também, e Montar a baixa primeiro
-    K = f"{JG}/Bastion [010038600B27E000][v0].nsp"; a.poe(K, os.urandom(90300)); jogo("Bastion"); a.confere("receita-na-internet", "Primeiro baixa a receita"); certo(f"receita na internet: Montar e Emular {botoes()}", botoes() == ["Montar", "Emular"]); a.sh(f"rm '{K}'")
     jogo("Jogo que Trava"); a.toca("Emular", False, 14); certo("a função caiu, e o app não", not vivo()); a.abre(14) if not any("fechou sozinho" in t for t in a.textos()) else None; a.confere("caiu", "O jogo fechou sozinho", "Nem todo jogo abre nele", "registro.txt"); certo("o registro está na pasta", "prova de Jogo que Trava" in a.sh(f"cat '{PASTA}/registro.txt'", ok=False)); a.toca("OK", False, 3)
     jogo("Jogo com Erro"); a.toca("Emular", False, 10); a.confere("erro", "Este jogo não abriu", "pede uma atualização"); a.toca("Voltar", False, 6); certo("depois do erro, sem aviso de queda", not any("fechou sozinho" in t for t in a.textos()))
 
