@@ -1,7 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
-project(forjaretro CXX)
+project(forjaretro C CXX)
 set(CMAKE_CXX_STANDARD 17)
 add_library(forjaretro SHARED jni.cpp nucleo.cpp tela.cpp xbrz/xbrz.cpp)
 target_compile_options(forjaretro PRIVATE -O3 -Wall -Wno-unused-function)
 target_link_libraries(forjaretro aaudio android nativewindow log EGL GLESv3 dl)
 target_link_options(forjaretro PRIVATE -Wl,-z,max-page-size=16384)
+# O zstd de app.forja.funcao.Zstd, do lado Switch: fica aqui porque este é o único lugar do app que compila código nativo
+add_library(forjazstd SHARED zstd/jni.c)
+target_compile_options(forjazstd PRIVATE -O3 -fvisibility=hidden -w)
+target_link_options(forjazstd PRIVATE -Wl,-z,max-page-size=16384 -Wl,--exclude-libs,ALL)

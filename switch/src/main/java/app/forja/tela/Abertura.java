@@ -30,7 +30,10 @@ import dev.peanuts.ui.PUi;
  */
 public final class Abertura extends FrameLayout {
     private final Tochas fundo;
-    private final String nome, linha;
+    private final String nome;
+    private String linha;
+    private int fogo = 100;
+    private Fogo forja;
     private final Bitmap capa;
     private View meio;
     private TextView diz;
@@ -63,8 +66,8 @@ public final class Abertura extends FrameLayout {
             l.addView(v, new LinearLayout.LayoutParams(Math.round(q > 1.35f ? alto * 1.35f : alto * q), Math.round(q > 1.35f ? alto * 1.35f / q : alto)));
         }
         if (nome != null && !nome.isEmpty()) { LinearLayout.LayoutParams n = new LinearLayout.LayoutParams(-2, -2); n.topMargin = PUi.dp(c, 16); l.addView(nome(c, nome), n); }
-        Fogo f = new Fogo(c);
-        f.andamento(100, false);
+        Fogo f = forja = new Fogo(c);
+        f.andamento(fogo, false);
         int lado = PUi.dp(c, capa != null ? 60 : 104);
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(lado, lado);
         fp.topMargin = PUi.dp(c, 10);
@@ -76,6 +79,9 @@ public final class Abertura extends FrameLayout {
         meio = l;
         addView(l, new LayoutParams(-2, -2, Gravity.CENTER));
     }
+
+    /** Um trabalho antes de abrir: a frase, e o fogo que cresce com ele, de 0 a 100 */
+    public void anda(String frase, int quanto) { linha = frase; fogo = quanto; diz.setText(frase); forja.andamento(quanto, false); }
 
     @Override protected void onConfigurationChanged(Configuration n) { super.onConfigurationChanged(n); monta(); }
 

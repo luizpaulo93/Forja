@@ -24,6 +24,25 @@ public interface Emulador {
     default boolean botao(KeyEvent e) { return false; }
     default boolean eixo(MotionEvent e) { return false; }
 
+    // ---- Os celulares como controles (app.forja.movimento), desde o contrato 2. Quem fala com eles é o Forja ----
+
+    /** Esta função os aceita. As do contrato 1 não os conhecem */
+    default boolean comCelular() { return false; }
+    /** Quantos jogam com um celular, os primeiros jogadores, e como: com movimento (os dois Joy-Con na mão) ou só com botões. ajuda: o controle ligado de mesmo número aperta os botões
+     * de quem está com o celular, em vez de ser outro jogador. Nenhum: 0. Depois de abre(), e de novo quando a pessoa muda a escolha. Na linha da tela */
+    default void celulares(int pessoas, boolean movimento, boolean ajuda) { }
+    /** Quais deles estão ligados agora. Na linha da tela */
+    default void celularLigado(boolean[] l) { }
+    /** Estes três, numa linha só deles. tecla: KeyEvent.KEYCODE_BUTTON_* ou DPAD_* */
+    default void celularBotao(int jogador, int tecla, boolean aperta) { }
+    /** qual: 0 o da esquerda, 1 o da direita. De -1 a 1, para a direita e para cima */
+    default void celularDirecional(int jogador, int qual, float x, float y) { }
+    /** m: a aceleração com a gravidade (m/s²) e o giro (rad/s), nos eixos do Android: para a direita, para o topo e para fora da tela do celular. nanos: o relógio de System.nanoTime */
+    default void celularMovimento(int jogador, long nanos, float[] m) { }
+
+    /** A linha do celular no menu da função */
+    interface Menu { String nome(); String resumo(); void abre(); }
+
     final class Jogo {
         /** O número do jogo, em 16 letras e números, e o nome */
         public final String titulo, nome;
@@ -35,7 +54,10 @@ public interface Emulador {
         public final File saves, dados;
         /** Para o que der errado depois de abre(): a frase que a pessoa vai ler. O app mostra e fecha o jogo. De qualquer linha */
         public final Consumer<String> erro;
-        public Jogo(String titulo, String nome, File base, List<File> atualizacoes, List<File> dlcs, File chaves, File firmware, File saves, File dados, Consumer<String> erro) {
+        /** Desde o contrato 2. null: não há celular neste jogo */
+        public final Menu celular;
+        public Jogo(String titulo, String nome, File base, List<File> atualizacoes, List<File> dlcs, File chaves, File firmware, File saves, File dados, Consumer<String> erro, Menu celular) {
+            this.celular = celular;
             this.titulo = titulo; this.nome = nome; this.base = base; this.atualizacoes = atualizacoes; this.dlcs = dlcs; this.chaves = chaves; this.firmware = firmware; this.saves = saves; this.dados = dados; this.erro = erro;
         }
     }
