@@ -15,7 +15,7 @@ permissions:
   contents: write
   actions: read
 env:
-  RASCUNHO: ${{ github.ref_name == 'main' && 'compilacao' || format('compilacao-{0}', github.ref_name) }}   # cada ramo no seu rascunho
+  RASCUNHO: ${{ github.ref_name == 'main' && 'compilacao' || 'compilacao-v0127' }}   # cada ramo no seu rascunho
 jobs:
   apk:
     if: ${{ !inputs.apk_de }}
@@ -143,6 +143,7 @@ jobs:
           [ ! -f saida/forja-controle-sem-assinatura.apk ] || { $B/zipalign -P 16 -f 4 saida/forja-controle-sem-assinatura.apk c2.apk && java -jar saida/apksigner.jar sign --ks teste.jks --ks-pass pass:so-teste --out controle-teste.apk c2.apk; }
           [ -f anterior/forja-0.1.1-sem-assinatura.apk ] && prepara anterior/forja-0.1.1-sem-assinatura.apk anterior.apk
           if [ ${{ matrix.parte }} = mistura ] || [ ${{ matrix.parte }} = cartao ]; then gh release download v0.1.8 -p Forja-0.1.8.apk -D anterior && prepara anterior/Forja-0.1.8.apk anterior.apk; fi   # o que muda para quem já tem jogos
+          rm -f anterior.apk; gh release download v0.1.27.1 -p Forja-0.1.27.1.apk -D anterior && prepara anterior/Forja-0.1.27.1.apk anterior.apk
           if [ ${{ matrix.parte }} = pastas ]; then rm -f anterior.apk; gh release download v0.1.9 -p Forja-0.1.9.apk -D anterior && prepara anterior/Forja-0.1.9.apk anterior.apk; fi   # quem acabou de instalar o 0.1.9
           if [[ ${{ matrix.parte }} = funcao* ]]; then printf so-teste > senha-teste.txt; bash scripts/prova-funcao/monta.sh funcoes teste.jks senha-teste.txt; fi
           if [ ${{ matrix.parte }} = funcao-nsz ]; then   # os mesmos jogos de mentira, compactados como o nsz faz
@@ -156,14 +157,14 @@ jobs:
           [ ${{ matrix.parte }} != celular-ws ] || { mkdir -p /tmp/pw && cp scripts/pagina/no-app.mjs /tmp/pw/ && (cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright@1.66.1 && npx playwright install --with-deps webkit chromium >/dev/null 2>&1) || true; }
           [ ${{ matrix.parte }} != celular-navegador ] || { python3 -m venv --system-site-packages ~/nav && . ~/nav/bin/activate && pip -q install playwright==1.66.0 pillow && playwright install --with-deps chromium webkit 2>&1 | tail -3; } || true   # os navegadores de verdade
           [ ${{ matrix.parte }} != celular-qr ] || { python3 -m venv --system-site-packages ~/nav && . ~/nav/bin/activate && pip -q install opencv-python-headless pillow; } || true   # lê o código da foto
-          PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_$TESTE.py forja-teste.apk telas anterior.apk || true
+          PARTE=${{ matrix.parte }} timeout 2700 python3 scripts/teste_por_cima.py forja-teste.apk telas anterior.apk || true
       - name: Guarda as fotos no rascunho
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
           grep -v 'WARNING: UNSUPPORTED' emulador.log > telas/emulador.log || true
           tar czf telas-${{ matrix.parte }}.tgz telas
-          for i in 1 2 3; do gh release upload $RASCUNHO telas-${{ matrix.parte }}.tgz --clobber && exit 0; sleep 15; done; exit 1   # o GitHub às vezes recusa um envio
+          for i in 1 2 3; do mv -f telas-${{ matrix.parte }}.tgz por-cima.tgz 2>/dev/null; gh release upload $RASCUNHO por-cima.tgz --clobber && exit 0; sleep 15; done; exit 1   # o GitHub às vezes recusa um envio
 
   saves:
     needs: apk
