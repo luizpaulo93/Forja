@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 02:01:00 +0000
+Subject: [PATCH 10/10] =?UTF-8?q?Modo=20leve:=20o=20jogo=20sem=20as=20somb?=
+ =?UTF-8?q?ras=20(DM=5FVK=5FNO=5FSHADOWS),=20s=C3=B3=20a=20pedido?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ engine/gfx/vk_android/vka_draw.c | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/engine/gfx/vk_android/vka_draw.c b/engine/gfx/vk_android/vka_draw.c
+index def4d4975..6683e2216 100644
+--- a/engine/gfx/vk_android/vka_draw.c
++++ b/engine/gfx/vk_android/vka_draw.c
+@@ -2714,6 +2714,23 @@ static int ss_slot(uint64_t vs, uint64_t fs, uint64_t gs) {
+     return -1;
+ }
+ static void ss_tick(void) { if (!g_ss_t0) g_ss_t0 = ss_now(); if (!(++g_ss_tick & 4095) && ss_now() - g_ss_t0 > 2000000000ull) ss_dump(); }
++// DM_VK_NO_SHADOWS=1 (live; Forja's light mode, off by default): the draws into shadow maps are left out, so the scene is lit evenly. A shadow map is told by its use, not by a
++// shader key: a pass with a depth target and no colour target, whose depth texture has the shape of one (square, or layers, or a strip of squares, at least 512) and was never
++// attached beside a colour target (the scene's own depth, a pre-pass). The idea and its measure are BOTWRecompAndroid's 0de85d35 (Breath of the Wild on an Adreno 750 at its
++// limit: 55.4 -> 59.3 fps)
++static int shadow_drop(const p_set_rt *rt, int has_rt) {
++    static uint64_t scene[64], seen[16]; static unsigned at; static int nseen;
++    if (!has_rt || !rt->depth || !VKA_ENV("DM_VK_NO_SHADOWS", 0)) return 0;
++    uint64_t s = rt->depth->serial; int col = 0;
++    for (int i = 0; i < rt->n && i < 8 && !col; i++) col = rt->color[i] != NULL;
++    int known = 0; for (int i = 0; i < 64 && !known; i++) known = scene[i] == s;
++    if (col) { if (!known) scene[at++ & 63] = s; return 0; }
++    int w = rt->depth->d.width, h = rt->depth->d.height, l = rt->depth->d.depth;
++    if (known || w < 512 && h < 512 || w <= 0 || h <= 0 || !(w % h == 0 || h % w == 0 || l > 1 && rt->depth->d.target != NVN_TEXTURE_TARGET_2D)) return 0;
++    int q = 0; while (q < nseen && seen[q] != s) q++;
++    if (q == nseen && nseen < 16) { seen[nseen++] = s; VLOG("light mode: draws into the depth texture %dx%dx%d are left out (a shadow map)", w, h, l); }
++    return 1;
++}
+ static int skip_fs(uint64_t fs) {
+     static uint32_t gen = ~0u; static uint64_t keys[8]; static int nk;
+     uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_relaxed);
+@@ -3110,6 +3127,7 @@ DRAW_STEP int draw_topology(draw_st *c) {
+         ind = 0;
+     }
+     if (!mesh && sh[1] && skip_fs(sh[1]->key)) { g_skipped++; return 0; }
++    if (shadow_drop(c->rt, c->has_rt)) return 0;   // DM_VK_NO_SHADOWS
+     if (bisect_drop(sh)) { g_skipped++; return 0; }
+     if (!mesh && VKA_ENV("DM_VK_SHADER_STATS", 0)) {
+         int slot = ss_slot(sh[0]->key, sh[1] ? sh[1]->key : 1, sh[2] ? sh[2]->key : 0); g_ss_last = slot;

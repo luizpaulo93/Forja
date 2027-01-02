@@ -1,9 +1,10 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
 Date: Sat, 2 Jan 2027 01:50:42 +0000
-Subject: [PATCH 4/9] =?UTF-8?q?Blocos=20de=20mem=C3=B3ria=20de=20imagem=20?=
- =?UTF-8?q?prontos=20antes=20e=20prote=C3=A7=C3=B5es=20perguntadas=20ao=20?=
- =?UTF-8?q?sistema=20(DM=5FVK=5FIMGMEM=5FSPARE,=20DM=5FVK=5FPLACE=5FASK)?=
+Subject: [PATCH 04/10] =?UTF-8?q?Blocos=20de=20mem=C3=B3ria=20de=20imagem?=
+ =?UTF-8?q?=20prontos=20antes=20e=20prote=C3=A7=C3=B5es=20perguntadas=20ao?=
+ =?UTF-8?q?=20sistema=20(DM=5FVK=5FIMGMEM=5FSPARE,=20DM=5FVK=5FPLACE=5FASK?=
+ =?UTF-8?q?)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit

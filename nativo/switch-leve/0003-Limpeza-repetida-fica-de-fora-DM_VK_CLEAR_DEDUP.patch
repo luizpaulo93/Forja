@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
 Date: Sat, 2 Jan 2027 01:50:09 +0000
-Subject: [PATCH 3/9] Limpeza repetida fica de fora (DM_VK_CLEAR_DEDUP)
+Subject: [PATCH 03/10] Limpeza repetida fica de fora (DM_VK_CLEAR_DEDUP)
 
 ---
  engine/gfx/vk_android/vka_exec.c | 26 +++++++++++++++++++++++++-
