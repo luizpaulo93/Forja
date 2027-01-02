@@ -1,5 +1,7 @@
 package com.armsx2.ui.common
 
+import kotlinx.coroutines.launch
+
 import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,7 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.armsx2.BuildConfig
 import com.armsx2.i18n.str
 import com.armsx2.ui.settings.IntSliderRow
 import com.armsx2.ui.settings.SegmentedRow
@@ -39,8 +40,8 @@ import kr.co.iefriends.pcsx2.NativeApp
 import java.io.File
 
 /**
- * LSFG frame-generation rows: a master toggle, a multiplier, the shader family, the motion-detail
- * slider, and the Lossless.dll picker.
+ * LSFG frame-generation rows: a master toggle, a multiplier, the model with its Performance Mode,
+ * adaptive pacing, half precision, the motion-detail slider, and the Lossless.dll picker.
  *
  * Presentation only — the caller wires [onChange] to its OWN settings tier, exactly like
  * [ShaderChainSection]. That is what lets one definition serve both the All Settings
@@ -55,17 +56,8 @@ import java.io.File
  * BIOS is. Absent that file the feature stays off, and the dialog below says so before
  * anything is enabled rather than after it silently fails.
  *
- * ## Github flavour only
- *
- * This file lives in the github source set; the play one has a stub of the same name, so the Play
- * build does not CONTAIN it. That is a stronger claim than the [BuildConfig.LSFG] check below,
- * which stops the rows being drawn and does nothing about the code or its strings shipping. The
- * guard is kept anyway so a future caller that forgets cannot turn it on.
- *
- * [BuildConfig.LSFG] is false in the Play build and the whole section compiles out of it —
- * the native side is not there either (ARMSX2_ENABLE_LSFG is off, so GSLsfg answers
- * NOT_COMPILED_IN), and build-play-aab.sh fails the build if the ported frame-generation code ever
- * appears in the bundle.
+ * In both flavours (Play too, since 2026-12-19). build-play-aab.sh fails a bundle whose core or
+ * dex has lost it.
  */
 
 /** Mirrors the native `GSLsfg::Unavailable` ordinals. Kept in the same order as the C++
@@ -100,8 +92,7 @@ private fun LsfgReason.message(): String = when (this) {
 }
 
 /** Where an imported Lossless.dll lives. Copied out of the SAF pick rather than referenced
- *  by content:// URI because the native side opens it as an ordinary file — pe-parse takes
- *  a path, not a file descriptor. */
+ *  by content:// URI because the native side opens it as an ordinary file, by its path. */
 private fun lsfgDllTarget(context: Context): File =
     File(File(context.filesDir, "lsfg").apply { mkdirs() }, "Lossless.dll")
 
@@ -114,9 +105,10 @@ fun LsfgSection(
     fp16: Boolean,
     flowScale: Int,
     targetRate: Int,
+    model: Int = 0,
+    onModel: (Int) -> Unit = {},
     onChange: (enabled: Boolean, multiplier: Int, dllPath: String, performance: Boolean, flowScale: Int, targetRate: Int, fp16: Boolean) -> Unit,
 ) {
-    if (!BuildConfig.LSFG) return
 
     val context = LocalContext.current
     val flowAuto = str("perf.lsfg.flowScale.auto")
@@ -132,35 +124,68 @@ fun LsfgSection(
     // the renderer the user just switched to and with the file they just picked, and it is a
     // handful of stat calls.
     val reason = LsfgReason.of(NativeApp.lsfgAvailability(path))
+    // Whether the import has LSFG 4: read from the file once per import, off the main thread.
+    var importCount by remember { mutableStateOf(0) }
+    val hasLsfg4 by androidx.compose.runtime.produceState(initialValue = true, path, importCount) {
+        value = path.isBlank() || kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { NativeApp.lsfgDllHasLsfg4(path) }.getOrDefault(false)
+        }
+    }
+
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var reading by remember { mutableStateOf(false) }
+    // What the last import read: shader count, and whether LSFG 4 came with it. Null until a file
+    // is picked in this visit; the row then says what the stored file carries (hasLsfg4).
+    var imported by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val target = lsfgDllTarget(context)
-        // The byte count, not just "no exception". A provider handing back an empty stream copies
-        // zero bytes without failing, and the empty target then reads as a bad DLL rather than as
-        // the import failure it is.
-        val copied = runCatching {
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            } ?: error("could not open the selected file")
-        }.getOrDefault(0L) > 0L
-        // Same path as last time, new bytes behind it. Without this the check below answers from
-        // the verdict formed on whatever was there before, which for a first import is nothing.
-        NativeApp.lsfgDllChanged()
-        // Validate before storing the path. A wrong pick — a .txt, a truncated download, some
-        // other DLL — otherwise sits in the config looking correct and fails much later,
-        // inside a frame, where the only symptom is that frame generation quietly never
-        // engages. NativeApp answers DLL_UNREADABLE for anything that is not a readable PE.
-        if (!copied) {
-            target.delete()
-            importError = importFailedMsg
-        } else if (LsfgReason.of(NativeApp.lsfgAvailability(target.absolutePath)) == LsfgReason.DLL_UNREADABLE) {
-            target.delete()
-            importError = notADllMsg
-        } else {
-            importError = null
-            path = target.absolutePath
-            onChange(enabled, multiplier, path, performance, flowScale, targetRate, fp16)
+        // Off the main thread: the copy is several megabytes and the check translates every shader.
+        // Picked into a scratch file and moved over the import only once it passes, so a bad pick
+        // leaves the working import alone.
+        reading = true
+        importError = null
+        scope.launch {
+            val target = lsfgDllTarget(context)
+            val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val scratch = File(target.parentFile, "Lossless.dll.new")
+                // The byte count, not just "no exception". A provider handing back an empty stream
+                // copies zero bytes without failing.
+                val copied = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        scratch.outputStream().use { output -> input.copyTo(output) }
+                    } ?: error("could not open the selected file")
+                }.getOrDefault(0L) > 0L
+                if (!copied) {
+                    scratch.delete()
+                    return@withContext -1
+                }
+                // Every shader read and translated, as a game would: a .txt, a truncated download
+                // or some other DLL is caught here instead of failing quietly inside a frame later.
+                val found = runCatching { NativeApp.lsfgInspectDll(scratch.absolutePath) }.getOrDefault(0)
+                if (found and 0xFFFF == 0) {
+                    scratch.delete()
+                    return@withContext 0
+                }
+                if (!scratch.renameTo(target)) {
+                    scratch.copyTo(target, overwrite = true)
+                    scratch.delete()
+                }
+                // Same path as last time, new bytes behind it: the cached verdict is stale.
+                NativeApp.lsfgDllChanged()
+                found
+            }
+            reading = false
+            when {
+                outcome < 0 -> importError = importFailedMsg
+                outcome == 0 -> importError = notADllMsg
+                else -> {
+                    imported = (outcome and 0xFFFF) to (outcome and 0x10000 != 0)
+                    path = target.absolutePath
+                    importCount++
+                    onChange(enabled, multiplier, path, performance, flowScale, targetRate, fp16)
+                }
+            }
         }
     }
 
@@ -183,6 +208,29 @@ fun LsfgSection(
             selectedIndex = (multiplier - 2).coerceIn(0, 2),
             description = str("perf.lsfg.multiplier.description"),
         ) { index -> onChange(enabled, index + 2, path, performance, flowScale, targetRate, fp16) }
+
+        SettingsDivider()
+        SegmentedRow(
+            label = str("perf.lsfg.model.label"),
+            options = listOf(str("perf.lsfg.model.lsfg31"), str("perf.lsfg.model.lsfg4")),
+            selectedIndex = model.coerceIn(0, 1),
+            // PS2 Mode shows only the row's own text, so there the warning rides in the description.
+            description = if (hasLsfg4 || model != 1 || com.armsx2.ui.ps2.LocalPs2Collector.current == null)
+                              str("perf.lsfg.model.description")
+                          else str("perf.lsfg.model.description") + "\n\n" + str("perf.lsfg.model.unavailable"),
+            field = "lsfgModel",
+        ) { index -> onModel(index) }
+        // LSFG 4 picked with a DLL from before Lossless Scaling 3.3: said under the row, in red, so
+        // it is seen without opening the description. The core runs LSFG 3.1 meanwhile.
+        if (!hasLsfg4 && model == 1 && path.isNotBlank() && com.armsx2.ui.ps2.LocalPs2Collector.current == null) {
+            Text(
+                str("perf.lsfg.model.unavailable"),
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
 
         SettingsDivider()
         // Adaptive pacing. Stored as a concrete Hz because the native pacer needs a number, but
@@ -215,12 +263,15 @@ fun LsfgSection(
             onChange(enabled, multiplier, path, performance, flowScale, hz, fp16)
         }
 
-        SettingsDivider()
-        ToggleRow(
-            label = str("perf.lsfg.performance.label"),
-            value = performance,
-            description = str("perf.lsfg.performance.description"),
-        ) { on -> onChange(enabled, multiplier, path, on, flowScale, targetRate, fp16) }
+        // LSFG 3.1 has only its light shaders, so there is nothing to choose.
+        if (model == 1) {
+            SettingsDivider()
+            ToggleRow(
+                label = str("perf.lsfg.performance.label"),
+                value = performance,
+                description = str("perf.lsfg.performance.description"),
+            ) { on -> onChange(enabled, multiplier, path, on, flowScale, targetRate, fp16) }
+        }
 
         SettingsDivider()
         ToggleRow(
@@ -230,9 +281,7 @@ fun LsfgSection(
         ) { on -> onChange(enabled, multiplier, path, performance, flowScale, targetRate, on) }
 
         SettingsDivider()
-        // A percentage, not the divisor the library takes — the native side inverts it. Presented
-        // this way round because "less detail" has to mean "cheaper" on the slider, and passing
-        // the raw divisor through would put the cheap end at the top.
+        // A percentage of the image's size, so "less detail" is also "cheaper" on the slider.
         IntSliderRow(
             label = str("perf.lsfg.flowScale.label"),
             value = flowScale.coerceIn(25, 100),
@@ -245,7 +294,17 @@ fun LsfgSection(
         ) { value -> onChange(enabled, multiplier, path, performance, value, targetRate, fp16) }
 
         SettingsDivider()
-        LsfgDllRow(path, importError) { picker.launch(arrayOf("*/*")) }
+        val dllStatus = when {
+            reading -> str("perf.lsfg.dll.reading")
+            path.isBlank() -> str("perf.lsfg.dll.none")
+            else -> {
+                val lsfg4 = imported?.second ?: hasLsfg4
+                val models = if (lsfg4) str("perf.lsfg.dll.models.both") else str("perf.lsfg.dll.models.lsfg31")
+                imported?.let { str("perf.lsfg.dll.imported").format(it.first, models) }
+                    ?: str("perf.lsfg.dll.ready").format(models)
+            }
+        }
+        LsfgDllRow(dllStatus, importError) { if (!reading) picker.launch(arrayOf("*/*")) }
 
         // Say WHY, not just "off". "Requires an Adreno 7xx GPU" and "you haven't picked a
         // Lossless.dll yet" are the same greyed row otherwise, and only one of them is
@@ -279,14 +338,14 @@ fun LsfgSection(
 }
 
 @Composable
-private fun LsfgDllRow(path: String, error: String?, onPick: () -> Unit) {
+private fun LsfgDllRow(status: String, error: String?, onPick: () -> Unit) {
     // PS2 Mode: the DLL as an item; Cross picks it in PS2 Mode's own browser.
     com.armsx2.ui.ps2.LocalPs2Collector.current?.let { c ->
         com.armsx2.ui.ps2.Ps2Collected(
             c,
             com.armsx2.ui.ps2.Ps2Node.Action(
                 "lsfg:dll", str("perf.lsfg.dll.label"),
-                sub = error ?: if (path.isBlank()) str("perf.lsfg.dll.none") else str("perf.lsfg.dll.selected"),
+                sub = error ?: status,
             ) { onPick() },
         )
         return
@@ -322,7 +381,7 @@ private fun LsfgDllRow(path: String, error: String?, onPick: () -> Unit) {
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    error ?: if (path.isBlank()) str("perf.lsfg.dll.none") else str("perf.lsfg.dll.selected"),
+                    error ?: status,
                     color = if (error != null) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
@@ -383,11 +442,7 @@ private fun LsfgRequirementsDialog(onDismiss: () -> Unit, onAccept: () -> Unit) 
 }
 
 /**
- * The in-game pause menu's frame-generation card.
- *
- * Exists so [com.armsx2.ui.emulation.EmulationMenuScreen] can call one thing and name nothing
- * else — with the SectionCard built here, the shared file no longer carries the section title's
- * string key. The play stub renders nothing, so the card is simply not in that menu.
+ * The in-game pause menu's frame-generation card: [LsfgSection] in a SectionCard with the title.
  */
 @Composable
 fun LsfgEmulationCard(
@@ -398,10 +453,11 @@ fun LsfgEmulationCard(
     fp16: Boolean,
     flowScale: Int,
     targetRate: Int,
+    model: Int = 0,
+    onModel: (Int) -> Unit = {},
     onChange: (enabled: Boolean, multiplier: Int, dllPath: String, performance: Boolean, flowScale: Int, targetRate: Int, fp16: Boolean) -> Unit,
 ) {
-    if (!BuildConfig.LSFG) return
     com.armsx2.ui.emulation.SectionCard(str("perf.lsfg.label")) {
-        LsfgSection(enabled, multiplier, dllPath, performance, fp16, flowScale, targetRate, onChange)
+        LsfgSection(enabled, multiplier, dllPath, performance, fp16, flowScale, targetRate, model, onModel, onChange)
     }
 }

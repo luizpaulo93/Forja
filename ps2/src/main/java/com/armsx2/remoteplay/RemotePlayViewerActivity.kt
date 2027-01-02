@@ -62,6 +62,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.armsx2.i18n.I18n
 import com.armsx2.i18n.str
+import com.armsx2.input.AxisMapping
+import com.armsx2.input.AxisResolver
 import com.armsx2.ui.common.detachedFromParent
 import com.armsx2.ui.touch.RemotePlayTouchControls
 import com.armsx2.ui.touch.clearRemotePlayPadSink
@@ -721,7 +723,22 @@ class RemotePlayViewerActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    // A DualSense or DualShock 4 that Android delivers out of the standard layout is put back
+    // before the viewer reads it (com.armsx2.input.SonyPadLayout); these hold the corrected copy
+    // being dispatched, so it is not corrected twice.
+    private var sonyKeyInFlight: KeyEvent? = null
+    private var sonyMotionInFlight: MotionEvent? = null
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event !== sonyKeyInFlight) {
+            val fixed = com.armsx2.input.SonyPadLayout.fixKey(event)
+            if (fixed !== event) {
+                sonyKeyInFlight = fixed
+                try {
+                    return com.armsx2.input.SonyPadLayout.dispatchFixed(fixed) { dispatchKeyEvent(it) }
+                } finally { sonyKeyInFlight = null }
+            }
+        }
         val fromPad = event.isFromSource(InputDevice.SOURCE_GAMEPAD) ||
             event.isFromSource(InputDevice.SOURCE_JOYSTICK) ||
             event.isFromSource(InputDevice.SOURCE_DPAD)
@@ -764,7 +781,24 @@ class RemotePlayViewerActivity : ComponentActivity() {
         return super.dispatchKeyEvent(event)
     }
 
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Keeps the second and later fingers in place when raw and window coordinates differ.
+        val event = com.armsx2.input.withMatchingPointerSpaces(ev, window.decorView)
+        try {
+            return super.dispatchTouchEvent(event)
+        } finally {
+            if (event !== ev) event.recycle()
+        }
+    }
+
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event !== sonyMotionInFlight) {
+            val fixed = com.armsx2.input.SonyPadLayout.fixMotion(event)
+            if (fixed !== event) {
+                sonyMotionInFlight = fixed
+                try { return dispatchGenericMotionEvent(fixed) } finally { sonyMotionInFlight = null; fixed.recycle() }
+            }
+        }
         if (event.isFromSource(InputDevice.SOURCE_JOYSTICK) && event.deviceId >= 0) lastPadDevice = event.deviceId
         if (!leaveAsked.value && input.onMotion(event)) return true
         return super.dispatchGenericMotionEvent(event)
@@ -839,24 +873,23 @@ internal class ViewerInput(private val send: (RemotePlayProtocol.PadState) -> Un
         }
         if (event.action != MotionEvent.ACTION_MOVE) return false
 
-        val device = event.device
         fun axis(id: Int) = event.getAxisValue(id)
-        fun has(id: Int) = device?.getMotionRange(id, event.source) != null
+        val axes = AxisMapping.axes(event.deviceId)
+        fun trigger(scaled: Int, modern: Int, legacy: Int): Int {
+            val travel = if (scaled != AxisResolver.AUTO) AxisResolver.normalizeTrigger(axis(scaled), axes.pad.ranges[scaled])
+                else max(axis(modern), axis(legacy))
+            return (travel * 255f).roundToInt().coerceIn(0, 255)
+        }
 
-        val (x, y) = shape(axis(MotionEvent.AXIS_X), axis(MotionEvent.AXIS_Y))
-        // Most pads put the right stick on Z/RZ; some use RX/RY.
-        val rightOnZ = has(MotionEvent.AXIS_Z) && has(MotionEvent.AXIS_RZ)
-        val (zx, zy) = shape(
-            axis(if (rightOnZ) MotionEvent.AXIS_Z else MotionEvent.AXIS_RX),
-            axis(if (rightOnZ) MotionEvent.AXIS_RZ else MotionEvent.AXIS_RY),
-        )
+        val (x, y) = shape(axis(axes.leftStick.first), axis(axes.leftStick.second))
+        val (zx, zy) = shape(axis(axes.rightStick.first), axis(axes.rightStick.second))
         lx = RemotePlayProtocol.axisByte(x)
         ly = RemotePlayProtocol.axisByte(y)
         rx = RemotePlayProtocol.axisByte(zx)
         ry = RemotePlayProtocol.axisByte(zy)
 
-        l2Axis = (max(axis(MotionEvent.AXIS_LTRIGGER), axis(MotionEvent.AXIS_BRAKE)) * 255f).roundToInt().coerceIn(0, 255)
-        r2Axis = (max(axis(MotionEvent.AXIS_RTRIGGER), axis(MotionEvent.AXIS_GAS)) * 255f).roundToInt().coerceIn(0, 255)
+        l2Axis = trigger(axes.leftScaledTrigger, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE)
+        r2Axis = trigger(axes.rightScaledTrigger, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS)
 
         val hatX = axis(MotionEvent.AXIS_HAT_X)
         val hatY = axis(MotionEvent.AXIS_HAT_Y)

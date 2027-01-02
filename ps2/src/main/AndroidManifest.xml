@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Do ARMSX2 3.0.3, com o que muda no Forja: tudo roda no processo :ps2, nada é exportado, sem atualizador e sem Discord -->
+<!-- Do ARMSX2 3.1, com o que muda no Forja: tudo roda no processo :ps2, nada é exportado, sem atualizador e sem Discord -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
     <uses-permission android:name="archos.permission.FULLSCREEN.FULL" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -50,6 +51,16 @@
             android:launchMode="singleTop"
             android:hardwareAccelerated="true"
             android:screenOrientation="sensorLandscape" />
+        <!-- O modo TV dele, desligado de fábrica: a tela que fica no aparelho enquanto o jogo está na TV -->
+        <activity
+            android:name="com.armsx2.runtime.TvRemoteActivity"
+            android:process=":ps2"
+            android:launchMode="singleTask"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="app.forja.ps2.tv"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|navigation"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <provider
             android:name=".data.library.RecentGamesContentProvider"
             android:process=":ps2"

@@ -1,20 +1,22 @@
 package com.armsx2.i18n
 
 /**
- * Frame-generation strings, github flavour only.
- *
- * The play source set has an empty map of the same name, so these are absent from the Play build
- * rather than present-but-unreachable. [EN] merges whichever one is in scope.
+ * Frame-generation strings, merged into [EN]. In both flavours.
  */
 internal val LSFG_EN: Map<String, String> = mapOf(
     "perf.lsfg.label" to "Frame Generation (LSFG)",
     "perf.lsfg.description" to "Insert interpolated frames between rendered ones. Needs Vulkan, an Adreno 7xx or newer GPU (or a 6xx running a Turnip driver) or a Mali GPU running malisx2, and your own copy of Lossless Scaling.",
     "perf.lsfg.multiplier.label" to "Generated Frames",
     "perf.lsfg.multiplier.description" to "Frames displayed for each frame the emulator renders. Higher is smoother but adds latency and GPU load.",
+    "perf.lsfg.model.label" to "Frame Generation Model",
+    "perf.lsfg.model.lsfg31" to "LSFG 3.1",
+    "perf.lsfg.model.lsfg4" to "LSFG 4",
+    "perf.lsfg.model.description" to "LSFG 4 is Lossless Scaling's newer model. It follows large camera movements better and rebuilds what moving objects uncover more cleanly, with less ghosting and fewer halos. That takes more work for the first generated frame, so it is a little heavier than LSFG 3.1 at x2. Each further frame at x3 and x4 costs less, so the gap narrows as the multiplier goes up. It needs the Lossless.dll from Lossless Scaling 3.3 or later; with an older import, LSFG 3.1 runs instead. Switching takes effect right away.",
+    "perf.lsfg.model.unavailable" to "LSFG 4 is not in the imported file. Import Lossless.dll from Lossless Scaling 3.3 or later to use it.",
     "perf.lsfg.performance.label" to "Performance Mode",
-    "perf.lsfg.performance.description" to "Use the lighter 3.1p interpolation shaders. Cheaper on the GPU, slightly softer around fast motion. Ignored if your Lossless.dll is too old to include them.",
+    "perf.lsfg.performance.description" to "Track motion at a smaller size, with one motion level fewer. Cheaper on the GPU, slightly softer around fast motion.",
     "perf.lsfg.fp16.label" to "Half Precision",
-    "perf.lsfg.fp16.description" to "Use the half-precision (fp16) shaders, which phone GPUs often run much faster. Some drivers handle fp16 badly: if generated frames look wrong, turn this off. Turning it on takes effect the next time a game starts, and the performance overlay shows fp16 while it is in use.",
+    "perf.lsfg.fp16.description" to "Use the half-precision (fp16) shaders, which phone GPUs often run much faster. Only Lossless.dll files from before Lossless Scaling 3.3 include them; with a newer file, frame generation runs at full precision and this setting has no effect. Some drivers handle fp16 badly: if generated frames look wrong, turn this off. Turning it on takes effect the next time a game starts, and the performance overlay shows fp16 while it is in use.",
     "perf.lsfg.adaptive.label" to "Adaptive frame pacing",
     "perf.lsfg.adaptive.description" to "Vary how many frames are generated to hold a steady on-screen rate, instead of always multiplying by the same amount. Helps most in games that swing between 60 and 30fps, where a fixed multiplier makes every transition visible. Targets your display\u2019s refresh rate.",
     "perf.lsfg.flowScale.label" to "Motion Detail",
@@ -23,6 +25,11 @@ internal val LSFG_EN: Map<String, String> = mapOf(
     "perf.lsfg.dll.label" to "Lossless.dll",
     "perf.lsfg.dll.none" to "Not selected. Tap to choose your Lossless.dll",
     "perf.lsfg.dll.selected" to "Selected. Tap to choose a different file",
+    "perf.lsfg.dll.reading" to "Reading shaders\u2026",
+    "perf.lsfg.dll.imported" to "Imported: %1\$d shaders, %2\$s. Tap to choose a different file",
+    "perf.lsfg.dll.ready" to "Ready: %1\$s. Tap to choose a different file",
+    "perf.lsfg.dll.models.both" to "LSFG 3.1 and LSFG 4",
+    "perf.lsfg.dll.models.lsfg31" to "LSFG 3.1 only (LSFG 4 needs Lossless Scaling 3.3 or later)",
     "perf.lsfg.dll.importFailed" to "Could not read the selected file.",
     "perf.lsfg.dll.notADll" to "That file is not a readable Lossless.dll.",
     "perf.lsfg.requirements.title" to "Frame Generation requirements",

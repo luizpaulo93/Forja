@@ -1,4 +1,4 @@
-// O lado PS2: o código Kotlin/Java do ARMSX2 3.0.3 (GPL-3.0-or-later), a mesma base do RetroSystem PS2 2.0.21. O núcleo (libemucore.so e companhia)
+// O lado PS2: o código Kotlin/Java do ARMSX2 3.1 (GPL-3.0-or-later), a mesma base do RetroSystem PS2 2.0.21. O núcleo (libemucore.so e companhia)
 // vem pronto do APK oficial da mesma versão (scripts/baixar_nucleos.py).
 plugins {
     alias(libs.plugins.android.library)

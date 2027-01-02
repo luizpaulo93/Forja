@@ -16,7 +16,7 @@ Todas as versões, com o código de cada uma, estão em [Releases](https://githu
 
 | | PS2 | Switch |
 |---|---|---|
-| Base | ARMSX2 3.0.3 | Peanuts Native 0.2.3 |
+| Base | ARMSX2 3.1 | Peanuts Native 0.2.3 |
 | Jogos | o catálogo do PS2 que o ARMSX2 aceita | só os jogos com perfil no Peanuts (198 nesta versão): ele não é um emulador geral, e reescreve cada jogo a partir de um perfil |
 | Formatos | ISO, BIN, CHD, CSO, ZSO, GZ, IMG, MDF, NRG, DUMP, ELF | NSP, NSZ, XCI, XCZ, NUP e pasta de dump |
 | Precisa | BIOS do seu PS2 | `prod.keys` e firmware do seu Switch |

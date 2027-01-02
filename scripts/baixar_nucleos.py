@@ -2,7 +2,7 @@
 """Baixa os APKs oficiais do Peanuts Native e do ARMSX2, confere o SHA-256 e tira deles as bibliotecas nativas e os arquivos de assets.
 
 O código Java/Kotlin deste repositório é o das mesmas versões, então as duas metades combinam. O código C/C++ de cada biblioteca está em:
-  https://github.com/igawa6/peanuts-native  (v0.2.3-1)      https://github.com/ARMSX2/ARMSX2  (3.0.3)
+  https://github.com/igawa6/peanuts-native  (v0.2.3-1)      https://github.com/ARMSX2/ARMSX2  (3.1)
 
 Uso: python3 scripts/baixar_nucleos.py [pasta com os APKs já baixados]
 """
@@ -12,8 +12,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTES = {
     'switch': ('https://github.com/igawa6/peanuts-native/releases/download/v0.2.3-1/PeanutsNative-0.2.3.apk',
                'c4155d4eff2910bfb1953eab5c0eb49ae7a78eca31fba0151b5e867199eb64bd'),
-    'ps2': ('https://github.com/ARMSX2/ARMSX2/releases/download/3.0.3/ARMSX2-3.0.3-a13-armv8.2-sdk33.apk',
-            'c9911d4293d55c167cd099035b9941ca8c3cc146be1e5feede69192db1fd2c89'),
+    'ps2': ('https://github.com/ARMSX2/ARMSX2/releases/download/3.1/ARMSX2-3.1-a13-armv8.2-sdk33.apk',
+            'a0124b2fa749733d0ae0cadb65b44941f052795413c18d9f7ce31ad2943c3dbb'),
 }
 # Os dois núcleos trazem a libadrenotools com os mesmos nomes de arquivo, compilada de versões diferentes. As do Peanuts mudam de nome (mesmo
 # tamanho, para trocar dentro dos binários), e as do ARMSX2 ficam.

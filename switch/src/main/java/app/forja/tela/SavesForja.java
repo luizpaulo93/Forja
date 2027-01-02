@@ -55,7 +55,7 @@ final class SavesForja {
 
     /** Uma troca de cartão de PS2 e a abertura de um jogo de PS2 nunca ao mesmo tempo */
     static final Object PS2 = new Object();
-    private static final String VERSAO_PS2 = "ARMSX2 3.0.3";
+    private static final String VERSAO_PS2 = "ARMSX2 3.1";
     private static final Pattern SERIAL = Pattern.compile("[A-Z]{4}-\\d{5}");
     private static final Pattern ESTADO = Pattern.compile("([A-Z]{4}-\\d{5}) (\\([0-9A-Fa-f]{8}\\)\\.[0-9A-Za-z]{1,8})\\.p2s");
 

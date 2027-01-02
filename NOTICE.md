@@ -4,7 +4,7 @@ O Forja é GPL-3.0-or-later, porque é feito de dois projetos com essa licença.
 
 | Parte | De onde vem | Licença |
 |---|---|---|
-| `ps2/` e o núcleo `libemucore.so` | [ARMSX2](https://github.com/ARMSX2/ARMSX2) 3.0.3 (commit 3df0d59f0d7d), que parte do [PCSX2](https://github.com/PCSX2/pcsx2) | GPL-3.0-or-later |
+| `ps2/` e o núcleo `libemucore.so` | [ARMSX2](https://github.com/ARMSX2/ARMSX2) 3.1 (commit 681227046754), que parte do [PCSX2](https://github.com/PCSX2/pcsx2) | GPL-3.0-or-later |
 | `switch/` e as bibliotecas `libnx*.so` | [Peanuts Native](https://github.com/igawa6/peanuts-native) 0.2.3-1, um fork do Banana Native de moceure, que parte do nxnative de seedds | GPL-3.0-or-later (`switch/NOTICE`, `switch/NOTICE-app.md`) |
 | `switch/.../io/github` | Mistel | MIT |
 | `assets/kits/app`: os 198 kits de montagem dos jogos de Switch | O lançamento [kits-0.2](https://github.com/igawa6/peanuts-native/releases/tag/kits-0.2) do Peanuts Native, sem mudanças, conferidos pelo SHA-256 do manifesto da versão 0.2.3 | GPL-3.0-or-later, menos as partes abaixo |

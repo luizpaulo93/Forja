@@ -123,6 +123,8 @@ object Ponte {
             // Um cartão por jogo, com o nome do código dele: é o que a pasta Saves de cada jogo guarda. Só o ponto de partida, a escolha é de quem joga
             if (!prefs.contains("memcard.perGame")) putBoolean("memcard.perGame", true)
             if (!prefs.contains("ui.libraryMusic")) putBoolean("ui.libraryMusic", false)
+            if (!prefs.contains("tv.mode")) putBoolean("tv.mode", false)   // a TV espelha, como sempre foi: o modo TV dele leva o app inteiro para lá, e fica à escolha de quem joga
+            putInt("driver.offerSettledVersion", com.armsx2.BuildConfig.VERSION_CODE)   // sem oferta de baixar driver
             if (jogo != null) putBoolean("ui.exitToLauncherExternal", true)
             // De onde parou: a escolha é a do Forja, e só é escrita quando muda, para valer o que a pessoa acertar depois nos menus do núcleo
             val guarda = i.getBooleanExtra(Contrato.GUARDAR, true).toString()
@@ -223,7 +225,7 @@ object Ponte {
             val postos = SyncPs2.pnach(p, d, s, crc)
             for (trapaca in listOf(false, true)) {
                 val nomes = postos.filter { it.trapaca == trapaca }.flatMap { rotulos(it.destino) }.distinct()
-                if (nomes.isNotEmpty()) NativeApp.setEnabledPatches(trapaca, nomes.toTypedArray(), nomes.toTypedArray(), s)
+                if (nomes.isNotEmpty()) NativeApp.setEnabledPatches(trapaca, nomes.toTypedArray(), nomes.toTypedArray(), emptyArray(), s, crc)
             }
             val o = ConfigStore.loadOverrides(s) ?: JSONObject()
             if (postos.any { it.trapaca } && !o.optBoolean("enableCheats", false)) ConfigStore.saveOverrides(s, o.put("enableCheats", true))

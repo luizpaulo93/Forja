@@ -1,7 +1,7 @@
 name: APK
 on:
   push:
-    branches: [main, novos-consoles, v0128]
+    branches: [main, novos-consoles, v0128, v0128-ps2]
     paths-ignore: ['*.md', 'docs/**', '.github/workflows/driver.yml', '.github/workflows/driver-turnip.yml', '.github/workflows/nucleo-leve.yml', 'nativo/**']
   workflow_dispatch:
     inputs:

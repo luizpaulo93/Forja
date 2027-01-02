@@ -61,7 +61,7 @@ public final class AjustesPs2 extends Activity {
         rota(g, "settings", "Aplicativo do PS2", "Tema das telas do núcleo, sons e menus", "General");
         rota(g, "language", "Idioma do núcleo", "Segue o do aparelho", "idioma");
         rota(g, "cpu", "Avançado", "Processadores do PS2 e ajustes finos", "Advanced");
-        rota(g, "info", "Sobre o núcleo", "ARMSX2 3.0.3, com as licenças", "sobre");
+        rota(g, "info", "Sobre o núcleo", "ARMSX2 3.1, com as licenças", "sobre");
     }
 
     private void rota(LinearLayout c, String icone, String t, String v, String rota) { Tela.linha(c, icone, t, v, x -> Partida.pagina(this, null, rota)); }

@@ -2,10 +2,11 @@ package com.armsx2.ui.settingshub
 
 import com.armsx2.navigation.SettingsCategory
 
-/** Frame-generation search rows. The play source set has an empty list of the same name. */
+/** Frame-generation search rows. */
 internal val LSFG_SEARCH_INDEX: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry("perf.lsfg.label", true, SettingsCategory.Performance),
     SettingsSearchEntry("perf.lsfg.multiplier.label", true, SettingsCategory.Performance),
+    SettingsSearchEntry("perf.lsfg.model.label", true, SettingsCategory.Performance),
     SettingsSearchEntry("perf.lsfg.performance.label", true, SettingsCategory.Performance),
     SettingsSearchEntry("perf.lsfg.fp16.label", true, SettingsCategory.Performance),
     SettingsSearchEntry("perf.lsfg.adaptive.label", true, SettingsCategory.Performance),
