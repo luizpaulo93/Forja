@@ -48,7 +48,7 @@ try:
         if c:
             certo(f"o emulador sabe que ele se mexe: {ultimo('celulares')}", ultimo("celulares") == "celulares 1 mexe ajuda"); n = len([x for x in prova() if x.startswith("movimento 0")]); time.sleep(5); m = [x for x in prova() if x.startswith("movimento 0")]; certo(f"as medidas chegam sem parar: {n}, {len(m)}; {m[-1:]}", len(m) > n); certo("parado: só a gravidade, para fora da tela", bool(re.search(r"força -?0\.\d -?0\.\d (9|10)\.\d giro 0\.\d", m[-1] if m else "")))
             c.mexe = lambda t: (0, 0, 9.81, 0, 6 * __import__("math").sin(t * 12), 0); time.sleep(5); m = ultimo("movimento 0"); certo(f"o balanço chega com a força dele: {m}", float((m.split("giro ") + ["0"])[1] or 0) > 4.5)
-            no_menu("sports-dois"); toca("Celulares", False, 2); toca("Dois, um por jogador", False, 2); toca("Controle ligado", False, 2); toca("É outro jogador", False, 2); toca("Pronto|PRONTO", False, 3); c.fim = True
+            no_menu("sports-dois"); toca("Celulares", False, 2); toca("Dois, um por jogador", False, 2); sh("input swipe 1200 620 1200 250 400"); time.sleep(1); foto("sports-escolhas"); toca("Controle ligado", False, 2); toca("É outro jogador", False, 2); toca("Pronto|PRONTO", False, 3); c.fim = True
             certo(f"dois, e o controle é outro jogador: {ultimo('celulares')}", ultimo("celulares") == "celulares 2 mexe outro"); c, d = entra(1, "com dois"), entra(2, "com dois"); foto("dois")
             if c and d: v = aperta(d, "dois-b", ve, b="B"); certo(f"o B do segundo é do jogador 2: {v}", "1=[B]" in v); [setattr(x, "fim", True) for x in (c, d)]
         sai()

@@ -31,7 +31,7 @@ public final class PaginaFuncoes extends Activity {
         PUi.add(c, t, 12);
         LinearLayout l = Tela.cartao(c, "Emulador de reserva");
         if (f != null) {
-            Tela.linha(l, "controller", f.nome + " " + f.versao, "Ligado. Abra a página de um jogo de Switch sem receita e toque em Jogar", null);
+            Tela.linha(l, "controller", f.nome + " " + f.versao, "Ligado. Abra a página de um jogo de Switch e toque em Emular", null);
             Tela.linha(l, "list", "Licença e código-fonte", "De quem é, e onde está o código", v -> new Sheet(this).setTitle(f.nome).setMessage(f.licenca()).setPositiveButton("Fechar", null).show());
             Tela.linha(l, "trash", "Desligar e tirar do app", "Os saves dele ficam guardados", v -> new Sheet(this).setTitle("Tirar o " + f.nome + "?").setMessage("Os jogos sem receita voltam a não abrir. Os saves feitos nele ficam guardados, e o ZIP continua na pasta.")
                     .setPositiveButton("Tirar", (d, w) -> Funcoes.tira(this)).setNegativeButton("Cancelar", null).show());
