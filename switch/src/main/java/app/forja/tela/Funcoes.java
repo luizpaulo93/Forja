@@ -23,6 +23,7 @@ import java.util.List;
 
 import app.forja.core.Funcao;
 import app.forja.core.Sistema;
+import app.forja.funcao.Abertos;
 import app.forja.funcao.JogoReserva;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
@@ -157,6 +158,7 @@ public final class Funcoes {
         pronta = null; recusa = null;
         prefs(c).edit().remove("funcao").remove("funcao_recusa").putString("funcao_visto", z == null ? null : marca(z)).apply();
         limpa(c, null);
+        for (Abertos.Copia x : Abertos.todas(c)) Abertos.apaga(x.pasta);   // só serviam a ela
         Forja.mudou();
     }
     /** O ZIP da pasta, outra vez */
@@ -167,18 +169,26 @@ public final class Funcoes {
     public static void joga(Activity a, String titulo, String nome, File base, List<File> atualizacoes, List<File> dlcs) {
         Funcao f = pronta;
         if (f == null || base == null) return;
-        atualizacoes = dele(atualizacoes); dlcs = dele(dlcs);
-        List<File> l = new ArrayList<>(dlcs); l.add(0, base); if (!atualizacoes.isEmpty()) l.add(1, atualizacoes.get(0));
-        for (File x : l) if (dev.peanuts.build.Compressed.is(x)) {
-            new Sheet(a).setTitle("Este arquivo está compactado").setMessage("O emulador de reserva abre .nsp e .xci. " + x.getName() + " é .nsz ou .xcz: passe para .nsp ou .xci e ponha na pasta Jogos.").setPositiveButton("OK", null).show();
-            return;
-        }
+        List<File> nova = dele(atualizacoes), mais = dele(dlcs), l = new ArrayList<>();
+        if (nova.size() > 1) nova = nova.subList(0, 1);   // só a mais nova
+        l.add(base); l.addAll(nova); l.addAll(mais);
         Sistema s = Forja.sistema;
-        prefs(a).edit().putString("funcao_nome " + titulo.toUpperCase(java.util.Locale.ROOT), nome).commit();
-        a.startActivity(new Intent(a, JogoReserva.class).putExtra("funcao", f.marca).putExtra("titulo", titulo).putExtra("nome", nome).putExtra("base", base.getPath())
-                .putStringArrayListExtra("atualizacoes", nomes(atualizacoes.subList(0, Math.min(1, atualizacoes.size()))))   // só a mais nova
-                .putStringArrayListExtra("dlcs", nomes(dlcs))
-                .putExtra("chaves", s == null || s.chaves == null ? null : s.chaves.getPath()).putExtra("firmware", s == null || s.firmware == null ? null : s.firmware.getPath()));
+        Intent i = new Intent(a, JogoReserva.class).putExtra("funcao", f.marca).putExtra("titulo", titulo).putExtra("nome", nome).putExtra("base", base.getPath()).putStringArrayListExtra("atualizacoes", nomes(nova)).putStringArrayListExtra("dlcs", nomes(mais))
+                .putExtra("chaves", s == null || s.chaves == null ? null : s.chaves.getPath()).putExtra("firmware", s == null || s.firmware == null ? null : s.firmware.getPath());
+        new Thread(() -> {
+            long quanto = 0; String erro = null;
+            for (File x : l) if (Abertos.pronto(a, x) == null) try { quanto += Abertos.tamanho(x); } catch (IOException e) { erro = e.getMessage(); break; }
+            long ocupa = quanto, falta = quanto == 0 ? 0 : quanto - Abertos.livre(a); String porque = erro;
+            Forja.TELA.post(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                Runnable abre = () -> { prefs(a).edit().putString("funcao_nome " + titulo.toUpperCase(java.util.Locale.ROOT), nome).commit(); a.startActivity(i); };
+                String copia = "O emulador lê o jogo sem compactar. O Forja abre uma cópia para ele, que ocupa " + Forja.tamanho(ocupa) + " no aparelho. ";
+                if (porque != null) new Sheet(a).setTitle("Este jogo não abriu").setMessage(porque).setPositiveButton("OK", null).show();
+                else if (ocupa == 0) abre.run();
+                else if (falta > 0) new Sheet(a).setTitle("Falta espaço para este jogo").setMessage(copia + "Libere mais " + Forja.tamanho(falta) + " e tente de novo." + (Abertos.todas(a).isEmpty() ? "" : " Em Ajustes, Adicionar funções, dá para apagar as cópias de outros jogos.")).setPositiveButton("OK", null).show();
+                else new Sheet(a).setTitle("Este jogo está compactado").setMessage(copia + "O seu arquivo continua como está, e isso só acontece na primeira vez.").setPositiveButton("Abrir", (d, w) -> abre.run()).setNegativeButton("Cancelar", null).show();
+            });
+        }, "funcao-olha").start();
     }
     /** Só os arquivos do próprio console: o que o Forja já transformou fica de fora */
     private static List<File> dele(List<File> l) { List<File> r = new ArrayList<>(); for (File f : l) if (f.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(nsp|xci|nsz|xcz)")) r.add(f); return r; }
@@ -200,9 +210,10 @@ public final class Funcoes {
     }
     /** A nota de um jogo aberto, sem o processo dele: a função caiu */
     private static void caiu(Activity a) {
-        if (!nota(a).isFile()) return;
         List<android.app.ActivityManager.RunningAppProcessInfo> l = a.getSystemService(android.app.ActivityManager.class).getRunningAppProcesses();
         if (l != null) for (android.app.ActivityManager.RunningAppProcessInfo p : l) if ((a.getPackageName() + ":funcao").equals(p.processName)) return;
+        Abertos.arruma(a);
+        if (!nota(a).isFile()) return;
         fechado(a);
         String registro = registro(a);
         Forja.TELA.post(() -> { if (!a.isFinishing() && !a.isDestroyed()) new Sheet(a).setTitle("O jogo fechou sozinho").setMessage("O emulador de reserva parou neste jogo. Nem todo jogo abre nele. Os outros jogos e os saves continuam como estavam." + registro).setPositiveButton("OK", null).show(); });

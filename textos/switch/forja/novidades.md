@@ -1,3 +1,18 @@
+## Forja 0.1.28
+
+- Aparelhos mais simples começam leves em todos os consoles, e o Forja sobe a qualidade só quando sobra força. Num aparelho forte, nada muda sozinho.
+- Motor de Switch do Forja: consertos para as falhas de imagem do Zelda, no chão dos santuários, na chuva, na fumaça, no fogo e nas faixas na borda da tela. Se o motor novo fechar duas vezes seguidas num jogo, o Forja volta ao de antes sozinho. Dá para trocar em Avançado, na página do jogo.
+- Aparelhos com placa Adreno sem o Vulkan que os jogos de Switch pedem ganham um driver que vem dentro do app, sem baixar nada.
+- Ritmo igual: o jogo fica firme em 60, 40 ou 30, o que ele aguentar, em vez de variar o tempo todo.
+- Tela em 720p: o jogo sai em 720 linhas e a tela amplia. Esquenta menos. Fica em Ajustes, Avançado, Desempenho.
+- Modo leve: tira as sombras do jogo para ganhar quadros. Só liga se você pedir, em cada jogo.
+- 30 reais, 60 na tela: o jogo roda em 30 e o app cria um quadro entre dois. Só liga se você pedir, e para sozinho quando o aparelho esquenta ou o jogo não segura os 30.
+
+## Forja 0.1.27.1
+
+- O emulador de Switch agora abre jogos em .nsz e .xcz, com atualização e DLC também. Na primeira vez o Forja abre uma cópia para ele e diz quanto espaço ela ocupa. O seu arquivo não muda. Em Ajustes, Adicionar funções, dá para apagar essas cópias.
+- O celular agora é controle nos jogos emulados de Switch, como já era nos montados: pelo Forja Controle ou pelo navegador, com movimento e com até quatro jogadores. Para isto, use o ZIP novo do emulador.
+
 ## Forja 0.1.27
 
 - Adicionar funções: uma pasta nova em Forja. O que você puser nela liga uma função a mais no app, sem reinstalar. A primeira é o emulador de reserva do Switch, para os jogos que ainda não têm receita de montagem.

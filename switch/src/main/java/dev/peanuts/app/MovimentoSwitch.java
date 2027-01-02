@@ -145,13 +145,9 @@ final class MovimentoSwitch implements app.forja.movimento.Console {
     /** Aqui o jogo soma o giro e a câmera dele segue a mão: cada medida vai ao motor assim que chega */
     @Override public boolean getNaHora() { return true; }
     @Override public void ligados(boolean[] l) { }
-    private static final int[][] DO_CELULAR = {{Recado.A, KeyEvent.KEYCODE_BUTTON_A}, {Recado.B, KeyEvent.KEYCODE_BUTTON_B}, {Recado.UM, KeyEvent.KEYCODE_BUTTON_X}, {Recado.DOIS, KeyEvent.KEYCODE_BUTTON_Y}, {Recado.C, KeyEvent.KEYCODE_BUTTON_L1},
-            {Recado.Z, KeyEvent.KEYCODE_BUTTON_R1}, {Recado.MENOS, KeyEvent.KEYCODE_BUTTON_SELECT}, {Recado.MAIS, KeyEvent.KEYCODE_BUTTON_START},
-            {Recado.ZL, KeyEvent.KEYCODE_BUTTON_L2}, {Recado.ZR, KeyEvent.KEYCODE_BUTTON_R2}, {Recado.CLIQUE, KeyEvent.KEYCODE_BUTTON_THUMBL}, {Recado.CLIQUE2, KeyEvent.KEYCODE_BUTTON_THUMBR},
-            {Recado.CIMA, KeyEvent.KEYCODE_DPAD_UP}, {Recado.BAIXO, KeyEvent.KEYCODE_DPAD_DOWN}, {Recado.ESQUERDA, KeyEvent.KEYCODE_DPAD_LEFT}, {Recado.DIREITA, KeyEvent.KEYCODE_DPAD_RIGHT}};
     private static final int[] EIXOS = {android.view.MotionEvent.AXIS_X, android.view.MotionEvent.AXIS_Y}, EIXOS2 = {android.view.MotionEvent.AXIS_Z, android.view.MotionEvent.AXIS_RZ};
     @Override public void celular(int jogador, int antes, int agora, float x, float y, float x2, float y2) {
-        for (int[] b : DO_CELULAR) if (((antes ^ agora) & b[0]) != 0) Native.key(aparelho(jogador), b[1], (agora & b[0]) != 0);
+        for (int[] b : app.forja.movimento.Teclas.SWITCH) if (((antes ^ agora) & b[0]) != 0) Native.key(aparelho(jogador), b[1], (agora & b[0]) != 0);
         boolean mexe = x != 0 || y != 0;
         if (mexe || toque[jogador]) Native.axes(aparelho(jogador), EIXOS, new float[] {x, -y});
         toque[jogador] = mexe;

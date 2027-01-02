@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.widget.LinearLayout;
 
 import app.forja.core.Funcao;
+import app.forja.funcao.Abertos;
 import dev.peanuts.ui.PUi;
 import dev.peanuts.ui.Sheet;
 
@@ -38,6 +39,12 @@ public final class PaginaFuncoes extends Activity {
         String r = Funcoes.recusa();
         if (r != null) Tela.linha(l, "warning", "O ZIP da pasta não foi usado", r, null);
         else if (f == null && Funcoes.temZip()) Tela.linha(l, "folder", "Usar o ZIP da pasta", "Há um ZIP em Adicionar funções", v -> Funcoes.denovo(this));
+        java.util.List<Abertos.Copia> copias = Abertos.todas(this);
+        if (!copias.isEmpty()) {
+            LinearLayout j = Tela.cartao(c, "Cópias abertas de .nsz e .xcz");
+            for (Abertos.Copia x : copias) Tela.linha(j, "trash", x.arquivo.getName(), Forja.tamanho(x.arquivo.length()) + ". Toque para apagar", v -> new Sheet(this).setTitle("Apagar esta cópia?").setMessage("O seu arquivo e os saves ficam como estão. Se abrir o jogo de novo no emulador, o Forja faz outra.")
+                    .setPositiveButton("Apagar", (d, w) -> { Abertos.apaga(x.pasta); monta(); }).setNegativeButton("Cancelar", null).show());
+        }
         PUi.add(c, PUi.small(this, "O Forja só usa um ZIP com a assinatura dele, e confere isso antes de abrir. Chaves, firmware e jogos são os seus, das pastas de sempre."), 16);
     }
 }
