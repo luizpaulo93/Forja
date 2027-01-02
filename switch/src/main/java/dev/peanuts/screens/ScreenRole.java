@@ -83,6 +83,14 @@ public final class ScreenRole {
         return new int[] {w + (w & 1), TV_LINES};   // even, as a video mode's width
     }
 
+    /** Forja: a imagem com no máximo estas linhas no lado menor da tela, que a tela amplia; null quando ela já é desse tamanho ou quase, ou com 0 */
+    static int[] surface(int width, int height, int lines) {
+        int lado = Math.min(width, height);
+        if (lines <= 0 || lado <= 0 || lado * 100L <= lines * 115L) return null;
+        int w = (int) Math.round(width * (double) lines / lado), h = (int) Math.round(height * (double) lines / lado);
+        return new int[] {w + (w & 1), h + (h & 1)};
+    }
+
     static String name(int role) { return role == DEVICE ? "tela do aparelho" : role == TV ? "TV ou monitor" : "não usado"; }
 
     static String typeName(int type) {

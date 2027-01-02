@@ -114,6 +114,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String id = String.valueOf(getIntent().getStringExtra("title_id"));
         // The run's exit record and the uncaught-exception handler (ExitWatch): first, so even a failure below reaches the launcher's notice. A new record only for a new run
         ExitWatch.game(this, id, getIntent().getStringExtra("name"), saved == null && !hostRunning);
+        if ("leve".equals(getIntent().getStringExtra("forja.ver"))) { setContentView(new FrameLayout(this)); Leve.prova(this, id); finish(); return; }
         if ("movimento".equals(getIntent().getStringExtra("forja.ver"))) { setContentView(new FrameLayout(this)); MovimentoSwitch.prova(this); return; }
         String ver = getIntent().getStringExtra("forja.ver");   // só as telas de abrir, sem jogo nenhum: o teste delas (scripts/teste_abertura.py). Esta atividade não é aberta a outros apps
         if (ver != null) {
@@ -128,6 +129,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
         try {
             MovimentoSwitch.prepara(this, id, getIntent().getStringExtra("name"));   // Forja: antes, porque escolhe o motor
+            if (!hostRunning) MotorDoForja.prepara(this, id);
             Native.load(id);
         } catch (IllegalStateException e) {
             setContentView(new FrameLayout(this));
@@ -509,10 +511,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         dev.peanuts.launch.PlayTime.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // total play time (only while the game runs, not behind "Preparing shaders")
         dev.peanuts.online.OnlineBeat.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // an online start's beat to Nextendo, once a minute while it runs
         // Stable 30 uses a window-local 60 Hz mode; requested FG and the running cap are authoritative.
-        if (started && resumedNow && !stopped && !paused) runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this));
+        if (started && resumedNow && !stopped && !paused) runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this, titleId()), Lsfg.multiplier(this, titleId()));
         else runningDisplayMode.clear(this);
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
-        if (started && resumedNow && prewarmCover == null) Qualidade.bate(this, titleId());
+        if (started && resumedNow && prewarmCover == null) { Qualidade.bate(this, titleId()); Leve.bate(this, titleId()); }
         if (started && resumedNow) presentationDeadlineUpdate();   // reuse the active 500 ms tick, after the mode request
         boolean on = overlayOn() && !dev.peanuts.ui.GameScreen.hidesOverlay(this);   // && !GameScreen.hidesOverlay (the second screen's stats page is up)
         CharSequence t = on ? stats.tick() : null, g = on && dev.peanuts.overlay.Hud.tagOn(this) ? tag.getText() : null;   // Hud.tagOn (off by default under the pill)
@@ -754,6 +756,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // DM_VK_BAR_SPLIT=1 (a game option; an option can only say 1) is DM_VK_BAR_KEEP=0: the replay ends the draw pass at every game barrier. A DM_VK_BAR_KEEP
         // line of env.txt or the game's settings comes later and wins
         if (env.contains("DM_VK_BAR_SPLIT=1")) env.add("DM_VK_BAR_KEEP=0");
+        Leve.env(this, id, env);
         Lsfg.env(this, id, env);   // frame generation: the user's Lossless.dll and the settings (on / off: the game's own, else Settings')
         GameUpscaler.env(this, id, env);   // the Upscaler (Game settings, the in-game panel): the game's own upscaler and the present's scaling
         env.add(CrtFilter.line(this, id));   // the CRT filter (Settings › Display, Game settings, the in-game panel; CrtFilter)
@@ -1413,6 +1416,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private void end() {
         DriverDoForja.terminou(this);
+        MotorDoForja.terminou();
         ExitWatch.stopped();
         backToFrontend();
         finish();
@@ -1842,7 +1846,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (!BuildConfig.NX_LSFG) return null;
                 if (!BuildConfig.NX_ZEROFG && !Lsfg.privateCopy(act).isFile()) return null;   // a build with LSFG alone and no Lossless.dll: nothing can run
                 boolean on = Lsfg.on(act, titleId());
-                return FrameGenChoice.pill(on, on ? Native.frameGenBackend() : null, Lsfg.target(act), Lsfg.multiplier(act));   // "ZeroFG 2\u00D7": the generator the host runs
+                return FrameGenChoice.pill(on, on ? Native.frameGenBackend() : null, Lsfg.target(act, titleId()), Lsfg.multiplier(act, titleId()));   // "ZeroFG 2\u00D7": the generator the host runs
             }
             @Override public float frameGenShown() { float[] r = new float[6]; return Native.fps(r) && r[3] == 1 ? r[1] : Float.NaN; }
             @Override public Runnable frameGenRows(LinearLayout box) {

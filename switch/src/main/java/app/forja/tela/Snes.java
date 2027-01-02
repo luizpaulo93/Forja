@@ -76,10 +76,12 @@ public final class Snes {
                 case Qualidade.FLUIDO: return "2";
                 case Qualidade.BONITO: return "4";
                 case Qualidade.MAXIMO: return "8";
-                default: return opcoes(c).le(jogo, "medido", "5");   // 1280 x 1120: já preenche a altura do Tab S9 deitado sem ampliar muito
+                default: return opcoes(c).le(jogo, "medido", partida(c));
             }
         }
     };
+    /** 5 vezes são 1280 x 1120: já preenche a altura do Tab S9 deitado sem ampliar muito. Os aparelhos mais simples começam menor, e sobem sozinhos se sobrar folga */
+    private static String partida(Context c) { int f = dev.peanuts.app.Aparelho.forca(c); return f <= 0 ? "1" : f == 1 ? "2" : f == 2 ? "4" : "5"; }
     public static String valor(Context c, String jogo, Opcoes.Opcao q) { return MAIS.valor(c, jogo, q); }
 
     public static boolean larga(String proporcao) { return proporcao.startsWith("larga"); }

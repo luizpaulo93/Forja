@@ -18,7 +18,7 @@ import dev.peanuts.companion.Companion;
  *     processing and the lag that comes with it.</li>
  * <li>The refresh rate: RunningDisplayMode asks for 60 Hz when the TV runs 30 or 50 Hz (RunningDisplayPolicy.tvMode).</li>
  * </ul>
- * On the device's own screens the surface follows the window and nothing is asked, as before.
+ * On the device's own screens the surface follows the window and nothing is asked, except with Forja's 720p output (Leve.linhas).
  */
 public final class TvPicture {
     private TvPicture() {}
@@ -31,7 +31,7 @@ public final class TvPicture {
             SurfaceView v = surface(a.getWindow().getDecorView());
             if (v == null) return;
             Rect b = a.getWindowManager().getCurrentWindowMetrics().getBounds();
-            int[] size = ScreenRole.tvSurface(b.width(), b.height(), tv);
+            int[] size = tv ? ScreenRole.tvSurface(b.width(), b.height(), true) : ScreenRole.surface(b.width(), b.height(), dev.peanuts.app.Leve.linhas(a));   // Forja: 720p nos aparelhos mais simples
             String was = asked.get(v), now = size == null ? "window" : size[0] + "x" + size[1];
             if (now.equals(was)) return;
             asked.put(v, now);

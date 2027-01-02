@@ -109,6 +109,9 @@ final class QualidadeRegra {
         }
     }
 
+    /** O degrau em que um jogo novo começa, com a força do aparelho (app.forja.core.Forca) por cima: os mais simples no mais leve, os médios no máximo no portátil */
+    static int comeco(int pelaPlaca, int forca) { return forca <= 1 ? ECONOMIA : forca == 2 ? Math.min(pelaPlaca, FLUIDO) : pelaPlaca; }
+
     /** O degrau de partida pela placa de vídeo, com os números que o driver dá: Adreno 8xx na base; as 7xx fortes, a Xclipse e as que não dá para medir, no portátil */
     static int partida(long fabricante, long placa) {
         if (fabricante != 0x5143) return FLUIDO;

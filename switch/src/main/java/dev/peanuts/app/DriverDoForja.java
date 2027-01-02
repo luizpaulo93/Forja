@@ -17,11 +17,15 @@ import java.nio.file.Files;
  * Forja: o driver de vídeo de código aberto que vem no app para as GPUs Xclipse (Galaxy com Exynos). O driver do aparelho não tem os mapas de memória que o motor de
  * Switch pede, e o jogo roda com som e tela preta. Só os jogos de Switch usam este driver, e só depois de a pessoa aceitar.
  * O driver é compilado neste repositório (.github/workflows/driver.yml) a partir de https://github.com/JimVulkan/radv-xclipse (MIT).
+ *
+ * E o Turnip, da Mesa (MIT, .github/workflows/driver-turnip.yml), para os celulares com GPU Adreno cujo driver de fábrica ainda não tem o Vulkan 1.3 que o motor de
+ * Switch pede, como o POCO X6. Nesses o jogo não abriria de jeito nenhum, então ele entra sozinho, e só quando a pessoa não escolheu outro. Onde o driver do aparelho já
+ * serve, nada muda.
  */
 public final class DriverDoForja {
     private DriverDoForja() {}
 
-    static final String NO_APK = "forja/driver-xclipse.zip";
+    static final String NO_APK = "forja/driver-xclipse.zip", TURNIP = "forja/driver-turnip.zip";
     private static final String GUARDADO = "forja_driver_pasta", ACEITO = "forja_driver_aceito";
 
     /** O nome da GPU, como o Android diz; vazio enquanto não se sabe */
@@ -35,7 +39,16 @@ public final class DriverDoForja {
     /** A Xclipse 530 (Galaxy A55) não aguenta mapear a memória do jogo: o autor do driver desliga esse recurso nela, e a tela continuaria preta */
     static boolean serve(Context c) { return xclipse(c) && !gpu(c).contains("530") && noApk(c); }
 
-    static boolean noApk(Context c) { try (InputStream in = c.getAssets().open(NO_APK)) { return true; } catch (IOException e) { return false; } }
+    private static final int VULKAN_1_3 = 1 << 22 | 3 << 12;
+    /** Uma Adreno cujo driver de fábrica não tem o Vulkan 1.3. Da série 6 em diante, que são as que o Turnip conhece */
+    static boolean semVulkan(Context c) {
+        return app.forja.core.Forca.turnipServe(gpu(c)) && !c.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, VULKAN_1_3);
+    }
+    static boolean turnip(Context c) { return semVulkan(c) && noApk(c, TURNIP); }
+    private static String arquivo(Context c) { return xclipse(c) ? NO_APK : TURNIP; }
+
+    static boolean noApk(Context c) { return noApk(c, NO_APK); }
+    private static boolean noApk(Context c, String nome) { try (InputStream in = c.getAssets().open(nome)) { return true; } catch (IOException e) { return false; } }
 
     static boolean ehEle(Context c, GpuDriver.Info i) { return i != null && i.dir.getName().equals(Prefs.of(c).getString(GUARDADO, "")); }
 
@@ -46,8 +59,8 @@ public final class DriverDoForja {
         String pasta = Prefs.of(c).getString(GUARDADO, "");
         if (versao.equals(Prefs.of(c).getString(GUARDADO + "_app", "")))
             for (GpuDriver.Info i : GpuDriver.installed(c)) if (i.dir.getName().equals(pasta)) return i;
-        try (InputStream in = c.getAssets().open(NO_APK)) {
-            GpuDriver.Info i = GpuDriver.install(c, in, "RADV Xclipse");
+        try (InputStream in = c.getAssets().open(arquivo(c))) {
+            GpuDriver.Info i = GpuDriver.install(c, in, xclipse(c) ? "RADV Xclipse" : "Turnip do Forja");
             android.content.SharedPreferences p = Prefs.of(c);
             boolean usava = !pasta.isEmpty() && pasta.equals(p.getString("gpu_driver", ""));
             p.edit().putString(GUARDADO, i.dir.getName()).putString(GUARDADO + "_app", versao).commit();
@@ -60,6 +73,7 @@ public final class DriverDoForja {
 
     /** Pergunta o que for preciso e chama abre quando puder; false: não é assunto deste driver, e o app segue como sempre */
     static boolean antes(Activity a, String titleId, String nome, Runnable abre) {
+        if (turnip(a)) return turnipAntes(a, titleId, abre);
         if (!xclipse(a)) return false;
         GpuDriver.Info atual = GpuDriver.launchesSystem(a, titleId) ? null : GpuDriver.selected(a, titleId);
         if (atual != null) {
@@ -88,6 +102,25 @@ public final class DriverDoForja {
                         + "Só os jogos de Switch usam este driver. O PS2 e o resto do celular ficam como estão, e você volta ao da Samsung quando quiser em Ajustes › Gráficos › Driver de vídeo.")
                 .setPositiveButton(jaAceitou ? "Usar o driver do Forja" : "Aceitar e usar", (d, w) -> usa(a, titleId, abre))
                 .setNeutralButton("Abrir com a tela preta", (d, w) -> abre.run())
+                .setNegativeButton("Cancelar", null).show();
+        return true;
+    }
+
+    /** O driver do celular não abre jogo nenhum de Switch: o Turnip entra sozinho, e a pessoa fica sabendo uma vez */
+    private static boolean turnipAntes(Activity a, String titleId, Runnable abre) {
+        GpuDriver.Info atual = GpuDriver.launchesSystem(a, titleId) ? null : GpuDriver.selected(a, titleId);
+        if (atual == null) {
+            if (!Prefs.of(a).getBoolean(ACEITO, false)) dev.peanuts.ui.Toasts.makeText(a, "O driver de vídeo deste celular é antigo para os jogos de Switch. O Forja usa o Turnip, que já vem no app", android.widget.Toast.LENGTH_LONG).show();
+            usa(a, titleId, abre);
+            return true;
+        }
+        if (!ehEle(a, atual)) return false;
+        String fim = comoTerminou(a);
+        if (fim == null) return false;
+        new dev.peanuts.ui.Sheet(a).setTitle("A última partida não terminou bem")
+                .setMessage(fim + " com o Turnip, o driver de vídeo que vem no Forja.\n\nVocê pode tentar de novo ou escolher outro Turnip, feito para a sua GPU (" + gpu(a) + "). O driver do próprio celular não abre os jogos de Switch.")
+                .setPositiveButton("Tentar de novo", (d, w) -> abre.run())
+                .setNeutralButton("Escolher outro driver", (d, w) -> dev.peanuts.ui.DriverActivity.openForGame(a, titleId, null))
                 .setNegativeButton("Cancelar", null).show();
         return true;
     }
@@ -121,7 +154,7 @@ public final class DriverDoForja {
     }
 
     /** As linhas que este driver leva para o jogo: sem traçado de raios, que trava a GPU na Xclipse 950 e na 960 */
-    static void ambiente(Context c, GpuDriver.Info i, java.util.List<String> env) { if (ehEle(c, i)) env.add("RADV_DEBUG=nort"); }
+    static void ambiente(Context c, GpuDriver.Info i, java.util.List<String> env) { if (xclipse(c) && ehEle(c, i)) env.add("RADV_DEBUG=nort"); }
 
     // ---- como a última partida terminou: um arquivo escrito na abertura e apagado na saída normal ----
 

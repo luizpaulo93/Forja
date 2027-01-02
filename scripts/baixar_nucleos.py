@@ -109,6 +109,18 @@ def driver(pasta):
     print('driver Xclipse: conferido e posto no app', flush=True)
 
 
+TURNIP_SHA = 'd94a475c693dd64abf4b8e3cf9610602c3d63514df6db14960ca73186582c185'   # o do driver-turnip.zip que o driver-turnip.yml compilou (Mesa aef7195d4f)
+
+
+def turnip(pasta):
+    """O Turnip para as GPUs Adreno sem Vulkan 1.3 de fábrica (driver-turnip.yml), que o apk.yml baixa do rascunho nucleos-leve."""
+    z = os.path.join(pasta, 'driver-turnip.zip')
+    if not os.path.isfile(z) or sha(z) != TURNIP_SHA:
+        sys.exit('driver-turnip.zip: falta, ou o SHA-256 não confere')
+    gravar(os.path.join(RAIZ, 'switch', 'src', 'main', 'assets', 'forja', 'driver-turnip.zip'), open(z, 'rb').read())
+    print('driver Turnip: conferido e posto no app', flush=True)
+
+
 # Os núcleos do Super Nintendo saem de nucleo-snes.yml, que os compila do código dos autores com os patches de nativo/; o apk.yml os baixa do rascunho
 SNES = {'libbsnes.so': 'fee0b3c5eb011ef83d82e0a2eb8e0f0d30f8da88021de588a24a1efc7368111c',      # bsnes 11fa5e7
         'libbsneshd.so': 'c870233ef920863242653f36a1153a24562d41b93f201d28d4e733b176027f3e'}    # bsnes-hd fc26b25
@@ -142,6 +154,20 @@ TROCAS_WIIU = {b'libhook_impl.so': b'libwuhk_impl.so', b'libmain_hook.so': b'lib
 
 # O motor de Switch com Joy-Con, para jogar com o celular: o da mesma versão do APK oficial, com nativo/switch (.github/workflows/nucleo-switch.yml)
 SWITCH_MOVIMENTO = '100bccdd210ee54022af9e3589d7d64a7e7e1d9f08d53ec6b2a546a2bd4d0326'
+
+
+# O motor de Switch do Forja: o oficial com nativo/switch e nativo/switch-leve, e a ponte dele (.github/workflows/nucleo-leve.yml). O oficial continua no app
+MOTOR_FORJA = '942b297c30634816af577bfb51a21aff42d4d453ac3487ce568b615f9a0fb7b6'
+
+
+def motor_forja(pasta):
+    p = os.path.join(pasta, 'motor-forja.zip')
+    if not os.path.isfile(p) or sha(p) != MOTOR_FORJA:
+        sys.exit('motor-forja.zip: falta, ou o SHA-256 não confere')
+    with zipfile.ZipFile(p) as z:
+        for de, para in (('host.so', 'libnxhost_forja.so'), ('launch.so', 'libnxlaunch_forja.so')):
+            gravar(os.path.join(RAIZ, 'switch', 'src', 'main', 'jniLibs', 'arm64-v8a', para), z.read(de))
+    print('Switch: motor do Forja conferido e posto no app', flush=True)
 
 
 def switch_movimento(pasta):
@@ -258,8 +284,10 @@ if __name__ == '__main__':
     wiiu(pasta)
     dolphin(pasta)
     switch_movimento(pasta)
+    motor_forja(pasta)
     kits(pasta)
     driver(pasta)
+    turnip(pasta)
     # Os textos do Forja, por cima dos que vieram nos núcleos: a ajuda dos cartões e o português da parte de PS2
     for lado in lados:
         shutil.copytree(os.path.join(RAIZ, 'textos', lado), os.path.join(RAIZ, lado, 'src', 'main', 'assets'), dirs_exist_ok=True)

@@ -458,8 +458,32 @@ capitulo: switch_jogos
 
 # Driver de vídeo
 quando: Quando o jogo tem som e tela preta, defeitos na imagem ou fecha sozinho.
-melhor: Em GPU Adreno, como a do Galaxy Tab S9, use o do sistema e, se a imagem falhar, o Turnip. Em GPU Xclipse, como a do Galaxy S26 FE, use o RADV que vem no Forja. Ele é experimental: salve o que estiver aberto antes.
+melhor: Em GPU Adreno, como a do Galaxy Tab S9, use o do sistema e, se a imagem falhar, o Turnip. Se o driver do aparelho for antigo demais, como no POCO X6, o Forja usa sozinho o Turnip que já vem no app. Em GPU Xclipse, como a do Galaxy S26 FE, use o RADV que vem no Forja. Ele é experimental: salve o que estiver aberto antes.
 capitulo: problemas
+
+# Tela em 720p
+faz: O jogo sai em 720 linhas e a própria tela amplia. A placa de vídeo trabalha menos no fim de cada quadro, e o aparelho esquenta menos.
+quando: Nos celulares médios e simples já vem ligada. Num aparelho forte, deixe desligada para ter a imagem mais nítida.
+melhor: Os menus do Forja e os botões na tela continuam na resolução cheia.
+
+# Ritmo igual
+faz: Quando o jogo não chega aos 60 quadros, ele fica firme em 40 ou 30 em vez de subir e descer. De tempos em tempos, o app tenta a taxa de cima.
+quando: Se o jogo parece dar trancos mesmo com uma taxa boa.
+
+# Modo leve
+faz: Tira as sombras do jogo para ele rodar mais solto. A imagem fica mais chapada.
+quando: Quando o jogo continua pesado mesmo na Economia. Foi pensado para os dois Zelda e para o Sonic, e nos outros pode não mudar nada.
+melhor: Vale na próxima abertura. Se algo sumir além das sombras, desligue.
+
+# 30 reais, 60 na tela
+faz: Prende o jogo em 30 quadros e cria um entre cada dois, então o movimento parece de 60.
+quando: Num jogo que segura 30 mas não chega a 60. Em corrida e luta o controle responde um pouco mais tarde, e dá para sentir.
+melhor: O app para sozinho de criar quadros se o jogo cair abaixo de 27 ou se o aparelho esquentar.
+
+# Motor do Forja
+faz: O motor de Switch com os consertos de chuva, fumaça e chão dos santuários no Zelda, e mais leve para os celulares médios.
+quando: Deixe ligado. Se um jogo que abria antes parar de abrir, desligue só nele.
+melhor: Se um jogo fechar sozinho duas vezes logo ao abrir, o Forja já volta ao motor original nele.
 
 # Qualidade
 faz: Escolhe quanto o jogo capricha na imagem e quantos quadros por segundo ele tenta mostrar. No Automático, o app mede o jogo por um minuto e ajusta sozinho. Se a taxa oscila, ele prende em 30, 40 ou 45 quadros, e depois tenta 45 e 60 quando sobra folga.

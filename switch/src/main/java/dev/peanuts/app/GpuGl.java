@@ -33,6 +33,7 @@ final class GpuGl {
         new Thread(() -> {
             query();
             Prefs.rememberGlFacts(app, Recommend.glFacts(vendor, version));
+            Aparelho.guarda(app, name());   // Forja: o processo do jogo lê daqui
             done = true;
             android.util.Log.i("nxnative", "GLES: " + vendor + " / " + renderer + " / " + version);
             if (then != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(then);

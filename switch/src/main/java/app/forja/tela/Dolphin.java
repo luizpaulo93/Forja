@@ -88,7 +88,7 @@ public final class Dolphin {
         }
     }
     /** Onde o Automático começa */
-    private static String partida(Context c) { int p = Qualidade.partida(c); return p <= 1 ? "2" : p == 2 ? "3" : "4"; }
+    private static String partida(Context c) { int p = Qualidade.partida(c); return dev.peanuts.app.Aparelho.forca(c) <= 0 ? "1" : dev.peanuts.app.Aparelho.fraco(c) || p <= 1 ? "2" : p == 2 ? "3" : "4"; }
 
     public static final Mais GAMECUBE = new Nivel(false), WII = new Nivel(true);
 

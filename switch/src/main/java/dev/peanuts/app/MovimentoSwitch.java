@@ -95,6 +95,7 @@ final class MovimentoSwitch implements app.forja.movimento.Console {
     /** Só para o teste em Android virtual, sem jogo nenhum: o motor com Joy-Con abre, conhece os dois jogadores e aceita o movimento e os botões (scripts/teste_consoles.py) */
     static void prova(GameActivity a) {
         motor = true;
+        if ("forja".equals(a.getIntent().getStringExtra("motor"))) MotorDoForja.prova();
         este = new MovimentoSwitch(new ComCelular.Escolha(Console.SWITCH, 2, false, false, false, false, false));
         Native.motor();
         comecou(a, true, false);

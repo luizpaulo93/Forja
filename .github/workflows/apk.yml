@@ -1,8 +1,8 @@
 name: APK
 on:
   push:
-    branches: [main, novos-consoles]
-    paths-ignore: ['*.md', 'docs/**', '.github/workflows/driver.yml']
+    branches: [main, novos-consoles, v0128]
+    paths-ignore: ['*.md', 'docs/**', '.github/workflows/driver.yml', '.github/workflows/driver-turnip.yml', '.github/workflows/nucleo-leve.yml', 'nativo/**']
   workflow_dispatch:
     inputs:
       partes: { description: "Só estas partes do teste, em JSON; vazio, todas", default: "" }
@@ -36,6 +36,7 @@ jobs:
           gh release download nucleos-novos -p 'wiiu-*.zip' -D nucleos --clobber || true
           gh release download nucleos-novos -p 'dolphin-*.zip' -D nucleos --clobber || true
           gh release download nucleos-novos -p 'switch-libs.zip' -D nucleos --clobber
+          gh release download nucleos-leve -p 'driver-turnip.zip' -p 'motor-forja.zip' -D nucleos --clobber
           python3 scripts/baixar_nucleos.py
       - name: Testes
         run: ./gradlew :core:test --console=plain
@@ -87,7 +88,7 @@ jobs:
     if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_de) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"funcao-montar\",\"original\",\"funcao\",\"celular-todos\",\"celular-ws\",\"celular-navegador\",\"celular-qr\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original-saves\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"leve\",\"funcao-montar\",\"original\",\"funcao\",\"celular-todos\",\"celular-ws\",\"celular-navegador\",\"celular-qr\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original-saves\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -146,7 +147,7 @@ jobs:
           if [[ ${{ matrix.parte }} = funcao* ]]; then printf so-teste > senha-teste.txt; bash scripts/prova-funcao/monta.sh funcoes teste.jks senha-teste.txt; fi
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [[ ${{ matrix.parte }} != @(abertura|pisca) ]] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in celular-todos|celular-ws) echo celular_todos;; celular-navegador) echo navegador;; celular-qr) echo qr;; snes|n64|wiiu|celular*|dolphin*) echo consoles;; trocas*|pisca|visual) echo estavel;; original-saves) echo original;; funcao-montar) echo funcao;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma|funcao) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in celular-todos|celular-ws) echo celular_todos;; celular-navegador) echo navegador;; celular-qr) echo qr;; leve|snes|n64|wiiu|celular*|dolphin*) echo consoles;; trocas*|pisca|visual) echo estavel;; original-saves) echo original;; funcao-montar) echo funcao;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma|funcao) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           [ ${{ matrix.parte }} != celular-ws ] || { mkdir -p /tmp/pw && cp scripts/pagina/no-app.mjs /tmp/pw/ && (cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright@1.66.1 && npx playwright install --with-deps webkit chromium >/dev/null 2>&1) || true; }
           [ ${{ matrix.parte }} != celular-navegador ] || { python3 -m venv --system-site-packages ~/nav && . ~/nav/bin/activate && pip -q install playwright==1.66.0 pillow && playwright install --with-deps chromium webkit 2>&1 | tail -3; } || true   # os navegadores de verdade
           [ ${{ matrix.parte }} != celular-qr ] || { python3 -m venv --system-site-packages ~/nav && . ~/nav/bin/activate && pip -q install opencv-python-headless pillow; } || true   # lê o código da foto

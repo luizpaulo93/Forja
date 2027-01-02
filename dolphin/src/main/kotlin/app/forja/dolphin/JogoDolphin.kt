@@ -258,7 +258,7 @@ class JogoDolphin : EmulationActivity() {
     private var soma = 0.0
     private fun regula(velocidade: Double) {
         if (desistiu || velocidade <= 0.0 || Preparo.mais.nivel(this, chave) != Qualidade.AUTOMATICO) return
-        if (++rodou < 20) return      // os primeiros segundos são de efeitos novos
+        if (++rodou < (if (dev.peanuts.app.Aparelho.fraco(this)) 12 else 20)) return      // os primeiros segundos são de efeitos novos
         val agora = Preparo.valor(Dolphin.RESOLUCAO).toIntOrNull() ?: return
         if (velocidade < 0.93) { lento++; soma += velocidade } else if (lento > 0) { lento--; soma *= lento / (lento + 1.0) }
         if (antesDeBaixar > 0 && rodou >= 45) {

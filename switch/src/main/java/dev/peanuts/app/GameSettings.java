@@ -183,6 +183,7 @@ final class GameSettings {
         // ---- Picture ----
         List<ResPresets.Preset> rps = ResPresets.presets(prof);
         picture.add(Qualidade.linha(a, g, again));   // Automático, os níveis prontos ou cada ajuste à mão
+        picture.add(Leve.linhaSombras(a, id));   // sem as sombras: só a pedido
         boolean simple = Prefs.simpleRes(a, id);   // a game with Resolution presets and the tester rows off (Settings › Help): Resolution's choices alone, no Advanced, Upscaler or Dynamic resolution
         if (!rps.isEmpty()) {   // a profile with res_preset rows: one Resolution (window and 3D scene together, ResPresets); Advanced shows the two settings apart
             String rc = Prefs.resolutionChoice(a, id);
@@ -234,7 +235,10 @@ final class GameSettings {
         }
         if (Prefs.drsGame(id) && !simple)   // the host's dynamic resolution slider: testers only for a game with Resolution presets (Quality is the game's own dynamic resolution)
             speed.add(track(recRows, Recommend.DRS, new Ui.Setting(a, "📏", "Resolução dinâmica", v -> drs(a, g, again)).value(drsValue(Prefs.drs(a, id))).chevron(a)));
-        if (BuildConfig.NX_LSFG)   // the generator for this game (Lsfg.choice), a list as the Upscaler's; its target, multiplier and motion estimation stay Settings' for every game
+        Ui.Setting ritmo = Leve.linhaRitmo(a, id), gera = Leve.linhaGerador(a, id, again);
+        if (ritmo != null) speed.add(ritmo);
+        if (gera != null) speed.add(gera);
+        if (BuildConfig.NX_LSFG && !Leve.gerador(a, id))   // the generator for this game (Lsfg.choice), a list as the Upscaler's; its target, multiplier and motion estimation stay Settings' for every game
             speed.add(new Ui.Setting(a, "✨", "Geração de quadros", v -> frameGen(a, g, again)).value(Lsfg.summary(a, id)).chevron(a));
         speed.add(track(recRows, Recommend.DRIVER, new Ui.Setting(a, "🎮", "Driver de vídeo", v -> dev.peanuts.ui.DriverActivity.openForGame(a, g.titleId, g.name)).value(driverShort(a, id)).chevron(a)));   // the full GPU driver page, scoped to this game
 
@@ -325,6 +329,7 @@ final class GameSettings {
         advanced.add(new Ui.Setting(a, "⏲️", "Medição da GPU", v -> gpuTiming(a, g, again)).value(gpuTsLabel(a, id)).note("O que as marcas de tempo da GPU medem: por trecho deixa a resolução dinâmica ver o tempo real da GPU").chevron(a));
         // Speed-ups that pay off most on Qualcomm's driver (fewer draws for the GPU, less CPU a render pass); off by default (with either on, a tester lost the GPU on Adreno 830
         // with Turnip in 1-2 of 5 starts: open), each one can be turned on alone
+        advanced.add(MotorDoForja.linha(a, id));
         if (Qualidade.temForca(a, id)) { advanced.add(Qualidade.linhaForca(a, id)); advanced.add(Qualidade.linhaAdianta(a, id)); }
         advanced.add(new Ui.Setting(a, "🧩", "Desenhos agrupados", null).toggle(a, Prefs.instancedDraws(a, id), (b, on) -> Prefs.instancedDraws(a, id, on))
                 .says("Peças repetidas desenhadas de uma vez", "Um desenho por peça"));

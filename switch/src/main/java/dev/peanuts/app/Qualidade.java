@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 
+import app.forja.core.Forca;
 import dev.peanuts.ui.Toasts;
 
 /**
@@ -33,7 +34,7 @@ public final class Qualidade {
             "Imagem da TV, mais nítida e mais pesada",
             "Imagem maior que a do console. Só para aparelho com folga",
             "Cada ajuste do seu jeito"};
-    static final String KEY = "qualidade", DEGRAU = "qualidade_degrau", TETO = "qualidade_teto", TAXA = "qualidade_taxa", PLACA = "qualidade_placa", FORCA = "gpu_forca", ADIANTA = "gpu_adianta", PISO = "qualidade_piso", DISSE = "qualidade_disse";
+    static final String KEY = "qualidade", DEGRAU = "qualidade_degrau", TETO = "qualidade_teto", TAXA = "qualidade_taxa", PLACA = "qualidade_placa", FORCA = "gpu_forca", ADIANTA = "gpu_adianta", PISO = "qualidade_piso", DISSE = "qualidade_disse", ANTES = "gerador_taxa_antes", CAIU = "qualidade_caiu";
 
     private static boolean mexendo;   // a própria Qualidade escreve nos ajustes: não é uma mudança à mão
 
@@ -60,7 +61,7 @@ public final class Qualidade {
     /** A escolha da pessoa. De volta ao Automático, a medição começa de novo */
     public static void escolhe(Context c, String id, int nivel) {
         SharedPreferences.Editor e = p(c).edit().putInt(k(KEY, id), nivel);
-        if (nivel == AUTOMATICO) for (String x : new String[] {DEGRAU, TETO, TAXA, PISO, PLACA, DISSE}) e.remove(k(x, id));
+        if (nivel == AUTOMATICO) for (String x : new String[] {DEGRAU, TETO, TAXA, PISO, PLACA, DISSE, CAIU}) e.remove(k(x, id));
         e.commit();
         zera();
         escreve(c, id);
@@ -92,9 +93,15 @@ public final class Qualidade {
                 if (!Prefs.limited(id) && Prefs.fpsCap(c, id) <= 0 && q != null && q.fpsTarget > 0) livre = q.fpsTarget;
                 int t = p(c).getInt(k(TAXA, id), 0);
                 if (t > 0 && (t == livre || aceita(c, id, t))) taxa = guardada(id, t);
+                else if (t == 30 && do30(c, id)) taxa = FrameRateCaps.GAME_OWNED;
+                else if (t == 0 && n == ECONOMIA && Aparelho.fraco(c) && !Leve.ritmo(c, id) && aceita(c, id, 30)) {   // um aparelho simples começa em 30 firmes, e sobe sozinho se sobrar folga
+                    p(c).edit().putInt(k(TAXA, id), 30).putInt(k(PISO, id), 30).commit();
+                    taxa = 30;
+                }
             }
-            if (n == ECONOMIA && taxa == null && aceita(c, id, 30)) taxa = 30;
+            if (n == ECONOMIA && taxa == null && !(auto && Leve.ritmo(c, id))) { if (aceita(c, id, 30)) taxa = 30; else if (do30(c, id) && !auto) taxa = FrameRateCaps.GAME_OWNED; }
             if (n == FLUIDO && !auto && aceita(c, id, 60)) taxa = guardada(id, 60);
+            if (Leve.gerador(c, id)) taxa = trinta(c, id);   // 30 reais, 60 na tela
             Prefs.fpsCap(c, id, taxa);
         } finally { mexendo = false; }
     }
@@ -107,6 +114,32 @@ public final class Qualidade {
         if (Prefs.ownRate(c, id)) return false;   // o jogo escolhe a própria taxa: um limite não faria nada
         int[] v = taxas(c, id);
         return FrameRateCaps.contains(v, fps) || fps == 60 && Prefs.limited(id) && FrameRateCaps.contains(v, 0);
+    }
+
+    /**
+     * Um jogo que o motor leva a 60 e que não aceita um limite de 30, mas que no console roda a 30: lá o passo do jogo anda junto com a taxa. Abaixo de 60 ele fica em
+     * câmera lenta, e a taxa do próprio jogo são os 30 do console. Só os que foram conferidos
+     */
+    private static boolean do30(Context c, String id) { return SO_60.contains(id) && Prefs.limited(id) && !aceita(c, id, 30) && FrameRateCaps.contains(taxas(c, id), FrameRateCaps.GAME_OWNED); }
+    private static final java.util.Set<String> SO_60 = java.util.Collections.singleton("01006E001823C000");   // Sonic Racing: CrossWorlds
+    /** O valor que prende o jogo em 30; null quando ele não aceita */
+    private static Integer trinta(Context c, String id) { return aceita(c, id, 30) ? (Integer) 30 : do30(c, id) ? (Integer) FrameRateCaps.GAME_OWNED : null; }
+    static boolean segura30(Context c, String id) { return trinta(c, id) != null; }
+    /** "30 reais, 60 na tela" ligado ou desligado. Num jogo em Avançado, a taxa de antes volta quando ele desliga */
+    static void prende(Context c, String id, boolean on) {
+        if (nivel(c, id) != AVANCADO) { escreve(c, id); return; }
+        mexendo = true;
+        try {
+            SharedPreferences.Editor e = p(c).edit();
+            if (on) {
+                if (Prefs.ownFpsCap(c, id)) e.putInt(k(ANTES, id), p(c).getInt(k("fps_cap", id), 0)); else e.remove(k(ANTES, id));
+                e.commit();
+                Prefs.fpsCap(c, id, trinta(c, id));
+            } else {
+                Prefs.fpsCap(c, id, p(c).contains(k(ANTES, id)) ? (Integer) p(c).getInt(k(ANTES, id), 0) : null);
+                p(c).edit().remove(k(ANTES, id)).commit();
+            }
+        } finally { mexendo = false; }
     }
 
     // ---- O que o Automático sabe deste jogo neste aparelho ----
@@ -129,6 +162,9 @@ public final class Qualidade {
         Map<String, String> f = Prefs.facts(c, Recommend.SYSTEM);
         if (!Recommend.known(f)) return FLUIDO;
         int v = QualidadeRegra.partida(numero(f.get("gpu.vendor")), numero(f.get("gpu.device")));
+        int forca = Aparelho.forca(c);
+        if (forca == Forca.MINIMO) return ECONOMIA;
+        if (forca <= Forca.MEDIO) return Math.min(v, FLUIDO);
         return v == FLUIDO && (numero(f.get("gpu.vendor")) == 0x144D || numero(f.get("gpu.device")) >>> 24 == 0x43) ? BONITO : v;   // o PS2 pesa bem menos: 3x nas placas fortes
     }
 
@@ -139,6 +175,7 @@ public final class Qualidade {
         Map<String, String> f = placaDe(c, id);
         v = f == null ? FLUIDO : QualidadeRegra.partida(numero(f.get("gpu.vendor")), numero(f.get("gpu.device")));
         if (Prefs.lowRam(c) && v > FLUIDO) v = FLUIDO;
+        v = QualidadeRegra.comeco(v, Aparelho.forca(c));
         p(c).edit().putInt(k(DEGRAU, id), v).putString(k(PLACA, id), agora).remove(k(TETO, id)).remove(k(TAXA, id)).remove(k(PISO, id)).remove(k(DISSE, id)).commit();
         return v;
     }
@@ -175,7 +212,7 @@ public final class Qualidade {
     /** Solta a trava de quadros aos poucos quando o jogo a segura com sobra, e volta quando a taxa maior não firma. Verdadeiro quando mudou agora */
     private static boolean sobe(GameActivity a, String id, float fps, float gpuMs) {
         int guardou = p(a).getInt(k(TAXA, id), 0);
-        if (guardou <= 0 || Prefs.ownRate(a, id)) { subindo = null; subida.comeca(0, 0); return false; }
+        if (Leve.gerador(a, id) || do30(a, id) || guardou <= 0 || Prefs.ownRate(a, id)) { subindo = null; subida.comeca(0, 0); return false; }
         if (!id.equals(subindo) || subida.taxa != guardou && !subida.provando) {
             subindo = id;
             subida.comeca(p(a).getInt(k(PISO, id), guardou), guardou);
@@ -233,13 +270,29 @@ public final class Qualidade {
 
     private static int limite(Context c, String id) {
         int v = Prefs.limited(id) ? Prefs.paceCap(c, id) : Prefs.fpsCap(c, id);
-        return v > 0 ? v : 60;
+        return v > 0 ? v : v == FrameRateCaps.GAME_OWNED && do30(c, id) ? 30 : 60;
     }
 
     private static void decide(GameActivity a, String id, QualidadeRegra.Leitura l) {
         int passo = QualidadeRegra.passo(l, limite(a, id)), d = degrau(a, id), teto = p(a).getInt(k(TETO, id), MAXIMO);
         Native.note(String.format(java.util.Locale.ROOT, "Qualidade: %s, %.1f fps (pior %.1f), GPU %.0f %%, passo %d", NOMES[d], l.fps, l.pior, l.carga * 100, passo));
         String media = Math.round(l.fps) + " quadros por segundo";
+        // um jogo que fica em câmera lenta abaixo de 60: se os 60 não se sustentam, a próxima abertura usa os 30 do console. Com folga de sobra neles, tenta 60 de novo, uma vez só
+        if (do30(a, id) && !Leve.gerador(a, id)) {
+            boolean nos30 = limite(a, id) == 30;
+            if (!nos30 && p(a).getInt(k(TAXA, id), 0) == 30) return;   // já avisado: espera a próxima abertura
+            if (!nos30 && l.fps < 57) {
+                p(a).edit().putInt(k(TAXA, id), 30).putInt(k(PISO, id), 30).putInt(k(CAIU, id), p(a).getInt(k(CAIU, id), 0) + 1).commit();
+                disse(a, id, "Medido: " + media + ". Abaixo de 60 este jogo fica lento, então na próxima abertura ele usa os 30 quadros do console, na velocidade certa.");
+                Toasts.makeText(a, "Este jogo não segura 60 aqui e fica lento. Feche e abra de novo: ele volta a 30, na velocidade certa.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (nos30 && passo == QualidadeRegra.SOBE && l.carga <= 0.4f && p(a).getInt(k(CAIU, id), 0) < 2) {
+                p(a).edit().remove(k(TAXA, id)).remove(k(PISO, id)).commit();
+                disse(a, id, "Medido: " + media + ", com folga. Na próxima abertura tenta 60.");
+                return;
+            }
+        }
         if (passo == QualidadeRegra.NADA) {
             boolean dobra = l.fps < 46 && l.firme(limite(a, id)) && l.carga < 0.65f && BuildConfig.NX_LSFG && BuildConfig.NX_ZEROFG && !Lsfg.on(a, id);   // só com a base firme: num jogo que engasga ela piora
             if (subida.taxa > 0 && subida.taxa < livre && l.firme(limite(a, id))) { disse(a, id, "Firme em " + media + ". " + (subida.falhas > 0 ? "Mais que isso ainda não firmou; o app tenta de novo de tempos em tempos." : "Se sobrar folga, sobe sozinho.")); return; }
@@ -261,7 +314,7 @@ public final class Qualidade {
             Toasts.makeText(a, preso, Toast.LENGTH_LONG).show();
             return;
         }
-        if (p(a).getInt(k(TAXA, id), 0) == 0 && !Prefs.ownRate(a, id)) {   // uma taxa mais baixa e firme parece mais lisa que uma que oscila
+        if (p(a).getInt(k(TAXA, id), 0) == 0 && !Prefs.ownRate(a, id) && !Leve.ritmo(a, id) && !Leve.gerador(a, id)) {   // uma taxa mais baixa e firme parece mais lisa que uma que oscila
             int t = QualidadeRegra.taxaFirme(l, taxas(a, id), Prefs.displayMaxHz(a));
             if (t > 0 && (passo == QualidadeRegra.PROCESSADOR || d <= FLUIDO)) {
                 p(a).edit().putInt(k(TAXA, id), t).putInt(k(PISO, id), t).commit();

@@ -396,6 +396,7 @@ public final class MainActivity extends Activity {
         perf.addView(Qualidade.linhaPadrao(this).view);
         perf.addView(ScreenMode.defaultRow(this).view);   // Console mode's default for every game
         perf.addView(ResScale.defaultRow(this).view);   // Resolution scale's default for every game
+        perf.addView(Leve.linhaTela(this).view);
         perf.addView(new Ui.Setting(this, "🚀", "Usar os núcleos rápidos", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))
                 .value("Mantém as partes mais pesadas fora dos núcleos pequenos").view);
         perf.addView(new Ui.Setting(this, "✨", "Aprender shaders jogando", null).toggle(this, dev.peanuts.PeanutsPrefs.learnShaders(this), (b, on) -> dev.peanuts.PeanutsPrefs.learnShaders(this, on))

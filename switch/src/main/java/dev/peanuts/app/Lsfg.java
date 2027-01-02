@@ -54,11 +54,13 @@ final class Lsfg {
     /** For one game: its own (the game's page, the in-game panel), else Settings'. Only the choice is per game; multiplier, target and flow are for every game */
     static int choice(Context c, String titleId) {
         if (titleId == null) return choice(c);
+        if (Leve.gerador(c, titleId)) return FrameGenChoice.ZEROFG;   // Forja: 30 reais, 60 na tela
         return FrameGenChoice.valid(prefs(c).getInt(Prefs.gameKey(FrameGenChoice.KEY, titleId), choice(c)), BuildConfig.NX_ZEROFG);
     }
     static boolean ownChoice(Context c, String titleId) { return titleId != null && prefs(c).contains(Prefs.gameKey(FrameGenChoice.KEY, titleId)); }
     /** Sets the choice: Settings' (titleId null) or a game's own; null removes the game's own (it follows Settings again) */
     static void choice(Context c, String titleId, Integer v) {
+        if (titleId != null) Leve.larga(c, titleId);
         String k = titleId == null ? FrameGenChoice.KEY : Prefs.gameKey(FrameGenChoice.KEY, titleId);
         if (v == null) prefs(c).edit().remove(k).commit(); else prefs(c).edit().putInt(k, v).commit();
     }
@@ -71,10 +73,13 @@ final class Lsfg {
         int v = choice(c, titleId);
         if (v == FrameGenChoice.OFF) return "Desligado";
         if (v == FrameGenChoice.LSFG && find(c) == null) return "LSFG \u00B7 precisa do seu Lossless.dll";
-        return FrameGenChoice.name(v) + " \u00B7 " + (target(c) > 0 ? target(c) + " fps" : multiplier(c) + "x");
+        return FrameGenChoice.name(v) + " \u00B7 " + (target(c, titleId) > 0 ? target(c, titleId) + " fps" : multiplier(c, titleId) + "x");
     }
     static int multiplier(Context c) { return prefs(c).getInt("lsfg_mult", 2); }
     static int target(Context c) { return prefs(c).getInt("lsfg_target", 0); }
+    /** Forja: com "30 reais, 60 na tela", sempre um quadro entre dois */
+    static int multiplier(Context c, String titleId) { return titleId != null && Leve.gerador(c, titleId) ? 2 : multiplier(c); }
+    static int target(Context c, String titleId) { return titleId != null && Leve.gerador(c, titleId) ? 0 : target(c); }
     /** The options count for every game (the in-game menu's rows and rows()) */
     static void multiplier(Context c, int v) { prefs(c).edit().putInt("lsfg_mult", v).commit(); }
     static void target(Context c, int v) { prefs(c).edit().putInt("lsfg_target", v).commit(); }
@@ -144,8 +149,8 @@ final class Lsfg {
         if (dll != null) env.add("DM_LSFG_DLL=" + dll.getPath());
         env.addAll(FrameGenChoice.env(choice(c, titleId)));
         sentBackend = backendOf(c, titleId);   // what this run started with (push sends a generator only when the choice moves off it)
-        env.add("DM_LSFG_MULT=" + multiplier(c));
-        env.add("DM_LSFG_TARGET=" + target(c));
+        env.add("DM_LSFG_MULT=" + multiplier(c, titleId));
+        env.add("DM_LSFG_TARGET=" + target(c, titleId));
         env.add("DM_LSFG_FLOW=" + flow(c));
     }
 
@@ -225,7 +230,7 @@ final class Lsfg {
         String b = backendOf(c, titleId);
         if (enabled && !b.equals(sentBackend)) { Native.frameGenBackendSet(b); sentBackend = b; }
         dev.peanuts.display.RunningDisplayMode.beforeFrameGeneration(c, enabled);   // release the window request before enabling FG
-        Native.frameGenSet(enabled, multiplier(c), target(c), flow(c));
+        Native.frameGenSet(enabled, multiplier(c, titleId), target(c, titleId), flow(c));
     }
     static String backendOf(Context c, String titleId) { return FrameGenChoice.backend(choice(c, titleId)); }
 }

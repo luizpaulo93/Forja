@@ -76,7 +76,7 @@ public final class N64 {
     };
 
     /** Onde o Automático começa: o que a placa deste aparelho costuma aguentar */
-    private static String partida(Context c) { int p = Qualidade.partida(c); return p <= 1 ? "720" : p == 2 ? "1080" : "1440"; }
+    private static String partida(Context c) { int p = Qualidade.partida(c); return dev.peanuts.app.Aparelho.forca(c) <= 0 ? "480" : dev.peanuts.app.Aparelho.fraco(c) || p <= 1 ? "720" : p == 2 ? "1080" : "1440"; }
 
     public static String valor(Context c, String jogo, Opcoes.Opcao q) { return MAIS.valor(c, jogo, q); }
 

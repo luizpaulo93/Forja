@@ -75,9 +75,10 @@ public final class JogoN64 extends JogoRetro {
 
     /** Automático: quando o jogo não chega à velocidade dele por seis segundos, a resolução desce um degrau e o jogo reabre no mesmo ponto */
     @Override void mede(float ms, float quadro, float fps) {
-        if (segundos < 15) return;                             // no começo o núcleo ainda prepara os desenhos
+        boolean fraco = dev.peanuts.app.Aparelho.fraco(this);   // num aparelho simples, reage mais cedo
+        if (segundos < (fraco ? 10 : 15)) return;              // no começo o núcleo ainda prepara os desenhos
         lentos = fps * quadro < 930 ? lentos + 1 : 0;
-        if (lentos < 6) return;
+        if (lentos < (fraco ? 4 : 6)) return;
         lentos = 0;
         int i = Arrays.asList(N64.DEGRAUS).indexOf(valor(N64.RESOLUCAO));
         if (i <= 0) return;

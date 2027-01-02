@@ -643,6 +643,33 @@ def motor_da_switch():
     l = [x for x in open(f"{SAIDA}/logcat.txt", errors="replace") if "movimento: " in x and ("Switch" in x or "prova do motor" in x)]; diz("".join(l[-4:]))
     if not any("vagas 0 e 1, movimento true true, botão true" in x for x in l): falhas.append("celular: o motor de Switch com Joy-Con não abriu"); diz("\n".join(x for x in open(f"{SAIDA}/logcat.txt", errors="replace").read().split("\n") if re.search(r"UnsatisfiedLink|E AndroidRuntime|F DEBUG|nxhost", x))[-6000:])
 
+def leve():
+    """O motor de Switch do Forja abre e aceita quatro celulares; um aparelho simples começa leve em todos os consoles, e um forte fica como sempre foi"""
+    log = lambda k: [x for x in open(f"{SAIDA}/logcat.txt", errors="replace") if k in x]
+    recomeca(); diz(sh(f"su 0 am start -W -n {PAC}/dev.peanuts.app.GameActivity --es forja.ver movimento --es motor forja --es title_id 0100000000010000", ok=False)); time.sleep(25); foto("motor-forja"); sh(f"am force-stop {PAC}"); time.sleep(3)
+    diz("".join(log("motor de Switch:") + log("movimento: ")[-4:]))
+    if not any("o do Forja" in x and "não abriu" not in x for x in log("motor de Switch:")) or not any("vagas 0 e 1, movimento true true, botão true" in x for x in log("movimento: ")): falhas.append("leve: o motor do Forja não abriu")
+    P = f"/data/data/{PAC}/shared_prefs/launcher.xml"
+    def prova(placa, *quer):
+        sh(f"am force-stop {PAC}"); do_app(f"sed -i /forja_placa_teste/d {P}"); placa and sh(f"su 0 sed -i 's#</map>#<string name=\"forja_placa_teste\">{placa}</string></map>#' {P}", ok=False)
+        for t in ("0100F2C0115B6000", "01006E001823C000", "0100000000010000"):
+            sh(f"su 0 am start -W -n {PAC}/dev.peanuts.app.GameActivity --es forja.ver leve --es title_id {t}", ok=False); time.sleep(4); sh(f"am force-stop {PAC}")
+            l = (log("leve: ") or [""])[-1]; diz(f"{t}: {l}")
+            for k in quer:
+                if k not in l: falhas.append(f"leve: {placa or 'forte'} {t}: faltou {k}")
+            if t.startswith("0100F2") and "DM_VK_FB_SNAP=1" not in l: falhas.append("leve: o chão dos santuários ficou sem o conserto")
+            if "DM_VK_NO_SHADOWS" in l or "DM_LSFG=1" in l: falhas.append("leve: o modo leve ou o gerador ligou sozinho")
+    prova("", "força 3", "tela 0", "ritmo false", "núcleos false")
+    prova("Adreno (TM) 710", "força 1", "tela 720", "núcleos true", "nível 1")
+    recomeca()
+    if toca("Ajustes( \\(X\\))?", False, 4):
+        foto("leve-ajustes"); toca("Desempenho", espera=4)
+        for _ in range(8):
+            if any("Tela em 720p" in t for t in textos()): break
+            sh("input swipe 540 1700 540 700 400"); time.sleep(1)
+        foto("leve-720"); t = textos(); diz(f"      ajustes: {t[:60]}")
+        if not any("Tela em 720p" in x for x in t): falhas.append("leve: a chave da tela em 720p não apareceu")
+
 
 import subprocess   # o registro vai sendo escrito aqui fora: se o Android virtual cair, o motivo fica
 registro = subprocess.Popen(["adb", "logcat"], stdout=open(f"{SAIDA}/logcat.txt", "wb"), stderr=subprocess.DEVNULL)
@@ -653,6 +680,7 @@ try:
     sh(f"cmd locale set-app-locales {PAC} --locales pt-BR; appops set --uid {PAC} MANAGE_EXTERNAL_STORAGE allow; pm grant {PAC} android.permission.POST_NOTIFICATIONS", ok=False)
     recomeca(); textos(); recomeca()
     P = os.environ.get("PARTE", "snes")
+    if P == "leve": leve()
     if P == "dolphin-nunchuk": nunchuk()
     elif P == "dolphin-saida": saida_wii()
     elif P.startswith("dolphin"): dolphin(P)
