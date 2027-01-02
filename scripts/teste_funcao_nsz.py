@@ -49,7 +49,8 @@ try:
     for _ in range(40):   # espera a cópia começar
         if copias(): break
         time.sleep(.2)
-    time.sleep(1); a.sh(f"kill -9 $(pidof {PAC}:funcao)", ok=False); time.sleep(2); m = copias(); certo(f"morto no meio, ficou uma parte: {m}", [x.split("/")[-1] for x in m] == ["parte"]); a.abre(20); certo("o que ficou pela metade sai ao abrir o app", not [x for x in copias() if x.endswith("parte")])
+    time.sleep(1); m = copias(); certo(f"no meio, há uma parte: {m}", [x.split("/")[-1] for x in m] == ["parte"]); a.sh(f"kill -9 $(pidof {PAC}:funcao)", ok=False)   # o app volta para a frente na hora, e já arruma
+    a.abre(20); certo("o que ficou pela metade sai ao abrir o app", not [x for x in copias() if x.endswith("parte")])
     certo("e isso não é uma queda do emulador", not any("fechou sozinho" in t for t in a.textos()))
     if not copias(): abre_grande(); a.toca("Abrir", False, 5); t0 = time.time()
     while not [x for x in prova() if "Jogo Grande" in x and "base " in x] and time.time() - t0 < 200: time.sleep(3)
