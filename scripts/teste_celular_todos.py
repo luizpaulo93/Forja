@@ -145,8 +145,25 @@ def muitas_entradas(nome, proc, ve, bom, vezes=12):
             try: return PaginaWs(segura, f"{i:032x}", senha)
             except OSError: time.sleep(1)
             if pid() != inicio: return None
-    for volta in range(2):
+    from collections import Counter
+    for volta in range(2):   # o servidor responde sem parar enquanto o cliente escreve: leitura e escrita na mesma conexão ao mesmo tempo
         for rotulo, segura, trava in (("A segura, como no teste", True, False), ("B segura, uma linha por vez", True, True), ("C comum", False, False)):
+            PaginaWs.TRAVA = trava; ate = time.time() + 40; erros = []; con = ecos = 0
+            while time.time() < ate:
+                p = abre(segura, 1)
+                if not p: erros.append("não abriu"); break
+                con += 1; f = min(ate, time.time() + 2)
+                try:
+                    p.diz("entra\t0,0,9.8")
+                    while time.time() < f and not p.fim: p.diz("eco\t1.5")
+                except Exception as e: p.erro += " escreve " + repr(e); p.fim = True
+                ecos += len(p.l)
+                if p.fim: erros.append(p.erro or "?")
+                p.fecha(); time.sleep(.3)
+            certo(f"PROVA CHEIA {rotulo}: {con} conexões, {ecos} respostas, caíram {len(erros)} {Counter(erros).most_common(4)}", not erros)
+    carga = [subprocess.Popen(["sh", "-c", "while :; do :; done"]) for _ in range(6)]; __import__("atexit").register(lambda: [c.kill() for c in carga])
+    for volta in range(1):
+        for rotulo, segura, trava in (("A segura, como no teste", True, False), ("B segura, uma linha por vez", True, True), ("A de novo", True, False)):
             PaginaWs.TRAVA = trava; ok = feitas = 0; ruins = []
             for k in range(60):
                 p = abre(segura, 1); feitas += 1
@@ -162,7 +179,7 @@ def muitas_entradas(nome, proc, ve, bom, vezes=12):
                 except Exception: pass
                 p.fecha(); time.sleep(.2 if k % 3 else 1)
             certo(f"PROVA {rotulo}: {ok} de {feitas} {ruins}", ok == feitas)
-    return
+    [c.kill() for c in carga]; return
     for segura in (False, True):
         ok = 0
         for k in range(vezes):
