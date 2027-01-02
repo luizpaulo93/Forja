@@ -138,14 +138,13 @@ public final class Compactado {
         long hfs = u64(h, 0x130), fim = r.length();
         if (hfs < 0x200 || hfs > 64 << 20 || em + hfs > fim) throw estragado("tabela em " + hfs);
         Tabela raiz = tabela(r, em + hfs, fim);
-        ByteBuffer c = ByteBuffer.wrap(raiz.cab).order(ByteOrder.LITTLE_ENDIAN);
         for (Item x : raiz.itens) {
             if (x.tam < 0x10 || !igual(bytes(r, x.de, 4), 0, "HFS0")) continue;
             Tabela t = tabela(r, x.de, x.de + x.tam);
             if (!t.mudou) continue;
             x.dentro = t; x.novo = t.novo;
             int n = (int) u32(raiz.cab, x.onde + 0x14);
-            if (raiz.hfs && n > 0 && n <= t.cab.length) { c.position(x.onde + 0x20); c.put(sha(t.cab, n)); }
+            if (raiz.hfs && n > 0 && n <= t.cab.length) System.arraycopy(sha(t.cab, n), 0, raiz.cab, x.onde + 0x20, 32);
         }
         arruma(raiz);
         byte[] antes = bytes(r, 0, (int) (em + hfs));
