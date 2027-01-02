@@ -87,7 +87,7 @@ jobs:
     if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_de) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"funcao-montar\",\"original\",\"funcao\",\"celular-todos\",\"celular-ws\",\"celular-navegador\",\"celular-qr\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original-saves\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"funcao-nsz\",\"funcao-celular\",\"funcao-montar\",\"original\",\"funcao\",\"celular-todos\",\"celular-ws\",\"celular-navegador\",\"celular-qr\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original-saves\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -144,9 +144,14 @@ jobs:
           if [ ${{ matrix.parte }} = mistura ] || [ ${{ matrix.parte }} = cartao ]; then gh release download v0.1.8 -p Forja-0.1.8.apk -D anterior && prepara anterior/Forja-0.1.8.apk anterior.apk; fi   # o que muda para quem já tem jogos
           if [ ${{ matrix.parte }} = pastas ]; then rm -f anterior.apk; gh release download v0.1.9 -p Forja-0.1.9.apk -D anterior && prepara anterior/Forja-0.1.9.apk anterior.apk; fi   # quem acabou de instalar o 0.1.9
           if [[ ${{ matrix.parte }} = funcao* ]]; then printf so-teste > senha-teste.txt; bash scripts/prova-funcao/monta.sh funcoes teste.jks senha-teste.txt; fi
+          if [ ${{ matrix.parte }} = funcao-nsz ]; then   # os mesmos jogos de mentira, compactados como o nsz faz
+            cp $I/tests/ncz_fixture.h . && sudo apt-get install -qy zlib1g-dev >/dev/null 2>&1
+            gcc -O1 -w -D_GNU_SOURCE -I. -I$I scripts/compacta_de_mentira.c $I/nximport.c $I/nx_*.c retro/src/main/cpp/zstd/zstddeclib.c -lz -lpthread -ldl -o compacta
+            ./compacta mentira/novas.keys mentira/jogo/wonder-base.xci mentira/jogo/wonder-base.xcz 14; ./compacta mentira/novas.keys mentira/jogo/wonder-update.nsp mentira/jogo/wonder-update.nsz 0; ls -l mentira/jogo
+          fi
           python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null 2>&1 || true
           [[ ${{ matrix.parte }} != @(abertura|pisca) ]] || which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-          export TESTE=$( case ${{ matrix.parte }} in celular-todos|celular-ws) echo celular_todos;; celular-navegador) echo navegador;; celular-qr) echo qr;; snes|n64|wiiu|celular*|dolphin*) echo consoles;; trocas*|pisca|visual) echo estavel;; original-saves) echo original;; funcao-montar) echo funcao;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma|funcao) echo ${{ matrix.parte }};; *) echo emulador;; esac )
+          export TESTE=$( case ${{ matrix.parte }} in celular-todos|celular-ws) echo celular_todos;; celular-navegador) echo navegador;; celular-qr) echo qr;; snes|n64|wiiu|celular*|dolphin*) echo consoles;; trocas*|pisca|visual) echo estavel;; original-saves) echo original;; funcao-montar) echo funcao;; funcao-nsz) echo funcao_nsz;; funcao-celular) echo funcao_celular;; abertura|pastas|mistura|cartao|velocidade|controles|lugares|original|retoma|funcao) echo ${{ matrix.parte }};; *) echo emulador;; esac )
           [ ${{ matrix.parte }} != celular-ws ] || { mkdir -p /tmp/pw && cp scripts/pagina/no-app.mjs /tmp/pw/ && (cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright@1.66.1 && npx playwright install --with-deps webkit chromium >/dev/null 2>&1) || true; }
           [ ${{ matrix.parte }} != celular-navegador ] || { python3 -m venv --system-site-packages ~/nav && . ~/nav/bin/activate && pip -q install playwright==1.66.0 pillow && playwright install --with-deps chromium webkit 2>&1 | tail -3; } || true   # os navegadores de verdade
           [ ${{ matrix.parte }} != celular-qr ] || { python3 -m venv --system-site-packages ~/nav && . ~/nav/bin/activate && pip -q install opencv-python-headless pillow; } || true   # lê o código da foto

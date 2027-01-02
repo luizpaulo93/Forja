@@ -1,3 +1,8 @@
+## Forja 0.1.27.1
+
+- O emulador de Switch agora abre jogos em .nsz e .xcz, com atualização e DLC também. Na primeira vez o Forja abre uma cópia para ele e diz quanto espaço ela ocupa. O seu arquivo não muda. Em Ajustes, Adicionar funções, dá para apagar essas cópias.
+- O celular agora é controle nos jogos emulados de Switch, como já era nos montados: pelo Forja Controle ou pelo navegador, com movimento e com até quatro jogadores. Para isto, use o ZIP novo do emulador.
+
 ## Forja 0.1.27
 
 - Adicionar funções: uma pasta nova em Forja. O que você puser nela liga uma função a mais no app, sem reinstalar. A primeira é o emulador de reserva do Switch, para os jogos que ainda não têm receita de montagem.
