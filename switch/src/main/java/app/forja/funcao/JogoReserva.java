@@ -48,6 +48,7 @@ public final class JogoReserva extends Activity {
             Funcao f = null; Object o = null; Throwable e = null;
             try {
                 abreArquivos();
+                if (parar) return;   // a pessoa saiu enquanto o arquivo abria
                 Funcoes.aberto(this, titulo);   // some quando o jogo fecha por bem: se ficar, a função caiu
                 f = Funcoes.confere(this, marca);   // outra vez, neste processo, da assinatura a cada arquivo
                 if (f == null) throw new IllegalStateException("A função mudou no aparelho e não confere mais. Ponha o ZIP de novo na pasta.");

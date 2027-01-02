@@ -44,7 +44,7 @@ public class Prova implements Emulador, SurfaceHolder.Callback {
         diz = new TextView(a); diz.setTextSize(22); diz.setTextColor(0xFFFFFFFF); diz.setPadding(60, 60, 60, 60);
         tela.addView(diz);
         if (j.celular != null) {   // como o menu de uma função de verdade
-            menu = new Button(a); menu.setText("Menu do jogo"); menu.setOnClickListener(v1 -> j.celular.abre());
+            menu = new Button(a); menu.setAllCaps(false); menu.setText("Menu do jogo"); menu.setOnClickListener(v1 -> j.celular.abre());
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.RIGHT); p.rightMargin = p.bottomMargin = 80; tela.addView(menu, p);
         }
         if (j.nome.contains("Trava")) relogio.postDelayed(Prova::trava, 2500);
