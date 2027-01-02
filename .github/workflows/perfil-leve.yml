@@ -1,0 +1,37 @@
+# 0.1.28: o motor de Switch do Forja que grava o próprio uso (nativo/perfil/perfil.c). Serve para uma vez só: com a gravação feita num aparelho de verdade,
+# o nucleo-leve.yml compila o motor final com ela. Sai como motor-gravacao.zip no rascunho nucleos-leve e nunca entra no app que se entrega.
+name: Motor de gravação
+on:
+  push:
+    branches: [v0128, v0128-perfil]
+    paths: ['nativo/perfil/**', '.github/workflows/perfil-leve.yml']
+concurrency: { group: perfil-leve, cancel-in-progress: true }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  PEANUTS: cd676cc6d68df43675f784ad2942ad8f6ce42a57
+jobs:
+  motor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: forja }
+      - name: Compila
+        run: |
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null || true
+          sudo apt-get install -y -qq ninja-build clang > /dev/null
+          git clone -q --filter=blob:none https://github.com/igawa6/peanuts-native pn && cd pn && git checkout -q $PEANUTS && git submodule update -q --init --recursive
+          N=$ANDROID_HOME/ndk/28.2.13676358; set -o pipefail
+          git apply -v ../forja/nativo/switch/joycon.patch && git apply -v ../forja/nativo/switch-leve/*.patch
+          B=$N/toolchains/llvm/prebuilt/linux-x86_64/bin; $B/aarch64-linux-android33-clang -O2 -fPIC -c ../forja/nativo/perfil/perfil.c -o $PWD/perfil.o
+          cmake -S app/src/main/cpp -B leve -G Ninja -DCMAKE_TOOLCHAIN_FILE=$N/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=33 \
+            -DCMAKE_C_FLAGS=-fprofile-generate -DCMAKE_CXX_FLAGS=-fprofile-generate "-DCMAKE_SHARED_LINKER_FLAGS=-fprofile-generate $PWD/perfil.o" \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DNX_GENERIC_HOST=ON -DNX_LSFG=ON -DNX_ZEROFG=ON 2>&1 | tail -5
+          cmake --build leve --target nxhost -- -k 0 2>&1 | tail -30
+          mkdir -p ../s && $B/llvm-strip --strip-unneeded -o ../s/host.so $(find leve -name libnxhost.so | head -1); $B/llvm-readelf -d ../s/host.so | grep -E "NEEDED|SONAME"; $B/llvm-readelf -SW ../s/host.so | grep llvm_prf; strings ../s/host.so | grep "Perfil do motor"
+      - name: Guarda no rascunho
+        run: |
+          cd s && zip -9 -q ../motor-gravacao.zip host.so && cd .. && ls -l motor-gravacao.zip && sha256sum motor-gravacao.zip
+          gh release upload nucleos-leve motor-gravacao.zip --clobber

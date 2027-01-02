@@ -77,7 +77,7 @@ public class FuncaoTest {
         assertFalse(Funcao.proibido("lib/arm64-v8a/libkeystore.so")); assertFalse(Funcao.proibido("assets/keyboard.png"));
     }
     @Test public void oResto() throws Exception {
-        recusa(Funcao.Porque.NOVO_DEMAIS, zip(lista("").replace("contrato=1", "contrato=2"), forja)); recusa(Funcao.Porque.OUTRO_APARELHO, zip(lista("").replace("abi=arm64-v8a", "abi=x86"), forja));
+        recusa(Funcao.Porque.NOVO_DEMAIS, zip(lista("").replace("contrato=1", "contrato=3"), forja)); recusa(Funcao.Porque.OUTRO_APARELHO, zip(lista("").replace("abi=arm64-v8a", "abi=x86"), forja));
         a.remove("LICENCA.txt"); recusa(Funcao.Porque.SEM_LICENCA, zip(lista(""), forja));
         base(); byte[] z = Files.readAllBytes(zip(lista(""), forja).toPath()); File f = tmp.newFile(); Files.write(f.toPath(), java.util.Arrays.copyOf(z, z.length / 2)); recusa(Funcao.Porque.QUEBRADO, f);
         Files.write(f.toPath(), "oi".getBytes()); recusa(Funcao.Porque.QUEBRADO, f); Files.write(f.toPath(), new byte[0]); recusa(Funcao.Porque.QUEBRADO, f);

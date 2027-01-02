@@ -34,7 +34,7 @@ import java.util.zip.ZipFile;
 public final class Funcao {
     public static final String LISTA = "forja.txt", ASSINATURA = "forja.sig", CODIGO = "classes.dex";
     /** O que o app sabe conversar com uma função. Muda quando a conversa muda */
-    public static final int CONTRATO = 1;
+    public static final int CONTRATO = 2;
     private static final int LISTA_MAX = 1 << 20, ARQUIVOS_MAX = 4000;
     private static final long TAMANHO_MAX = 2L << 30;
 

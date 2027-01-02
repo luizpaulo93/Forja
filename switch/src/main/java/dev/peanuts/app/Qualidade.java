@@ -152,9 +152,10 @@ public final class Qualidade {
     private static long numero(String s) {
         try { return s == null ? 0 : s.startsWith("0x") || s.startsWith("0X") ? Long.parseLong(s.substring(2), 16) : Long.parseLong(s); } catch (NumberFormatException e) { return 0; }
     }
+    private static final String LEVE = "/leve";   // um aparelho simples que já media pela regra antiga recomeça uma vez, no nível leve
     private static String assinatura(Context c, String id) {
         Map<String, String> f = placaDe(c, id);
-        return f == null ? "" : f.get("gpu.vendor") + "/" + f.get("gpu.device") + "/" + f.get("driver.id");
+        return (f == null ? "" : f.get("gpu.vendor") + "/" + f.get("gpu.device") + "/" + f.get("driver.id")) + (Aparelho.fraco(c) ? LEVE : "");
     }
 
     /** O nível de partida deste aparelho, para o PS2 usar a mesma leitura da placa de vídeo */
@@ -171,7 +172,7 @@ public final class Qualidade {
     static int degrau(Context c, String id) {
         String agora = assinatura(c, id), antes = p(c).getString(k(PLACA, id), null);
         int v = p(c).getInt(k(DEGRAU, id), 0);
-        if (v >= ECONOMIA && v <= MAXIMO && (agora.equals(antes) || agora.startsWith("null"))) return v;
+        if (v >= ECONOMIA && v <= MAXIMO && (agora.equals(antes) || agora.startsWith("null") && agora.endsWith(LEVE) == (antes != null && antes.endsWith(LEVE)))) return v;
         Map<String, String> f = placaDe(c, id);
         v = f == null ? FLUIDO : QualidadeRegra.partida(numero(f.get("gpu.vendor")), numero(f.get("gpu.device")));
         if (Prefs.lowRam(c) && v > FLUIDO) v = FLUIDO;

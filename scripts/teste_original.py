@@ -137,6 +137,11 @@ try:
             switch(); pagina_do_jogo(); a.foto("montado-botoes"); certo(f"montado: só Jogar {botoes()}", botoes() == ["Jogar"])
             L = f"{J}/Super Mario Bros. Wonder DLC [010015100B515001][v0].nsp"; a.poe(L, os.urandom(70000)); switch(40); pagina_do_jogo(); a.confere("montado-mais-arquivos", "Jogar abre a montagem atual"); certo(f"montado, com mais arquivos: Jogar e Montar {botoes()}", botoes() == ["Jogar", "Montar"]); a.sh(f"rm '{L}'"); a.abre(20)
         switch(); a.confere(nome + "-sem-original", "Super Mario Bros"); certo(f"{nome}: a cópia montada está inteira", a.sha(nup) == h); pagina_do_jogo(); a.confere(nome + "-sozinho", "Jogar"); certo(f"{nome}: a página não sente falta de nada", not any("Falta um arquivo" in x or "original" in x for x in a.textos()))
+        if vez == 0 and a.toca("Gráficos", True, 5):   # as chaves do 0.1.28 na página do jogo: aparecem, ligam e desligam, e nenhuma vem ligada num aparelho forte
+            a.foto("graficos"); pr = lambda k: re.findall(rf'name="{k}[^"]*" value="(\w+)"', a.sh(f"cat /data/data/{PAC}/shared_prefs/launcher.xml", ok=False))
+            for linha, k in (("Modo leve", "modo_leve"), ("Ritmo igual", "ritmo_igual"), ("30 reais, 60 na tela", "gerador_leve")):
+                certo(f"{linha}: não vem ligado", "true" not in pr(k))
+                if a.toca(linha, True, 3): a.foto("graficos-" + k); diz(f"      {linha}: {pr(k)}"); certo(f"{linha}: liga", "true" in pr(k)); a.toca(linha, True, 3); certo(f"{linha}: desliga", "true" not in pr(k))
         if vez == 1: (saves_no_cartao if SO_SAVES else sem_o_jogo)()   # o cartão dos saves tem a sua própria parte, original-saves
         if SO_SAVES: raise SystemExit
         if vez < 2: a.sh(f"rm -r '{os.path.dirname(nup)}'"); a.abre(20); a.adb("shell", f"am force-stop {PAC}"); a.sh(f"pm clear {PAC}"); time.sleep(4); a.instala()

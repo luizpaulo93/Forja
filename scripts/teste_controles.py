@@ -101,7 +101,7 @@ def pagina():
     toca("Jogador 3: Outro controle", True, 3); confere("menu", "Passar a ser o jogador 1", "Corrigir um botão"); toca("Passar a ser o jogador 1", False, 3); confere("nova-ordem", "Jogador 1: Outro controle")
     toca("Jogador 1: Outro controle", True, 3); toca("Corrigir um botão", False, 3); confere("corrigir", "Aperte o botão que está errado"); p[2].toca(X); time.sleep(2); confere("corrigir-escolha", "Hoje ele é o X", "A, o de baixo"); toca("A, o de baixo", False, 3)
     confere("corrigido", "Com botões corrigidos por você"); certo("corrigido: o botão chega como A", ve_apertar(p[2], X, "Apertou: A"))
-    if toca("Avançado", True, 3): confere("quantos", "Quantos jogam juntos"); sh("input swipe 540 1700 540 700 300"); time.sleep(1); confere("quantos-mais", "Super Nintendo")
+    if toca("Avançado", True, 3): sh("input swipe 540 1700 540 1100 300"); time.sleep(1); confere("quantos", "Quantos jogam juntos"); sh("input swipe 540 1700 540 700 300"); time.sleep(1); confere("quantos-mais", "Super Nintendo")
     diz(sh(f"run-as {PAC} cat files/controles/controles.txt 2>/dev/null || su 0 cat /data/data/{PAC}/files/controles/controles.txt", ok=False))
     return p
 
