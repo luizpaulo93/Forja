@@ -74,8 +74,8 @@ public final class GameAreas {
     static {
         group(GRAPHICS, "Driver", "Driver de vídeo", "driver");
         group(GRAPHICS, "Imagem", "Qualidade", "gauge", "Resolução", "resolution", "Janela", "window", "Cena 3D", "scene", "Modo do console", "docked", "Escala da resolução", "scale", "Ampliação", "upscale", "Clareza no movimento", "clarity", "Nitidez", "contrast",
-                "Nitidez temporal", "contrast", "Nitidez do FSR", "contrast", "Tela", "display", "Formato da tela", "aspect");
-        group(GRAPHICS, "Velocidade", "Limite de quadros", "gauge", "Segurar 60 fps", "lock", "Velocidade normal do jogo", "fast-forward", "Resolução dinâmica", "dynamic", "Geração de quadros", "frame-gen");
+                "Nitidez temporal", "contrast", "Nitidez do FSR", "contrast", "Tela", "display", "Formato da tela", "aspect", "Filtro CRT", "crt", "Modo leve", "leaf");
+        group(GRAPHICS, "Velocidade", "Limite de quadros", "gauge", "Segurar 60 fps", "lock", "Velocidade normal do jogo", "fast-forward", "Resolução dinâmica", "dynamic", "Ritmo igual", "timing", "Geração de quadros", "frame-gen", "30 reais, 60 na tela", "frame-gen");
         group(OPTIONS, "Opções do jogo", "Edição Switch 2", "cartridge", "Vegetação completa", "leaf", "Sem camadas escondidas", "layers", "Trapaças", "mods",
                 "Arquivos de trapaça", "folder", "Link Play", "link", "Idioma do jogo", "language", "amiibo", "amiibo");
         group(CONTROLS, "Controles", "Vibração", "rumble", "Mapa de botões", "buttons", "Controle na tela", "touch-controls", "Layout do controle", "layers", "Sensibilidade do movimento", "aim");
@@ -86,7 +86,7 @@ public final class GameAreas {
         group(FILES, "Pacote", "Exportar pacote…", "pack-out", "Importar pacote…", "pack-in");
         group(FILES, "Neste aparelho", "Pastas", "folder", "Pôr na tela inicial", "shortcut");
         group(HELP, "Ajuda", "Jogado", "clock", "Tentar de novo", "update", "Compartilhar relatório…", "share", "Compartilhar relatório", "share", "Compartilhar relatório da montagem", "log-build", "Contar como ele roda…", "check");
-        group(ADVANCED, "Avançado", "Placa de vídeo no máximo", "gauge", "Acelerar antes da queda", "gauge", "Medição da GPU", "timing", "Desenhos agrupados", "copies", "Passes de desenho clássicos", "passes", "Pipelines em segundo plano", "pipeline",
+        group(ADVANCED, "Avançado", "Motor do Forja", "fast-forward", "Placa de vídeo no máximo", "gauge", "Acelerar antes da queda", "gauge", "Medição da GPU", "timing", "Desenhos agrupados", "copies", "Passes de desenho clássicos", "passes", "Pipelines em segundo plano", "pipeline",
                 "Economia de RAM", "memory", "Usar os núcleos rápidos", "cores", "Pausar ao voltar", "pause", "Opções avançadas", "search", "Ambiente extra", "terminal");
     }
 

@@ -66,7 +66,7 @@ public final class SettingsSections {
             new Section("graphics", "Gráficos", "driver", DEFAULTS,
                     new Group("Driver", r("Driver de vídeo", "driver")),
                     new Group("Imagem", r("Qualidade", "gauge"), r("Modo do console", "docked"), r("Resolução", "resolution"), r("Escala da resolução", "scale"), r("Ampliação", "upscale"),
-                            r("Nitidez do FSR", "sharpness"), r("Filtro CRT", "crt"), r("Filtro CRT na tela de baixo", "crt"), r("Resolução dinâmica", "dynamic")),
+                            r("Nitidez do FSR", "sharpness"), r("Filtro CRT", "crt"), r("Filtro CRT na tela de baixo", "crt"), r("Resolução dinâmica", "dynamic"), r("Tela em 720p", "display")),
                     new Group("Velocidade", r("Limite de quadros", "gauge"), r("Geração de quadros", "frame-gen"), r("Opções da geração de quadros", "frame-gen"), r("Usar os núcleos rápidos", "cores"), r("Aprender shaders jogando", "shader-learn"), r("Painel", "overlay"))),
             new Section("controls", "Controles", "controller", DEFAULTS,
                     new Group("Controles", r("Controles", "controller")),
