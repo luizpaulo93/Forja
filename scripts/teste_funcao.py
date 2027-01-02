@@ -24,7 +24,7 @@ def monta():
     e = [e for e in a.telas().iter("node") if e.get("class") == "android.widget.Button" and e.get("text") == "Montar"]
     if certo("o botão Montar está na tela", bool(e)):
         n = paradas(); a.toque(e[0]); t0 = time.time()
-        while time.time() - t0 < 150 and paradas() == n: time.sleep(4)   # o arquivo é de mentira: a montagem para sozinha
+        while time.time() - t0 < 300 and paradas() == n: time.sleep(4)   # o arquivo é de mentira: a montagem para sozinha
         diz(f"      parou em {time.time() - t0:.0f} s"); time.sleep(3)
 def cor():
     from PIL import Image
@@ -35,10 +35,10 @@ def vivo(): return bool(a.sh(f"pidof {PAC}:funcao", ok=False).strip())
 def sai(): a.sh("input keyevent 4"); time.sleep(3); a.confere("sair", r"Sair do jogo\?"); a.toca("Sair", False, 8)
 def escolhas():
     # Montar ou Emular. Com receita, os dois (a deste jogo vem no app, e é para a atualização 1.2.1); outra versão sem receita, só Emular; a versão de volta, os dois
-    R, JG = "010015100B514000", RAIZ + "/Jogos"; C = f"{JG}/Super Mario Bros. Wonder [{R}][v0].nsp"; a.poe(C, os.urandom(90100)); V = f"{JG}/Super Mario Bros. Wonder [010015100B514800][v327680].nsp"; a.poe(V, os.urandom(90150)); jogo(r"Super Mario Bros\. Wonder")
+    R, JG = "010015100B514000", RAIZ + "/Jogos"; C, V = f"{JG}/wonder-base.xci", f"{JG}/wonder-update.nsp"; a.adb("push", "mentira/jogo/wonder-base.xci", C); a.adb("push", "mentira/jogo/wonder-update.nsp", V); jogo(r"Super Mario Bros\. Wonder")
     certo("com receita: Montar e Emular", botoes() == ["Montar", "Emular"]); a.confere("com-receita", "cada um o seu save"); a.sh("wm size 1600x2560; wm density 340; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); jogo(r"Super Mario Bros\. Wonder"); a.confere("deitado", "cada um o seu save"); certo(f"na tela larga, os dois {botoes()}", botoes() == ["Montar", "Emular"]); a.sh("wm size reset; wm density reset; settings put system user_rotation 0"); jogo(r"Super Mario Bros\. Wonder"); a.toca("Emular", False, 10); a.foto("com-receita-aberto"); certo("Emular abre sem montar", any(R in x for x in prova())); sai()
-    U = f"{JG}/Super Mario Bros. Wonder [010015100B514800][v99942400].nsp"; a.sh(f"mv '{V}' '{U}'"); jogo(r"Super Mario Bros\. Wonder"); a.confere("outra-versao", "Emular", "Sem receita para a versão", "O app monta a"); certo("versão sem receita: só Emular", botoes() == ["Emular"] and "Montar assim mesmo" not in a.textos())
-    a.sh(f"mv '{U}' '{V}'"); jogo(r"Super Mario Bros\. Wonder"); certo("trocou a versão: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("versao-de-volta")
+    U = "/data/local/tmp/wonder-update.nsp"; a.sh(f"mv '{V}' {U}"); jogo(r"Super Mario Bros\. Wonder"); a.confere("outra-versao", "Emular", "Sem receita para a versão", "O app monta a"); certo("versão sem receita: só Emular", botoes() == ["Emular"] and "Montar assim mesmo" not in a.textos())
+    a.sh(f"cp {U} '{V}'; rm {U}"); jogo(r"Super Mario Bros\. Wonder"); certo("trocou a versão: Montar volta", botoes() == ["Montar", "Emular"]); a.foto("versao-de-volta")
     # a montagem recusa o arquivo, que é de mentira: só Emular, com o motivo; mais um arquivo do jogo, e Montar volta
     monta(); a.foto("recusada"); diz("      " + a.sh(f"cut -f5,6,7 {X}/build-history.tsv", ok=False).strip().replace("\n", " / "))
     jogo(r"Super Mario Bros\. Wonder"); a.confere("recusada-so-emular", "Emular", "A montagem não aceitou estes arquivos"); certo("recusada: só Emular", botoes() == ["Emular"])
@@ -92,4 +92,5 @@ except Exception as e:
     import traceback; falhas.append(repr(e)); diz("FALHA " + traceback.format_exc())
 finally:
     open(f"{SAIDA}/logcat.txt", "w").write(a.adb("logcat", "-d", ok=False).decode(errors="replace")); diz("quedas: " + str(re.findall(r"FATAL EXCEPTION.*", open(f"{SAIDA}/logcat.txt").read())[:5]))
+    certo("o app em si não fechou sozinho nenhuma vez", not re.search(r"Process: app\.forja\.emu, PID", open(f"{SAIDA}/logcat.txt").read()))
     diz(f"{len(falhas)} falha(s): {falhas}"); open(f"{SAIDA}/resultado.txt", "w").write("\n".join(linhas))

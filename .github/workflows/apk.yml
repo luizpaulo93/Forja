@@ -87,7 +87,7 @@ jobs:
     if: ${{ !cancelled() && (needs.apk.result == 'success' || inputs.apk_de) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"celular-todos\",\"celular-ws\",\"celular-navegador\",\"celular-qr\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original\",\"original-saves\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\",\"funcao\",\"funcao-montar\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
+    strategy: { fail-fast: false, matrix: { parte: "${{ fromJSON(inputs.partes || github.ref_name == 'novos-consoles' && '[\"snes\",\"n64\",\"wiiu\"]' || '[\"funcao-montar\",\"original\",\"funcao\",\"celular-todos\",\"celular-ws\",\"celular-navegador\",\"celular-qr\",\"celular\",\"celular-quatro\",\"celular-danca\",\"wiiu\",\"dolphin-saida\",\"dolphin-wii\",\"original-saves\",\"base\",\"telas\",\"snes\",\"n64\",\"dolphin\",\"dolphin-gc\",\"dolphin-nunchuk\",\"trocas\",\"trocas-celular\",\"pisca\",\"visual\",\"abertura\",\"pastas\",\"mistura\",\"cartao\",\"velocidade\",\"controles\",\"lugares\",\"retoma\"]') }}" } }   # ao mesmo tempo, cada uma no seu Android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

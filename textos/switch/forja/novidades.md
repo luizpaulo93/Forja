@@ -10,6 +10,7 @@
 - Os saves feitos no emulador de reserva entram no histórico e na sincronização, como os outros.
 - Controle por IP: o código QR aparece também quando você liga a chave com o jogo já aberto. Se alguma coisa impedir, a tela diz o que houve e tem um botão para ligar ou tentar de novo.
 - Controle pelo navegador: o jogo usa sempre o último movimento que chegou, sem esperar pela fila, e o atraso fica menor.
+- Corrigido: a página de um jogo de Switch podia fechar o app quando a tela mudava de tamanho, como ao dividir a tela com outro app.
 
 ## Forja 0.1.26.1
 

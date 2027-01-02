@@ -491,7 +491,9 @@ public final class GamePage {
         frame.addView(bar, lp);
         View.OnAttachStateChangeListener gone = new View.OnAttachStateChangeListener() {   // the page drawn again (another area, Back): the bar goes with it
             @Override public void onViewAttachedToWindow(View v) {}
-            @Override public void onViewDetachedFromWindow(View v) { if (bar.getParent() == frame) frame.removeView(bar); }
+            @Override public void onViewDetachedFromWindow(View v) {   // never in the middle of it: with the whole page leaving, Android is still walking the frame's children, and one less closes the app
+                bar.setVisibility(View.GONE); frame.post(() -> { if (bar.getParent() == frame) frame.removeView(bar); });
+            }
         };
         pane.addOnAttachStateChangeListener(gone);
         bar.setOnApplyWindowInsetsListener((v, in) -> {   // above the system's own bar at the bottom
