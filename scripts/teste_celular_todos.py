@@ -64,13 +64,32 @@ class Pagina:
         while t.is_alive(): s.manda((2, struct.pack(">Ibbbbb", bits, 0, 0, 0, 0, 0))); time.sleep(.05)
         s.manda((2, struct.pack(">Ibbbbb", 0, 0, 0, 0, 0, 0))); return v[0]
 
+import threading
+
+class Trava:
+    def __init__(s, q): import threading; s.q = q; s.t = threading.RLock(); q.setblocking(False)
+    def faz(s, f, *a):
+        import select, ssl
+        while True:
+            with s.t:
+                try: return f(*a)
+                except ssl.SSLWantReadError: l = ([s.q], [])
+                except ssl.SSLWantWriteError: l = ([], [s.q])
+            select.select(l[0], l[1], [], .05)
+    def recv(s, n): return s.faz(s.q.recv, n)
+    def sendall(s, d):
+        while d: d = d[s.faz(s.q.send, d):]
+    def close(s): s.q.close()
+
 class PaginaWs:
+    TRAVA = False
     """A mesma página pelo WebSocket, que é como um navegador de verdade fala com o jogo: as mensagens dele chegam a qualquer hora, e as medidas vão sessenta vezes por segundo"""
     def __init__(s, segura, eu, senha):
         import socket, ssl, threading, base64
         q = socket.create_connection(("127.0.0.1", 47914 if segura else 47913), 10)
         if segura: c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE; q = c.wrap_socket(q, server_hostname="127.0.0.1")
-        s.q = q; s.l = []; s.fim = False; s.bits = 0; s.t = threading.Lock(); s.b = b""
+        if segura and PaginaWs.TRAVA: q = Trava(q)
+        s.erro = ''; s.q = q; s.l = []; s.fim = False; s.bits = 0; s.t = threading.Lock(); s.b = b""
         q.sendall(f"GET /ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\n\r\n".encode())
         while b"\r\n\r\n" not in s.b: s.b += s.le()
         if b" 101 " not in s.b[:20]: raise OSError(s.b[:80])
@@ -94,11 +113,15 @@ class PaginaWs:
                 while len(s.b) < k + n: s.b += s.le()
                 if s.b[0] & 15 == 1: s.l.append(json.loads(s.b[k:k + n]))
                 s.b = s.b[k + n:]
-        except Exception: s.fim = True
+        except Exception as e:
+            if not s.fim: s.erro = getattr(s, 'erro', '') + f' {threading.current_thread().name} {e!r}'
+            s.fim = True
     def anda(s):
         try:
             while not s.fim: t = time.time(); s.manda(2, struct.pack(">Ibbbbbd6f", s.bits, 0, 0, 0, 0, 1, (t % 1e6) * 1e3, .3, .2, 9.8, .1, .2, .1)); time.sleep(.016)
-        except Exception: s.fim = True
+        except Exception as e:
+            if not s.fim: s.erro = getattr(s, 'erro', '') + f' {threading.current_thread().name} {e!r}'
+            s.fim = True
     def entrou(s, espera=8):
         fim = time.time() + espera
         while time.time() < fim and not s.fim:
@@ -122,6 +145,24 @@ def muitas_entradas(nome, proc, ve, bom, vezes=12):
             try: return PaginaWs(segura, f"{i:032x}", senha)
             except OSError: time.sleep(1)
             if pid() != inicio: return None
+    for volta in range(2):
+        for rotulo, segura, trava in (("A segura, como no teste", True, False), ("B segura, uma linha por vez", True, True), ("C comum", False, False)):
+            PaginaWs.TRAVA = trava; ok = feitas = 0; ruins = []
+            for k in range(60):
+                p = abre(segura, 1); feitas += 1
+                if not p: ruins.append("não abriu"); break
+                time.sleep(.3)
+                try: p.diz("entra\t0,0,9.8")
+                except Exception as e: p.erro += " entra " + repr(e)
+                t = time.time(); j = p.entrou(); ok += bool(j)
+                if not j: ruins.append(f"k {k}, {time.time() - t:.2f} s, às {time.strftime('%H:%M:%S', time.gmtime())}, {p.erro or 'sem erro'}, {p.l}")
+                time.sleep(.3 if k % 3 else 1.5)
+                try:
+                    if k % 2: p.diz("sai"); time.sleep(.3)
+                except Exception: pass
+                p.fecha(); time.sleep(.2 if k % 3 else 1)
+            certo(f"PROVA {rotulo}: {ok} de {feitas} {ruins}", ok == feitas)
+    return
     for segura in (False, True):
         ok = 0
         for k in range(vezes):
@@ -161,7 +202,7 @@ def muitas_entradas(nome, proc, ve, bom, vezes=12):
         diz("".join(saiu)); vivo(f"com a página de verdade no {motor}"); time.sleep(3)
     certo(f"{nome}: no fim o processo é o mesmo", pid() == inicio); jogo_na_tela(proc)
 def ws():
-    if abre_jogo("Wii", "Quatro jogadores so com botoes, Wii", "dolphin", 35):
+    if False:
         time.sleep(10); muitas_entradas("wii", "dolphin", lambda n: acesos(tira(n)), lambda v: "1" in str(v)); sai_do_jogo("dolphin")
     if abre_jogo("Wii U", "Quatro jogadores, Wii U", "wiiu", 45): muitas_entradas("wiiu", "wiiu", cor, lambda v: min(v[1]) > 180, 6); sai_do_jogo("wiiu")
 

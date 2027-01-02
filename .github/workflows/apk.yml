@@ -15,7 +15,7 @@ permissions:
   contents: write
   actions: read
 env:
-  RASCUNHO: ${{ github.ref_name == 'main' && 'compilacao' || format('compilacao-{0}', github.ref_name) }}   # cada ramo no seu rascunho
+  RASCUNHO: ${{ github.ref_name == 'main' && 'compilacao' || 'compilacao-funcoes' }}   # cada ramo no seu rascunho
 jobs:
   apk:
     if: ${{ !inputs.apk_de }}
@@ -163,7 +163,7 @@ jobs:
         run: |
           grep -v 'WARNING: UNSUPPORTED' emulador.log > telas/emulador.log || true
           tar czf telas-${{ matrix.parte }}.tgz telas
-          for i in 1 2 3; do gh release upload $RASCUNHO telas-${{ matrix.parte }}.tgz --clobber && exit 0; sleep 15; done; exit 1   # o GitHub às vezes recusa um envio
+          for i in 1 2 3; do mv -f telas-${{ matrix.parte }}.tgz prova-ws.tgz 2>/dev/null; gh release upload $RASCUNHO prova-ws.tgz --clobber && exit 0; sleep 15; done; exit 1   # o GitHub às vezes recusa um envio
 
   saves:
     needs: apk
