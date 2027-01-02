@@ -45,7 +45,11 @@ try:
     for i in range(3): a.foto(f"andamento-{i}"); time.sleep(.5)
     meio = copias(); certo(f"no meio, só há uma cópia pela metade: {meio}", [x.split('/')[-1] for x in meio] == ["parte"]) if meio and "parte" in meio[0] else diz(f"      a cópia acabou antes da foto: {meio}")
     if meio and "parte" in meio[0]: a.sh("input keyevent 4"); time.sleep(6); certo("sair no meio não deixa resto", not copias()); certo("e volta ao app, sem aviso de queda", not vivo() and not any("fechou sozinho" in t for t in a.textos()))
-    a.sh(f"rm -rf {AB}"); abre_grande(); a.toca("Abrir", False, 0); time.sleep(1.5); a.sh(f"kill -9 $(pidof {PAC}:funcao)", ok=False); time.sleep(2); m = copias(); diz(f"      morto no meio: {m}"); a.abre(20); certo("o que ficou pela metade sai ao abrir o app", not [x for x in copias() if x.endswith("parte")])
+    a.sh(f"rm -rf {AB}"); abre_grande(); a.toca("Abrir", False, 0)
+    for _ in range(40):   # espera a cópia começar
+        if copias(): break
+        time.sleep(.2)
+    time.sleep(1); a.sh(f"kill -9 $(pidof {PAC}:funcao)", ok=False); time.sleep(2); m = copias(); certo(f"morto no meio, ficou uma parte: {m}", [x.split("/")[-1] for x in m] == ["parte"]); a.abre(20); certo("o que ficou pela metade sai ao abrir o app", not [x for x in copias() if x.endswith("parte")])
     certo("e isso não é uma queda do emulador", not any("fechou sozinho" in t for t in a.textos()))
     if not copias(): abre_grande(); a.toca("Abrir", False, 5); t0 = time.time()
     while not [x for x in prova() if "Jogo Grande" in x and "base " in x] and time.time() - t0 < 200: time.sleep(3)

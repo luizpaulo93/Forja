@@ -142,7 +142,7 @@ public final class Funcoes {
             prefs(c).edit().putString("funcao", f.marca).putString("funcao_visto", visto).remove("funcao_recusa").apply();
             limpa(c, f.marca);
             Log.i(Forja.TAG, "função ligada: " + f.nome + " " + f.versao + " " + f.marca);
-            return antes != null && antes.marca.equals(f.marca) ? null : new Aviso(f.nome + " ligado", "Os jogos de Switch que ainda não têm receita ganham o botão Jogar na página deles. Os que têm receita continuam sendo montados, que é o jeito mais rápido.\n\nPode apagar o ZIP da pasta: o Forja guardou a função.");
+            return antes != null && antes.marca.equals(f.marca) ? null : new Aviso(f.nome + " ligado", "A página de cada jogo de Switch ganha o botão Emular. Com receita, Montar continua sendo o jeito mais rápido.\n\nPode apagar o ZIP da pasta: o Forja guardou a função.");
         } catch (Funcao.Recusa e) {
             Log.w(Forja.TAG, "função recusada: " + e.getMessage());
             recusa(c, e.porque.texto, visto);
