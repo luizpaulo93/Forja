@@ -2,7 +2,7 @@ name: APK
 on:
   push:
     branches: [main, novos-consoles, v0128]
-    paths-ignore: ['*.md', 'docs/**', '.github/workflows/driver.yml', '.github/workflows/driver-turnip.yml', '.github/workflows/nucleo-leve.yml', 'nativo/**']
+    paths-ignore: ['*.md', 'docs/**', '.github/workflows/driver.yml', '.github/workflows/driver-turnip.yml', '.github/workflows/nucleo-leve.yml', '.github/workflows/perfil-leve.yml', 'nativo/**']
   workflow_dispatch:
     inputs:
       partes: { description: "Só estas partes do teste, em JSON; vazio, todas", default: "" }
