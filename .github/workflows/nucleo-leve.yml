@@ -49,7 +49,7 @@ jobs:
         if: always()
         run: |
           gh release view $RASCUNHO > /dev/null 2>&1 || gh release create $RASCUNHO --draft --title "Motor de Switch do 0.1.28 (rascunho)" --notes "Não é um lançamento."
-          touch compara.txt testes.txt; gzip -kf *.log testes.txt || true
+          for f in compara.txt testes.txt; do [ -s $f ] || echo vazio > $f; done; gzip -kf *.log testes.txt || true
           if [ -s s/host.so ] && [ -s s/launch.so ]; then
             (cd s && touch -d 2026-01-01T00:00:00Z host.so launch.so && zip -X -9 -q ../motor-forja.zip host.so launch.so); sha256sum motor-forja.zip | tee motor-forja.sha256
             gh release upload $RASCUNHO motor-forja.zip motor-forja.sha256 --clobber

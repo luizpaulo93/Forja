@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: luizpaulo93 <luizpaulo93@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 01:59:37 +0000
+Subject: [PATCH 9/9] =?UTF-8?q?Pergunta=20ao=20sistema:=20a=20fun=C3=A7?=
+ =?UTF-8?q?=C3=A3o=20no=20lugar=20certo?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ engine/gfx/vk_android/vka_mem.c | 52 ++++++++++++++++-----------------
+ 1 file changed, 26 insertions(+), 26 deletions(-)
+
+diff --git a/engine/gfx/vk_android/vka_mem.c b/engine/gfx/vk_android/vka_mem.c
+index 58502d4ff..236c5a3fc 100644
+--- a/engine/gfx/vk_android/vka_mem.c
++++ b/engine/gfx/vk_android/vka_mem.c
+@@ -503,32 +503,6 @@ static void fd_alias_gpu_probe(void) {
+     VkCommandBufferAllocateInfo ca = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .commandPool = cp, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = 1};
+     if (!r) r = vk.vkAllocateCommandBuffers(V.dev, &ca, &cb);
+     VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+-// SWITCHU(upstream-candidate) begin: a small range that is read-write throughout, which a pool about to be placed nearly always is, is asked for in the kernel instead of read from the
+-// text. The tracker is held over the range just before (nvn_dirty_hold), its protections come off, and that marks the range's blocks, so the snapshot was stale for the
+-// very range asked about: nearly every placement read the whole text. With 28,000 maps that took 4-7 ms, 17.8 s of the 19 s that 3,840 placements took in a session of
+-// Tears of the Kingdom on an AYN Odin 3, as frames of 40-90 ms while the player moved (a frame places up to 8 pools of some KB). MADV_POPULATE_WRITE (Linux 5.14) faults the
+-// range in for writing and changes no byte: 0 = every page is mapped and writable, EINVAL = a page is not writable, ENOMEM = one is not mapped. The pages it makes are
+-// copied and replaced at once. An executable page would lose that (the answer does not tell): a range where the last snapshot, however old, has one is read from the text.
+-// DM_VK_PLACE_ASK=0 (live): the text, as before
+-#ifndef MADV_POPULATE_WRITE
+-#define MADV_POPULATE_WRITE 23
+-#endif
+-static uint64_t g_ask_yes, g_ask_no;   // under g_pl
+-static int range_rw(uintptr_t lo, uintptr_t hi) {
+-    static int refused;   // the kernel does not know the call, or a filter answers for it
+-    if (refused || hi - lo > (16u << 20) || (lo | hi) & (uintptr_t)(getpagesize() - 1) || !VKA_ENV("DM_VK_PLACE_ASK", 1)) return 0;
+-    int x = 0; pthread_mutex_lock(&g_snapmu);
+-    int a = 0, z = g_snap.n;   // the first run ending after lo, as in snap_runs
+-    while (a < z) { int m = (a + z) / 2; if (g_snap.r[m].hi <= lo) a = m + 1; else z = m; }
+-    for (int i = a; i < g_snap.n && g_snap.r[i].lo < hi && !x; i++) x = g_snap.r[i].prot > 0 && (g_snap.r[i].prot & PROT_EXEC);
+-    int had = g_snap.n > 0; pthread_mutex_unlock(&g_snapmu);
+-    if (x || !had) { g_ask_no++; return 0; }
+-    long r; do r = syscall(__NR_madvise, lo, hi - lo, MADV_POPULATE_WRITE); while (r && errno == EINTR);
+-    if (!r) { g_ask_yes++; return 1; }
+-    if (errno == ENOSYS || errno == EPERM || errno == EACCES) { refused = 1; VLOG("placed memory: MADV_POPULATE_WRITE is refused (errno %d): protections are read from the text", errno); }
+-    g_ask_no++; return 0;
+-}
+-// SWITCHU(upstream-candidate) end
+     if (!r) r = vk.vkCreateFence(V.dev, &fi, NULL, &fe);
+     for (int pass = 0; pass < 2 && !r; pass++) {   // 0: the GPU fills, the CPU reads through the alias; 1: the CPU writes through the alias, the GPU copies
+         if (pass == 0) for (size_t i = 0; i < nw; i++) al[i] = 0;
+@@ -557,6 +531,32 @@ static int range_rw(uintptr_t lo, uintptr_t hi) {
+     if (sm) vk.vkFreeMemory(V.dev, sm, NULL);
+     munmap((void *)al, n); vka_fd_destroy(&vk, V.dev, &ex);   // (the pool and its command buffer stay: one of each for the run)
+ }
++// SWITCHU(upstream-candidate) begin: a small range that is read-write throughout, which a pool about to be placed nearly always is, is asked for in the kernel instead of read from the
++// text. The tracker is held over the range just before (nvn_dirty_hold), its protections come off, and that marks the range's blocks, so the snapshot was stale for the
++// very range asked about: nearly every placement read the whole text. With 28,000 maps that took 4-7 ms, 17.8 s of the 19 s that 3,840 placements took in a session of
++// Tears of the Kingdom on an AYN Odin 3, as frames of 40-90 ms while the player moved (a frame places up to 8 pools of some KB). MADV_POPULATE_WRITE (Linux 5.14) faults the
++// range in for writing and changes no byte: 0 = every page is mapped and writable, EINVAL = a page is not writable, ENOMEM = one is not mapped. The pages it makes are
++// copied and replaced at once. An executable page would lose that (the answer does not tell): a range where the last snapshot, however old, has one is read from the text.
++// DM_VK_PLACE_ASK=0 (live): the text, as before
++#ifndef MADV_POPULATE_WRITE
++#define MADV_POPULATE_WRITE 23
++#endif
++static uint64_t g_ask_yes, g_ask_no;   // under g_pl
++static int range_rw(uintptr_t lo, uintptr_t hi) {
++    static int refused;   // the kernel does not know the call, or a filter answers for it
++    if (refused || hi - lo > (16u << 20) || (lo | hi) & (uintptr_t)(getpagesize() - 1) || !VKA_ENV("DM_VK_PLACE_ASK", 1)) return 0;
++    int x = 0; pthread_mutex_lock(&g_snapmu);
++    int a = 0, z = g_snap.n;   // the first run ending after lo, as in snap_runs
++    while (a < z) { int m = (a + z) / 2; if (g_snap.r[m].hi <= lo) a = m + 1; else z = m; }
++    for (int i = a; i < g_snap.n && g_snap.r[i].lo < hi && !x; i++) x = g_snap.r[i].prot > 0 && (g_snap.r[i].prot & PROT_EXEC);
++    int had = g_snap.n > 0; pthread_mutex_unlock(&g_snapmu);
++    if (x || !had) { g_ask_no++; return 0; }
++    long r; do r = syscall(__NR_madvise, lo, hi - lo, MADV_POPULATE_WRITE); while (r && errno == EINTR);
++    if (!r) { g_ask_yes++; return 1; }
++    if (errno == ENOSYS || errno == EPERM || errno == EACCES) { refused = 1; VLOG("placed memory: MADV_POPULATE_WRITE is refused (errno %d): protections are read from the text", errno); }
++    g_ask_no++; return 0;
++}
++// SWITCHU(upstream-candidate) end
+ // Place [lo, hi) (no segment overlaps it; caller holds g_pl). 1 = placed, 0 = failed with the range as it was; *grow = the size the driver wants when it is larger than the range
+ // Where a placement's time goes (logged every 256 placements): buffer and allocation, the protections read, the copy, the maps, the prefault, the protections put back
+ static uint64_t g_ph[6], g_ph_n;
