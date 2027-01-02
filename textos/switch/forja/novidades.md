@@ -4,7 +4,7 @@
 - Motor de Switch do Forja: consertos para as falhas de imagem do Zelda, no chão dos santuários, na chuva, na fumaça, no fogo e nas faixas na borda da tela. Se o motor novo fechar duas vezes seguidas num jogo, o Forja volta ao de antes sozinho. Dá para trocar em Avançado, na página do jogo.
 - Aparelhos com placa Adreno sem o Vulkan que os jogos de Switch pedem ganham um driver que vem dentro do app, sem baixar nada.
 - Ritmo igual: o jogo fica firme em 60, 40 ou 30, o que ele aguentar, em vez de variar o tempo todo.
-- Tela em 720p: o jogo sai em 720 linhas e a tela amplia. Esquenta menos. Fica em Ajustes, Avançado, Desempenho.
+- Tela em 720p: o jogo sai em 720 linhas e a tela amplia. Esquenta menos. Fica em Ajustes, Avançado, Gráficos.
 - Modo leve: tira as sombras do jogo para ganhar quadros. Só liga se você pedir, em cada jogo.
 - PS2: núcleo novo (ARMSX2 3.1, antes 3.0.3), com mais correções de jogos. Os seus saves continuam os mesmos.
 - 30 reais, 60 na tela: o jogo roda em 30 e o app cria um quadro entre dois. Só liga se você pedir, e para sozinho quando o aparelho esquenta ou o jogo não segura os 30.

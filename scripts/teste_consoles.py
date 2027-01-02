@@ -663,7 +663,7 @@ def leve():
     prova("Adreno (TM) 710", "força 1", "tela 720", "núcleos true", "nível 1")
     recomeca()
     if toca("Ajustes( \\(X\\))?", False, 4):
-        foto("leve-ajustes"); toca("Avançado", espera=3); toca("Desempenho", espera=4)
+        foto("leve-ajustes"); toca("Avançado", espera=3); toca("Gráficos", espera=4)
         for _ in range(8):
             if any("Tela em 720p" in t for t in textos()): break
             sh("input swipe 540 1700 540 700 400"); time.sleep(1)
