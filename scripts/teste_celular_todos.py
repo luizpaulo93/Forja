@@ -64,12 +64,28 @@ class Pagina:
         while t.is_alive(): s.manda((2, struct.pack(">Ibbbbb", bits, 0, 0, 0, 0, 0))); time.sleep(.05)
         s.manda((2, struct.pack(">Ibbbbb", 0, 0, 0, 0, 0, 0))); return v[0]
 
+class UmaPorVez:
+    """A conexão segura do Python não aguenta uma linha lendo e outra escrevendo ao mesmo tempo: de vez em quando sai um pacote estragado, e o jogo fecha a porta. Os navegadores não têm isto"""
+    def __init__(s, q): import threading; s.q = q; s.t = threading.RLock(); q.setblocking(False)
+    def faz(s, f, *a):
+        import select, ssl
+        while True:
+            with s.t:
+                try: return f(*a)
+                except ssl.SSLWantReadError: l = ([s.q], [])
+                except ssl.SSLWantWriteError: l = ([], [s.q])
+            select.select(l[0], l[1], [], .05)
+    def recv(s, n): return s.faz(s.q.recv, n)
+    def sendall(s, d):
+        while d: d = d[s.faz(s.q.send, d):]
+    def close(s): s.q.close()
+
 class PaginaWs:
     """A mesma página pelo WebSocket, que é como um navegador de verdade fala com o jogo: as mensagens dele chegam a qualquer hora, e as medidas vão sessenta vezes por segundo"""
     def __init__(s, segura, eu, senha):
         import socket, ssl, threading, base64
         q = socket.create_connection(("127.0.0.1", 47914 if segura else 47913), 10)
-        if segura: c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE; q = c.wrap_socket(q, server_hostname="127.0.0.1")
+        if segura: c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE; q = UmaPorVez(c.wrap_socket(q, server_hostname="127.0.0.1"))
         s.q = q; s.l = []; s.fim = False; s.bits = 0; s.t = threading.Lock(); s.b = b""
         q.sendall(f"GET /ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\n\r\n".encode())
         while b"\r\n\r\n" not in s.b: s.b += s.le()
